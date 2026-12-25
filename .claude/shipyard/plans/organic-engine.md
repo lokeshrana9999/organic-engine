@@ -1,0 +1,165 @@
+# Organic engine, first version
+
+An AI agent can build, inspect, fix, pose and animate one plant and one four-legged creature through MCP, while the owner watches every revision in a local browser viewer and tries variations with the sliders the agent set up.
+
+Branch: none yet (repo is created in step 1; plan slug `organic-engine`). Ask: "Run /shipyard-delivery:grill-plan", then answer 1b: build the engine itself, starting with the roadmap experiments that decide the architecture. Rounds: 5 (cap 4; the owner asked to continue, for the sliders).
+
+All paths below are relative to the project root, `E:\projects\personal\engine`. Evidence: `Engine-Study/` (eight prototypes and their reports) and `research/01-base-engines.md`, `research/02-rig-animation-export.md`, `research/03-agent-tools-viewer.md`. The research was read from sources; none of its fit, quality or speed claims have been tested here.
+
+## decisions
+
+| # | Decision | Answer | Source | Why |
+|---|---|---|---|---|
+| D1 | What is built | The engine itself, not a research report | user | |
+| D2 | Users | AI agents through MCP; a live viewer lets the owner watch | user | |
+| D3 | Purpose | Personal tool now, game assets later | user | |
+| D4 | Deadline | None; stop-or-proceed checks at each phase | user | |
+| D5 | Smallest usable version | An agent builds, inspects, fixes, poses and animates an asset while the owner watches | user | |
+| D6 | First assets | Plant first, then a generic four-legged creature | user left both picks to the agent | the owner can judge the plant; four legs, neck and tail test forks and rigs |
+| D7 | Look | Stylised, with a setting that tunes towards realistic; the default sits in the middle | user | |
+| D8 | Base | Own engine only. No Blender, as base, helper or fallback | user | |
+| D9 | Libraries | `manifold-3d` 4.0.0 (Apache-2.0) for solid joins; `three-mesh-bvh` 0.10.1 and `meshoptimizer` 1.3.0 (MIT) | recommendation accepted; versions and licences checked on npm 2026-12-25 | the solvers are JavaScript and call these in-process |
+| D10 | Language | TypeScript on Node 24 (24.19.0 installed). Rust/WASM only for a part measured to be too slow | recommendation accepted | |
+| D11 | Prototype code | Copy and adapt it; the owner wrote all eight | user | |
+| D12 | Joint test | Runs before the rest is built: a Y-fork with unequal radii and a leaf base on a stem, at most 3 attempts per method, an attempt being one changed design run on both joints. Pass, for both joints with the same method: 0 self-crossings by the step 4 checker, same output hash on 10 runs, addresses recovered on at least 95% of the surface outside the blend band, and smooth as defined in D31 | recommendation accepted | joins are the largest gap in the prototypes |
+| D13 | If the joint test fails | Method 1 is a Manifold union, then smoothing and refining. Method 2, run only if method 1 fails, is our own blended join that writes addresses back onto the blend. If both fail, stop and report to the owner | recommendation (new: replaces the Blender path that D8 removed) | |
+| D14 | Source of truth | The engine's recipe (float64, mm, right-handed, +Z up). Meshes are always derived | recommendation accepted | |
+| D15 | Motion | Exact solver motion is kept, with bones up to 8 influences per vertex. No Unreal limits | user, number proposed in round 4 | |
+| D16 | Finished asset caps | Plant 30,000 triangles, creature 50,000, 75 bones, 2K textures. Working meshes may be denser | recommendation accepted; research estimates, no official Epic PC budget found | |
+| D17 | Agent access | About 12 typed MCP tools, plus custom scripts | user | |
+| D18 | Custom scripts | Separate process, file access limited to the project folder, 5-minute stop, results go through the same checker and undo | recommendation accepted | |
+| D19 | Failed edits | The last valid revision stays, the failure is reported with its location, and only the separate checker can mark a revision valid | recommendation accepted | clay and gasket prototypes showed false or stale verdicts |
+| D20 | Time limits | Edit answer within 5 s, without waiting for the check; full check within 60 s, run afterwards; any job stops at 5 minutes and counts as failed; after the first failure an agent gets 5 repair tries, then reports back | recommendation accepted; guesses, revisit after step 12 | |
+| D21 | History | Full by default, with a warning at 20 GB per project. An agent can switch a project to save-only: every save (a revision the agent or owner names) plus the last 20 undo steps | user, number picked by the agent as asked | |
+| D22 | Viewer | Local browser page in Three.js that follows each revision: orbit, section, compare, play, undo, plus the agent's custom sliders (D34). No other shape controls yet | recommendation accepted | |
+| D23 | Creature images | In chat, the owner is never sent or shown creature images; written descriptions are fine. The engine and its viewer treat creatures like any other asset | user | the owner has a phobia |
+| D24 | Creature approval | Two separate review subagents must both pass each creature version, working from screenshots (front, side, top, three-quarter, and 8 frames per clip). Either one fails it for a visible crease at a joint, a collapsed or twisted limb, a floating or intersecting part, or a shape that doesn't read as the requested animal. The owner makes the final visual call on plants | recommendation accepted | |
+| D25 | Public or irreversible | Nothing public. Deleting the repo or making it public needs the owner's yes | recommendation accepted | |
+| D26 | Repo | Private GitHub repo `organic-engine`, rooted at the project root. The ZIP and `Engine-Study/` stay out of it | recommendation accepted; name was free on 2026-12-25 | |
+| D27 | Autonomy | Agents commit, push branches, and merge after tests and review pass | recommendation accepted | |
+| D28 | Models per role | `~/.claude/shipyard/models.md`: build, test design and review on opus, reading and running on sonnet | owner's existing setting | |
+| D29 | Never | No paid APIs, no AI auto-riggers, no writes outside the project folder, no "valid" label without the checker, no edits inside `Engine-Study/` | recommendation accepted | |
+| D30 | Where work happens | This chat and its subagents only; "a fresh agent" below means a new subagent. No other chats or sessions, and no files read outside the project root except skill templates and the model routing file | user | |
+| D31 | Pass marks the checker uses | Resting contact: declared pair, opposing normals, depth up to 0.02 mm; anything deeper is penetration. Fold: a triangle turned against its surface normal, or relief taller than the local bend radius. Smooth joint: at most 5° between neighbouring normals across the join. Blend band: at most one local radius each side of the join. Recovered address: within 0.05 mm of its source point. Unmoved part: within 1e-6 mm | proposed in the plan: 0.02 mm and 5° come from `Engine-Study/reports/EXPERIMENT-ROADMAP.md`, the fold rule from the botanical prototype; band, 0.05 mm and 1e-6 mm are guesses | the cold read found these undefined |
+| D32 | What "valid" covers | No self-crossings, folds or penetration; joins closed; addresses resolvable; D16 caps met when the asset is marked finished. For clips, every interval between solved poses is certified clear, not sampled | proposed in the plan | the gasket prototype certified a flower opening this way in 10 s |
+| D33 | Largest gap between bone motion and exact motion | 1% of the part's length; above it, the clip keeps the exact motion for that part | proposed in the plan (guess) | |
+| D34 | Custom sliders | While building, an agent can publish sliders on an asset. The final preview shows only those as shape controls, each with a number box, plain name, unit and group. Plants and creatures alike | user | modelled on the prototypes' panels, e.g. `Engine-Study/app/src/ui/panel.js` |
+| D35 | What a slider may control | Any number of recipe values, each with its own mapping. No limit on sliders per asset; the agent chooses them, and the owner can ask for one | user | |
+| D36 | What moving a slider does | Makes a live variation; the agent's design is untouched. The owner can reset it or save it under a name, and agents can open saved variations | recommendation accepted | sliders are not editing controls |
+| D37 | Impossible positions | Before publishing, the agent tests 9 positions along each slider (the others at their defaults) plus 50 seeded random combinations of all sliders, and narrows a range that fails. Large sets are split into several jobs so D20's 5-minute stop holds. If the owner still reaches an impossible mix, the last good shape stays and the slider says why | recommendation accepted; 9 and 50 are guesses | Tide Cradle refused a left swing of -35° inside its own range |
+| D38 | Slider speed | Aim for under 1 s from movement to new shape; slower is allowed. While a new shape is being solved, the asset shows animated static noise as its loader, and only the newest slider position is solved. The full check runs on release; until then the label reads "unchecked" | user | Tide Cradle rebuilds took 0.16 s at the 95th percentile, in its recorded results |
+| D39 | Sliders on animated assets | They act on the still pose; the clip is recalculated after release | recommendation accepted | |
+
+## out of scope
+
+- Import and export work, including Unreal and the GLB exporter: later plan. GLB is already the chosen portable format.
+- Blender in any role: never, unless the owner reopens D8.
+- Editing shapes by hand in the viewer: later plan.
+- Other custom controls, such as switches, dropdowns and drag handles: later plan, where they suit.
+- Sliders that act while a clip is playing: later plan.
+- Physical simulation (forces, material behaviour): later, if a real asset needs it.
+- Other creatures and hard-surface props: later plan.
+
+## build steps
+
+Nothing here starts until the approval line below is signed. A phase is done when every check in it passes; the next phase waits for that. When a step goes to the owner, work that depends on it waits for the answer.
+
+**Phase A: foundation**
+
+1. Create the private repo and a `.gitignore` covering `Engine-Study/`, `*.zip`, `node_modules/` and project data. Check: `git status` lists neither the ZIP nor `Engine-Study/`, and GitHub shows the repo as private.
+2. Set up TypeScript and the test runner. Copy the solver files that are needed into `vendor/study/` with a checksum list. Check: a test compares each copy with its original while `Engine-Study/` is present, and is reported as skipped when it is absent.
+3. Define the shared types: address, part, detail layer with height bound, obstacle, result status. Start from the sketch in `Engine-Study/reports/UNIFIED-ARCHITECTURE.md`. Check: one stem and one leaf evaluate through the same interface.
+4. Build the independent checker: self-crossings, folds, resting contact against penetration. It must not import solver code. Check: it meets D31 and D32, catches every planted fault, including the crossing cases from `Engine-Study/experiments/probes/clay-selfcross.mjs` (built on the clay prototype's `fixtures/transfer-sleeve.json`), and passes the matching good shapes.
+
+**Phase B: prove the risky parts**
+
+5. Run the joint test in D12 and D13. Check: the pass marks in D12, with the numbers and plant pictures saved in `research/04-joint-test.md`. If both methods fail, stop and report.
+6. Run roadmap experiments 1 to 4 from `Engine-Study/reports/EXPERIMENT-ROADMAP.md`: local height budget (0 crossings at 21 openings, at most 10% radius growth), general obstacle (at most 0.02 mm penetration, warm build under 30 ms), resting contact (a leaf on a branch reads "resting", a planted 0.05 mm penetration reads "fault"), self-crossing gate (all four sleeve cases refused, at most 200 ms at 40,000 triangles). Check: each meets its full "Accept when" column; one that hits "Stop when" goes to the owner before Phase C.
+
+**Phase C: agent loop on a still plant**
+
+7. Build the revision store: recipe snapshots, operation log, undo, branch, compare, save-only mode. Check: killing the process in the middle of a save leaves the last valid revision readable, and save-only mode restores all saves and exactly 20 undo steps.
+8. Build the MCP server with the typed tools listed in `research/03-agent-tools-viewer.md` section 7.1, leaving out `export`. Check: a fresh agent creates a stem with leaves using tool descriptions alone; a second one changes a single leaf and every part not attached to it stays unmoved; an impossible edit is refused with part, place and amount.
+9. Add custom scripts under the limits in D18. Check: a script that writes outside the project folder is refused, and one that runs forever stops at 5 minutes.
+10. Build the viewer. Check: a new revision appears without a reload, and agent screenshots come from the same scene.
+
+**Phase D: sliders and the finished plant**
+
+11. Add custom sliders: an MCP tool to publish, test and remove them, the preview panel, and saved variations. Check: a slider driving several leaf lengths moves all of them; moving it leaves the agent's design byte-identical; a saved variation opens for another agent; a deliberately bad range is narrowed or refused before publishing; a slowed solve shows the noise loader and ends on the newest position.
+12. Have an agent build a plant with a forked stem, leaves and a flower, then repair a planted fault. The agent also publishes sliders for it. Check: the checker passes it, its sliders pass D37, the caps in D16 hold, the times in D20 are measured (a miss goes to the owner as a fix or a changed limit), and the owner approves the look.
+
+**Phase E: motion and creature**
+
+13. Add skeletons and weights generated from the part structure, plus poses and clips. Check: the plant opens and closes with every interval certified clear (D32), and bone motion meets D33; releasing a slider recalculates the clip.
+14. Add the body parts a four-legged creature needs, using the join method from step 5. Check: one closed surface, with legs, neck and tail addressable by name.
+15. Have an agent build and pose the creature and give it a walk clip and sliders. Check: its sliders pass D37, the checker passes it and both review subagents pass it under D24; the owner gets a written summary only.
+
+## acceptance checks
+
+- A fresh agent, given only the MCP server and one sentence, produces a plant that the checker marks valid, and then a second agent changes one leaf without moving any part that isn't attached to it (D31).
+- A deliberately impossible edit is refused with the part name, the location and the amount, and the viewer still shows the last valid revision.
+- The plant plays an opening clip in the viewer, and the owner approves it.
+- The creature plays a walk clip that the checker and two separate review subagents pass.
+- In save-only mode, all saves and exactly the last 20 undo steps can be restored.
+- A custom script's result cannot be marked valid without the checker.
+- In the final preview the owner sees only the agent's sliders as shape controls, moves them, saves a named variation, and resets to the agent's design.
+- No creature image was sent to the owner in chat.
+
+## open questions
+
+- Can custom scripts be kept off the network? Held because: Node 24.19.0's permission flags limit files and child processes but list no network limit. Until settled, only the owner's own agents may submit scripts.
+- Will 5 s and 60 s hold for a full plant? Held because: only the separate prototypes have been timed; step 12 measures it.
+- How is the stylised-to-realistic setting expressed (detail, proportion, materials)? Held because: it needs a real plant to compare; settled with the owner at step 12.
+
+## flow
+
+One question: what happens to an agent's edit?
+
+```
++------------+     +-----------+  fails   +-----------------+
+| typed tool |---->| evaluate  |--------->| rejected: part, |
+| or script  |     | recipe    |          | place, amount   |
++------------+     +-----------+          +-----------------+
+                         | ok                      ^
+                         v                         |
++------------+     +-----------+                   |
+| viewer:    |<----| revision, |                   |
+| unchecked  |     | unchecked |                   |
++------------+     +-----------+                   |
+                         |                         |
+                         v                         |
+                   +-----------+  fails or         |
+                   | separate  |  times out        |
+                   | checker   |-------------------+
+                   +-----------+
+                         | passes
+                         v
++------------+     +------------+
+| viewer:    |<----| last valid |
+| valid      |     | revision   |
++------------+     +------------+
+```
+
+A rejected edit leaves the last valid revision in place. The agent reads the rejection and gets up to 5 repair tries. After a rejection the viewer goes back to the last valid revision.
+
+## glossary
+
+| Term | Means |
+|---|---|
+| recipe | the editable description of an asset; every mesh is derived from it |
+| address | a named place on a part's surface that survives edits and changes of mesh density |
+| part | one named piece of an asset, such as a leaf, stem or leg |
+| height budget | the most a detail layer can raise the surface, told to the contact solver beforehand |
+| checker | separate code that judges the finished mesh and shares nothing with the solvers |
+| revision | one stored state of a recipe; valid only once the checker passes it |
+| slider | a preview control the agent published; it drives one or more recipe values |
+| variation | slider positions saved under a name; the agent's design stays as it was |
+| save-only | a project mode that keeps every save plus the last 20 undo steps |
+
+## approval
+
+Approved: 2026-12-26 plan-hash 621a2097005a
+
+## deviations
+
+none

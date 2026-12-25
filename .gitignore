@@ -1,0 +1,17 @@
+# Evidence archive: kept locally, read-only, never committed (plan D26)
+/Engine-Study/
+*.zip
+
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Asset projects made with the engine, and rendered review images
+/projects/
+/captures/
+
+.env
+.env.*
+.claude/settings.local.json
