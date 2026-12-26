@@ -1,0 +1,422 @@
+diff --git a/src/carriers/sheet.ts b/src/carriers/sheet.ts
+index e1e6057..c9a2c3a 100644
+--- a/src/carriers/sheet.ts
++++ b/src/carriers/sheet.ts
+@@ -105,6 +105,8 @@ interface SheetShape {
+   stations: readonly number[];
+ }
+ 
++const KEPT = 20000;
++
+ class SheetCarrier implements Carrier {
+   readonly part: string;
+   readonly kind = 'sheet' as const;
+@@ -174,7 +176,21 @@ class SheetCarrier implements Carrier {
+     };
+   }
+ 
++  /** Points already worked out: each is asked for several times while a mesh is made. */
++  private readonly seen = new Map<number, Map<number, Middle>>();
++  private kept = 0;
+   private middle(s: number, w: number): Middle {
++    let row = this.seen.get(s);
++    const old = row?.get(w);
++    if (old) return old;
++    if (++this.kept > KEPT) { this.seen.clear(); this.kept = 0; row = undefined; }
++    if (!row) this.seen.set(s, row = new Map());
++    const made = this.middleOf(s, w);
++    row.set(w, made);
++    return made;
++  }
++
++  private middleOf(s: number, w: number): Middle {
+     const { length: L, spine, curl } = this.shape;
+     const { P, T, B, N } = spine.at(s), turn = this.turning(w, w >= 0 ? curl.left : curl.right, s / L);
+     const [k, k1] = spine.rates.bend(s), [g, g1] = spine.rates.sway(s), [z, z1] = spine.rates.twist(s);
+diff --git a/src/carriers/sweep.ts b/src/carriers/sweep.ts
+index cf3c508..1dcc684 100644
+--- a/src/carriers/sweep.ts
++++ b/src/carriers/sweep.ts
+@@ -56,11 +56,16 @@ const STEEP = 0.6;
+ const SPLITS = 10;
+ const TAU = 2 * Math.PI;
+ 
++type Ring = ReturnType<SweepCarrier['ringAt']>;
++const RINGS = 2048;
++
+ export class SweepCarrier implements Carrier {
+   readonly part: string;
+   readonly kind: CarrierKind;
+   readonly charts: readonly Chart[];
+   private readonly shape: SweepShape;
++  /** What a whole ring shares. Neighbouring vertices ask for the same `v`, and most of the work is in here. */
++  private readonly rings = new Map<number, Ring>();
+ 
+   constructor(shape: SweepShape) {
+     this.part = shape.part;
+@@ -84,11 +89,10 @@ export class SweepCarrier implements Carrier {
+     return hold ? falloff(outline(v).s[0], hold.length, hold.fade) : 0;
+   }
+ 
+-  private evaluateAt(u: number, v: number): SurfacePoint {
++  /** @internal */
++  ringAt(v: number) {
+     const { route, section, outline } = this.shape;
+     const { s, f, ratio, capped = false } = outline(v), at = route.at(s[0]), { a, b, roll } = section(s[0], capped);
+-    // u = 1 is u = 0: taking the same phase makes the seam exact, not just close.
+-    const phi = TAU * (u === 1 ? 0 : u), c = Math.cos(phi), n = Math.sin(phi);
+     const T = at.tangent, K = at.bend, J = at.bendRate;
+ 
+     // The rolled frame and its first two derivatives by station.
+@@ -98,7 +102,19 @@ export class SweepCarrier implements Carrier {
+     const A1 = combine(roll[1], B, -ak, T, 0, K), B1 = combine(-roll[1], A, -bk, T, 0, K);
+     const A2 = mad(combine(roll[2], B, -roll[1] * roll[1], A, -ak, K), T, -2 * roll[1] * bk - dot(A, J));
+     const B2 = mad(combine(-roll[2], A, -roll[1] * roll[1], B, -bk, K), T, 2 * roll[1] * ak - dot(B, J));
++    return { s, f, ratio, at, a, b, T, K, A, B, A1, B1, A2, B2 };
++  }
+ 
++  private evaluateAt(u: number, v: number): SurfacePoint {
++    let shared = this.rings.get(v);
++    if (!shared) {
++      shared = this.ringAt(v);
++      if (this.rings.size >= RINGS) this.rings.clear();
++      this.rings.set(v, shared);
++    }
++    const { s, f, ratio, at, a, b, T, K, A, B, A1, B1, A2, B2 } = shared;
++    // u = 1 is u = 0: taking the same phase makes the seam exact, not just close.
++    const phi = TAU * (u === 1 ? 0 : u), c = Math.cos(phi), n = Math.sin(phi);
+     const Q = combine(a[0] * c, A, b[0] * n, B, 0, T), Qu = combine(-a[0] * n, A, b[0] * c, B, 0, T);
+     const Qs = add(combine(a[1] * c, A, a[0] * c, A1, 0, T), combine(b[1] * n, B, b[0] * n, B1, 0, T));
+     const Qus = add(combine(-a[1] * n, A, -a[0] * n, A1, 0, T), combine(b[1] * c, B, b[0] * c, B1, 0, T));
+diff --git a/src/engine/studio.ts b/src/engine/studio.ts
+index 7cfdb48..a103682 100644
+--- a/src/engine/studio.ts
++++ b/src/engine/studio.ts
+@@ -5,16 +5,18 @@ import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
+ import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
+ import type { Question, Tasks } from '../jobs/tasks.ts';
+ import { clipIssues } from '../motion/clip.ts';
+-import type { ClipSpec, Recipe, SliderSpec } from '../recipe/index.ts';
++import { shapeOnly, type ClipSpec, type Recipe, type SliderSpec } from '../recipe/index.ts';
+ import { sliderIssues, testSliders, vary, type TestResult, type Values } from '../sliders/index.ts';
+ import { readVariations, saveVariation, type Variation } from '../sliders/variations.ts';
+ import { runScript } from '../script/run.ts';
+-import { compareRecipes, Project, type Revision, type Verdict } from '../store/index.ts';
++import { compareRecipes, Project, recipeHash, type Revision, type Verdict } from '../store/index.ts';
+ import { applyOps, blame, EditError, type Op } from './edits.ts';
+ import { movement, type Summary } from './numbers.ts';
+ 
+ /** Failed tries in a row after which an agent should stop and report (D20): the first one and five repairs. */
+ const TRIES = 6;
++/** Designs whose mesh spacing is remembered. */
++const SPACINGS = 50;
+ /** Below this a part counts as not moved (D31). */
+ const UNMOVED = 1e-6;
+ 
+@@ -173,7 +175,8 @@ export class Studio {
+     if (wrong.length) return refuse(wrong);
+     const crew = new Pool(CREW);
+     try {
+-      const got = await testSliders(design, all, (recipe) => this.trial(recipe, crew, seconds * 1000), fresh, progress);
++      const spacing = await this.spacing(design, crew, seconds * 1000);
++      const got = await testSliders(design, all, (recipe) => this.trial(recipe, crew, seconds * 1000, spacing), fresh, progress);
+       if (!got.ok) return refuse(got.issues, got);
+       const { ok: _, ...rest } = got;
+       if (dryRun) return { ...rest, status: 'dry-run' };
+@@ -183,18 +186,32 @@ export class Studio {
+   }
+ 
+   /** Why the checker does not pass a recipe, or undefined when it does. */
+-  async trial(recipe: Recipe, pool = this.live, limit = FIVE_MINUTES): Promise<string | undefined> {
++  async trial(recipe: Recipe, pool = this.live, limit = FIVE_MINUTES, spacing?: number): Promise<string | undefined> {
+     try {
+-      const got = await pool.run('trial', { recipe }, { limit });
++      const got = await pool.run('trial', { recipe, spacing }, { limit });
+       return 'items' in got ? (got.valid ? undefined : failing(got)[0]?.issues[0]?.message ?? 'The check did not pass.') : got.issues[0].message;
+     } catch (error) { if (error instanceof JobStopped) return error.message; throw error; }
+   }
+ 
++  private readonly spacings = new Map<string, number>();
++  /** The edge length of a design's mesh. All its variations are tested and shown with it. None when the design does not build. */
++  private async spacing(design: Recipe, pool: Pool, limit = FIVE_MINUTES): Promise<number | undefined> {
++    const key = recipeHash(shapeOnly(design)), known = this.spacings.get(key);
++    if (known) return known;
++    try {
++      const made = await pool.run('build', { recipe: design }, { limit });
++      if (isRefused(made)) return undefined;
++      if (this.spacings.size >= SPACINGS) this.spacings.clear();
++      this.spacings.set(key, made.edge);
++      return made.edge;
++    } catch (error) { if (error instanceof JobStopped) return undefined; throw error; }
++  }
++
+   /** The mesh of a variation. Nothing of it is kept on disk. */
+-  variation(design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), bytes: true }); }
++  async variation(design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), spacing: await this.spacing(design, this.live), bytes: true }); }
+   /** A clip on a variation. Quick without the checker; nothing of it is kept on disk. */
+   async filmVariation(design: Recipe, values: Values, clip: ClipSpec, judge: boolean): Promise<Filmed & { film?: Uint8Array }> {
+-    const { clips: _, ...recipe } = vary(design, values), got = await this.live.run('film', { recipe, clip, bytes: !judge, judge });
++    const { clips: _, ...recipe } = vary(design, values), got = await this.live.run('film', { recipe, clip, spacing: await this.spacing(design, this.live), bytes: !judge, judge });
+     return { ...filmed(clip, got), ...('film' in got ? { film: got.film } : {}) };
+   }
+   keepVariation(p: Project, name: string, r: Revision, values: Values, by: string): Variation { return saveVariation(p.folder, { name, revision: r.id, values, recipe: vary(r.recipe, values), by }); }
+diff --git a/src/jobs/tasks.ts b/src/jobs/tasks.ts
+index a932e5d..4b28452 100644
+--- a/src/jobs/tasks.ts
++++ b/src/jobs/tasks.ts
+@@ -20,10 +20,10 @@ const KEPT = 3;
+ const kept = new Map<string, Built>();
+ 
+ /** The last few plants stay in memory: the check follows the build and needs the same shapes. */
+-function built(recipe: Recipe): Built | Refused {
+-  const key = recipeHash(shapeOnly(recipe)), known = kept.get(key);
++function built(recipe: Recipe, spacing?: number): Built | Refused {
++  const key = `${recipeHash(shapeOnly(recipe))} ${spacing ?? ''}`, known = kept.get(key);
+   if (known) { kept.delete(key); kept.set(key, known); return known; }
+-  const got = buildRecipe(recipe);
++  const got = buildRecipe(recipe, spacing);
+   if (!got.ok) return { issues: got.issues };
+   kept.set(key, got.ok);
+   if (kept.size > KEPT) kept.delete(kept.keys().next().value!);
+@@ -33,24 +33,24 @@ const refused = (x: object): x is Refused => 'issues' in x;
+ 
+ export const TASKS = {
+   /** Builds the mesh and writes it for the viewer. */
+-  build({ recipe, file, bytes }: { recipe: Recipe; file?: string; bytes?: boolean }): { summary: Summary; owns: [string, string[]][]; mesh?: Uint8Array } | Refused {
+-    const b = built(recipe);
++  build({ recipe, spacing, file, bytes }: { recipe: Recipe; spacing?: number; file?: string; bytes?: boolean }): { summary: Summary; edge: number; owns: [string, string[]][]; mesh?: Uint8Array } | Refused {
++    const b = built(recipe, spacing);
+     if (refused(b)) return b;
+     if (file) writeWhole(file, packMesh(b.mesh, b.owns));
+-    return { summary: summarise(b), owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
++    return { summary: summarise(b), edge: b.edge, owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
+   },
+   check({ recipe }: { recipe: Recipe }): CheckReport | Refused {
+     const b = built(recipe);
+     return refused(b) ? b : check(b.subject);
+   },
+   /** Builds and has the checker judge, in one go: for trying many variations at once. */
+-  trial({ recipe }: { recipe: Recipe }): CheckReport | Refused {
+-    const b = built(recipe);
++  trial({ recipe, spacing }: { recipe: Recipe; spacing?: number }): CheckReport | Refused {
++    const b = built(recipe, spacing);
+     return refused(b) ? b : check(b.subject);
+   },
+   /** Works out the frames of a clip and has the checker judge every one, and the way from each to the next. */
+-  film({ recipe, clip, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
+-    const b = built(recipe);
++  film({ recipe, clip, spacing, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; spacing?: number; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
++    const b = built(recipe, spacing);
+     if (refused(b)) return b;
+     const plan = planRecipe(recipe);
+     if (!plan.ok) return { issues: plan.issues };
+diff --git a/src/join/index.ts b/src/join/index.ts
+index c5b33bc..810af07 100644
+--- a/src/join/index.ts
++++ b/src/join/index.ts
+@@ -194,11 +194,11 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
+     });
+     if (corner || passes()) drop(t);
+   }
+-  const across = new Map<string, number>(), id = (i: number): number => mesh.pointId[mesh.indices[i]], after = (i: number): number => (i % 3 === 2 ? i - 2 : i + 1);
+-  for (let i = 0; i < mesh.indices.length; i++) across.set(`${id(i)},${id(after(i))}`, Math.floor(i / 3));
++  const across = new Map<number, number>(), id = (i: number): number => mesh.pointId[mesh.indices[i]], after = (i: number): number => (i % 3 === 2 ? i - 2 : i + 1);
++  for (let i = 0; i < mesh.indices.length; i++) across.set(id(i) * PAIR + id(after(i)), Math.floor(i / 3));
+   const open = Array.from(whole.keys()).filter((t) => !whole[t]);
+   for (let t = open.pop(); t !== undefined; t = open.pop()) for (let k = 0; k < 3; k++) {
+-    const u = across.get(`${id(after(3 * t + k))},${id(3 * t + k)}`);
++    const u = across.get(id(after(3 * t + k)) * PAIR + id(3 * t + k));
+     if (u === undefined || !keep[u]) continue;
+     drop(u);
+     open.push(u);
+@@ -215,14 +215,17 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
+   }
+ }
+ 
++/** Two point numbers as one: a * PAIR + b. Exact for up to 67 million points. */
++const PAIR = 2 ** 26;
++
+ /** Edges of the kept triangles with nothing kept on their other side, as two vertices each. */
+ function borderOf(mesh: Mesh, keep: Uint8Array): [number, number][] {
+-  const edges = new Map<string, [number, number]>();
++  const edges = new Map<number, [number, number]>();
+   for (let i = 0; i < mesh.indices.length; i++) if (keep[Math.floor(i / 3)]) {
+     const x = mesh.indices[i], y = mesh.indices[i % 3 === 2 ? i - 2 : i + 1];
+-    edges.set(`${mesh.pointId[x]},${mesh.pointId[y]}`, [x, y]);
++    edges.set(mesh.pointId[x] * PAIR + mesh.pointId[y], [x, y]);
+   }
+-  return [...edges.values()].filter(([x, y]) => !edges.has(`${mesh.pointId[y]},${mesh.pointId[x]}`));
++  return [...edges.values()].filter(([x, y]) => !edges.has(mesh.pointId[y] * PAIR + mesh.pointId[x]));
+ }
+ 
+ function holesOf(mesh: Mesh, keep: Uint8Array): number[][] {
+@@ -375,12 +378,12 @@ function oneSheet(spots: readonly Spot[][], shape: Shape): number[] {
+ 
+ /** Every edge must have exactly one triangle on each side. */
+ function closed(mesh: Mesh): Mesh {
+-  const edges = new Set<string>(), at = (i: number): number => mesh.pointId[mesh.indices[i]];
++  const edges = new Set<number>(), at = (i: number): number => mesh.pointId[mesh.indices[i]];
+   for (let i = 0; i < mesh.indices.length; i++) {
+-    const key = `${at(i)},${at(i % 3 === 2 ? i - 2 : i + 1)}`;
++    const key = at(i) * PAIR + at(i % 3 === 2 ? i - 2 : i + 1);
+     if (edges.has(key)) throw new Misfit('the surface would branch');
+     edges.add(key);
+   }
+-  for (const key of edges) if (!edges.has(key.split(',').reverse().join(','))) throw new Misfit('the surface would have a hole');
++  for (const key of edges) if (!edges.has((key % PAIR) * PAIR + Math.floor(key / PAIR))) throw new Misfit('the surface would have a hole');
+   return mesh;
+ }
+diff --git a/src/recipe/build.ts b/src/recipe/build.ts
+index a50ba48..9670fcf 100644
+--- a/src/recipe/build.ts
++++ b/src/recipe/build.ts
+@@ -63,16 +63,20 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
+   return issues.length ? { issues } : { ok: { recipe, shapes, carriers }, issues: [] };
+ }
+ 
+-export function buildRecipe(raw: unknown): BuildResult {
++/**
++ * `spacing` is the edge length of a design this one is a variation of. Variations keep it, so their meshes look alike and
++ * nothing has to be searched for. Only one that would get too many triangles with it finds its own.
++ */
++export function buildRecipe(raw: unknown, spacing?: number): BuildResult {
+   const { ok: plan, issues } = planRecipe(raw);
+   if (!plan) return { issues };
+   try {
+-    return { ok: meshPlan(plan), issues: [] };
++    return { ok: meshPlan(plan, spacing), issues: [] };
+   } catch (error) {
+     if (error instanceof Refused) return { issues: error.issues };
+     if (error instanceof IssueError) return { issues: [error.issue] };
+     throw error;
+-  }
++  } finally { meshes.clear(); }
+ }
+ 
+ // ---------------------------------------------------------------- density
+@@ -84,14 +88,18 @@ const NEAR = 0.08;
+ /** Vertices a join adds, before one has been made. */
+ const PER_JOIN = 1200;
+ 
+-function meshPlan(plan: Plan): Built {
++function meshPlan(plan: Plan, spacing?: number): Built {
+   const { recipe, carriers } = plan, { detail } = recipe;
+   if (!carriers.size) throw new Refused([{ code: 'no-parts', message: 'The recipe has no parts yet.', parts: [], hint: 'Add a stem first.' }]);
+   const joints = jointsOf(plan);
+   if (detail.edge) return meshAt(plan, joints, detail.edge);
++  if (spacing) {
++    const made = meshAt(plan, joints, spacing);
++    if (made.triangles <= mostTriangles(recipe)) return made;
++  }
+   const aim = detail.vertices || DEFAULT_VERTICES[recipe.kind], counts = new Map<number, number>();
+   const bare = (rung: number): number => {
+-    if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + bareMesh(plan, joints, name, RUNG ** rung).pointId.length + s.loose.reduce((m, c) => m + c.tessellate(Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
++    if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + bareMesh(plan, joints, name, RUNG ** rung).pointId.length + s.loose.reduce((m, c) => m + meshOf(c, Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
+     return counts.get(rung)!;
+   };
+   let extra = [...plan.shapes.values()].filter((s) => s.joined).length * PER_JOIN, best: Built | undefined;
+@@ -120,6 +128,12 @@ function meshPlan(plan: Plan): Built {
+   return best!;
+ }
+ 
++/** An agent that sets its own vertex count sets the limit too; a closed surface has about two triangles a vertex. */
++function mostTriangles({ kind, detail }: FilledRecipe): number {
++  if (detail.edge) return Infinity;
++  return detail.vertices ? Math.round(2.3 * detail.vertices) : (kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS).triangles;
++}
++
+ /** Vertices from areas alone, to keep the search away from edge lengths that would take minutes to try. */
+ function roughly({ carriers }: Plan, edge: number): number {
+   let area = 0;
+@@ -175,7 +189,7 @@ const trialCache = new Map<string, CheckItem['outcome'] | Issue[]>();
+ 
+ /** What the checker makes of a join when there is nothing else in the way, or why there is none. */
+ function tryJoint(a: Carrier, b: Carrier, joint: Joint): CheckItem['outcome'] | Issue[] {
+-  const { join: declared, zone } = joint, coarse = 6 * zone.edge, meshes = [a, b].map((c) => c.tessellate(coarse, [zone]));
++  const { join: declared, zone } = joint, coarse = 6 * zone.edge, meshes = [a, b].map((c) => meshOf(c, coarse, [zone]));
+   const key = [...meshes.map(digest), JSON.stringify(joint)].join(':'), known = trialCache.get(key);
+   if (known) return known;
+   let out: CheckItem['outcome'] | Issue[];
+@@ -218,12 +232,23 @@ function jointsOf({ recipe, shapes }: Plan): Map<string, Joint> {
+   return out;
+ }
+ 
++/** Bare meshes of the plant being built: the search for the edge length and the mesh itself ask for the same ones. */
++const meshes = new Map<Carrier, Map<string, Mesh>>();
++function meshOf(c: Carrier, edge: number, fine: readonly FineZone[] = []): Mesh {
++  let own = meshes.get(c);
++  if (!own) meshes.set(c, own = new Map());
++  const key = JSON.stringify([edge, fine]);
++  let m = own.get(key);
++  if (!m) own.set(key, m = c.tessellate(edge, fine));
++  return m;
++}
++
+ /** The mesh of one part by itself, fine wherever something is joined to it. */
+ function bareMesh(plan: Plan, joints: ReadonlyMap<string, Joint>, name: string, edge: number): Mesh {
+   const shape = plan.shapes.get(name)!, own = joints.get(name);
+   const zones = plan.recipe.parts.filter((p) => p.on?.part === name && joints.has(p.name)).map((p) => joints.get(p.name)!.zone);
+   const touched = plan.recipe.parts.filter((p) => p.on?.part === name).flatMap((p) => plan.shapes.get(p.name)!.touch ?? []);
+-  return shape.main.tessellate(shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own ? [own.zone] : []), ...zones, ...touched]);
++  return meshOf(shape.main, shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own ? [own.zone] : []), ...zones, ...touched]);
+ }
+ 
+ function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): Built {
+@@ -235,7 +260,7 @@ function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): B
+     root.set(p.name, home);
+     owns.set(p.name, [s.main, ...s.loose].map((c) => c.part));
+     contacts.push(...s.contacts);
+-    loose.push(...s.loose.map((c) => c.tessellate(Math.min(edge, s.tight ?? Infinity))));
++    loose.push(...s.loose.map((c) => meshOf(c, Math.min(edge, s.tight ?? Infinity))));
+     if (!s.joined) { bodies.set(p.name, bareMesh(plan, joints, p.name, edge)); continue; }
+     const parent = shapes.get(p.on!.part)!.main;
+     try {
+@@ -265,11 +290,10 @@ function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): B
+     mesh = raised.mesh;
+   }
+ 
+-  const vertices = mesh.pointId.length, caps = recipe.kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS, asked = recipe.detail.vertices;
++  const vertices = mesh.pointId.length, caps = recipe.kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS;
+   const subject: CheckSubject = {
+     mesh, contacts, joins, resolve: surfaceLookup([...carriers.values()], layers),
+-    // An agent that sets its own vertex count sets the limit too; a closed surface has about two triangles a vertex.
+-    ...(recipe.finished ? { caps: recipe.detail.edge ? { ...caps, triangles: Infinity } : asked ? { ...caps, triangles: Math.round(2.3 * asked) } : caps } : {}),
++    ...(recipe.finished ? { caps: { ...caps, triangles: mostTriangles(recipe) } } : {}),
+   };
+   return { recipe, mesh, carriers, layers, subject, owns, edge, vertices, triangles: mesh.indices.length / 3, notes: apart(recipe, contacts) };
+ }
+diff --git a/src/solvers/bud/petal.ts b/src/solvers/bud/petal.ts
+index 76b7a65..70e579a 100644
+--- a/src/solvers/bud/petal.ts
++++ b/src/solvers/bud/petal.ts
+@@ -27,6 +27,8 @@ const THICKNESS_FILL = 1;
+ /** Middle surface at (f, s): f is the share of the half width, + counter-clockwise; n faces the axis. */
+ interface Middle { point: Vec3; f: Vec3; s: Vec3; ff: Vec3; fs: Vec3; ss: Vec3; n: Vec3; nf: Vec3; ns: Vec3 }
+ 
++const KEPT = 20000;
++
+ export class PetalCarrier implements Carrier {
+   readonly part: string;
+   readonly kind = 'sheet' as const;
+@@ -93,7 +95,21 @@ export class PetalCarrier implements Carrier {
+     return falloff(c === 2 ? this.edgePlace(u).s : this.pattern.length * v, this.strip, this.fade);
+   }
+ 
++  /** Points already worked out: each is asked for several times while a mesh is made. */
++  private readonly seen = new Map<number, Map<number, Middle>>();
++  private kept = 0;
+   private middle(f: number, s: number): Middle {
++    let row = this.seen.get(s);
++    const old = row?.get(f);
++    if (old) return old;
++    if (++this.kept > KEPT) { this.seen.clear(); this.kept = 0; row = undefined; }
++    if (!row) this.seen.set(s, row = new Map());
++    const made = this.middleOf(f, s);
++    row.set(f, made);
++    return made;
++  }
++
++  private middleOf(f: number, s: number): Middle {
+     const { share, nodes, across, columns: NC } = this, { w, d, dd } = this.along.at(s);
+     const r = new Float64Array(18);
+     let m = 0;

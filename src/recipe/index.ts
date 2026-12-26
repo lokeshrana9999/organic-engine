@@ -1,3 +1,3 @@
-export { buildRecipe, planRecipe, type Built, type BuildResult, type Plan } from './build.ts';
-export { DEFAULT_VERTICES, PARTS, RECIPE, emptyRecipe, readRecipe, type FilledRecipe, type PartSpec, type PartType, type Recipe } from './types.ts';
+export { buildRecipe, planRecipe, type Built, type From, type BuildResult, type Plan } from './build.ts';
+export { coloursOf, DEFAULT_VERTICES, PARTS, RECIPE, emptyRecipe, readRecipe, shapeOnly, type FilledRecipe, type PartSpec, type PartType, type Drive, type Recipe, type SliderSpec, type ClipSpec } from './types.ts';
 export { explain, type Field, type Fields } from './schema.ts';

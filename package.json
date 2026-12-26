@@ -10,7 +10,10 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/**/*.test.ts\"",
+    "test": "node --test --test-concurrency=3 \"test/**/*.test.ts\"",
+    "view": "node src/view/main.ts",
+    "mcp": "node src/mcp/main.ts",
+    "compiled": "node tools/compile.mjs",
     "vendor": "node tools/vendor-study.mjs",
     "vendor:check": "node tools/vendor-study.mjs --check"
   },
@@ -19,8 +22,10 @@
     "@modelcontextprotocol/server": "2.6.0",
     "manifold-3d": "4.0.0",
     "meshoptimizer": "1.3.0",
+    "playwright-core": "1.63.0",
     "three": "0.188.0",
-    "three-mesh-bvh": "0.10.1"
+    "three-mesh-bvh": "0.10.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

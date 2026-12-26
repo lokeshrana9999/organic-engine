@@ -11,6 +11,8 @@
 // so base and tip are ordinary points in the middle of the sides v = 0 and v = 1. The map is only
 // flat at the square's four corners, which land on the outline. Normals and curvature do not use
 // it, and the mesh is not laid out along u and v but in rings around the midrib.
+import { Remembered } from '../math/remember.ts';
+import { compiledSheet, type Compiled } from '../compiled/index.ts';
 import type { FineZone, Carrier, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
 import { between, falloff, smooth, steady, type Fn } from '../math/interpolate.ts';
@@ -103,16 +105,43 @@ interface SheetShape {
   hold: Hold;
   /** Positions 0..1 at which the width, a turning rate or the cup has a station. */
   stations: readonly number[];
+  /** The same surface in the compiled library, which is faster. */
+  compiled?: Compiled;
+}
+
+/**
+ * The section of a sheet without curl. Its direction turns evenly along the line, from 0 to `a` at the end, so the integrals of
+ * its cosine and sine over the line, of length 1, are known. Gives both and their first two derivatives by whatever moves `a`.
+ */
+function evenArc({ a, s, ss }: { a: number; s: number; ss: number }): [number, number, number, number, number, number] {
+  let x, x1, x2, y, y1, y2;
+  if (Math.abs(a) < 0.3) {
+    // Close to flat the quotients lose digits: their series, to rounding.
+    const z = a * a;
+    x = 1 + z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 - z / 39916800))));
+    x1 = a * (-1 / 3 + z * (1 / 30 + z * (-1 / 840 + z * (1 / 45360 - z / 3991680))));
+    x2 = -1 / 3 + z * (1 / 10 + z * (-1 / 168 + z * (1 / 6480 - z / 443520)));
+    y = a * (1 / 2 + z * (-1 / 24 + z * (1 / 720 + z * (-1 / 40320 + z * (1 / 3628800 - z / 479001600)))));
+    y1 = 1 / 2 + z * (-1 / 8 + z * (1 / 144 + z * (-1 / 5760 + z * (1 / 403200 - z / 43545600))));
+    y2 = a * (-1 / 4 + z * (1 / 36 + z * (-1 / 960 + z * (1 / 50400 - z / 4354560))));
+  } else {
+    const n = Math.sin(a), c = Math.cos(a);
+    x = n / a; x1 = (c - x) / a; x2 = (-n - 2 * x1) / a;
+    y = (1 - c) / a; y1 = (n - y) / a; y2 = (c - 2 * y1) / a;
+  }
+  return [x, y, x1 * s, y1 * s, x2 * s * s + x1 * ss, y2 * s * s + y1 * ss];
 }
 
 class SheetCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
   readonly charts: readonly Chart[];
+  readonly compiled?: Compiled;
   private readonly shape: SheetShape;
 
   constructor(shape: SheetShape) {
     this.part = shape.part;
+    this.compiled = shape.compiled;
     this.shape = shape;
     // Down the middle of the bead, v = 0.5, as the contract says: half a thickness outside the middle surface.
     let around = 0;
@@ -174,14 +203,18 @@ class SheetCarrier implements Carrier {
     };
   }
 
-  private middle(s: number, w: number): Middle {
+  private readonly seen = new Remembered<Middle>((w, s) => this.middleOf(s, w));
+  private middle(s: number, w: number): Middle { return this.seen.at(w, s); }
+
+  private middleOf(s: number, w: number): Middle {
     const { length: L, spine, curl } = this.shape;
     const { P, T, B, N } = spine.at(s), turn = this.turning(w, w >= 0 ? curl.left : curl.right, s / L);
     const [k, k1] = spine.rates.bend(s), [g, g1] = spine.rates.sway(s), [z, z1] = spine.rates.twist(s);
 
     // Section (x across, y towards the front) by integrating its direction: length is kept.
     let x = 0, y = 0, xs = 0, ys = 0, xss = 0, yss = 0;
-    for (let i = 0; i < SECTION.x.length; i++) {
+    if (!curl.left && !curl.right) [x, y, xs, ys, xss, yss] = evenArc(turn(1));
+    else for (let i = 0; i < SECTION.x.length; i++) {
       const a = turn(SECTION.x[i]), c = Math.cos(a.a) * SECTION.w[i], n = Math.sin(a.a) * SECTION.w[i];
       x += c;
       y += n;
@@ -214,6 +247,7 @@ class SheetCarrier implements Carrier {
   // ---- the three charts
 
   private face(sign: 1 | -1, u: number, v: number): SurfacePoint {
+    if (this.compiled) return this.compiled.evaluate(sign > 0 ? 0 : 1, u, v);
     const at = this.place(u, v), m = this.middle(at.s, at.w), h = sign * this.shape.half;
     const Fs = mad(m.s, m.ns, h), Fw = mad(m.w, m.nw, h);
     const [k1, k2] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n));
@@ -237,6 +271,7 @@ class SheetCarrier implements Carrier {
   }
 
   private rim(u: number, v: number): SurfacePoint {
+    if (this.compiled) return this.compiled.evaluate(2, u, v);
     const e = this.edge(u), h = this.shape.half, a = Math.PI * v, c = Math.cos(a), n = Math.sin(a);
     const normal = combine(c, e.n, n, e.out, 0, e.n), k = dot(e.bend, normal);
     const d1 = add(e.d1, combine(h * c, e.n1, h * n, e.out1, 0, e.n));
@@ -479,6 +514,8 @@ export function makeSheet(spec: SheetSpec): Made {
       return [y * DEG, y1 * DEG, y2 * DEG];
     },
     curl: { left: left * DEG, right: right * DEG },
+    compiled: baseRadius && tipRadius && !left && !right
+      ? compiledSheet({ length: L, baseRadius, tipRadius, thickness, position, direction, facing, width: { x: rows.map((r) => r.at), y: rows.map((r) => r.full) }, bend, sway, twist, cup }) : undefined,
   });
   const faults = carrier.faults();
   return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };

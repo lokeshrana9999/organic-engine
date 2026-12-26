@@ -7,7 +7,7 @@ import { MARKS, NO_CHART } from '../contract/types.ts';
 import type { CheckItem, CheckSubject, Issue, Vec3 } from '../contract/types.ts';
 import { STRAIGHT, creaseAt, opposite, pointNormal, turnAcross, turnAt, type Crease, type Edge, type Zone } from './crease.ts';
 import { capWitnesses, corner, partsOf, unionFind, type Prepared } from './prepare.ts';
-import { add, cross, distance, dot, length, mid, scale, sub, unit } from './vec.ts';
+import { add, cross, distance, dot, hypot, length, mid, scale, sub, unit } from './vec.ts';
 
 /** How far a vertex lies from the nearest join of its part, in mm and in local radii of that join. */
 interface Reach { ratio: number; mm: number; radius: number; triangle: number; join: string[] }
@@ -551,10 +551,9 @@ function radiusNear(m: Prepared, rings: readonly Ring[], edge: SeamEdge): number
 }
 
 function toSegment(p: Vec3, a: Vec3, b: Vec3): number {
-  const ab = sub(b, a);
-  const l = dot(ab, ab);
-  const t = l > 0 ? Math.min(1, Math.max(0, dot(sub(p, a), ab) / l)) : 0;
-  return distance(p, [a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]]);
+  const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], l = x * x + y * y + z * z;
+  const t = l > 0 ? Math.min(1, Math.max(0, ((p[0] - a[0]) * x + (p[1] - a[1]) * y + (p[2] - a[2]) * z) / l)) : 0;
+  return hypot(p[0] - (a[0] + t * x), p[1] - (a[1] + t * y), p[2] - (a[2] + t * z));
 }
 
 /** A corner of part a, near part b's middle: a place to look at when the two never meet. */

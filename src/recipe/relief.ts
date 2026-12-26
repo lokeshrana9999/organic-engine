@@ -45,8 +45,7 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
   let field: (chart: string, u: number, v: number) => number, wavelength: number;
   if (spec.pattern === 'veins') {
     const veins = veinField(spec.count, stalk);
-    // On the lower face, where real veins stand out.
-    field = (chart, u, v) => (chart === 'back' ? veins(1 - 2 * u, v) : 0);
+    field = (chart, u, v) => ((chart === 'back' && spec.side !== 'upper') || (chart === 'front' && spec.side !== 'lower') ? veins(1 - 2 * u, v) : 0);
     wavelength = length / spec.count;
   } else if (spec.pattern === 'ribs') {
     field = (_, u, v) => Math.cos(TAU * spec.count * u) * ends(v);
@@ -58,7 +57,7 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
     const cells = (mm: number): number => Math.max(3, Math.round((mm * spec.count) / 100));
     const bumps = bumpField(seed, id, cells(girth), cells(length));
     field = sheet
-      ? (chart, u, v) => (chart === 'rim' ? 0 : bumps(u, v) * ends(v) * step((1 - Math.abs(1 - 2 * u)) / 0.2) * step((v - stalk) / 0.1))
+      ? (chart, u, v) => (chart === 'rim' || (chart === 'back' && spec.side === 'upper') || (chart === 'front' && spec.side === 'lower') ? 0 : bumps(u, v) * ends(v) * step((1 - Math.abs(1 - 2 * u)) / 0.2) * step((v - stalk) / 0.1))
       : (_, u, v) => bumps(u, v) * ends(v);
     wavelength = 100 / spec.count;
   }

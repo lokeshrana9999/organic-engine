@@ -3,12 +3,12 @@
 
 node_modules/
 dist/
+native/target/
 coverage/
 *.log
 *.tsbuildinfo
 
-# Asset projects made with the engine, and rendered review images
-/projects/
+# Review images made while developing. Assets live in the agent's own output folder, never here
 /captures/
 
 .env

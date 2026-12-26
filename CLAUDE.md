@@ -11,6 +11,7 @@ The plan is `.claude/shipyard/plans/organic-engine.md`. Its decisions (D1 to D39
 - The recipe is the source of truth: float64, millimetres, right-handed, +Z up. Meshes are always derived.
 - Never write "valid", "passes" or a measured number into code comments or docs without the run that showed it.
 - No Blender, no paid APIs, no AI auto-riggers.
+- On the owner's PC, use at most 4 processor cores at a time. The engine's pools share that limit (`CORES` in `src/jobs/pool.ts`); run tests through `npm test`, which keeps to it.
 - Seed all randomness. The same recipe must give the same mesh.
 
 ## Where things stand

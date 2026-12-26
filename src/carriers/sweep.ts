@@ -7,6 +7,7 @@
 // route's twist-free frame, turned by the roll. At a pole the ring shrinks to a point, so du is
 // zero there, but dP/dphi / f = dQ/dphi is not: normal and curvature are built from that, and
 // stay exact right up to and at the pole.
+import type { Compiled } from '../compiled/index.ts';
 import type { FineZone, Carrier, CarrierKind, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
 import type { Route } from '../math/curve.ts';
 import type { Jet } from '../math/interpolate.ts';
@@ -45,6 +46,8 @@ export interface SweepShape {
   /** v values close enough together that neither a bend of the route nor a change of section hides between two. */
   stations: readonly number[];
   hold?: Hold;
+  /** The same surface in the compiled library, which is faster. */
+  compiled?: Compiled;
 }
 
 export const SWEEP_CHART = 'side';
@@ -56,15 +59,22 @@ const STEEP = 0.6;
 const SPLITS = 10;
 const TAU = 2 * Math.PI;
 
+type Ring = ReturnType<SweepCarrier['ringAt']>;
+const RINGS = 512;
+
 export class SweepCarrier implements Carrier {
   readonly part: string;
   readonly kind: CarrierKind;
   readonly charts: readonly Chart[];
+  readonly compiled?: Compiled;
   private readonly shape: SweepShape;
+  /** What a whole ring shares. Neighbouring vertices ask for the same `v`, and most of the work is in here. */
+  private readonly rings = new Map<number, Ring>();
 
   constructor(shape: SweepShape) {
     this.part = shape.part;
     this.kind = shape.kind;
+    this.compiled = shape.compiled;
     this.shape = { ...shape, stations: [...new Set([...shape.breaks, ...shape.stations])].sort((a, b) => a - b) };
     // Down the middle of the chart, u = 0.5, as the contract says.
     let along = 0;
@@ -84,11 +94,10 @@ export class SweepCarrier implements Carrier {
     return hold ? falloff(outline(v).s[0], hold.length, hold.fade) : 0;
   }
 
-  private evaluateAt(u: number, v: number): SurfacePoint {
+  /** @internal */
+  ringAt(v: number) {
     const { route, section, outline } = this.shape;
     const { s, f, ratio, capped = false } = outline(v), at = route.at(s[0]), { a, b, roll } = section(s[0], capped);
-    // u = 1 is u = 0: taking the same phase makes the seam exact, not just close.
-    const phi = TAU * (u === 1 ? 0 : u), c = Math.cos(phi), n = Math.sin(phi);
     const T = at.tangent, K = at.bend, J = at.bendRate;
 
     // The rolled frame and its first two derivatives by station.
@@ -98,7 +107,20 @@ export class SweepCarrier implements Carrier {
     const A1 = combine(roll[1], B, -ak, T, 0, K), B1 = combine(-roll[1], A, -bk, T, 0, K);
     const A2 = mad(combine(roll[2], B, -roll[1] * roll[1], A, -ak, K), T, -2 * roll[1] * bk - dot(A, J));
     const B2 = mad(combine(-roll[2], A, -roll[1] * roll[1], B, -bk, K), T, 2 * roll[1] * ak - dot(B, J));
+    return { s, f, ratio, at, a, b, T, K, A, B, A1, B1, A2, B2 };
+  }
 
+  private evaluateAt(u: number, v: number): SurfacePoint {
+    if (this.compiled) return this.compiled.evaluate(0, u, v);
+    let shared = this.rings.get(v);
+    if (!shared) {
+      shared = this.ringAt(v);
+      if (this.rings.size >= RINGS) this.rings.clear();
+      this.rings.set(v, shared);
+    }
+    const { s, f, ratio, at, a, b, T, K, A, B, A1, B1, A2, B2 } = shared;
+    // u = 1 is u = 0: taking the same phase makes the seam exact, not just close.
+    const phi = TAU * (u === 1 ? 0 : u), c = Math.cos(phi), n = Math.sin(phi);
     const Q = combine(a[0] * c, A, b[0] * n, B, 0, T), Qu = combine(-a[0] * n, A, b[0] * c, B, 0, T);
     const Qs = add(combine(a[1] * c, A, a[0] * c, A1, 0, T), combine(b[1] * n, B, b[0] * n, B1, 0, T));
     const Qus = add(combine(-a[1] * n, A, -a[0] * n, A1, 0, T), combine(b[1] * c, B, b[0] * c, B1, 0, T));

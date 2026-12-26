@@ -9,8 +9,8 @@ Two rules while the owner is away:
 
 | # | Step | What the owner decides | Done in the meantime | State |
 |---|---|---|---|---|
-| 1 | 12 | Whether the finished plant looks right | Not built yet | open |
-| 2 | 12 | How the stylised-to-realistic setting is expressed | Not built yet | open |
+| 1 | 12 | Whether the finished plant looks right | Provisional: built by a fresh agent with six sliders; three pictures sent on 2026-12-26, no answer yet | open |
+| 2 | 12 | How the stylised-to-realistic setting is expressed | Provisional: one number, `look`, from 0 to 1. It scales the irregularity of routes and leaves and the height of relief | open |
 | 3 | 13 | Whether the plant's opening clip looks right | Not built yet | open |
 | 4 | 4 | What "local radius" means at a join (D31) | Provisional: the mean distance of the seam from its middle, or half its greatest extent when it has ends. A declared radius over 1.1 times that is refused | open |
 | 5 | 4 | How small a rounding still counts as smooth (D31) | Provisional: turning within 2% of the seam radius counts as one crease, so a 30 degree fillet narrower than about a tenth of the radius does not pass | open |
@@ -24,6 +24,9 @@ Two rules while the owner is away:
 | 13 | 6 | Whether obstacles in the contract get `axis` and `elsewhere` | Both are optional questions the leaf solver asks; not in `src/contract/types.ts` | open |
 | 14 | 6 | Whether the contract gets a word for a hinge folded flat | Without it the fixture `hairpin-hinge` is refused, and the 41 of 41 mark is not met | open |
 | 15 | 6 | Whether the contract gets a bound on motion that is not straight between frames | Without it two gasket motions are accepted where the study says unresolved | open |
+| 16 | 11 | Whether the shorter slider test may stand in for D37's 9 positions and 50 mixes | Provisional: the design, both ends of each new slider, all at least, all at most and 4 seeded mixes. The answer says that places between are untested; the checker judges every position the owner lets go of | open |
+| 17 | 13 | What exact motion means inside a joint (D33) | Provisional: it is not defined there. Bones are measured against the exact motion everywhere outside the blend and the spread of its weights; the checker still judges the whole surface at every frame and between frames | open |
+| 18 | 13 | Which path a vertex takes between two frames of a clip | Provisional: a straight line at even speed. That is what the viewer plays and what is certified | open |
 
 ## Postponed until a whole plant builds
 
@@ -38,8 +41,17 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P5 | Leaf | Front-face leaves on stems of aspect 2.4 often undecided | Undecided is never valid |
 | P6 | Bud | Relief other than the study's veins grows the bud by 11 to 20%, not 10; dense relief can be refused or slow | Refusal |
 | P7 | Join | Steep, broad-based and shifted leaves, shallow forks undecided; notch on the leaf's rim at the strip's end | Undecided is never valid |
-| P8 | Flower | Petals stand 0.1 mm (at 42 mm petal length) off the seat that carries them instead of being joined to it. Tilt is limited to 45 degrees | Too narrow to see; the checker calls them apart, not joined |
+| P8 | Flower | A flower tilted 32 degrees at 45,000 vertices came back undecided at its join, the mesh being too coarse there to judge a crease. Tilt is limited to 45 degrees | Undecided is never valid; more vertices or another tilt |
 | P9 | Recipe | A joined part needs a fine mesh round the join, so a plant with eight leaves cannot go below about 39,000 vertices and exceeds D16's 30,000 triangles. The agent has to choose a higher count for it | The result names the count it reached; the finished check fails at the default |
 | P10 | Join | A branch wider than the flat side of an oval stem, a leaf under about 35 degrees and a leaf on a tip of 1.2 mm radius are refused or undecided | Refusal, or undecided, which is never valid |
+| P11 | Jobs | A job that is running cannot be called off by an agent; it ends by itself or at its time limit | The limit in `seconds` |
+| P12 | Recipe | Joins can take the count far past the one asked for (42,000 asked, 70,798 made), and the finished check then fails on the caller's own cap | The answer says so |
+| P13 | Relief | Fine veins vanish without a word when the mesh is too coarse to carry them; veins look soft and a stem's lower end blunt | Rendering shows it |
+| P14 | Recipe | `look` also changes how a flower's petals fit, which its help does not say | The check on every edit |
+| P15 | Refusals | A graze between a stem and one leaf did not name the other leaf that caused it | The place is given |
+| P16 | Missing | Stamens, a ground, and a way for an agent to see a slider position without saving it | Not in the plan |
+| P17 | Join | A limb near the rounded end of a body (at 0.78 of a body whose last section is at 0.8) was refused after 48 s; at 0.72 it is valid | Refusal |
+| P18 | Clips | A clip's kept film does not carry the engine's version, so after an engine update that changes meshes an old film may play on a new mesh | Delete the asset's `cache` folder after an update |
+| P19 | Compiled library | It hands over to TypeScript when a strip folds, but not if it stops with an internal fault. None was seen | The build ends with an error and nothing is marked valid |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

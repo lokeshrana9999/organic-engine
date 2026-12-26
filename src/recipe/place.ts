@@ -1,5 +1,6 @@
 // Where parts sit: the frame a part grows in, and a carrier moved, turned and resized as a whole.
 import type { Carrier, Chart, FineZone, Mesh, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
+import { IssueError } from '../carriers/index.ts';
 import { DEG, add, combine, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
 
 /** A right-handed frame on a parent: `along` is the way it grows, `out` points away from its middle. */
@@ -26,14 +27,25 @@ const middle = (c: Carrier, v: number): Vec3 => {
 };
 
 /** The frame at a place on a swept part. At the tip the frame points straight on. */
-export function frameOn(parent: Carrier, at: number, around: number): Frame {
+export function frameOn(parent: Carrier, at: number, around: number, aside = 0): Frame {
   const u = ((around / 360) % 1 + 1) % 1, id = parent.charts[0].id, tip = at > 1 - 1e-6, foot = at < 1e-6;
   // Close to an end the rings shrink to a point, so the direction is read a little further in.
   const v = Math.min(0.97, Math.max(0.03, at)), a = middle(parent, v - 0.01), b = middle(parent, v + 0.01);
   const along = unit(sub(b, a)), here = tip || foot ? parent.evaluate(id, 0, tip ? 1 : 0).point : middle(parent, at);
   const spoke = reject(sub(parent.evaluate(id, u, v).point, middle(parent, v)), along), out = unit(spoke);
   const way = foot ? mul(along, -1) : along;
-  return { origin: here, along: way, out, side: cross(way, out), depth: tip || foot ? 0 : len(reject(sub(parent.evaluate(id, u, at).point, here), along)), girth: len(reject(sub(parent.evaluate(id, u, Math.min(0.9, Math.max(0.1, at))).point, middle(parent, Math.min(0.9, Math.max(0.1, at)))), along)) };
+  const frame: Frame = { origin: here, along: way, out, side: cross(way, out), depth: tip || foot ? 0 : len(reject(sub(parent.evaluate(id, u, at).point, here), along)), girth: len(reject(sub(parent.evaluate(id, u, Math.min(0.9, Math.max(0.1, at))).point, middle(parent, Math.min(0.9, Math.max(0.1, at)))), along)) };
+  if (!aside || tip || foot) return frame;
+  // Moved to the side, the way out is the far crossing of a straight line with the section there.
+  const ring = Array.from({ length: 129 }, (_, i) => { const p = reject(sub(parent.evaluate(id, (i % 128) / 128, at).point, here), along); return { out: dot(p, out), side: dot(p, frame.side) - aside }; });
+  let depth = -Infinity, reach = 0;
+  for (let i = 0; i < 128; i++) {
+    const [a1, b1] = [ring[i], ring[i + 1]];
+    reach = Math.max(reach, Math.sign(aside) * (a1.side + aside));
+    if ((a1.side > 0) !== (b1.side > 0)) depth = Math.max(depth, a1.out + ((b1.out - a1.out) * a1.side) / (a1.side - b1.side));
+  }
+  if (!(depth > 0)) throw new IssueError({ code: 'beside-the-part', message: `A shift of ${aside} mm to the side leaves '${parent.part}', which reaches ${reach.toFixed(1)} mm there.`, parts: [parent.part], observed: Math.abs(aside), limit: reach, unit: 'mm' });
+  return { ...frame, origin: mad(here, frame.side, aside), depth };
 }
 
 /** The direction at an angle away from the way the parent grows, and the one square to it, on the side of growth. */

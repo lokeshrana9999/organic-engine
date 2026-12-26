@@ -1,12 +1,21 @@
-# Handoff: the organic engine, paused in the middle of Phase B
+# Handoff: the organic engine
 
-Steps 1 to 3 of 15 are done, steps 4 to 6 are built but not closed, and steps 7 to 15 are not started. The owner stopped the Phase B agents on 2026-12-26 at about 14:15 IST to move the work to a Claude Project. The code is on branch `phase-b`. `main` holds only the plan, the research and the project rules.
+Phases A to D and the clips of Phase E are built and in `main`. On 2026-12-26 the owner dropped the animal test and asked for the final test, push and merge. The section "history" below describes the pause in Phase B; its open work is done or listed in `.claude/shipyard/plans/organic-engine-deferred.md`.
+
+## open work
+
+1. The animal test (steps 14 and 15) is **unfinished and dropped by the owner**. A deer with a walk clip reached a valid revision, but has no sliders, was never marked finished and had neither of the two reviews of D24. Everything the engine offers for creatures stays in. The trial asset is not in the repo. Don't take it up again unless the owner asks.
+2. The finished plant's opening clip is not made; its look, and the plant's, are the owner's to approve (rows 1 and 3 of the deferred file).
+3. The slider test on the finished plant takes 2.8 minutes, 11.6 before the five speedups (`research/10-speed.md`). The speed study's step 6, the rest of joining in Rust, was not wanted.
+4. Rows of the deferred file, postponed faults P1 to P19 among them.
+
+After changing `native/`, run `npm run compiled` (needs Rust with its WebAssembly target).
 
 ## read first
 
 1. `CLAUDE.md`: the project's rules, including the one on creature images.
 2. `.claude/shipyard/plans/organic-engine.md`: the approved plan. Its decisions bind; new deviations go under `## deviations`.
-3. `.claude/shipyard/plans/organic-engine-deferred.md`: 15 decisions waiting for the owner. None is approved.
+3. `.claude/shipyard/plans/organic-engine-deferred.md`: decisions waiting for the owner. None is approved.
 4. `research/04` to `research/07`: what Phase B measured.
 
 ## how the owner wants the work done
@@ -18,10 +27,14 @@ These come from the owner's messages in the first chat.
 - Never show the owner an image, viewer page or screen of a creature. Written descriptions are fine. Two review subagents approve the creature (D24); the owner approves the plant.
 - Everything stays private. Deleting the repo or making it public needs the owner's yes.
 - Report missed marks as missed.
-- Merge to `main` only after tests and review pass (D27). Phase A isn't merged for that reason.
+- Merge to `main` only after tests and review pass (D27).
 - Start commit messages with what changed, and end them with the co-author line the session gives.
 
-## where each part stands
+# History: the pause in Phase B
+
+Everything from here on is as it was on 2026-12-26 in the first chat.
+
+## where each part stood
 
 | Part | Code | State |
 |---|---|---|

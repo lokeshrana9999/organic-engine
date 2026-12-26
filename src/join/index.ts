@@ -8,6 +8,7 @@
 // New points on a part lie on its exact shape and carry the address found there; only the rounding has none. A strip
 // that folds or does not fit is tried again narrower. What comes out has been looked at for holes and turned
 // triangles, but only the checker can say that it is valid.
+import { compiledOf, compiledStrip } from '../compiled/index.ts';
 import { MARKS, NO_CHART } from '../contract/types.ts';
 import type { Issue, Mesh, Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, len, mul, sub } from '../math/vec.ts';
@@ -42,10 +43,63 @@ class Misfit extends Error {}
 export const manifoldJoin: JoinMethod = { name: 'Manifold union with a rounded seam', join };
 
 function join(input: JoinInput): JoinResult {
+  const layout = layOut(input);
+  if (layout.status !== 'ok') return layout;
+  const { a: { mesh: a }, b: { mesh: b } } = input, made = patchOf(input, layout.layout);
+  if (made.status !== 'ok') return made;
+  const whole = putTogether([a, b], [made.patch]);
+  if (whole.mesh) return { status: 'ok', mesh: whole.mesh, issues: [] };
+  return { status: 'infeasible', issues: [noRoom(input, layout.layout, whole.why)] };
+}
+
+/**
+ * The curve where two parts cross and the strips along it, one for each width of the blend, made when asked for. They follow
+ * from the exact shapes and from where the search began, so meshes of the same two parts made for other purposes can share them.
+ */
+export interface Layout { shapes: readonly [Shape, Shape]; seams: readonly Seam[]; strips(reach: number): readonly Strip[] | undefined }
+
+/** What a join takes away from two meshes and what it puts there. It needs no other join, so each can be made and kept alone. */
+export interface Patch {
+  meshes: readonly [Mesh, Mesh];
+  /** Triangles that go, of either mesh. */
+  dropped: readonly [Uint32Array, Uint32Array];
+  /** New vertices; `side` says to which part each belongs and `point` which of them are one point. */
+  position: Float64Array; normal: Float64Array; uv: Float64Array; bend: Float64Array; chart: Uint16Array; side: Uint8Array; point: Uint32Array;
+  points: number;
+  /** Corners of the new triangles: a new vertex, or -1 - v for vertex v of the mesh on the triangle's side. */
+  corners: Int32Array;
+  sides: Uint8Array;
+  /** The number of each part in its mesh. */
+  parts: readonly [number, number];
+  /** Its place in REACHES. */
+  reach: number;
+}
+type Made<T> = ({ status: 'ok' } & T) | { status: 'invalid-input' | 'infeasible'; issues: Issue[] };
+
+const noRoom = ({ join: j }: JoinInput, { seams }: Layout, why: string): Issue => ({
+  code: 'no-room-for-blend', message: `No rounding of any width fits here: ${why}.`, parts: [j.a, j.b], at: seams[0].at(0)?.p, observed: j.radius, limit: j.radius, unit: 'mm', hint: 'Use shorter edges, or keep other joins and tight bends further away.',
+});
+
+const partsOf = ({ a, b, join: j }: JoinInput): [number, number] => [a.mesh.parts.findIndex((p) => p.name === j.a), b.mesh.parts.findIndex((p) => p.name === j.b)];
+
+/** Unites the two meshes, or says why that cannot be. */
+function united({ a, b, join: j }: JoinInput): Made<{ union: Union }> {
+  const parts = [j.a, j.b];
+  let union: Union;
+  try {
+    union = unite(a.mesh, b.mesh);
+  } catch (error) {
+    return { status: 'invalid-input', issues: [{ code: 'not-a-solid', message: `The union could not be made: ${error instanceof Error ? error.message : String(error)}`, parts }] };
+  }
+  if (union.loops.length) return { status: 'ok', union };
+  return { status: 'infeasible', issues: [{ code: 'parts-do-not-cross', message: `'${j.a}' and '${j.b}' do not cross, so there is nothing to join.`, parts, hint: 'Move one so that it reaches into the other.' }] };
+}
+
+export function layOut(input: JoinInput): Made<{ layout: Layout }> {
   const { join: j, edge } = input, sides = [input.a, input.b], names = [j.a, j.b];
   const issues: Issue[] = [];
   const refuse = (code: string, message: string, more: Partial<Issue> = {}): void => { issues.push({ code, message, parts: names, ...more }); };
-  const parts = sides.map(({ mesh }, i) => mesh.parts.findIndex((p) => p.name === names[i]));
+  const parts = partsOf(input);
   if (!(j.radius > 0 && Number.isFinite(j.radius))) refuse('bad-radius', 'The radius of a join must be above 0.', { observed: j.radius, limit: 0, unit: 'mm' });
   if (!(edge > 0 && Number.isFinite(edge))) refuse('bad-edge', 'The edge length must be above 0.', { observed: edge, limit: 0, unit: 'mm' });
   const twice = input.a.mesh.parts.find((p) => input.b.mesh.parts.some((q) => q.name === p.name));
@@ -59,51 +113,57 @@ function join(input: JoinInput): JoinResult {
   });
   if (issues.length) return { status: 'invalid-input', issues };
 
-  let united: Union;
-  try {
-    united = unite(input.a.mesh, input.b.mesh);
-  } catch (error) {
-    refuse('not-a-solid', `The union could not be made: ${error instanceof Error ? error.message : String(error)}`);
-    return { status: 'invalid-input', issues };
-  }
-  if (!united.loops.length) {
-    refuse('parts-do-not-cross', `'${j.a}' and '${j.b}' do not cross, so there is nothing to join.`, { hint: 'Move one so that it reaches into the other.' });
-    return { status: 'infeasible', issues };
-  }
+  const got = united(input);
+  if (got.status !== 'ok') return got;
   const shapes = sides.map(({ mesh, carrier }, i) => new Shape(carrier as NonNullable<typeof carrier>, mesh, parts[i], edge)) as [Shape, Shape];
   const seams: Seam[] = [];
-  for (const loop of united.loops) {
+  for (const loop of got.union.loops) {
     const seam = Seam.from(loop, shapes, j.radius, edge);
     if (seam) seams.push(seam);
     else refuse('no-clean-crossing', 'The surfaces only graze each other here, or cross where another part is in the way.', { at: loop[0], hint: 'Let one reach deeper into the other, or meet it at a steeper angle.' });
   }
   if (issues.length) return { status: 'infeasible', issues };
+  const known = new Map<number, Strip[] | undefined>(), compiled = shapes.map((s) => compiledOf(s.carrier));
+  const lay = (seam: Seam, loop: readonly Vec3[], reach: number): Strip | undefined => {
+    const [p, q] = compiled;
+    const made = p && q && compiledStrip([{ shape: p, mesh: input.a.mesh, part: parts[0] }, { shape: q, mesh: input.b.mesh, part: parts[1] }], loop, j.radius, reach, edge);
+    return made ?? layStrip(seam, shapes, reach, edge);
+  };
+  const strips = (reach: number): Strip[] | undefined => {
+    if (!known.has(reach)) {
+      const made = seams.map((seam, i) => lay(seam, got.union.loops[i], reach));
+      known.set(reach, made.every((x) => x) ? made as Strip[] : undefined);
+    }
+    return known.get(reach);
+  };
+  return { status: 'ok', layout: { shapes, seams, strips } };
+}
 
-  let why = '';
-  for (const share of REACHES) {
+/** The widest patch that fits, at the reach numbered `from` or a narrower one. */
+export function patchOf(input: JoinInput, layout: Layout, from = 0): Made<{ patch: Patch }> {
+  const got = united(input);
+  if (got.status !== 'ok') return got;
+  let why = 'the ones beside it are in the way';
+  for (let reach = from; reach < REACHES.length; reach++) {
     try {
-      return { status: 'ok', mesh: build(input, parts, united, shapes, seams, share * MARKS.bandRadii * j.radius), issues: [] };
+      return { status: 'ok', patch: build(input, got.union, layout, reach) };
     } catch (error) {
       if (!(error instanceof Misfit)) throw error;
       why = error.message;
     }
   }
-  refuse('no-room-for-blend', `No rounding of any width fits here: ${why}.`, { at: seams[0].at(0)?.p, observed: j.radius, limit: j.radius, unit: 'mm', hint: 'Use shorter edges, or keep other joins and tight bends further away.' });
-  return { status: 'infeasible', issues };
+  return { status: 'infeasible', issues: [noRoom(input, layout, why)] };
 }
 
-/** The joined mesh for one width of the blend. Throws a Misfit when that width does not work out. */
-function build({ a, b, edge }: JoinInput, parts: readonly number[], united: Union, shapes: readonly [Shape, Shape], seams: readonly Seam[], reach: number): Mesh {
-  const meshes = [a.mesh, b.mesh], points: Point[] = [], triangles: Triangle[] = [];
-  const strips = seams.map((seam) => {
-    const strip = layStrip(seam, shapes, reach, edge);
-    if (!strip) throw new Misfit('the strip along the seam folds');
-    return strip;
-  });
+/** The patch for one width of the blend. Throws a Misfit when that width does not work out. */
+function build(input: JoinInput, united: Union, { shapes, seams, strips: laid }: Layout, reach: number): Patch {
+  const { a, b, edge } = input, meshes = [a.mesh, b.mesh] as const, parts = partsOf(input), points: Point[] = [], triangles: Triangle[] = [];
+  const strips = laid(REACHES[reach] * MARKS.bandRadii * input.join.radius);
+  if (!strips) throw new Misfit('the strip along the seam folds');
   const grids = strips.map((strip) => addStrip(strip, points, triangles));
 
   const kept = meshes.map((mesh, side) => {
-    const keep = clear(mesh, united.whole[side], parts[side], strips, side, ROOM * edge);
+    const keep = clear(mesh, united.whole[side], parts[side], strips, side, ROOM * edge), old = oldPoints(mesh, parts[side]);
     const known = new Map<number, number>(), holes = holesOf(mesh, keep);
     if (holes.length !== seams.length) throw new Misfit('the mesh around the seam does not open into one ring for each crossing');
     const free = new Set(grids.map((_, i) => i));
@@ -116,7 +176,7 @@ function build({ a, b, edge }: JoinInput, parts: readonly number[], united: Unio
         const id = mesh.pointId[v];
         if (!known.has(id)) {
           known.set(id, points.length);
-          points.push(oldPoint(mesh, id, parts[side], side, shapes[side]));
+          points.push(oldPoint(mesh, old.get(id), side, shapes[side]));
         }
         return known.get(id) as number;
       });
@@ -128,7 +188,7 @@ function build({ a, b, edge }: JoinInput, parts: readonly number[], united: Unio
   });
   const split = splitAtBorders(points, triangles, shapes);
   inspect(points, split);
-  return emit(meshes, parts, kept, points, split, shapes);
+  return packed(meshes, parts, kept, points, split, shapes, reach);
 }
 
 function addStrip({ rows, middle }: Strip, points: Point[], triangles: Triangle[]): number[][] {
@@ -194,11 +254,11 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
     });
     if (corner || passes()) drop(t);
   }
-  const across = new Map<string, number>(), id = (i: number): number => mesh.pointId[mesh.indices[i]], after = (i: number): number => (i % 3 === 2 ? i - 2 : i + 1);
-  for (let i = 0; i < mesh.indices.length; i++) across.set(`${id(i)},${id(after(i))}`, Math.floor(i / 3));
+  const across = new Map<number, number>(), id = (i: number): number => mesh.pointId[mesh.indices[i]], after = (i: number): number => (i % 3 === 2 ? i - 2 : i + 1);
+  for (let i = 0; i < mesh.indices.length; i++) across.set(id(i) * PAIR + id(after(i)), Math.floor(i / 3));
   const open = Array.from(whole.keys()).filter((t) => !whole[t]);
   for (let t = open.pop(); t !== undefined; t = open.pop()) for (let k = 0; k < 3; k++) {
-    const u = across.get(`${id(after(3 * t + k))},${id(3 * t + k)}`);
+    const u = across.get(id(after(3 * t + k)) * PAIR + id(3 * t + k));
     if (u === undefined || !keep[u]) continue;
     drop(u);
     open.push(u);
@@ -215,14 +275,17 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
   }
 }
 
+/** Two point numbers as one: a * PAIR + b. Exact for up to 67 million points. */
+const PAIR = 2 ** 26;
+
 /** Edges of the kept triangles with nothing kept on their other side, as two vertices each. */
 function borderOf(mesh: Mesh, keep: Uint8Array): [number, number][] {
-  const edges = new Map<string, [number, number]>();
+  const edges = new Map<number, [number, number]>();
   for (let i = 0; i < mesh.indices.length; i++) if (keep[Math.floor(i / 3)]) {
     const x = mesh.indices[i], y = mesh.indices[i % 3 === 2 ? i - 2 : i + 1];
-    edges.set(`${mesh.pointId[x]},${mesh.pointId[y]}`, [x, y]);
+    edges.set(mesh.pointId[x] * PAIR + mesh.pointId[y], [x, y]);
   }
-  return [...edges.values()].filter(([x, y]) => !edges.has(`${mesh.pointId[y]},${mesh.pointId[x]}`));
+  return [...edges.values()].filter(([x, y]) => !edges.has(mesh.pointId[y] * PAIR + mesh.pointId[x]));
 }
 
 function holesOf(mesh: Mesh, keep: Uint8Array): number[][] {
@@ -239,10 +302,19 @@ function holesOf(mesh: Mesh, keep: Uint8Array): number[][] {
   return out;
 }
 
-function oldPoint(mesh: Mesh, id: number, part: number, side: number, shape: Shape): Point {
-  const old: number[] = [];
-  for (let v = 0; v < mesh.pointId.length; v++) if (mesh.pointId[v] === id && mesh.vertexPart[v] === part && mesh.vertexChart[v] !== NO_CHART) old.push(v);
-  if (!old.length) throw new Misfit('another join is too near');
+/** The vertices at each point of a mesh that lie on the part itself. */
+function oldPoints(mesh: Mesh, part: number): Map<number, number[]> {
+  const out = new Map<number, number[]>();
+  for (let v = 0; v < mesh.pointId.length; v++) {
+    if (mesh.vertexPart[v] !== part || mesh.vertexChart[v] === NO_CHART) continue;
+    const here = out.get(mesh.pointId[v]);
+    if (here) here.push(v); else out.set(mesh.pointId[v], [v]);
+  }
+  return out;
+}
+
+function oldPoint(mesh: Mesh, old: number[] | undefined, side: number, shape: Shape): Point {
+  if (!old) throw new Misfit('another join is too near');
   const spots = old.map((v): Spot => {
     const chart = mesh.vertexChart[v], u = mesh.uv[2 * v], w = mesh.uv[2 * v + 1];
     return { chart, u, v: w, s: shape.carrier.evaluate(shape.carrier.charts[chart].id, u, w) };
@@ -307,60 +379,95 @@ function inspect(points: readonly Point[], triangles: readonly Triangle[]): void
   }
 }
 
-/** Old vertices first, in their old order and with their old bytes, then the new ones. */
-function emit(meshes: readonly Mesh[], parts: readonly number[], kept: readonly Uint8Array[], points: readonly Point[], triangles: readonly Triangle[], shapes: readonly [Shape, Shape]): Mesh {
-  const position: number[] = [], normal: number[] = [], uv: number[] = [], bend: number[] = [], chart: number[] = [], part: number[] = [], point: number[] = [], indices: number[] = [], owner: number[] = [];
-  const first = [0, meshes[0].parts.length];
-  const put = (p: Vec3, n: Vec3, k: number, at: { chart: number; u: number; v: number } | undefined, name: number, id: number): number => {
-    position.push(...p);
-    normal.push(...n);
-    uv.push(at?.u ?? 0, at?.v ?? 0);
-    bend.push(k);
-    chart.push(at?.chart ?? NO_CHART);
-    part.push(name);
-    return point.push(id) - 1;
-  };
-  let ids = 0;
-  const placed = meshes.map((mesh, side) => {
-    const used = new Uint8Array(mesh.pointId.length), to = new Int32Array(used.length).fill(-1), welded = new Map<number, number>();
-    for (let i = 0; i < mesh.indices.length; i++) if (kept[side][Math.floor(i / 3)]) used[mesh.indices[i]] = 1;
-    for (let v = 0; v < used.length; v++) {
-      if (!used[v]) continue;
-      const id = welded.get(mesh.pointId[v]) ?? ids++;
-      welded.set(mesh.pointId[v], id);
-      const at = { chart: mesh.vertexChart[v], u: mesh.uv[2 * v], v: mesh.uv[2 * v + 1] };
-      to[v] = put(placeOf(mesh, v), [mesh.surfaceNormals[3 * v], mesh.surfaceNormals[3 * v + 1], mesh.surfaceNormals[3 * v + 2]], mesh.bend[v], at, first[side] + mesh.vertexPart[v], id);
-    }
-    for (let i = 0; i < mesh.indices.length; i++) if (kept[side][Math.floor(i / 3)]) {
-      indices.push(to[mesh.indices[i]]);
-      if (i % 3 === 0) owner.push(first[side] + mesh.trianglePart[i / 3]);
-    }
-    return { to, welded };
-  });
-
+/** The patch as plain arrays, which take a tenth of the memory of the points and hold on to no shapes. */
+function packed(meshes: Patch['meshes'], parts: Patch['parts'], kept: readonly Uint8Array[], points: readonly Point[], triangles: readonly Triangle[], shapes: readonly [Shape, Shape], reach: number): Patch {
+  const position: number[] = [], normal: number[] = [], uv: number[] = [], bend: number[] = [], chart: number[] = [], sides: number[] = [], point: number[] = [];
   const own = new Map<number, number>(), made = new Map<string, number>();
-  const idOf = (i: number): number => {
-    const { old, side } = points[i];
-    if (old) return placed[side].welded.get(meshes[side].pointId[old[0]]) as number;
-    if (!own.has(i)) own.set(i, ids++);
-    return own.get(i) as number;
-  };
   const vertex = (i: number, spot: number): number => {
-    const { p, normal: n, spots, bend: k, old, side } = points[i], key = `${i},${spot}`, at = spots[spot];
-    if (old && placed[side].to[old[spot]] >= 0) return placed[side].to[old[spot]];
-    if (!made.has(key)) made.set(key, put(p, at?.s.normal ?? n, at ? Math.max(0, at.s.curvature[0]) : k, at, first[side] + parts[side], idOf(i)));
-    return made.get(key) as number;
+    const { p, normal: n, spots, bend: k, old, side } = points[i], key = `${i},${spot}`, at = spots[spot], known = made.get(key);
+    if (old) return -1 - old[spot];
+    if (known !== undefined) return known;
+    if (!own.has(i)) own.set(i, own.size);
+    position.push(...p);
+    normal.push(...(at?.s.normal ?? n));
+    uv.push(at?.u ?? 0, at?.v ?? 0);
+    bend.push(at ? Math.max(0, at.s.curvature[0]) : k);
+    chart.push(at?.chart ?? NO_CHART);
+    sides.push(side);
+    made.set(key, point.length);
+    return point.push(own.get(i) as number) - 1;
   };
-  for (const { side, v } of triangles) {
+  const corners = triangles.flatMap(({ v }) => {
     const pick = oneSheet(v.map((i) => points[i].spots), shapes[points[v[0]].side]);
-    indices.push(vertex(v[0], pick[0]), vertex(v[1], pick[1]), vertex(v[2], pick[2]));
-    owner.push(first[side] + parts[side]);
-  }
-  return closed({
-    units: 'mm', parts: meshes.flatMap((m) => m.parts), positions: Float64Array.from(position), indices: Uint32Array.from(indices),
-    trianglePart: Uint16Array.from(owner), vertexPart: Uint16Array.from(part), vertexChart: Uint16Array.from(chart), uv: Float64Array.from(uv),
-    pointId: Uint32Array.from(point), surfaceNormals: Float64Array.from(normal), relief: new Float64Array(point.length), bend: Float64Array.from(bend),
+    return v.map((i, k) => vertex(i, pick[k]));
   });
+  const gone = (keep: Uint8Array): Uint32Array => Uint32Array.from(Array.from(keep.keys()).filter((t) => !keep[t]));
+  return {
+    meshes, parts, reach, dropped: [gone(kept[0]), gone(kept[1])], points: own.size,
+    position: Float64Array.from(position), normal: Float64Array.from(normal), uv: Float64Array.from(uv), bend: Float64Array.from(bend), chart: Uint16Array.from(chart), side: Uint8Array.from(sides), point: Uint32Array.from(point),
+    corners: Int32Array.from(corners), sides: Uint8Array.from(triangles, (t) => t.side),
+  };
+}
+
+/**
+ * All meshes with every patch put in: old vertices first, in their old order and with their old bytes, then the new ones.
+ * Two patches that want the same triangle do not fit; `clash` is the later one.
+ */
+export function putTogether(meshes: readonly Mesh[], patches: readonly Patch[]): { mesh: Mesh; why?: undefined; clash?: undefined } | { mesh?: undefined; why: string; clash?: number } {
+  const place = new Map(meshes.map((m, i) => [m, i])), at = patches.map((p) => p.meshes.map((m) => place.get(m) as number)), gone = meshes.map((m) => new Uint8Array(m.trianglePart.length)), used = meshes.map((m) => new Uint8Array(m.pointId.length));
+  for (const [n, { dropped }] of patches.entries()) for (const side of [0, 1]) for (const t of dropped[side]) {
+    if (gone[at[n][side]][t]) return { why: 'another join is too near', clash: n };
+    gone[at[n][side]][t] = 1;
+  }
+  meshes.forEach(({ indices }, k) => { for (let i = 0; i < indices.length; i++) if (!gone[k][Math.floor(i / 3)]) used[k][indices[i]] = 1; });
+  for (const [n, { corners, sides }] of patches.entries()) corners.forEach((c, i) => { if (c < 0) used[at[n][sides[Math.floor(i / 3)]]][-1 - c] = 1; });
+
+  const sum = (of: number[]): number => of.reduce((x, y) => x + y, 0);
+  const nv = sum(used.map((u) => u.reduce((x, y) => x + y, 0))) + sum(patches.map((p) => p.point.length)), nt = sum(gone.map((g) => g.length - g.reduce((x, y) => x + y, 0))) + sum(patches.map((p) => p.sides.length));
+  const parts = meshes.flatMap((m) => m.parts), first = meshes.map((_, k) => sum(meshes.slice(0, k).map((m) => m.parts.length)));
+  const mesh: Mesh = {
+    units: 'mm', parts, positions: new Float64Array(3 * nv), indices: new Uint32Array(3 * nt), trianglePart: new Uint16Array(nt), vertexPart: new Uint16Array(nv), vertexChart: new Uint16Array(nv),
+    uv: new Float64Array(2 * nv), pointId: new Uint32Array(nv), surfaceNormals: new Float64Array(3 * nv), relief: new Float64Array(nv), bend: new Float64Array(nv),
+  };
+  let v = 0, t = 0, ids = 0;
+  const to = meshes.map((m, k) => {
+    const mine = new Int32Array(m.pointId.length), welded = new Map<number, number>();
+    for (let i = 0; i < mine.length; i++) {
+      if (!used[k][i]) continue;
+      const id = welded.get(m.pointId[i]) ?? ids++;
+      welded.set(m.pointId[i], id);
+      for (let d = 0; d < 3; d++) { mesh.positions[3 * v + d] = m.positions[3 * i + d]; mesh.surfaceNormals[3 * v + d] = m.surfaceNormals[3 * i + d]; }
+      mesh.uv[2 * v] = m.uv[2 * i];
+      mesh.uv[2 * v + 1] = m.uv[2 * i + 1];
+      mesh.bend[v] = m.bend[i];
+      mesh.vertexChart[v] = m.vertexChart[i];
+      mesh.vertexPart[v] = first[k] + m.vertexPart[i];
+      mesh.pointId[v] = id;
+      mine[i] = v++;
+    }
+    for (let i = 0; i < gone[k].length; i++) {
+      if (gone[k][i]) continue;
+      for (let c = 0; c < 3; c++) mesh.indices[3 * t + c] = mine[m.indices[3 * i + c]];
+      mesh.trianglePart[t++] = first[k] + m.trianglePart[i];
+    }
+    return mine;
+  });
+  for (const [n, p] of patches.entries()) {
+    const start = v, part = [0, 1].map((side) => first[at[n][side]] + p.parts[side]);
+    mesh.positions.set(p.position, 3 * v);
+    mesh.surfaceNormals.set(p.normal, 3 * v);
+    mesh.uv.set(p.uv, 2 * v);
+    mesh.bend.set(p.bend, v);
+    mesh.vertexChart.set(p.chart, v);
+    for (let i = 0; i < p.point.length; i++, v++) { mesh.vertexPart[v] = part[p.side[i]]; mesh.pointId[v] = ids + p.point[i]; }
+    ids += p.points;
+    for (let i = 0; i < p.sides.length; i++) {
+      for (let c = 0; c < 3; c++) { const x = p.corners[3 * i + c]; mesh.indices[3 * t + c] = x < 0 ? to[at[n][p.sides[i]]][-1 - x] : start + x; }
+      mesh.trianglePart[t++] = part[p.sides[i]];
+    }
+  }
+  const why = leak(mesh, ids);
+  return why ? { why } : { mesh };
 }
 
 /** For each corner, which of its addresses to use so that all three lie on one sheet. The first ones where there is no such choice, as on the blend. */
@@ -373,14 +480,17 @@ function oneSheet(spots: readonly Spot[][], shape: Shape): number[] {
   return [0, 0, 0];
 }
 
-/** Every edge must have exactly one triangle on each side. */
-function closed(mesh: Mesh): Mesh {
-  const edges = new Set<string>(), at = (i: number): number => mesh.pointId[mesh.indices[i]];
-  for (let i = 0; i < mesh.indices.length; i++) {
-    const key = `${at(i)},${at(i % 3 === 2 ? i - 2 : i + 1)}`;
-    if (edges.has(key)) throw new Misfit('the surface would branch');
-    edges.add(key);
+/** Every edge must have exactly one triangle on each side; says what is wrong where one has not. Edges are listed by their first point. */
+function leak({ indices, pointId }: Mesh, points: number): string | undefined {
+  const start = new Uint32Array(points + 1), to = new Uint32Array(indices.length), at = (i: number): number => pointId[indices[i]], after = (i: number): number => at(i % 3 === 2 ? i - 2 : i + 1);
+  for (let i = 0; i < indices.length; i++) start[at(i) + 1]++;
+  for (let i = 0; i < points; i++) start[i + 1] += start[i];
+  const end = start.slice(), has = (x: number, y: number): boolean => { for (let k = start[x]; k < end[x]; k++) if (to[k] === y) return true; return false; };
+  for (let i = 0; i < indices.length; i++) {
+    const x = at(i), y = after(i);
+    if (has(x, y)) return 'the surface would branch';
+    to[end[x]++] = y;
   }
-  for (const key of edges) if (!edges.has(key.split(',').reverse().join(','))) throw new Misfit('the surface would have a hole');
-  return mesh;
+  for (let i = 0; i < indices.length; i++) if (!has(after(i), at(i))) return 'the surface would have a hole';
+  return undefined;
 }

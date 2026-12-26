@@ -2,3 +2,4 @@
 vendor/study/** -text
 Engine-Study/** -text
 handoff/phase-b/scripts/** -text
+*.wasm binary

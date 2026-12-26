@@ -7,6 +7,8 @@ export type Field =
   | { is: 'choice'; help: string; values: readonly string[]; fallback?: string }
   | { is: 'flag'; help: string; fallback?: boolean }
   | { is: 'name'; help: string; fallback?: string }
+  /** '#rrggbb'. Never changes the shape. */
+  | { is: 'colour'; help: string; fallback: string }
   | { is: 'vector'; help: string; fallback?: readonly [number, number, number] }
   /** One value, or [position 0..1, value] stations. */
   | { is: 'profile'; help: string; min: number; max: number; unit?: Unit; fallback?: number }
@@ -39,6 +41,7 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
     case 'choice': return field.values.includes(value as string) ? value : refuse('unknown-choice', `${path} must be one of ${field.values.join(', ')}, got ${show(value)}.`);
     case 'flag': return typeof value === 'boolean' ? value : refuse('not-a-flag', `${path} must be true or false, got ${show(value)}.`);
     case 'name': return typeof value === 'string' && NAME.test(value) ? value : refuse('bad-name', `${path} must be a name: a letter, then up to 39 letters, digits, - or _. Got ${show(value)}.`);
+    case 'colour': return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : refuse('not-a-colour', `${path} must be a colour such as '#4f8f3e', got ${show(value)}.`);
     case 'vector':
       if (!Array.isArray(value) || value.length !== 3) return refuse('not-a-vector', `${path} must be [x, y, z] in mm, got ${show(value)}.`);
       return value.map((x, i) => number(x, `${path}[${i}]`, { min: -1e6, max: 1e6 }));
@@ -72,6 +75,7 @@ export function explain(field: Field): unknown {
     case 'choice': return `${field.values.join(' | ')}, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'flag': return `true | false, default ${field.fallback}. ${help}`;
     case 'name': return `name, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
+    case 'colour': return `'#rrggbb', default ${field.fallback}. ${help}`;
     case 'vector': return `[x, y, z], ${field.fallback === undefined ? 'required' : `default ${JSON.stringify(field.fallback)}`}. ${help}`;
     case 'group': return { help: field.optional ? `optional. ${help}` : help, fields: Object.fromEntries(Object.entries(field.fields).map(([k, f]) => [k, explain(f)])) };
     case 'list': return { help: `${field.optional ? 'optional ' : ''}list, up to ${field.most}. ${help}`, each: explain(field.of) };

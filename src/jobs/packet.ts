@@ -1,0 +1,62 @@
+// A mesh as one block of bytes for the viewer: a JSON head, then plain arrays. Single precision is enough to look at.
+import type { Mesh } from '../contract/types.ts';
+import type { Film } from '../motion/film.ts';
+
+export interface PacketHead { vertices: number; indices: number; triangles: number; parts: { name: string; owner: string }[]; min: number[]; max: number[] }
+
+/** Normals of the mesh as it is, relief included, averaged by area over every triangle at a point. */
+export function shadingNormals(m: Mesh): Float32Array {
+  const { positions: p, indices, pointId } = m, sum = new Float64Array(3 * pointId.length), out = new Float32Array(sum.length);
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = 3 * indices[i], b = 3 * indices[i + 1], c = 3 * indices[i + 2];
+    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], wx = p[c] - p[a], wy = p[c + 1] - p[a + 1], wz = p[c + 2] - p[a + 2];
+    const n = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) sum[3 * pointId[indices[i + k]] + j] += n[j];
+  }
+  for (let v = 0; v < pointId.length; v++) {
+    const at = 3 * pointId[v], long = Math.hypot(sum[at], sum[at + 1], sum[at + 2]) || 1;
+    for (let j = 0; j < 3; j++) out[3 * v + j] = sum[at + j] / long;
+  }
+  return out;
+}
+
+/** Layout after the head: positions f32x3, normals f32x3, indices u32, part of each vertex u16, part of each triangle u16. */
+export function packMesh(m: Mesh, owns: ReadonlyMap<string, readonly string[]>): Uint8Array {
+  const owner = new Map([...owns].flatMap(([name, parts]) => parts.map((p) => [p, name] as const))), min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < m.positions.length; i++) { min[i % 3] = Math.min(min[i % 3], m.positions[i]); max[i % 3] = Math.max(max[i % 3], m.positions[i]); }
+  const head: PacketHead = { vertices: m.pointId.length, indices: m.indices.length, triangles: m.trianglePart.length, parts: m.parts.map((p) => ({ name: p.name, owner: owner.get(p.name) ?? p.name })), min, max };
+  return Buffer.concat([...headed(head), raw(new Float32Array(m.positions)), raw(shadingNormals(m)), raw(m.indices), raw(m.vertexPart), raw(m.trianglePart)]);
+}
+
+export interface FilmHead {
+  clip: string; seconds: number; loop: boolean; times: number[]; vertices: number; moving: number; min: number[]; max: number[];
+  bones: { name: string; part: string; parent: number; at: readonly number[]; x: readonly number[]; y: readonly number[]; z: readonly number[] }[];
+}
+
+/**
+ * The frames of a clip, only for the vertices that ever move. After the head: which vertices u32; per frame their positions f32x3;
+ * then per frame the motion of every bone from its rest as 3 rows of 4 f32, and for every vertex of the mesh its bones' shares
+ * f32x8; per frame the normals i16x3 as shares of 32767; for every vertex its bones u16x8. Without bones those blocks are empty.
+ */
+export function packFilm(still: Mesh, { clip, times, frames, skeleton, bones }: Film): Uint8Array {
+  const n = still.pointId.length, base = shadingNormals(still), normals = frames.map((m) => (m === still ? base : shadingNormals(m))), moving: number[] = [], min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let v = 0; v < n; v++) if (frames.some((m, f) => m !== still && [0, 1, 2].some((k) => m.positions[3 * v + k] !== still.positions[3 * v + k] || normals[f][3 * v + k] !== base[3 * v + k]))) moving.push(v);
+  const places = new Float32Array(3 * moving.length * frames.length), facing = new Int16Array(places.length);
+  frames.forEach((m, f) => {
+    moving.forEach((v, i) => { for (let k = 0; k < 3; k++) { const at = 3 * (f * moving.length + i) + k; places[at] = m.positions[3 * v + k]; facing[at] = Math.round(32767 * normals[f][3 * v + k]); } });
+    for (let i = 0; i < m.positions.length; i++) { min[i % 3] = Math.min(min[i % 3], m.positions[i]); max[i % 3] = Math.max(max[i % 3], m.positions[i]); }
+  });
+  const head: FilmHead = { clip: clip.id, seconds: clip.seconds, loop: clip.loop, times, vertices: n, moving: moving.length, min, max, bones: (skeleton?.bones ?? []).map(({ name, part, parent, rest }) => ({ name, part, parent, ...rest })) };
+  const motion = new Float32Array(skeleton ? 12 * skeleton.bones.length * frames.length : 0);
+  if (skeleton) bones.forEach((b, f) => motion.set(b, 12 * skeleton.bones.length * f));
+  return Buffer.concat([...headed(head), raw(Uint32Array.from(moving)), raw(places), raw(motion), raw(skeleton?.weights ?? new Float32Array()), raw(facing), raw(skeleton?.joints ?? new Uint16Array())]);
+}
+
+const raw = (a: Float32Array | Uint32Array | Uint16Array | Int16Array): Buffer => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
+function headed(head: object): Buffer[] {
+  let text = JSON.stringify(head);
+  text += ' '.repeat((4 - (Buffer.byteLength(text) % 4)) % 4);
+  const words = Buffer.from(text), length = Buffer.alloc(4);
+  length.writeUInt32LE(words.length);
+  return [length, words];
+}

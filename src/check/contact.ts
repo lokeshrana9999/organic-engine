@@ -286,6 +286,9 @@ function shortestMix(list: readonly Vec3[]): Vec3 {
   return v;
 }
 
+/** `sample`: its largest triangle. */
+interface Patch { list: number[]; whole: boolean; box: number[]; sample: number }
+
 /**
  * Finds surface that lies inside another body without meeting it. Cutting a body's surface along the
  * triangles that meet that other body leaves patches that are wholly in or wholly out, so one point settles
@@ -306,8 +309,8 @@ function addBuried(m: Prepared, bodies: Bodies, pairs: Map<number, Pair>, pairOf
   const done = new Int32Array(m.nt).fill(-1);
   let searches = 0;
   /** `whole`: no triangle of the patch has a neighbour that meets the other body, so it is a closed surface of its own. */
-  const patchesOf = (own: number, other: number): { list: number[]; whole: boolean }[] => {
-    const patches: { list: number[]; whole: boolean }[] = [], now = searches++, cut = new Set(cuts.get(`${own}/${other}`));
+  const patchesOf = (own: number, other: number): Patch[] => {
+    const patches: Patch[] = [], now = searches++, cut = new Set(cuts.get(`${own}/${other}`));
     for (const t of cut) done[t] = now;
     for (const s of lists[own]) {
       if (done[s] === now || m.degenerate[s]) continue;
@@ -323,9 +326,17 @@ function addBuried(m: Prepared, bodies: Bodies, pairs: Map<number, Pair>, pairOf
           list.push(u);
         }
       }
-      patches.push({ list, whole });
+      patches.push({ list, whole, box: box(list), sample: list.reduce((a, b) => (m.area[b] > m.area[a] ? b : a)) });
     }
     return patches;
+  };
+  /** A body that another one does not meet falls into the same patches whichever that is. */
+  const uncut = new Map<number, Patch[]>();
+  const patchesFor = (own: number, other: number): Patch[] => {
+    if (cuts.has(`${own}/${other}`)) return patchesOf(own, other);
+    let all = uncut.get(own);
+    if (!all) uncut.set(own, all = patchesOf(own, other));
+    return all;
   };
   const box = (triangles: Iterable<number>): number[] => {
     const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
@@ -354,9 +365,7 @@ function addBuried(m: Prepared, bodies: Bodies, pairs: Map<number, Pair>, pairOf
     // Within one body only a patch between meeting parts can be under its own surface;
     // whole surfaces nested in one body are the topology check's business.
     if (other === own ? !meets.has(`${own}/${own}`) : [0, 1, 2].some((k) => bodyBox[own][k] > outer[3 + k] || bodyBox[own][3 + k] < outer[k])) continue;
-    for (const { list, whole } of patchesOf(own, other)) {
-      const inner = box(list);
-      const sample = list.reduce((a, b) => (m.area[b] > m.area[a] ? b : a));
+    for (const { list, whole, box: inner, sample } of patchesFor(own, other)) {
       const p = centroidOf(m, sample);
       if (other === own) {
         const w = winding(m, bodies.parts[own], p, sample);

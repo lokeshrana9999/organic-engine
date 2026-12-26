@@ -8,6 +8,7 @@
 //
 // The attachment strip is a spline of its own. Joined into one with the rest, every opening would
 // move it a little, and it is the part that others hold on to.
+import { Remembered } from '../../math/remember.ts';
 import type { Carrier, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../../contract/types.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT } from '../../carriers/input.ts';
 import { principal } from '../../math/curvature.ts';
@@ -93,7 +94,10 @@ export class PetalCarrier implements Carrier {
     return falloff(c === 2 ? this.edgePlace(u).s : this.pattern.length * v, this.strip, this.fade);
   }
 
-  private middle(f: number, s: number): Middle {
+  private readonly seen = new Remembered<Middle>((f, s) => this.middleOf(f, s));
+  private middle(f: number, s: number): Middle { return this.seen.at(f, s); }
+
+  private middleOf(f: number, s: number): Middle {
     const { share, nodes, across, columns: NC } = this, { w, d, dd } = this.along.at(s);
     const r = new Float64Array(18);
     let m = 0;

@@ -2,6 +2,7 @@
 //
 // The route carries the tube's body. Each end is closed by a rounded cap that reaches past the
 // route's end point: part of a sphere (stretched to the oval) that meets the taper without a crease.
+import { compiledTube } from '../compiled/index.ts';
 import type { Vec3 } from '../contract/types.ts';
 import { Route } from '../math/curve.ts';
 import { between, monotone, type Fn, type Jet } from '../math/interpolate.ts';
@@ -106,8 +107,9 @@ export function makeTube(spec: TubeSpec): Made {
     return { s: [s, e * total, -r1 * r2 * e ** 4 * total * total], f: [1, 0, 0], ratio: e * total };
   };
 
+  const round = oval.y.every((k) => k === 1) && twist.y.every((t) => t === 0);
   const carrier = new SweepCarrier({
-    part: read.part, kind: 'tube', route, section, outline,
+    part: read.part, kind: 'tube', route, section, outline, compiled: round ? compiledTube({ points, up: up ?? route.at(0).side, radius }) : undefined,
     breaks: [0, start.reach / total, 1 - end.reach / total, 1],
     stations: [...route.stations, ...[radius, oval, twist].flatMap((p) => between(p.x, 16).map((t) => t * L))]
       .map((s) => Math.min(1, (start.reach + flank.upTo(Math.min(s, L))) / total)),

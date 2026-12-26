@@ -18,7 +18,18 @@ export interface Recipe {
   parts: Record<string, PartSpec>;
   /** Pairs that may rest on each other beyond those the parts themselves imply. */
   contacts: ContactDeclaration[];
+  /** Controls published for the person (D34). They never change the design by themselves. */
+  sliders?: SliderSpec[];
+  /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
+  clips?: ClipSpec[];
 }
+
+/** How a slider changes one value of the recipe: `to` sets it, `times` and `plus` start from the design's own value. Between positions it runs straight. */
+export type Drive = { path: string } & ({ to: [number, number][] } | { times: [number, number][] } | { plus: [number, number][] });
+export interface SliderSpec { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number; drives: Drive[] }
+
+/** `loop`: the end runs on into the start, so both must be the same. Between times the values run smoothly and never overshoot. */
+export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
 export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body';
@@ -30,7 +41,8 @@ const on = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
     part: { is: 'name', help: 'The part it grows out of: a stem or a body.' },
     at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip.', 0, 1, 0.5, 'ratio'),
-    around: n('Which way round that part it grows.', -3600, 3600, 0, 'deg'),
+    around: n('Which way round that part it grows. On an upright stem 0 is towards +X and 90 towards +Y.', -3600, 3600, 0, 'deg'),
+    aside: n('Shift of the root to the side, mm, seen the way it grows out: two legs under a body stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
     blend: n('Width of the rounding where they meet, as a share of the widest allowed. Smaller is crisper.', 0.3, 1, 0.9, 'ratio'),
   },
 });
@@ -40,15 +52,17 @@ const base: Field = {
     direction: { is: 'vector', help: 'Which way it sets off.', fallback: [0, 0, 1] },
   },
 };
-const relief = (values: readonly string[]): Field => ({
+const relief = (values: readonly string[], sided = false): Field => ({
   is: 'list', optional: true, most: 6, help: 'Raised detail on the surface. It fades out by itself before joins and ends.', of: {
     is: 'group', help: 'One layer.', fields: {
       pattern: { is: 'choice', values, help: 'What it looks like.' },
       height: n('Height, mm; below 0 it is sunk in.', -5, 5, undefined, 'mm'),
       count: n('How many: ribs around, rings along, side veins per side, or bumps per 100 mm.', 1, 200, 8, 'count', true),
+      ...(sided ? { side: { is: 'choice', values: ['lower', 'upper', 'both'], fallback: 'lower', help: 'Face it is on. Real veins stand out on the lower one.' } as Field } : {}),
     },
   },
 });
+const colour = (fallback: string, help = 'Colour in the viewer.'): Field => ({ is: 'colour', fallback, help });
 const angle = n('Angle away from the direction the parent grows in. 0 goes on along it, 90 sticks straight out.', 0, 180, 45, 'deg');
 
 export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
@@ -58,19 +72,27 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       on: on('What it grows out of. Without it the stem stands at `base`.'), base, angle,
       length: n('Visible length, mm.', 1, 5000, 60, 'mm'),
       radius: { is: 'profile', min: 0.2, max: 500, unit: 'mm', fallback: 2, help: 'Radius along the length.' },
-      bend: n('Total turn on the way, towards the direction the parent grows in; below 0 it droops.', -300, 300, 0, 'deg'),
+      bend: n('Total turn on the way, towards the direction the parent grows in; below 0 it droops. A stem that stands by itself leans towards -X above 0 and +X below.', -300, 300, 0, 'deg'),
       sway: n('Total turn sideways.', -300, 300, 0, 'deg'),
+      joints: {
+        is: 'list', optional: true, most: 6, help: 'Places where the stem turns more sharply, such as a knee. Clips move a limb through these.', of: {
+          is: 'group', help: 'One joint.', fields: {
+            at: n('Place along the visible length.', 0.02, 0.98, undefined, 'ratio'), bend: n('Turn there, counted like the bend of the stem.', -160, 160, 0, 'deg'), sway: n('Turn sideways there.', -160, 160, 0, 'deg'),
+            soft: n('Share of the length the turn is spread over. Must be long enough for the thickness there.', 0.02, 1, 0.15, 'ratio'),
+          },
+        },
+      },
       wander: n('Seeded irregularity of the route, as a share of the length.', 0, 0.2, 0.01, 'ratio'),
       points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free route instead of length, angle, bend and sway: [out, sideways, along the parent] in mm from the start.', of: { is: 'vector', help: 'A point.' } },
       oval: { is: 'profile', min: 0.2, max: 5, unit: 'ratio', fallback: 1, help: 'Thickness across the other direction, as a multiple of the radius.' },
-      relief: relief(['ribs', 'rings', 'bumps']),
+      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#6f9a4a'),
     },
   },
   leaf: {
     help: 'Thin leaf with a short stalk, grown into a stem or body.',
     fields: {
       on: on('What it grows out of. Required.'),
-      angle: n('Angle away from the direction the parent grows in, 90 sticks straight out. Below about 35 the join is often too shallow to be judged; bend the leaf instead.', 0, 180, 50, 'deg'),
+      angle: n('Angle away from the direction the parent grows in, 90 sticks straight out. Below about 35 the join is often too shallow to be judged; bend the leaf instead. At a tip (at: 1) small angles are fine.', 0, 180, 50, 'deg'),
       length: n('Visible length from the stem to the tip, mm.', 4, 600, 40, 'mm'),
       width: n('Width at the widest place, mm.', 1, 300, 14, 'mm'),
       widest: n('Where it is widest.', 0.25, 0.8, 0.45, 'ratio'),
@@ -83,7 +105,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       cup: n('Edges turned up towards the upper face.', -120, 120, 20, 'deg'),
       twist: n('Twist along the length.', -360, 360, 0, 'deg'),
       roll: n('Turn of the whole leaf about its stalk.', -180, 180, 0, 'deg'),
-      relief: relief(['veins', 'bumps']),
+      relief: relief(['veins', 'bumps'], true), colour: colour('#4f8f3e'),
     },
   },
   'resting-leaf': {
@@ -94,7 +116,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       approach: n('Length of leaf before it reaches the stem, mm.', 15, 150, 30, 'mm'),
       wrap: n('How far it goes round.', 0, 250, 90, 'deg'),
       length: n('Length, mm.', 40, 400, 120, 'mm'), width: n('Width, mm.', 1, 60, 12, 'mm'), thickness: n('Thickness, mm.', 0.05, 3, 0.6, 'mm'),
-      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'),
+      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'), colour: colour('#4f8f3e'),
     },
   },
   flower: {
@@ -110,11 +132,12 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
             count: n('Petals.', 1, 12, 5, 'count', true),
             length: n('Length.', 0.3, 1.2, 1, 'ratio'), width: n('Width.', 0.1, 1, 0.5, 'ratio'),
             spread: n('How far the petals lean out when open.', -10, 110, 70, 'deg'), recurve: n('Extra lean gained towards the tip.', -60, 90, 40, 'deg'),
-            cup: n('Edges turned in when open.', -60, 60, 20, 'deg'),
+            cup: n('Edges turned in when open.', -60, 60, 20, 'deg'), colour: colour('#e58aa6'),
           },
         },
       },
       veins: n('Height of the veins on the outside of the petals, mm. 0 for none.', 0, 2, 0, 'mm'),
+      colour: colour('#c9b458', 'Colour of the seat the petals stand on. Petals take the colour of their ring.'),
     },
   },
   body: {
@@ -132,10 +155,27 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       up: { is: 'vector', help: 'Direction the sections\' width runs in; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
-      relief: relief(['ribs', 'rings', 'bumps']),
+      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
     },
   },
 };
+
+/** Colour of each mesh part, given which mesh parts each part of the recipe came to. */
+export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readonly string[]>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const p of recipe.parts) for (const mesh of owns.get(p.name) ?? []) {
+    const ring = /\/R(\d+)P\d+$/.exec(mesh);
+    out[mesh] = ring ? (p.f.rings as { colour: string }[] | undefined)?.[Number(ring[1])]?.colour ?? ['#e58aa6', '#f0b3c4'][Number(ring[1])] : p.f.colour;
+  }
+  return out;
+}
+
+/** The recipe without what cannot change its mesh. */
+export function shapeOnly({ sliders, clips, parts, ...rest }: Recipe): Recipe {
+  // Colours go by part, as a part may itself be called 'colour'.
+  const bare = Object.entries(parts).map(([name, part]) => [name, JSON.parse(JSON.stringify(part, (key, value) => (key === 'colour' ? undefined : value)))]);
+  return { ...rest, parts: Object.fromEntries(bare) } as Recipe;
+}
 
 export const DEFAULT_VERTICES = { plant: 15_000, creature: 25_000 } as const;
 export const RECIPE: Fields = {
@@ -155,8 +195,8 @@ export const emptyRecipe = (kind: Recipe['kind'] = 'plant'): Recipe =>
   ({ format: 1, kind, seed: 1, look: 0.5, detail: {}, finished: false, parts: {}, contacts: [] });
 
 /** What a stem, leaf and so on look like once every field has a value. */
-export interface Attach { part: string; at: number; around: number; blend: number }
-export interface ReliefSpec { pattern: string; height: number; count: number }
+export interface Attach { part: string; at: number; around: number; aside: number; blend: number }
+export interface ReliefSpec { pattern: string; height: number; count: number; side?: string }
 export interface Filled {
   name: string;
   type: PartType;
@@ -167,7 +207,7 @@ export interface Filled {
   f: Record<string, any>;
 }
 
-export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail'> {
+export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail' | 'sliders' | 'clips'> {
   detail: { vertices: number; edge: number };
   /** Parents before children, otherwise in the recipe's order. */
   parts: Filled[];
@@ -177,7 +217,7 @@ export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail'> {
 export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | { ok?: undefined; issues: Issue[] } {
   const issues: Issue[] = [];
   if (!isRecord(recipe) || recipe.format !== 1) return { issues: [{ code: 'not-a-recipe', message: 'This is not a recipe of format 1.', parts: [] }] };
-  const { format: _, parts: given, contacts, ...rest } = recipe;
+  const { format: _, parts: given, contacts, sliders: __, clips: ___, ...rest } = recipe;
   const top = read({ is: 'group', help: '', fields: RECIPE }, rest, 'recipe', [], issues) as FilledRecipe;
   if (!isRecord(given)) return { issues: [...issues, { code: 'not-an-object', message: 'recipe.parts must be an object of named parts.', parts: [] }] };
   const filled = new Map<string, Filled>();

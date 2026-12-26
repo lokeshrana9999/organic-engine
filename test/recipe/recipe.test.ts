@@ -1,10 +1,11 @@
 // The recipe as an agent meets it: what is refused and how, what follows from what, and the vertex count.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { check } from '../../src/check/index.ts';
 import { MARKS, type Mesh, type Vec3 } from '../../src/contract/types.ts';
-import { buildRecipe, emptyRecipe, planRecipe, type Built, type Recipe } from '../../src/recipe/index.ts';
+import { buildRecipe, emptyRecipe, planRecipe, shapeOnly, type Built, type PartSpec, type Recipe } from '../../src/recipe/index.ts';
 import { len, sub } from '../support.ts';
 
 const recipe = (parts: Record<string, unknown>, more: Partial<Recipe> = {}): Recipe => ({ ...emptyRecipe(), ...more, parts: parts as Recipe['parts'] });
@@ -14,7 +15,7 @@ const sha = (m: Mesh): string => createHash('sha256').update(new Uint8Array(m.po
 const stem = { type: 'stem', length: 80, radius: 3 };
 
 test('faults are all reported at once, by path, and nothing is clamped', () => {
-  const got = planRecipe(recipe({ stem: { ...stem, length: -4, colour: 'red' }, leaf: { type: 'leaf', on: { part: 'stem' }, width: 'wide' } }));
+  const got = planRecipe(recipe({ stem: { ...stem, length: -4, scent: 'sweet' }, leaf: { type: 'leaf', on: { part: 'stem' }, width: 'wide' } }));
   assert.deepEqual(got.issues.map((i) => i.code).sort(), ['not-a-number', 'out-of-range', 'unknown-field']);
   assert.match(got.issues.find((i) => i.code === 'out-of-range')!.message, /parts\.stem\.length.*1 to 5000 mm, got -4/);
 });
@@ -80,4 +81,33 @@ test('look runs from smooth to detailed', () => {
   const with_ = (look: number): number => built(recipe({ stem: { ...stem, relief: [{ pattern: 'ribs', height: 0.2, count: 6 }] } }, { look, detail: { edge: 2 } })).mesh.relief.reduce((m, h) => Math.max(m, Math.abs(h)), 0);
   assert.equal(with_(0), 0);
   assert.ok(with_(0.5) > 0.15 && with_(1) > 1.8 * with_(0.5));
+});
+
+test('petals that crowd each other give way, so the flower closes and stays clear', () => {
+  // Refused before petals could give way: the outer rings needed more room than allowed, the inner petals were too thick for their curl.
+  const flower = { type: 'flower', on: { part: 'stem', at: 1 }, size: 32, opening: 0, rings: [{ count: 5, length: 0.9, width: 0.26, spread: 92, recurve: 40, cup: 12 }, { count: 6, length: 1, width: 0.5, spread: 74, recurve: 24, cup: 16 }, { count: 5, length: 0.85, width: 0.45, spread: 50, recurve: 20, cup: 20 }] };
+  const { ok, issues } = buildRecipe({ ...emptyRecipe(), detail: { vertices: 45000 }, parts: { stem: { type: 'stem', length: 30, radius: 2 }, flower } });
+  assert.ok(ok, JSON.stringify(issues));
+  assert.equal(check(ok.subject).valid, true);
+});
+
+test('a part called like a field still counts as a part', () => {
+  const part = { type: 'stem', colour: '#112233' } as PartSpec, recipe: Recipe = { ...emptyRecipe(), parts: { stem: part, clips: part, sliders: part, colour: part }, sliders: [], clips: [] }, bare = shapeOnly(recipe);
+  assert.deepEqual(Object.keys(bare.parts), ['stem', 'clips', 'sliders', 'colour']);
+  assert.ok(Object.values(bare.parts).every((p) => !('colour' in p)) && !('sliders' in bare) && !('clips' in bare));
+});
+
+test('what was built before never changes a mesh, and a small edit leaves the joins of other parts as they were', () => {
+  const leaf = (at: number, length: number): PartSpec => ({ type: 'leaf', on: { part: 'stem', at, around: at * 400 }, length, width: 9 });
+  const plant = (long: number): Recipe => ({ ...emptyRecipe(), detail: { edge: 2 }, parts: { stem: { type: 'stem', length: 70, radius: 2.5 }, low: leaf(0.3, 24), high: leaf(0.75, long) } });
+  const fresh = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { buildRecipe } from ${JSON.stringify(new URL('../../src/recipe/index.ts', import.meta.url).href)}; const m = buildRecipe(JSON.parse(process.argv[1])).ok.mesh; console.log(JSON.stringify([...m.positions]));`, JSON.stringify(plant(22))], { encoding: 'utf8', maxBuffer: 2 ** 28 })) as number[];
+  const before = built(plant(18)), after = built(plant(22));
+  assert.deepEqual([...after.mesh.positions], fresh);
+  assert.equal(after.carriers.get('low'), before.carriers.get('low'));
+  assert.notEqual(after.carriers.get('high'), before.carriers.get('high'));
+  assert.ok(check(after.subject).valid);
+  // A variation starts from the join trials of its design; asking for one that is not the first still gives a join that passes.
+  const varied = buildRecipe(plant(22), { edge: 2, trials: { low: 3, high: 3 } }).ok!;
+  assert.deepEqual(varied.trials, { low: 3, high: 3 });
+  assert.ok(check(varied.subject).valid);
 });
