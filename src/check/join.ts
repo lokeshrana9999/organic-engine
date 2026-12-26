@@ -76,13 +76,29 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
     }
   }
 
+  // A stem with several branches has a blend at each. Every blended triangle is judged with the join it is nearest to:
+  // held against another one, its true neighbours would count as strangers and the smoothest blend would read as creased.
+  const asked = new Set(subject.joins.map((j) => key(m.partIndex.get(j?.a) ?? -1, m.partIndex.get(j?.b) ?? -1)));
+  const around = new Map<number, [number, Vec3[]][]>();
+  for (const [id, seam] of seams) if (asked.has(id)) for (const part of [Math.floor(id / n), id % n]) around.set(part, [...(around.get(part) ?? []), [id, seam.map((e) => mid(m.P[e.p], m.P[e.q]))]]);
+  const joinOf = (t: number): number | undefined => {
+    const all = around.get(m.part[t]);
+    if (!all || all.length < 2) return all?.[0][0];
+    const [p, q, r] = [0, 1, 2].map((k) => m.P[m.tp[3 * t + k]]), at = scale(add(add(p, q), r), 1 / 3);
+    let best = Infinity, near: number | undefined;
+    for (const [id, places] of all) for (const x of places) { const d = distance(x, at); if (d < best) [best, near] = [d, id]; }
+    return near;
+  };
+
   const declared = new Map<number, number>(); // pair -> radius
-  const near = new Map<number, number[]>(); // part -> its triangles with a blended corner
+  const near = new Map<number, number[]>(); // join -> the triangles with a blended corner that belong to it
   for (let t = 0; t < m.nt; t++) {
     if (!blended(m, t)) continue;
-    const list = near.get(m.part[t]);
+    const id = joinOf(t);
+    if (id === undefined) continue; // no declared join: reported below as an undeclared one, or as blended without any
+    const list = near.get(id);
     if (list) list.push(t);
-    else near.set(m.part[t], [t]);
+    else near.set(id, [t]);
   }
   let worstAngle = 0, worstReach = 0, undecided = 0;
   /** Reach of each blended vertex in local radii, over the joins of its part. */
@@ -160,7 +176,7 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
     const creasedAt = new Set(looked.filter(({ crease: x }) => sure(x) || unsure(x)).flatMap(({ edge }) => [edge.p, edge.q]));
     const beside = besideSeam(m, [a, b], claims, allowed, from, (e) => leaves(e) && slant(e) > AWAY);
     const faint: typeof looked = [];
-    for (const edge of [...blendEdges(m, [a, b], near), ...beside]) {
+    for (const edge of [...blendEdges(m, near.get(id) ?? []), ...beside]) {
       const mayCross = (p: number): boolean => (blended(m, edge.from) || blended(m, edge.to) ? !creasedAt.has(p) : !creasedAt.size);
       const crease = added(edge, measure(edge, zonesOf(m, edge, a, b, mayCross)));
       if (!crease) continue;
@@ -303,13 +319,13 @@ const blendedAt = (m: Prepared, p: number): boolean => {
 };
 
 /** Every edge inside a part with blended surface on at least one side. */
-function blendEdges(m: Prepared, parts: readonly number[], near: ReadonlyMap<number, number[]>): SeamEdge[] {
+function blendEdges(m: Prepared, near: readonly number[]): SeamEdge[] {
   const out: SeamEdge[] = [];
-  for (const part of parts) for (const t of near.get(part) ?? []) {
+  for (const t of near) {
     for (let k = 0; k < 3; k++) {
       const u = m.neighbour[3 * t + k];
       // An edge between two blended triangles is met from both; take it once.
-      if (u < 0 || m.part[u] !== part || (u < t && blended(m, u))) continue;
+      if (u < 0 || m.part[u] !== m.part[t] || (u < t && blended(m, u))) continue;
       out.push({ from: t, to: u, p: m.tp[3 * t + k], q: m.tp[3 * t + ((k + 1) % 3)] });
     }
   }

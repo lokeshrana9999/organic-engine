@@ -1,4 +1,6 @@
 // Where to put mesh lines: about `edge` apart, closer where the surface turns quickly.
+import type { FineZone, Vec3 } from '../contract/types.ts';
+import { dist } from '../math/vec.ts';
 
 const SAMPLES = 96;
 
@@ -24,4 +26,13 @@ export function placeStations(breaks: readonly number[], least: number, weight: 
     out.push(b);
   }
   return out;
+}
+
+/** How much longer edges may get for every mm further away from a fine place. */
+const WIDEN = 0.3;
+
+/** The edge length wanted at a place, or undefined when it is the same everywhere. */
+export function edgeNear(edge: number, fine: readonly FineZone[]): ((p: Vec3) => number) | undefined {
+  const zones = fine.filter((z) => z.edge < edge);
+  return zones.length ? (p) => zones.reduce((e, z) => Math.min(e, z.edge + WIDEN * Math.max(0, dist(p, z.at) - z.reach)), edge) : undefined;
 }

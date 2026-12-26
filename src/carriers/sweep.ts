@@ -7,7 +7,7 @@
 // route's twist-free frame, turned by the roll. At a pole the ring shrinks to a point, so du is
 // zero there, but dP/dphi / f = dQ/dphi is not: normal and curvature are built from that, and
 // stay exact right up to and at the pole.
-import type { Carrier, CarrierKind, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
+import type { FineZone, Carrier, CarrierKind, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
 import type { Route } from '../math/curve.ts';
 import type { Jet } from '../math/interpolate.ts';
 import { between, falloff } from '../math/interpolate.ts';
@@ -15,7 +15,7 @@ import { principal } from '../math/curvature.ts';
 import { add, angle, combine, cross, dist, dot, len, mad, mul, unit } from '../math/vec.ts';
 import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
-import { placeStations } from '../mesh/stations.ts';
+import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Hold } from './input.ts';
 
 /** The oval at a station: half-axes along A and B, and the roll in radians. */
@@ -158,11 +158,11 @@ export class SweepCarrier implements Carrier {
     }];
   }
 
-  tessellate(edge: number): Mesh {
+  tessellate(edge: number, fine: readonly FineZone[] = []): Mesh {
     checkEdge(this.part, edge);
     const [around, along] = this.charts[0].restSize, count = (e: number): number => (2 * around * along) / (e * e);
     checkTriangles(this.part, edge, count(edge));
-    return buildFacing(edge, (e, turn, careful) => this.mesh(e, turn, careful), (e) => count(e) <= TRIANGLE_LIMIT) ?? noFacing(this.part, edge);
+    return buildFacing(edge, (e, turn, careful) => this.mesh(e, turn, careful, e / edge, edgeNear(edge, fine), fine), (e) => count(e) <= TRIANGLE_LIMIT) ?? noFacing(this.part, edge);
   }
 
   /**
@@ -185,18 +185,31 @@ export class SweepCarrier implements Carrier {
     return out;
   }
 
-  private mesh(edge: number, maxTurn: number, careful: boolean): Mesh {
+  /** Rows to look at so that a fine place much shorter than the part is not stepped over. */
+  private near(fine: readonly FineZone[]): number[] {
+    const middle = (v: number): Vec3 => this.shape.route.at(this.shape.outline(v).s[0]).point, along = this.charts[0].restSize[1];
+    return fine.flatMap(({ at, reach, edge }) => {
+      let best = 0, least = Infinity;
+      for (let i = 0; i <= 200; i++) { const d = dist(middle(i / 200), at); if (d < least) [best, least] = [i / 200, d]; }
+      const wide = (2 * reach + 6 * edge) / along + 0.005;
+      return Array.from({ length: 49 }, (_, i) => best + wide * (i / 24 - 1)).filter((v) => v > 0 && v < 1);
+    });
+  }
+
+  private mesh(edge: number, maxTurn: number, careful: boolean, share: number, near: ((p: Vec3) => number) | undefined, fine: readonly FineZone[]): Mesh {
+    const wanted = near ? (p: Vec3): number => share * near(p) : (): number => edge;
     let rows = placeStations(this.shape.breaks, 1, (a, b) => {
       let most = 0;
       for (let i = 0; i < PROBES; i++) {
         const p = this.evaluateAt(i / PROBES, a), q = this.evaluateAt(i / PROBES, b);
-        most = Math.max(most, dist(p.point, q.point) / edge, angle(p.normal, q.normal) / maxTurn);
+        most = Math.max(most, dist(p.point, q.point) / Math.min(wanted(p.point), wanted(q.point)), angle(p.normal, q.normal) / maxTurn);
       }
       return most;
-    }, this.shape.stations);
+    }, near ? [...this.shape.stations, ...this.near(fine)] : this.shape.stations);
     if (careful) rows = this.split(rows);
     // Steps of four sides: neighbouring rings then mostly match, which keeps the strips regular.
-    const sides = rows.map((v) => 4 * Math.max(Math.ceil(TAU / maxTurn / 4 - 1e-6), Math.ceil(this.girth(v) / edge / 4 - 1e-6)));
+    const least = (v: number): number => (near ? Math.min(...Array.from({ length: PROBES }, (_, i) => wanted(this.evaluateAt(i / PROBES, v).point))) : edge);
+    const sides = rows.map((v) => 4 * Math.max(Math.ceil(TAU / maxTurn / 4 - 1e-6), Math.ceil(this.girth(v) / least(v) / 4 - 1e-6)));
     const last = rows.length - 1, out = new PartBuilder(this.part, this.kind, this.charts);
 
     // A pole is one point, but it gets one vertex per triangle around it, each with the u of its

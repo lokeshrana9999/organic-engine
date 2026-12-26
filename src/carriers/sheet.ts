@@ -11,7 +11,7 @@
 // so base and tip are ordinary points in the middle of the sides v = 0 and v = 1. The map is only
 // flat at the square's four corners, which land on the outline. Normals and curvature do not use
 // it, and the mesh is not laid out along u and v but in rings around the midrib.
-import type { Carrier, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
+import type { FineZone, Carrier, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
 import { between, falloff, smooth, steady, type Fn } from '../math/interpolate.ts';
 import { gaussLegendre } from '../math/quadrature.ts';
@@ -19,7 +19,7 @@ import { TurningSpine } from '../math/spine.ts';
 import { DEG, add, angle, combine, cross, dist, dot, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
 import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
-import { placeStations } from '../mesh/stations.ts';
+import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { bestStrip, type Flat } from '../mesh/strip.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, Reader, type Hold, type Made, type Profile } from './input.ts';
 
@@ -322,21 +322,21 @@ class SheetCarrier implements Carrier {
     return [fit((1 - X) / 2), fit((1 + Y) / 2)];
   }
 
-  tessellate(edge: number): Mesh {
+  tessellate(edge: number, fine: readonly FineZone[] = []): Mesh {
     checkEdge(this.part, edge);
     const [wide, long] = this.charts[0].restSize;
     const count = (e: number): number => (4 * wide * long) / (e * e);
     checkTriangles(this.part, edge, count(edge));
-    return buildFacing(edge, (e, turn) => this.mesh(e, turn), (e) => count(e) <= TRIANGLE_LIMIT) ?? noFacing(this.part, edge);
+    return buildFacing(edge, (e, turn) => this.mesh(e, turn, e / edge, edgeNear(edge, fine)), (e) => count(e) <= TRIANGLE_LIMIT) ?? noFacing(this.part, edge);
   }
 
-  private mesh(edge: number, maxTurn: number): Mesh {
-    const { half } = this.shape, PI = Math.PI;
+  private mesh(edge: number, maxTurn: number, share: number, near: ((p: Vec3) => number) | undefined): Mesh {
+    const { half } = this.shape, PI = Math.PI, wanted = near ? (p: Vec3): number => share * near(p) : (): number => edge;
     const front = (r: number, g: number) => {
       const { x, y } = this.onRing(r, g);
       return this.face(1, ...SheetCarrier.address(x, y, r === 1));
     };
-    const apart = (a: SurfacePoint, b: SurfacePoint) => Math.max(dist(a.point, b.point) / edge, angle(a.normal, b.normal) / maxTurn);
+    const apart = (a: SurfacePoint, b: SurfacePoint) => Math.max(dist(a.point, b.point) / Math.min(wanted(a.point), wanted(b.point)), angle(a.normal, b.normal) / maxTurn);
     // The bead's own facets already lean 45 degrees off the surface, so its frame may turn less.
     const swing = (a: number, b: number) => {
       const p = this.edge(a / (2 * PI)), q = this.edge(b / (2 * PI));

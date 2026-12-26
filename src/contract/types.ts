@@ -83,8 +83,16 @@ export interface Carrier {
   /**
    * Mesh with edges of about `edge` mm. The same input gives the same bytes. Another pose may get
    * other triangles; to move a mesh without changing its triangles, look its addresses up again.
+   * Edges are shorter in `fine` places where the kind of shape can do that; others leave it out.
    */
-  tessellate(edge: number): Mesh;
+  tessellate(edge: number, fine?: readonly FineZone[]): Mesh;
+}
+
+/** A place that needs a finer mesh than the rest, such as where another part grows out. Edges get longer again beyond `reach`. */
+export interface FineZone {
+  at: Vec3;
+  reach: number;
+  edge: number;
 }
 
 // ---------------------------------------------------------------- detail
