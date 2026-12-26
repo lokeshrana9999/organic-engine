@@ -111,7 +111,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   };
 
   server.registerTool('apply_edit', {
-    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, copy, contact (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part moved, and the checker's verdict.",
+    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, copy, contact (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part's exact shape moved at most, and the checker's verdict. Unmoved parts keep their shape to 1e-6 mm but may get other triangles, because all parts share the vertex count; set detail.edge instead to keep them.",
     inputSchema: z.object({ ...editing, ops: z.array(op).min(1).max(200) }),
   }, ({ asset: at, baseRevision: base, ops, ...rest }) => answer(() => edit(at, { base, ops: ops as Op[], ...rest })));
 
@@ -121,7 +121,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   }, ({ asset: at, baseRevision: base, code, ...rest }) => answer(() => edit(at, { base, script: code, ...rest })));
 
   server.registerTool('measure', {
-    description: 'Numbers from the built mesh. distance: shortest gap between two parts. thickness: least, middle and greatest wall of a part. place: middle, surface point, direction and width of a part at a place along it, and its length. near: every pair of unjoined parts closer than `within` mm.',
+    description: 'Numbers from the built mesh. distance: shortest gap between two parts. thickness: least, middle and greatest wall of a part. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined parts closer than `within` mm.',
     inputSchema: z.object({
       asset, revision, questions: z.array(z.union([
         z.object({ ask: z.literal('distance'), a: z.string(), b: z.string() }), z.object({ ask: z.literal('thickness'), part: z.string() }),
@@ -157,7 +157,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   }));
 
   server.registerTool('render', {
-    description: "Pictures of a revision, all on one sheet, from the same scene the person sees in the viewer. Views: front, back, left, right, top, bottom, three-quarter, each with an optional `focus` part to fill the frame, or your own camera with from and to in mm. `compare` shows a second revision beside it from the same place.",
+    description: "Pictures of a revision, all on one sheet, from the same scene the person sees in the viewer. Views: front, back, left, right, top, bottom, three-quarter, each with an optional `focus` part to fill the frame, or your own camera with from and to in mm. `compare` shows another revision to the left of it, from the same place.",
     inputSchema: z.object({
       asset, revision, compare: z.string().optional().describe('Another revision.'),
       views: z.array(z.object({ name: z.enum(['front', 'back', 'left', 'right', 'top', 'bottom', 'three-quarter']).optional(), focus: z.string().optional(), from: vector.optional(), to: vector.optional() })).min(1).max(9).default([{ name: 'three-quarter' }, { name: 'front' }, { name: 'right' }, { name: 'top' }]),
@@ -190,7 +190,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
       if (!at) throw new StoreError('no-asset', 'Give the `asset` path, or a `job`.');
       const p = Project.open(at);
       if (from) { const a = p.resolve(from), b = p.resolve(to ?? 'head'); return say({ from: a.id, to: b.id, ...compareRecipes(a.recipe, b.recipe) }); }
-      return say({ ...p.state(), versions: p.versions(limit).map(({ ops, saves, ...v }) => ({ ...v, did: inWords(ops), ...(saves.length ? { saves } : {}) })), tried: p.history(limit).filter((e) => e.what === 'rejected').map((e) => ({ at: e.at, base: e.base, issues: e.issues?.slice(0, 2).map((i) => i.message) })) });
+      return say({ ...p.state(), versions: p.versions(limit).map(({ ops, saves, ...v }) => ({ ...v, did: inWords(ops), ...(saves.length ? { saves } : {}) })), tried: p.history(limit).filter((e) => e.what === 'rejected').map((e) => ({ at: e.at, base: e.base, issues: e.issues?.slice(0, 2).map(({ witnesses: _, hint: __, ...i }) => i) })) });
     });
   });
 

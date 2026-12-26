@@ -17,7 +17,7 @@ export interface EditRequest { base: string; ops?: Op[]; script?: string; dryRun
 export interface Failure { status: 'rejected'; base: string; lastValid: string | null; issues: (Issue & { operation?: number })[]; advice?: string; output?: string }
 export interface Success {
   status: 'committed' | 'dry-run' | 'already-done'; revision?: string; base: string; validity: Verdict; lastValid: string | null;
-  changed: ReturnType<typeof compareRecipes>; movedMm: Record<string, number>; unmoved: string[]; summary: Summary; failing: Verdictless[]; advice?: string; output?: string;
+  changed: ReturnType<typeof compareRecipes>; movedAtMostMm: Record<string, number>; unmoved: string[]; summary: Summary; failing: Verdictless[]; advice?: string; output?: string;
 }
 export type Verdictless = { check: string; outcome: string; issues: Issue[] };
 
@@ -32,7 +32,7 @@ export class Studio {
   constructor(pool = new Pool()) { this.pool = pool; }
 
   /** Builds a recipe and leaves its mesh in the asset's cache. */
-  build(p: Project, recipe: Recipe, limit = FIVE_MINUTES): Promise<ReturnType<Tasks['build']>> { return this.pool.run('build', { recipe, file: p.cached(recipe, 'mesh') }, { limit }); }
+  build(p: Project, recipe: Recipe, limit = FIVE_MINUTES, keep = true): Promise<ReturnType<Tasks['build']>> { return this.pool.run('build', { recipe, ...(keep ? { file: p.cached(recipe, 'mesh') } : {}) }, { limit }); }
 
   async apply(p: Project, request: EditRequest): Promise<Success | Failure> {
     const { base, dryRun, key, check = true, by = 'agent' } = request, limit = (request.seconds ?? 300) * 1000;
@@ -54,7 +54,7 @@ export class Studio {
       if (!(error instanceof EditError)) throw error;
       return { ...this.refuse(p, request, [{ ...error.issue, operation: error.index } as Issue]), output };
     }
-    const empty = !Object.keys(recipe.parts).length, made = empty ? undefined : await this.build(p, recipe, limit);
+    const empty = !Object.keys(recipe.parts).length, made = empty ? undefined : await this.build(p, recipe, limit, !dryRun);
     if (made && isRefused(made)) return { ...this.refuse(p, request, made.issues.map((i) => ({ ...i, operation: blame(ops, i) }))), output };
     if (dryRun) {
       const report = check && !empty ? await this.pool.run('check', { recipe }, { limit }) : undefined, items = report && !isRefused(report) ? report : undefined;
@@ -89,11 +89,11 @@ export class Studio {
     return p.attest(revision.id, report).verdict;
   }
 
-  private async difference(a: Recipe, b: Recipe): Promise<Pick<Success, 'changed' | 'movedMm' | 'unmoved'>> {
+  private async difference(a: Recipe, b: Recipe): Promise<Pick<Success, 'changed' | 'movedAtMostMm' | 'unmoved'>> {
     const [x, y] = await Promise.all([a, b].map((recipe) => this.pool.run('shapes', { recipe }))), changed = compareRecipes(a, b);
-    if (isRefused(x) || isRefused(y)) return { changed, movedMm: {}, unmoved: [] };
+    if (isRefused(x) || isRefused(y)) return { changed, movedAtMostMm: {}, unmoved: [] };
     const all = movement(x.places, y.places), moved = Object.entries(all).filter(([, d]) => d > UNMOVED);
-    return { changed, movedMm: Object.fromEntries(moved.map(([n, d]) => [n, Number(d.toPrecision(3))])), unmoved: Object.keys(all).filter((n) => all[n] <= UNMOVED) };
+    return { changed, movedAtMostMm: Object.fromEntries(moved.map(([n, d]) => [n, Number(d.toPrecision(3))])), unmoved: Object.keys(all).filter((n) => all[n] <= UNMOVED) };
   }
 
   private async describe(p: Project, r: Revision, from: Revision, limit: number): Promise<Success> {

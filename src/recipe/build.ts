@@ -95,10 +95,13 @@ function meshPlan(plan: Plan): Built {
     return counts.get(rung)!;
   };
   let extra = [...plan.shapes.values()].filter((s) => s.joined).length * PER_JOIN, best: Built | undefined;
+  let top = 128;
+  while (top > -80 && roughly(plan, RUNG ** top) < aim / 3) top--;
   const tried = new Set<number>();
   for (let round = 0; round < 4; round++) {
     // Longest edge that still reaches the aim; finer meshes always have more vertices, near enough.
-    let lo = -80, hi = 128;
+    // With the default count no part gets coarser than it would without the others: joins alone may use the count up.
+    let lo = -80, hi = detail.vertices ? 128 : top;
     while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (roughly(plan, RUNG ** mid) > 4 * aim || bare(mid) + extra > aim) lo = mid; else hi = mid; }
     if (tried.has(hi)) break;
     tried.add(hi);
@@ -243,7 +246,7 @@ function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): B
       for (const name of [parent.part, s.main.part]) quiet.set(name, [...(quiet.get(name) ?? []), near]);
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
-      issues.push(...error.issues);
+      issues.push(...error.issues.map((i) => (i.code === 'no-room-for-blend' ? crowded(recipe, joints, p.name, i) : i)));
     }
   }
   if (issues.length) throw new Refused(issues);
@@ -269,6 +272,18 @@ function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): B
     ...(recipe.finished ? { caps: recipe.detail.edge ? { ...caps, triangles: Infinity } : asked ? { ...caps, triangles: Math.round(2.3 * asked) } : caps } : {}),
   };
   return { recipe, mesh, carriers, layers, subject, owns, edge, vertices, triangles: mesh.indices.length / 3, notes: apart(recipe, contacts) };
+}
+
+/** Two joins too close together: which other part is in the way, and how much further apart they have to be. */
+function crowded(recipe: FilledRecipe, joints: ReadonlyMap<string, Joint>, name: string, issue: Issue): Issue {
+  const mine = joints.get(name)!, on = recipe.parts.find((p) => p.name === name)!.on!.part, band = ({ join, zone }: Joint): number => zone.reach - 0.5 * join.radius;
+  const others = recipe.parts.filter((p) => p.name !== name && p.on?.part === on && joints.has(p.name)).map((p) => { const j = joints.get(p.name)!; return { name: p.name, gap: dist(j.zone.at, mine.zone.at), need: band(j) + band(mine) }; });
+  const worst = others.sort((a, b) => a.gap - a.need - (b.gap - b.need))[0];
+  if (!worst || worst.gap >= worst.need) return issue;
+  return {
+    ...issue, code: 'joins-too-close', parts: [name, worst.name, on], observed: worst.gap, limit: worst.need, unit: 'mm',
+    message: `'${name}' and '${worst.name}' grow out of '${on}' ${worst.gap.toFixed(1)} mm apart; they need about ${worst.need.toFixed(1)} mm.`, hint: 'Move one with on.at or on.around, make them thinner, or lower on.blend.',
+  };
 }
 
 /** Parts that hang in the air: joined to nothing and declared to touch nothing. */

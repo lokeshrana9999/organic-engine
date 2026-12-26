@@ -14,7 +14,7 @@ const sha = (m: Mesh): string => createHash('sha256').update(new Uint8Array(m.po
 const stem = { type: 'stem', length: 80, radius: 3 };
 
 test('faults are all reported at once, by path, and nothing is clamped', () => {
-  const got = planRecipe(recipe({ stem: { ...stem, length: -4, colour: 'red' }, leaf: { type: 'leaf', on: { part: 'stem' }, width: 'wide' } }));
+  const got = planRecipe(recipe({ stem: { ...stem, length: -4, scent: 'sweet' }, leaf: { type: 'leaf', on: { part: 'stem' }, width: 'wide' } }));
   assert.deepEqual(got.issues.map((i) => i.code).sort(), ['not-a-number', 'out-of-range', 'unknown-field']);
   assert.match(got.issues.find((i) => i.code === 'out-of-range')!.message, /parts\.stem\.length.*1 to 5000 mm, got -4/);
 });

@@ -46,13 +46,13 @@ function load(id: string): Promise<Loaded> {
 
 interface Shot { revision: string; compare?: string; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
 async function capture(shot: Shot): Promise<{ data: string; renderer: string }> {
-  const sides = await Promise.all([shot.revision, ...(shot.compare ? [shot.compare] : [])].map(load)), cells = shot.views.flatMap((v) => sides.map((s) => ({ v, s })));
+  const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), cells = shot.views.flatMap((v) => sides.map((s) => ({ v, s })));
   const columns = shot.compare ? 2 * Math.ceil(Math.sqrt(shot.views.length / 2)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8)), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
   stage.resize(shot.width, shot.height, 1);
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 1e5), sheet = document.createElement('canvas'), pen = sheet.getContext('2d')!;
   cells.forEach(({ v, s }, i) => {
     // Both sides of a comparison are seen from the same place.
-    const ground = sides[0].asset ?? s.asset;
+    const ground = sides.at(-1)!.asset ?? s.asset;
     if (ground) stage.aim(camera, ground, v, w / h, shot.isolate);
     stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, section: shot.section }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
   });
@@ -60,7 +60,7 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
   pen.drawImage(canvas, 0, 0);
   pen.font = '600 13px "Segoe UI", system-ui, sans-serif';
   cells.forEach(({ v, s }, i) => {
-    const x = (i % columns) * w, y = Math.floor(i / columns) * h, text = `${v.from ? 'camera' : v.name ?? 'three-quarter'}${v.focus ? ` on ${v.focus}` : ''}${shot.compare ? `, version ${s.revision.step}` : ''}`;
+    const x = (i % columns) * w, y = Math.floor(i / columns) * h, text = `${v.from ? 'camera' : v.name ?? 'three-quarter'}${v.focus ? ` on ${v.focus}` : ''}${shot.compare ? `, version ${s.revision.step} (${s.revision.id})` : ''}`;
     pen.fillStyle = '#20291d';
     pen.fillText(text, x + 10, y + h - 11);
     pen.strokeStyle = '#c3cabd';

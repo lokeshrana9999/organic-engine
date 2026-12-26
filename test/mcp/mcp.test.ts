@@ -49,7 +49,7 @@ test('an agent builds, changes one leaf, is refused, undoes and measures', async
 
   const longer = await call('apply_edit', { asset, baseRevision: made.revision, ops: [{ op: 'set', path: 'parts.leaf.length', value: 40 }] });
   assert.equal(longer.validity, 'valid');
-  assert.deepEqual(Object.keys(longer.movedMm), ['leaf']);
+  assert.deepEqual(Object.keys(longer.movedAtMostMm), ['leaf']);
   assert.deepEqual(longer.unmoved.sort(), ['leaf2', 'stem']);
 
   const no = await call('apply_edit', { asset, baseRevision: longer.revision, ops: [{ op: 'set', path: 'look', value: 0.4 }, { op: 'set', path: 'parts.leaf2.thickness', value: 9 }] });

@@ -38,8 +38,9 @@ export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, no
     for (const q of [a, b, c]) for (let k = 0; k < 3; k++) for (const [lo, hi] of [box, all]) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); }
   }
   for (const [name, [lo, hi]] of boxes) Object.assign(parts[name], { areaMm2: round(parts[name].areaMm2), min: near(lo as unknown as Vec3), max: near(hi as unknown as Vec3) });
+  const joinedTo = new Set(subject.joins.map((j) => find(j.a)));
   const petals: Record<string, number> = {};
-  for (const [name, v] of Object.entries(volumes)) { const key = name.includes('/') ? `${name.split('/')[0]} petals together` : name; petals[key] = (petals[key] ?? 0) + v; }
+  for (const [name, v] of Object.entries(volumes)) { const key = name.includes('/') ? `${name.split('/')[0]} petals together` : joinedTo.has(name) ? `${name} with all joined to it` : name; petals[key] = (petals[key] ?? 0) + v; }
   return { vertices, triangles, edgeMm: round(edge), min: near(all[0] as unknown as Vec3), max: near(all[1] as unknown as Vec3), parts, volumesMm3: Object.fromEntries(Object.entries(petals).map(([k, v]) => [k, round(v)])), notes };
 }
 
