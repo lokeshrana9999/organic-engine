@@ -2,8 +2,9 @@
 import type { Carrier, DetailLayer, FineZone, Issue, Refusal, Vec3 } from '../contract/types.ts';
 import { makeBulk, makeSheet, makeTube, type Made } from '../carriers/index.ts';
 import { DEG, add, combine, cross, dot, mad, sub, unit } from '../math/vec.ts';
+import { numberOf, Shelf } from '../math/remember.ts';
 import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
-import { defaultRequest, makeBud, type Bud, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
+import { defaultRequest, makeBud, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
 import { draw, veinField } from './relief.ts';
 import type { Filled, FilledRecipe } from './types.ts';
@@ -39,7 +40,15 @@ const LEAF_HINTS: Record<string, string> = {
   'too-thick-for-bend': 'Make the leaf thinner or wider, or give it less droop, cup and twist.',
 };
 
+/** Shapes by all they are made from. The same part on the same parent is the same object, so what was worked out from it still holds. */
+const shapes = new Shelf<ShapeResult>(400);
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe): ShapeResult {
+  // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
+  const { colour: _, ...f } = p.f, key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, f, recipe.seed, recipe.look, parent && numberOf(parent)]);
+  return shapes.get(key, () => makeShape(p, parent, recipe));
+}
+
+function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe): ShapeResult {
   const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);
   const plain = (made: Made, root: number, stalk = 0): ShapeResult => (made.status === 'ok'
     ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk, frame, root: Math.min(root, frame.girth) }, issues: [] }
@@ -200,7 +209,7 @@ function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Bud; 
   for (const make of buds.bud ? [() => buds.bud!] : buds.tries) {
     const bud = make();
     if (bud.status !== 'ok') continue;
-    const pose = bud.pose(opening);
+    const pose = buds.poses.get(`${numberOf(bud)} ${opening}`, () => bud.pose(opening));
     if (pose.status === 'ok') return { carriers: pose.carriers, bud, issues: [] };
     issues ??= pose.issues;
   }
@@ -208,12 +217,12 @@ function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Bud; 
 }
 
 /** The last few flowers without their opening: a clip or a slider asks for the same one many times. */
-interface Buds { tries: (() => Bud | Refusal)[]; bud?: Bud; why?: Issue[]; seat?: ReturnType<typeof seatFor> }
+interface Buds { tries: (() => Bud | Refusal)[]; poses: Shelf<BudPose>; bud?: Bud; why?: Issue[]; seat?: ReturnType<typeof seatFor> }
 const budCache = new Map<string, Buds>(), BUDS = 8;
 function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailLayer[], height: number): Buds {
   const key = JSON.stringify([request, height]), known = budCache.get(key);
   if (known) return known;
-  const made: Buds = { tries: GIVE.map((give) => { let bud: Bud | Refusal | undefined; return () => (bud ??= makeBud({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
+  const made: Buds = { poses: new Shelf(3), tries: GIVE.map((give) => { let bud: Bud | Refusal | undefined; return () => (bud ??= makeBud({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
   budCache.set(key, made);
   if (budCache.size > BUDS) budCache.delete(budCache.keys().next().value!);
   return made;

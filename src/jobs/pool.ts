@@ -11,6 +11,9 @@ export const CORES = 4;
 /** Threads at work in all pools together. The engine's own thread, which serves agents and the viewer, takes the last core. */
 export const CREW = CORES - 1;
 
+/** Room for short-lived objects, MB a thread. The shapes make very many; with Node's own small room clearing it up takes a quarter of the time. */
+const YOUNG = 192;
+
 interface Job { kind: string; input: unknown; limit: number; done(value: unknown): void; failed(error: Error): void; signal?: AbortSignal }
 
 export class Pool {
@@ -34,7 +37,7 @@ export class Pool {
     const job = this.queue.shift()!;
     if (job.signal?.aborted) { job.failed(new JobStopped('No longer needed.')); this.next(); return; }
     let worker = this.idle.pop();
-    if (!worker) { worker = new Worker(new URL('./worker.ts', import.meta.url)); this.all.add(worker); }
+    if (!worker) { worker = new Worker(new URL('./worker.ts', import.meta.url), { resourceLimits: { maxYoungGenerationSizeMb: YOUNG } }); this.all.add(worker); }
     const mine = worker;
     this.busy++;
     Pool.working++;

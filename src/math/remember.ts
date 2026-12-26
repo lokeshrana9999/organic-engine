@@ -29,3 +29,38 @@ export class Remembered<V> {
     return made;
   }
 }
+
+const numbers = new WeakMap<object, number>();
+let given = 0;
+/** A number for an object that stays the same as long as the object is around, to name it in a key. */
+export function numberOf(o: object): number {
+  let n = numbers.get(o);
+  if (n === undefined) numbers.set(o, n = ++given);
+  return n;
+}
+
+/**
+ * Finished work of a thread by everything it was made from. What was asked for longest ago goes when the weights together pass
+ * the limit. Only for work that always comes out the same from the same key: a kept result must not differ from a new one.
+ */
+export class Shelf<V> {
+  private readonly held = new Map<string, { value: V; weight: number }>();
+  private total = 0;
+  private readonly limit: number;
+  private readonly weigh: (value: V) => number;
+  constructor(limit: number, weigh: (value: V) => number = () => 1) { this.limit = limit; this.weigh = weigh; }
+
+  get(key: string, make: () => V): V {
+    const known = this.held.get(key);
+    if (known) { this.held.delete(key); this.held.set(key, known); return known.value; }
+    const value = make(), weight = this.weigh(value);
+    this.held.set(key, { value, weight });
+    this.total += weight;
+    for (const [old, { weight: less }] of this.held) {
+      if (this.total <= this.limit || old === key) break;
+      this.held.delete(old);
+      this.total -= less;
+    }
+    return value;
+  }
+}

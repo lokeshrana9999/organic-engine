@@ -1,10 +1,11 @@
 // The recipe as an agent meets it: what is refused and how, what follows from what, and the vertex count.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { check } from '../../src/check/index.ts';
 import { MARKS, type Mesh, type Vec3 } from '../../src/contract/types.ts';
-import { buildRecipe, emptyRecipe, planRecipe, type Built, type Recipe } from '../../src/recipe/index.ts';
+import { buildRecipe, emptyRecipe, planRecipe, type Built, type PartSpec, type Recipe } from '../../src/recipe/index.ts';
 import { len, sub } from '../support.ts';
 
 const recipe = (parts: Record<string, unknown>, more: Partial<Recipe> = {}): Recipe => ({ ...emptyRecipe(), ...more, parts: parts as Recipe['parts'] });
@@ -88,4 +89,19 @@ test('petals that crowd each other give way, so the flower closes and stays clea
   const { ok, issues } = buildRecipe({ ...emptyRecipe(), detail: { vertices: 45000 }, parts: { stem: { type: 'stem', length: 30, radius: 2 }, flower } });
   assert.ok(ok, JSON.stringify(issues));
   assert.equal(check(ok.subject).valid, true);
+});
+
+test('what was built before never changes a mesh, and a small edit leaves the joins of other parts as they were', () => {
+  const leaf = (at: number, length: number): PartSpec => ({ type: 'leaf', on: { part: 'stem', at, around: at * 400 }, length, width: 9 });
+  const plant = (long: number): Recipe => ({ ...emptyRecipe(), detail: { edge: 2 }, parts: { stem: { type: 'stem', length: 70, radius: 2.5 }, low: leaf(0.3, 24), high: leaf(0.75, long) } });
+  const fresh = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { buildRecipe } from ${JSON.stringify(new URL('../../src/recipe/index.ts', import.meta.url).href)}; const m = buildRecipe(JSON.parse(process.argv[1])).ok.mesh; console.log(JSON.stringify([...m.positions]));`, JSON.stringify(plant(22))], { encoding: 'utf8', maxBuffer: 2 ** 28 })) as number[];
+  const before = built(plant(18)), after = built(plant(22));
+  assert.deepEqual([...after.mesh.positions], fresh);
+  assert.equal(after.carriers.get('low'), before.carriers.get('low'));
+  assert.notEqual(after.carriers.get('high'), before.carriers.get('high'));
+  assert.ok(check(after.subject).valid);
+  // A variation starts from the join trials of its design; asking for one that is not the first still gives a join that passes.
+  const varied = buildRecipe(plant(22), { edge: 2, trials: { low: 3, high: 3 } }).ok!;
+  assert.deepEqual(varied.trials, { low: 3, high: 3 });
+  assert.ok(check(varied.subject).valid);
 });

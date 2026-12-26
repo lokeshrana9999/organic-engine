@@ -5,7 +5,7 @@ import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
 import type { Question, Tasks } from '../jobs/tasks.ts';
 import { clipIssues } from '../motion/clip.ts';
-import { shapeOnly, type ClipSpec, type Recipe, type SliderSpec } from '../recipe/index.ts';
+import { shapeOnly, type ClipSpec, type From, type Recipe, type SliderSpec } from '../recipe/index.ts';
 import { sliderIssues, testSliders, vary, type TestResult, type Values } from '../sliders/index.ts';
 import { readVariations, saveVariation, type Variation } from '../sliders/variations.ts';
 import { runScript } from '../script/run.ts';
@@ -15,8 +15,8 @@ import { movement, type Summary } from './numbers.ts';
 
 /** Failed tries in a row after which an agent should stop and report (D20): the first one and five repairs. */
 const TRIES = 6;
-/** Designs whose mesh spacing is remembered. */
-const SPACINGS = 50;
+/** Designs of which it is remembered how their mesh was made. */
+const DESIGNS = 50;
 /** Below this a part counts as not moved (D31). */
 const UNMOVED = 1e-6;
 
@@ -175,8 +175,8 @@ export class Studio {
     if (wrong.length) return refuse(wrong);
     const crew = new Pool(CREW);
     try {
-      const spacing = await this.spacing(design, crew, seconds * 1000);
-      const got = await testSliders(design, all, (recipe) => this.trial(recipe, crew, seconds * 1000, spacing), fresh, progress);
+      const from = await this.from(design, crew, seconds * 1000);
+      const got = await testSliders(design, all, (recipe) => this.trial(recipe, crew, seconds * 1000, from), fresh, progress);
       if (!got.ok) return refuse(got.issues, got);
       const { ok: _, ...rest } = got;
       if (dryRun) return { ...rest, status: 'dry-run' };
@@ -186,34 +186,34 @@ export class Studio {
   }
 
   /** Why the checker does not pass a recipe, or undefined when it does. */
-  async trial(recipe: Recipe, pool = this.live, limit = FIVE_MINUTES, spacing?: number): Promise<string | undefined> {
+  async trial(recipe: Recipe, pool = this.live, limit = FIVE_MINUTES, from?: From): Promise<string | undefined> {
     try {
-      const got = await pool.run('trial', { recipe, spacing }, { limit });
+      const got = await pool.run('trial', { recipe, from }, { limit });
       return 'items' in got ? (got.valid ? undefined : failing(got)[0]?.issues[0]?.message ?? 'The check did not pass.') : got.issues[0].message;
     } catch (error) { if (error instanceof JobStopped) return error.message; throw error; }
   }
 
-  private readonly spacings = new Map<string, number>();
-  /** The edge length of a design's mesh. All its variations are tested and shown with it. None when the design does not build. */
-  private async spacing(design: Recipe, pool: Pool, limit = FIVE_MINUTES): Promise<number | undefined> {
-    const key = recipeHash(shapeOnly(design)), known = this.spacings.get(key);
+  private readonly made = new Map<string, From>();
+  /** The edge length and join trials of a design's mesh. All its variations are tested and shown with them. None when the design does not build. */
+  private async from(design: Recipe, pool: Pool, limit = FIVE_MINUTES): Promise<From | undefined> {
+    const key = recipeHash(shapeOnly(design)), known = this.made.get(key);
     if (known) return known;
     try {
       const made = await pool.run('build', { recipe: design }, { limit });
       if (isRefused(made)) return undefined;
-      if (this.spacings.size >= SPACINGS) this.spacings.clear();
-      this.spacings.set(key, made.edge);
-      return made.edge;
+      if (this.made.size >= DESIGNS) this.made.clear();
+      this.made.set(key, made.from);
+      return made.from;
     } catch (error) { if (error instanceof JobStopped) return undefined; throw error; }
   }
 
   /** The mesh of a variation. Nothing of it is kept on disk. */
-  async variation(design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), spacing: await this.spacing(design, this.live), bytes: true }); }
+  async variation(design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), from: await this.from(design, this.live), bytes: true }); }
   /** The checker on the very mesh that `variation` shows. */
-  async tryVariation(design: Recipe, values: Values): Promise<string | undefined> { return this.trial(vary(design, values), this.live, FIVE_MINUTES, await this.spacing(design, this.live)); }
+  async tryVariation(design: Recipe, values: Values): Promise<string | undefined> { return this.trial(vary(design, values), this.live, FIVE_MINUTES, await this.from(design, this.live)); }
   /** A clip on a variation. Quick without the checker; nothing of it is kept on disk. */
   async filmVariation(design: Recipe, values: Values, clip: ClipSpec, judge: boolean): Promise<Filmed & { film?: Uint8Array }> {
-    const { clips: _, ...recipe } = vary(design, values), got = await this.live.run('film', { recipe, clip, spacing: await this.spacing(design, this.live), bytes: !judge, judge });
+    const { clips: _, ...recipe } = vary(design, values), got = await this.live.run('film', { recipe, clip, from: await this.from(design, this.live), bytes: !judge, judge });
     return { ...filmed(clip, got), ...('film' in got ? { film: got.film } : {}) };
   }
   keepVariation(p: Project, name: string, r: Revision, values: Values, by: string): Variation { return saveVariation(p.folder, { name, revision: r.id, values, recipe: vary(r.recipe, values), by }); }

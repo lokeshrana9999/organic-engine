@@ -4,7 +4,7 @@ import { check } from '../check/index.ts';
 import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { AskError, distanceBetween, fingerprint, placeOn, sectionOf, summarise, thicknessOf, type Cut, type Summary } from '../engine/numbers.ts';
 import { makeFilm } from '../motion/film.ts';
-import { buildRecipe, planRecipe, shapeOnly, type Built, type ClipSpec, type Recipe } from '../recipe/index.ts';
+import { buildRecipe, planRecipe, shapeOnly, type Built, type ClipSpec, type From, type Recipe } from '../recipe/index.ts';
 import { recipeHash } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
 import { packFilm, packMesh } from './packet.ts';
@@ -20,10 +20,10 @@ const KEPT = 3;
 const kept = new Map<string, Built>();
 
 /** The last few plants stay in memory: the check follows the build and needs the same shapes. */
-function built(recipe: Recipe, spacing?: number): Built | Refused {
-  const key = `${recipeHash(shapeOnly(recipe))} ${spacing ?? ''}`, known = kept.get(key);
+function built(recipe: Recipe, from?: From): Built | Refused {
+  const key = `${recipeHash(shapeOnly(recipe))} ${from ? JSON.stringify(from) : ''}`, known = kept.get(key);
   if (known) { kept.delete(key); kept.set(key, known); return known; }
-  const got = buildRecipe(recipe, spacing);
+  const got = buildRecipe(recipe, from);
   if (!got.ok) return { issues: got.issues };
   kept.set(key, got.ok);
   if (kept.size > KEPT) kept.delete(kept.keys().next().value!);
@@ -33,24 +33,24 @@ const refused = (x: object): x is Refused => 'issues' in x;
 
 export const TASKS = {
   /** Builds the mesh and writes it for the viewer. */
-  build({ recipe, spacing, file, bytes }: { recipe: Recipe; spacing?: number; file?: string; bytes?: boolean }): { summary: Summary; edge: number; owns: [string, string[]][]; mesh?: Uint8Array } | Refused {
-    const b = built(recipe, spacing);
+  build({ recipe, from, file, bytes }: { recipe: Recipe; from?: From; file?: string; bytes?: boolean }): { summary: Summary; from: From; owns: [string, string[]][]; mesh?: Uint8Array } | Refused {
+    const b = built(recipe, from);
     if (refused(b)) return b;
     if (file) writeWhole(file, packMesh(b.mesh, b.owns));
-    return { summary: summarise(b), edge: b.edge, owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
+    return { summary: summarise(b), from: { edge: b.edge, trials: b.trials }, owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
   },
   check({ recipe }: { recipe: Recipe }): CheckReport | Refused {
     const b = built(recipe);
     return refused(b) ? b : check(b.subject);
   },
   /** Builds and has the checker judge, in one go: for trying many variations at once. */
-  trial({ recipe, spacing }: { recipe: Recipe; spacing?: number }): CheckReport | Refused {
-    const b = built(recipe, spacing);
+  trial({ recipe, from }: { recipe: Recipe; from?: From }): CheckReport | Refused {
+    const b = built(recipe, from);
     return refused(b) ? b : check(b.subject);
   },
   /** Works out the frames of a clip and has the checker judge every one, and the way from each to the next. */
-  film({ recipe, clip, spacing, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; spacing?: number; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
-    const b = built(recipe, spacing);
+  film({ recipe, clip, from, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; from?: From; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
+    const b = built(recipe, from);
     if (refused(b)) return b;
     const plan = planRecipe(recipe);
     if (!plan.ok) return { issues: plan.issues };
