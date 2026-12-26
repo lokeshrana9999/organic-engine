@@ -1,0 +1,7600 @@
+{
+ "schema": "duct-verification/1",
+ "quick": false,
+ "passed": false,
+ "failures": 16,
+ "checks": 525,
+ "coreSha256": "8569bf5850d7fb3aa92d4fbaa2c929e82adff5e6d001402751f527d242ab671e",
+ "node": "v22.24.0",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "workers": 4,
+ "seconds": 100.601169054,
+ "seed": 20260611,
+ "evidence": {
+  "guarantees": [
+   "Triangle to box distance is exact for the exported triangles (floating point aside): all pairs whose bounding boxes allow it are evaluated in closed form.",
+   "Self-intersection covers every triangle pair of a judged mesh except pairs that share an edge (pairs sharing one corner are tested away from it); a reported 0 holds for that mesh, not for the smooth surface.",
+   "Manifold, orientation, boundary and parentage results cover every edge, vertex and triangle of the meshes listed.",
+   "Bitwise path independence holds for the sweep values that were run."
+  ],
+  "observations": [
+   "Sweeps, pairs and mixed requests are samples of the parameter space. Values in between were not tested.",
+   "Perimeter and area are measured at mesh rings and at the listed offset cuts. Between them the smooth section is only sampled.",
+   "Smoothness, convergence order and frame agreement are measured at finite resolution.",
+   "Rejections marked \"on the smooth wall only\" are confirmed by finite differences of the core evaluator, since the fold is narrower than a mesh cell."
+  ]
+ },
+ "sections": [
+  {
+   "name": "selfTests",
+   "section": "measurement self-tests",
+   "checks": [
+    {
+     "name": "cylinder gives 81 rings",
+     "pass": true
+    },
+    {
+     "name": "cylinder ring perimeter",
+     "pass": true,
+     "observed": 3.99839,
+     "expected": 3.99839,
+     "error": 4.44089e-16,
+     "tolerance": 1e-12
+    },
+    {
+     "name": "cylinder ring area",
+     "pass": true,
+     "observed": 1.2712,
+     "expected": 1.2712,
+     "error": 6.66134e-16,
+     "tolerance": 1e-12
+    },
+    {
+     "name": "cylinder centreline length",
+     "pass": true,
+     "observed": 10,
+     "expected": 10,
+     "error": 0,
+     "tolerance": 1e-12
+    },
+    {
+     "name": "cylinder axial advance",
+     "pass": true,
+     "observed": 1,
+     "expected": 1,
+     "error": 0,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "square cut perimeter",
+     "pass": true,
+     "observed": 3.99839,
+     "expected": 3.99839,
+     "error": 8.88178e-16,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "square cut area",
+     "pass": true,
+     "observed": 1.2712,
+     "expected": 1.2712,
+     "error": 2.22045e-16,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "oblique cut area = A / cos",
+     "pass": true,
+     "observed": 1.57128,
+     "expected": 1.57128,
+     "error": 4.44089e-16,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "square cut runs counterclockwise about its plane normal",
+     "pass": true
+    },
+    {
+     "name": "a plane across a 270 degree elbow gives two loops",
+     "pass": true,
+     "observed": 2
+    },
+    {
+     "name": "elbow inner advance = 1 - r/R",
+     "pass": true,
+     "observed": 0.833333,
+     "expected": 0.833333,
+     "error": 4.21885e-15,
+     "tolerance": 0.002
+    },
+    {
+     "name": "cylinder topology passes, Euler 0",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "one flipped triangle is caught",
+     "pass": true
+    },
+    {
+     "name": "a reversed declared loop is caught",
+     "pass": true
+    },
+    {
+     "name": "a missing triangle is caught",
+     "pass": true
+    },
+    {
+     "name": "a fan apex is visible as valence 64",
+     "pass": true
+    },
+    {
+     "name": "triangle-box distance agrees with dense sampling on 200 random pairs (37 intersecting)",
+     "pass": true,
+     "observed": {
+      "wrongSide": 0,
+      "worstOut": 0.00014119716408986238,
+      "worstIn": 0.001735712347326418
+     }
+    },
+    {
+     "name": "cylinder to box above it",
+     "pass": true,
+     "observed": 0.61338,
+     "expected": 0.61338,
+     "error": 0,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "box yaw turns about +z",
+     "pass": true,
+     "observed": 1.9,
+     "expected": 1.9,
+     "error": 0,
+     "tolerance": 0.00001
+    },
+    {
+     "name": "box inside the tube is seen as enclosed",
+     "pass": true
+    },
+    {
+     "name": "rod through both open ends is seen",
+     "pass": true
+    },
+    {
+     "name": "box outside the tube is not enclosed",
+     "pass": true
+    },
+    {
+     "name": "two crossing tubes intersect",
+     "pass": true
+    },
+    {
+     "name": "two separated tubes do not",
+     "pass": true
+    },
+    {
+     "name": "a plain cylinder does not",
+     "pass": true
+    },
+    {
+     "name": "coplanar overlap is reported as coplanar",
+     "pass": true
+    },
+    {
+     "name": "grid search finds the same crossings as brute force",
+     "pass": true,
+     "observed": 787,
+     "expected": 787
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {}
+  },
+  {
+   "name": "straightCoupon",
+   "section": "straight coupon",
+   "checks": [
+    {
+     "name": "s=0.17 lies between mesh rings",
+     "pass": true
+    },
+    {
+     "name": "s=0.17 perimeter 4",
+     "pass": true,
+     "observed": 3.99839,
+     "expected": 4,
+     "error": 0.000401621,
+     "tolerance": 0.01,
+     "unit": "du"
+    },
+    {
+     "name": "s=0.17 area 4/pi",
+     "pass": true,
+     "observed": 1.2712,
+     "expected": 1.27324,
+     "error": 0.00160575,
+     "tolerance": 0.01,
+     "unit": "du^2"
+    },
+    {
+     "name": "s=0.17 cut is one closed loop",
+     "pass": true
+    },
+    {
+     "name": "s=0.29 lies between mesh rings",
+     "pass": true
+    },
+    {
+     "name": "s=0.29 perimeter 4",
+     "pass": true,
+     "observed": 3.99839,
+     "expected": 4,
+     "error": 0.000401557,
+     "tolerance": 0.01,
+     "unit": "du"
+    },
+    {
+     "name": "s=0.29 area 4/pi",
+     "pass": true,
+     "observed": 1.2712,
+     "expected": 1.27324,
+     "error": 0.00160563,
+     "tolerance": 0.01,
+     "unit": "du^2"
+    },
+    {
+     "name": "s=0.29 cut is one closed loop",
+     "pass": true
+    },
+    {
+     "name": "s=0.47 lies between mesh rings",
+     "pass": true
+    },
+    {
+     "name": "s=0.47 perimeter 4",
+     "pass": true,
+     "observed": 3.99839,
+     "expected": 4,
+     "error": 0.000401545,
+     "tolerance": 0.01,
+     "unit": "du"
+    },
+    {
+     "name": "s=0.47 area 4/pi",
+     "pass": true,
+     "observed": 1.2712,
+     "expected": 1.27324,
+     "error": 0.0016056,
+     "tolerance": 0.01,
+     "unit": "du^2"
+    },
+    {
+     "name": "s=0.47 cut is one closed loop",
+     "pass": true
+    },
+    {
+     "name": "s=0.73 lies between mesh rings",
+     "pass": true
+    },
+    {
+     "name": "s=0.73 perimeter 4",
+     "pass": true,
+     "observed": 3.99839,
+     "expected": 4,
+     "error": 0.000401545,
+     "tolerance": 0.01,
+     "unit": "du"
+    },
+    {
+     "name": "s=0.73 area 4/pi",
+     "pass": true,
+     "observed": 1.2712,
+     "expected": 1.27324,
+     "error": 0.0016056,
+     "tolerance": 0.01,
+     "unit": "du^2"
+    },
+    {
+     "name": "s=0.73 cut is one closed loop",
+     "pass": true
+    },
+    {
+     "name": "s=0.93 lies between mesh rings",
+     "pass": true
+    },
+    {
+     "name": "s=0.93 perimeter 4",
+     "pass": true,
+     "observed": 3.99839,
+     "expected": 4,
+     "error": 0.000401625,
+     "tolerance": 0.01,
+     "unit": "du"
+    },
+    {
+     "name": "s=0.93 area 4/pi",
+     "pass": true,
+     "observed": 1.2712,
+     "expected": 1.27324,
+     "error": 0.00160576,
+     "tolerance": 0.01,
+     "unit": "du^2"
+    },
+    {
+     "name": "s=0.93 cut is one closed loop",
+     "pass": true
+    },
+    {
+     "name": "straight: measured arc equals chord",
+     "pass": true,
+     "observed": 10,
+     "expected": 10,
+     "error": 0,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "straight: core length equals chord",
+     "pass": true,
+     "observed": 10,
+     "expected": 10,
+     "error": 3.55271e-15,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "bypass: measured arc exceeds chord",
+     "pass": true,
+     "observed": 10.599660189910512,
+     "expected": "> 10"
+    },
+    {
+     "name": "bypass: polyline arc close to the locked length 10.6",
+     "pass": true,
+     "observed": 10.5997,
+     "expected": 10.6,
+     "error": 0.0000320576,
+     "tolerance": 0.001
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "withheld": [
+     {
+      "s": 0.17,
+      "x": 1.699999999999999,
+      "perimeter": 3.998393516575683,
+      "area": 1.2711950342237017
+     },
+     {
+      "s": 0.29,
+      "x": 2.899999999999999,
+      "perimeter": 3.998393772128932,
+      "area": 1.2711951967215487
+     },
+     {
+      "s": 0.47,
+      "x": 4.700000000000002,
+      "perimeter": 3.998393818964549,
+      "area": 1.2711952265022397
+     },
+     {
+      "s": 0.73,
+      "x": 7.3000000000000025,
+      "perimeter": 3.9983938189645483,
+      "area": 1.2711952265022406
+     },
+     {
+      "s": 0.93,
+      "x": 9.299999999999997,
+      "perimeter": 3.9983935004542475,
+      "area": 1.2711950239724168
+     }
+    ],
+    "straight": {
+     "chord": 10,
+     "arc": 10
+    },
+    "bypass": {
+     "chord": 10,
+     "arc": 10.599660189910512,
+     "excess": 0.05996601899105114
+    }
+   }
+  },
+  {
+   "name": "beamBypass",
+   "section": "beam bypass",
+   "checks": [
+    {
+     "name": "length 10.2: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      3.3306690738754696e-16
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.2: centreline length",
+     "pass": true,
+     "observed": 10.1999,
+     "expected": 10.2,
+     "error": 0.0000107552,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 10.2: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.9983938189645487
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 10.2: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 0.304791,
+     "expected": 0.304791,
+     "error": 2.50803e-8,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.2: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 0.3047906603442474,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 10.3: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      8.95090418262362e-16
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.3: centreline length",
+     "pass": true,
+     "observed": 10.2998,
+     "expected": 10.3,
+     "error": 0.0000160982,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 10.3: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.998393818964549
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 10.3: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 0.507475,
+     "expected": 0.507475,
+     "error": 2.68376e-8,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.3: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 0.5074752452183475,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 10.4: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      4.440892098500626e-16
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.4: centreline length",
+     "pass": true,
+     "observed": 10.3998,
+     "expected": 10.4,
+     "error": 0.0000214261,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 10.4: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.9983938189645487
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 10.4: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 0.679401,
+     "expected": 0.679401,
+     "error": 3.36065e-9,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.4: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 0.6794006028118242,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 10.5: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      6.661338147750939e-16
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.5: centreline length",
+     "pass": true,
+     "observed": 10.4997,
+     "expected": 10.5,
+     "error": 0.0000267442,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 10.5: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.998393818964549
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 10.5: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 0.831216,
+     "expected": 0.831216,
+     "error": 1.07381e-8,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.5: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 0.8312162285264332,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 10.6: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.6: centreline length",
+     "pass": true,
+     "observed": 10.5997,
+     "expected": 10.6,
+     "error": 0.0000320576,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 10.6: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.998393818964549
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 10.6: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 0.969149,
+     "expected": 0.969149,
+     "error": 1.36968e-8,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.6: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 0.9691489493087072,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 10.8: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      1.1102230246251565e-16,
+      1.1102230246251565e-16
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.8: centreline length",
+     "pass": true,
+     "observed": 10.7995,
+     "expected": 10.8,
+     "error": 0.0000426887,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 10.8: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.998393818964549
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 10.8: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 1.21518,
+     "expected": 1.21518,
+     "error": 1.60765e-8,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 10.8: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 1.2151764634767064,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 11: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      4.577566798522237e-16
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 11: centreline length",
+     "pass": true,
+     "observed": 10.9994,
+     "expected": 11,
+     "error": 0.0000533565,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 11: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.9983938189645487
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 11: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 1.43203,
+     "expected": 1.43203,
+     "error": 4.89264e-8,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 11: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 1.4320278625627907,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 11.5: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      2.220446049250313e-16
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 11.5: centreline length",
+     "pass": true,
+     "observed": 11.4991,
+     "expected": 11.5,
+     "error": 0.0000803774,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 11.5: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.998393818964549
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 11.5: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 1.8792,
+     "expected": 1.8792,
+     "error": 1.66287e-9,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 11.5: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 1.8792001378939012,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 12: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      0,
+      4.076197102228689e-15
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 12: centreline length",
+     "pass": true,
+     "observed": 11.9987,
+     "expected": 12,
+     "error": 0.000108137,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 12: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.99839381896455
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 12: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 2.19128,
+     "expected": 2.19128,
+     "error": 1.88949e-10,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 12: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 2.191278307022762,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "length 13: both flange loops keep every vertex",
+     "pass": true,
+     "observed": [
+      1.1102230246251565e-16,
+      1.900395703982448e-15
+     ],
+     "expected": 0,
+     "unit": "du"
+    },
+    {
+     "name": "length 13: centreline length",
+     "pass": true,
+     "observed": 12.9978,
+     "expected": 13,
+     "error": 0.000166887,
+     "tolerance": 0.001
+    },
+    {
+     "name": "length 13: specified and intermediate perimeters within 1%",
+     "pass": true,
+     "observed": [
+      3.998393238669301,
+      3.998393818964549
+     ],
+     "expected": 4
+    },
+    {
+     "name": "length 13: core clearance matches triangle distance",
+     "pass": true,
+     "observed": 2.57913,
+     "expected": 2.57913,
+     "error": 3.57114e-9,
+     "tolerance": 0.001001,
+     "unit": "du"
+    },
+    {
+     "name": "length 13: clearance verdict matches triangles",
+     "pass": true,
+     "observed": 2.579128888170494,
+     "expected": "pass at 0.1"
+    },
+    {
+     "name": "exported end rings lie on the fixture loops, sample for sample",
+     "pass": true,
+     "observed": [
+      1.82766229146507e-7,
+      1.8276622980910797e-7
+     ],
+     "expected": "< 1e-5",
+     "unit": "du"
+    },
+    {
+     "name": "delivered bypass clears the beam by the required 0.1",
+     "pass": true,
+     "observed": 0.9691489493087072,
+     "unit": "du"
+    },
+    {
+     "name": "control: the straight duct is inside the beam",
+     "pass": true
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "variants": [
+     {
+      "target": 10.2,
+      "status": "ok",
+      "clearance": 0.3047906603442474,
+      "coreClearance": 0.30479068542452975,
+      "goal": "pass",
+      "arc": 10.199890296838532,
+      "perimeters": [
+       3.998393238669301,
+       3.998393818964545,
+       3.9983938189645456,
+       3.998393818964547,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 10.3,
+      "status": "ok",
+      "clearance": 0.5074752452183475,
+      "coreClearance": 0.5074752720559531,
+      "goal": "pass",
+      "arc": 10.299834188908925,
+      "perimeters": [
+       3.998393238669301,
+       3.998393818964545,
+       3.998393818964545,
+       3.9983938189645456,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 10.4,
+      "status": "ok",
+      "clearance": 0.6794006028118242,
+      "coreClearance": 0.6794006061724791,
+      "goal": "pass",
+      "arc": 10.399777168884448,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645456,
+       3.9983938189645456,
+       3.998393818964543,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 10.5,
+      "status": "ok",
+      "clearance": 0.8312162285264332,
+      "coreClearance": 0.8312162392645506,
+      "goal": "pass",
+      "arc": 10.49971918558584,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645447,
+       3.9983938189645447,
+       3.9983938189645456,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 10.6,
+      "status": "ok",
+      "clearance": 0.9691489493087072,
+      "coreClearance": 0.9691489630055383,
+      "goal": "pass",
+      "arc": 10.599660189910512,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645456,
+       3.998393818964544,
+       3.9983938189645465,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 10.8,
+      "status": "ok",
+      "clearance": 1.2151764634767064,
+      "coreClearance": 1.215176479553198,
+      "goal": "pass",
+      "arc": 10.799538962561622,
+      "perimeters": [
+       3.998393238669301,
+       3.998393818964545,
+       3.9983938189645474,
+       3.998393818964545,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 11,
+      "status": "ok",
+      "clearance": 1.4320278625627907,
+      "coreClearance": 1.4320279114892014,
+      "goal": "pass",
+      "arc": 10.999413078974204,
+      "perimeters": [
+       3.998393238669301,
+       3.998393818964545,
+       3.998393818964546,
+       3.9983938189645456,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 11.5,
+      "status": "ok",
+      "clearance": 1.8792001378939012,
+      "coreClearance": 1.8792001395567735,
+      "goal": "pass",
+      "arc": 11.499075659340805,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645447,
+       3.9983938189645465,
+       3.9983938189645474,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 12,
+      "status": "ok",
+      "clearance": 2.191278307022762,
+      "coreClearance": 2.191278307211711,
+      "goal": "pass",
+      "arc": 11.998702350420519,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645456,
+       3.9983938189645456,
+       3.9983938189645465,
+       3.998393238669301
+      ]
+     },
+     {
+      "target": 13,
+      "status": "ok",
+      "clearance": 2.579128888170494,
+      "coreClearance": 2.5791288917416377,
+      "goal": "pass",
+      "arc": 12.997830472796968,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645456,
+       3.998393818964546,
+       3.998393818964547,
+       3.998393238669301
+      ]
+     }
+    ],
+    "flangeVertexMovement": 4.076197102228689e-15
+   }
+  },
+  {
+   "name": "flatSection",
+   "section": "flat section",
+   "checks": [
+    {
+     "name": "round reference: aspect 1",
+     "pass": true,
+     "observed": 1,
+     "expected": 1,
+     "error": 2.22045e-16,
+     "tolerance": 0.01
+    },
+    {
+     "name": "aspect 2.4 reached at station 0.60",
+     "pass": true,
+     "observed": 2.39745,
+     "expected": 2.4,
+     "error": 0.00106269,
+     "tolerance": 0.03
+    },
+    {
+     "name": "perimeter still 4",
+     "pass": true,
+     "observed": 3.99707,
+     "expected": 4,
+     "error": 0.000733081,
+     "tolerance": 0.01
+    },
+    {
+     "name": "area fell by more than 10%",
+     "pass": true,
+     "observed": 0.9892574402274423,
+     "expected": "< 0.9 x 1.2711952265022386"
+    },
+    {
+     "name": "area close to an exact stadium of that perimeter and aspect",
+     "pass": true,
+     "observed": 0.989257,
+     "expected": 0.990478,
+     "error": 0.00123224,
+     "tolerance": 0.02
+    },
+    {
+     "name": "adjacent frames do not flip",
+     "pass": true,
+     "observed": {
+      "maxTurnDeg": 3.599504149887162,
+      "maxSeamStepDeg": 3.599504149887162,
+      "at": 0.0125
+     }
+    },
+    {
+     "name": "ring orientation never reverses",
+     "pass": true
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "requestedAspect": 2.4,
+    "achievedAspect": 2.3974495464389705,
+    "roundArea": 1.2711952265022386,
+    "flatArea": 0.9892574402274423,
+    "areaRatio": 0.7782104743654812,
+    "stadium": 0.9904779427706643,
+    "perimeter": 3.9970676774829155,
+    "frames": {
+     "maxTurnDeg": 3.599504149887162,
+     "maxSeamStepDeg": 3.599504149887162,
+     "at": 0.0125
+    },
+    "with90DegreeTwist": {
+     "maxTurnDeg": 3.599504149887162,
+     "maxSeamStepDeg": 6.831561101560304,
+     "at": 0.475
+    }
+   }
+  },
+  {
+   "name": "invalidRoute",
+   "section": "invalid route",
+   "checks": [
+    {
+     "name": "length 8 with flanges 10 apart is infeasible",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      [
+       "LENGTH_BELOW_CHORD"
+      ]
+     ]
+    },
+    {
+     "name": "refused before solving",
+     "pass": true,
+     "observed": "pre-solve"
+    },
+    {
+     "name": "names the locks, the request and the limit",
+     "pass": true,
+     "observed": [
+      8,
+      10,
+      [
+       "length",
+       "inlet flange",
+       "outlet flange"
+      ]
+     ]
+    },
+    {
+     "name": "explainLocks blames the length lock",
+     "pass": true,
+     "observed": "length"
+    },
+    {
+     "name": "remote self-crossing rejected",
+     "pass": true,
+     "observed": [
+      "REMOTE_SECTION_COLLISION"
+     ]
+    },
+    {
+     "name": "triangles really cross, far apart along the route",
+     "pass": true,
+     "observed": 534
+    },
+    {
+     "name": "while the wall never folds locally",
+     "pass": true,
+     "observed": 0.7844245716251198
+    },
+    {
+     "name": "and the bend radius stays above 3 section radii",
+     "pass": true,
+     "observed": 2.956773232754248,
+     "unit": "du"
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "crossingTrianglePairs": 534,
+    "stations": [
+     0.15,
+     0.8625
+    ],
+    "coreWitness": {
+     "stations": [
+      0.15,
+      0.85
+     ],
+     "kind": "remote",
+     "position": [
+      4.999999999999997,
+      -1.1102230246251565e-16,
+      0.9773509052243822
+     ],
+     "overlap": 1.2379721480267416
+    },
+    "smallestBendRadius": 2.956773232754248,
+    "axialAdvance": 0.7844245716251198
+   }
+  },
+  {
+   "name": "examples",
+   "section": "examples and presets",
+   "checks": [
+    {
+     "name": "examples/01-straight-coupon.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "examples/01-straight-coupon.json: goal clearance = fail",
+     "pass": true,
+     "observed": "fail"
+    },
+    {
+     "name": "examples/01-straight-coupon.json: goal perimeter = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/01-straight-coupon.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "examples/01-straight-coupon.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "examples/01-straight-coupon.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.003904680897137905
+    },
+    {
+     "name": "examples/01-straight-coupon.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "examples/01-straight-coupon.json: triangle distance supports the clearance goal",
+     "pass": true,
+     "observed": -0.40000000000000274
+    },
+    {
+     "name": "examples/02-beam-bypass.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "examples/02-beam-bypass.json: goal clearance = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/02-beam-bypass.json: goal perimeter = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/02-beam-bypass.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "examples/02-beam-bypass.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "examples/02-beam-bypass.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.00288915706031467
+    },
+    {
+     "name": "examples/02-beam-bypass.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "examples/02-beam-bypass.json: triangle distance supports the clearance goal",
+     "pass": true,
+     "observed": 0.9691489493087072
+    },
+    {
+     "name": "examples/03-flat-section.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "examples/03-flat-section.json: goal clearance = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/03-flat-section.json: goal perimeter = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/03-flat-section.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "examples/03-flat-section.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "examples/03-flat-section.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.00288915706031467
+    },
+    {
+     "name": "examples/03-flat-section.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "examples/03-flat-section.json: triangle distance supports the clearance goal",
+     "pass": true,
+     "observed": 1.035285505746651
+    },
+    {
+     "name": "examples/04-invalid-length.json: status infeasible",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      [
+       "LENGTH_BELOW_CHORD"
+      ]
+     ]
+    },
+    {
+     "name": "examples/04-invalid-length.json: code LENGTH_BELOW_CHORD",
+     "pass": true,
+     "observed": [
+      "LENGTH_BELOW_CHORD"
+     ]
+    },
+    {
+     "name": "examples/05-remote-self-crossing.json: status infeasible",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      [
+       "REMOTE_SECTION_COLLISION"
+      ]
+     ]
+    },
+    {
+     "name": "examples/05-remote-self-crossing.json: code REMOTE_SECTION_COLLISION",
+     "pass": true,
+     "observed": [
+      "REMOTE_SECTION_COLLISION"
+     ]
+    },
+    {
+     "name": "examples/05-remote-self-crossing.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "examples/05-remote-self-crossing.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "examples/05-remote-self-crossing.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.010513440791467113
+    },
+    {
+     "name": "examples/06-inspection-cover.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "examples/06-inspection-cover.json: goal clearance = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/06-inspection-cover.json: goal perimeter = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/06-inspection-cover.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "examples/06-inspection-cover.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6,
+      "2": 6,
+      "3": 6,
+      "4": 6
+     }
+    },
+    {
+     "name": "examples/06-inspection-cover.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.000034553076392661795
+    },
+    {
+     "name": "examples/06-inspection-cover.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "examples/06-inspection-cover.json: triangle distance supports the clearance goal",
+     "pass": true,
+     "observed": 0.9691489493087072
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: goal clearance = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: goal perimeter = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.002872727754279629
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "examples/07-awkward-flanges.json: triangle distance supports the clearance goal",
+     "pass": true,
+     "observed": 0.46647469202070585
+    },
+    {
+     "name": "examples/08-u-turn.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "examples/08-u-turn.json: goal perimeter = pass",
+     "pass": true,
+     "observed": "pass"
+    },
+    {
+     "name": "examples/08-u-turn.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "examples/08-u-turn.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "examples/08-u-turn.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.002434132731404287
+    },
+    {
+     "name": "examples/08-u-turn.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "examples/options.json: three options at one length",
+     "pass": true,
+     "observed": [
+      10.599660189910512,
+      10.59966018991051,
+      10.599660189910512
+     ]
+    },
+    {
+     "name": "examples/options.json: every specified perimeter within 1%",
+     "pass": true
+    },
+    {
+     "name": "examples/options.json: no option crosses itself",
+     "pass": true
+    },
+    {
+     "name": "presets/beam-bypass.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "presets/beam-bypass.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "presets/beam-bypass.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "presets/beam-bypass.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.00288915706031467
+    },
+    {
+     "name": "presets/beam-bypass.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "presets/flat-under-beam.json: status ok",
+     "pass": true,
+     "observed": [
+      "ok",
+      []
+     ]
+    },
+    {
+     "name": "presets/flat-under-beam.json: triangles are an oriented manifold with the declared loops",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "presets/flat-under-beam.json: no vertex is a fan apex",
+     "pass": true,
+     "observed": {
+      "1": 6
+     }
+    },
+    {
+     "name": "presets/flat-under-beam.json: no degenerate triangle",
+     "pass": true,
+     "observed": 0.00288915706031467
+    },
+    {
+     "name": "presets/flat-under-beam.json: triangles do not cross",
+     "pass": true,
+     "observed": 0
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [
+    {
+     "what": "examples/transfer-unadapted.json",
+     "why": "held back: only verify/transfer.mjs may load the transfer fixture"
+    },
+    {
+     "what": "examples/transfer.json",
+     "why": "held back: only verify/transfer.mjs may load the transfer fixture"
+    }
+   ],
+   "data": {
+    "rows": [
+     {
+      "name": "examples/01-straight-coupon.json",
+      "status": "ok",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.003904680897137905,
+      "crossings": 0,
+      "clearance": -0.40000000000000274,
+      "maxSeamStepDeg": 1.0133495469963432e-14
+     },
+     {
+      "name": "examples/02-beam-bypass.json",
+      "status": "ok",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.00288915706031467,
+      "crossings": 0,
+      "clearance": 0.9691489493087072,
+      "maxSeamStepDeg": 3.599504149887162
+     },
+     {
+      "name": "examples/03-flat-section.json",
+      "status": "ok",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.00288915706031467,
+      "crossings": 0,
+      "clearance": 1.035285505746651,
+      "maxSeamStepDeg": 3.599504149887162
+     },
+     {
+      "name": "examples/05-remote-self-crossing.json",
+      "status": "infeasible",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.010513440791467113,
+      "crossings": 534,
+      "clearance": null,
+      "maxSeamStepDeg": 8.331924679837925
+     },
+     {
+      "name": "examples/06-inspection-cover.json",
+      "status": "ok",
+      "triangles": 12800,
+      "vertices": 6497,
+      "components": 2,
+      "boundaryLoops": 3,
+      "euler": 1,
+      "maxValence": 6,
+      "minArea": 0.000034553076392661795,
+      "crossings": 0,
+      "clearance": 0.9691489493087072,
+      "maxSeamStepDeg": 3.599504149887162
+     },
+     {
+      "name": "examples/07-awkward-flanges.json",
+      "status": "ok",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.002872727754279629,
+      "crossings": 0,
+      "clearance": 0.46647469202070585,
+      "maxSeamStepDeg": 3.42855529094975
+     },
+     {
+      "name": "examples/08-u-turn.json",
+      "status": "ok",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.002434132731404287,
+      "crossings": 0,
+      "clearance": null,
+      "maxSeamStepDeg": 5.755421808135232
+     },
+     {
+      "name": "presets/beam-bypass.json",
+      "status": "ok",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.00288915706031467,
+      "crossings": 0,
+      "clearance": 0.9691489493087072,
+      "maxSeamStepDeg": 3.599504149887162
+     },
+     {
+      "name": "presets/flat-under-beam.json",
+      "status": "ok",
+      "triangles": 10240,
+      "vertices": 5184,
+      "components": 1,
+      "boundaryLoops": 2,
+      "euler": 0,
+      "maxValence": 6,
+      "minArea": 0.00288915706031467,
+      "crossings": 0,
+      "clearance": 1.035285505746651,
+      "maxSeamStepDeg": 3.599504149887162
+     }
+    ],
+    "options": [
+     {
+      "name": "Under, round",
+      "length": 10.599660189910512,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645456,
+       3.998393818964544,
+       3.9983938189645465,
+       3.998393238669301
+      ],
+      "clearance": 0.9691489493087072,
+      "minArea": 1.2711948575092529,
+      "crossings": 0
+     },
+     {
+      "name": "Under, flattened",
+      "length": 10.59966018991051,
+      "perimeters": [
+       3.998393238669301,
+       3.997640542480018,
+       3.9970676774829155,
+       3.998024420904087,
+       3.998393238669301
+      ],
+      "clearance": 1.2215605443746922,
+      "minArea": 0.9892574402274423,
+      "crossings": 0
+     },
+     {
+      "name": "Over, round",
+      "length": 10.599660189910512,
+      "perimeters": [
+       3.998393238669301,
+       3.9983938189645465,
+       3.998393818964544,
+       3.9983938189645465,
+       3.998393238669301
+      ],
+      "clearance": -0.022645282891239623,
+      "minArea": 1.2711948575092529,
+      "crossings": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "samplings",
+   "section": "topology at every sampling",
+   "checks": [
+    {
+     "name": "20x32 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x32 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "20x32 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.024230189456424123
+     ]
+    },
+    {
+     "name": "20x32 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x32 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "20x32 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.00027441502259859186
+     ]
+    },
+    {
+     "name": "20x64 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x64 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "20x64 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.01213032834687078
+     ]
+    },
+    {
+     "name": "20x64 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x64 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "20x64 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.000034553076392661795
+     ]
+    },
+    {
+     "name": "20x128 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x128 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "20x128 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.006067070311757646
+     ]
+    },
+    {
+     "name": "20x128 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x128 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "20x128 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.0000043272738044836765
+     ]
+    },
+    {
+     "name": "20x256 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x256 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "20x256 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.003033773202251671
+     ]
+    },
+    {
+     "name": "20x256 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "20x256 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "20x256 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      5.412352883431564e-7
+     ]
+    },
+    {
+     "name": "40x32 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x32 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "40x32 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.01172792022507062
+     ]
+    },
+    {
+     "name": "40x32 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x32 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "40x32 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.00027441502259859186
+     ]
+    },
+    {
+     "name": "40x64 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x64 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "40x64 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.005871114098741497
+     ]
+    },
+    {
+     "name": "40x64 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x64 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "40x64 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.000034553076392661795
+     ]
+    },
+    {
+     "name": "40x128 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x128 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "40x128 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.002936452108691974
+     ]
+    },
+    {
+     "name": "40x128 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x128 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "40x128 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.0000043272738044836765
+     ]
+    },
+    {
+     "name": "40x256 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x256 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "40x256 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.0014683378256463745
+     ]
+    },
+    {
+     "name": "40x256 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "40x256 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "40x256 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      5.412352883431564e-7
+     ]
+    },
+    {
+     "name": "80x32 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x32 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "80x32 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.0057713335154968475
+     ]
+    },
+    {
+     "name": "80x32 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x32 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "80x32 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.00027441502259859186
+     ]
+    },
+    {
+     "name": "80x64 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x64 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "80x64 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.00288915706031467
+     ]
+    },
+    {
+     "name": "80x64 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x64 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "80x64 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.000034553076392661795
+     ]
+    },
+    {
+     "name": "80x128 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x128 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "80x128 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.001445015199643276
+     ]
+    },
+    {
+     "name": "80x128 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x128 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "80x128 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.0000043272738044836765
+     ]
+    },
+    {
+     "name": "80x256 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x256 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "80x256 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.0007225621282480305
+     ]
+    },
+    {
+     "name": "80x256 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "80x256 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "80x256 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      5.412352883431564e-7
+     ]
+    },
+    {
+     "name": "160x32 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x32 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "160x32 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.00286360109213592
+     ]
+    },
+    {
+     "name": "160x32 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x32 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "160x32 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.00027441502259859186
+     ]
+    },
+    {
+     "name": "160x64 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x64 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "160x64 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.001433528427281872
+     ]
+    },
+    {
+     "name": "160x64 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x64 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "160x64 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.000034553076392661795
+     ]
+    },
+    {
+     "name": "160x128 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x128 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "160x128 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.000716980385892637
+     ]
+    },
+    {
+     "name": "160x128 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x128 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "160x128 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.0000043272738044836765
+     ]
+    },
+    {
+     "name": "160x256 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x256 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "160x256 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.0003585171869838922
+     ]
+    },
+    {
+     "name": "160x256 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "160x256 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "160x256 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      5.412352883431564e-7
+     ]
+    },
+    {
+     "name": "320x32 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x32 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "320x32 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.0014264611945333991
+     ]
+    },
+    {
+     "name": "320x32 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x32 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "320x32 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.00027441502259859186
+     ]
+    },
+    {
+     "name": "320x64 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x64 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "320x64 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.0007140908167417157
+     ]
+    },
+    {
+     "name": "320x64 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x64 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "320x64 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.000034553076392661795
+     ]
+    },
+    {
+     "name": "320x128 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x128 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "320x128 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.0003571530287170063
+     ]
+    },
+    {
+     "name": "320x128 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x128 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "320x128 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      0.0000043272738044836765
+     ]
+    },
+    {
+     "name": "320x256 open: manifold, 2 loops, 1 component",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x256 open: Euler characteristic",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "320x256 open: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6
+      },
+      0.00017858995319648354
+     ]
+    },
+    {
+     "name": "320x256 cover: manifold, 3 loops, 2 components",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "320x256 cover: Euler characteristic",
+     "pass": true,
+     "observed": 1
+    },
+    {
+     "name": "320x256 cover: valence at most 8, no degenerate triangle",
+     "pass": true,
+     "observed": [
+      {
+       "1": 6,
+       "2": 6,
+       "3": 6,
+       "4": 6
+      },
+      5.412352883431564e-7
+     ]
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "rows": [
+     {
+      "name": "20x32 open",
+      "status": "ok",
+      "triangles": 1280,
+      "maxValence": 6,
+      "minArea": 0.024230189456424123
+     },
+     {
+      "name": "20x32 cover",
+      "status": "ok",
+      "triangles": 1664,
+      "maxValence": 6,
+      "minArea": 0.00027441502259859186
+     },
+     {
+      "name": "20x64 open",
+      "status": "ok",
+      "triangles": 2560,
+      "maxValence": 6,
+      "minArea": 0.01213032834687078
+     },
+     {
+      "name": "20x64 cover",
+      "status": "ok",
+      "triangles": 3584,
+      "maxValence": 6,
+      "minArea": 0.000034553076392661795
+     },
+     {
+      "name": "20x128 open",
+      "status": "ok",
+      "triangles": 5120,
+      "maxValence": 6,
+      "minArea": 0.006067070311757646
+     },
+     {
+      "name": "20x128 cover",
+      "status": "ok",
+      "triangles": 8192,
+      "maxValence": 6,
+      "minArea": 0.0000043272738044836765
+     },
+     {
+      "name": "20x256 open",
+      "status": "ok",
+      "triangles": 10240,
+      "maxValence": 6,
+      "minArea": 0.003033773202251671
+     },
+     {
+      "name": "20x256 cover",
+      "status": "ok",
+      "triangles": 20480,
+      "maxValence": 6,
+      "minArea": 5.412352883431564e-7
+     },
+     {
+      "name": "40x32 open",
+      "status": "ok",
+      "triangles": 2560,
+      "maxValence": 6,
+      "minArea": 0.01172792022507062
+     },
+     {
+      "name": "40x32 cover",
+      "status": "ok",
+      "triangles": 3200,
+      "maxValence": 6,
+      "minArea": 0.00027441502259859186
+     },
+     {
+      "name": "40x64 open",
+      "status": "ok",
+      "triangles": 5120,
+      "maxValence": 6,
+      "minArea": 0.005871114098741497
+     },
+     {
+      "name": "40x64 cover",
+      "status": "ok",
+      "triangles": 6656,
+      "maxValence": 6,
+      "minArea": 0.000034553076392661795
+     },
+     {
+      "name": "40x128 open",
+      "status": "ok",
+      "triangles": 10240,
+      "maxValence": 6,
+      "minArea": 0.002936452108691974
+     },
+     {
+      "name": "40x128 cover",
+      "status": "ok",
+      "triangles": 14336,
+      "maxValence": 6,
+      "minArea": 0.0000043272738044836765
+     },
+     {
+      "name": "40x256 open",
+      "status": "ok",
+      "triangles": 20480,
+      "maxValence": 6,
+      "minArea": 0.0014683378256463745
+     },
+     {
+      "name": "40x256 cover",
+      "status": "ok",
+      "triangles": 32768,
+      "maxValence": 6,
+      "minArea": 5.412352883431564e-7
+     },
+     {
+      "name": "80x32 open",
+      "status": "ok",
+      "triangles": 5120,
+      "maxValence": 6,
+      "minArea": 0.0057713335154968475
+     },
+     {
+      "name": "80x32 cover",
+      "status": "ok",
+      "triangles": 6272,
+      "maxValence": 6,
+      "minArea": 0.00027441502259859186
+     },
+     {
+      "name": "80x64 open",
+      "status": "ok",
+      "triangles": 10240,
+      "maxValence": 6,
+      "minArea": 0.00288915706031467
+     },
+     {
+      "name": "80x64 cover",
+      "status": "ok",
+      "triangles": 12800,
+      "maxValence": 6,
+      "minArea": 0.000034553076392661795
+     },
+     {
+      "name": "80x128 open",
+      "status": "ok",
+      "triangles": 20480,
+      "maxValence": 6,
+      "minArea": 0.001445015199643276
+     },
+     {
+      "name": "80x128 cover",
+      "status": "ok",
+      "triangles": 26624,
+      "maxValence": 6,
+      "minArea": 0.0000043272738044836765
+     },
+     {
+      "name": "80x256 open",
+      "status": "ok",
+      "triangles": 40960,
+      "maxValence": 6,
+      "minArea": 0.0007225621282480305
+     },
+     {
+      "name": "80x256 cover",
+      "status": "ok",
+      "triangles": 57344,
+      "maxValence": 6,
+      "minArea": 5.412352883431564e-7
+     },
+     {
+      "name": "160x32 open",
+      "status": "ok",
+      "triangles": 10240,
+      "maxValence": 6,
+      "minArea": 0.00286360109213592
+     },
+     {
+      "name": "160x32 cover",
+      "status": "ok",
+      "triangles": 12416,
+      "maxValence": 6,
+      "minArea": 0.00027441502259859186
+     },
+     {
+      "name": "160x64 open",
+      "status": "ok",
+      "triangles": 20480,
+      "maxValence": 6,
+      "minArea": 0.001433528427281872
+     },
+     {
+      "name": "160x64 cover",
+      "status": "ok",
+      "triangles": 25088,
+      "maxValence": 6,
+      "minArea": 0.000034553076392661795
+     },
+     {
+      "name": "160x128 open",
+      "status": "ok",
+      "triangles": 40960,
+      "maxValence": 6,
+      "minArea": 0.000716980385892637
+     },
+     {
+      "name": "160x128 cover",
+      "status": "ok",
+      "triangles": 51200,
+      "maxValence": 6,
+      "minArea": 0.0000043272738044836765
+     },
+     {
+      "name": "160x256 open",
+      "status": "ok",
+      "triangles": 81920,
+      "maxValence": 6,
+      "minArea": 0.0003585171869838922
+     },
+     {
+      "name": "160x256 cover",
+      "status": "ok",
+      "triangles": 106496,
+      "maxValence": 6,
+      "minArea": 5.412352883431564e-7
+     },
+     {
+      "name": "320x32 open",
+      "status": "ok",
+      "triangles": 20480,
+      "maxValence": 6,
+      "minArea": 0.0014264611945333991
+     },
+     {
+      "name": "320x32 cover",
+      "status": "ok",
+      "triangles": 24704,
+      "maxValence": 6,
+      "minArea": 0.00027441502259859186
+     },
+     {
+      "name": "320x64 open",
+      "status": "ok",
+      "triangles": 40960,
+      "maxValence": 6,
+      "minArea": 0.0007140908167417157
+     },
+     {
+      "name": "320x64 cover",
+      "status": "ok",
+      "triangles": 49664,
+      "maxValence": 6,
+      "minArea": 0.000034553076392661795
+     },
+     {
+      "name": "320x128 open",
+      "status": "ok",
+      "triangles": 81920,
+      "maxValence": 6,
+      "minArea": 0.0003571530287170063
+     },
+     {
+      "name": "320x128 cover",
+      "status": "ok",
+      "triangles": 100352,
+      "maxValence": 6,
+      "minArea": 0.0000043272738044836765
+     },
+     {
+      "name": "320x256 open",
+      "status": "ok",
+      "triangles": 163840,
+      "maxValence": 6,
+      "minArea": 0.00017858995319648354
+     },
+     {
+      "name": "320x256 cover",
+      "status": "ok",
+      "triangles": 204800,
+      "maxValence": 6,
+      "minArea": 5.412352883431564e-7
+     }
+    ]
+   }
+  },
+  {
+   "name": "refinement",
+   "section": "refinement and offset cuts",
+   "checks": [
+    {
+     "name": "01-straight-coupon 80x64: 48 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.0004016901222684277
+    },
+    {
+     "name": "01-straight-coupon 160x128: 54 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.00010054834911854549
+    },
+    {
+     "name": "01-straight-coupon 320x256: 57 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.000025252691702837282
+    },
+    {
+     "name": "01-straight-coupon: perimeter converges at about second order",
+     "pass": true,
+     "observed": 1.9998316689875362
+    },
+    {
+     "name": "01-straight-coupon: area converges at about second order",
+     "pass": true,
+     "observed": 1.999345469456277
+    },
+    {
+     "name": "01-straight-coupon: cutPerimeter converges at about second order",
+     "pass": true,
+     "observed": 1.9998316690470985
+    },
+    {
+     "name": "01-straight-coupon: cutArea converges at about second order",
+     "pass": true,
+     "observed": 1.999345469466512
+    },
+    {
+     "name": "01-straight-coupon: finest triangles approach the smooth perimeter",
+     "pass": true,
+     "observed": 3.9999,
+     "expected": 4,
+     "error": 0.0000250995,
+     "tolerance": 0.0003
+    },
+    {
+     "name": "01-straight-coupon: finest triangles approach the smooth area",
+     "pass": true,
+     "observed": 1.27311,
+     "expected": 1.27324,
+     "error": 0.000100396,
+     "tolerance": 0.0006
+    },
+    {
+     "name": "01-straight-coupon 80x64 -> 160x128: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "01-straight-coupon 80x64 -> 160x128: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "01-straight-coupon 80x64 -> 160x128: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 5184,
+      "coarse": 5184,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 5184
+     }
+    },
+    {
+     "name": "01-straight-coupon 80x64 -> 160x128: each child triangle lies in its parent triangle (40960 in rest space, 0 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "01-straight-coupon 80x64 -> 160x128: every parent triangle has exactly 4 children",
+     "pass": true
+    },
+    {
+     "name": "01-straight-coupon 160x128 -> 320x256: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "01-straight-coupon 160x128 -> 320x256: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "01-straight-coupon 160x128 -> 320x256: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 20608,
+      "coarse": 20608,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 20608
+     }
+    },
+    {
+     "name": "01-straight-coupon 160x128 -> 320x256: each child triangle lies in its parent triangle (163840 in rest space, 0 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "01-straight-coupon 160x128 -> 320x256: every parent triangle has exactly 4 children",
+     "pass": true
+    },
+    {
+     "name": "02-beam-bypass 80x64: 48 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.0006482276166965839
+    },
+    {
+     "name": "02-beam-bypass 160x128: 54 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.00016444439122054177
+    },
+    {
+     "name": "02-beam-bypass 320x256: 57 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.00004150046482997993
+    },
+    {
+     "name": "02-beam-bypass: perimeter converges at about second order",
+     "pass": true,
+     "observed": 1.9998316689917903
+    },
+    {
+     "name": "02-beam-bypass: area converges at about second order",
+     "pass": true,
+     "observed": 1.9993454694686001
+    },
+    {
+     "name": "02-beam-bypass: length converges at about second order",
+     "pass": true,
+     "observed": 1.9991061242443393
+    },
+    {
+     "name": "02-beam-bypass: cutPerimeter converges at about second order",
+     "pass": true,
+     "observed": 2.0534517406603365
+    },
+    {
+     "name": "02-beam-bypass: cutArea converges at about second order",
+     "pass": true,
+     "observed": 2.027367523645932
+    },
+    {
+     "name": "02-beam-bypass: finest triangles approach the smooth perimeter",
+     "pass": true,
+     "observed": 3.9999,
+     "expected": 4,
+     "error": 0.0000250995,
+     "tolerance": 0.0003
+    },
+    {
+     "name": "02-beam-bypass: finest triangles approach the smooth area",
+     "pass": true,
+     "observed": 1.27311,
+     "expected": 1.27324,
+     "error": 0.000100396,
+     "tolerance": 0.0006
+    },
+    {
+     "name": "02-beam-bypass: finest mesh finds no point closer than the smooth clearance",
+     "pass": true,
+     "observed": 0.9695205789628706,
+     "expected": 0.9695409303031589
+    },
+    {
+     "name": "02-beam-bypass 80x64 -> 160x128: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "02-beam-bypass 80x64 -> 160x128: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "02-beam-bypass 80x64 -> 160x128: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 5184,
+      "coarse": 5184,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 5184
+     }
+    },
+    {
+     "name": "02-beam-bypass 80x64 -> 160x128: each child triangle lies in its parent triangle (40960 in rest space, 0 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "02-beam-bypass 80x64 -> 160x128: every parent triangle has exactly 4 children",
+     "pass": true
+    },
+    {
+     "name": "02-beam-bypass 160x128 -> 320x256: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "02-beam-bypass 160x128 -> 320x256: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "02-beam-bypass 160x128 -> 320x256: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 20608,
+      "coarse": 20608,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 20608
+     }
+    },
+    {
+     "name": "02-beam-bypass 160x128 -> 320x256: each child triangle lies in its parent triangle (163840 in rest space, 0 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "02-beam-bypass 160x128 -> 320x256: every parent triangle has exactly 4 children",
+     "pass": true
+    },
+    {
+     "name": "refine keeps the first result untouched",
+     "pass": true,
+     "observed": 5184
+    },
+    {
+     "name": "03-flat-section 80x64: 48 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.0007318862967643502
+    },
+    {
+     "name": "03-flat-section 160x128: 54 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.00018715828031845572
+    },
+    {
+     "name": "03-flat-section 320x256: 57 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.00004738461573516872
+    },
+    {
+     "name": "03-flat-section: perimeter converges at about second order",
+     "pass": true,
+     "observed": 1.9876616500232411
+    },
+    {
+     "name": "03-flat-section: area converges at about second order",
+     "pass": true,
+     "observed": 1.9938144982694883
+    },
+    {
+     "name": "03-flat-section: length converges at about second order",
+     "pass": true,
+     "observed": 1.999106124304658
+    },
+    {
+     "name": "03-flat-section: cutPerimeter converges at about second order",
+     "pass": true,
+     "observed": 2.0295392124440372
+    },
+    {
+     "name": "03-flat-section: cutArea converges at about second order",
+     "pass": true,
+     "observed": 2.0956700789585603
+    },
+    {
+     "name": "03-flat-section: finest triangles approach the smooth perimeter",
+     "pass": true,
+     "observed": 3.99982,
+     "expected": 4,
+     "error": 0.0000461891,
+     "tolerance": 0.0003
+    },
+    {
+     "name": "03-flat-section: finest triangles approach the smooth area",
+     "pass": true,
+     "observed": 0.991161,
+     "expected": 0.991289,
+     "error": 0.000128624,
+     "tolerance": 0.0006
+    },
+    {
+     "name": "03-flat-section: finest mesh finds no point closer than the smooth clearance",
+     "pass": true,
+     "observed": 1.0353764975193624,
+     "expected": 1.0353791031074637
+    },
+    {
+     "name": "03-flat-section 80x64 -> 160x128: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "03-flat-section 80x64 -> 160x128: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "03-flat-section 80x64 -> 160x128: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 5184,
+      "coarse": 5184,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 5184
+     }
+    },
+    {
+     "name": "03-flat-section 80x64 -> 160x128: each child triangle lies in its parent triangle (40960 in rest space, 0 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "03-flat-section 80x64 -> 160x128: every parent triangle has exactly 4 children",
+     "pass": true
+    },
+    {
+     "name": "03-flat-section 160x128 -> 320x256: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "03-flat-section 160x128 -> 320x256: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "03-flat-section 160x128 -> 320x256: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 20608,
+      "coarse": 20608,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 20608
+     }
+    },
+    {
+     "name": "03-flat-section 160x128 -> 320x256: each child triangle lies in its parent triangle (163840 in rest space, 0 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "03-flat-section 160x128 -> 320x256: every parent triangle has exactly 4 children",
+     "pass": true
+    },
+    {
+     "name": "06-inspection-cover 80x64: 48 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.0006482276166965839
+    },
+    {
+     "name": "06-inspection-cover 160x128: 54 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.00016444439122054177
+    },
+    {
+     "name": "06-inspection-cover 320x256: 57 offset cuts, each one closed loop with perimeter within 1%",
+     "pass": true,
+     "observed": 0.00004150046482997993
+    },
+    {
+     "name": "06-inspection-cover: perimeter converges at about second order",
+     "pass": true,
+     "observed": 1.9998316689917903
+    },
+    {
+     "name": "06-inspection-cover: area converges at about second order",
+     "pass": true,
+     "observed": 1.9993454694686001
+    },
+    {
+     "name": "06-inspection-cover: length converges at about second order",
+     "pass": true,
+     "observed": 1.9991061242443393
+    },
+    {
+     "name": "06-inspection-cover: cutPerimeter converges at about second order",
+     "pass": true,
+     "observed": 2.0534517406603365
+    },
+    {
+     "name": "06-inspection-cover: cutArea converges at about second order",
+     "pass": true,
+     "observed": 2.027367523645932
+    },
+    {
+     "name": "06-inspection-cover: finest triangles approach the smooth perimeter",
+     "pass": true,
+     "observed": 3.9999,
+     "expected": 4,
+     "error": 0.0000250995,
+     "tolerance": 0.0003
+    },
+    {
+     "name": "06-inspection-cover: finest triangles approach the smooth area",
+     "pass": true,
+     "observed": 1.27311,
+     "expected": 1.27324,
+     "error": 0.000100396,
+     "tolerance": 0.0006
+    },
+    {
+     "name": "06-inspection-cover: finest mesh finds no point closer than the smooth clearance",
+     "pass": true,
+     "observed": 0.9695205789628706,
+     "expected": 0.9695409303031589
+    },
+    {
+     "name": "06-inspection-cover 80x64 -> 160x128: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "06-inspection-cover 80x64 -> 160x128: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "06-inspection-cover 80x64 -> 160x128: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 6497,
+      "coarse": 6497,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 6497
+     }
+    },
+    {
+     "name": "06-inspection-cover 80x64 -> 160x128: each child triangle lies in its parent triangle (50720 in rest space, 480 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "06-inspection-cover 80x64 -> 160x128: every parent triangle has exactly 4 children",
+     "pass": true
+    },
+    {
+     "name": "06-inspection-cover 160x128 -> 320x256: weights sum to 1 and parents are valid",
+     "pass": true,
+     "observed": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "06-inspection-cover 160x128 -> 320x256: weighted parents reproduce the rest coordinates",
+     "pass": true,
+     "observed": 0
+    },
+    {
+     "name": "06-inspection-cover 160x128 -> 320x256: every coarse vertex survives in place with its material ID",
+     "pass": true,
+     "observed": {
+      "single": 25793,
+      "coarse": 25793,
+      "offParent": 0,
+      "lostId": 0,
+      "seen": 25793
+     }
+    },
+    {
+     "name": "06-inspection-cover 160x128 -> 320x256: each child triangle lies in its parent triangle (203808 in rest space, 992 in space)",
+     "pass": true,
+     "observed": {
+      "outside": 0,
+      "wrongRegion": 0
+     }
+    },
+    {
+     "name": "06-inspection-cover 160x128 -> 320x256: every parent triangle has exactly 4 children",
+     "pass": true
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "convergence": {
+     "01-straight-coupon": {
+      "smooth": {
+       "perimeter": 3.999999999999976,
+       "area": 1.273239544731841,
+       "length": 10.000000000000004,
+       "clearance": -0.39999999999999736
+      },
+      "perimeter": {
+       "values": [
+        3.9983938189645443,
+        3.999598417258036,
+        3.999899601971039
+       ],
+       "observedOrder": 1.9998316689875362
+      },
+      "area": {
+       "values": [
+        1.271195226502239,
+        1.2727282796563788,
+        1.2731117168655521
+       ],
+       "observedOrder": 1.999345469456277
+      },
+      "length": {
+       "values": [
+        10,
+        10,
+        10
+       ],
+       "observedOrder": null
+      },
+      "clearance": {
+       "values": [
+        -0.40000000000000274,
+        -0.40000000000000274,
+        -0.40000000000000274
+       ],
+       "observedOrder": null
+      },
+      "cutPerimeter": {
+       "values": [
+        3.998393818964544,
+        3.999598417258037,
+        3.9998996019710282
+       ],
+       "observedOrder": 1.9998316690470985
+      },
+      "cutArea": {
+       "values": [
+        1.271195226502239,
+        1.2727282796563808,
+        1.273111716865552
+       ],
+       "observedOrder": 1.999345469466512
+      }
+     },
+     "02-beam-bypass": {
+      "smooth": {
+       "perimeter": 3.999999999999976,
+       "area": 1.273239544731841,
+       "length": 10.599999999360062,
+       "clearance": 0.9695409303031589
+      },
+      "perimeter": {
+       "values": [
+        3.998393818964544,
+        3.9995984172580337,
+        3.9998996019710353
+       ],
+       "observedOrder": 1.9998316689917903
+      },
+      "area": {
+       "values": [
+        1.2711952265022386,
+        1.272728279656379,
+        1.2731117168655492
+       ],
+       "observedOrder": 1.9993454694686001
+      },
+      "length": {
+       "values": [
+        10.599660189910512,
+        10.599915005108546,
+        10.59997874839036
+       ],
+       "observedOrder": 1.9991061242443393
+      },
+      "clearance": {
+       "values": [
+        0.9691489493087072,
+        0.969483613503667,
+        0.9695205789628706
+       ],
+       "observedOrder": 3.1784644678297638
+      },
+      "cutPerimeter": {
+       "values": [
+        3.998212653198884,
+        3.999562370301122,
+        3.9998875266080542
+       ],
+       "observedOrder": 2.0534517406603365
+      },
+      "cutArea": {
+       "values": [
+        1.2710800304133132,
+        1.2727053383107412,
+        1.273104030023766
+       ],
+       "observedOrder": 2.027367523645932
+      }
+     },
+     "03-flat-section": {
+      "smooth": {
+       "perimeter": 4.000000000000001,
+       "area": 0.9912887755209626,
+       "length": 10.599999999360062,
+       "clearance": 1.0353791031074637
+      },
+      "perimeter": {
+       "values": [
+        3.9970676774829155,
+        3.9992619610224196,
+        3.9998152435649788
+       ],
+       "observedOrder": 1.9876616500232411
+      },
+      "area": {
+       "values": [
+        0.9892574402274423,
+        0.9907791980789569,
+        0.991161272163675
+       ],
+       "observedOrder": 1.9938144982694883
+      },
+      "length": {
+       "values": [
+        10.599660189910514,
+        10.599915005108551,
+        10.599978748390363
+       ],
+       "observedOrder": 1.999106124304658
+      },
+      "clearance": {
+       "values": [
+        1.035285505746651,
+        1.035345830602947,
+        1.0353764975193624
+       ],
+       "observedOrder": 0.9760694640217428
+      },
+      "cutPerimeter": {
+       "values": [
+        3.9979698173408877,
+        3.999497948862213,
+        3.9998722391463857
+       ],
+       "observedOrder": 2.0295392124440372
+      },
+      "cutArea": {
+       "values": [
+        1.205613763873071,
+        1.2074883410566513,
+        1.2079269159555401
+       ],
+       "observedOrder": 2.0956700789585603
+      }
+     },
+     "06-inspection-cover": {
+      "smooth": {
+       "perimeter": 3.999999999999976,
+       "area": 1.273239544731841,
+       "length": 10.599999999360062,
+       "clearance": 0.9695409303031589
+      },
+      "perimeter": {
+       "values": [
+        3.998393818964544,
+        3.9995984172580337,
+        3.9998996019710353
+       ],
+       "observedOrder": 1.9998316689917903
+      },
+      "area": {
+       "values": [
+        1.2711952265022386,
+        1.272728279656379,
+        1.2731117168655492
+       ],
+       "observedOrder": 1.9993454694686001
+      },
+      "length": {
+       "values": [
+        10.599660189910512,
+        10.599915005108546,
+        10.59997874839036
+       ],
+       "observedOrder": 1.9991061242443393
+      },
+      "clearance": {
+       "values": [
+        0.9691489493087072,
+        0.969483613503667,
+        0.9695205789628706
+       ],
+       "observedOrder": 3.1784644678297638
+      },
+      "cutPerimeter": {
+       "values": [
+        3.998212653198884,
+        3.999562370301122,
+        3.9998875266080542
+       ],
+       "observedOrder": 2.0534517406603365
+      },
+      "cutArea": {
+       "values": [
+        1.2710800304133132,
+        1.2727053383107412,
+        1.273104030023766
+       ],
+       "observedOrder": 2.027367523645932
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "snapshots",
+   "section": "snapshot loader",
+   "checks": [
+    {
+     "name": "02-beam-bypass: arrays survive the text round trip exactly",
+     "pass": true
+    },
+    {
+     "name": "02-beam-bypass: types are Float64Array and Uint32Array",
+     "pass": true
+    },
+    {
+     "name": "02-beam-bypass: status, issues and boundary loops survive",
+     "pass": true
+    },
+    {
+     "name": "02-beam-bypass: rebuild() returns the same positions bit for bit",
+     "pass": true
+    },
+    {
+     "name": "06-inspection-cover: arrays survive the text round trip exactly",
+     "pass": true
+    },
+    {
+     "name": "06-inspection-cover: types are Float64Array and Uint32Array",
+     "pass": true
+    },
+    {
+     "name": "06-inspection-cover: status, issues and boundary loops survive",
+     "pass": true
+    },
+    {
+     "name": "06-inspection-cover: rebuild() returns the same positions bit for bit",
+     "pass": true
+    },
+    {
+     "name": "05-remote-self-crossing: arrays survive the text round trip exactly",
+     "pass": true
+    },
+    {
+     "name": "05-remote-self-crossing: types are Float64Array and Uint32Array",
+     "pass": true
+    },
+    {
+     "name": "05-remote-self-crossing: status, issues and boundary loops survive",
+     "pass": true
+    },
+    {
+     "name": "05-remote-self-crossing: rebuild() returns the same positions bit for bit",
+     "pass": true
+    },
+    {
+     "name": "rejected: wrong schema version",
+     "pass": true,
+     "observed": "Snapshot rejected: expected duct-snapshot/1, got duct-snapshot/2"
+    },
+    {
+     "name": "rejected: wrong units",
+     "pass": true,
+     "observed": "Snapshot rejected: units must be du and coordinates right-handed"
+    },
+    {
+     "name": "rejected: left-handed",
+     "pass": true,
+     "observed": "Snapshot rejected: units must be du and coordinates right-handed"
+    },
+    {
+     "name": "rejected: index past the last vertex",
+     "pass": true,
+     "observed": "Snapshot rejected: an index points past the last vertex"
+    },
+    {
+     "name": "rejected: negative index",
+     "pass": true,
+     "observed": "Snapshot rejected: indices holds a value outside Uint32Array"
+    },
+    {
+     "name": "rejected: fractional index",
+     "pass": true,
+     "observed": "Snapshot rejected: indices holds a value outside Uint32Array"
+    },
+    {
+     "name": "rejected: NaN written as null",
+     "pass": true,
+     "observed": "Snapshot rejected: positions holds a non-finite value"
+    },
+    {
+     "name": "rejected: coordinate as text",
+     "pass": true,
+     "observed": "Snapshot rejected: positions holds a non-finite value"
+    },
+    {
+     "name": "rejected: positions declared Float32Array",
+     "pass": true,
+     "observed": "Snapshot rejected: positions must be a Float64Array with itemSize 3"
+    },
+    {
+     "name": "rejected: indices declared Int32Array",
+     "pass": true,
+     "observed": "Snapshot rejected: indices must be a Uint32Array with itemSize 3"
+    },
+    {
+     "name": "rejected: duplicate material ID",
+     "pass": true,
+     "observed": "Snapshot rejected: materialIds must be unique, one per vertex"
+    },
+    {
+     "name": "rejected: missing rest coordinate",
+     "pass": true,
+     "observed": "Snapshot rejected: rest does not match the vertex count"
+    },
+    {
+     "name": "rejected: missing boundary loop",
+     "pass": true,
+     "observed": "Snapshot rejected: boundary loop count differs from the declared count"
+    },
+    {
+     "name": "rejected: region list too short",
+     "pass": true,
+     "observed": "Snapshot rejected: triangleRegions does not match the triangle count"
+    },
+    {
+     "name": "rejected: truncated positions",
+     "pass": true,
+     "observed": "Snapshot rejected: positions length is not a multiple of 3"
+    },
+    {
+     "name": "rejected: no mesh",
+     "pass": true,
+     "observed": "Cannot read properties of undefined (reading 'positions')"
+    },
+    {
+     "name": "rejected: boundary loop points past the last vertex",
+     "pass": false,
+     "observed": "accepted"
+    },
+    {
+     "name": "rejected: boundary loop that is not a boundary",
+     "pass": false,
+     "observed": "accepted"
+    },
+    {
+     "name": "rejected: refinement parent past the last coarse vertex",
+     "pass": false,
+     "observed": "accepted"
+    },
+    {
+     "name": "rejected: refinement weights too short",
+     "pass": false,
+     "observed": "accepted"
+    },
+    {
+     "name": "rejected: a real NaN passed as an object",
+     "pass": true,
+     "observed": "Snapshot rejected: positions holds a non-finite value"
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "02-beam-bypass": {
+     "bytes": 604061
+    },
+    "06-inspection-cover": {
+     "bytes": 753178
+    },
+    "05-remote-self-crossing": {
+     "bytes": 596439
+    }
+   }
+  },
+  {
+   "name": "inputContract",
+   "section": "input contract",
+   "checks": [
+    {
+     "name": "reversed loop -> unsupported LOOP_ORDER_REVERSED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "LOOP_ORDER_REVERSED"
+     ]
+    },
+    {
+     "name": "reversed loop with adapter -> ok",
+     "pass": true,
+     "observed": [
+      "ok"
+     ]
+    },
+    {
+     "name": "non-planar loop -> unsupported LOOP_NOT_PLANAR",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "LOOP_NOT_PLANAR"
+     ]
+    },
+    {
+     "name": "32 samples -> unsupported LOOP_NEEDS_RESAMPLING",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "LOOP_NEEDS_RESAMPLING"
+     ]
+    },
+    {
+     "name": "5 samples -> unsupported LOOP_MALFORMED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "LOOP_MALFORMED"
+     ]
+    },
+    {
+     "name": "duplicate sample -> unsupported LOOP_DUPLICATE_SAMPLE",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "LOOP_DUPLICATE_SAMPLE"
+     ]
+    },
+    {
+     "name": "figure-eight loop -> unsupported LOOP_SELF_CROSSING",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "LOOP_SELF_CROSSING"
+     ]
+    },
+    {
+     "name": "mark out of range -> unsupported MARK_OUT_OF_RANGE",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "MARK_OUT_OF_RANGE"
+     ]
+    },
+    {
+     "name": "zero tangent -> unsupported FLANGE_TANGENT_ZERO",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "FLANGE_TANGENT_ZERO"
+     ]
+    },
+    {
+     "name": "NaN in a loop -> unsupported LOOP_MALFORMED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "LOOP_MALFORMED"
+     ]
+    },
+    {
+     "name": "coincident flanges -> unsupported FLANGES_COINCIDE",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "FLANGES_COINCIDE"
+     ]
+    },
+    {
+     "name": "no fixture -> unsupported FLANGE_MALFORMED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "FLANGE_MALFORMED"
+     ]
+    },
+    {
+     "name": "outlet mark turned 20 degrees without adapter -> unsupported OUTLET_PHASE_MISMATCH",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "OUTLET_PHASE_MISMATCH"
+     ]
+    },
+    {
+     "name": "unknown field -> unsupported UNKNOWN_FIELD",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "UNKNOWN_FIELD"
+     ]
+    },
+    {
+     "name": "unknown field named like an Object method -> unsupported UNKNOWN_FIELD",
+     "pass": false,
+     "observed": [
+      "ok"
+     ]
+    },
+    {
+     "name": "misspelt obstacle field (yaw instead of yawDeg) -> unsupported",
+     "pass": false,
+     "observed": [
+      "ok"
+     ]
+    },
+    {
+     "name": "wrong request schema -> unsupported REQUEST_VERSION",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "REQUEST_VERSION"
+     ]
+    },
+    {
+     "name": "millimetres -> unsupported REQUEST_UNITS",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "REQUEST_UNITS"
+     ]
+    },
+    {
+     "name": "request is null -> unsupported REQUEST_MALFORMED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "REQUEST_MALFORMED"
+     ]
+    },
+    {
+     "name": "aspect 40 -> unsupported PARAMETER_OUT_OF_DOMAIN",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "PARAMETER_OUT_OF_DOMAIN"
+     ]
+    },
+    {
+     "name": "perimeter -1 -> unsupported PARAMETER_OUT_OF_DOMAIN",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "PARAMETER_OUT_OF_DOMAIN"
+     ]
+    },
+    {
+     "name": "NaN handle -> unsupported NOT_FINITE",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "NOT_FINITE"
+     ]
+    },
+    {
+     "name": "infinite tangent length -> unsupported NOT_FINITE",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "NOT_FINITE"
+     ]
+    },
+    {
+     "name": "text where a number belongs -> unsupported NOT_FINITE",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "NOT_FINITE"
+     ]
+    },
+    {
+     "name": "three handles -> unsupported REQUEST_MALFORMED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "REQUEST_MALFORMED"
+     ]
+    },
+    {
+     "name": "station moved to 0.5 -> unsupported STATION_MOVED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "STATION_MOVED"
+     ]
+    },
+    {
+     "name": "inlet twist 10 -> unsupported INLET_TWIST_FIXED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "INLET_TWIST_FIXED"
+     ]
+    },
+    {
+     "name": "sampling 100 -> unsupported UNSUPPORTED_OPTION",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "UNSUPPORTED_OPTION"
+     ]
+    },
+    {
+     "name": "unknown hold -> unsupported UNSUPPORTED_OPTION",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "UNSUPPORTED_OPTION"
+     ]
+    },
+    {
+     "name": "zero slack direction -> unsupported SLACK_DIRECTION_ZERO",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "SLACK_DIRECTION_ZERO"
+     ]
+    },
+    {
+     "name": "obstacle with zero size -> unsupported OBSTACLE_MALFORMED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "OBSTACLE_MALFORMED"
+     ]
+    },
+    {
+     "name": "handles on the same point -> infeasible HANDLE_COINCIDENT",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      "HANDLE_COINCIDENT"
+     ]
+    },
+    {
+     "name": "cover shoulder below the rim -> infeasible COVER_SHOULDER_BELOW_RIM",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      "COVER_SHOULDER_BELOW_RIM"
+     ]
+    },
+    {
+     "name": "inlet station disagrees with its loop -> infeasible FLANGE_PERIMETER_CONFLICT",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      "FLANGE_PERIMETER_CONFLICT"
+     ]
+    },
+    {
+     "name": "inlet aspect disagrees with its loop -> infeasible FLANGE_SHAPE_CONFLICT",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      "FLANGE_SHAPE_CONFLICT"
+     ]
+    },
+    {
+     "name": "minimum area above the circle limit -> infeasible AREA_ABOVE_PERIMETER_LIMIT",
+     "pass": true,
+     "observed": [
+      "infeasible",
+      "AREA_ABOVE_PERIMETER_LIMIT"
+     ]
+    },
+    {
+     "name": "new sampling without rebind -> unsupported REBIND_REQUIRED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "REBIND_REQUIRED"
+     ]
+    },
+    {
+     "name": "cover switched on without rebind -> unsupported REBIND_REQUIRED",
+     "pass": true,
+     "observed": [
+      "unsupported",
+      "REBIND_REQUIRED"
+     ]
+    },
+    {
+     "name": "new sampling with rebind -> ok",
+     "pass": true,
+     "observed": [
+      "ok"
+     ]
+    },
+    {
+     "name": "rebind maps every old vertex to the same material ID and place",
+     "pass": true
+    },
+    {
+     "name": "evaluator.path(1.5) is refused with a diagnosis",
+     "pass": false,
+     "observed": {
+      "answered": [
+       9.999999999999998,
+       0,
+       -4.440892098500626e-16
+      ]
+     }
+    },
+    {
+     "name": "evaluator.path(-0.5) is refused with a diagnosis",
+     "pass": false,
+     "observed": {
+      "error": "Cannot read properties of undefined (reading 'normal')"
+     }
+    },
+    {
+     "name": "evaluator.path(NaN) is refused with a diagnosis",
+     "pass": false,
+     "observed": {
+      "error": "Cannot read properties of undefined (reading 'position')"
+     }
+    },
+    {
+     "name": "evaluator.point agrees with mesh vertices",
+     "pass": true,
+     "observed": 0,
+     "expected": 0,
+     "error": 0,
+     "tolerance": 1e-9
+    },
+    {
+     "name": "evaluator.entrance starts at the mark and follows the inlet loop",
+     "pass": true,
+     "observed": 1.82766e-7,
+     "expected": 0,
+     "error": 1.82766e-7,
+     "tolerance": 0.00001
+    },
+    {
+     "name": "session: an edit changes the mesh and undo restores it bit for bit",
+     "pass": true
+    },
+    {
+     "name": "session: a failed edit keeps the last valid result",
+     "pass": true
+    },
+    {
+     "name": "session: stale, canUndo and request follow the document",
+     "pass": false,
+     "observed": {
+      "stale": false,
+      "canUndo": false,
+      "lockEnabled": false
+     },
+     "expected": {
+      "stale": true,
+      "canUndo": true,
+      "lockEnabled": true
+     }
+    },
+    {
+     "name": "session: reset restores the start",
+     "pass": true
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "defect",
+     "code": "SESSION_GETTERS_FROZEN",
+     "message": "createSession copies its getters with Object.assign, which reads each one once at creation. stale, canUndo, canRedo, request and fixture never change afterwards.",
+     "observed": {
+      "stale": false,
+      "canUndo": false,
+      "lockEnabled": false
+     },
+     "reproduce": "node verify/verify.mjs --only inputContract"
+    }
+   ],
+   "skipped": [],
+   "data": {
+    "rows": [
+     {
+      "name": "reversed loop",
+      "observed": [
+       "unsupported",
+       "LOOP_ORDER_REVERSED"
+      ]
+     },
+     {
+      "name": "reversed loop with adapter",
+      "observed": [
+       "ok"
+      ]
+     },
+     {
+      "name": "non-planar loop",
+      "observed": [
+       "unsupported",
+       "LOOP_NOT_PLANAR"
+      ]
+     },
+     {
+      "name": "32 samples",
+      "observed": [
+       "unsupported",
+       "LOOP_NEEDS_RESAMPLING"
+      ]
+     },
+     {
+      "name": "5 samples",
+      "observed": [
+       "unsupported",
+       "LOOP_MALFORMED"
+      ]
+     },
+     {
+      "name": "duplicate sample",
+      "observed": [
+       "unsupported",
+       "LOOP_DUPLICATE_SAMPLE"
+      ]
+     },
+     {
+      "name": "figure-eight loop",
+      "observed": [
+       "unsupported",
+       "LOOP_SELF_CROSSING"
+      ]
+     },
+     {
+      "name": "mark out of range",
+      "observed": [
+       "unsupported",
+       "MARK_OUT_OF_RANGE"
+      ]
+     },
+     {
+      "name": "zero tangent",
+      "observed": [
+       "unsupported",
+       "FLANGE_TANGENT_ZERO"
+      ]
+     },
+     {
+      "name": "NaN in a loop",
+      "observed": [
+       "unsupported",
+       "LOOP_MALFORMED"
+      ]
+     },
+     {
+      "name": "coincident flanges",
+      "observed": [
+       "unsupported",
+       "FLANGES_COINCIDE"
+      ]
+     },
+     {
+      "name": "no fixture",
+      "observed": [
+       "unsupported",
+       "FLANGE_MALFORMED"
+      ]
+     },
+     {
+      "name": "outlet mark turned 20 degrees without adapter",
+      "observed": [
+       "unsupported",
+       "OUTLET_PHASE_MISMATCH"
+      ]
+     },
+     {
+      "name": "unknown field",
+      "observed": [
+       "unsupported",
+       "UNKNOWN_FIELD"
+      ]
+     },
+     {
+      "name": "unknown field named like an Object method",
+      "observed": [
+       "ok"
+      ]
+     },
+     {
+      "name": "misspelt obstacle field (yaw instead of yawDeg)",
+      "observed": [
+       "ok"
+      ]
+     },
+     {
+      "name": "wrong request schema",
+      "observed": [
+       "unsupported",
+       "REQUEST_VERSION"
+      ]
+     },
+     {
+      "name": "millimetres",
+      "observed": [
+       "unsupported",
+       "REQUEST_UNITS"
+      ]
+     },
+     {
+      "name": "request is null",
+      "observed": [
+       "unsupported",
+       "REQUEST_MALFORMED"
+      ]
+     },
+     {
+      "name": "aspect 40",
+      "observed": [
+       "unsupported",
+       "PARAMETER_OUT_OF_DOMAIN"
+      ]
+     },
+     {
+      "name": "perimeter -1",
+      "observed": [
+       "unsupported",
+       "PARAMETER_OUT_OF_DOMAIN"
+      ]
+     },
+     {
+      "name": "NaN handle",
+      "observed": [
+       "unsupported",
+       "NOT_FINITE"
+      ]
+     },
+     {
+      "name": "infinite tangent length",
+      "observed": [
+       "unsupported",
+       "NOT_FINITE"
+      ]
+     },
+     {
+      "name": "text where a number belongs",
+      "observed": [
+       "unsupported",
+       "NOT_FINITE"
+      ]
+     },
+     {
+      "name": "three handles",
+      "observed": [
+       "unsupported",
+       "REQUEST_MALFORMED"
+      ]
+     },
+     {
+      "name": "station moved to 0.5",
+      "observed": [
+       "unsupported",
+       "STATION_MOVED"
+      ]
+     },
+     {
+      "name": "inlet twist 10",
+      "observed": [
+       "unsupported",
+       "INLET_TWIST_FIXED"
+      ]
+     },
+     {
+      "name": "sampling 100",
+      "observed": [
+       "unsupported",
+       "UNSUPPORTED_OPTION"
+      ]
+     },
+     {
+      "name": "unknown hold",
+      "observed": [
+       "unsupported",
+       "UNSUPPORTED_OPTION"
+      ]
+     },
+     {
+      "name": "zero slack direction",
+      "observed": [
+       "unsupported",
+       "SLACK_DIRECTION_ZERO"
+      ]
+     },
+     {
+      "name": "obstacle with zero size",
+      "observed": [
+       "unsupported",
+       "OBSTACLE_MALFORMED"
+      ]
+     },
+     {
+      "name": "handles on the same point",
+      "observed": [
+       "infeasible",
+       "HANDLE_COINCIDENT"
+      ]
+     },
+     {
+      "name": "cover shoulder below the rim",
+      "observed": [
+       "infeasible",
+       "COVER_SHOULDER_BELOW_RIM"
+      ]
+     },
+     {
+      "name": "inlet station disagrees with its loop",
+      "observed": [
+       "infeasible",
+       "FLANGE_PERIMETER_CONFLICT"
+      ]
+     },
+     {
+      "name": "inlet aspect disagrees with its loop",
+      "observed": [
+       "infeasible",
+       "FLANGE_SHAPE_CONFLICT"
+      ]
+     },
+     {
+      "name": "minimum area above the circle limit",
+      "observed": [
+       "infeasible",
+       "AREA_ABOVE_PERIMETER_LIMIT"
+      ]
+     },
+     {
+      "name": "new sampling without rebind",
+      "observed": [
+       "unsupported",
+       "REBIND_REQUIRED"
+      ]
+     },
+     {
+      "name": "cover switched on without rebind",
+      "observed": [
+       "unsupported",
+       "REBIND_REQUIRED"
+      ]
+     },
+     {
+      "name": "new sampling with rebind",
+      "observed": [
+       "ok"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "adapters",
+   "section": "adapters",
+   "checks": [
+    {
+     "name": "no adapter: diagnosed",
+     "pass": true
+    },
+    {
+     "name": "resample only: station conflict is diagnosed",
+     "pass": true
+    },
+    {
+     "name": "resample + from-loop builds",
+     "pass": true,
+     "observed": []
+    },
+    {
+     "name": "every loop sample lies on the exported inlet ring",
+     "pass": true,
+     "observed": 0.0012521009653307955,
+     "unit": "du"
+    },
+    {
+     "name": "inlet ring perimeter equals the loop",
+     "pass": true,
+     "observed": 4.10643,
+     "expected": 4.10297,
+     "error": 0.000844534,
+     "tolerance": 0.005
+    },
+    {
+     "name": "resample + recut-loop builds with perimeter 4 at the inlet",
+     "pass": true,
+     "observed": [
+      "ok",
+      [],
+      3.998393818964568
+     ]
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "question",
+     "code": "PERIMETER_GOAL_IGNORES_FROM_LOOP",
+     "message": "With adapters.inlet.station = \"from-loop\" the station 0 perimeter comes from the loop, yet the perimeter goal is judged against the overridden request value and fails.",
+     "observed": {
+      "name": "perimeter",
+      "verdict": "fail",
+      "requested": 4,
+      "achieved": 4.108266059238944,
+      "unit": "du",
+      "witness": {
+       "station": 0
+      }
+     },
+     "reproduce": "node verify/verify.mjs --only adapters"
+    }
+   ],
+   "skipped": [],
+   "data": {
+    "fromLoop": {
+     "loopPerimeter": 4.102967310663743,
+     "stationRequest": 4,
+     "goal": "fail",
+     "goalRequested": 4,
+     "goalAchieved": 4.108266059238944,
+     "adaptersApplied": [
+      {
+       "flange": "inlet",
+       "adapter": "resample",
+       "value": "arc-length",
+       "from": 40,
+       "to": 96
+      },
+      {
+       "flange": "inlet",
+       "adapter": "station",
+       "value": "from-loop"
+      },
+      {
+       "flange": "outlet",
+       "adapter": "phase",
+       "value": "twist",
+       "correctionDeg": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "frames",
+   "section": "frame transport",
+   "checks": [
+    {
+     "name": "straight step keeps the normal and says \"straight\"",
+     "pass": true,
+     "observed": {
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "kind": "straight"
+     }
+    },
+    {
+     "name": "reversed tangent returns kind \"reversed\" and no normal",
+     "pass": true,
+     "observed": {
+      "normal": null,
+      "kind": "reversed"
+     }
+    },
+    {
+     "name": "nearly reversed tangent gives a unit normal at right angles, or a refusal",
+     "pass": true,
+     "observed": {
+      "normal": [
+       -0.00019997000374956256,
+       -0.019997000374956254,
+       -0.9998000199980002
+      ],
+      "kind": "bend"
+     }
+    },
+    {
+     "name": "zero step keeps the normal",
+     "pass": true,
+     "observed": "stationary"
+    },
+    {
+     "name": "planar quarter turn carries the in-plane normal",
+     "pass": true,
+     "observed": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "bypass: tangent and curvature match finite differences of position",
+     "pass": true,
+     "observed": {
+      "tangentDeg": 0.000003201834346540823,
+      "curvature": 7.991018558344911e-8
+     }
+    },
+    {
+     "name": "bypass: transported normal matches the integrated rotation-minimizing equation",
+     "pass": true,
+     "observed": 0.000002614265809741845,
+     "unit": "deg",
+     "at": 0.9875,
+     "integratorError": 0.00001279441834623665
+    },
+    {
+     "name": "bypass: section normal is that frame turned by the reported twist",
+     "pass": true,
+     "observed": 0.000002614265809741845,
+     "unit": "deg"
+    },
+    {
+     "name": "bypass: T x N = B, orthonormal",
+     "pass": true,
+     "observed": 1.1102230246251565e-16
+    },
+    {
+     "name": "bypass: seam arrives at the outlet mark",
+     "pass": true,
+     "observed": 6.66134e-16,
+     "expected": 0,
+     "error": 6.66134e-16,
+     "tolerance": 0.006
+    },
+    {
+     "name": "planar S-bend: tangent and curvature match finite differences of position",
+     "pass": true,
+     "observed": {
+      "tangentDeg": 0.000007151274340977149,
+      "curvature": 3.594039150208479e-7
+     }
+    },
+    {
+     "name": "planar S-bend: transported normal matches the integrated rotation-minimizing equation",
+     "pass": true,
+     "observed": 0.000016589168819031647,
+     "unit": "deg",
+     "at": 0.675,
+     "integratorError": 0.000045045694027016256
+    },
+    {
+     "name": "planar S-bend: section normal is that frame turned by the reported twist",
+     "pass": true,
+     "observed": 0.000016589168819031647,
+     "unit": "deg"
+    },
+    {
+     "name": "planar S-bend: T x N = B, orthonormal",
+     "pass": true,
+     "observed": 1.1102230246251565e-16
+    },
+    {
+     "name": "planar S-bend: seam arrives at the outlet mark",
+     "pass": true,
+     "observed": 6.66134e-16,
+     "expected": 0,
+     "error": 6.66134e-16,
+     "tolerance": 0.006
+    },
+    {
+     "name": "spatial S-bend: tangent and curvature match finite differences of position",
+     "pass": true,
+     "observed": {
+      "tangentDeg": 0.000013792222974707713,
+      "curvature": 7.05664569348818e-7
+     }
+    },
+    {
+     "name": "spatial S-bend: transported normal matches the integrated rotation-minimizing equation",
+     "pass": true,
+     "observed": 0.000006191891268446079,
+     "unit": "deg",
+     "at": 0.55,
+     "integratorError": 0.00009369605066795864
+    },
+    {
+     "name": "spatial S-bend: section normal is that frame turned by the reported twist",
+     "pass": true,
+     "observed": 0.000006099887908968596,
+     "unit": "deg"
+    },
+    {
+     "name": "spatial S-bend: T x N = B, orthonormal",
+     "pass": true,
+     "observed": 4.440892098500626e-16
+    },
+    {
+     "name": "spatial S-bend: seam arrives at the outlet mark",
+     "pass": true,
+     "observed": 4.96507e-16,
+     "expected": 0,
+     "error": 4.96507e-16,
+     "tolerance": 0.006
+    },
+    {
+     "name": "spatial S-bend with twist: tangent and curvature match finite differences of position",
+     "pass": true,
+     "observed": {
+      "tangentDeg": 0.000013792222974707713,
+      "curvature": 7.05664569348818e-7
+     }
+    },
+    {
+     "name": "spatial S-bend with twist: transported normal matches the integrated rotation-minimizing equation",
+     "pass": true,
+     "observed": 0.000006191891268446079,
+     "unit": "deg",
+     "at": 0.55,
+     "integratorError": 0.00009369605066795864
+    },
+    {
+     "name": "spatial S-bend with twist: section normal is that frame turned by the reported twist",
+     "pass": true,
+     "observed": 0.000005146543587874501,
+     "unit": "deg"
+    },
+    {
+     "name": "spatial S-bend with twist: T x N = B, orthonormal",
+     "pass": true,
+     "observed": 3.510833468576701e-16
+    },
+    {
+     "name": "spatial S-bend with twist: seam arrives at the outlet mark",
+     "pass": true,
+     "observed": 4.96507e-16,
+     "expected": 0,
+     "error": 4.96507e-16,
+     "tolerance": 0.006
+    },
+    {
+     "name": "awkward flanges: tangent and curvature match finite differences of position",
+     "pass": true,
+     "observed": {
+      "tangentDeg": 0.000003074658560371667,
+      "curvature": 8.641474587145616e-8
+     }
+    },
+    {
+     "name": "awkward flanges: transported normal matches the integrated rotation-minimizing equation",
+     "pass": true,
+     "observed": 0.00000748964894073879,
+     "unit": "deg",
+     "at": 0.625,
+     "integratorError": 0.00001619663892001463
+    },
+    {
+     "name": "awkward flanges: section normal is that frame turned by the reported twist",
+     "pass": true,
+     "observed": 0.000007471579002570352,
+     "unit": "deg"
+    },
+    {
+     "name": "awkward flanges: T x N = B, orthonormal",
+     "pass": true,
+     "observed": 3.3306690738754696e-16
+    },
+    {
+     "name": "awkward flanges: seam arrives at the outlet mark",
+     "pass": true,
+     "observed": 4.44089e-16,
+     "expected": 0,
+     "error": 4.44089e-16,
+     "tolerance": 0.006
+    },
+    {
+     "name": "U-turn: tangent and curvature match finite differences of position",
+     "pass": true,
+     "observed": {
+      "tangentDeg": 0.000007060937779771475,
+      "curvature": 3.1411969071053247e-7
+     }
+    },
+    {
+     "name": "U-turn: transported normal matches the integrated rotation-minimizing equation",
+     "pass": true,
+     "observed": 0.0000035662211552044907,
+     "unit": "deg",
+     "at": 0.6625,
+     "integratorError": 0.00004595444070118359
+    },
+    {
+     "name": "U-turn: section normal is that frame turned by the reported twist",
+     "pass": true,
+     "observed": 0.0000035662211552044907,
+     "unit": "deg"
+    },
+    {
+     "name": "U-turn: T x N = B, orthonormal",
+     "pass": true,
+     "observed": 3.3306690738754696e-16
+    },
+    {
+     "name": "U-turn: seam arrives at the outlet mark",
+     "pass": true,
+     "observed": 8.88179e-16,
+     "expected": 0,
+     "error": 8.88179e-16,
+     "tolerance": 0.006
+    },
+    {
+     "name": "both S-bends report an inflection",
+     "pass": true,
+     "observed": [
+      [
+       0.1546875,
+       0.5,
+       0.8453125
+      ],
+      [
+       0.2140625,
+       0.7859375
+      ]
+     ]
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [],
+   "data": {
+    "bypass": {
+     "status": "ok",
+     "worstDeg": 0.000002614265809741845,
+     "integratorDeg": 0.00001279441834623665,
+     "inflections": [
+      0.2140625,
+      0.7859375
+     ],
+     "transport": {
+      "straight": 0,
+      "bend": 320,
+      "stationary": 0,
+      "inflections": [
+       0.2140625,
+       0.7859375
+      ],
+      "maxTurnDeg": 0.9238195571918625
+     },
+     "correctionDeg": 0,
+     "largestNormalStepDeg": 3.5995041498871636
+    },
+    "planar S-bend": {
+     "status": "ok",
+     "worstDeg": 0.000016589168819031647,
+     "integratorDeg": 0.000045045694027016256,
+     "inflections": [
+      0.1546875,
+      0.5,
+      0.8453125
+     ],
+     "transport": {
+      "straight": 0,
+      "bend": 320,
+      "stationary": 0,
+      "inflections": [
+       0.1546875,
+       0.5,
+       0.8453125
+      ],
+      "maxTurnDeg": 1.4747117327265615
+     },
+     "correctionDeg": 0,
+     "largestNormalStepDeg": 5.801762847106347
+    },
+    "spatial S-bend": {
+     "status": "ok",
+     "worstDeg": 0.000006191891268446079,
+     "integratorDeg": 0.00009369605066795864,
+     "inflections": [],
+     "transport": {
+      "straight": 0,
+      "bend": 320,
+      "stationary": 0,
+      "inflections": [],
+      "maxTurnDeg": 2.0011897741688762
+     },
+     "correctionDeg": -21.146880771049766,
+     "largestNormalStepDeg": 5.219908942484655
+    },
+    "spatial S-bend with twist": {
+     "status": "ok",
+     "worstDeg": 0.000006191891268446079,
+     "integratorDeg": 0.00009369605066795864,
+     "inflections": [],
+     "transport": {
+      "straight": 0,
+      "bend": 320,
+      "stationary": 0,
+      "inflections": [],
+      "maxTurnDeg": 2.0011897741688762
+     },
+     "correctionDeg": -21.146880771049766,
+     "largestNormalStepDeg": 8.29958094341651
+    },
+    "awkward flanges": {
+     "status": "ok",
+     "worstDeg": 0.00000748964894073879,
+     "integratorDeg": 0.00001619663892001463,
+     "inflections": [],
+     "transport": {
+      "straight": 0,
+      "bend": 320,
+      "stationary": 0,
+      "inflections": [],
+      "maxTurnDeg": 0.8658422465631964
+     },
+     "correctionDeg": -5.806965982932525,
+     "largestNormalStepDeg": 3.42855529094975
+    },
+    "U-turn": {
+     "status": "ok",
+     "worstDeg": 0.0000035662211552044907,
+     "integratorDeg": 0.00004595444070118359,
+     "inflections": [
+      0.0765625,
+      0.9234375
+     ],
+     "transport": {
+      "straight": 0,
+      "bend": 320,
+      "stationary": 0,
+      "inflections": [
+       0.0765625,
+       0.9234375
+      ],
+      "maxTurnDeg": 1.451340848010964
+     },
+     "correctionDeg": -7.016709298534874e-15,
+     "largestNormalStepDeg": 5.755421808135256
+    }
+   }
+  },
+  {
+   "name": "probeRemote",
+   "section": "probe: remote collisions",
+   "checks": [
+    {
+     "name": "remote check never passes a duct whose triangles cross (perimeter 4, 20 to 160 stations)",
+     "pass": false,
+     "observed": "15 of 68 missed"
+    },
+    {
+     "name": "the same at the default 80x64 with slim sections",
+     "pass": false,
+     "observed": "27 of 40 missed"
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "defect",
+     "code": "REMOTE_COLLISION_MISSED",
+     "message": "checks.remote says \"pass\" although triangles cross in 15 of 68 loops, 7 of them with status ok. Base: examples/05-remote-self-crossing.json with outlet phase \"twist\".",
+     "expected": "fail or unverified",
+     "observed": [
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        1.53125,
+        -1.53125
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 35.235838485317224,
+       "crossingTrianglePairs": 112,
+       "longest": 0.1660885517631042,
+       "position": [
+        4.940307603057141,
+        -0.0361889785263568,
+        0.2794012833541129
+       ],
+       "triangles": [
+        153,
+        1124
+       ]
+      },
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        1.75,
+        -1.75
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 35.50174062920786,
+       "crossingTrianglePairs": 104,
+       "longest": 0.18613653384704826,
+       "position": [
+        5.090909149936267,
+        -0.019930587977389724,
+        1.336058645976504
+       ],
+       "triangles": [
+        135,
+        1144
+       ]
+      },
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        1.96875,
+        -1.96875
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 35.79989100783166,
+       "crossingTrianglePairs": 92,
+       "longest": 0.15037509718548306,
+       "position": [
+        5.442987703866765,
+        -0.05069941782612325,
+        1.258246254331148
+       ],
+       "triangles": [
+        204,
+        1147
+       ]
+      },
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        2.1875,
+        -2.1875
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 36.12874791578723,
+       "crossingTrianglePairs": 84,
+       "longest": 0.25895154273120463,
+       "position": [
+        5.129109616046502,
+        -0.009730565409343639,
+        1.2502273248358828
+       ],
+       "triangles": [
+        137,
+        1142
+       ]
+      },
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        2.40625,
+        -2.40625
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 36.486650031181945,
+       "crossingTrianglePairs": 72,
+       "longest": 0.1862257666658337,
+       "position": [
+        4.908588337556217,
+        0.0007053370208918996,
+        1.1957804237929344
+       ],
+       "triangles": [
+        137,
+        1140
+       ]
+      },
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        2.625,
+        -2.625
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 36.87188344423822,
+       "crossingTrianglePairs": 56,
+       "longest": 0.14516962527879143,
+       "position": [
+        4.750708111443865,
+        -0.015679232184442504,
+        1.1207731860345882
+       ],
+       "triangles": [
+        136,
+        1138
+       ]
+      },
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        2.84375,
+        -2.84375
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 37.28273623287749,
+       "crossingTrianglePairs": 40,
+       "longest": 0.24951901118269632,
+       "position": [
+        4.87628144484683,
+        -0.016082662493021205,
+        1.0467235990066273
+       ],
+       "triangles": [
+        141,
+        1138
+       ]
+      },
+      {
+       "stations": 20,
+       "around": 32,
+       "handles.y": [
+        3.0625,
+        -3.0625
+       ],
+       "status": "unverified",
+       "codes": [
+        "FRAME_FLIP_UNVERIFIED"
+       ],
+       "length": 37.71753906124631,
+       "crossingTrianglePairs": 16,
+       "longest": 0.1413884168232018,
+       "position": [
+        4.906445600823921,
+        -0.027560213704381498,
+        0.7237171744176152
+       ],
+       "triangles": [
+        145,
+        1132
+       ]
+      },
+      {
+       "stations": 40,
+       "around": 32,
+       "handles.y": [
+        1.53125,
+        -1.53125
+       ],
+       "status": "ok",
+       "codes": [],
+       "length": 35.235838485317224,
+       "crossingTrianglePairs": 128,
+       "longest": 0.17305626373194782,
+       "position": [
+        4.316336993820922,
+        -0.37457854967021836,
+        0.44301323317405084
+       ],
+       "triangles": [
+        275,
+        2144
+       ]
+      },
+      {
+       "stations": 40,
+       "around": 32,
+       "handles.y": [
+        1.75,
+        -1.75
+       ],
+       "status": "ok",
+       "codes": [],
+       "length": 35.50174062920786,
+       "crossingTrianglePairs": 108,
+       "longest": 0.19054690676263877,
+       "position": [
+        5.092475541889232,
+        -0.022919524687939875,
+        1.3337625078449924
+       ],
+       "triangles": [
+        327,
+        2232
+       ]
+      },
+      {
+       "stations": 40,
+       "around": 32,
+       "handles.y": [
+        2.84375,
+        -2.84375
+       ],
+       "status": "ok",
+       "codes": [],
+       "length": 37.28273623287749,
+       "crossingTrianglePairs": 52,
+       "longest": 0.18018491457949742,
+       "position": [
+        5.517856655034607,
+        0.19184009113998385,
+        0.6137089612045407
+       ],
+       "triangles": [
+        343,
+        2286
+       ]
+      },
+      {
+       "stations": 40,
+       "around": 32,
+       "handles.y": [
+        3.0625,
+        -3.0625
+       ],
+       "status": "ok",
+       "codes": [],
+       "length": 37.71753906124631,
+       "crossingTrianglePairs": 40,
+       "longest": 0.20863353325374942,
+       "position": [
+        5.102996912439894,
+        0.01654157683986729,
+        0.9724636277965785
+       ],
+       "triangles": [
+        332,
+        2227
+       ]
+      },
+      {
+       "stations": 40,
+       "around": 32,
+       "handles.y": [
+        3.28125,
+        -3.28125
+       ],
+       "status": "ok",
+       "codes": [],
+       "length": 38.174692835154744,
+       "crossingTrianglePairs": 12,
+       "longest": 0.21765492653413032,
+       "position": [
+        5.103030480484452,
+        0.03504482075827613,
+        0.7010894243263487
+       ],
+       "triangles": [
+        336,
+        2223
+       ]
+      },
+      {
+       "stations": 80,
+       "around": 64,
+       "handles.y": [
+        3.28125,
+        -3.28125
+       ],
+       "status": "ok",
+       "codes": [],
+       "length": 38.174692835154744,
+       "crossingTrianglePairs": 36,
+       "longest": 0.09135935487567573,
+       "position": [
+        5.116133311085297,
+        0.028386757514755223,
+        0.8511237508711822
+       ],
+       "triangles": [
+        1311,
+        8931
+       ]
+      },
+      {
+       "stations": 160,
+       "around": 64,
+       "handles.y": [
+        3.28125,
+        -3.28125
+       ],
+       "status": "ok",
+       "codes": [],
+       "length": 38.174692835154744,
+       "crossingTrianglePairs": 40,
+       "longest": 0.08619572378737106,
+       "position": [
+        5.168712280290401,
+        0.041097150784274214,
+        0.8490346578465702
+       ],
+       "triangles": [
+        2718,
+        17890
+       ]
+      }
+     ],
+     "reproduce": "node verify/verify.mjs --only probeRemote"
+    },
+    {
+     "severity": "defect",
+     "code": "REMOTE_COLLISION_MISSED_SLIM",
+     "message": "At the default 80x64 a crossing duct is passed when its section is narrower than the station spacing (perimeters 0.4, 0.6, 1, 1.6).",
+     "expected": "fail or unverified",
+     "observed": [
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.5,
+       "status": "ok",
+       "codes": [],
+       "length": 34.355306121554634,
+       "crossingTrianglePairs": 508,
+       "longest": 0.015459772971686716,
+       "position": [
+        5.017949118275325,
+        0.06335542596214445,
+        0.8219372408874271
+       ],
+       "triangles": [
+        1503,
+        8800
+       ]
+      },
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.55,
+       "status": "ok",
+       "codes": [],
+       "length": 34.428193695646094,
+       "crossingTrianglePairs": 508,
+       "longest": 0.015054088304788028,
+       "position": [
+        4.9856938691422625,
+        -0.06335542597200794,
+        0.8200046091273194
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.6,
+       "status": "ok",
+       "codes": [],
+       "length": 34.50125892464841,
+       "crossingTrianglePairs": 508,
+       "longest": 0.014461190465886994,
+       "position": [
+        4.989309662212382,
+        -0.06335542596422043,
+        0.8180739412018723
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.65,
+       "status": "ok",
+       "codes": [],
+       "length": 34.57450086039412,
+       "crossingTrianglePairs": 508,
+       "longest": 0.014041654269399748,
+       "position": [
+        4.996803155040675,
+        0.06342213699371615,
+        0.8161353096092363
+       ],
+       "triangles": [
+        1505,
+        8798
+       ]
+      },
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.7,
+       "status": "ok",
+       "codes": [],
+       "length": 34.64791856843945,
+       "crossingTrianglePairs": 508,
+       "longest": 0.013624330542024924,
+       "position": [
+        5.014401415968492,
+        0.06366197808587938,
+        0.8141588394340548
+       ],
+       "triangles": [
+        1505,
+        8798
+       ]
+      },
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.75,
+       "status": "ok",
+       "codes": [],
+       "length": 34.72151112737166,
+       "crossingTrianglePairs": 508,
+       "longest": 0.012990290961619447,
+       "position": [
+        5.017931993191145,
+        0.06366197808595539,
+        0.8122173023201725
+       ],
+       "triangles": [
+        1505,
+        8798
+       ]
+      },
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.8,
+       "status": "ok",
+       "codes": [],
+       "length": 34.79527762814723,
+       "crossingTrianglePairs": 508,
+       "longest": 0.012599709603097359,
+       "position": [
+        4.998314241857364,
+        -0.06308801649991687,
+        0.8103889331468428
+       ],
+       "triangles": [
+        1437,
+        8738
+       ]
+      },
+      {
+       "perimeter": 0.4,
+       "handles[0].x": 7.85,
+       "status": "ok",
+       "codes": [],
+       "length": 34.869217173460186,
+       "crossingTrianglePairs": 508,
+       "longest": 0.012090182071242926,
+       "position": [
+        4.989211090067198,
+        -0.06243873174454063,
+        0.8085389703436421
+       ],
+       "triangles": [
+        1437,
+        8738
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.5,
+       "status": "ok",
+       "codes": [],
+       "length": 34.355306121554634,
+       "crossingTrianglePairs": 508,
+       "longest": 0.023111167194679656,
+       "position": [
+        5.026923678428109,
+        0.09503313893657497,
+        0.8219373009298376
+       ],
+       "triangles": [
+        1503,
+        8800
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.55,
+       "status": "ok",
+       "codes": [],
+       "length": 34.428193695646094,
+       "crossingTrianglePairs": 508,
+       "longest": 0.022595101261724416,
+       "position": [
+        4.999311693919038,
+        -0.09541900938443221,
+        0.8199936937132412
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.6,
+       "status": "ok",
+       "codes": [],
+       "length": 34.50125892464841,
+       "crossingTrianglePairs": 508,
+       "longest": 0.021788956519526337,
+       "position": [
+        4.980336427546054,
+        -0.09503313895292952,
+        0.8180883801833105
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.65,
+       "status": "ok",
+       "codes": [],
+       "length": 34.57450086039412,
+       "crossingTrianglePairs": 508,
+       "longest": 0.020919148066848553,
+       "position": [
+        4.983925718372698,
+        -0.09503313894128583,
+        0.8161664586647558
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.7,
+       "status": "ok",
+       "codes": [],
+       "length": 34.64791856843945,
+       "crossingTrianglePairs": 508,
+       "longest": 0.020217141257802395,
+       "position": [
+        4.994187319509364,
+        0.09514760485883081,
+        0.8142241407914741
+       ],
+       "triangles": [
+        1505,
+        8798
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.75,
+       "status": "ok",
+       "codes": [],
+       "length": 34.72151112737166,
+       "crossingTrianglePairs": 508,
+       "longest": 0.019754878367333962,
+       "position": [
+        4.998180148994358,
+        0.09515545732385824,
+        0.8122971689317441
+       ],
+       "triangles": [
+        1505,
+        8798
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.8,
+       "status": "ok",
+       "codes": [],
+       "length": 34.79527762814723,
+       "crossingTrianglePairs": 508,
+       "longest": 0.0189156347455375,
+       "position": [
+        5.021434230445382,
+        0.09549296712904708,
+        0.810276492251722
+       ],
+       "triangles": [
+        1505,
+        8798
+       ]
+      },
+      {
+       "perimeter": 0.6,
+       "handles[0].x": 7.85,
+       "status": "ok",
+       "codes": [],
+       "length": 34.869217173460186,
+       "crossingTrianglePairs": 508,
+       "longest": 0.017952852375843206,
+       "position": [
+        5.024907935945102,
+        0.09549296712916167,
+        0.8083361858152437
+       ],
+       "triangles": [
+        1505,
+        8798
+       ]
+      },
+      {
+       "perimeter": 1,
+       "handles[0].x": 7.55,
+       "status": "ok",
+       "codes": [],
+       "length": 34.428193695646094,
+       "crossingTrianglePairs": 512,
+       "longest": 0.03734283881435561,
+       "position": [
+        4.996109329942346,
+        -0.15902629158628262,
+        0.8199962503346798
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1,
+       "handles[0].x": 7.6,
+       "status": "ok",
+       "codes": [],
+       "length": 34.50125892464841,
+       "crossingTrianglePairs": 512,
+       "longest": 0.03644416289674498,
+       "position": [
+        4.998828760596043,
+        -0.15901099516820275,
+        0.8180586045836593
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1,
+       "handles[0].x": 7.65,
+       "status": "ok",
+       "codes": [],
+       "length": 34.57450086039412,
+       "crossingTrianglePairs": 512,
+       "longest": 0.03522279467884819,
+       "position": [
+        4.965981040533111,
+        -0.15838856492408027,
+        0.8162098690733985
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1,
+       "handles[0].x": 7.7,
+       "status": "ok",
+       "codes": [],
+       "length": 34.64791856843945,
+       "crossingTrianglePairs": 512,
+       "longest": 0.03382918842387591,
+       "position": [
+        4.969544975800488,
+        -0.15838856490471764,
+        0.8143037462962125
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1,
+       "handles[0].x": 7.75,
+       "status": "ok",
+       "codes": [],
+       "length": 34.72151112737166,
+       "crossingTrianglePairs": 512,
+       "longest": 0.03244068758435875,
+       "position": [
+        4.9730815505141654,
+        -0.15838856488543585,
+        0.8123986511985049
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1,
+       "handles[0].x": 7.8,
+       "status": "ok",
+       "codes": [],
+       "length": 34.79527762814723,
+       "crossingTrianglePairs": 512,
+       "longest": 0.031057367922361082,
+       "position": [
+        4.976590546211507,
+        -0.15838856486623498,
+        0.8104943471173489
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1,
+       "handles[0].x": 7.85,
+       "status": "ok",
+       "codes": [],
+       "length": 34.869217173460186,
+       "crossingTrianglePairs": 512,
+       "longest": 0.03146772972854973,
+       "position": [
+        5.1969957463302725,
+        0.1470399963760497,
+        0.8084621688824268
+       ],
+       "triangles": [
+        1622,
+        8809
+       ]
+      },
+      {
+       "perimeter": 1.6,
+       "handles[0].x": 7.7,
+       "status": "ok",
+       "codes": [],
+       "length": 34.64791856843945,
+       "crossingTrianglePairs": 518,
+       "longest": 0.05428600850938322,
+       "position": [
+        4.996908913255781,
+        -0.25434905284764114,
+        0.8142153163297926
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1.6,
+       "handles[0].x": 7.75,
+       "status": "ok",
+       "codes": [],
+       "length": 34.72151112737166,
+       "crossingTrianglePairs": 518,
+       "longest": 0.0527417302129306,
+       "position": [
+        4.998904884367926,
+        -0.25432279049980255,
+        0.8122942027979775
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1.6,
+       "handles[0].x": 7.8,
+       "status": "ok",
+       "codes": [],
+       "length": 34.79527762814723,
+       "crossingTrianglePairs": 516,
+       "longest": 0.050808340738310684,
+       "position": [
+        4.949684328620008,
+        -0.2534217038382698,
+        0.8106250674157665
+       ],
+       "triangles": [
+        1439,
+        8736
+       ]
+      },
+      {
+       "perimeter": 1.6,
+       "handles[0].x": 7.85,
+       "status": "ok",
+       "codes": [],
+       "length": 34.869217173460186,
+       "crossingTrianglePairs": 516,
+       "longest": 0.052137571988316304,
+       "position": [
+        4.814738823742269,
+        -0.24368280762202243,
+        0.8103787839959387
+       ],
+       "triangles": [
+        1432,
+        8615
+       ]
+      }
+     ],
+     "reproduce": "node verify/verify.mjs --only probeRemote"
+    }
+   ],
+   "skipped": [],
+   "data": {
+    "wide": {
+     "tried": 68,
+     "missed": 15
+    },
+    "slim": {
+     "tried": 40,
+     "missed": 27,
+     "perimeters": [
+      0.4,
+      0.6,
+      1,
+      1.6
+     ]
+    }
+   }
+  },
+  {
+   "name": "probeObstacle",
+   "section": "probe: obstacle inside the duct",
+   "checks": [
+    {
+     "name": "containment agrees with the winding number and end caps of the triangles",
+     "pass": false,
+     "observed": "5 of 9 differ"
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "defect",
+     "code": "OBSTACLE_INSIDE_DUCT_PASSES",
+     "message": "The core reports positive clearance for a box that occupies the duct interior. Base: examples/01-straight-coupon.json with the listed obstacle.",
+     "expected": "contained, negative clearance, goal fail",
+     "observed": [
+      {
+       "center": [
+        5,
+        0,
+        0
+       ],
+       "size": [
+        0.5,
+        0.5,
+        0.5
+       ],
+       "triangles": "enclosed",
+       "coreContained": false,
+       "coreValue": 0.2827254261502512,
+       "goal": "pass"
+      },
+      {
+       "center": [
+        5,
+        0,
+        0
+       ],
+       "size": [
+        0.25,
+        0.25,
+        0.25
+       ],
+       "triangles": "enclosed",
+       "coreContained": false,
+       "coreValue": 0.45928918400822355,
+       "goal": "pass"
+      },
+      {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        1,
+        0.2,
+        0.2
+       ],
+       "triangles": "through an open end",
+       "coreContained": false,
+       "coreValue": 0.49460186080247553,
+       "goal": "pass"
+      },
+      {
+       "center": [
+        5,
+        0,
+        0
+       ],
+       "size": [
+        40,
+        0.2,
+        0.2
+       ],
+       "triangles": "through an open end",
+       "coreContained": false,
+       "coreValue": 0.494601860820546,
+       "goal": "unverified"
+      },
+      {
+       "center": [
+        -8.03,
+        0,
+        0
+       ],
+       "size": [
+        40,
+        0.2,
+        0.2
+       ],
+       "triangles": "through an open end",
+       "coreContained": false,
+       "coreValue": 0.494601860820546,
+       "goal": "unverified"
+      }
+     ],
+     "reproduce": "node verify/verify.mjs --only probeObstacle"
+    }
+   ],
+   "skipped": [],
+   "data": {
+    "tried": 9
+   }
+  },
+  {
+   "name": "probeCover",
+   "section": "probe: cover self-crossing",
+   "checks": [
+    {
+     "name": "no cover with status ok crosses itself",
+     "pass": false,
+     "observed": "25 of 261"
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "defect",
+     "code": "COVER_SELF_CROSSING_PASSES",
+     "message": "The cover is tested against the duct but not against itself: 25 of 261 covers with status ok cross themselves (collar through collar or closure).",
+     "expected": "infeasible or unverified",
+     "observed": [
+      {
+       "cover": {
+        "offset": 0.39108681767247616,
+        "lateral": [
+         0.17313426956534383,
+         0.26694979243911804
+        ],
+        "tiltDeg": [
+         22.348790243268013,
+         30.817953944206238
+        ],
+        "shoulderScale": 0.8401347683044149,
+        "closureHeight": 0.6342920819111169
+       },
+       "crossingTrianglePairs": 4,
+       "longest": 0.0590219161844345,
+       "regions": [
+        2,
+        2
+       ],
+       "triangles": [
+        2689,
+        2751
+       ]
+      },
+      {
+       "cover": {
+        "offset": 0.22241869929712266,
+        "lateral": [
+         0.36576258251443505,
+         0.36967858602292836
+        ],
+        "tiltDeg": [
+         14.234378803521395,
+         33.79005566239357
+        ],
+        "shoulderScale": 0.574769530724734,
+        "closureHeight": 0.9718710118997842
+       },
+       "crossingTrianglePairs": 30,
+       "longest": 0.127467808727891,
+       "regions": [
+        2,
+        2
+       ],
+       "triangles": [
+        2625,
+        2687
+       ]
+      },
+      {
+       "cover": {
+        "offset": 0.6210559769300744,
+        "lateral": [
+         -0.24926209934055804,
+         0.08354849643073975
+        ],
+        "tiltDeg": [
+         52.12191545404494,
+         -11.28952419385314
+        ],
+        "shoulderScale": 1.0712245593778789,
+        "closureHeight": 0.9102319732587785
+       },
+       "crossingTrianglePairs": 7,
+       "longest": 0.011827817993134265,
+       "regions": [
+        2,
+        2
+       ],
+       "triangles": [
+        2724,
+        2793
+       ]
+      },
+      {
+       "cover": {
+        "offset": 0.31438776943832636,
+        "lateral": [
+         -0.9964406224898994,
+         0.6400701287202537
+        ],
+        "tiltDeg": [
+         25.995383094996214,
+         20.063443081453443
+        ],
+        "shoulderScale": 0.7276583499507978,
+        "closureHeight": 0.2707907142210752
+       },
+       "crossingTrianglePairs": 136,
+       "longest": 0.34852142647052026,
+       "regions": [
+        2,
+        2
+       ],
+       "triangles": [
+        2699,
+        2701
+       ]
+      },
+      {
+       "cover": {
+        "offset": 0.4857441978063434,
+        "lateral": [
+         -0.22596634053625164,
+         -0.17379335328005255
+        ],
+        "tiltDeg": [
+         -44.98304609209299,
+         -36.361551666632295
+        ],
+        "shoulderScale": 0.7072494806488976,
+        "closureHeight": 0.655265355380252
+       },
+       "crossingTrianglePairs": 4,
+       "longest": 0.13696138937290453,
+       "regions": [
+        2,
+        2
+       ],
+       "triangles": [
+        2718,
+        2720
+       ]
+      }
+     ],
+     "reproduce": "node verify/verify.mjs --only probeCover"
+    }
+   ],
+   "skipped": [],
+   "data": {
+    "outcomes": {
+     "ok": 261,
+     "infeasible COVER_SHOULDER_BELOW_RIM": 39
+    },
+    "okJudged": 261,
+    "selfCrossing": 25
+   }
+  },
+  {
+   "name": "probeAreaHold",
+   "section": "probe: area hold with folded sections",
+   "checks": [
+    {
+     "name": "a mesh that is handed out has finite coordinates only",
+     "pass": false,
+     "observed": "5 of 30 hold NaN"
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "defect",
+     "code": "AREA_HOLD_NAN",
+     "message": "With hold \"area\" a section whose interpolated outline has negative signed area is scaled by the square root of a negative number. The result carries NaN vertices instead of a diagnosis, and its snapshot cannot be loaded. Base: the default request with these values at station 0.60.",
+     "expected": "a diagnosed failure and mesh null",
+     "observed": [
+      {
+       "hold": "area",
+       "aspect": 3,
+       "crownAndFloorOffset": -0.6,
+       "status": "infeasible",
+       "codes": [
+        "SECTION_SELF_CROSSING",
+        "REMOTE_SECTION_COLLISION_UNVERIFIED"
+       ],
+       "nonFiniteVertices": 576
+      },
+      {
+       "hold": "area",
+       "aspect": 5,
+       "crownAndFloorOffset": -0.6,
+       "status": "infeasible",
+       "codes": [
+        "SECTION_SELF_CROSSING",
+        "REMOTE_SECTION_COLLISION_UNVERIFIED"
+       ],
+       "nonFiniteVertices": 832
+      },
+      {
+       "hold": "area",
+       "aspect": 12,
+       "crownAndFloorOffset": -0.15,
+       "status": "infeasible",
+       "codes": [
+        "LOCAL_INVERSION_UNVERIFIED",
+        "SECTION_SELF_CROSSING"
+       ],
+       "nonFiniteVertices": 64
+      },
+      {
+       "hold": "area",
+       "aspect": 12,
+       "crownAndFloorOffset": -0.3,
+       "status": "infeasible",
+       "codes": [
+        "SECTION_SELF_CROSSING",
+        "REMOTE_SECTION_COLLISION_UNVERIFIED"
+       ],
+       "nonFiniteVertices": 704
+      },
+      {
+       "hold": "area",
+       "aspect": 12,
+       "crownAndFloorOffset": -0.6,
+       "status": "infeasible",
+       "codes": [
+        "SECTION_SELF_CROSSING",
+        "REMOTE_SECTION_COLLISION_UNVERIFIED"
+       ],
+       "nonFiniteVertices": 960
+      }
+     ],
+     "reproduce": "node verify/verify.mjs --only probeAreaHold"
+    }
+   ],
+   "skipped": [],
+   "data": {}
+  },
+  {
+   "name": "sweeps",
+   "section": "scalar sweeps",
+   "checks": [
+    {
+     "name": "forward and backward agree bit for bit at every value (path independence)",
+     "pass": true
+    },
+    {
+     "name": "connectivity, material IDs, regions and rest arrays stay the same objects",
+     "pass": true
+    },
+    {
+     "name": "no NaN or infinity in any position",
+     "pass": true
+    },
+    {
+     "name": "every status is in the documented vocabulary",
+     "pass": true
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "question",
+     "code": "SWEEP_JUMP",
+     "message": "both handles z | length locked 10.6: the wall moves 3.1632 du between 0.0000 and 0.0160 (6095191618.1 x the median step).",
+     "codes": [
+      "ok",
+      "ok"
+     ],
+     "vertex": 2560,
+     "reproduce": "node verify/verify.mjs --only sweeps"
+    }
+   ],
+   "skipped": [],
+   "data": {
+    "values": 101,
+    "builds": 6060,
+    "outcomes": {
+     "ok": 2984,
+     "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION": 6,
+     "infeasible/LOCAL_INVERSION": 14,
+     "unverified/LOCAL_INVERSION_UNVERIFIED": 2,
+     "infeasible/LENGTH_BELOW_CHORD": 14,
+     "infeasible/COVER_SHOULDER_BELOW_RIM": 4,
+     "infeasible/LENGTH_BELOW_FAMILY_MINIMUM": 6
+    },
+    "rows": [
+     {
+      "id": "handle1.x",
+      "lo": 2.4,
+      "hi": 4.6,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.006156391686678506,
+       "max": 0.010542859670609039,
+       "maxBetween": [
+        2.4,
+        2.4219999999999997
+       ],
+       "vertex": 1216
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "handle1.y",
+      "lo": -1.5,
+      "hi": 1.5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.030188507323781505,
+       "max": 0.03041844100608351,
+       "maxBetween": [
+        -1.5,
+        -1.47
+       ],
+       "vertex": 2029
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "handle1.z",
+      "lo": -2.4,
+      "hi": 0.6,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.029163474108884986,
+       "max": 0.030109418674205267,
+       "maxBetween": [
+        0.5700000000000003,
+        0.6000000000000001
+       ],
+       "vertex": 1664
+      },
+      "goalMisses": {
+       "clearance:fail": 31
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "handle2.z",
+      "lo": -2.4,
+      "hi": 0.6,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.029163474108885482,
+       "max": 0.03010941867474857,
+       "maxBetween": [
+        0.5700000000000003,
+        0.6000000000000001
+       ],
+       "vertex": 3456
+      },
+      "goalMisses": {
+       "clearance:fail": 31
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "tangent.inlet",
+      "lo": 0.3,
+      "hi": 3,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION": 3,
+       "infeasible/LOCAL_INVERSION": 7,
+       "unverified/LOCAL_INVERSION_UNVERIFIED": 1,
+       "ok": 90
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [
+       {
+        "between": [
+         0.354,
+         0.381
+        ],
+        "from": "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION",
+        "to": "infeasible/LOCAL_INVERSION"
+       },
+       {
+        "between": [
+         0.5429999999999999,
+         0.5700000000000001
+        ],
+        "from": "infeasible/LOCAL_INVERSION",
+        "to": "unverified/LOCAL_INVERSION_UNVERIFIED"
+       },
+       {
+        "between": [
+         0.5700000000000001,
+         0.597
+        ],
+        "from": "unverified/LOCAL_INVERSION_UNVERIFIED",
+        "to": "ok"
+       }
+      ],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.00570834639358082,
+       "max": 0.010863851086650098,
+       "maxBetween": [
+        2.973,
+        3
+       ],
+       "vertex": 1632
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "tangent.outlet",
+      "lo": 0.3,
+      "hi": 3,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION": 3,
+       "infeasible/LOCAL_INVERSION": 7,
+       "unverified/LOCAL_INVERSION_UNVERIFIED": 1,
+       "ok": 90
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [
+       {
+        "between": [
+         0.354,
+         0.381
+        ],
+        "from": "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION",
+        "to": "infeasible/LOCAL_INVERSION"
+       },
+       {
+        "between": [
+         0.5429999999999999,
+         0.5700000000000001
+        ],
+        "from": "infeasible/LOCAL_INVERSION",
+        "to": "unverified/LOCAL_INVERSION_UNVERIFIED"
+       },
+       {
+        "between": [
+         0.5700000000000001,
+         0.597
+        ],
+        "from": "unverified/LOCAL_INVERSION_UNVERIFIED",
+        "to": "ok"
+       }
+      ],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.005708346412441316,
+       "max": 0.010863851113124448,
+       "maxBetween": [
+        2.973,
+        3
+       ],
+       "vertex": 3552
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "length.target",
+      "lo": 9.6,
+      "hi": 12.5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "infeasible/LENGTH_BELOW_CHORD": 14,
+       "ok": 87
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [
+       {
+        "between": [
+         9.977,
+         10.006
+        ],
+        "from": "infeasible/LENGTH_BELOW_CHORD",
+        "to": "ok"
+       }
+      ],
+      "steps": {
+       "compared": 86,
+       "notCompared": 14,
+       "median": 0.028716284215889232,
+       "max": 0.22054421984318706,
+       "maxBetween": [
+        10.006,
+        10.035
+       ],
+       "vertex": 2584
+      },
+      "goalMisses": {
+       "clearance:fail": 4
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "obstacle.z",
+      "lo": -2,
+      "hi": 1.6,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0,
+       "max": 0,
+       "maxBetween": [
+        -2,
+        -1.964
+       ],
+       "vertex": 0
+      },
+      "goalMisses": {
+       "clearance:fail": 52
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "clearance",
+      "lo": 0,
+      "hi": 1,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0,
+       "max": 0,
+       "maxBetween": [
+        0,
+        0.01
+       ],
+       "vertex": 0
+      },
+      "goalMisses": {
+       "clearance:fail": 27
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.perimeter",
+      "lo": 2.5,
+      "hi": 6,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.005570423150322204,
+       "max": 0.005570423150325653,
+       "maxBetween": [
+        4.984999999999999,
+        5.02
+       ],
+       "vertex": 3106
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.aspect",
+      "lo": 0.3,
+      "hi": 5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.00459844495865958,
+       "max": 0.03349638494641648,
+       "maxBetween": [
+        0.3,
+        0.347
+       ],
+       "vertex": 3080
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.roundness",
+      "lo": 0.3,
+      "hi": 1,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.0010081585437368152,
+       "max": 0.0011686723878265213,
+       "maxBetween": [
+        0.9299999999999999,
+        0.937
+       ],
+       "vertex": 3104
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.offset.crown",
+      "lo": -0.35,
+      "hi": 0.35,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.005264016876907101,
+       "max": 0.0074534759353714,
+       "maxBetween": [
+        -0.35,
+        -0.34299999999999997
+       ],
+       "vertex": 3072
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.offset.right",
+      "lo": -0.35,
+      "hi": 0.35,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.005264016876907696,
+       "max": 0.007453475935371046,
+       "maxBetween": [
+        -0.35,
+        -0.34299999999999997
+       ],
+       "vertex": 3088
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.offset.floor",
+      "lo": -0.35,
+      "hi": 0.35,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.005264016876907101,
+       "max": 0.007453475935370803,
+       "maxBetween": [
+        -0.35,
+        -0.34299999999999997
+       ],
+       "vertex": 3104
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.offset.left",
+      "lo": -0.35,
+      "hi": 0.35,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.005264016876905808,
+       "max": 0.007453475935370879,
+       "maxBetween": [
+        -0.35,
+        -0.34299999999999997
+       ],
+       "vertex": 3120
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.twist",
+      "lo": -90,
+      "hi": 90,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.01999917805330694,
+       "max": 0.019999178053307205,
+       "maxBetween": [
+        52.19999999999999,
+        54
+       ],
+       "vertex": 3078
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "outlet.y",
+      "lo": -1.5,
+      "hi": 1.5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.03000000000000025,
+       "max": 0.03000000000000158,
+       "maxBetween": [
+        -1.26,
+        -1.23
+       ],
+       "vertex": 5139
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "outlet.z",
+      "lo": -1.5,
+      "hi": 1.5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.03000000000000047,
+       "max": 0.03007417886714453,
+       "maxBetween": [
+        1.4700000000000002,
+        1.5
+       ],
+       "vertex": 5024
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "cover.offset",
+      "lo": 0.1,
+      "hi": 1.5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.013999999999999346,
+       "max": 0.014000000000002899,
+       "maxBetween": [
+        0.1,
+        0.114
+       ],
+       "vertex": 6324
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "cover.tiltN",
+      "lo": -40,
+      "hi": 40,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "infeasible/COVER_SHOULDER_BELOW_RIM": 2,
+       "ok": 99
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [
+       {
+        "between": [
+         -40,
+         -39.2
+        ],
+        "from": "infeasible/COVER_SHOULDER_BELOW_RIM",
+        "to": "ok"
+       },
+       {
+        "between": [
+         39.2,
+         40
+        ],
+        "from": "ok",
+        "to": "infeasible/COVER_SHOULDER_BELOW_RIM"
+       }
+      ],
+      "steps": {
+       "compared": 98,
+       "notCompared": 2,
+       "median": 0.007555494180936098,
+       "max": 0.00755549418093713,
+       "maxBetween": [
+        -4,
+        -3.200000000000003
+       ],
+       "vertex": 5712
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "cover.tiltB",
+      "lo": -40,
+      "hi": 40,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "infeasible/COVER_SHOULDER_BELOW_RIM": 2,
+       "ok": 99
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [
+       {
+        "between": [
+         -40,
+         -39.2
+        ],
+        "from": "infeasible/COVER_SHOULDER_BELOW_RIM",
+        "to": "ok"
+       },
+       {
+        "between": [
+         39.2,
+         40
+        ],
+        "from": "ok",
+        "to": "infeasible/COVER_SHOULDER_BELOW_RIM"
+       }
+      ],
+      "steps": {
+       "compared": 98,
+       "notCompared": 2,
+       "median": 0.007555494180936098,
+       "max": 0.00755549418093713,
+       "maxBetween": [
+        -4,
+        -3.200000000000003
+       ],
+       "vertex": 5696
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "cover.lateral",
+      "lo": -0.5,
+      "hi": 0.5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.010000000000000064,
+       "max": 0.010000000000000231,
+       "maxBetween": [
+        -0.49,
+        -0.48
+       ],
+       "vertex": 5728
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "cover.shoulder",
+      "lo": 0.3,
+      "hi": 1.2,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.005729577951308263,
+       "max": 0.005729577951308374,
+       "maxBetween": [
+        0.8579999999999999,
+        0.867
+       ],
+       "vertex": 5724
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "cover.closure",
+      "lo": 0.05,
+      "hi": 1,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.008074999999999832,
+       "max": 0.008075000000001609,
+       "maxBetween": [
+        0.11649999999999999,
+        0.126
+       ],
+       "vertex": 6384
+      },
+      "goalMisses": {},
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "s60.aspect | hold=area",
+      "lo": 0.3,
+      "hi": 5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.007773341168429537,
+       "max": 0.06931699345597749,
+       "maxBetween": [
+        0.3,
+        0.347
+       ],
+       "vertex": 3072
+      },
+      "goalMisses": {
+       "perimeter:fail": 91
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "hold toggled along s60.aspect",
+      "lo": 0.3,
+      "hi": 5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 99,
+       "notCompared": 0,
+       "median": 0.014018854582922513,
+       "max": 0.10261532519864143,
+       "maxBetween": [
+        0.347,
+        0.441
+       ],
+       "vertex": 3072
+      },
+      "goalMisses": {
+       "perimeter:fail": 45
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "handle1.z | length locked 10.6",
+      "lo": -2.4,
+      "hi": 0.6,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 95,
+       "infeasible/LENGTH_BELOW_FAMILY_MINIMUM": 6
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [
+       {
+        "between": [
+         0.41999999999999993,
+         0.4500000000000002
+        ],
+        "from": "ok",
+        "to": "infeasible/LENGTH_BELOW_FAMILY_MINIMUM"
+       }
+      ],
+      "steps": {
+       "compared": 94,
+       "notCompared": 6,
+       "median": 0.02691470570500536,
+       "max": 0.22544541177322694,
+       "maxBetween": [
+        0.3900000000000001,
+        0.41999999999999993
+       ],
+       "vertex": 2048
+      },
+      "goalMisses": {
+       "clearance:fail": 15
+      },
+      "exceptions": 0,
+      "jumps": []
+     },
+     {
+      "id": "both handles z | length locked 10.6",
+      "lo": -0.8,
+      "hi": 0.8,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 5.189706442434006e-10,
+       "max": 3.163225520825221,
+       "maxBetween": [
+        0,
+        0.016000000000000014
+       ],
+       "vertex": 2560
+      },
+      "goalMisses": {
+       "clearance:fail": 50
+      },
+      "exceptions": 0,
+      "jumps": [
+       {
+        "step": 3.163225520825221,
+        "medians": 6095191618.086297,
+        "between": [
+         0,
+         0.016000000000000014
+        ],
+        "vertex": 2560,
+        "codes": [
+         "ok",
+         "ok"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "outlet.z | length locked 10.6",
+      "lo": -1.5,
+      "hi": 1.5,
+      "count": 101,
+      "builds": 202,
+      "outcomes": {
+       "ok": 101
+      },
+      "mismatched": [],
+      "nonFinite": [],
+      "vocabulary": [],
+      "connectivityChanged": 0,
+      "transitions": [],
+      "steps": {
+       "compared": 100,
+       "notCompared": 0,
+       "median": 0.03000000000000025,
+       "max": 0.03000000000000158,
+       "maxBetween": [
+        0.96,
+        0.9900000000000002
+       ],
+       "vertex": 5121
+      },
+      "goalMisses": {
+       "clearance:fail": 6
+      },
+      "exceptions": 0,
+      "jumps": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "pairs",
+   "section": "paired extremes",
+   "checks": [
+    {
+     "name": "1300 requests answered without an exception",
+     "pass": true
+    },
+    {
+     "name": "core and triangles agree on every judged case (960 ok, 105 rejected by a sampled check)",
+     "pass": true,
+     "observed": "0 disagree"
+    }
+   ],
+   "notes": [],
+   "findings": [],
+   "skipped": [
+    {
+     "what": "234 requests have no geometry to judge",
+     "why": "the core refused them before meshing: {\"infeasible/LENGTH_BELOW_CHORD\":50,\"infeasible/COVER_SHOULDER_BELOW_RIM\":184}"
+    },
+    {
+     "what": "self-intersection on 634 meshes",
+     "why": "run on every 3th case and on every sampled rejection"
+    }
+   ],
+   "data": {
+    "scalars": [
+     {
+      "id": "handle1.x",
+      "lo": 2.4,
+      "hi": 4.6
+     },
+     {
+      "id": "handle1.y",
+      "lo": -1.5,
+      "hi": 1.5
+     },
+     {
+      "id": "handle1.z",
+      "lo": -2.4,
+      "hi": 0.6
+     },
+     {
+      "id": "handle2.z",
+      "lo": -2.4,
+      "hi": 0.6
+     },
+     {
+      "id": "tangent.inlet",
+      "lo": 0.3,
+      "hi": 3
+     },
+     {
+      "id": "tangent.outlet",
+      "lo": 0.3,
+      "hi": 3
+     },
+     {
+      "id": "length.target",
+      "lo": 9.6,
+      "hi": 12.5
+     },
+     {
+      "id": "obstacle.z",
+      "lo": -2,
+      "hi": 1.6
+     },
+     {
+      "id": "clearance",
+      "lo": 0,
+      "hi": 1
+     },
+     {
+      "id": "s60.perimeter",
+      "lo": 2.5,
+      "hi": 6
+     },
+     {
+      "id": "s60.aspect",
+      "lo": 0.3,
+      "hi": 5
+     },
+     {
+      "id": "s60.roundness",
+      "lo": 0.3,
+      "hi": 1
+     },
+     {
+      "id": "s60.offset.crown",
+      "lo": -0.35,
+      "hi": 0.35
+     },
+     {
+      "id": "s60.offset.right",
+      "lo": -0.35,
+      "hi": 0.35
+     },
+     {
+      "id": "s60.offset.floor",
+      "lo": -0.35,
+      "hi": 0.35
+     },
+     {
+      "id": "s60.offset.left",
+      "lo": -0.35,
+      "hi": 0.35
+     },
+     {
+      "id": "s60.twist",
+      "lo": -90,
+      "hi": 90
+     },
+     {
+      "id": "outlet.y",
+      "lo": -1.5,
+      "hi": 1.5
+     },
+     {
+      "id": "outlet.z",
+      "lo": -1.5,
+      "hi": 1.5
+     },
+     {
+      "id": "cover.offset",
+      "lo": 0.1,
+      "hi": 1.5
+     },
+     {
+      "id": "cover.tiltN",
+      "lo": -40,
+      "hi": 40
+     },
+     {
+      "id": "cover.tiltB",
+      "lo": -40,
+      "hi": 40
+     },
+     {
+      "id": "cover.lateral",
+      "lo": -0.5,
+      "hi": 0.5
+     },
+     {
+      "id": "cover.shoulder",
+      "lo": 0.3,
+      "hi": 1.2
+     },
+     {
+      "id": "cover.closure",
+      "lo": 0.05,
+      "hi": 1
+     },
+     {
+      "id": "hold",
+      "lo": "perimeter",
+      "hi": "area"
+     }
+    ],
+    "requests": 1300,
+    "outcomes": {
+     "ok": 960,
+     "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION": 86,
+     "infeasible/FRAME_FLIP_UNVERIFIED+LOCAL_INVERSION+LOCAL_SECTION_COLLISION": 8,
+     "infeasible/LOCAL_INVERSION": 6,
+     "infeasible/LENGTH_BELOW_CHORD": 50,
+     "infeasible/COVER_SHOULDER_BELOW_RIM": 184,
+     "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION+COVER_COLLISION": 1,
+     "unverified/SECTION_UNDERRESOLVED_UNVERIFIED": 1,
+     "infeasible/SECTION_SELF_CROSSING": 4
+    },
+    "judgedForSelfIntersection": 432,
+    "okJudgedForSelfIntersection": 326,
+    "rejections": {
+     "in the triangles": 99,
+     "on the smooth wall only": 6
+    },
+    "finerMeshClearance": 87,
+    "unresolved": [
+     {
+      "case": "pair 822",
+      "name": "s60.aspect=hi & s60.roundness=lo",
+      "kind": "core verdict unverified",
+      "codes": [
+       "SECTION_UNDERRESOLVED_UNVERIFIED"
+      ],
+      "observed": {
+       "crossings": 0,
+       "advance": 0.746878663016181
+      }
+     }
+    ],
+    "largest": {
+     "clearanceDifference": 0.0004969092515370033,
+     "chordError": 0.007034411571820831
+    }
+   }
+  },
+  {
+   "name": "mixed",
+   "section": "seeded mixed requests",
+   "checks": [
+    {
+     "name": "480 requests answered without an exception",
+     "pass": true
+    },
+    {
+     "name": "core and triangles agree on every judged case (135 ok, 223 rejected by a sampled check)",
+     "pass": false,
+     "observed": "1 disagree"
+    }
+   ],
+   "notes": [],
+   "findings": [
+    {
+     "severity": "defect",
+     "code": "DISAGREEMENT: non-finite vertices",
+     "message": "mixed #413: non-finite vertices",
+     "status": "infeasible/FRAME_FLIP_UNVERIFIED+LOCAL_INVERSION+SECTION_SELF_CROSSING+LOCAL_SECTION_COLLISION",
+     "kind": "non-finite vertices",
+     "observed": 64,
+     "witness": {
+      "vertex": 1792,
+      "materialId": 1835008,
+      "rest": [
+       0.35,
+       0
+      ]
+     },
+     "coreStatus": "infeasible",
+     "reproduce": "node verify/verify.mjs --replay \"mixed 413\""
+    }
+   ],
+   "skipped": [
+    {
+     "what": "121 requests have no geometry to judge",
+     "why": "the core refused them before meshing: {\"infeasible/LENGTH_BELOW_FAMILY_MINIMUM\":50,\"infeasible/LENGTH_BELOW_CHORD\":17,\"infeasible/COVER_SHOULDER_BELOW_RIM\":14,\"unsupported/OUTLET_PHASE_MISMATCH\":37,\"numerical-failure/FRAME_TURN_UNRESOLVED\":2,\"infeasible/FRAME_FLIP_UNVERIFIED+LOCAL_INVERSION+SECTION_SELF_CROSSING+LOCAL_SECTION_COLLISION\":1}"
+    },
+    {
+     "what": "self-intersection on 67 meshes",
+     "why": "run on every 2th case and on every sampled rejection"
+    }
+   ],
+   "data": {
+    "seed": 20260611,
+    "requests": 480,
+    "outcomes": {
+     "ok": 135,
+     "infeasible/LENGTH_BELOW_FAMILY_MINIMUM": 50,
+     "infeasible/FRAME_FLIP_UNVERIFIED+LOCAL_INVERSION+LOCAL_SECTION_COLLISION": 65,
+     "infeasible/LENGTH_BELOW_CHORD": 17,
+     "infeasible/COVER_SHOULDER_BELOW_RIM": 14,
+     "infeasible/FRAME_FLIP_UNVERIFIED+LOCAL_INVERSION+SECTION_SELF_CROSSING+LOCAL_SECTION_COLLISION": 29,
+     "infeasible/SECTION_SELF_CROSSING": 17,
+     "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION": 76,
+     "infeasible/LOCAL_INVERSION+SECTION_SELF_CROSSING+LOCAL_SECTION_COLLISION": 17,
+     "infeasible/LOCAL_INVERSION": 13,
+     "unsupported/OUTLET_PHASE_MISMATCH": 37,
+     "infeasible/LOCAL_INVERSION+LOCAL_SECTION_COLLISION+COVER_COLLISION": 1,
+     "numerical-failure/FRAME_TURN_UNRESOLVED": 2,
+     "infeasible/FRAME_FLIP_UNVERIFIED+LOCAL_INVERSION+SECTION_SELF_CROSSING+LOCAL_SECTION_COLLISION+COVER_COLLISION": 1,
+     "infeasible/LOCAL_INVERSION+SECTION_SELF_CROSSING": 2,
+     "infeasible/FRAME_FLIP_UNVERIFIED+LOCAL_INVERSION+LOCAL_SECTION_COLLISION+COVER_COLLISION": 3,
+     "unverified/LOCAL_INVERSION_UNVERIFIED": 1
+    },
+    "judgedForSelfIntersection": 292,
+    "okJudgedForSelfIntersection": 68,
+    "rejections": {
+     "in the triangles": 210,
+     "on the smooth wall only": 13
+    },
+    "finerMeshClearance": 8,
+    "unresolved": [
+     {
+      "case": "mixed 468",
+      "name": "mixed #468",
+      "kind": "core verdict unverified",
+      "codes": [
+       "LOCAL_INVERSION_UNVERIFIED"
+      ],
+      "observed": {
+       "crossings": 0,
+       "advance": 0.055162718986134014
+      }
+     }
+    ],
+    "largest": {
+     "clearanceDifference": 0.0005894272350149457,
+     "chordError": 0.02264459794422302
+    }
+   }
+  }
+ ]
+}

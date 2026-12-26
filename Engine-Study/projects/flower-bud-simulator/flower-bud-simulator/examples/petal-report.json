@@ -1,0 +1,2422 @@
+{
+  "format": "flower-bud-petal-report",
+  "version": 1,
+  "units": {
+    "length": "mm",
+    "area": "mm^2",
+    "volume": "mm^3",
+    "angle": "deg"
+  },
+  "source": "measured on the generated triangles",
+  "reports": [
+    {
+      "opening": 0,
+      "petals": [
+        {
+          "id": "R0P0",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.999995,
+            "width": 20.983931,
+            "midArea": 608.3278,
+            "surfaceArea": 1294.1417,
+            "volume": 311.1259,
+            "thicknessMin": 0.467259,
+            "thicknessMean": 0.496909,
+            "thicknessMax": 0.499621
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00001,
+          "widthDriftPercent": -0.07652,
+          "areaChangePercent": 0.17287,
+          "minGap": 0.068322,
+          "nearest": "R0P1",
+          "tip": [
+            3.713297,
+            0.000426,
+            39.991599
+          ],
+          "neighbourPush": 0.1303,
+          "marginAngle": 0,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P1",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.99999,
+            "width": 20.983931,
+            "midArea": 606.4881,
+            "surfaceArea": 1289.9873,
+            "volume": 310.1755,
+            "thicknessMin": 0.467711,
+            "thicknessMean": 0.496953,
+            "thicknessMax": 0.499621
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00002,
+          "widthDriftPercent": -0.07652,
+          "areaChangePercent": -0.13006,
+          "minGap": 0.068322,
+          "nearest": "R0P0",
+          "tip": [
+            3.0439,
+            1.109829,
+            39.487932
+          ],
+          "neighbourPush": 0.1303,
+          "marginAngle": 0,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P2",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 42.000016,
+            "width": 20.983931,
+            "midArea": 604.8312,
+            "surfaceArea": 1284.3378,
+            "volume": 309.2187,
+            "thicknessMin": 0.468242,
+            "thicknessMean": 0.497181,
+            "thicknessMax": 0.499621
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": 0.00004,
+          "widthDriftPercent": -0.07652,
+          "areaChangePercent": -0.4029,
+          "minGap": 0.068322,
+          "nearest": "R0P3",
+          "tip": [
+            1.442564,
+            0.802253,
+            38.782114
+          ],
+          "neighbourPush": 0.1303,
+          "marginAngle": 0,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P3",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 42.000016,
+            "width": 20.983931,
+            "midArea": 604.2106,
+            "surfaceArea": 1282.0185,
+            "volume": 308.855,
+            "thicknessMin": 0.46593,
+            "thicknessMean": 0.497294,
+            "thicknessMax": 0.499621
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": 0.00004,
+          "widthDriftPercent": -0.07652,
+          "areaChangePercent": -0.50509,
+          "minGap": 0.068322,
+          "nearest": "R0P4",
+          "tip": [
+            1.467565,
+            -0.809553,
+            38.772829
+          ],
+          "neighbourPush": 0.1303,
+          "marginAngle": 0,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P4",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.99999,
+            "width": 20.983931,
+            "midArea": 606.1864,
+            "surfaceArea": 1287.8279,
+            "volume": 309.9841,
+            "thicknessMin": 0.473096,
+            "thicknessMean": 0.497171,
+            "thicknessMax": 0.499621
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00002,
+          "widthDriftPercent": -0.07652,
+          "areaChangePercent": -0.17974,
+          "minGap": 0.068322,
+          "nearest": "R0P3",
+          "tip": [
+            3.035492,
+            -1.096142,
+            39.48312
+          ],
+          "neighbourPush": 0.1303,
+          "marginAngle": 0,
+          "tipCurl": 0
+        },
+        {
+          "id": "R1P0",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999925,
+            "width": 16.511612,
+            "midArea": 315.3582,
+            "surfaceArea": 681.9347,
+            "volume": 162.9155,
+            "thicknessMin": 0.493751,
+            "thicknessMean": 0.498007,
+            "thicknessMax": 0.499912
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00026,
+          "widthDriftPercent": 0.07038,
+          "areaChangePercent": 0.04266,
+          "minGap": 0.062578,
+          "nearest": "R1P6",
+          "tip": [
+            1.946624,
+            0.950861,
+            28.841936
+          ],
+          "neighbourPush": 1.1712,
+          "marginAngle": -0.446,
+          "tipCurl": 0.683
+        },
+        {
+          "id": "R1P1",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999926,
+            "width": 16.511484,
+            "midArea": 314.9564,
+            "surfaceArea": 681.0532,
+            "volume": 162.7178,
+            "thicknessMin": 0.493384,
+            "thicknessMean": 0.498043,
+            "thicknessMax": 0.499798
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00026,
+          "widthDriftPercent": 0.0696,
+          "areaChangePercent": -0.08481,
+          "minGap": 0.062578,
+          "nearest": "R1P0",
+          "tip": [
+            0.482322,
+            2.173928,
+            28.833414
+          ],
+          "neighbourPush": 1.1727,
+          "marginAngle": -0.361,
+          "tipCurl": 1.28
+        },
+        {
+          "id": "R1P2",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99993,
+            "width": 16.511588,
+            "midArea": 314.9497,
+            "surfaceArea": 680.9936,
+            "volume": 162.6948,
+            "thicknessMin": 0.492682,
+            "thicknessMean": 0.497999,
+            "thicknessMax": 0.499848
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00024,
+          "widthDriftPercent": 0.07023,
+          "areaChangePercent": -0.08695,
+          "minGap": 0.062578,
+          "nearest": "R1P3",
+          "tip": [
+            -1.400437,
+            1.733442,
+            28.820178
+          ],
+          "neighbourPush": 1.16,
+          "marginAngle": 0.616,
+          "tipCurl": 1.953
+        },
+        {
+          "id": "R1P3",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999931,
+            "width": 16.511641,
+            "midArea": 315.2631,
+            "surfaceArea": 681.7159,
+            "volume": 162.8656,
+            "thicknessMin": 0.492532,
+            "thicknessMean": 0.498011,
+            "thicknessMax": 0.499913
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00024,
+          "widthDriftPercent": 0.07055,
+          "areaChangePercent": 0.01247,
+          "minGap": 0.062578,
+          "nearest": "R1P2",
+          "tip": [
+            -2.142495,
+            -0.01278,
+            28.831672
+          ],
+          "neighbourPush": 1.147,
+          "marginAngle": -0.212,
+          "tipCurl": 1.211
+        },
+        {
+          "id": "R1P4",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999928,
+            "width": 16.51157,
+            "midArea": 315.1758,
+            "surfaceArea": 681.5483,
+            "volume": 162.8292,
+            "thicknessMin": 0.493063,
+            "thicknessMean": 0.49803,
+            "thicknessMax": 0.49985
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00025,
+          "widthDriftPercent": 0.07012,
+          "areaChangePercent": -0.01523,
+          "minGap": 0.062578,
+          "nearest": "R1P5",
+          "tip": [
+            -1.338572,
+            -1.697169,
+            28.84334
+          ],
+          "neighbourPush": 1.1386,
+          "marginAngle": -0.453,
+          "tipCurl": 0.339
+        },
+        {
+          "id": "R1P5",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999929,
+            "width": 16.511472,
+            "midArea": 315.082,
+            "surfaceArea": 681.326,
+            "volume": 162.7717,
+            "thicknessMin": 0.493197,
+            "thicknessMean": 0.498009,
+            "thicknessMax": 0.499852
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00025,
+          "widthDriftPercent": 0.06953,
+          "areaChangePercent": -0.04498,
+          "minGap": 0.062578,
+          "nearest": "R1P6",
+          "tip": [
+            0.50343,
+            -2.148319,
+            28.834033
+          ],
+          "neighbourPush": 1.1519,
+          "marginAngle": 0.22,
+          "tipCurl": 0.903
+        },
+        {
+          "id": "R1P6",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999932,
+            "width": 16.511586,
+            "midArea": 315.0046,
+            "surfaceArea": 681.1144,
+            "volume": 162.7237,
+            "thicknessMin": 0.493065,
+            "thicknessMean": 0.497999,
+            "thicknessMax": 0.49984
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00023,
+          "widthDriftPercent": 0.07022,
+          "areaChangePercent": -0.06953,
+          "minGap": 0.062578,
+          "nearest": "R1P5",
+          "tip": [
+            1.991938,
+            -0.943593,
+            28.816612
+          ],
+          "neighbourPush": 1.1394,
+          "marginAngle": 0.734,
+          "tipCurl": 2.051
+        },
+        {
+          "id": "R2P0",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P8",
+          "tip": [
+            1.3161,
+            0.232169,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P1",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P2",
+          "tip": [
+            0.858956,
+            1.023825,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P2",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P1",
+          "tip": [
+            -0.000103,
+            1.336422,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P3",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P2",
+          "tip": [
+            -0.859114,
+            1.023692,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P4",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P3",
+          "tip": [
+            -1.316136,
+            0.231966,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P5",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P6",
+          "tip": [
+            -1.157324,
+            -0.6683,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P6",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P5",
+          "tip": [
+            -0.456986,
+            -1.255861,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P7",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P6",
+          "tip": [
+            0.45718,
+            -1.25579,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R2P8",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499953,
+            "width": 12.017466,
+            "midArea": 170.5408,
+            "surfaceArea": 379.8218,
+            "volume": 89.0824,
+            "thicknessMin": 0.483026,
+            "thicknessMean": 0.496433,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00021,
+          "widthDriftPercent": 0.14555,
+          "areaChangePercent": -0.09062,
+          "minGap": 0.051726,
+          "nearest": "R2P0",
+          "tip": [
+            1.157427,
+            -0.668122,
+            23.819672
+          ],
+          "neighbourPush": 0.1866,
+          "marginAngle": 0,
+          "tipCurl": 0.001
+        }
+      ]
+    },
+    {
+      "opening": 0.3,
+      "petals": [
+        {
+          "id": "R0P0",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.999976,
+            "width": 20.984225,
+            "midArea": 606.5224,
+            "surfaceArea": 1290.3995,
+            "volume": 311.5344,
+            "thicknessMin": 0.496963,
+            "thicknessMean": 0.499007,
+            "thicknessMax": 0.49992
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00006,
+          "widthDriftPercent": -0.07512,
+          "areaChangePercent": -0.12441,
+          "minGap": 0.068322,
+          "nearest": "R0P1",
+          "tip": [
+            23.407133,
+            -0.000653,
+            38.630638
+          ],
+          "neighbourPush": -0.4545,
+          "marginAngle": 1.736,
+          "tipCurl": 0.001
+        },
+        {
+          "id": "R0P1",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.99998,
+            "width": 20.984225,
+            "midArea": 604.7028,
+            "surfaceArea": 1286.4446,
+            "volume": 310.6131,
+            "thicknessMin": 0.496964,
+            "thicknessMean": 0.499045,
+            "thicknessMax": 0.499991
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00005,
+          "widthDriftPercent": -0.07512,
+          "areaChangePercent": -0.42404,
+          "minGap": 0.068322,
+          "nearest": "R0P0",
+          "tip": [
+            8.749309,
+            20.581954,
+            39.118912
+          ],
+          "neighbourPush": -0.4543,
+          "marginAngle": 1.736,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P2",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.999975,
+            "width": 20.984225,
+            "midArea": 605.6261,
+            "surfaceArea": 1287.856,
+            "volume": 311.0429,
+            "thicknessMin": 0.496966,
+            "thicknessMean": 0.499076,
+            "thicknessMax": 0.499901
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00006,
+          "widthDriftPercent": -0.07512,
+          "areaChangePercent": -0.272,
+          "minGap": 0.068322,
+          "nearest": "R0P3",
+          "tip": [
+            -15.811169,
+            13.025502,
+            40.030258
+          ],
+          "neighbourPush": -0.4543,
+          "marginAngle": 1.736,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P3",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.999982,
+            "width": 20.984225,
+            "midArea": 605.7381,
+            "surfaceArea": 1288.0515,
+            "volume": 311.0952,
+            "thicknessMin": 0.49696,
+            "thicknessMean": 0.499075,
+            "thicknessMax": 0.499907
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": -0.07512,
+          "areaChangePercent": -0.25357,
+          "minGap": 0.068322,
+          "nearest": "R0P4",
+          "tip": [
+            -15.811174,
+            -13.025366,
+            40.030141
+          ],
+          "neighbourPush": -0.4542,
+          "marginAngle": 1.736,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P4",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 41.999987,
+            "width": 20.984225,
+            "midArea": 604.6391,
+            "surfaceArea": 1286.2693,
+            "volume": 310.5782,
+            "thicknessMin": 0.496958,
+            "thicknessMean": 0.499047,
+            "thicknessMax": 0.499989
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": -0.00003,
+          "widthDriftPercent": -0.07512,
+          "areaChangePercent": -0.43453,
+          "minGap": 0.068322,
+          "nearest": "R0P3",
+          "tip": [
+            8.748579,
+            -20.58097,
+            39.119377
+          ],
+          "neighbourPush": -0.4542,
+          "marginAngle": 1.736,
+          "tipCurl": 0
+        },
+        {
+          "id": "R1P0",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99999,
+            "width": 16.511602,
+            "midArea": 315.0507,
+            "surfaceArea": 682.2864,
+            "volume": 162.96,
+            "thicknessMin": 0.494371,
+            "thicknessMean": 0.498264,
+            "thicknessMax": 0.499851
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": 0.07032,
+          "areaChangePercent": -0.0549,
+          "minGap": 0.062578,
+          "nearest": "R1P6",
+          "tip": [
+            4.816131,
+            2.34884,
+            30.168991
+          ],
+          "neighbourPush": -0.1927,
+          "marginAngle": 0.743,
+          "tipCurl": -0.123
+        },
+        {
+          "id": "R1P1",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99999,
+            "width": 16.511602,
+            "midArea": 315.0507,
+            "surfaceArea": 682.2864,
+            "volume": 162.96,
+            "thicknessMin": 0.494371,
+            "thicknessMean": 0.498264,
+            "thicknessMax": 0.499851
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": 0.07032,
+          "areaChangePercent": -0.0549,
+          "minGap": 0.062578,
+          "nearest": "R1P0",
+          "tip": [
+            1.166412,
+            5.229881,
+            30.168991
+          ],
+          "neighbourPush": -0.1927,
+          "marginAngle": 0.743,
+          "tipCurl": -0.123
+        },
+        {
+          "id": "R1P2",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99999,
+            "width": 16.511602,
+            "midArea": 315.0507,
+            "surfaceArea": 682.2864,
+            "volume": 162.96,
+            "thicknessMin": 0.494371,
+            "thicknessMean": 0.498264,
+            "thicknessMax": 0.499851
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": 0.07032,
+          "areaChangePercent": -0.0549,
+          "minGap": 0.062578,
+          "nearest": "R1P3",
+          "tip": [
+            -3.361639,
+            4.172715,
+            30.168991
+          ],
+          "neighbourPush": -0.1927,
+          "marginAngle": 0.743,
+          "tipCurl": -0.123
+        },
+        {
+          "id": "R1P3",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99999,
+            "width": 16.511602,
+            "midArea": 315.0507,
+            "surfaceArea": 682.2864,
+            "volume": 162.96,
+            "thicknessMin": 0.494371,
+            "thicknessMean": 0.498264,
+            "thicknessMax": 0.499851
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": 0.07032,
+          "areaChangePercent": -0.0549,
+          "minGap": 0.062578,
+          "nearest": "R1P2",
+          "tip": [
+            -5.358308,
+            -0.02659,
+            30.168991
+          ],
+          "neighbourPush": -0.1927,
+          "marginAngle": 0.743,
+          "tipCurl": -0.123
+        },
+        {
+          "id": "R1P4",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99999,
+            "width": 16.511602,
+            "midArea": 315.0507,
+            "surfaceArea": 682.2864,
+            "volume": 162.96,
+            "thicknessMin": 0.494371,
+            "thicknessMean": 0.498264,
+            "thicknessMax": 0.499851
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": 0.07032,
+          "areaChangePercent": -0.0549,
+          "minGap": 0.062578,
+          "nearest": "R1P5",
+          "tip": [
+            -3.320061,
+            -4.205872,
+            30.168991
+          ],
+          "neighbourPush": -0.1927,
+          "marginAngle": 0.743,
+          "tipCurl": -0.123
+        },
+        {
+          "id": "R1P5",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99999,
+            "width": 16.511602,
+            "midArea": 315.0507,
+            "surfaceArea": 682.2864,
+            "volume": 162.96,
+            "thicknessMin": 0.494371,
+            "thicknessMean": 0.498264,
+            "thicknessMax": 0.499851
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": 0.07032,
+          "areaChangePercent": -0.0549,
+          "minGap": 0.062578,
+          "nearest": "R1P6",
+          "tip": [
+            1.218259,
+            -5.218047,
+            30.168991
+          ],
+          "neighbourPush": -0.1927,
+          "marginAngle": 0.743,
+          "tipCurl": -0.123
+        },
+        {
+          "id": "R1P6",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.99999,
+            "width": 16.511602,
+            "midArea": 315.0507,
+            "surfaceArea": 682.2864,
+            "volume": 162.96,
+            "thicknessMin": 0.494371,
+            "thicknessMean": 0.498264,
+            "thicknessMax": 0.499851
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": -0.00004,
+          "widthDriftPercent": 0.07032,
+          "areaChangePercent": -0.0549,
+          "minGap": 0.062578,
+          "nearest": "R1P5",
+          "tip": [
+            4.839205,
+            -2.300925,
+            30.168991
+          ],
+          "neighbourPush": -0.1927,
+          "marginAngle": 0.743,
+          "tipCurl": -0.123
+        },
+        {
+          "id": "R2P0",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P8",
+          "tip": [
+            1.572138,
+            0.276841,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P1",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P2",
+          "tip": [
+            1.026378,
+            1.222623,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P2",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P1",
+          "tip": [
+            0.000364,
+            1.596327,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P3",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P4",
+          "tip": [
+            -1.02582,
+            1.223091,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P4",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P3",
+          "tip": [
+            -1.572012,
+            0.277557,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P5",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P6",
+          "tip": [
+            -1.382641,
+            -0.797848,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P6",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P7",
+          "tip": [
+            -0.546318,
+            -1.499932,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P7",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P6",
+          "tip": [
+            0.545634,
+            -1.500181,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        },
+        {
+          "id": "R2P8",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499963,
+            "width": 12.017486,
+            "midArea": 170.5346,
+            "surfaceArea": 379.9589,
+            "volume": 89.1126,
+            "thicknessMin": 0.48499,
+            "thicknessMean": 0.496518,
+            "thicknessMax": 0.499757
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00016,
+          "widthDriftPercent": 0.14572,
+          "areaChangePercent": -0.09421,
+          "minGap": 0.052271,
+          "nearest": "R2P0",
+          "tip": [
+            1.382278,
+            -0.798478,
+            24.083035
+          ],
+          "neighbourPush": -0.0384,
+          "marginAngle": 0.116,
+          "tipCurl": -0.224
+        }
+      ]
+    },
+    {
+      "opening": 1,
+      "petals": [
+        {
+          "id": "R0P0",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 42.000037,
+            "width": 20.984152,
+            "midArea": 616.2186,
+            "surfaceArea": 1313.2983,
+            "volume": 316.7939,
+            "thicknessMin": 0.49,
+            "thicknessMean": 0.49904,
+            "thicknessMax": 0.499974
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": 0.00009,
+          "widthDriftPercent": -0.07547,
+          "areaChangePercent": 1.47225,
+          "minGap": 0.068322,
+          "nearest": "R0P1",
+          "tip": [
+            43.944495,
+            -0.00005,
+            9.980812
+          ],
+          "neighbourPush": -0.5896,
+          "marginAngle": 11.961,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P1",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 42.000037,
+            "width": 20.984152,
+            "midArea": 616.2192,
+            "surfaceArea": 1313.2996,
+            "volume": 316.7942,
+            "thicknessMin": 0.49,
+            "thicknessMean": 0.49904,
+            "thicknessMax": 0.499974
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": 0.00009,
+          "widthDriftPercent": -0.07547,
+          "areaChangePercent": 1.47235,
+          "minGap": 0.068322,
+          "nearest": "R0P0",
+          "tip": [
+            13.579651,
+            41.793706,
+            9.980801
+          ],
+          "neighbourPush": -0.5896,
+          "marginAngle": 11.96,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P2",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 42.000037,
+            "width": 20.984152,
+            "midArea": 616.2205,
+            "surfaceArea": 1313.3023,
+            "volume": 316.7948,
+            "thicknessMin": 0.49,
+            "thicknessMean": 0.49904,
+            "thicknessMax": 0.499974
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": 0.00009,
+          "widthDriftPercent": -0.07547,
+          "areaChangePercent": 1.47256,
+          "minGap": 0.068322,
+          "nearest": "R0P3",
+          "tip": [
+            -35.551885,
+            25.830018,
+            9.980772
+          ],
+          "neighbourPush": -0.5896,
+          "marginAngle": 11.96,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P3",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 42.000037,
+            "width": 20.984152,
+            "midArea": 616.2231,
+            "surfaceArea": 1313.3079,
+            "volume": 316.7962,
+            "thicknessMin": 0.489999,
+            "thicknessMean": 0.49904,
+            "thicknessMax": 0.499974
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": 0.00009,
+          "widthDriftPercent": -0.07547,
+          "areaChangePercent": 1.47299,
+          "minGap": 0.068322,
+          "nearest": "R0P4",
+          "tip": [
+            -35.552241,
+            -25.830153,
+            9.980606
+          ],
+          "neighbourPush": -0.5896,
+          "marginAngle": 11.961,
+          "tipCurl": 0
+        },
+        {
+          "id": "R0P4",
+          "ring": "R0",
+          "units": "mm",
+          "requested": {
+            "spineLength": 42,
+            "width": 21,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 42.000037,
+            "width": 20.984152,
+            "midArea": 616.2203,
+            "surfaceArea": 1313.3019,
+            "volume": 316.7948,
+            "thicknessMin": 0.49,
+            "thicknessMean": 0.49904,
+            "thicknessMax": 0.499974
+          },
+          "rest": {
+            "spineLength": 42,
+            "width": 20.984213,
+            "midArea": 607.2779
+          },
+          "spineDriftPercent": 0.00009,
+          "widthDriftPercent": -0.07547,
+          "areaChangePercent": 1.47253,
+          "minGap": 0.068322,
+          "nearest": "R0P3",
+          "tip": [
+            13.579602,
+            -41.79388,
+            9.980733
+          ],
+          "neighbourPush": -0.5896,
+          "marginAngle": 11.961,
+          "tipCurl": 0
+        },
+        {
+          "id": "R1P0",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999999,
+            "width": 16.511687,
+            "midArea": 313.6064,
+            "surfaceArea": 683.2674,
+            "volume": 162.1972,
+            "thicknessMin": 0.474908,
+            "thicknessMean": 0.496698,
+            "thicknessMax": 0.499965
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": 0,
+          "widthDriftPercent": 0.07083,
+          "areaChangePercent": -0.51308,
+          "minGap": 0.062578,
+          "nearest": "R1P6",
+          "tip": [
+            22.806866,
+            11.123616,
+            19.119101
+          ],
+          "neighbourPush": -1.4409,
+          "marginAngle": 13.488,
+          "tipCurl": 0.209
+        },
+        {
+          "id": "R1P1",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999999,
+            "width": 16.511687,
+            "midArea": 313.6064,
+            "surfaceArea": 683.2674,
+            "volume": 162.1972,
+            "thicknessMin": 0.474908,
+            "thicknessMean": 0.496698,
+            "thicknessMax": 0.499965
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": 0,
+          "widthDriftPercent": 0.07083,
+          "areaChangePercent": -0.51308,
+          "minGap": 0.062578,
+          "nearest": "R1P0",
+          "tip": [
+            5.523055,
+            24.766587,
+            19.119101
+          ],
+          "neighbourPush": -1.4409,
+          "marginAngle": 13.488,
+          "tipCurl": 0.209
+        },
+        {
+          "id": "R1P2",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999999,
+            "width": 16.511687,
+            "midArea": 313.6064,
+            "surfaceArea": 683.2674,
+            "volume": 162.1972,
+            "thicknessMin": 0.474908,
+            "thicknessMean": 0.496698,
+            "thicknessMax": 0.499965
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": 0,
+          "widthDriftPercent": 0.07083,
+          "areaChangePercent": -0.51308,
+          "minGap": 0.062578,
+          "nearest": "R1P3",
+          "tip": [
+            -15.919729,
+            19.759812,
+            19.119101
+          ],
+          "neighbourPush": -1.4409,
+          "marginAngle": 13.488,
+          "tipCurl": 0.209
+        },
+        {
+          "id": "R1P3",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999999,
+            "width": 16.511687,
+            "midArea": 313.6064,
+            "surfaceArea": 683.2674,
+            "volume": 162.1972,
+            "thicknessMin": 0.474908,
+            "thicknessMean": 0.496698,
+            "thicknessMax": 0.499965
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": 0,
+          "widthDriftPercent": 0.07083,
+          "areaChangePercent": -0.51308,
+          "minGap": 0.062578,
+          "nearest": "R1P2",
+          "tip": [
+            -25.374632,
+            -0.126504,
+            19.119101
+          ],
+          "neighbourPush": -1.4409,
+          "marginAngle": 13.488,
+          "tipCurl": 0.209
+        },
+        {
+          "id": "R1P4",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999999,
+            "width": 16.511687,
+            "midArea": 313.6064,
+            "surfaceArea": 683.2674,
+            "volume": 162.1972,
+            "thicknessMin": 0.474908,
+            "thicknessMean": 0.496698,
+            "thicknessMax": 0.499965
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": 0,
+          "widthDriftPercent": 0.07083,
+          "areaChangePercent": -0.51308,
+          "minGap": 0.062578,
+          "nearest": "R1P5",
+          "tip": [
+            -15.72192,
+            -19.91756,
+            19.119101
+          ],
+          "neighbourPush": -1.4409,
+          "marginAngle": 13.488,
+          "tipCurl": 0.209
+        },
+        {
+          "id": "R1P5",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999999,
+            "width": 16.511687,
+            "midArea": 313.6064,
+            "surfaceArea": 683.2674,
+            "volume": 162.1972,
+            "thicknessMin": 0.474908,
+            "thicknessMean": 0.496698,
+            "thicknessMax": 0.499965
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": 0,
+          "widthDriftPercent": 0.07083,
+          "areaChangePercent": -0.51308,
+          "minGap": 0.062578,
+          "nearest": "R1P6",
+          "tip": [
+            5.769719,
+            -24.710287,
+            19.119101
+          ],
+          "neighbourPush": -1.4409,
+          "marginAngle": 13.488,
+          "tipCurl": 0.209
+        },
+        {
+          "id": "R1P6",
+          "ring": "R1",
+          "units": "mm",
+          "requested": {
+            "spineLength": 29,
+            "width": 16.5,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 28.999999,
+            "width": 16.511687,
+            "midArea": 313.6064,
+            "surfaceArea": 683.2674,
+            "volume": 162.1972,
+            "thicknessMin": 0.474908,
+            "thicknessMean": 0.496698,
+            "thicknessMax": 0.499965
+          },
+          "rest": {
+            "spineLength": 29,
+            "width": 16.511637,
+            "midArea": 315.2238
+          },
+          "spineDriftPercent": 0,
+          "widthDriftPercent": 0.07083,
+          "areaChangePercent": -0.51308,
+          "minGap": 0.062578,
+          "nearest": "R1P5",
+          "tip": [
+            22.916642,
+            -10.895664,
+            19.119101
+          ],
+          "neighbourPush": -1.4409,
+          "marginAngle": 13.488,
+          "tipCurl": 0.209
+        },
+        {
+          "id": "R2P0",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P8",
+          "tip": [
+            11.854468,
+            2.090399,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P1",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P0",
+          "tip": [
+            7.737367,
+            9.221244,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P2",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P1",
+          "tip": [
+            -0.000134,
+            12.037366,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P3",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P2",
+          "tip": [
+            -7.737573,
+            9.221071,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P4",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P5",
+          "tip": [
+            -11.854515,
+            2.090135,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P5",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P6",
+          "tip": [
+            -10.424598,
+            -6.018799,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P6",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P5",
+          "tip": [
+            -4.116896,
+            -11.31147,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P7",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P8",
+          "tip": [
+            4.117148,
+            -11.311378,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        },
+        {
+          "id": "R2P8",
+          "ring": "R2",
+          "units": "mm",
+          "requested": {
+            "spineLength": 22.5,
+            "width": 12,
+            "thickness": 0.5
+          },
+          "achieved": {
+            "spineLength": 22.499983,
+            "width": 12.017318,
+            "midArea": 170.9017,
+            "surfaceArea": 384.6056,
+            "volume": 89.6144,
+            "thicknessMin": 0.460818,
+            "thicknessMean": 0.495712,
+            "thicknessMax": 0.499971
+          },
+          "rest": {
+            "spineLength": 22.5,
+            "width": 12.017415,
+            "midArea": 170.6954
+          },
+          "spineDriftPercent": -0.00008,
+          "widthDriftPercent": 0.14431,
+          "areaChangePercent": 0.12082,
+          "minGap": 0.0583,
+          "nearest": "R2P0",
+          "tip": [
+            10.424732,
+            -6.018567,
+            22.403974
+          ],
+          "neighbourPush": -0.7969,
+          "marginAngle": 1.082,
+          "tipCurl": 0.342
+        }
+      ]
+    }
+  ]
+}

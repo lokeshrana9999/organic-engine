@@ -1,0 +1,263 @@
+{
+ "schema": "clay-trial/1",
+ "trial": "bench",
+ "command": "node scripts/bench.mjs",
+ "hardware": "Intel(R) Xeon(R) Processor @ 2.60GHz x4, 15.7 GiB, linux 6.18.44-fc-v5705, node v22.24.0, no GPU used",
+ "edits": 300,
+ "loadAverageAtStart": [
+  0.9,
+  1.26,
+  1.3
+ ],
+ "checks": [
+  {
+   "group": "budget40",
+   "name": "cold build, first in process",
+   "pass": false,
+   "requested": 1200,
+   "achieved": 1749,
+   "unit": "ms",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "preview p95",
+   "pass": true,
+   "requested": 16,
+   "achieved": 8.546,
+   "unit": "ms",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "every timed commit was ok",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "of 300",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "cold build, first in process",
+   "pass": true,
+   "requested": 4000,
+   "achieved": 1833.5,
+   "unit": "ms",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "every timed commit was ok",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "of 60",
+   "guarantee": "exact"
+  }
+ ],
+ "notes": [
+  "Peak resident memory of this process: 778 MiB.",
+  "Generation and validation come from the core's own stage timings, split by stage name; totals are measured from outside."
+ ],
+ "data": {
+  "sizes": {
+   "budget40": {
+    "eval": {
+     "triangles": 268288,
+     "vertices": 135556
+    },
+    "work": {
+     "triangles": 39999,
+     "vertices": 20114
+    },
+    "A": {
+     "triangles": 39999,
+     "vertices": 20114
+    },
+    "B": {
+     "triangles": 33999,
+     "vertices": 17091
+    }
+   },
+   "budget120": {
+    "eval": {
+     "triangles": 268288,
+     "vertices": 135556
+    },
+    "work": {
+     "triangles": 119999,
+     "vertices": 60205
+    },
+    "A": {
+     "triangles": 119999,
+     "vertices": 60205
+    },
+    "B": {
+     "triangles": 39999,
+     "vertices": 20114
+    }
+   }
+  },
+  "coldStages": {
+   "budget40": {
+    "import": 3.622795000000224,
+    "support": 29.48522899999989,
+    "strokes": 70.39987999999994,
+    "refine": 237.91159900000002,
+    "measure": 79.54796199999964,
+    "eval": 124.44194200000038,
+    "contact": 167.9258230000005,
+    "displayA": 84.17733099999987,
+    "displayB": 280.90287100000023,
+    "total": 1188.6825270000008
+   },
+   "budget120": {
+    "import": 2.308508999994956,
+    "support": 20.09692600002745,
+    "strokes": 68.35324999998556,
+    "refine": 567.6307440000237,
+    "measure": 188.4655109999585,
+    "eval": 126.98445799999172,
+    "contact": 174.41932000004454,
+    "displayA": 124.88367499999003,
+    "displayB": 363.2986030000029,
+    "total": 1785.5582459999714
+   }
+  },
+  "rows": [
+   {
+    "what": "budget40 cold build (5)",
+    "n": 5,
+    "p50": 1241.784,
+    "p95": 1748.997,
+    "worst": 1748.997,
+    "first": 1749
+   },
+   {
+    "what": "budget40 preview edit, frozen mesh",
+    "n": 300,
+    "p50": 5.069,
+    "p95": 8.546,
+    "worst": 28.301,
+    "triangles": 39999
+   },
+   {
+    "what": "budget40 preview edit, radius",
+    "n": 300,
+    "p50": 12.508,
+    "p95": 17.197,
+    "worst": 23.948
+   },
+   {
+    "what": "budget40 commit",
+    "n": 300,
+    "p50": 864.048,
+    "p95": 948.323,
+    "worst": 1311.433
+   },
+   {
+    "what": "budget40 commit: generation (support, strokes, refine, eval)",
+    "n": 300,
+    "p50": 227.457,
+    "p95": 260.107,
+    "worst": 442.878
+   },
+   {
+    "what": "budget40 commit: validation (features, contact)",
+    "n": 300,
+    "p50": 161.765,
+    "p95": 179.693,
+    "worst": 269.557
+   },
+   {
+    "what": "budget40 commit: displays (coarsening and their checks, not separable)",
+    "n": 300,
+    "p50": 378.259,
+    "p95": 414.24,
+    "worst": 605.324
+   },
+   {
+    "what": "budget40 commit: unattributed (topology checks, parent map, hashing)",
+    "n": 300,
+    "p50": 84.935,
+    "p95": 112.052,
+    "worst": 143.123
+   },
+   {
+    "what": "budget120 cold build (5)",
+    "n": 5,
+    "p50": 1824.204,
+    "p95": 1860.891,
+    "worst": 1860.891,
+    "first": 1833.5
+   },
+   {
+    "what": "budget120 preview edit, frozen mesh",
+    "n": 300,
+    "p50": 17.443,
+    "p95": 29.982,
+    "worst": 54.115,
+    "triangles": 119999
+   },
+   {
+    "what": "budget120 preview edit, radius",
+    "n": 300,
+    "p50": 29.565,
+    "p95": 47.01,
+    "worst": 72.446
+   },
+   {
+    "what": "budget120 commit",
+    "n": 60,
+    "p50": 1544.649,
+    "p95": 1893.218,
+    "worst": 2161.305
+   },
+   {
+    "what": "budget120 commit: generation (support, strokes, refine, eval)",
+    "n": 60,
+    "p50": 587.196,
+    "p95": 718.946,
+    "worst": 783.758
+   },
+   {
+    "what": "budget120 commit: validation (features, contact)",
+    "n": 60,
+    "p50": 256.26,
+    "p95": 356.415,
+    "worst": 410.072
+   },
+   {
+    "what": "budget120 commit: displays (coarsening and their checks, not separable)",
+    "n": 60,
+    "p50": 470.851,
+    "p95": 559.23,
+    "worst": 680.629
+   },
+   {
+    "what": "budget120 commit: unattributed (topology checks, parent map, hashing)",
+    "n": 60,
+    "p50": 138.673,
+    "p95": 185.078,
+    "worst": 222.843
+   }
+  ],
+  "unavailable": {
+   "drawing": "unavailable here (no renderer in Node)",
+   "presentation": "unavailable here (measured in the browser)"
+  },
+  "loadAverageAtEnd": [
+   1.49,
+   1.41,
+   1.35
+  ],
+  "peakRssMiB": 778
+ },
+ "summary": {
+  "passed": 4,
+  "failed": 1,
+  "unverified": 0,
+  "seconds": 397
+ }
+}

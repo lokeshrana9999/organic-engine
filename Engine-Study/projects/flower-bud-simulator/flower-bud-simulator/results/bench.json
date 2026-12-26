@@ -1,0 +1,110 @@
+{
+  "generatedBy": "node scripts/bench.mjs",
+  "units": "ms",
+  "hardware": "Intel(R) Xeon(R) Processor @ 2.60GHz, 4 logical cores, 16 GiB, linux 6.18.44-fc-v5705, Node v22.24.0; one thread; cloud container",
+  "loadAverage": {
+    "before": [
+      0.99,
+      1.3,
+      1.61
+    ],
+    "after": [
+      1.03,
+      1.26,
+      1.58
+    ]
+  },
+  "mesh": {
+    "petals": 21,
+    "vertices": 21692,
+    "triangles": 43296,
+    "resolution": {
+      "along": 28,
+      "across": 12,
+      "rim": 4,
+      "strip": 2
+    }
+  },
+  "coldBuild": {
+    "samples": 5,
+    "note": "fresh process each time, bud closed",
+    "loadModulesMs": {
+      "median": 10.09,
+      "worst": 10.59
+    },
+    "prepareMs": {
+      "median": 186.83,
+      "worst": 190.7
+    },
+    "firstSolveMs": {
+      "median": 312.73,
+      "worst": 333.21
+    },
+    "totalMs": {
+      "median": 509.28,
+      "worst": 534.18
+    }
+  },
+  "warmEdits": {
+    "samples": 300,
+    "statuses": {
+      "ok": 300
+    },
+    "repaired": 0,
+    "generation": {
+      "p50": 8.67,
+      "p95": 15.61,
+      "worst": 18.01
+    },
+    "fit": {
+      "p50": 50.88,
+      "p95": 93.62,
+      "worst": 114.46
+    },
+    "generationPlusFit": {
+      "p50": 58.73,
+      "p95": 107.55,
+      "worst": 130.05
+    },
+    "validation": {
+      "p50": 81.43,
+      "p95": 138.26,
+      "worst": 150.65
+    },
+    "wholeSolve": {
+      "p50": 142.75,
+      "p95": 225.52,
+      "worst": 271.19
+    },
+    "note": "fit includes rebuilding the ring data for the edited request; wholeSolve includes validation and any repair rounds",
+    "generationPlusFitByOpening": {
+      "0": {
+        "p50": 46.47,
+        "p95": 80.35,
+        "worst": 104.96
+      },
+      "1": {
+        "p50": 69.01,
+        "p95": 107.82,
+        "worst": 117.25
+      },
+      "0.15": {
+        "p50": 70.69,
+        "p95": 112.34,
+        "worst": 116.62
+      },
+      "0.4": {
+        "p50": 52.99,
+        "p95": 94.26,
+        "worst": 109.29
+      },
+      "0.7": {
+        "p50": 50.41,
+        "p95": 90.12,
+        "worst": 103.73
+      }
+    }
+  },
+  "drawing": "unavailable here (needs a browser)",
+  "presentation": "unavailable here (needs a browser)"
+}

@@ -1,0 +1,15 @@
+{
+ "product": "soft",
+ "n": 150,
+ "status": {
+  "ok": 149,
+  "numerical-failure": 1
+ },
+ "accepted": 149,
+ "contradicted": [],
+ "worst": {
+  "crossings": 0,
+  "volErr": 9.881950813195317e-9,
+  "dispMax": 27.392698108597457
+ }
+}

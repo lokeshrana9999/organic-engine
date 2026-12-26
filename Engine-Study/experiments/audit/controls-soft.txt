@@ -1,0 +1,71 @@
+select|Preset|,side-stop,calibration,centre-pad,off-centre,block-pear,partial,closed,case-1-calibration.json,case-2-centre-pad.json,case-2-offset-pad.json,case-3-left-stop.json,case-3-closed-box.json,case-4-tilted-bar.json,case-4-hidden-pinch.json,case-4-damaged-mesh.json,case-5-release.json,case-5-residual.json,case-5-pear-transfer.json,case-6-compressible.json
+button|Presets
+button|Undo
+button|Redo
+button|Reset
+button|File
+button|Diagnostics
+button|Plate
+button|Bar
+button|Pad
+input:range#c-compression|Compression|0..50=30
+input:number|Compression, %
+input:range#c-tilt|Tilt|-15..15=0
+input:number|Tilt, °
+input:range#c-position-x|Position X|-40..40=0
+input:number|Position X, mm
+input:range#c-position-y|Position Y|-25..25=0
+input:number|Position Y, mm
+input:range#c-contact-width|Contact width|60..140=100
+input:number|Contact width, mm
+input:range#c-edge-softness|Edge softness|1..12=4
+input:number|Edge softness, mm
+button|Sample A
+button|Sample B
+select#c-shape|Shape|rounded-block,pear,rectangular-block,import
+button|Base
+button|2× finer
+button|Local
+button|Uniform
+button|Pinned
+button|Slide
+input:range#c-spread-x-y|Spread X–Y|-1..1=0
+input:number|Spread X–Y,
+input:checkbox#c-stop-left|Left −X
+input:range#c-left-x-stop-gap|Left −X stop gap|0..40=0
+input:number|Left −X stop gap, mm
+input:checkbox#c-stop-right|Right +X
+input:range#c-right-x-stop-gap|Right +X stop gap|0..40=0
+input:number|Right +X stop gap, mm
+input:checkbox#c-stop-front|Front −Y
+input:range#c-front-y-stop-gap|Front −Y stop gap|0..40=0
+input:number|Front −Y stop gap, mm
+input:checkbox#c-stop-back|Back +Y
+input:range#c-back-y-stop-gap|Back +Y stop gap|0..40=0
+input:number|Back +Y stop gap, mm
+button|Keep
+button|Change
+button|Full
+button|Partial
+input:range#c-min-thickness|Min thickness|0.5..20=1
+input:number|Min thickness, mm
+button|Copy all options from sample B
+button|A + B
+button|A
+button|B
+button|3D
+button|Top
+button|Front
+button|Side
+button|Fit
+button|Matte
+button|Displacement
+button|Strain
+button|Wire
+button|Show
+button|Play
+input:range|Load and release|0..2=1
+button|At X
+button|At Y
+input:range|Section position, mm|-50..50=0
+input:checkbox|Cutaway

@@ -1,0 +1,379 @@
+[
+ {
+  "from": "narrow",
+  "to": "wide",
+  "rigid": false,
+  "noise": 0,
+  "pairsOver": 23,
+  "largest": [
+   {
+    "pair": "left bank front / right bank front",
+    "rest": 95.5682,
+    "moved": 100.4919,
+    "change": 0.0515
+   },
+   {
+    "pair": "left bank rear / right bank rear",
+    "rest": 95.5682,
+    "moved": 100.4919,
+    "change": 0.0515
+   },
+   {
+    "pair": "bridge front / left bank front",
+    "rest": 50.2269,
+    "moved": 52.731,
+    "change": 0.0499
+   },
+   {
+    "pair": "bridge rear / left bank rear",
+    "rest": 50.2269,
+    "moved": 52.731,
+    "change": 0.0499
+   },
+   {
+    "pair": "bridge front / right bank front",
+    "rest": 50.2269,
+    "moved": 52.731,
+    "change": 0.0499
+   },
+   {
+    "pair": "bridge rear / right bank rear",
+    "rest": 50.2269,
+    "moved": 52.731,
+    "change": 0.0499
+   }
+  ],
+  "worst": 0.0515,
+  "residual": 2.4687,
+  "residuals": {
+   "bridge front": 0.5126,
+   "bridge rear": 0.5126,
+   "left bank front": 2.4687,
+   "right bank front": 2.4552,
+   "left bank rear": 2.4687,
+   "right bank rear": 2.4552,
+   "bridge under": 0.5126,
+   "left bed": 2.1479,
+   "right bed": 2.1611
+  },
+  "bankAngle": [
+   126.3177,
+   116.6099
+  ],
+  "solePoints": [
+   896,
+   896
+  ],
+  "deepest": 0,
+  "bridge": [
+   134.1612,
+   100.0476
+  ],
+  "support": {
+   "L": 0.5,
+   "R": 0.5
+  },
+  "issues": [],
+  "ms": 38809,
+  "rss": 559603712
+ },
+ {
+  "from": "narrow",
+  "to": "wide",
+  "rigid": true,
+  "noise": 0,
+  "pairsOver": 0,
+  "largest": [
+   {
+    "pair": "left bed / right bed",
+    "rest": 114.831,
+    "moved": 114.8304,
+    "change": 0
+   },
+   {
+    "pair": "bridge under / left bed",
+    "rest": 73.4125,
+    "moved": 73.4121,
+    "change": 0
+   },
+   {
+    "pair": "bridge front / left bed",
+    "rest": 80.4354,
+    "moved": 80.435,
+    "change": 0
+   },
+   {
+    "pair": "bridge rear / left bed",
+    "rest": 80.4354,
+    "moved": 80.435,
+    "change": 0
+   },
+   {
+    "pair": "right bank front / left bed",
+    "rest": 117.9275,
+    "moved": 117.9269,
+    "change": 0
+   },
+   {
+    "pair": "right bank rear / left bed",
+    "rest": 117.9275,
+    "moved": 117.9269,
+    "change": 0
+   }
+  ],
+  "worst": 0,
+  "residual": 0.0006,
+  "residuals": {
+   "bridge front": 0.0001,
+   "bridge rear": 0.0001,
+   "left bank front": 0.0001,
+   "right bank front": 0.0001,
+   "left bank rear": 0.0001,
+   "right bank rear": 0.0001,
+   "bridge under": 0,
+   "left bed": 0.0006,
+   "right bed": 0.0001
+  },
+  "bankAngle": [
+   122.8552,
+   122.8527
+  ],
+  "solePoints": [
+   896,
+   896
+  ],
+  "deepest": 0,
+  "bridge": [
+   133.2035,
+   101.618
+  ],
+  "support": {
+   "L": 0.5,
+   "R": 0.5
+  },
+  "issues": [],
+  "ms": 19981,
+  "rss": 1162047488
+ },
+ {
+  "from": "rest",
+  "to": "right-lift",
+  "rigid": false,
+  "noise": 0,
+  "pairsOver": 10,
+  "largest": [
+   {
+    "pair": "bridge front / left bank front",
+    "rest": 51.0568,
+    "moved": 52.8196,
+    "change": 0.0345
+   },
+   {
+    "pair": "bridge front / left bed",
+    "rest": 80.4353,
+    "moved": 81.8707,
+    "change": 0.0178
+   },
+   {
+    "pair": "bridge rear / right bank rear",
+    "rest": 51.0568,
+    "moved": 51.9376,
+    "change": 0.0173
+   },
+   {
+    "pair": "left bank front / right bank front",
+    "rest": 97.1926,
+    "moved": 98.7289,
+    "change": 0.0158
+   },
+   {
+    "pair": "right bank front / bridge under",
+    "rest": 81.1257,
+    "moved": 82.4029,
+    "change": 0.0157
+   },
+   {
+    "pair": "left bank front / right bed",
+    "rest": 117.3573,
+    "moved": 118.6942,
+    "change": 0.0114
+   }
+  ],
+  "worst": 0.0345,
+  "residual": 1.7069,
+  "residuals": {
+   "bridge front": 1.114,
+   "bridge rear": 0.8534,
+   "left bank front": 1.2343,
+   "right bank front": 1.4943,
+   "left bank rear": 0.9082,
+   "right bank rear": 1.7069,
+   "bridge under": 0.268,
+   "left bed": 0.7069,
+   "right bed": 0.4994
+  },
+  "bankAngle": [
+   122.8546,
+   120.4498
+  ],
+  "solePoints": [
+   896,
+   448
+  ],
+  "deepest": 0,
+  "bridge": [
+   128.3052,
+   110.7346
+  ],
+  "support": {
+   "L": 1,
+   "R": 0
+  },
+  "issues": [],
+  "ms": 19719,
+  "rss": 1019015168
+ },
+ {
+  "from": "rest",
+  "to": "stride",
+  "rigid": false,
+  "noise": 0,
+  "pairsOver": 7,
+  "largest": [
+   {
+    "pair": "bridge rear / left bank rear",
+    "rest": 51.0568,
+    "moved": 52.2371,
+    "change": 0.0231
+   },
+   {
+    "pair": "bridge front / right bank front",
+    "rest": 51.0568,
+    "moved": 52.2371,
+    "change": 0.0231
+   },
+   {
+    "pair": "bridge rear / right bank rear",
+    "rest": 51.0568,
+    "moved": 50.0376,
+    "change": -0.02
+   },
+   {
+    "pair": "bridge front / left bank front",
+    "rest": 51.0568,
+    "moved": 50.0376,
+    "change": -0.02
+   },
+   {
+    "pair": "bridge front / right bed",
+    "rest": 79.9672,
+    "moved": 80.7769,
+    "change": 0.0101
+   },
+   {
+    "pair": "left bank front / bridge under",
+    "rest": 81.1257,
+    "moved": 81.9426,
+    "change": 0.0101
+   }
+  ],
+  "worst": 0.0231,
+  "residual": 1.9505,
+  "residuals": {
+   "bridge front": 1.2587,
+   "bridge rear": 1.2585,
+   "left bank front": 1.9272,
+   "right bank front": 1.9505,
+   "left bank rear": 1.949,
+   "right bank rear": 1.9281,
+   "bridge under": 0.0086,
+   "left bed": 0.1893,
+   "right bed": 0.1632
+  },
+  "bankAngle": [
+   122.8546,
+   123.0857
+  ],
+  "solePoints": [
+   896,
+   896
+  ],
+  "deepest": 0,
+  "bridge": [
+   128.3052,
+   119.6915
+  ],
+  "support": {
+   "L": 0.5,
+   "R": 0.5
+  },
+  "issues": [],
+  "ms": 19066,
+  "rss": 1320165376
+ },
+ {
+  "largestDifference": 0,
+  "crossingsMirrored": 0,
+  "status": "valid",
+  "ms": 13778,
+  "rss": 1341370368
+ },
+ {
+  "largestDifference": 0,
+  "crossingsMirrored": 0,
+  "status": "valid",
+  "ms": 14411,
+  "rss": 1309605888
+ },
+ {
+  "rows": [
+   {
+    "load": 0.25,
+    "leftWidth": 103.7207,
+    "rightWidth": 110.2085,
+    "sink": {
+     "L": 1.75,
+     "R": 5.25
+    },
+    "padsApart": 209.9708,
+    "volumeLeft": 1,
+    "volumeRight": 1,
+    "bankTilt": 0.955
+   },
+   {
+    "load": 0.5,
+    "leftWidth": 106.5443,
+    "rightWidth": 106.5443,
+    "sink": {
+     "L": 3.5,
+     "R": 3.5
+    },
+    "padsApart": 210,
+    "volumeLeft": 1,
+    "volumeRight": 1,
+    "bankTilt": 0
+   },
+   {
+    "load": 0.75,
+    "leftWidth": 110.2085,
+    "rightWidth": 103.7207,
+    "sink": {
+     "L": 5.25,
+     "R": 1.75
+    },
+    "padsApart": 209.9708,
+    "volumeLeft": 1,
+    "volumeRight": 1,
+    "bankTilt": -0.955
+   }
+  ],
+  "ms": 11154,
+  "rss": 1366872064
+ },
+ {
+  "afterTour": 0,
+  "coldStart": 0,
+  "ms": 34924,
+  "rss": 555786240
+ }
+]

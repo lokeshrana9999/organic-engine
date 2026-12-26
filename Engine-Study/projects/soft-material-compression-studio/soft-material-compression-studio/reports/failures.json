@@ -1,0 +1,1083 @@
+{
+ "schema": "smcs.failures/1",
+ "cases": [
+  {
+   "id": "nf-694798567a",
+   "source": "case 3",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.15363204895691263,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.15363204895691263,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 111745 mm³ for the target of 115160 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-694798567a"
+  },
+  {
+   "id": "nf-18d41004ff",
+   "source": "case 3",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.13451554283729855,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.13451554283729855,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 114214 mm³ for the target of 115160 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-18d41004ff"
+  },
+  {
+   "id": "nf-137764c1ed",
+   "source": "case 3",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.12971141630739502,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.12971141630739502,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 114833 mm³ for the target of 115160 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-137764c1ed"
+  },
+  {
+   "id": "nf-515c935622",
+   "source": "case 3",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.12730935304244326,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.12730935304244326,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 115141 mm³ for the target of 115160 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-515c935622"
+  },
+  {
+   "id": "nf-763de9861c",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-min-thickness",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.46,
+    "press": {
+     "type": "bar",
+     "tiltDeg": 15
+    },
+    "minThickness": 14
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.46,
+    "press": {
+     "type": "bar",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 12,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 14
+   },
+   "witnesses": [
+    486,
+    487,
+    488,
+    489,
+    490,
+    491,
+    492,
+    493
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"min-thickness\": observed 13.85 mm, limit 14",
+   "reproduce": "node scripts/verify.mjs --repro nf-763de9861c"
+  },
+  {
+   "id": "nf-a44692fef3",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-press-facets",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.36,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.36,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1114,
+    1129,
+    1113,
+    1130,
+    1127,
+    1116,
+    1128,
+    1115
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"press-facets\": observed 0.2885 mm, limit 0.25. A finer mesh may resolve it",
+   "reproduce": "node scripts/verify.mjs --repro nf-a44692fef3"
+  },
+  {
+   "id": "nf-026ccfb66d",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-press-facets",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.38,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.38,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1121,
+    1122,
+    1120,
+    1123,
+    1119,
+    1124,
+    1118,
+    1125
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"press-facets\": observed 0.5964 mm, limit 0.25. A finer mesh may resolve it",
+   "reproduce": "node scripts/verify.mjs --repro nf-026ccfb66d"
+  },
+  {
+   "id": "nf-9af091bd5a",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-press-facets",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1121,
+    1122,
+    1123,
+    1120,
+    1119,
+    1124,
+    1125,
+    1118
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"press-facets\": observed 0.9115 mm, limit 0.25. A finer mesh may resolve it",
+   "reproduce": "node scripts/verify.mjs --repro nf-9af091bd5a"
+  },
+  {
+   "id": "nf-4639e19dfd",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-press-facets",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.42,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.42,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1121,
+    1122,
+    1120,
+    1123,
+    1119,
+    1124,
+    1118,
+    1125
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"press-facets\": observed 1.005 mm, limit 0.25. A finer mesh may resolve it",
+   "reproduce": "node scripts/verify.mjs --repro nf-4639e19dfd"
+  },
+  {
+   "id": "nf-58e6e0fdf3",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.44,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.44,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1151,
+    1153,
+    1155,
+    1157,
+    1159,
+    1161,
+    1163,
+    1165
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.5069 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-58e6e0fdf3"
+  },
+  {
+   "id": "nf-5fbfed3522",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.46,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.46,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1149,
+    1151,
+    1153,
+    1155,
+    1157,
+    1159,
+    1161,
+    1163
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -2.197 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-5fbfed3522"
+  },
+  {
+   "id": "nf-c5cd3be4a1",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.48,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.48,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1150,
+    1151,
+    1152,
+    1153,
+    1154,
+    1155,
+    1156,
+    1157
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -2.112 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-c5cd3be4a1"
+  },
+  {
+   "id": "nf-ff898f0ae9",
+   "source": "case 4",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "tiltDeg": 15
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": -30,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": false,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": false,
+      "gap": 0
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1146,
+    1148,
+    1150,
+    1151,
+    1152,
+    1153,
+    1154,
+    1155
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -1.692 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-ff898f0ae9"
+  },
+  {
+   "id": "nf-382e8aad7f",
+   "source": "mixed #123, seed 20240611",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4515373727772385,
+    "press": {
+     "type": "broad",
+     "x": -27.267116885632277,
+     "y": 0.8497271337546408,
+     "tiltDeg": 9.086493174545467,
+     "width": 71.53372671455145,
+     "softness": 5.892454053740948
+    },
+    "spread": -0.7519644927233458,
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2.467985711991787
+     },
+     "front": {
+      "enabled": true,
+      "gap": 3.5890382062643766
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4515373727772385,
+    "press": {
+     "type": "broad",
+     "x": -27.267116885632277,
+     "y": 0.8497271337546408,
+     "tiltDeg": 9.086493174545467,
+     "width": 71.53372671455145,
+     "softness": 5.892454053740948
+    },
+    "spread": -0.7519644927233458,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2.467985711991787
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 3.5890382062643766
+     },
+     "back": {
+      "enabled": false,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1326,
+    1327,
+    1328,
+    1329,
+    1354,
+    1355,
+    1356,
+    1357
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.4762 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-382e8aad7f"
+  }
+ ]
+}

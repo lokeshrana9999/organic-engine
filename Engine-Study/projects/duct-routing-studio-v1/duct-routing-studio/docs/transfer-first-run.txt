@@ -1,0 +1,48 @@
+Transfer trial
+  core sha256 1d7dd43b12aaf0ae7d563f607be0bd3cb7d4ec74ffddfe81fb15c6c350534c63
+  fixture     examples/transfer.json
+  ok   status is ok
+  ok   the adapters applied are exactly the ones requested
+  ok   goal clearance is pass
+  ok   goal perimeter is pass
+  ok   triangles form an oriented manifold with the declared loops
+  ok   no degenerate triangle, no fan apex
+  ok   triangles do not cross  (0)
+  ok   no wall sample moves backwards between rings  (0.535051)
+  ok   adjacent frames do not flip
+  ok   inlet: all 47 loop samples lie on the exported ring  (0.00132082 du)
+  ok   inlet: material coordinate 0 sits on the mark  (2.28878e-16 du)
+  ok   inlet: samples keep their order along the ring
+  ok   inlet: ring perimeter equals the loop within 1%  (4.4897 du)
+  ok   inlet: ring plane is normal to the flange tangent  (1)
+  ok   outlet: all 64 loop samples lie on the exported ring  (0.00000279208 du)
+  ok   outlet: material coordinate 0 sits on the mark  (0 du)
+  ok   outlet: samples keep their order along the ring
+  ok   outlet: ring perimeter equals the loop within 1%  (4.47707 du)
+  ok   outlet: ring plane is normal to the flange tangent  (1)
+  ok   station 0: requested perimeter within 1%  (4.4897 du)
+  ok   station 0.35: requested perimeter within 1%  (4.498 du)
+  ok   station 0.6: requested perimeter within 1%  (4.49789 du)
+  ok   station 0.85: requested perimeter within 1%  (4.498 du)
+  ok   station 1: requested perimeter within 1%  (4.47707 du)
+  ok   offset cuts between rings are single closed loops
+  ok   the exported route is an S-bend  (-0.995688)
+  ok   core clearance matches the triangle distance  (0.375092 du)
+  ok   triangles keep the required clearance  (0.375092 du)
+  ok   obstacle is not inside the duct
+  ok   doubled sampling keeps the status
+  ok   ring perimeters change by less than 0.5% when sampling doubles  (0.000373245)
+  ok   without adapters the request comes back as a diagnosed "unsupported"
+  ok   without inlet.resample the request is refused and the missing adapter is named
+  ok   without inlet.station the request is refused and the missing adapter is named
+  ok   without outlet.station the request is refused and the missing adapter is named
+  ok   without outlet.phase the request is refused and the missing adapter is named
+  Diagnosis when one adapter is removed:
+    inlet.resample=arc-length    -> unsupported LOOP_NEEDS_RESAMPLING: The inlet loop has 47 samples. The native contract is 64 equally spaced samples.
+    inlet.station=from-loop      -> infeasible FLANGE_SHAPE_CONFLICT: The inlet loop is fixed and differs from the station 0 section by 0.2073 du.
+    outlet.station=from-loop     -> infeasible FLANGE_SHAPE_CONFLICT: The outlet loop is fixed and differs from the station 1 section by 0.0930 du.
+    outlet.phase=twist           -> unsupported OUTLET_PHASE_MISMATCH: The transported seam reaches the outlet 16.30 degrees away from the outlet mark.
+  All adapters removed -> unsupported LOOP_NEEDS_RESAMPLING
+All 36 checks passed. No first failure to record.
+Wrote verify/transfer-report.json
+exit 0

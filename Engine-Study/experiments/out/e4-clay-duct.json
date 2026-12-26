@@ -1,0 +1,181 @@
+{
+ "shrink": {
+  "max": 0.020700818831198526,
+  "rim": 0.00407749013860097
+ },
+ "inverse": [
+  {
+   "it": 1,
+   "max": 0.003998139063415172,
+   "rim": 0.000026115943224056613
+  },
+  {
+   "it": 2,
+   "max": 0.0013715708813191395,
+   "rim": 1.672701755298462e-7
+  },
+  {
+   "it": 4,
+   "max": 0.0002708379086659179,
+   "rim": 6.862016957889159e-12
+  },
+  {
+   "it": 8,
+   "max": 0.00002994304689286984,
+   "rim": 1.7806883670196607e-15
+  },
+  {
+   "it": 12,
+   "max": 0.0000037631855299860253,
+   "rim": 1.7800393098203986e-15
+  }
+ ],
+ "fineRaw": 0.02209221850439268,
+ "fineInverse": 0.006694233899648462,
+ "strokes": [
+  {
+   "kind": "groove",
+   "strength": 0.05,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 256,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "groove",
+   "strength": 0.2,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 256,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "groove",
+   "strength": 0.4,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 128,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "groove",
+   "strength": 0.6,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 64,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "groove",
+   "strength": 0.7,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 3176,
+   "boundary": 64,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "groove",
+   "strength": 0.9,
+   "status": "infeasible",
+   "code": "display-limits",
+   "crossings": 2257,
+   "boundary": 64,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "ridge",
+   "strength": 0.05,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 256,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "ridge",
+   "strength": 0.2,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 256,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "ridge",
+   "strength": 0.4,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 184,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "ridge",
+   "strength": 0.6,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 128,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "ridge",
+   "strength": 0.7,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 128,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  },
+  {
+   "kind": "ridge",
+   "strength": 0.9,
+   "status": "ok",
+   "code": "ok",
+   "crossings": 0,
+   "boundary": 128,
+   "failedChecks": [
+    "geometric-error",
+    "normal-variation"
+   ]
+  }
+ ]
+}

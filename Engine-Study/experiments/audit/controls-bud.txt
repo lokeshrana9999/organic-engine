@@ -1,0 +1,46 @@
+button|Undo (Z)
+button|Redo (Shift+Z)
+button|Reset
+button|Presets
+button|Export
+button|OK
+button|Exterior
+button|Overhead
+button|Front
+button|Side
+button|Top
+button|Perspective
+button|Orthographic
+button|Hold camera
+button|Frame
+button|Natural
+button|Matte blue
+button|Wire
+button|Inspection
+button|Go to closed
+button|Play
+button|Go to open
+button|Reverse direction
+input:text|Opening %
+button|Full travel
+button|Last 10%
+select#s-4|Playback speed|0.05,0.1,0.25,0.5,1,2
+select#s-6|At the end|once,loop,bounce
+button|Save start
+button|Return to start
+button|Select ring R0
+select#s-8|R0 easing|linear,smooth,easeIn,easeOut
+button|Select ring R1
+select#s-9|R1 easing|linear,smooth,easeIn,easeOut
+button|Select ring R2
+select#s-10|R2 easing|linear,smooth,easeIn,easeOut
+button|Cancel
+button#tab-petal|Petal
+button#tab-ring|Ring
+button#tab-flower|Flower
+button#tab-order|Order
+button#tab-inspect|Inspect
+button#tab-report|Report
+select#s-7|Petal|,R0P0,R0P1,R0P2,R0P3,R0P4,R1P0,R1P1,R1P2,R1P3,R1P4,R1P5,R1P6,R2P0,R2P1,R2P2,R2P3,R2P4,R2P5,R2P6,R2P7,R2P8
+button|Previous petal
+button|Next petal

@@ -1,0 +1,2770 @@
+{
+ "schema": "socket-designer/verify-report@1",
+ "passed": true,
+ "source": {
+  "panel": "fixtures/round.panel.json",
+  "tube": "fixtures/transfer.tube.json"
+ },
+ "totals": {
+  "checkedMeshes": 1086,
+  "attempts": 2792,
+  "byStatus": {
+   "ok": 2162,
+   "infeasible": 630
+  }
+ },
+ "failures": [],
+ "results": [
+  {
+   "kind": "statics",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [],
+   "checked": 11,
+   "edits": 12,
+   "byStatus": {
+    "ok": 12
+   },
+   "rows": [
+    {
+     "label": "default",
+     "sampling": 1,
+     "status": "ok",
+     "vertices": 4194,
+     "triangles": 8232,
+     "topology": {
+      "edges": 12426,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.18639877164459015,
+     "minQualityIds": [
+      15,
+      102474,
+      102475
+     ],
+     "minArea": 0.540308001938183,
+     "turn": {
+      "aperture": {
+       "deg": 3.7290015778401178,
+       "ids": [
+        1,
+        2
+       ]
+      },
+      "mount": {
+       "deg": 3.005489801068152,
+       "ids": [
+        100010,
+        100011
+       ]
+      },
+      "adapter": {
+       "deg": 8.47251346941483,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "fillet": {
+       "deg": 8.47251346941483,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "tube": {
+       "deg": 7.283289689070904,
+       "ids": [
+        100031,
+        100131
+       ]
+      },
+      "panel": {
+       "deg": 4.885859933009189,
+       "ids": [
+        676,
+        771
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 8.47251346941483,
+      "ids": [
+       102945,
+       102946
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 734.9947490001597
+     },
+     "fillet": {
+      "median": 3.506759227255445,
+      "min": 3.5000281504341433,
+      "max": 3.5110258623456767,
+      "cuts": 48,
+      "worstRms": 0.0012900433514871266,
+      "minArcDeg": 72.37003434509049
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.999999999999982,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 2.9999999999999987,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 9.999999999999998,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.506759227255445,
+       "driftPct": 0.19312077872699618,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 1.5993872728446173e-15,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.8199888815982885,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 51780,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.981847365635165,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 637.297585137211
+     },
+     "extraordinary": {
+      "counted": 16,
+      "listed": 16,
+      "curvature": 0.08500136381264928,
+      "tightest": 0.14355096528926034
+     }
+    },
+    {
+     "label": "default",
+     "sampling": 2,
+     "status": "ok",
+     "vertices": 16620,
+     "triangles": 32928,
+     "topology": {
+      "edges": 49548,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.18595833488796362,
+     "minQualityIds": [
+      112310,
+      112311,
+      103768
+     ],
+     "minArea": 0.13523713622746575,
+     "turn": {
+      "aperture": {
+       "deg": 2.7288893518802566,
+       "ids": [
+        12,
+        103756
+       ]
+      },
+      "mount": {
+       "deg": 1.6091755299391899,
+       "ids": [
+        100011,
+        107933
+       ]
+      },
+      "adapter": {
+       "deg": 4.284459547128309,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "fillet": {
+       "deg": 4.284459547128309,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "tube": {
+       "deg": 10.916163287730457,
+       "ids": [
+        100231,
+        108221
+       ]
+      },
+      "panel": {
+       "deg": 9.841496543364663,
+       "ids": [
+        676,
+        105882
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 10.916163287730457,
+      "ids": [
+       100231,
+       108221
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 734.9947490001597
+     },
+     "fillet": {
+      "median": 3.5037256618589057,
+      "min": 3.500013906616095,
+      "max": 3.5062353455130486,
+      "cuts": 96,
+      "worstRms": 0.00027465131357163735,
+      "minArcDeg": 72.39141915626028
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34.00000000000001,
+       "driftPct": 2.0898315757650007e-14,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.999999999999986,
+       "driftPct": 1.3158198810372234e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 3.0000000000000004,
+       "driftPct": 5.921189464667504e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 9.999999999999991,
+       "driftPct": 7.105427357601003e-14,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.5037256618589057,
+       "driftPct": 0.10644748168301886,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 1.0663001630725517e-14,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.819988881598292,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 207917,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.962666938510873,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 636.3949583042566
+     },
+     "offsetCuts": {
+      "cuts": 103,
+      "maxAreaPct": 0.2588936130576739,
+      "maxCentroid": 0.007289471843463132,
+      "maxLengthPct": 0.04992592071745174,
+      "openMismatch": 0
+     }
+    },
+    {
+     "label": "wider",
+     "sampling": 1,
+     "status": "ok",
+     "vertices": 4194,
+     "triangles": 8232,
+     "topology": {
+      "edges": 12426,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.1865489684312913,
+     "minQualityIds": [
+      14,
+      102473,
+      102474
+     ],
+     "minArea": 0.5405565061971306,
+     "turn": {
+      "aperture": {
+       "deg": 3.8053265822135236,
+       "ids": [
+        1,
+        2
+       ]
+      },
+      "mount": {
+       "deg": 2.9795457639434173,
+       "ids": [
+        100011,
+        100012
+       ]
+      },
+      "adapter": {
+       "deg": 8.798936556991292,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "fillet": {
+       "deg": 8.798936556991292,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "tube": {
+       "deg": 7.573827987287289,
+       "ids": [
+        100031,
+        100131
+       ]
+      },
+      "panel": {
+       "deg": 4.885859933009189,
+       "ids": [
+        676,
+        771
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 8.798936556991292,
+      "ids": [
+       102945,
+       102946
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 764.3945389601665
+     },
+     "fillet": {
+      "median": 3.5068361087595616,
+      "min": 3.500028146691717,
+      "max": 3.5110704645979114,
+      "cuts": 48,
+      "worstRms": 0.0012980662788258151,
+      "minArcDeg": 72.46033101581706
+     },
+     "values": {
+      "width": {
+       "requested": 35.36,
+       "measured": 35.36000000000001,
+       "driftPct": 2.0094534382355776e-14,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.99999999999999,
+       "driftPct": 2.6316397620744467e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 3.000000000000001,
+       "driftPct": 7.40148683083438e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 9.999999999999991,
+       "driftPct": 7.105427357601003e-14,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.5068361087595616,
+       "driftPct": 0.19531739313033267,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 7.993508977653877e-15,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.8199888815982885,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 51791,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.981847300545384,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 637.2977036022097
+     },
+     "extraordinary": {
+      "counted": 16,
+      "listed": 16,
+      "curvature": 0.08676587009263086,
+      "tightest": 0.14879542430643178
+     }
+    },
+    {
+     "label": "wider",
+     "sampling": 2,
+     "status": "ok",
+     "vertices": 16620,
+     "triangles": 32928,
+     "topology": {
+      "edges": 49548,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.1861239328920762,
+     "minQualityIds": [
+      112310,
+      112311,
+      103768
+     ],
+     "minArea": 0.13534145919707785,
+     "turn": {
+      "aperture": {
+       "deg": 2.729666534989089,
+       "ids": [
+        12,
+        103756
+       ]
+      },
+      "mount": {
+       "deg": 1.6023220855350448,
+       "ids": [
+        100012,
+        107937
+       ]
+      },
+      "adapter": {
+       "deg": 4.4544264016382265,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "fillet": {
+       "deg": 4.4544264016382265,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "tube": {
+       "deg": 11.346395490673292,
+       "ids": [
+        100231,
+        108221
+       ]
+      },
+      "panel": {
+       "deg": 9.841496543364663,
+       "ids": [
+        676,
+        105882
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 11.346395490673292,
+      "ids": [
+       100231,
+       108221
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 764.3945389601665
+     },
+     "fillet": {
+      "median": 3.503730608980977,
+      "min": 3.500013906430254,
+      "max": 3.506298367380449,
+      "cuts": 96,
+      "worstRms": 0.0002849792775887361,
+      "minArcDeg": 72.4576488533033
+     },
+     "values": {
+      "width": {
+       "requested": 35.36,
+       "measured": 35.360000000000014,
+       "driftPct": 4.018906876471155e-14,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.999999999999964,
+       "driftPct": 6.579099405186117e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 2.999999999999998,
+       "driftPct": 2.960594732333752e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 10.000000000000004,
+       "driftPct": 5.3290705182007527e-14,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.503730608980977,
+       "driftPct": 0.10658882802792036,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 3.2532778322840322e-15,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.819988881598292,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 207961,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.962666137820635,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 636.394933814189
+     },
+     "offsetCuts": {
+      "cuts": 103,
+      "maxAreaPct": 0.2553240203376951,
+      "maxCentroid": 0.007183924186987974,
+      "maxLengthPct": 0.04986853806780111,
+      "openMismatch": 0
+     }
+    },
+    {
+     "label": "shifted + tilted",
+     "sampling": 1,
+     "status": "ok",
+     "vertices": 4194,
+     "triangles": 8232,
+     "topology": {
+      "edges": 12426,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.18479644925122915,
+     "minQualityIds": [
+      16,
+      102475,
+      102476
+     ],
+     "minArea": 0.5362055482153715,
+     "turn": {
+      "aperture": {
+       "deg": 3.8772023158696873,
+       "ids": [
+        1,
+        2
+       ]
+      },
+      "mount": {
+       "deg": 3.0239544770303066,
+       "ids": [
+        100050,
+        100051
+       ]
+      },
+      "adapter": {
+       "deg": 9.01040449276772,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "fillet": {
+       "deg": 9.01040449276772,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "tube": {
+       "deg": 7.282241961321708,
+       "ids": [
+        100031,
+        100131
+       ]
+      },
+      "panel": {
+       "deg": 4.885859933009189,
+       "ids": [
+        676,
+        771
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 9.01040449276772,
+      "ids": [
+       102945,
+       102946
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 727.2047554556724
+     },
+     "fillet": {
+      "median": 3.506596385361358,
+      "min": 3.500028047217556,
+      "max": 3.511176318817536,
+      "cuts": 48,
+      "worstRms": 0.0012987589717432231,
+      "minArcDeg": 71.71707614446495
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.999999999999993,
+       "driftPct": 3.94745964311167e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 4.499999999999998,
+       "measured": 4.5,
+       "driftPct": 3.9474596431116695e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 12.999999999999998,
+       "measured": 13.000000000000007,
+       "driftPct": 6.832141690000964e-14,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.506596385361358,
+       "driftPct": 0.1884681531816566,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 3.000000000000006,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.8199888815982885,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 51810,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.98064623022245,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 637.3018065367967
+     },
+     "extraordinary": {
+      "counted": 16,
+      "listed": 16,
+      "curvature": 0.0854742704354493,
+      "tightest": 0.15217367213170846
+     }
+    },
+    {
+     "label": "shifted + tilted",
+     "sampling": 2,
+     "status": "ok",
+     "vertices": 16620,
+     "triangles": 32928,
+     "topology": {
+      "edges": 49548,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.1843680385899612,
+     "minQualityIds": [
+      112313,
+      112314,
+      103772
+     ],
+     "minArea": 0.1342507443562894,
+     "turn": {
+      "aperture": {
+       "deg": 2.7389641802429447,
+       "ids": [
+        12,
+        103756
+       ]
+      },
+      "mount": {
+       "deg": 1.623796416027747,
+       "ids": [
+        100011,
+        107933
+       ]
+      },
+      "adapter": {
+       "deg": 4.559907476109,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "fillet": {
+       "deg": 4.559907476109,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "tube": {
+       "deg": 10.9070337699939,
+       "ids": [
+        100231,
+        108221
+       ]
+      },
+      "panel": {
+       "deg": 9.841496543364663,
+       "ids": [
+        676,
+        105882
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 10.9070337699939,
+      "ids": [
+       100231,
+       108221
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 727.2047554556724
+     },
+     "fillet": {
+      "median": 3.5036487706298356,
+      "min": 3.5000138293804657,
+      "max": 3.5063975629817166,
+      "cuts": 96,
+      "worstRms": 0.0002970748902351845,
+      "minArcDeg": 71.75626268908864
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.999999999999986,
+       "driftPct": 1.3158198810372234e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 4.499999999999998,
+       "measured": 4.5,
+       "driftPct": 3.9474596431116695e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 12.999999999999998,
+       "measured": 13.000000000000009,
+       "driftPct": 8.198570028001157e-14,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.5036487706298356,
+       "driftPct": 0.10425058942387418,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 3.0000000000000075,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.819988881598292,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 208087,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.961421436498073,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 636.3954165060095
+     },
+     "offsetCuts": {
+      "cuts": 103,
+      "maxAreaPct": 0.2453900410051913,
+      "maxCentroid": 0.00935080824876727,
+      "maxLengthPct": 0.04998842459749109,
+      "openMismatch": 0
+     }
+    },
+    {
+     "label": "flexed",
+     "sampling": 1,
+     "status": "ok",
+     "vertices": 4194,
+     "triangles": 8232,
+     "topology": {
+      "edges": 12426,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.18639877164459023,
+     "minQualityIds": [
+      15,
+      102474,
+      102475
+     ],
+     "minArea": 0.5403080019381831,
+     "turn": {
+      "aperture": {
+       "deg": 3.974226828973882,
+       "ids": [
+        3,
+        4
+       ]
+      },
+      "mount": {
+       "deg": 2.983913221814902,
+       "ids": [
+        100011,
+        100012
+       ]
+      },
+      "adapter": {
+       "deg": 8.472513469415208,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "fillet": {
+       "deg": 8.472513469415208,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "tube": {
+       "deg": 7.282742844535119,
+       "ids": [
+        100031,
+        100131
+       ]
+      },
+      "panel": {
+       "deg": 9.670824328671456,
+       "ids": [
+        676,
+        771
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 8.472513469415208,
+      "ids": [
+       102945,
+       102946
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 1.4445232119411292e-15,
+     "signedArea": {
+      "aperture": 2117.656942578117,
+      "mount": 734.9947490001598
+     },
+     "fillet": {
+      "median": 3.506759227255461,
+      "min": 3.5000281504341437,
+      "max": 3.51102586234568,
+      "cuts": 48,
+      "worstRms": 0.001290043351485192,
+      "minArcDeg": 72.37003434509047
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34.00000000000001,
+       "driftPct": 2.0898315757650007e-14,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.999999999999993,
+       "driftPct": 3.94745964311167e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 2.999999999999998,
+       "driftPct": 2.960594732333752e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 9.999999999999998,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 1.5,
+       "measured": 1.499999999999999,
+       "driftPct": 7.401486830834377e-14,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 1,
+       "measured": 0.9999999999999998,
+       "driftPct": 2.220446049250313e-14,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.506759227255461,
+       "driftPct": 0.19312077872745295,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 0.9999999999999972,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.8199888815982903,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 51684,
+     "lumen": {
+      "open": true,
+      "stations": 48,
+      "minClearance": 13.981841804394811,
+      "required": 9,
+      "casts": 818,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 637.3016383112695
+     },
+     "extraordinary": {
+      "counted": 16,
+      "listed": 16,
+      "curvature": 0.0850013638126477,
+      "tightest": 0.14355096528926686
+     }
+    },
+    {
+     "label": "flexed",
+     "sampling": 2,
+     "status": "ok",
+     "vertices": 16620,
+     "triangles": 32928,
+     "topology": {
+      "edges": 49548,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.18595833488796357,
+     "minQualityIds": [
+      112310,
+      112311,
+      103768
+     ],
+     "minArea": 0.13523713622746544,
+     "turn": {
+      "aperture": {
+       "deg": 2.927772122123849,
+       "ids": [
+        13,
+        103760
+       ]
+      },
+      "mount": {
+       "deg": 1.6039394623105425,
+       "ids": [
+        100012,
+        107937
+       ]
+      },
+      "adapter": {
+       "deg": 4.284459547127652,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "fillet": {
+       "deg": 4.284459547127652,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "tube": {
+       "deg": 10.911839859030211,
+       "ids": [
+        100231,
+        108221
+       ]
+      },
+      "panel": {
+       "deg": 14.440057145640358,
+       "ids": [
+        676,
+        105882
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 10.911839859030211,
+      "ids": [
+       100231,
+       108221
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 1.4445232119411292e-15,
+     "signedArea": {
+      "aperture": 2117.656942578117,
+      "mount": 734.9947490001598
+     },
+     "fillet": {
+      "median": 3.5037256618589017,
+      "min": 3.5000139066161005,
+      "max": 3.5062353455130486,
+      "cuts": 96,
+      "worstRms": 0.0002746513135712212,
+      "minArcDeg": 72.39141915626041
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34.00000000000001,
+       "driftPct": 2.0898315757650007e-14,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 26.999999999999982,
+       "measured": 26.999999999999996,
+       "driftPct": 5.2632795241488934e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 3,
+       "driftPct": 4.440892098500628e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 10.000000000000004,
+       "driftPct": 5.3290705182007527e-14,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 1.5,
+       "measured": 1.499999999999999,
+       "driftPct": 7.401486830834377e-14,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 1,
+       "measured": 0.9999999999999998,
+       "driftPct": 2.220446049250313e-14,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.5037256618589017,
+       "driftPct": 0.10644748168290466,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": false
+     },
+     "incomingTangentDeg": 1.000000000000002,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.819988881598287,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 207912,
+     "lumen": {
+      "open": true,
+      "stations": 48,
+      "minClearance": 13.962749690777292,
+      "required": 9,
+      "casts": 818,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 636.4907278927685
+     },
+     "offsetCuts": {
+      "cuts": 105,
+      "maxAreaPct": 0.25889361305764275,
+      "maxCentroid": 0.007289471843460008,
+      "maxLengthPct": 0.02125184712769146,
+      "openMismatch": 0
+     }
+    },
+    {
+     "label": "longer, softer",
+     "sampling": 1,
+     "status": "ok",
+     "vertices": 4194,
+     "triangles": 8232,
+     "topology": {
+      "edges": 12426,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.18969993496415433,
+     "minQualityIds": [
+      15,
+      102474,
+      102475
+     ],
+     "minArea": 0.5493478082071478,
+     "turn": {
+      "aperture": {
+       "deg": 3.7537961457757922,
+       "ids": [
+        1,
+        2
+       ]
+      },
+      "mount": {
+       "deg": 2.836127438856495,
+       "ids": [
+        100010,
+        100011
+       ]
+      },
+      "adapter": {
+       "deg": 8.456077315741068,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "fillet": {
+       "deg": 8.456077315741068,
+       "ids": [
+        102945,
+        102946
+       ]
+      },
+      "tube": {
+       "deg": 7.283314191770327,
+       "ids": [
+        100031,
+        100131
+       ]
+      },
+      "panel": {
+       "deg": 4.885859933009189,
+       "ids": [
+        676,
+        771
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 8.456077315741068,
+      "ids": [
+       102945,
+       102946
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 734.9947490001597
+     },
+     "fillet": {
+      "median": 3.5068658387677942,
+      "min": 3.5000282760439805,
+      "max": 3.511074267668201,
+      "cuts": 48,
+      "worstRms": 0.0012936414422814145,
+      "minArcDeg": 73.67477887514596
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34.00000000000001,
+       "driftPct": 2.0898315757650007e-14,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 28.999999999999982,
+       "measured": 28.999999999999986,
+       "driftPct": 1.225073682345001e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 2.9999999999999987,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 9.999999999999998,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.5068658387677942,
+       "driftPct": 0.19616682193697801,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": true,
+      "maxError": 3.1382231882592926e-15,
+      "atStation": 40.833333333333336
+     },
+     "incomingTangentDeg": 1.7440064736107023e-15,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.8199888815982885,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 51757,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.981845653898924,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 637.3013665483081
+     },
+     "extraordinary": {
+      "counted": 16,
+      "listed": 16,
+      "curvature": 0.0851580134511178,
+      "tightest": 0.14329805922102234
+     }
+    },
+    {
+     "label": "longer, softer",
+     "sampling": 2,
+     "status": "ok",
+     "vertices": 16620,
+     "triangles": 32928,
+     "topology": {
+      "edges": 49548,
+      "euler": 0,
+      "components": 1,
+      "boundaryLoops": 2,
+      "maxFacesPerEdge": 2,
+      "boundaryNames": [
+       "perimeter",
+       "outlet"
+      ]
+     },
+     "minQuality": 0.18925211483746826,
+     "minQualityIds": [
+      112310,
+      112311,
+      103768
+     ],
+     "minArea": 0.13749492804973845,
+     "turn": {
+      "aperture": {
+       "deg": 2.7555735556714906,
+       "ids": [
+        12,
+        103756
+       ]
+      },
+      "mount": {
+       "deg": 1.5198632922230233,
+       "ids": [
+        100011,
+        107933
+       ]
+      },
+      "adapter": {
+       "deg": 4.27364441899881,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "fillet": {
+       "deg": 4.27364441899881,
+       "ids": [
+        113867,
+        113868
+       ]
+      },
+      "tube": {
+       "deg": 10.916577134044683,
+       "ids": [
+        100231,
+        108221
+       ]
+      },
+      "panel": {
+       "deg": 9.841496543364663,
+       "ids": [
+        676,
+        105882
+       ]
+      }
+     },
+     "sharpestTurn": {
+      "deg": 10.916577134044683,
+      "ids": [
+       100231,
+       108221
+      ]
+     },
+     "pinnedDrift": 0,
+     "heldCount": 420,
+     "heldDrift": 0,
+     "outletDrift": 0,
+     "apertureRigidResidual": 4.440892098500626e-16,
+     "signedArea": {
+      "aperture": 2117.6569425781167,
+      "mount": 734.9947490001597
+     },
+     "fillet": {
+      "median": 3.503767320453253,
+      "min": 3.5000139639007806,
+      "max": 3.5063174655707234,
+      "cuts": 96,
+      "worstRms": 0.0002793363656120059,
+      "minArcDeg": 73.69999752380515
+     },
+     "values": {
+      "width": {
+       "requested": 34,
+       "measured": 34.00000000000001,
+       "driftPct": 2.0898315757650007e-14,
+       "unit": "mm"
+      },
+      "length": {
+       "requested": 28.999999999999982,
+       "measured": 29.000000000000004,
+       "driftPct": 7.350442094070006e-14,
+       "unit": "mm"
+      },
+      "sideBias": {
+       "requested": 2.9999999999999987,
+       "measured": 3.0000000000000004,
+       "driftPct": 5.921189464667504e-14,
+       "unit": "mm"
+      },
+      "tiltDeg": {
+       "requested": 9.999999999999998,
+       "measured": 9.999999999999991,
+       "driftPct": 7.105427357601003e-14,
+       "unit": "deg"
+      },
+      "flex.amplitude": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "mm"
+      },
+      "flex.rockDeg": {
+       "requested": 0,
+       "measured": 0,
+       "driftPct": 0,
+       "unit": "deg"
+      },
+      "adapterRadius": {
+       "requested": 3.5,
+       "measured": 3.503767320453253,
+       "driftPct": 0.10763772723580343,
+       "unit": "mm"
+      }
+     },
+     "response": {
+      "measurable": true,
+      "maxError": 3.1382231882592926e-15,
+      "atStation": 40.833333333333336
+     },
+     "incomingTangentDeg": 1.0109852224673419e-14,
+     "envelopeMargin": 14.184929350497725,
+     "dimple": {
+      "depth": 2.819988881598292,
+      "restDepth": 2.8199888815982885,
+      "blind": true
+     },
+     "coincidentVertices": 0,
+     "coincidentRings": 0,
+     "tJunctions": 0,
+     "selfIntersections": 0,
+     "selfIntersectionPairsTested": 207814,
+     "lumen": {
+      "open": true,
+      "stations": 47,
+      "minClearance": 13.962643597111699,
+      "required": 9,
+      "casts": 801,
+      "onPlaneVertices": 0,
+      "planeOffsetUsed": 0,
+      "minArea": 636.3952472925429
+     },
+     "offsetCuts": {
+      "cuts": 103,
+      "maxAreaPct": 0.25903982105036355,
+      "maxCentroid": 0.006249093454888115,
+      "maxLengthPct": 0.05004903521014633,
+      "openMismatch": 0
+     }
+    }
+   ],
+   "solid": {
+    "asked": 1.5,
+    "vertices": 8388,
+    "triangles": 16776,
+    "volume": 42068.00672639434,
+    "areaTimesThickness": 41733.66205103363,
+    "boundaryEdges": 0,
+    "euler": 0,
+    "components": 1,
+    "selfIntersections": 0,
+    "thickness": {
+     "min": 1.4805282410483467,
+     "median": 1.5000001195179096,
+     "max": 1.503873371456807,
+     "samples": 5488
+    },
+    "reported": {
+     "status": "ok",
+     "closed": true,
+     "euler": 0,
+     "components": 1,
+     "volume": 42068.00672639432,
+     "thickness": 1.5,
+     "minThicknessObserved": 1.466384778960884,
+     "inverted": 0,
+     "selfIntersections": 0,
+     "vertices": 8388,
+     "triangles": 16776,
+     "reasons": [],
+     "note": "Geometric shell only. No strength, pressure or manufacturing claim."
+    }
+   },
+   "mirrored": {
+    "status": "ok",
+    "maxCorrespondenceDifferenceTurns": 1.1102230246251565e-16
+   },
+   "session": {
+    "impossibleEdit": "infeasible ADAPTER_TOO_SHORT",
+    "nan": "rejected VALUE_RANGE",
+    "bindFieldEdit": "rejected REBIND_REQUIRED",
+    "rebind": "ok revision 2",
+    "fast": "unverified CHECKS_SKIPPED"
+   },
+   "inputBytes": 292469,
+   "seconds": 15.818929526
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [],
+   "checked": 101,
+   "edits": 202,
+   "byStatus": {
+    "ok": 202
+   },
+   "key": "width",
+   "unit": "mm",
+   "range": [
+    23.8,
+    44.2
+   ],
+   "intervals": [
+    [
+     23.8,
+     44.2
+    ]
+   ],
+   "accepted": 101,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.29415607987191955,
+    "value": "adapterRadius",
+    "at": 43.996
+   },
+   "minQuality": {
+    "value": 0.17665575567583608,
+    "at": 23.8
+   },
+   "minClearance": 11.889772737601733,
+   "sharpestTurn": {
+    "deg": 11.12401583923141,
+    "at": 44.2
+   },
+   "responseProfileError": 0,
+   "largestStep": 0.10045039080725715,
+   "repeatError": 0,
+   "seconds": 14.607361691999998
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [
+    {
+     "fixture": "transfer",
+     "trial": "sweep length",
+     "status": "infeasible",
+     "code": "ADAPTER_TOO_SHORT",
+     "count": 14,
+     "first": {
+      "parameters": {
+       "length": 8.1
+      },
+      "message": "The adapter needs a length of at least 12.37 mm with the other values as they are. Limiting check: bend radius next to the tube (mm), in 79 of 162 columns.",
+      "expected": 12.37390379649069,
+      "observed": 8.1,
+      "unit": "mm",
+      "witnessIds": [
+       1,
+       100001
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"length\":8.1}}'"
+    }
+   ],
+   "checked": 87,
+   "edits": 202,
+   "byStatus": {
+    "infeasible": 28,
+    "ok": 174
+   },
+   "key": "length",
+   "unit": "mm",
+   "range": [
+    8.1,
+    40.5
+   ],
+   "intervals": [
+    [
+     12.636,
+     40.5
+    ]
+   ],
+   "accepted": 87,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.30427606722861966,
+    "value": "adapterRadius",
+    "at": 40.176
+   },
+   "minQuality": {
+    "value": 0.13895961537463103,
+    "at": 12.636
+   },
+   "minClearance": 13.873866534626496,
+   "sharpestTurn": {
+    "deg": 11.35434510651502,
+    "at": 12.636
+   },
+   "responseProfileError": 1.2662993483653073e-14,
+   "largestStep": 0.3240000000000123,
+   "repeatError": 0,
+   "seconds": 13.898770925
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [],
+   "checked": 101,
+   "edits": 202,
+   "byStatus": {
+    "ok": 202
+   },
+   "key": "sideBias",
+   "unit": "mm",
+   "range": [
+    -9,
+    15
+   ],
+   "intervals": [
+    [
+     -9,
+     15
+    ]
+   ],
+   "accepted": 101,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.2884721869155449,
+    "value": "adapterRadius",
+    "at": 0.8399999999999999
+   },
+   "minQuality": {
+    "value": 0.15231237867923217,
+    "at": 15
+   },
+   "minClearance": 13.937979737916319,
+   "sharpestTurn": {
+    "deg": 13.524137509223962,
+    "at": 15
+   },
+   "responseProfileError": 2.6645352591003757e-15,
+   "largestStep": 0.24000000000000377,
+   "repeatError": 0,
+   "seconds": 15.637691022999999
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [],
+   "checked": 101,
+   "edits": 202,
+   "byStatus": {
+    "ok": 202
+   },
+   "key": "tiltDeg",
+   "unit": "°",
+   "range": [
+    -15,
+    35
+   ],
+   "intervals": [
+    [
+     -15,
+     35
+    ]
+   ],
+   "accepted": 101,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.28017759192551545,
+    "value": "adapterRadius",
+    "at": 27.5
+   },
+   "minQuality": {
+    "value": 0.1806024760290724,
+    "at": -15
+   },
+   "minClearance": 13.958354677028586,
+   "sharpestTurn": {
+    "deg": 15.39962208065559,
+    "at": 35
+   },
+   "responseProfileError": 0,
+   "largestStep": 0.15537870260395437,
+   "repeatError": 0,
+   "seconds": 14.132304310000002
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [
+    {
+     "fixture": "transfer",
+     "trial": "sweep adapterRadius",
+     "status": "infeasible",
+     "code": "BAD_TRIANGLE",
+     "count": 8,
+     "first": {
+      "parameters": {
+       "adapterRadius": 1
+      },
+      "message": "A triangle is stretched too thin.",
+      "expected": ">= 0.08",
+      "observed": 0.05107972929471749,
+      "witnessIds": [
+       14,
+       102474,
+       15
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"adapterRadius\":1}}'"
+    }
+   ],
+   "checked": 93,
+   "edits": 202,
+   "byStatus": {
+    "infeasible": 16,
+    "ok": 186
+   },
+   "key": "adapterRadius",
+   "unit": "mm",
+   "range": [
+    1,
+    8.75
+   ],
+   "intervals": [
+    [
+     1.62,
+     8.75
+    ]
+   ],
+   "accepted": 93,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.34428839862686905,
+    "value": "adapterRadius",
+    "at": 7.7425
+   },
+   "minQuality": {
+    "value": 0.0836740081524285,
+    "at": 1.62
+   },
+   "minClearance": 13.981778399252617,
+   "sharpestTurn": {
+    "deg": 11.213677381227235,
+    "at": 8.75
+   },
+   "responseProfileError": 0,
+   "largestStep": 0.16132820989654562,
+   "repeatError": 0,
+   "seconds": 13.365087831
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [
+    {
+     "fixture": "transfer",
+     "trial": "sweep blendLength",
+     "status": "infeasible",
+     "code": "JOIN_ANGLE",
+     "count": 6,
+     "first": {
+      "parameters": {
+       "blendLength": 4.2
+      },
+      "message": "The mount joint turns more than the target for this sampling.",
+      "expected": 10,
+      "observed": 22.87355386203004,
+      "unit": "deg",
+      "witnessIds": [
+       100030,
+       100031
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":4.499999999999998,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":1,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"blendLength\":4.2}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "sweep blendLength",
+     "status": "infeasible",
+     "code": "BLEND_EXCEEDS_HELD",
+     "count": 31,
+     "first": {
+      "parameters": {
+       "blendLength": 50.260000000000005
+      },
+      "message": "The blend would still be moving the tube at the ring that is declared held.",
+      "expected": "<= 50",
+      "observed": 50.260000000000005,
+      "unit": "mm",
+      "witnessIds": []
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":4.499999999999998,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":1,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"blendLength\":50.260000000000005}}'"
+    }
+   ],
+   "checked": 64,
+   "edits": 202,
+   "byStatus": {
+    "infeasible": 74,
+    "ok": 128
+   },
+   "key": "blendLength",
+   "unit": "mm",
+   "range": [
+    4.2,
+    70
+   ],
+   "intervals": [
+    [
+     8.148,
+     49.602000000000004
+    ]
+   ],
+   "accepted": 64,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.2673332444210911,
+    "value": "adapterRadius",
+    "at": 8.148
+   },
+   "minQuality": {
+    "value": 0.1843159507952782,
+    "at": 8.148
+   },
+   "minClearance": 13.978397893274227,
+   "sharpestTurn": {
+    "deg": 12.659888711688206,
+    "at": 8.148
+   },
+   "responseProfileError": 1.4432899320127035e-15,
+   "largestStep": 0.11029951645135583,
+   "repeatError": 0,
+   "seconds": 9.217294481000001
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [
+    {
+     "fixture": "transfer",
+     "trial": "sweep heldStation",
+     "status": "infeasible",
+     "code": "BLEND_EXCEEDS_HELD",
+     "count": 33,
+     "first": {
+      "parameters": {
+       "heldStation": 25
+      },
+      "message": "The blend would still be moving the tube at the ring that is declared held.",
+      "expected": "<= 25",
+      "observed": 42,
+      "unit": "mm",
+      "witnessIds": []
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":4.499999999999998,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":1,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"heldStation\":25}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "sweep heldStation",
+     "status": "infeasible",
+     "code": "HELD_BEYOND_TUBE",
+     "count": 14,
+     "first": {
+      "parameters": {
+       "heldStation": 70.24000000000001
+      },
+      "message": "There is no tube ring at or after the held station.",
+      "expected": "<= 70",
+      "observed": 70.24000000000001,
+      "unit": "mm",
+      "witnessIds": []
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":4.499999999999998,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":1,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"heldStation\":70.24000000000001}}'"
+    }
+   ],
+   "checked": 54,
+   "edits": 202,
+   "byStatus": {
+    "infeasible": 94,
+    "ok": 108
+   },
+   "key": "heldStation",
+   "unit": "mm",
+   "range": [
+    25,
+    77
+   ],
+   "intervals": [
+    [
+     42.16,
+     69.72
+    ]
+   ],
+   "accepted": 54,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.2673332444210911,
+    "value": "adapterRadius",
+    "at": 42.16
+   },
+   "minQuality": {
+    "value": 0.1843159507952782,
+    "at": 42.16
+   },
+   "minClearance": 13.98126362357992,
+   "sharpestTurn": {
+    "deg": 9.093989087330156,
+    "at": 42.16
+   },
+   "responseProfileError": 9.992007221626409e-16,
+   "largestStep": 0,
+   "repeatError": 0,
+   "seconds": 7.327096781
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [],
+   "checked": 101,
+   "edits": 202,
+   "byStatus": {
+    "ok": 202
+   },
+   "key": "response",
+   "unit": "",
+   "range": [
+    0.5,
+    2.5
+   ],
+   "intervals": [
+    [
+     0.5,
+     2.5
+    ]
+   ],
+   "accepted": 101,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.2673332444210911,
+    "value": "adapterRadius",
+    "at": 0.52
+   },
+   "minQuality": {
+    "value": 0.1843159507952782,
+    "at": 0.5
+   },
+   "minClearance": 13.97971505614061,
+   "sharpestTurn": {
+    "deg": 9.093989087330156,
+    "at": 0.5
+   },
+   "responseProfileError": 2.4373406938560382e-15,
+   "largestStep": 0.038834781649065064,
+   "repeatError": 0,
+   "seconds": 12.483169777000002
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [],
+   "checked": 101,
+   "edits": 202,
+   "byStatus": {
+    "ok": 202
+   },
+   "key": "flex.amplitude",
+   "unit": "mm",
+   "range": [
+    -4,
+    4
+   ],
+   "intervals": [
+    [
+     -4,
+     4
+    ]
+   ],
+   "accepted": 101,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.27661718983593075,
+    "value": "adapterRadius",
+    "at": -0.56
+   },
+   "minQuality": {
+    "value": 0.18639877164459015,
+    "at": -4
+   },
+   "minClearance": 13.981060882855145,
+   "sharpestTurn": {
+    "deg": 8.4725134694149,
+    "at": -0.96
+   },
+   "responseProfileError": 7.348288644237755e-15,
+   "largestStep": 0.0800000000000125,
+   "repeatError": 0,
+   "seconds": 11.791702884000003
+  },
+  {
+   "kind": "sweep",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [],
+   "checked": 101,
+   "edits": 202,
+   "byStatus": {
+    "ok": 202
+   },
+   "key": "flex.rockDeg",
+   "unit": "°",
+   "range": [
+    -6,
+    6
+   ],
+   "intervals": [
+    [
+     -6,
+     6
+    ]
+   ],
+   "accepted": 101,
+   "steps": 101,
+   "worstDrift": {
+    "drift": 0.2766171898370092,
+    "value": "adapterRadius",
+    "at": -3.36
+   },
+   "minQuality": {
+    "value": 0.18639877164459007,
+    "at": 5.279999999999999
+   },
+   "minClearance": 13.97604831605283,
+   "sharpestTurn": {
+    "deg": 8.472513469415787,
+    "at": -1.08
+   },
+   "responseProfileError": 0,
+   "largestStep": 0.07740690799109551,
+   "repeatError": 0,
+   "seconds": 11.371506729000004
+  },
+  {
+   "kind": "pairs",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [
+    {
+     "fixture": "transfer",
+     "trial": "paired extremes",
+     "status": "infeasible",
+     "code": "ADAPTER_TOO_SHORT",
+     "count": 8,
+     "first": {
+      "parameters": {
+       "width": 23.8,
+       "length": 12.636
+      },
+      "message": "The adapter needs a length of at least 12.79 mm with the other values as they are. Limiting check: bend radius next to the tube (mm), in 12 of 162 columns.",
+      "expected": 12.79271650518179,
+      "observed": 12.636,
+      "unit": "mm",
+      "witnessIds": [
+       1,
+       100001
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":23.8,\"length\":12.636,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "paired extremes",
+     "status": "infeasible",
+     "code": "RADIUS_DOES_NOT_FIT",
+     "count": 6,
+     "first": {
+      "parameters": {
+       "width": 44.2,
+       "length": 12.636
+      },
+      "message": "A radius of 3.5 mm does not fit between the aperture and the tube. Limiting check: fillet turn (deg), in 14 of 162 columns.",
+      "expected": 125,
+      "observed": 130.885707549852,
+      "unit": "mm",
+      "witnessIds": [
+       1,
+       100001
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":44.2,\"length\":12.636,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "paired extremes",
+     "status": "infeasible",
+     "code": "TUBE_FOLDS",
+     "count": 16,
+     "first": {
+      "parameters": {
+       "width": 44.2,
+       "length": 40.5
+      },
+      "message": "The blend zone is too short for this move: the tube wall kinks. Lengthen the blend, lower the response exponent or move the mount less.",
+      "expected": 40,
+      "observed": 41.57586599048203,
+      "unit": "deg",
+      "witnessIds": [
+       100731,
+       100831,
+       100732
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":44.2,\"length\":40.5,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "paired extremes",
+     "status": "infeasible",
+     "code": "BAD_TRIANGLE",
+     "count": 5,
+     "first": {
+      "parameters": {
+       "width": 23.8,
+       "adapterRadius": 1.62
+      },
+      "message": "A triangle is stretched too thin.",
+      "expected": ">= 0.08",
+      "observed": 0.07959466777575495,
+      "witnessIds": [
+       25,
+       102484,
+       102485
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":23.8,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":1.62,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "paired extremes",
+     "status": "infeasible",
+     "code": "JOIN_ANGLE",
+     "count": 12,
+     "first": {
+      "parameters": {
+       "width": 23.8,
+       "blendLength": 8.148
+      },
+      "message": "The mount joint turns more than the target for this sampling.",
+      "expected": 10,
+      "observed": 27.58272551821069,
+      "unit": "deg",
+      "witnessIds": [
+       100001,
+       100002
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":23.8,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":8.148,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "paired extremes",
+     "status": "infeasible",
+     "code": "TANGENT_CONE",
+     "count": 2,
+     "first": {
+      "parameters": {
+       "tiltDeg": -15,
+       "flex.rockDeg": -6
+      },
+      "message": "The adapter arrives outside the direction range the tube accepts.",
+      "expected": 25,
+      "observed": 30.999999999999993,
+      "unit": "deg",
+      "witnessIds": [
+       100001
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":-15,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":-6}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "paired extremes",
+     "status": "infeasible",
+     "code": "BLEND_EXCEEDS_HELD",
+     "count": 1,
+     "first": {
+      "parameters": {
+       "blendLength": 49.602000000000004,
+       "heldStation": 42.16
+      },
+      "message": "The blend would still be moving the tube at the ring that is declared held.",
+      "expected": "<= 42.16",
+      "observed": 49.602000000000004,
+      "unit": "mm",
+      "witnessIds": []
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":49.602000000000004,\"heldStation\":42.16,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0}}}'"
+    }
+   ],
+   "checked": 130,
+   "edits": 360,
+   "byStatus": {
+    "infeasible": 100,
+    "ok": 260
+   },
+   "label": "paired extremes",
+   "requested": 180,
+   "accepted": 130,
+   "worstDrift": {
+    "drift": 0.3681897134602658,
+    "value": "adapterRadius",
+    "at": {
+     "length": 40.5,
+     "adapterRadius": 8.75
+    }
+   },
+   "minQuality": {
+    "value": 0.08076106301067522,
+    "at": {
+     "tiltDeg": -15,
+     "adapterRadius": 1.62
+    }
+   },
+   "minClearance": 11.68195141522693,
+   "repeatError": 0,
+   "coldVsWarm": {
+    "compared": 3,
+    "maxDifference": 0
+   },
+   "seconds": 18.963669564999996
+  },
+  {
+   "kind": "mixed",
+   "fixture": "transfer",
+   "failures": [],
+   "refusals": [
+    {
+     "fixture": "transfer",
+     "trial": "mixed (seed 20260607)",
+     "status": "infeasible",
+     "code": "TUBE_FOLDS",
+     "count": 32,
+     "first": {
+      "parameters": {
+       "width": 34.62273869458586,
+       "length": 39.44311490882188,
+       "sideBias": 10.31600863672793,
+       "tiltDeg": -2.969681608956307,
+       "adapterRadius": 8.745564003936014,
+       "blendLength": 34.44080213197461,
+       "heldStation": 66.57646930942312,
+       "response": 2.3144037113524973,
+       "flex.amplitude": -0.3016077019274235,
+       "flex.rockDeg": 0.9804417779669166
+      },
+      "message": "The blend zone is too short for this move: the tube wall kinks. Lengthen the blend, lower the response exponent or move the mount less.",
+      "expected": 40,
+      "observed": 179.6020961954382,
+      "unit": "deg",
+      "witnessIds": [
+       100812,
+       100911,
+       100912
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":34.62273869458586,\"length\":39.44311490882188,\"sideBias\":10.31600863672793,\"tiltDeg\":-2.969681608956307,\"adapterRadius\":8.745564003936014,\"blendLength\":34.44080213197461,\"heldStation\":66.57646930942312,\"response\":2.3144037113524973,\"flex\":{\"amplitude\":-0.3016077019274235,\"rockDeg\":0.9804417779669166}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "mixed (seed 20260607)",
+     "status": "infeasible",
+     "code": "ADAPTER_TOO_SHORT",
+     "count": 30,
+     "first": {
+      "parameters": {
+       "width": 31.234245477803054,
+       "length": 15.848742910668253,
+       "sideBias": -7.161604732275009,
+       "tiltDeg": 4.2507556290365756,
+       "adapterRadius": 6.1555619665398265,
+       "blendLength": 24.735838248106187,
+       "heldStation": 44.768352777957915,
+       "response": 2.3485660096630454,
+       "flex.amplitude": -3.0029800683259964,
+       "flex.rockDeg": 1.964054728858173
+      },
+      "message": "The adapter needs a length of at least 17.33 mm with the other values as they are. Limiting check: bend radius next to the tube (mm), in 58 of 162 columns.",
+      "expected": 17.325406123547182,
+      "observed": 15.848742910668253,
+      "unit": "mm",
+      "witnessIds": [
+       1,
+       100001
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":31.234245477803054,\"length\":15.848742910668253,\"sideBias\":-7.161604732275009,\"tiltDeg\":4.2507556290365756,\"adapterRadius\":6.1555619665398265,\"blendLength\":24.735838248106187,\"heldStation\":44.768352777957915,\"response\":2.3485660096630454,\"flex\":{\"amplitude\":-3.0029800683259964,\"rockDeg\":1.964054728858173}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "mixed (seed 20260607)",
+     "status": "infeasible",
+     "code": "RADIUS_DOES_NOT_FIT",
+     "count": 31,
+     "first": {
+      "parameters": {
+       "width": 42.07830746918917,
+       "length": 22.30015905756131,
+       "sideBias": 12.361924454569817,
+       "tiltDeg": 14.45327420020476,
+       "adapterRadius": 4.774742989370134,
+       "blendLength": 21.11585649360018,
+       "heldStation": 47.388914318205785,
+       "response": 1.0537430704571307,
+       "flex.amplitude": 0.7325064856559038,
+       "flex.rockDeg": 1.2893198020756245
+      },
+      "message": "A radius of 4.774742989370134 mm does not fit between the aperture and the tube. Limiting check: fillet turn (deg), in 35 of 162 columns.",
+      "expected": 125,
+      "observed": 147.45366612271,
+      "unit": "mm",
+      "witnessIds": [
+       1,
+       100001
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":42.07830746918917,\"length\":22.30015905756131,\"sideBias\":12.361924454569817,\"tiltDeg\":14.45327420020476,\"adapterRadius\":4.774742989370134,\"blendLength\":21.11585649360018,\"heldStation\":47.388914318205785,\"response\":1.0537430704571307,\"flex\":{\"amplitude\":0.7325064856559038,\"rockDeg\":1.2893198020756245}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "mixed (seed 20260607)",
+     "status": "infeasible",
+     "code": "JOIN_ANGLE",
+     "count": 20,
+     "first": {
+      "parameters": {
+       "width": 26.329837759397925,
+       "length": 26.714956328580158,
+       "sideBias": 10.997038906440139,
+       "tiltDeg": -3.395740871783346,
+       "adapterRadius": 6.270722594354302,
+       "blendLength": 37.285163149181756,
+       "heldStation": 46.55559928274713,
+       "response": 0.5461343917995691,
+       "flex.amplitude": -3.955280687659979,
+       "flex.rockDeg": -2.1717375610023737
+      },
+      "message": "The mount joint turns more than the target for this sampling.",
+      "expected": 10,
+      "observed": 25.568422031217967,
+      "unit": "deg",
+      "witnessIds": [
+       100030,
+       100031
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":26.329837759397925,\"length\":26.714956328580158,\"sideBias\":10.997038906440139,\"tiltDeg\":-3.395740871783346,\"adapterRadius\":6.270722594354302,\"blendLength\":37.285163149181756,\"heldStation\":46.55559928274713,\"response\":0.5461343917995691,\"flex\":{\"amplitude\":-3.955280687659979,\"rockDeg\":-2.1717375610023737}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "mixed (seed 20260607)",
+     "status": "infeasible",
+     "code": "BLEND_EXCEEDS_HELD",
+     "count": 19,
+     "first": {
+      "parameters": {
+       "width": 27.360912104602903,
+       "length": 16.09815793908946,
+       "sideBias": 0.7240643855184317,
+       "tiltDeg": -10.220055454410613,
+       "adapterRadius": 5.516019145192113,
+       "blendLength": 48.0743881319915,
+       "heldStation": 46.483194941040125,
+       "response": 1.9877677666954696,
+       "flex.amplitude": 3.5487698521465063,
+       "flex.rockDeg": 0.749300854280591
+      },
+      "message": "The blend would still be moving the tube at the ring that is declared held.",
+      "expected": "<= 46.483194941040125",
+      "observed": 48.0743881319915,
+      "unit": "mm",
+      "witnessIds": []
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":27.360912104602903,\"length\":16.09815793908946,\"sideBias\":0.7240643855184317,\"tiltDeg\":-10.220055454410613,\"adapterRadius\":5.516019145192113,\"blendLength\":48.0743881319915,\"heldStation\":46.483194941040125,\"response\":1.9877677666954696,\"flex\":{\"amplitude\":3.5487698521465063,\"rockDeg\":0.749300854280591}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "mixed (seed 20260607)",
+     "status": "infeasible",
+     "code": "BAD_TRIANGLE",
+     "count": 16,
+     "first": {
+      "parameters": {
+       "width": 36.465898044127975,
+       "length": 35.03062199193053,
+       "sideBias": 12.874678311869502,
+       "tiltDeg": -5.757611847948283,
+       "adapterRadius": 6.681341033163481,
+       "blendLength": 10.378460630353075,
+       "heldStation": 64.22962711717933,
+       "response": 1.195343448780477,
+       "flex.amplitude": 2.5748869199305773,
+       "flex.rockDeg": -1.3746096175163984
+      },
+      "message": "A triangle is stretched too thin.",
+      "expected": ">= 0.08",
+      "observed": 0.0134813611125083,
+      "witnessIds": [
+       100246,
+       100345,
+       100346
+      ]
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":36.465898044127975,\"length\":35.03062199193053,\"sideBias\":12.874678311869502,\"tiltDeg\":-5.757611847948283,\"adapterRadius\":6.681341033163481,\"blendLength\":10.378460630353075,\"heldStation\":64.22962711717933,\"response\":1.195343448780477,\"flex\":{\"amplitude\":2.5748869199305773,\"rockDeg\":-1.3746096175163984}}}'"
+    },
+    {
+     "fixture": "transfer",
+     "trial": "mixed (seed 20260607)",
+     "status": "infeasible",
+     "code": "HELD_BEYOND_TUBE",
+     "count": 11,
+     "first": {
+      "parameters": {
+       "width": 40.89191723242402,
+       "length": 13.35134745184332,
+       "sideBias": -8.315560687333345,
+       "tiltDeg": -12.822751034982502,
+       "adapterRadius": 4.10903417901136,
+       "blendLength": 59.81974269254133,
+       "heldStation": 70.59688622970134,
+       "response": 2.0808453960344195,
+       "flex.amplitude": -1.2535494696348906,
+       "flex.rockDeg": 2.9202504325658083
+      },
+      "message": "There is no tube ring at or after the held station.",
+      "expected": "<= 70",
+      "observed": 70.59688622970134,
+      "unit": "mm",
+      "witnessIds": []
+     },
+     "repro": "node verify/repro.js '{\"panel\":\"fixtures/round.panel.json\",\"tube\":\"fixtures/transfer.tube.json\",\"base\":{\"schema\":\"socket-designer/request@1\",\"units\":\"mm\",\"width\":34,\"length\":26.999999999999982,\"sideBias\":2.9999999999999987,\"tiltDeg\":9.999999999999998,\"adapterRadius\":3.5,\"blendLength\":42,\"heldStation\":50,\"response\":1,\"flex\":{\"amplitude\":0,\"rockDeg\":0},\"correspondence\":\"auto\",\"sampling\":1,\"wall\":{\"mode\":\"lining\",\"thickness\":1.5},\"repair\":{\"winding\":false,\"units\":false,\"lid\":false},\"validation\":\"full\"},\"edit\":{\"width\":40.89191723242402,\"length\":13.35134745184332,\"sideBias\":-8.315560687333345,\"tiltDeg\":-12.822751034982502,\"adapterRadius\":4.10903417901136,\"blendLength\":59.81974269254133,\"heldStation\":70.59688622970134,\"response\":2.0808453960344195,\"flex\":{\"amplitude\":-1.2535494696348906,\"rockDeg\":2.9202504325658083}}}'"
+    }
+   ],
+   "checked": 41,
+   "edits": 400,
+   "byStatus": {
+    "infeasible": 318,
+    "ok": 82
+   },
+   "label": "mixed (seed 20260607)",
+   "requested": 200,
+   "accepted": 41,
+   "worstDrift": {
+    "drift": 0.3297770636300618,
+    "value": "adapterRadius",
+    "at": {
+     "width": 40.82177994521335,
+     "length": 32.65665475831367,
+     "sideBias": 1.7251993250101805,
+     "tiltDeg": 12.543404826428741,
+     "adapterRadius": 8.53385586044984,
+     "blendLength": 29.78672149061971,
+     "heldStation": 43.00360735251568,
+     "response": 0.9417007872834802,
+     "flex.amplitude": 0.08043574914336205,
+     "flex.rockDeg": -5.32806049939245
+    }
+   },
+   "minQuality": {
+    "value": 0.08036954779333685,
+    "at": {
+     "width": 39.5656895830296,
+     "length": 24.3732416902408,
+     "sideBias": 13.409669732674956,
+     "tiltDeg": -7.329498461913317,
+     "adapterRadius": 1.9835288028721698,
+     "blendLength": 35.11737697532773,
+     "heldStation": 60.984509005397555,
+     "response": 1.4619605001062155,
+     "flex.amplitude": -0.08566808141767979,
+     "flex.rockDeg": -3.8518258072435856
+    }
+   },
+   "minClearance": 11.23080281945043,
+   "repeatError": 0,
+   "coldVsWarm": {
+    "compared": 1,
+    "maxDifference": 0
+   },
+   "seed": 20260607,
+   "seconds": 11.130119650000001
+  }
+ ]
+}

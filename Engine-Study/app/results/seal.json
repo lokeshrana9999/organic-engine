@@ -1,0 +1,458 @@
+[
+ {
+  "f": 1,
+  "stance": "rest",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "length": 246.1942,
+  "area": 948.265,
+  "middleHalf": {
+   "covered": true,
+   "area": 487.77306802560855,
+   "minWidth": 3.967995138810413
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999994,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 12443,
+  "rss": 1628864512
+ },
+ {
+  "f": 1,
+  "stance": "narrow",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "length": 232.1952,
+  "area": 892.4702,
+  "middleHalf": {
+   "covered": true,
+   "area": 460.2050445196705,
+   "minWidth": 3.96799651467454
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999996,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 13638,
+  "rss": 1855700992
+ },
+ {
+  "f": 1,
+  "stance": "wide",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "length": 273.591,
+  "area": 1057.5133,
+  "middleHalf": {
+   "covered": true,
+   "area": 541.7324532565775,
+   "minWidth": 3.9679940479633977
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999994,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 13376,
+  "rss": 1867067392
+ },
+ {
+  "f": 1,
+  "stance": "right-lift",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "length": 258.8624,
+  "area": 998.8114,
+  "middleHalf": {
+   "covered": true,
+   "area": 512.712817750892,
+   "minWidth": 3.9679913401163347
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999994,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 11797,
+  "rss": 1625473024
+ },
+ {
+  "f": 1,
+  "stance": "left-lift",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "length": 260.881,
+  "area": 1006.4441,
+  "middleHalf": {
+   "covered": true,
+   "area": 516.7015335131498,
+   "minWidth": 3.9679944725023795
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999996,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 11988,
+  "rss": 1626808320
+ },
+ {
+  "f": 2,
+  "stance": "rest",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "length": 246.2659,
+  "area": 949.2163,
+  "middleHalf": {
+   "covered": true,
+   "area": 488.4333179578458,
+   "minWidth": 3.9679982241339515
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999993,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 49617,
+  "rss": 1410539520
+ },
+ {
+  "f": 2,
+  "stance": "narrow",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "length": 232.2505,
+  "area": 893.2079,
+  "middleHalf": {
+   "covered": true,
+   "area": 460.6742158199373,
+   "minWidth": 3.9679970191094576
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999994,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 51207,
+  "rss": 957091840
+ },
+ {
+  "f": 2,
+  "stance": "wide",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "length": 273.697,
+  "area": 1058.8985,
+  "middleHalf": {
+   "covered": true,
+   "area": 542.7602187833678,
+   "minWidth": 3.967988210075278
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999994,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 32234,
+  "rss": 3006365696
+ },
+ {
+  "f": 2,
+  "stance": "right-lift",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "length": 258.9511,
+  "area": 999.9772,
+  "middleHalf": {
+   "covered": true,
+   "area": 513.5531276240433,
+   "minWidth": 3.9679950596420874
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999994,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 24682,
+  "rss": 2919497728
+ },
+ {
+  "f": 2,
+  "stance": "left-lift",
+  "verdict": "closed",
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "length": 260.9745,
+  "area": 1007.6496,
+  "middleHalf": {
+   "covered": true,
+   "area": 517.5664024346543,
+   "minWidth": 3.9679948804306395
+  },
+  "endpoints": {
+   "start": true,
+   "end": true
+  },
+  "worstNormalDot": -0.9999999999999993,
+  "path": {
+   "status": "sealed",
+   "route": [],
+   "bandS": null,
+   "minClearance": null
+  },
+  "interruptions": 0,
+  "topology": {
+   "ok": null
+  },
+  "ms": 25496,
+  "rss": 2777120768
+ },
+ {
+  "f": 1,
+  "shift": 0.21,
+  "verdict": "closed",
+  "area": 948.265,
+  "dot": -0.9999999999999994,
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "ms": 4951,
+  "rss": 2258665472
+ },
+ {
+  "f": 1,
+  "shift": 0.5,
+  "verdict": "closed",
+  "area": 948.265,
+  "dot": -0.9999999999999994,
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "ms": 6057,
+  "rss": 2351509504
+ },
+ {
+  "f": 1,
+  "shift": 0.83,
+  "verdict": "closed",
+  "area": 948.265,
+  "dot": -0.9999999999999994,
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 546
+   }
+  ],
+  "ms": 6027,
+  "rss": 2342531072
+ },
+ {
+  "f": 2,
+  "shift": 0.21,
+  "verdict": "closed",
+  "area": 949.2163,
+  "dot": -0.9999999999999993,
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "ms": 27282,
+  "rss": 2180239360
+ },
+ {
+  "f": 2,
+  "shift": 0.5,
+  "verdict": "closed",
+  "area": 949.2163,
+  "dot": -0.9999999999999993,
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "ms": 25065,
+  "rss": 2474954752
+ },
+ {
+  "f": 2,
+  "shift": 0.83,
+  "verdict": "closed",
+  "area": 949.2163,
+  "dot": -0.9999999999999993,
+  "reasons": [
+   {
+    "code": "closed",
+    "message": "certified contact covers the span and separates inside from outside",
+    "count": 2178
+   }
+  ],
+  "ms": 24152,
+  "rss": 2690662400
+ }
+]

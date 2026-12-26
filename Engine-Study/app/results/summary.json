@@ -1,0 +1,392 @@
+{
+ "criteria": {
+  "grid-252": {
+   "name": "Pose grid, 21 deployments x 3 stances x 2 directions x 2 densities",
+   "state": "pass",
+   "measured": "252 of 252 attained, 0 rejected, 0 unresolved",
+   "target": "252 reported"
+  },
+  "grid-9": {
+   "name": "Nine display cells x 3 surfaces x 2 densities",
+   "state": "pass",
+   "measured": "54 of 54 attained, 0 rejected",
+   "target": "all reported"
+  },
+  "stances": {
+   "name": "Rest, left lift, stride both ways and load only at five deployments",
+   "state": "pass",
+   "measured": "30 of 30 attained",
+   "target": "all reported"
+  },
+  "ribbon-length": {
+   "name": "R-1 centreline drift in every pose",
+   "state": "pass",
+   "measured": "largest 0.30%",
+   "target": "<= 0.5%"
+  },
+  "leaf-volume": {
+   "name": "Leaf volume change in every pose",
+   "state": "pass",
+   "measured": "I-1 0.29%, I-2 0.44%, I-3 0.37%, I-4 0.42%, I-5 1.34%, R-1 2.16%, S-H 2.60%",
+   "target": "<= 3% each"
+  },
+  "leaf-thickness": {
+   "name": "Least local thickness against rest",
+   "state": "pass",
+   "measured": "I-1 100.00%, I-2 99.99%, I-3 100.00%, I-4 100.00%, I-5 99.99%, R-1 99.98%, S-H 98.22%",
+   "target": ">= 90%"
+  },
+  "probe": {
+   "name": "12 mm probe from below the ranks to the last full section",
+   "state": "pass",
+   "measured": "narrowest 18.48 mm over 336 poses, relief included",
+   "target": ">= 12 mm"
+  },
+  "shell": {
+   "name": "Clay left around the well",
+   "state": "pass",
+   "measured": "least 3.94 mm",
+   "target": ">= 2.5 mm"
+  },
+  "join-angle": {
+   "name": "Bed to well join",
+   "state": "pass",
+   "measured": "largest 2.47 deg",
+   "target": "<= 5 deg"
+  },
+  "perimeter": {
+   "name": "Held perimeters at five stations",
+   "state": "pass",
+   "measured": "largest error 0.44%",
+   "target": "<= 1%"
+  },
+  "density-verdict": {
+   "name": "Same verdict at both densities",
+   "state": "pass",
+   "measured": "0 of 126 differ",
+   "target": "0"
+  },
+  "direction": {
+   "name": "Opening and closing visit the same shapes",
+   "state": "pass",
+   "measured": "0 of 126 meshes differ bit for bit",
+   "target": "path dependence recorded"
+  },
+  "wrap": {
+   "name": "Ribbon winding and travel past the crest when wrapped",
+   "state": "pass",
+   "measured": "207 to 232 deg of the 215 asked, at least 336 mm past the crest",
+   "target": "turning, positive travel"
+  },
+  "seal-all": {
+   "name": "Seam certified closed in every closed pose",
+   "state": "pass",
+   "measured": "36 of 36",
+   "target": "all"
+  },
+  "closure": {
+   "name": "Contact covers the whole strip and both ends",
+   "state": "pass",
+   "measured": "10 of 10 closed; 232 to 274 mm of seam, middle-half area at least 460 mm2",
+   "target": "full strip"
+  },
+  "normals": {
+   "name": "Opposed normals along the strip",
+   "state": "pass",
+   "measured": "worst dot -1.000000",
+   "target": "<= -0.95"
+  },
+  "leak-path": {
+   "name": "Outside-to-inside path test",
+   "state": "pass",
+   "measured": "sealed, sealed, sealed, sealed, sealed, sealed, sealed, sealed, sealed, sealed",
+   "target": "sealed"
+  },
+  "shifted": {
+   "name": "Same verdict with shifted sample stations",
+   "state": "pass",
+   "measured": "6 of 6 closed",
+   "target": "all"
+  },
+  "local-change": {
+   "name": "Marker pairs that change locally, narrow to wide",
+   "state": "pass",
+   "measured": "23 pairs over 1% and 5x noise; largest 5.15% (left bank front / right bank front); 2.4687 mm left after the best rigid motion; bank normals 126.3177 to 116.6099 deg",
+   "target": ">= 2 pairs"
+  },
+  "rigid-control": {
+   "name": "Rigidly attached flower fails the same test",
+   "state": "pass",
+   "measured": "0 pairs, largest change 0.00%",
+   "target": "detected as rigid"
+  },
+  "lift-change": {
+   "name": "Right lift and stride also change the flower locally",
+   "state": "pass",
+   "measured": "lift 10 pairs, largest 3.45%, residual 1.7069 mm; stride 7 pairs, largest 2.31%",
+   "target": ">= 2 pairs"
+  },
+  "mirror": {
+   "name": "Mirrored plant in left lift against reflected right lift",
+   "state": "pass",
+   "measured": "largest difference 0 mm",
+   "target": "equal"
+  },
+  "load-only": {
+   "name": "Load share alone changes the loaded pad",
+   "state": "pass",
+   "measured": "left pad 103.7207 -> 106.5443 -> 110.2085 mm wide at shares 0.25, 0.5, 0.75; pad volume ratio 1",
+   "target": "visible, measured"
+  },
+  "reversible": {
+   "name": "Return to the reference after wrap and lift",
+   "state": "pass",
+   "measured": "0 mm after the tour, 0 mm against a cold start",
+   "target": "<= 0.1 mm"
+  },
+  "ground": {
+   "name": "Pads below the ground",
+   "state": "pass",
+   "measured": "deepest 0 mm",
+   "target": "none"
+  },
+  "zero-relief": {
+   "name": "Zero relief equals the smooth shape",
+   "state": "pass",
+   "measured": "largest difference 0 mm",
+   "target": "0"
+  },
+  "seed-replay": {
+   "name": "Seeds replay exactly",
+   "state": "pass",
+   "measured": "largest difference 0 mm",
+   "target": "0"
+  },
+  "seed-isolation": {
+   "name": "Reseeding one zone moves only that zone",
+   "state": "pass",
+   "measured": "centre zone moved stations 0.45 to 0.6583 only; elsewhere 0 mm",
+   "target": "inside mask"
+  },
+  "relief-poses": {
+   "name": "Relief height at fixed addresses in other poses",
+   "state": "pass",
+   "measured": "peaks {\"skin\":0.443,\"well\":0.4199,\"R-1\":0.1913} mm, change at most 0 mm",
+   "target": "unchanged"
+  },
+  "strokes": {
+   "name": "Hand strokes stay on their own part",
+   "state": "pass",
+   "measured": "I-2: I-2 0.4 mm; well: well 0.4 mm; skin: body 0.45 mm",
+   "target": "no neighbour moved"
+  },
+  "crown-radius": {
+   "name": "Closed crown growth for 0.20 and 0.45 mm leaf relief",
+   "state": "pass",
+   "measured": "crown 0.00%; stored stack veins 0.2: 5.73%, veins 0.45: 12.51%, flutes 0.2: 5.73%, flutes 0.45: 12.51%; constant allowance 17.51%; without allowance 32 crossings",
+   "target": "<= 10% crown"
+  },
+  "five-edges": {
+   "name": "Five mesh edges across every raised vein",
+   "state": "fail",
+   "measured": "median edges across: 93088 triangles: skin 2, well 8, ribbon 2; 376832 triangles: skin 3, well 15, ribbon 2; 851232 triangles: skin 3, well 22, ribbon 3. Reaching five on 4.6 mm skin veins and 1.6 mm ribbon veins needs about 0.9 and 0.4 mm cells, several million triangles",
+   "target": ">= 5"
+  },
+  "thin-vein": {
+   "name": "An under-resolved vein is reported",
+   "state": "pass",
+   "measured": "1 mm vein: median 2 edges across",
+   "target": "reported"
+  },
+  "mesh-error": {
+   "name": "Coarse against fine mesh at the 1440 x 1000 front view",
+   "state": "pass",
+   "measured": "99% within 0.68 mm (1.6 px), worst 2.61 mm at a leaf margin; fine mesh 376832 triangles",
+   "target": "reported"
+  },
+  "fixtures": {
+   "name": "Planted faults named correctly at both densities",
+   "state": "pass",
+   "measured": "30 of 30",
+   "target": "all"
+  },
+  "planted-interval": {
+   "name": "Crossing planted between two clean poses",
+   "state": "pass",
+   "measured": "ends 0 and 0 crossings, interval verdict fault",
+   "target": "fault"
+  },
+  "second-obstacle": {
+   "name": "Free edge near a neighbour the shelter-only solver misses",
+   "state": "pass",
+   "measured": "shelter only 4000 crossings, whole scene 0",
+   "target": "detected and avoided"
+  },
+  "bulk-domain": {
+   "name": "Hollow body offered to the cushion solver",
+   "state": "pass",
+   "measured": "40 of 151 vertical columns cross more than one layer of material. The cushion solver only accepts solid bodies. Stored cushion table differs from a fresh run by 0 mm",
+   "target": "refused"
+  },
+  "range": {
+   "name": "Each control alone across its whole slider, closed and wrapped",
+   "state": "fail",
+   "measured": "428 of 468 settings attained; the others are refused with a reason (results/range.json)",
+   "target": "whole range"
+  },
+  "motion: deployment 0 to 1, rest": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "pass",
+   "measured": "100 of 100 steps certified, 0 fault, 0 unresolved; largest vertex step 26.7423 mm",
+   "target": "all certified"
+  },
+  "motion: deployment 0 to 1, narrow": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "pass",
+   "measured": "60 of 60 steps certified, 0 fault, 0 unresolved; largest vertex step 43.3413 mm",
+   "target": "all certified"
+  },
+  "motion: deployment 0 to 1, wide": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "fail",
+   "measured": "57 of 60 steps certified, 3 fault, 0 unresolved; largest vertex step 38.7452 mm",
+   "target": "all certified"
+  },
+  "motion: deployment 0 to 1, right-lift": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "pass",
+   "measured": "60 of 60 steps certified, 0 fault, 0 unresolved; largest vertex step 42.039 mm",
+   "target": "all certified"
+  },
+  "motion: spread 3 to 38, closed": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "fail",
+   "measured": "8 of 18 steps certified, 0 fault, 10 unresolved; largest vertex step 5.0816 mm",
+   "target": "all certified"
+  },
+  "motion: stride -20 to 20, closed": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "fail",
+   "measured": "11 of 20 steps certified, 0 fault, 9 unresolved; largest vertex step 10.3441 mm",
+   "target": "all certified"
+  },
+  "motion: flexion and lift, closed": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "fail",
+   "measured": "18 of 20 steps certified, 0 fault, 2 unresolved; largest vertex step 5.6276 mm",
+   "target": "all certified"
+  },
+  "motion: load 0.25 to 0.75, closed": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "fail",
+   "measured": "5 of 6 steps certified, 0 fault, 1 unresolved; largest vertex step 1.632 mm",
+   "target": "all certified"
+  },
+  "motion: spread 3 to 38, wrapped": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "pass",
+   "measured": "18 of 18 steps certified, 0 fault, 0 unresolved; largest vertex step 6.9059 mm",
+   "target": "all certified"
+  },
+  "motion: stride -20 to 20, wrapped": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "pass",
+   "measured": "20 of 20 steps certified, 0 fault, 0 unresolved; largest vertex step 7.3949 mm",
+   "target": "all certified"
+  },
+  "motion: flexion and lift, wrapped": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "pass",
+   "measured": "20 of 20 steps certified, 0 fault, 0 unresolved; largest vertex step 6.2548 mm",
+   "target": "all certified"
+  },
+  "motion: load 0.25 to 0.75, wrapped": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "pass",
+   "measured": "6 of 6 steps certified, 0 fault, 0 unresolved; largest vertex step 3.7699 mm",
+   "target": "all certified"
+  },
+  "motion: return: wrapped right lift to closed rest": {
+   "name": "Every instant of straight steps between solved poses",
+   "state": "fail",
+   "measured": "88 of 90 steps certified, 0 fault, 2 unresolved; largest vertex step 29.513 mm",
+   "target": "all certified"
+  },
+  "warm-edits": {
+   "name": "300 warm edits, generation",
+   "state": "fail",
+   "measured": "p50 93 ms, p95 165, worst 204; opening 20, pose 100, well 104, leaf 138, relief 74",
+   "target": "33 ms preview"
+  },
+  "check-time": {
+   "name": "Checking per pose, away from the interface thread",
+   "state": "pass",
+   "measured": "p50 698 ms, p95 894, worst 1418; peak 2196 MB",
+   "target": "measured"
+  }
+ },
+ "hardware": {
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "threads": 16,
+  "memoryGB": 32,
+  "node": "v24.19.0",
+  "system": "Windows_NT 10.0.26300"
+ },
+ "sections": {
+  "matrix": {
+   "jobs": 96,
+   "errors": 0,
+   "seconds": 872.5
+  },
+  "seal": {
+   "jobs": 16,
+   "errors": 0,
+   "seconds": 54.1
+  },
+  "movement": {
+   "jobs": 8,
+   "errors": 0,
+   "seconds": 43.3
+  },
+  "relief": {
+   "jobs": 18,
+   "errors": 0,
+   "seconds": 48.2
+  },
+  "refine": {
+   "jobs": 7,
+   "errors": 0,
+   "seconds": 61.3
+  },
+  "faults": {
+   "jobs": 33,
+   "errors": 0,
+   "seconds": 173
+  },
+  "range": {
+   "jobs": 468,
+   "errors": 0,
+   "seconds": 124
+  },
+  "motion": {
+   "jobs": 498,
+   "errors": 0,
+   "seconds": 246.2
+  },
+  "speed": {
+   "jobs": 1,
+   "errors": 0,
+   "seconds": 59.9
+  }
+ },
+ "lastRun": {
+  "date": "2026-12-25T12:11:08.200Z",
+  "sections": "all",
+  "seconds": 1683
+ },
+ "totals": {
+  "pass": 45,
+  "fail": 9,
+  "unverified": 0
+ }
+}

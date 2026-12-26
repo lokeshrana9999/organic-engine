@@ -1,0 +1,2239 @@
+{
+ "title": "Browser check",
+ "date": "2026-12-25T03:44:24.414Z",
+ "source": {
+  "commit": "249605f",
+  "uncommittedChanges": false
+ },
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "threads": 4,
+  "memoryGB": 15.7,
+  "platform": "linux 6.18.44-fc-v5705 x64",
+  "node": "v22.24.0"
+ },
+ "seconds": 168.766771371,
+ "summary": {
+  "total": 119,
+  "passed": 119,
+  "failed": 0,
+  "skipped": 0,
+  "unresolved": 0
+ },
+ "firstFailure": null,
+ "timing": {
+  "browser": "Chrome for Testing 159.0.8154.112",
+  "startupServed": 1749,
+  "startupSingleFile": 1267,
+  "units": "ms",
+  "label": "software rendered, no GPU",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": "1440x900 at 1x",
+  "drawing": {
+   "samples": 60,
+   "p50": 184.6,
+   "p95": 240.2,
+   "worst": 275.3
+  },
+  "drawingScriptOnly": {
+   "samples": 60,
+   "p50": 2.3,
+   "p95": 3.1,
+   "worst": 3.6
+  },
+  "frameIntervalWhileOrbiting": {
+   "samples": 129,
+   "p50": 16.8,
+   "p95": 233.3,
+   "worst": 366.6
+  },
+  "inputToPresentedEdit": {
+   "samples": 30,
+   "p50": 253.8,
+   "p95": 339.1,
+   "worst": 340.8
+  },
+  "note": "drawing is the frame callback until the pixels can be read back; presentation is measured with requestAnimationFrame, not on a display"
+ },
+ "checks": [
+  {
+   "id": "served/webgl",
+   "name": "the page draws with WebGL",
+   "kind": "exact",
+   "pass": true,
+   "expected": true,
+   "observed": true,
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/webgl"
+  },
+  {
+   "id": "served/truth",
+   "name": "the displayed positions are the displaced geometry that src/core builds from the same request, vertex for vertex",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": {
+    "shown": 50811,
+    "built": 50811
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/truth"
+  },
+  {
+   "id": "served/controls",
+   "name": "sliders are on the page",
+   "kind": "exact",
+   "pass": true,
+   "expected": ">= 6",
+   "observed": [
+    "length",
+    "widthLeft",
+    "widthRight",
+    "fullnessLeft",
+    "fullnessRight",
+    "cupping",
+    "tipCurl",
+    "waviness",
+    "wavinessCount",
+    "arch",
+    "bend"
+   ],
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/controls"
+  },
+  {
+   "id": "served/slider-length",
+   "name": "\"length\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 100,
+    "to": 125,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-length"
+  },
+  {
+   "id": "served/undo-length",
+   "name": "undo after \"length\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-length"
+  },
+  {
+   "id": "served/slider-widthLeft",
+   "name": "\"widthLeft\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 23,
+    "to": 33.5,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-widthLeft"
+  },
+  {
+   "id": "served/undo-widthLeft",
+   "name": "undo after \"widthLeft\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-widthLeft"
+  },
+  {
+   "id": "served/slider-widthRight",
+   "name": "\"widthRight\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 23,
+    "to": 33.5,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-widthRight"
+  },
+  {
+   "id": "served/undo-widthRight",
+   "name": "undo after \"widthRight\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-widthRight"
+  },
+  {
+   "id": "served/slider-fullnessLeft",
+   "name": "\"fullnessLeft\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 0,
+    "to": 42,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-fullnessLeft"
+  },
+  {
+   "id": "served/undo-fullnessLeft",
+   "name": "undo after \"fullnessLeft\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-fullnessLeft"
+  },
+  {
+   "id": "served/slider-fullnessRight",
+   "name": "\"fullnessRight\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 0,
+    "to": 42,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-fullnessRight"
+  },
+  {
+   "id": "served/undo-fullnessRight",
+   "name": "undo after \"fullnessRight\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-fullnessRight"
+  },
+  {
+   "id": "served/slider-cupping",
+   "name": "\"cupping\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 17,
+    "to": -7,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-cupping"
+  },
+  {
+   "id": "served/undo-cupping",
+   "name": "undo after \"cupping\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-cupping"
+  },
+  {
+   "id": "served/slider-tipCurl",
+   "name": "\"tipCurl\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 12,
+    "to": -63,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-tipCurl"
+  },
+  {
+   "id": "served/undo-tipCurl",
+   "name": "undo after \"tipCurl\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-tipCurl"
+  },
+  {
+   "id": "served/slider-waviness",
+   "name": "\"waviness\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 0.7,
+    "to": 1.7,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-waviness"
+  },
+  {
+   "id": "served/undo-waviness",
+   "name": "undo after \"waviness\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-waviness"
+  },
+  {
+   "id": "served/slider-wavinessCount",
+   "name": "\"wavinessCount\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 3,
+    "to": 4.5,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-wavinessCount"
+  },
+  {
+   "id": "served/undo-wavinessCount",
+   "name": "undo after \"wavinessCount\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-wavinessCount"
+  },
+  {
+   "id": "served/slider-arch",
+   "name": "\"arch\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 30,
+    "to": 6,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-arch"
+  },
+  {
+   "id": "served/undo-arch",
+   "name": "undo after \"arch\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-arch"
+  },
+  {
+   "id": "served/slider-bend",
+   "name": "\"bend\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 9,
+    "to": -9,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/slider-bend"
+  },
+  {
+   "id": "served/undo-bend",
+   "name": "undo after \"bend\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/undo-bend"
+  },
+  {
+   "id": "served/edited",
+   "name": "keyboard edits change the mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "not the start",
+   "observed": "171264:b17d429e",
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/edited"
+  },
+  {
+   "id": "served/reset",
+   "name": "reset restores the starting mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/reset"
+  },
+  {
+   "id": "shots/01-start",
+   "name": "screenshot 01-start",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "file",
+   "observed": "verify/shots/01-start.png",
+   "units": null,
+   "tolerance": null,
+   "fixture": null,
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only shots/01-start"
+  },
+  {
+   "id": "shots/02-right-half-doubled",
+   "name": "screenshot 02-right-half-doubled",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "file",
+   "observed": "verify/shots/02-right-half-doubled.png",
+   "units": null,
+   "tolerance": null,
+   "fixture": null,
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only shots/02-right-half-doubled"
+  },
+  {
+   "id": "shots/03-tip-curled",
+   "name": "screenshot 03-tip-curled",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "file",
+   "observed": "verify/shots/03-tip-curled.png",
+   "units": null,
+   "tolerance": null,
+   "fixture": null,
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only shots/03-tip-curled"
+  },
+  {
+   "id": "shots/04-undone",
+   "name": "screenshot 04-undone",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "file",
+   "observed": "verify/shots/04-undone.png",
+   "units": null,
+   "tolerance": null,
+   "fixture": null,
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only shots/04-undone"
+  },
+  {
+   "id": "shots/05-refused",
+   "name": "screenshot 05-refused",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "file",
+   "observed": "verify/shots/05-refused.png",
+   "units": null,
+   "tolerance": null,
+   "fixture": null,
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only shots/05-refused"
+  },
+  {
+   "id": "shots/undo-sequence",
+   "name": "two undos after widening and curling give the starting mesh back",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": null,
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only shots/undo-sequence"
+  },
+  {
+   "id": "shots/last-valid",
+   "name": "a refused value leaves the last valid mesh on screen",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": null,
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only shots/last-valid"
+  },
+  {
+   "id": "served/console",
+   "name": "no console errors or warnings and no exceptions",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/console"
+  },
+  {
+   "id": "served/network",
+   "name": "no request leaves this machine",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/network"
+  },
+  {
+   "id": "served/loads",
+   "name": "no failed request",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only served/loads"
+  },
+  {
+   "id": "layers/layer.strength",
+   "name": "\"layer.strength\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": "152433:51c711aa",
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/layer.strength"
+  },
+  {
+   "id": "layers/undo-layer.strength",
+   "name": "undo after \"layer.strength\" restores the mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/undo-layer.strength"
+  },
+  {
+   "id": "layers/layer.params.count",
+   "name": "\"layer.params.count\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": "199857:48502d8b",
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/layer.params.count"
+  },
+  {
+   "id": "layers/undo-layer.params.count",
+   "name": "undo after \"layer.params.count\" restores the mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/undo-layer.params.count"
+  },
+  {
+   "id": "layers/layer.params.angle",
+   "name": "\"layer.params.angle\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": "150360:945d34a2",
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/layer.params.angle"
+  },
+  {
+   "id": "layers/undo-layer.params.angle",
+   "name": "undo after \"layer.params.angle\" restores the mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/undo-layer.params.angle"
+  },
+  {
+   "id": "layers/all-muted",
+   "name": "muting all 3 layers shows the smooth base exactly",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/all-muted"
+  },
+  {
+   "id": "layers/preset",
+   "name": "a preset saved in the browser reopens after a reload",
+   "kind": "exact",
+   "pass": true,
+   "expected": 77,
+   "observed": 77,
+   "units": "deg",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/preset"
+  },
+  {
+   "id": "layers/preset-truth",
+   "name": "and shows the mesh its request describes",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "shown": 50811,
+    "built": 50811
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/preset-truth"
+  },
+  {
+   "id": "layers/example-07-sparse",
+   "name": "example sparse opens with the right verdict",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "valid"
+   ],
+   "observed": {
+    "status": "valid",
+    "codes": [],
+    "displayed": true
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/example-07-sparse"
+  },
+  {
+   "id": "layers/example-08-strong",
+   "name": "example strong opens with the right verdict",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "valid"
+   ],
+   "observed": {
+    "status": "valid",
+    "codes": [],
+    "displayed": true
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/example-08-strong"
+  },
+  {
+   "id": "layers/example-09-rippled",
+   "name": "example rippled opens with the right verdict",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "valid"
+   ],
+   "observed": {
+    "status": "valid",
+    "codes": [],
+    "displayed": true
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/example-09-rippled"
+  },
+  {
+   "id": "layers/example-10-junction",
+   "name": "example junction opens with the right verdict",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "valid"
+   ],
+   "observed": {
+    "status": "valid",
+    "codes": [],
+    "displayed": true
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/example-10-junction"
+  },
+  {
+   "id": "layers/example-11-too-fine",
+   "name": "example too-fine opens with the right verdict",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "unverified",
+    "UNDERSAMPLED"
+   ],
+   "observed": {
+    "status": "unverified",
+    "codes": [
+     "UNDERSAMPLED",
+     "VERTEX_BUDGET"
+    ],
+    "displayed": true
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/example-11-too-fine"
+  },
+  {
+   "id": "layers/example-12-fold",
+   "name": "example fold opens with the right verdict",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "infeasible",
+    "FOLDED"
+   ],
+   "observed": {
+    "status": "infeasible",
+    "codes": [
+     "FOLDED",
+     "SELF_INTERSECTION"
+    ],
+    "displayed": false
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/example-12-fold"
+  },
+  {
+   "id": "layers/console",
+   "name": "no console errors or warnings and no exceptions",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/console"
+  },
+  {
+   "id": "layers/network",
+   "name": "no request leaves this machine",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/network"
+  },
+  {
+   "id": "layers/loads",
+   "name": "no failed request",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only layers/loads"
+  },
+  {
+   "id": "paint/smooth-start",
+   "name": "the leaf is smooth before painting",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0,
+   "observed": 0.000003845511019774426,
+   "units": "mm",
+   "tolerance": 0.0001,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/smooth-start"
+  },
+  {
+   "id": "paint/raised-stored",
+   "name": "one more stroke is stored, on the painted half and in the painted direction",
+   "kind": "exact",
+   "pass": true,
+   "expected": "one stroke, sign and side as painted",
+   "observed": {
+    "strokes": 1,
+    "height": 0.6,
+    "points": 22
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/raised-stored"
+  },
+  {
+   "id": "paint/raised-place",
+   "name": "the stroke is where the pointer went",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0,
+   "observed": 0.005092030677098183,
+   "units": "address",
+   "tolerance": 0.03,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/raised-place"
+  },
+  {
+   "id": "paint/raised-relief",
+   "name": "the displayed surface is raised or pressed in there, and nowhere the other way",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0.6,
+   "observed": {
+    "extreme": 0.599999957522055,
+    "onStroke": 0.5948230528336836,
+    "otherHalf": 3.6480395936368307e-7
+   },
+   "units": "mm",
+   "tolerance": "3% at the extreme",
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/raised-relief"
+  },
+  {
+   "id": "paint/recessed-stored",
+   "name": "one more stroke is stored, on the painted half and in the painted direction",
+   "kind": "exact",
+   "pass": true,
+   "expected": "one stroke, sign and side as painted",
+   "observed": {
+    "strokes": 2,
+    "height": -0.6,
+    "points": 25
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/recessed-stored"
+  },
+  {
+   "id": "paint/recessed-place",
+   "name": "the stroke is where the pointer went",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0,
+   "observed": 0.004612610630639962,
+   "units": "address",
+   "tolerance": 0.03,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/recessed-place"
+  },
+  {
+   "id": "paint/recessed-relief",
+   "name": "the displayed surface is raised or pressed in there, and nowhere the other way",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": -0.6,
+   "observed": {
+    "extreme": -0.6000000282480304,
+    "onStroke": -0.5748843788646493,
+    "otherHalf": 0.5948230528336836
+   },
+   "units": "mm",
+   "tolerance": "3% at the extreme",
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/recessed-relief"
+  },
+  {
+   "id": "paint/truth",
+   "name": "the painted leaf on screen is the one the core builds",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "shown": 56764,
+    "built": 56764
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/truth"
+  },
+  {
+   "id": "paint/undo",
+   "name": "undo takes back the last stroke",
+   "kind": "exact",
+   "pass": true,
+   "expected": 1,
+   "observed": 1,
+   "units": "strokes",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only paint/undo"
+  },
+  {
+   "id": "stack/solo",
+   "name": "solo shows that layer alone",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0.6044597267849745,
+   "observed": 0.6044598825606744,
+   "units": "mm",
+   "tolerance": 0.001,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": [
+    "Broad undulations",
+    "Branching veins",
+    "Fine grain",
+    "Broad undulations 2"
+   ],
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only stack/solo"
+  },
+  {
+   "id": "stack/solo-all-off",
+   "name": "all patterns off gives the smooth leaf although a layer is on solo",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0,
+   "observed": 0.000003845511019774426,
+   "units": "mm",
+   "tolerance": 0.0001,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only stack/solo-all-off"
+  },
+  {
+   "id": "stack/solo-muted",
+   "name": "a muted layer on solo stays hidden",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0,
+   "observed": 0.000003845511019774426,
+   "units": "mm",
+   "tolerance": 0.0001,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only stack/solo-muted"
+  },
+  {
+   "id": "stack/reorder",
+   "name": "the up button moves the layer to the top of the stack",
+   "kind": "exact",
+   "pass": true,
+   "expected": "undulation-1",
+   "observed": "undulation-1",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "moves": 3
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only stack/reorder"
+  },
+  {
+   "id": "stack/reorder-replace",
+   "name": "last, the replacing layer covers the vein; first, the vein stands on it",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "> 0.2 higher at a vein crest",
+   "observed": 0.39409407381130196,
+   "units": "mm",
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "address": [
+     0.39015585710806094,
+     0.36488875272339893
+    ],
+    "last": 0.023514481851016844,
+    "first": 0.4176085556623188
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only stack/reorder-replace"
+  },
+  {
+   "id": "stack/truth",
+   "name": "the reordered leaf on screen is the one the core builds",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "shown": 50811,
+    "built": 50811
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only stack/truth"
+  },
+  {
+   "id": "branch/select",
+   "name": "a click on a vein opens that vein",
+   "kind": "exact",
+   "pass": true,
+   "expected": "veins:L04",
+   "observed": "veins:L04",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only branch/select"
+  },
+  {
+   "id": "branch/only",
+   "name": "only the edited vein changes, all IDs stay",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    [
+     "veins:midrib",
+     "veins:L01",
+     "veins:L02",
+     "veins:L03",
+     "veins:L04",
+     "veins:L05",
+     "veins:L06",
+     "veins:L07",
+     "veins:R01",
+     "veins:R02",
+     "veins:R03",
+     "veins:R04",
+     "veins:R05",
+     "veins:R06",
+     "veins:R07"
+    ],
+    [
+     "veins:L04"
+    ]
+   ],
+   "observed": [
+    [
+     "veins:midrib",
+     "veins:L01",
+     "veins:L02",
+     "veins:L03",
+     "veins:L04",
+     "veins:L05",
+     "veins:L06",
+     "veins:L07",
+     "veins:R01",
+     "veins:R02",
+     "veins:R03",
+     "veins:R04",
+     "veins:R05",
+     "veins:R06",
+     "veins:R07"
+    ],
+    [
+     "veins:L04"
+    ]
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only branch/only"
+  },
+  {
+   "id": "branch/relief",
+   "name": "its relief on screen grows, its twin on the other half keeps its own",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "edited > 0.6, twin unchanged to 0.02",
+   "observed": {
+    "edited": 0.6321827102163143,
+    "twinBefore": 0.2729118924161893,
+    "twinAfter": 0.2729118924161893
+   },
+   "units": "mm",
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only branch/relief"
+  },
+  {
+   "id": "branch/clear",
+   "name": "undoing the hand edits brings the vein back",
+   "kind": "exact",
+   "pass": true,
+   "expected": true,
+   "observed": true,
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": "152433:98aa7e85",
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only branch/clear"
+  },
+  {
+   "id": "section/relief-35",
+   "name": "the relief the section states is the one cut here from the displayed triangles",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0.6902884045088697,
+   "observed": 0.69,
+   "units": "mm",
+   "tolerance": 0.03,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "text": "45 mm wide. Relief: 0.69 mm above and 0.27 mm below the smooth surface."
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only section/relief-35"
+  },
+  {
+   "id": "section/width-35",
+   "name": "and so is its width",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 44.99839459432722,
+   "observed": 45,
+   "units": "mm",
+   "tolerance": "3% relative",
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only section/width-35"
+  },
+  {
+   "id": "section/relief-52",
+   "name": "the relief the section states is the one cut here from the displayed triangles",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0.5279100530258668,
+   "observed": 0.53,
+   "units": "mm",
+   "tolerance": 0.03,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "text": "41.9 mm wide. Relief: 0.53 mm above and 0.4 mm below the smooth surface."
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only section/relief-52"
+  },
+  {
+   "id": "section/width-52",
+   "name": "and so is its width",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 41.91550509350247,
+   "observed": 41.9,
+   "units": "mm",
+   "tolerance": "3% relative",
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only section/width-52"
+  },
+  {
+   "id": "section/moves",
+   "name": "the section follows its position",
+   "kind": "exact",
+   "pass": true,
+   "expected": "two readings",
+   "observed": [
+    "45 mm wide. Relief: 0.69 mm above and 0.27 mm below the smooth surface.",
+    "41.9 mm wide. Relief: 0.53 mm above and 0.4 mm below the smooth surface."
+   ],
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only section/moves"
+  },
+  {
+   "id": "section/base-view",
+   "name": "the base surface looks the same with and without patterns, true geometry does not",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "base < 0.5% of pixels, geometry > 3%",
+   "observed": {
+    "base": 0,
+    "geometry": 0.2828522727272727
+   },
+   "units": "share of pixels",
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only section/base-view"
+  },
+  {
+   "id": "tools/console",
+   "name": "no console errors or warnings and no exceptions",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only tools/console"
+  },
+  {
+   "id": "tools/network",
+   "name": "no request leaves this machine",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only tools/network"
+  },
+  {
+   "id": "tools/loads",
+   "name": "no failed request",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only tools/loads"
+  },
+  {
+   "id": "files/kinds",
+   "name": "the files are what they say",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "bss/preset@1",
+    "bss/recipe@1",
+    "bss/snapshot@1",
+    true
+   ],
+   "observed": [
+    "bss/preset@1",
+    "bss/recipe@1",
+    "bss/snapshot@1",
+    true
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": [
+    "my-leaf.preset.json",
+    "my-leaf.recipe.json",
+    "my-leaf.snapshot.json",
+    "my-leaf.obj"
+   ],
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/kinds"
+  },
+  {
+   "id": "files/snapshot-is-screen",
+   "name": "the exported snapshot holds the displayed positions",
+   "kind": "exact",
+   "pass": true,
+   "expected": true,
+   "observed": true,
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/snapshot-is-screen"
+  },
+  {
+   "id": "files/preset",
+   "name": "opening the preset file brings the request back",
+   "kind": "exact",
+   "pass": true,
+   "expected": "{\"schema\":\"bss/request@1\",\"form\":{\"length\":100,\"widthLeft\":23,\"widthRight\":38,\"fullnessLeft\":0,\"fullnessRight\":0,\"cupping\":17,\"tipCurl\":64,\"waviness\":0.7,\"wavinessCount\":3,\"arch\":30,\"bend\":9},\"layers\":[{\"id\":\"undulation\",\"type\":\"undulation\",\"name\":\"Broad undulations\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":1,\"strength\":0.6,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.25},\"params\":{\"wavelength\":22,\"anisotropy\":1.4}},{\"id\":\"veins\",\"type\":\"veins\",\"name\":\"Branching veins\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":0.88,\"strength\":0.45,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"count\":7,\"angle\":40,\"width\":1.6,\"taper\":0.55,\"spacingVariation\":0,\"midrib\":true,\"midribWidth\":1.5,\"midribHeight\":1.4,\"curvature\":0.75,\"overrides\":{}}},{\"id\":\"grain\",\"type\":\"grain\",\"name\":\"Fine grain\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"shading\",\"direction\":0,\"extent\":1,\"strength\":0.04,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"wavelength\":0.9,\"anisotropy\":2.5}}],\"sampling\":{\"spacing\":1.1,\"refine\":true,\"maxVertices\":120000,\"scale\":1,\"samplesAcross\":6.5},\"checks\":{\"selfIntersection\":true}}",
+   "observed": "{\"schema\":\"bss/request@1\",\"form\":{\"length\":100,\"widthLeft\":23,\"widthRight\":38,\"fullnessLeft\":0,\"fullnessRight\":0,\"cupping\":17,\"tipCurl\":64,\"waviness\":0.7,\"wavinessCount\":3,\"arch\":30,\"bend\":9},\"layers\":[{\"id\":\"undulation\",\"type\":\"undulation\",\"name\":\"Broad undulations\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":1,\"strength\":0.6,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.25},\"params\":{\"wavelength\":22,\"anisotropy\":1.4}},{\"id\":\"veins\",\"type\":\"veins\",\"name\":\"Branching veins\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":0.88,\"strength\":0.45,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"count\":7,\"angle\":40,\"width\":1.6,\"taper\":0.55,\"spacingVariation\":0,\"midrib\":true,\"midribWidth\":1.5,\"midribHeight\":1.4,\"curvature\":0.75,\"overrides\":{}}},{\"id\":\"grain\",\"type\":\"grain\",\"name\":\"Fine grain\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"shading\",\"direction\":0,\"extent\":1,\"strength\":0.04,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"wavelength\":0.9,\"anisotropy\":2.5}}],\"sampling\":{\"spacing\":1.1,\"refine\":true,\"maxVertices\":120000,\"scale\":1,\"samplesAcross\":6.5},\"checks\":{\"selfIntersection\":true}}",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/preset"
+  },
+  {
+   "id": "files/preset-truth",
+   "name": "and its leaf",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "shown": 57088,
+    "built": 57088
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/preset-truth"
+  },
+  {
+   "id": "files/snapshot",
+   "name": "opening the snapshot gives the stored form",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    64,
+    38
+   ],
+   "observed": [
+    64,
+    38
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": "Opened snapshot “my-leaf”. The rebuilt leaf matches the stored one.",
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/snapshot"
+  },
+  {
+   "id": "files/snapshot-zero-positions",
+   "name": "a damaged snapshot file is refused and changes nothing",
+   "kind": "exact",
+   "pass": true,
+   "expected": "the leaf from before, and no word of an opened snapshot",
+   "observed": {
+    "unchanged": true,
+    "saysOpened": false
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/snapshot-zero-positions"
+  },
+  {
+   "id": "files/snapshot-turned-triangle",
+   "name": "a damaged snapshot file is refused and changes nothing",
+   "kind": "exact",
+   "pass": true,
+   "expected": "the leaf from before, and no word of an opened snapshot",
+   "observed": {
+    "unchanged": true,
+    "saysOpened": false
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/snapshot-turned-triangle"
+  },
+  {
+   "id": "files/recipe",
+   "name": "a recipe opened on its own leaf restores the layers without questions",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    0,
+    "[{\"id\":\"undulation\",\"type\":\"undulation\",\"name\":\"Broad undulations\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":1,\"strength\":0.6,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.25},\"params\":{\"wavelength\":22,\"anisotropy\":1.4}},{\"id\":\"veins\",\"type\":\"veins\",\"name\":\"Branching veins\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":0.88,\"strength\":0.45,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"count\":7,\"angle\":40,\"width\":1.6,\"taper\":0.55,\"spacingVariation\":0,\"midrib\":true,\"midribWidth\":1.5,\"midribHeight\":1.4,\"curvature\":0.75,\"overrides\":{}}},{\"id\":\"grain\",\"type\":\"grain\",\"name\":\"Fine grain\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"shading\",\"direction\":0,\"extent\":1,\"strength\":0.04,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"wavelength\":0.9,\"anisotropy\":2.5}}]"
+   ],
+   "observed": [
+    0,
+    "[{\"id\":\"undulation\",\"type\":\"undulation\",\"name\":\"Broad undulations\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":1,\"strength\":0.6,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.25},\"params\":{\"wavelength\":22,\"anisotropy\":1.4}},{\"id\":\"veins\",\"type\":\"veins\",\"name\":\"Branching veins\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":0.88,\"strength\":0.45,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"count\":7,\"angle\":40,\"width\":1.6,\"taper\":0.55,\"spacingVariation\":0,\"midrib\":true,\"midribWidth\":1.5,\"midribHeight\":1.4,\"curvature\":0.75,\"overrides\":{}}},{\"id\":\"grain\",\"type\":\"grain\",\"name\":\"Fine grain\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"shading\",\"direction\":0,\"extent\":1,\"strength\":0.04,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"wavelength\":0.9,\"anisotropy\":2.5}}]"
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/recipe"
+  },
+  {
+   "id": "files/transfer-cancel",
+   "name": "cancelling the landmark dialog changes nothing",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "152433:98aa7e85",
+    "leaf-ovate"
+   ],
+   "observed": [
+    "152433:98aa7e85",
+    "leaf-ovate"
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/transfer-cancel"
+  },
+  {
+   "id": "files/transfer",
+   "name": "the heart leaf carries the layers the core transfers for these pairs",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "leaf-heart",
+    "[{\"id\":\"undulation\",\"type\":\"undulation\",\"name\":\"Broad undulations\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":1,\"strength\":0.6,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.25},\"params\":{\"wavelength\":22,\"anisotropy\":1.4}},{\"id\":\"veins\",\"type\":\"veins\",\"name\":\"Branching veins\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":0.88,\"strength\":0.45,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"count\":7,\"angle\":40,\"width\":1.6,\"taper\":0.55,\"spacingVariation\":0,\"midrib\":true,\"midribWidth\":1.5,\"midribHeight\":1.4,\"curvature\":0.75,\"overrides\":{}}},{\"id\":\"grain\",\"type\":\"grain\",\"name\":\"Fine grain\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"shading\",\"direction\":0,\"extent\":1,\"strength\":0.04,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"wavelength\":0.9,\"anisotropy\":2.5}}]"
+   ],
+   "observed": [
+    "leaf-heart",
+    "[{\"id\":\"undulation\",\"type\":\"undulation\",\"name\":\"Broad undulations\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":1,\"strength\":0.6,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.25},\"params\":{\"wavelength\":22,\"anisotropy\":1.4}},{\"id\":\"veins\",\"type\":\"veins\",\"name\":\"Branching veins\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"geometry\",\"direction\":0,\"extent\":0.88,\"strength\":0.45,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"count\":7,\"angle\":40,\"width\":1.6,\"taper\":0.55,\"spacingVariation\":0,\"midrib\":true,\"midribWidth\":1.5,\"midribHeight\":1.4,\"curvature\":0.75,\"overrides\":{}}},{\"id\":\"grain\",\"type\":\"grain\",\"name\":\"Fine grain\",\"visible\":true,\"solo\":false,\"seed\":1,\"blend\":\"add\",\"carrier\":\"shading\",\"direction\":0,\"extent\":1,\"strength\":0.04,\"lock\":\"count\",\"mask\":{\"sides\":[\"L\",\"R\"],\"uRange\":[0,1],\"vRange\":[0,1],\"feather\":0.05,\"marginFade\":0.08},\"params\":{\"wavelength\":0.9,\"anisotropy\":2.5}}]"
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "pairs": 10
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/transfer"
+  },
+  {
+   "id": "files/transfer-notes",
+   "name": "areas without a match and clipped motifs are listed",
+   "kind": "exact",
+   "pass": true,
+   "expected": {
+    "areas": 2,
+    "clipped": 0
+   },
+   "observed": [
+    "What did not carry over exactly",
+    "Areas without a clear match",
+    "Left, 0–27 % from the base: this lobe lies behind the base, where the source leaf has no blade; its pattern is stretched from the nearest matching area",
+    "Right, 0–22 % from the base: this lobe lies behind the base, where the source leaf has no blade; its pattern is stretched from the nearest matching area",
+    "Close"
+   ],
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/transfer-notes"
+  },
+  {
+   "id": "files/transfer-truth",
+   "name": "the heart leaf on screen is the one the core builds",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "shown": 61631,
+    "built": 61631
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/transfer-truth"
+  },
+  {
+   "id": "files/recipe-other-leaf",
+   "name": "a recipe of another leaf asks for the landmarks before anything changes",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    1,
+    "184893:5b44a18b"
+   ],
+   "observed": [
+    1,
+    "184893:5b44a18b"
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/recipe-other-leaf"
+  },
+  {
+   "id": "files/recipe-other-truth",
+   "name": "and after matching it is built from the transferred layers",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": {
+    "shown": 61631,
+    "built": 61631
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/recipe-other-truth"
+  },
+  {
+   "id": "unsaved/reload",
+   "name": "reloading with unsaved work asks first",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    "beforeunload"
+   ],
+   "observed": [
+    "beforeunload"
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only unsaved/reload"
+  },
+  {
+   "id": "files/console",
+   "name": "no console errors or warnings and no exceptions",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/console"
+  },
+  {
+   "id": "files/network",
+   "name": "no request leaves this machine",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/network"
+  },
+  {
+   "id": "files/loads",
+   "name": "no failed request",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only files/loads"
+  },
+  {
+   "id": "single-file/webgl",
+   "name": "the page draws with WebGL",
+   "kind": "exact",
+   "pass": true,
+   "expected": true,
+   "observed": true,
+   "units": null,
+   "tolerance": 0,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/webgl"
+  },
+  {
+   "id": "single-file/truth",
+   "name": "the displayed positions are the displaced geometry that src/core builds from the same request, vertex for vertex",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "mm",
+   "tolerance": 0,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": {
+    "shown": 50811,
+    "built": 50811
+   },
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/truth"
+  },
+  {
+   "id": "single-file/controls",
+   "name": "sliders are on the page",
+   "kind": "exact",
+   "pass": true,
+   "expected": ">= 6",
+   "observed": [
+    "length",
+    "widthLeft",
+    "widthRight",
+    "fullnessLeft",
+    "fullnessRight",
+    "cupping",
+    "tipCurl",
+    "waviness",
+    "wavinessCount",
+    "arch",
+    "bend"
+   ],
+   "units": null,
+   "tolerance": null,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/controls"
+  },
+  {
+   "id": "single-file/slider-widthLeft",
+   "name": "\"widthLeft\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 23,
+    "to": 33.5,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/slider-widthLeft"
+  },
+  {
+   "id": "single-file/undo-widthLeft",
+   "name": "undo after \"widthLeft\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/undo-widthLeft"
+  },
+  {
+   "id": "single-file/slider-widthRight",
+   "name": "\"widthRight\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 23,
+    "to": 33.5,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/slider-widthRight"
+  },
+  {
+   "id": "single-file/undo-widthRight",
+   "name": "undo after \"widthRight\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/undo-widthRight"
+  },
+  {
+   "id": "single-file/slider-tipCurl",
+   "name": "\"tipCurl\" changes the displayed mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "other positions",
+   "observed": {
+    "changed": true,
+    "from": 12,
+    "to": -63,
+    "status": "valid"
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/slider-tipCurl"
+  },
+  {
+   "id": "single-file/undo-tipCurl",
+   "name": "undo after \"tipCurl\" restores the displayed mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/undo-tipCurl"
+  },
+  {
+   "id": "single-file/edited",
+   "name": "keyboard edits change the mesh",
+   "kind": "exact",
+   "pass": true,
+   "expected": "not the start",
+   "observed": "171264:b17d429e",
+   "units": null,
+   "tolerance": null,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/edited"
+  },
+  {
+   "id": "single-file/reset",
+   "name": "reset restores the starting mesh bit for bit",
+   "kind": "exact",
+   "pass": true,
+   "expected": "152433:98aa7e85",
+   "observed": "152433:98aa7e85",
+   "units": null,
+   "tolerance": 0,
+   "fixture": "dist/botanical-surface-sculptor.html over file://",
+   "parameters": {
+    "viewport": "1440x900"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/reset"
+  },
+  {
+   "id": "single-file/console",
+   "name": "no console errors or warnings and no exceptions",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "file://",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/console"
+  },
+  {
+   "id": "single-file/network",
+   "name": "no request leaves this machine",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "file://",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/network"
+  },
+  {
+   "id": "single-file/loads",
+   "name": "no failed request",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "file://",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only single-file/loads"
+  },
+  {
+   "id": "timing/measured",
+   "name": "drawing and presentation were timed",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "samples of each",
+   "observed": {
+    "drawing": 60,
+    "frames": 129,
+    "edits": 30
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only timing/measured"
+  },
+  {
+   "id": "timing/console",
+   "name": "no console errors or warnings and no exceptions",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only timing/console"
+  },
+  {
+   "id": "timing/network",
+   "name": "no request leaves this machine",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only timing/network"
+  },
+  {
+   "id": "timing/loads",
+   "name": "no failed request",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "http://localhost",
+   "parameters": null,
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/browser.mjs --only timing/loads"
+  }
+ ]
+}

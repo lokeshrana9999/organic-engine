@@ -1,0 +1,182 @@
+[
+ {
+  "amp": 0.45,
+  "press": "plate",
+  "compression": 0,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": null
+ },
+ {
+  "amp": 0.45,
+  "press": "plate",
+  "compression": 0.02,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.108,
+  "slopeAway": null
+ },
+ {
+  "amp": 0.45,
+  "press": "plate",
+  "compression": 0.1,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.077,
+  "slopeAway": null
+ },
+ {
+  "amp": 0.45,
+  "press": "plate",
+  "compression": 0.3,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.06,
+  "slopeAway": null
+ },
+ {
+  "amp": 0.45,
+  "press": "plate",
+  "compression": 0.3,
+  "phase": 2,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": null
+ },
+ {
+  "amp": 0.45,
+  "press": "pad at x=-14",
+  "compression": 0,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": 1
+ },
+ {
+  "amp": 0.45,
+  "press": "pad at x=-14",
+  "compression": 0.02,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.135,
+  "slopeAway": 1.001
+ },
+ {
+  "amp": 0.45,
+  "press": "pad at x=-14",
+  "compression": 0.1,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.107,
+  "slopeAway": 1.019
+ },
+ {
+  "amp": 0.45,
+  "press": "pad at x=-14",
+  "compression": 0.3,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.083,
+  "slopeAway": 0.532
+ },
+ {
+  "amp": 0.45,
+  "press": "pad at x=-14",
+  "compression": 0.3,
+  "phase": 2,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": 1
+ },
+ {
+  "amp": 2,
+  "press": "plate",
+  "compression": 0,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": null
+ },
+ {
+  "amp": 2,
+  "press": "plate",
+  "compression": 0.02,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.916,
+  "slopeAway": null
+ },
+ {
+  "amp": 2,
+  "press": "plate",
+  "compression": 0.1,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.186,
+  "slopeAway": null
+ },
+ {
+  "amp": 2,
+  "press": "plate",
+  "compression": 0.3,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.14,
+  "slopeAway": null
+ },
+ {
+  "amp": 2,
+  "press": "plate",
+  "compression": 0.3,
+  "phase": 2,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": null
+ },
+ {
+  "amp": 2,
+  "press": "pad at x=-14",
+  "compression": 0,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": 1
+ },
+ {
+  "amp": 2,
+  "press": "pad at x=-14",
+  "compression": 0.02,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.865,
+  "slopeAway": 1
+ },
+ {
+  "amp": 2,
+  "press": "pad at x=-14",
+  "compression": 0.1,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.332,
+  "slopeAway": 1.004
+ },
+ {
+  "amp": 2,
+  "press": "pad at x=-14",
+  "compression": 0.3,
+  "phase": 1,
+  "status": "ok",
+  "slopeUnder": 0.256,
+  "slopeAway": 0.823
+ },
+ {
+  "amp": 2,
+  "press": "pad at x=-14",
+  "compression": 0.3,
+  "phase": 2,
+  "status": "ok",
+  "slopeUnder": 1,
+  "slopeAway": 1
+ }
+]

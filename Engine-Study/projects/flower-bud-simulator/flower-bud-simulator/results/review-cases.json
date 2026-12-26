@@ -1,0 +1,1576 @@
+{
+  "generatedBy": "node scripts/review-cases.mjs",
+  "units": "mm, deg",
+  "case1": [
+    {
+      "expected": "separate",
+      "verdict": "separate",
+      "agrees": true,
+      "status": "ok",
+      "minDistance": 0.106295,
+      "projectedOverlapArea": 0,
+      "projectionAxis": [
+        0,
+        0.314186,
+        -0.949361
+      ],
+      "crossingTriangles": 0,
+      "touchTolerance": 0.02,
+      "fixture": {
+        "R0P0": {
+          "azimuthShift": 35
+        },
+        "R0P1": {
+          "azimuthShift": -35
+        }
+      },
+      "snapshot": "examples/pair-separate.snapshot.json"
+    },
+    {
+      "expected": "edge-touching",
+      "verdict": "edge-touching",
+      "agrees": true,
+      "status": "ok",
+      "minDistance": 0.002051,
+      "projectedOverlapArea": 0,
+      "projectionAxis": [
+        0,
+        0.320742,
+        -0.947167
+      ],
+      "crossingTriangles": 0,
+      "touchTolerance": 0.02,
+      "fixture": {
+        "R0P0": {
+          "azimuthShift": 35.9375
+        },
+        "R0P1": {
+          "azimuthShift": -35.9375
+        }
+      },
+      "snapshot": "examples/pair-edge-touching.snapshot.json"
+    },
+    {
+      "expected": "overlapping-in-projection",
+      "verdict": "overlapping-in-projection",
+      "agrees": true,
+      "status": "ok",
+      "minDistance": 0.065165,
+      "projectedOverlapArea": 80.789883,
+      "projectionAxis": [
+        0.019206,
+        0.448769,
+        -0.893441
+      ],
+      "crossingTriangles": 0,
+      "touchTolerance": 0.02,
+      "fixture": {
+        "R0P0": {
+          "azimuthShift": 59
+        },
+        "R0P1": {
+          "azimuthShift": -59
+        }
+      },
+      "snapshot": "examples/pair-overlapping-in-projection.snapshot.json"
+    },
+    {
+      "expected": "crossing",
+      "verdict": "crossing",
+      "agrees": true,
+      "status": "infeasible",
+      "minDistance": 0,
+      "projectedOverlapArea": 76.506563,
+      "projectionAxis": [
+        0,
+        0.443317,
+        -0.896365
+      ],
+      "crossingTriangles": 566,
+      "touchTolerance": 0.02,
+      "fixture": {
+        "R0P0": {
+          "azimuthShift": 59
+        },
+        "R0P1": {
+          "azimuthShift": -59
+        }
+      },
+      "snapshot": "examples/pair-crossing.snapshot.json"
+    }
+  ],
+  "case2": {
+    "snapshot": "examples/default-closed.snapshot.json",
+    "status": "ok",
+    "coverage": {
+      "target": {
+        "shape": "disc facing the viewer",
+        "center": [
+          0,
+          0,
+          6.5
+        ],
+        "radius": 1.5,
+        "units": "mm"
+      },
+      "samplesPerView": 400,
+      "kind": "sampled observation",
+      "views": [
+        {
+          "name": "above",
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "visibleFraction": 0,
+          "coveredFraction": 1
+        },
+        {
+          "name": "oblique-0",
+          "direction": [
+            0.766044,
+            0,
+            0.642788
+          ],
+          "visibleFraction": 0,
+          "coveredFraction": 1
+        },
+        {
+          "name": "oblique-60",
+          "direction": [
+            0.383022,
+            0.663414,
+            0.642788
+          ],
+          "visibleFraction": 0,
+          "coveredFraction": 1
+        },
+        {
+          "name": "oblique-120",
+          "direction": [
+            -0.383022,
+            0.663414,
+            0.642788
+          ],
+          "visibleFraction": 0,
+          "coveredFraction": 1
+        },
+        {
+          "name": "oblique-180",
+          "direction": [
+            -0.766044,
+            0,
+            0.642788
+          ],
+          "visibleFraction": 0,
+          "coveredFraction": 1
+        },
+        {
+          "name": "oblique-240",
+          "direction": [
+            -0.383022,
+            -0.663414,
+            0.642788
+          ],
+          "visibleFraction": 0,
+          "coveredFraction": 1
+        },
+        {
+          "name": "oblique-300",
+          "direction": [
+            0.383022,
+            -0.663414,
+            0.642788
+          ],
+          "visibleFraction": 0,
+          "coveredFraction": 1
+        }
+      ],
+      "worst": {
+        "name": "above",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "visibleFraction": 0,
+        "coveredFraction": 1
+      },
+      "covered": true
+    },
+    "contact": {
+      "note": "reported separately from coverage",
+      "crossingTriangles": 0,
+      "pairsTested": 252,
+      "minGap": 0.051726,
+      "minGapPair": [
+        "R2P0",
+        "R2P8"
+      ],
+      "requestedClearance": 0.06
+    },
+    "completeness": {
+      "expectedPetals": 21,
+      "present": 21,
+      "missing": [],
+      "trianglesPerPetal": 1984
+    },
+    "tipEscapes": [],
+    "coverageWhileOpening": [
+      {
+        "opening": 0,
+        "status": "ok",
+        "visibleFromAbove": 0,
+        "worstOblique": 0
+      },
+      {
+        "opening": 0.01,
+        "status": "ok",
+        "visibleFromAbove": 0,
+        "worstOblique": 0
+      },
+      {
+        "opening": 0.02,
+        "status": "ok",
+        "visibleFromAbove": 0,
+        "worstOblique": 0
+      },
+      {
+        "opening": 0.05,
+        "status": "ok",
+        "visibleFromAbove": 0.06,
+        "worstOblique": 0
+      },
+      {
+        "opening": 0.1,
+        "status": "ok",
+        "visibleFromAbove": 0.52,
+        "worstOblique": 0
+      }
+    ]
+  },
+  "case3": {
+    "petal": "R2P3",
+    "edit": {
+      "lengthScale": 1.2,
+      "tipCurl": 40
+    },
+    "samples": 101,
+    "kind": "sampled observation",
+    "statusOk": true,
+    "failures": [],
+    "basesFixedBitForBit": true,
+    "connectivityHashes": [
+      "25796b46024baf2c"
+    ],
+    "petalIdsUnchanged": true,
+    "returnMismatches": 0,
+    "spineDriftPercentMax": 0.0004,
+    "spineDriftPercentMaxAllPetals": 0.00089,
+    "driftTargetPercent": 3,
+    "areaChangePercentRange": [
+      -0.06938,
+      0.31709
+    ],
+    "areaChangePercentRangeAllPetals": [
+      -0.59441,
+      1.47299
+    ],
+    "minimumThickness": 0.460352,
+    "neighboursMadeRoom": [
+      {
+        "id": "R0P0",
+        "maxDisplacement": 1.854479
+      },
+      {
+        "id": "R0P1",
+        "maxDisplacement": 1.557195
+      },
+      {
+        "id": "R0P2",
+        "maxDisplacement": 2.722122
+      },
+      {
+        "id": "R0P3",
+        "maxDisplacement": 2.368544
+      },
+      {
+        "id": "R0P4",
+        "maxDisplacement": 1.651487
+      },
+      {
+        "id": "R1P0",
+        "maxDisplacement": 2.342764
+      },
+      {
+        "id": "R1P1",
+        "maxDisplacement": 2.563634
+      },
+      {
+        "id": "R1P2",
+        "maxDisplacement": 3.135017
+      },
+      {
+        "id": "R1P3",
+        "maxDisplacement": 3.706614
+      },
+      {
+        "id": "R1P4",
+        "maxDisplacement": 3.694117
+      },
+      {
+        "id": "R1P5",
+        "maxDisplacement": 3.008044
+      },
+      {
+        "id": "R1P6",
+        "maxDisplacement": 2.390231
+      },
+      {
+        "id": "R2P0",
+        "maxDisplacement": 2.976222
+      },
+      {
+        "id": "R2P1",
+        "maxDisplacement": 2.979395
+      },
+      {
+        "id": "R2P2",
+        "maxDisplacement": 2.980584
+      },
+      {
+        "id": "R2P4",
+        "maxDisplacement": 2.979055
+      },
+      {
+        "id": "R2P5",
+        "maxDisplacement": 2.976514
+      },
+      {
+        "id": "R2P6",
+        "maxDisplacement": 2.973587
+      },
+      {
+        "id": "R2P7",
+        "maxDisplacement": 2.971469
+      },
+      {
+        "id": "R2P8",
+        "maxDisplacement": 2.971903
+      }
+    ],
+    "track": [
+      {
+        "step": 0,
+        "phase": "closing",
+        "opening": 1,
+        "status": "ok",
+        "tip": [
+          -8.608951,
+          10.246022,
+          27.176534
+        ],
+        "spineLength": 26.999996,
+        "driftPercent": -0.00002,
+        "areaChangePercent": 0.2763,
+        "tipCurlDeg": 34.259,
+        "neighbourPush": 1.4409
+      },
+      {
+        "step": 5,
+        "phase": "closing",
+        "opening": 0.9,
+        "status": "ok",
+        "tip": [
+          -8.237749,
+          9.803284,
+          27.570649
+        ],
+        "spineLength": 27.000008,
+        "driftPercent": 0.00003,
+        "areaChangePercent": 0.28271,
+        "tipCurlDeg": 34.352,
+        "neighbourPush": 1.4409
+      },
+      {
+        "step": 10,
+        "phase": "closing",
+        "opening": 0.8,
+        "status": "ok",
+        "tip": [
+          -7.201849,
+          8.566771,
+          28.472723
+        ],
+        "spineLength": 27.000029,
+        "driftPercent": 0.00011,
+        "areaChangePercent": 0.31709,
+        "tipCurlDeg": 34.708,
+        "neighbourPush": 1.3769
+      },
+      {
+        "step": 15,
+        "phase": "closing",
+        "opening": 0.7,
+        "status": "ok",
+        "tip": [
+          -5.613938,
+          6.67073,
+          29.319272
+        ],
+        "spineLength": 26.999995,
+        "driftPercent": -0.00002,
+        "areaChangePercent": 0.29205,
+        "tipCurlDeg": 34.781,
+        "neighbourPush": 1.37
+      },
+      {
+        "step": 20,
+        "phase": "closing",
+        "opening": 0.6,
+        "status": "ok",
+        "tip": [
+          -3.707739,
+          4.390494,
+          29.633359
+        ],
+        "spineLength": 26.999971,
+        "driftPercent": -0.00011,
+        "areaChangePercent": 0.1242,
+        "tipCurlDeg": 34.206,
+        "neighbourPush": 1.2976
+      },
+      {
+        "step": 25,
+        "phase": "closing",
+        "opening": 0.5,
+        "status": "ok",
+        "tip": [
+          -1.881789,
+          2.194408,
+          29.307549
+        ],
+        "spineLength": 26.999948,
+        "driftPercent": -0.00019,
+        "areaChangePercent": -0.02613,
+        "tipCurlDeg": 31.079,
+        "neighbourPush": 1.0854
+      },
+      {
+        "step": 30,
+        "phase": "closing",
+        "opening": 0.4,
+        "status": "ok",
+        "tip": [
+          -0.973329,
+          1.101025,
+          28.836366
+        ],
+        "spineLength": 26.999996,
+        "driftPercent": -0.00002,
+        "areaChangePercent": -0.03548,
+        "tipCurlDeg": 28.584,
+        "neighbourPush": 0.5254
+      },
+      {
+        "step": 35,
+        "phase": "closing",
+        "opening": 0.3,
+        "status": "ok",
+        "tip": [
+          -1.253721,
+          1.440152,
+          28.400201
+        ],
+        "spineLength": 26.999893,
+        "driftPercent": -0.0004,
+        "areaChangePercent": 0.02228,
+        "tipCurlDeg": 24.406,
+        "neighbourPush": 1.1909
+      },
+      {
+        "step": 40,
+        "phase": "closing",
+        "opening": 0.2,
+        "status": "ok",
+        "tip": [
+          -1.441553,
+          1.702237,
+          28.115235
+        ],
+        "spineLength": 26.999913,
+        "driftPercent": -0.00032,
+        "areaChangePercent": -0.00333,
+        "tipCurlDeg": 5.778,
+        "neighbourPush": 1.7211
+      },
+      {
+        "step": 45,
+        "phase": "closing",
+        "opening": 0.1,
+        "status": "ok",
+        "tip": [
+          -1.441553,
+          1.702237,
+          28.115235
+        ],
+        "spineLength": 26.999913,
+        "driftPercent": -0.00032,
+        "areaChangePercent": -0.00333,
+        "tipCurlDeg": 5.778,
+        "neighbourPush": 2.966
+      },
+      {
+        "step": 50,
+        "phase": "closing",
+        "opening": 0,
+        "status": "ok",
+        "tip": [
+          -1.441553,
+          1.702237,
+          28.115235
+        ],
+        "spineLength": 26.999913,
+        "driftPercent": -0.00032,
+        "areaChangePercent": -0.00333,
+        "tipCurlDeg": 5.778,
+        "neighbourPush": 2.966
+      },
+      {
+        "step": 55,
+        "phase": "reopening",
+        "opening": 0.1,
+        "status": "ok",
+        "tip": [
+          -1.441553,
+          1.702237,
+          28.115235
+        ],
+        "spineLength": 26.999913,
+        "driftPercent": -0.00032,
+        "areaChangePercent": -0.00333,
+        "tipCurlDeg": 5.778,
+        "neighbourPush": 2.966
+      },
+      {
+        "step": 60,
+        "phase": "reopening",
+        "opening": 0.2,
+        "status": "ok",
+        "tip": [
+          -1.441553,
+          1.702237,
+          28.115235
+        ],
+        "spineLength": 26.999913,
+        "driftPercent": -0.00032,
+        "areaChangePercent": -0.00333,
+        "tipCurlDeg": 5.778,
+        "neighbourPush": 1.7211
+      },
+      {
+        "step": 65,
+        "phase": "reopening",
+        "opening": 0.3,
+        "status": "ok",
+        "tip": [
+          -1.253721,
+          1.440152,
+          28.400201
+        ],
+        "spineLength": 26.999893,
+        "driftPercent": -0.0004,
+        "areaChangePercent": 0.02228,
+        "tipCurlDeg": 24.406,
+        "neighbourPush": 1.1909
+      },
+      {
+        "step": 70,
+        "phase": "reopening",
+        "opening": 0.4,
+        "status": "ok",
+        "tip": [
+          -0.973329,
+          1.101025,
+          28.836366
+        ],
+        "spineLength": 26.999996,
+        "driftPercent": -0.00002,
+        "areaChangePercent": -0.03548,
+        "tipCurlDeg": 28.584,
+        "neighbourPush": 0.5254
+      },
+      {
+        "step": 75,
+        "phase": "reopening",
+        "opening": 0.5,
+        "status": "ok",
+        "tip": [
+          -1.881789,
+          2.194408,
+          29.307549
+        ],
+        "spineLength": 26.999948,
+        "driftPercent": -0.00019,
+        "areaChangePercent": -0.02613,
+        "tipCurlDeg": 31.079,
+        "neighbourPush": 1.0854
+      },
+      {
+        "step": 80,
+        "phase": "reopening",
+        "opening": 0.6,
+        "status": "ok",
+        "tip": [
+          -3.707739,
+          4.390494,
+          29.633359
+        ],
+        "spineLength": 26.999971,
+        "driftPercent": -0.00011,
+        "areaChangePercent": 0.1242,
+        "tipCurlDeg": 34.206,
+        "neighbourPush": 1.2976
+      },
+      {
+        "step": 85,
+        "phase": "reopening",
+        "opening": 0.7,
+        "status": "ok",
+        "tip": [
+          -5.613938,
+          6.67073,
+          29.319272
+        ],
+        "spineLength": 26.999995,
+        "driftPercent": -0.00002,
+        "areaChangePercent": 0.29205,
+        "tipCurlDeg": 34.781,
+        "neighbourPush": 1.37
+      },
+      {
+        "step": 90,
+        "phase": "reopening",
+        "opening": 0.8,
+        "status": "ok",
+        "tip": [
+          -7.201849,
+          8.566771,
+          28.472723
+        ],
+        "spineLength": 27.000029,
+        "driftPercent": 0.00011,
+        "areaChangePercent": 0.31709,
+        "tipCurlDeg": 34.708,
+        "neighbourPush": 1.3769
+      },
+      {
+        "step": 95,
+        "phase": "reopening",
+        "opening": 0.9,
+        "status": "ok",
+        "tip": [
+          -8.237749,
+          9.803284,
+          27.570649
+        ],
+        "spineLength": 27.000008,
+        "driftPercent": 0.00003,
+        "areaChangePercent": 0.28271,
+        "tipCurlDeg": 34.352,
+        "neighbourPush": 1.4409
+      },
+      {
+        "step": 100,
+        "phase": "reopening",
+        "opening": 1,
+        "status": "ok",
+        "tip": [
+          -8.608951,
+          10.246022,
+          27.176534
+        ],
+        "spineLength": 26.999996,
+        "driftPercent": -0.00002,
+        "areaChangePercent": 0.2763,
+        "tipCurlDeg": 34.259,
+        "neighbourPush": 1.4409
+      }
+    ],
+    "snapshot": "examples/case3-closed.snapshot.json"
+  },
+  "case4": {
+    "enlargedRing": {
+      "ring": "R1",
+      "largestScaleThatFits": 1.397559,
+      "smallestScaleThatFails": 1.397705,
+      "earliestConflict": {
+        "level": "error",
+        "code": "TIP_TRAPPED",
+        "text": "the tip of R1P2 is trapped at 85% of the length: R0P0 would have to move 5.11 mm, the budget is 5 mm, and R1P3 lies on the other side",
+        "ids": [
+          "R1P2",
+          "R0P0",
+          "R1P3"
+        ],
+        "at": {
+          "s": 0.8452,
+          "point": [
+            5.5628,
+            -4.9775,
+            33.6691
+          ]
+        },
+        "expected": 0.06,
+        "observed": -0.0466,
+        "needed": 5.1066,
+        "budget": 5
+      },
+      "bisection": [
+        {
+          "scale": 1.3,
+          "status": "ok",
+          "neededMm": 3.995
+        },
+        {
+          "scale": 1.45,
+          "status": "infeasible",
+          "neededMm": 5.4267
+        },
+        {
+          "scale": 1.375,
+          "status": "ok",
+          "neededMm": 4.8466
+        },
+        {
+          "scale": 1.4125,
+          "status": "infeasible",
+          "neededMm": 5.0812
+        },
+        {
+          "scale": 1.39375,
+          "status": "ok",
+          "neededMm": 4.894
+        },
+        {
+          "scale": 1.403125,
+          "status": "infeasible",
+          "neededMm": 5.002
+        },
+        {
+          "scale": 1.398438,
+          "status": "infeasible",
+          "neededMm": 5.1102
+        },
+        {
+          "scale": 1.396094,
+          "status": "ok",
+          "neededMm": 4.9047
+        },
+        {
+          "scale": 1.397266,
+          "status": "ok",
+          "neededMm": 4.9311
+        },
+        {
+          "scale": 1.397852,
+          "status": "infeasible",
+          "neededMm": 5.1075
+        },
+        {
+          "scale": 1.397559,
+          "status": "ok",
+          "neededMm": 4.9364
+        },
+        {
+          "scale": 1.397705,
+          "status": "infeasible",
+          "neededMm": 5.1066
+        }
+      ],
+      "closingAtScale1p45": {
+        "from": 1,
+        "to": 0,
+        "closesTo": 0.03417968750000003,
+        "reached": false,
+        "endpointClear": false,
+        "blockedBetweenClearEndpoints": false,
+        "firstFailure": {
+          "opening": 0.03408203125000003,
+          "status": "infeasible",
+          "message": {
+            "level": "error",
+            "code": "TIP_TRAPPED",
+            "text": "the tip of R1P6 is trapped at 85% of the length: R0P3 would have to move 5 mm, the budget is 5 mm, and R1P0 lies on the other side",
+            "ids": [
+              "R1P6",
+              "R0P3",
+              "R1P0"
+            ],
+            "at": {
+              "s": 0.8452,
+              "point": [
+                -7.7582,
+                0.6485,
+                33.6652
+              ]
+            },
+            "expected": 0.06,
+            "observed": 0.0588,
+            "needed": 5.0012,
+            "budget": 5
+          },
+          "blockers": [
+            "R1P6",
+            "R0P3",
+            "R1P0"
+          ]
+        },
+        "samples": [
+          {
+            "opening": 1,
+            "status": "ok",
+            "neighbourPush": 2.0841
+          },
+          {
+            "opening": 0.975,
+            "status": "ok",
+            "neighbourPush": 2.0841
+          },
+          {
+            "opening": 0.95,
+            "status": "ok",
+            "neighbourPush": 2.0841
+          },
+          {
+            "opening": 0.925,
+            "status": "ok",
+            "neighbourPush": 2.0841
+          },
+          {
+            "opening": 0.9,
+            "status": "ok",
+            "neighbourPush": 2.0841
+          },
+          {
+            "opening": 0.875,
+            "status": "ok",
+            "neighbourPush": 2.0772
+          },
+          {
+            "opening": 0.85,
+            "status": "ok",
+            "neighbourPush": 2.057
+          },
+          {
+            "opening": 0.825,
+            "status": "ok",
+            "neighbourPush": 2.0291
+          },
+          {
+            "opening": 0.8,
+            "status": "ok",
+            "neighbourPush": 2.0007
+          },
+          {
+            "opening": 0.775,
+            "status": "ok",
+            "neighbourPush": 1.9495
+          },
+          {
+            "opening": 0.75,
+            "status": "ok",
+            "neighbourPush": 1.8842
+          },
+          {
+            "opening": 0.725,
+            "status": "ok",
+            "neighbourPush": 1.8125
+          },
+          {
+            "opening": 0.7,
+            "status": "ok",
+            "neighbourPush": 1.7405
+          },
+          {
+            "opening": 0.675,
+            "status": "ok",
+            "neighbourPush": 1.673
+          },
+          {
+            "opening": 0.65,
+            "status": "ok",
+            "neighbourPush": 1.5741
+          },
+          {
+            "opening": 0.625,
+            "status": "ok",
+            "neighbourPush": 1.4828
+          },
+          {
+            "opening": 0.6,
+            "status": "ok",
+            "neighbourPush": 1.3998
+          },
+          {
+            "opening": 0.575,
+            "status": "ok",
+            "neighbourPush": 1.2795
+          },
+          {
+            "opening": 0.55,
+            "status": "ok",
+            "neighbourPush": 1.1919
+          },
+          {
+            "opening": 0.525,
+            "status": "ok",
+            "neighbourPush": 1.0755
+          },
+          {
+            "opening": 0.5,
+            "status": "ok",
+            "neighbourPush": 0.963
+          },
+          {
+            "opening": 0.475,
+            "status": "ok",
+            "neighbourPush": 0.8652
+          },
+          {
+            "opening": 0.45,
+            "status": "ok",
+            "neighbourPush": 0.7554
+          },
+          {
+            "opening": 0.425,
+            "status": "ok",
+            "neighbourPush": 0.6469
+          },
+          {
+            "opening": 0.4,
+            "status": "ok",
+            "neighbourPush": 0.5522
+          },
+          {
+            "opening": 0.375,
+            "status": "ok",
+            "neighbourPush": 0.5133
+          },
+          {
+            "opening": 0.35,
+            "status": "ok",
+            "neighbourPush": 0.4978
+          },
+          {
+            "opening": 0.325,
+            "status": "ok",
+            "neighbourPush": 0.4768
+          },
+          {
+            "opening": 0.3,
+            "status": "ok",
+            "neighbourPush": 0.4545
+          },
+          {
+            "opening": 0.275,
+            "status": "ok",
+            "neighbourPush": 0.4317
+          },
+          {
+            "opening": 0.25,
+            "status": "ok",
+            "neighbourPush": 0.3939
+          },
+          {
+            "opening": 0.225,
+            "status": "ok",
+            "neighbourPush": 0.4237
+          },
+          {
+            "opening": 0.2,
+            "status": "ok",
+            "neighbourPush": 0.4372
+          },
+          {
+            "opening": 0.175,
+            "status": "ok",
+            "neighbourPush": 0.4341
+          },
+          {
+            "opening": 0.15,
+            "status": "ok",
+            "neighbourPush": 0.4323
+          },
+          {
+            "opening": 0.125,
+            "status": "ok",
+            "neighbourPush": 0.9109
+          },
+          {
+            "opening": 0.1,
+            "status": "ok",
+            "neighbourPush": 2.2262
+          },
+          {
+            "opening": 0.075,
+            "status": "ok",
+            "neighbourPush": 3.3793
+          },
+          {
+            "opening": 0.05,
+            "status": "ok",
+            "neighbourPush": 4.4488
+          },
+          {
+            "opening": 0.025,
+            "status": "infeasible",
+            "neighbourPush": 5.2522
+          },
+          {
+            "opening": 0,
+            "status": "infeasible",
+            "neighbourPush": 5.4267
+          }
+        ]
+      },
+      "snapshot": "examples/infeasible-enlarged-ring.snapshot.json"
+    },
+    "trappedTip": {
+      "petal": "R1P2",
+      "edit": {
+        "lengthScale": 1.25,
+        "tipCurl": -45,
+        "hold": 1
+      },
+      "closing": {
+        "from": 1,
+        "to": 0,
+        "closesTo": 0.10175781249999998,
+        "reached": false,
+        "endpointClear": false,
+        "blockedBetweenClearEndpoints": false,
+        "firstFailure": {
+          "opening": 0.10166015624999997,
+          "status": "infeasible",
+          "message": {
+            "level": "error",
+            "code": "TIP_TRAPPED",
+            "text": "the tip of R1P2 is trapped at 99% of the length: R0P2 would have to move 5 mm, the budget is 5 mm, and R1P3 lies on the other side",
+            "ids": [
+              "R1P2",
+              "R0P2",
+              "R1P3"
+            ],
+            "at": {
+              "s": 0.9931,
+              "point": [
+                -4.3823,
+                7.2525,
+                35.067
+              ]
+            },
+            "expected": 0.06,
+            "observed": 0.0596,
+            "needed": 5.0004,
+            "budget": 5
+          },
+          "blockers": [
+            "R1P2",
+            "R0P2",
+            "R1P3"
+          ]
+        },
+        "samples": [
+          {
+            "opening": 1,
+            "status": "ok",
+            "neighbourPush": 1.4452
+          },
+          {
+            "opening": 0.975,
+            "status": "ok",
+            "neighbourPush": 1.4452
+          },
+          {
+            "opening": 0.95,
+            "status": "ok",
+            "neighbourPush": 1.4452
+          },
+          {
+            "opening": 0.925,
+            "status": "ok",
+            "neighbourPush": 1.4452
+          },
+          {
+            "opening": 0.9,
+            "status": "ok",
+            "neighbourPush": 1.4452
+          },
+          {
+            "opening": 0.875,
+            "status": "ok",
+            "neighbourPush": 1.4412
+          },
+          {
+            "opening": 0.85,
+            "status": "ok",
+            "neighbourPush": 1.4293
+          },
+          {
+            "opening": 0.825,
+            "status": "ok",
+            "neighbourPush": 1.4098
+          },
+          {
+            "opening": 0.8,
+            "status": "ok",
+            "neighbourPush": 1.3823
+          },
+          {
+            "opening": 0.775,
+            "status": "ok",
+            "neighbourPush": 1.3479
+          },
+          {
+            "opening": 0.75,
+            "status": "ok",
+            "neighbourPush": 1.3068
+          },
+          {
+            "opening": 0.725,
+            "status": "ok",
+            "neighbourPush": 1.2595
+          },
+          {
+            "opening": 0.7,
+            "status": "ok",
+            "neighbourPush": 1.2062
+          },
+          {
+            "opening": 0.675,
+            "status": "ok",
+            "neighbourPush": 1.1485
+          },
+          {
+            "opening": 0.65,
+            "status": "ok",
+            "neighbourPush": 1.0948
+          },
+          {
+            "opening": 0.625,
+            "status": "ok",
+            "neighbourPush": 1.0343
+          },
+          {
+            "opening": 0.6,
+            "status": "ok",
+            "neighbourPush": 0.9758
+          },
+          {
+            "opening": 0.575,
+            "status": "ok",
+            "neighbourPush": 0.9155
+          },
+          {
+            "opening": 0.55,
+            "status": "ok",
+            "neighbourPush": 0.8497
+          },
+          {
+            "opening": 0.525,
+            "status": "ok",
+            "neighbourPush": 0.7793
+          },
+          {
+            "opening": 0.5,
+            "status": "ok",
+            "neighbourPush": 0.7116
+          },
+          {
+            "opening": 0.475,
+            "status": "ok",
+            "neighbourPush": 0.6412
+          },
+          {
+            "opening": 0.45,
+            "status": "ok",
+            "neighbourPush": 0.5551
+          },
+          {
+            "opening": 0.425,
+            "status": "ok",
+            "neighbourPush": 0.5309
+          },
+          {
+            "opening": 0.4,
+            "status": "ok",
+            "neighbourPush": 0.6615
+          },
+          {
+            "opening": 0.375,
+            "status": "ok",
+            "neighbourPush": 0.814
+          },
+          {
+            "opening": 0.35,
+            "status": "ok",
+            "neighbourPush": 0.869
+          },
+          {
+            "opening": 0.325,
+            "status": "ok",
+            "neighbourPush": 0.9423
+          },
+          {
+            "opening": 0.3,
+            "status": "ok",
+            "neighbourPush": 1.0108
+          },
+          {
+            "opening": 0.275,
+            "status": "ok",
+            "neighbourPush": 1.08
+          },
+          {
+            "opening": 0.25,
+            "status": "ok",
+            "neighbourPush": 1.1489
+          },
+          {
+            "opening": 0.225,
+            "status": "ok",
+            "neighbourPush": 1.4092
+          },
+          {
+            "opening": 0.2,
+            "status": "ok",
+            "neighbourPush": 1.9776
+          },
+          {
+            "opening": 0.175,
+            "status": "ok",
+            "neighbourPush": 2.4871
+          },
+          {
+            "opening": 0.15,
+            "status": "ok",
+            "neighbourPush": 2.8244
+          },
+          {
+            "opening": 0.125,
+            "status": "ok",
+            "neighbourPush": 3.8579
+          },
+          {
+            "opening": 0.1,
+            "status": "infeasible",
+            "neighbourPush": 5.0759
+          },
+          {
+            "opening": 0.075,
+            "status": "infeasible",
+            "neighbourPush": 6.7376
+          },
+          {
+            "opening": 0.05,
+            "status": "infeasible",
+            "neighbourPush": 7.6053
+          },
+          {
+            "opening": 0.025,
+            "status": "infeasible",
+            "neighbourPush": 7.9736
+          },
+          {
+            "opening": 0,
+            "status": "infeasible",
+            "neighbourPush": 8.0886
+          }
+        ]
+      },
+      "sameCurlWithoutHold": {
+        "reached": true,
+        "firstFailure": null
+      }
+    },
+    "intermediateMotion": {
+      "schedule": "inner rings open first, outer ring only after 50%",
+      "opening": {
+        "from": 1,
+        "to": 0,
+        "closesTo": 0.7906250000000001,
+        "reached": false,
+        "endpointClear": true,
+        "blockedBetweenClearEndpoints": true,
+        "firstFailure": {
+          "opening": 0.7905273437500001,
+          "status": "infeasible",
+          "message": {
+            "level": "error",
+            "code": "NO_ROOM",
+            "text": "R1P2 and R0P2 need 5.02 mm of displacement at 70% of the length; the budget is 5 mm",
+            "ids": [
+              "R1P2",
+              "R0P2"
+            ],
+            "at": {
+              "s": 0.7034,
+              "point": [
+                -18.8911,
+                21.205,
+                20.115
+              ]
+            },
+            "expected": 0.06,
+            "observed": 0.037,
+            "needed": 5.023,
+            "budget": 5
+          },
+          "blockers": [
+            "R1P2",
+            "R0P2"
+          ]
+        },
+        "samples": [
+          {
+            "opening": 1,
+            "status": "ok",
+            "neighbourPush": 1.4409
+          },
+          {
+            "opening": 0.975,
+            "status": "ok",
+            "neighbourPush": 1.4409
+          },
+          {
+            "opening": 0.95,
+            "status": "ok",
+            "neighbourPush": 1.4409
+          },
+          {
+            "opening": 0.925,
+            "status": "ok",
+            "neighbourPush": 1.4409
+          },
+          {
+            "opening": 0.9,
+            "status": "ok",
+            "neighbourPush": 1.4409
+          },
+          {
+            "opening": 0.875,
+            "status": "ok",
+            "neighbourPush": 1.4409
+          },
+          {
+            "opening": 0.85,
+            "status": "ok",
+            "neighbourPush": 1.4409
+          },
+          {
+            "opening": 0.825,
+            "status": "ok",
+            "neighbourPush": 1.692
+          },
+          {
+            "opening": 0.8,
+            "status": "ok",
+            "neighbourPush": 3.8903
+          },
+          {
+            "opening": 0.775,
+            "status": "infeasible",
+            "neighbourPush": 7.23
+          },
+          {
+            "opening": 0.75,
+            "status": "infeasible",
+            "neighbourPush": 11.9294
+          },
+          {
+            "opening": 0.725,
+            "status": "infeasible",
+            "neighbourPush": 16.3549
+          },
+          {
+            "opening": 0.7,
+            "status": "infeasible",
+            "neighbourPush": 19.4982
+          },
+          {
+            "opening": 0.675,
+            "status": "infeasible",
+            "neighbourPush": 19.9694
+          },
+          {
+            "opening": 0.65,
+            "status": "infeasible",
+            "neighbourPush": 20.0158
+          },
+          {
+            "opening": 0.625,
+            "status": "infeasible",
+            "neighbourPush": 19.9052
+          },
+          {
+            "opening": 0.6,
+            "status": "infeasible",
+            "neighbourPush": 19.0547
+          },
+          {
+            "opening": 0.575,
+            "status": "infeasible",
+            "neighbourPush": 18.9986
+          },
+          {
+            "opening": 0.55,
+            "status": "infeasible",
+            "neighbourPush": 19.0078
+          },
+          {
+            "opening": 0.525,
+            "status": "infeasible",
+            "neighbourPush": 18.9646
+          },
+          {
+            "opening": 0.5,
+            "status": "infeasible",
+            "neighbourPush": 18.9445
+          },
+          {
+            "opening": 0.475,
+            "status": "infeasible",
+            "neighbourPush": 18.9211
+          },
+          {
+            "opening": 0.45,
+            "status": "infeasible",
+            "neighbourPush": 18.8414
+          },
+          {
+            "opening": 0.425,
+            "status": "infeasible",
+            "neighbourPush": 18.7044
+          },
+          {
+            "opening": 0.4,
+            "status": "infeasible",
+            "neighbourPush": 18.7241
+          },
+          {
+            "opening": 0.375,
+            "status": "infeasible",
+            "neighbourPush": 19.5013
+          },
+          {
+            "opening": 0.35,
+            "status": "infeasible",
+            "neighbourPush": 19.2776
+          },
+          {
+            "opening": 0.325,
+            "status": "infeasible",
+            "neighbourPush": 18.7012
+          },
+          {
+            "opening": 0.3,
+            "status": "infeasible",
+            "neighbourPush": 17.8452
+          },
+          {
+            "opening": 0.275,
+            "status": "infeasible",
+            "neighbourPush": 17.0204
+          },
+          {
+            "opening": 0.25,
+            "status": "infeasible",
+            "neighbourPush": 16.1586
+          },
+          {
+            "opening": 0.225,
+            "status": "infeasible",
+            "neighbourPush": 13.9825
+          },
+          {
+            "opening": 0.2,
+            "status": "infeasible",
+            "neighbourPush": 10.8179
+          },
+          {
+            "opening": 0.175,
+            "status": "infeasible",
+            "neighbourPush": 8.0243
+          },
+          {
+            "opening": 0.15,
+            "status": "ok",
+            "neighbourPush": 4.6658
+          },
+          {
+            "opening": 0.125,
+            "status": "ok",
+            "neighbourPush": 2.2199
+          },
+          {
+            "opening": 0.1,
+            "status": "ok",
+            "neighbourPush": 0.7482
+          },
+          {
+            "opening": 0.075,
+            "status": "ok",
+            "neighbourPush": 0.1261
+          },
+          {
+            "opening": 0.05,
+            "status": "ok",
+            "neighbourPush": 0.5562
+          },
+          {
+            "opening": 0.025,
+            "status": "ok",
+            "neighbourPush": 1.0464
+          },
+          {
+            "opening": 0,
+            "status": "ok",
+            "neighbourPush": 1.1727
+          }
+        ]
+      },
+      "endpointsLookClear": true,
+      "midPoseWithoutFit": {
+        "opening": 0.5,
+        "status": "infeasible",
+        "crossingTriangles": 8140
+      }
+    }
+  },
+  "case5": {
+    "fixture": "examples/transfer-oval.request.json",
+    "schedule": "copied from the first two rings of the default flower",
+    "samples": 41,
+    "kind": "sampled observation",
+    "failures": [],
+    "forwardVersusReverse": {
+      "mismatchedPoses": 0,
+      "maxCoordinateDifference": 0
+    },
+    "pathDependence": "none in the pose: every pose is solved from the authored state, so it depends on (request, opening) only. Reachability can still depend on the direction when a stop lies in between.",
+    "reachable": {
+      "opening": true,
+      "closing": true
+    },
+    "returnToSavedPose": {
+      "hashSaved": "4d97efe88ef047ff",
+      "hashAfterEditAndReturn": "4d97efe88ef047ff",
+      "hashFreshBuild": "4d97efe88ef047ff",
+      "identical": true
+    },
+    "spineDriftPercentMax": 0.00035,
+    "snapshot": "examples/transfer-oval-closed.snapshot.json"
+  }
+}

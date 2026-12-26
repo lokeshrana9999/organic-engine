@@ -1,0 +1,340 @@
+{
+ "schema": "tide-cradle-study/1",
+ "recipe": {
+  "schema": "tide-cradle-recipe/2.0",
+  "name": "well-seed-42",
+  "units": "mm",
+  "mirror": false,
+  "pose": {
+   "spreadL": 15,
+   "spreadR": 15,
+   "swingL": 0,
+   "swingR": 0,
+   "flexL": 0,
+   "flexR": 0,
+   "liftL": 0,
+   "liftR": 0,
+   "load": 0.5,
+   "pinL": false,
+   "pinR": false,
+   "support": "virtual"
+  },
+  "active": {
+   "opening": 0,
+   "bias": 0,
+   "hoodDelay": 0
+  },
+  "rest": {
+   "fullness": 1,
+   "bankDepth": 0,
+   "packExtra": 0
+  },
+  "leaves": {
+   "S-L": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "S-R": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "S-H": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "I-1": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "I-2": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "I-3": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "I-4": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "I-5": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    }
+   },
+   "R-1": {
+    "length": 1,
+    "width": 1,
+    "thickness": 0,
+    "edge": 0,
+    "roll": 0,
+    "tipCurl": 0,
+    "priority": null,
+    "override": 0,
+    "rest": {
+     "length": 1,
+     "width": 1
+    },
+    "wrap": 215
+   }
+  },
+  "well": {
+   "length": 105,
+   "handle1": [
+    0,
+    0
+   ],
+   "handle2": [
+    0,
+    0
+   ],
+   "entry": 42,
+   "twist": 0,
+   "lockPerimeter": true,
+   "lockEntrance": false,
+   "terminal": 1,
+   "stations": [
+    {
+     "w": 42,
+     "h": 24,
+     "offsets": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "w": 38,
+     "h": 23,
+     "offsets": [
+      0,
+      1.6,
+      0,
+      0
+     ]
+    },
+    {
+     "w": 27,
+     "h": 19,
+     "offsets": [
+      0,
+      0,
+      0,
+      0.8
+     ]
+    },
+    {
+     "w": 34,
+     "h": 24,
+     "offsets": [
+      0,
+      0,
+      0,
+      1.8
+     ]
+    },
+    {
+     "w": 39,
+     "h": 29,
+     "offsets": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "surface": {
+   "label": "Seed 42",
+   "strokes": [],
+   "protect": [],
+   "zones": {
+    "skin": {
+     "mode": "veins",
+     "strength": 0.45,
+     "direction": 0,
+     "wavelength": 9,
+     "width": 4.6,
+     "variation": 0.5,
+     "blend": 0.1,
+     "seed": 42,
+     "mask": 1,
+     "smoothing": 0
+    },
+    "well-upper-left": {
+     "mode": "veins",
+     "strength": 0.42,
+     "direction": 0,
+     "wavelength": 9,
+     "width": 2.8,
+     "variation": 0.5,
+     "blend": 0.1,
+     "seed": 42,
+     "mask": 1,
+     "smoothing": 0
+    },
+    "well-upper-right": {
+     "mode": "grooves",
+     "strength": 0.4,
+     "direction": -18,
+     "wavelength": 10,
+     "width": 2.6,
+     "variation": 0.5,
+     "blend": 0.1,
+     "seed": 42,
+     "mask": 1,
+     "smoothing": 0
+    },
+    "well-bend": {
+     "mode": "dimples",
+     "strength": 0.42,
+     "direction": 0,
+     "wavelength": 14,
+     "width": 5.8,
+     "variation": 0.5,
+     "blend": 0.1,
+     "seed": 42,
+     "mask": 1,
+     "smoothing": 0
+    },
+    "well-veins": {
+     "mode": "veins",
+     "strength": 0.4,
+     "direction": 0,
+     "wavelength": 9,
+     "width": 2.6,
+     "variation": 0.5,
+     "blend": 0.1,
+     "seed": 42,
+     "mask": 1,
+     "smoothing": 0
+    },
+    "well-end": {
+     "mode": "smooth",
+     "strength": 0,
+     "direction": 0,
+     "wavelength": 9,
+     "width": 2.6,
+     "variation": 0.5,
+     "blend": 0.1,
+     "seed": 42,
+     "mask": 1,
+     "smoothing": 0
+    },
+    "leaves": {
+     "mode": "veins",
+     "strength": 0.2,
+     "direction": 0,
+     "wavelength": 9,
+     "width": 1.6,
+     "variation": 0.5,
+     "blend": 0.1,
+     "seed": 42,
+     "mask": 1,
+     "smoothing": 0
+    }
+   }
+  },
+  "locks": {
+   "deployment": false,
+   "pose": false
+  },
+  "fixtures": {
+   "pinRibbon": false,
+   "hiddenLid": false,
+   "hairline": 0,
+   "penetration": 0,
+   "rigidFlower": false,
+   "wallIntrusion": 0
+  },
+  "fidelity": 1
+ },
+ "hash": "ac10a410dbc24c4e",
+ "expected": {
+  "status": "valid",
+  "reasons": [],
+  "conflicts": []
+ }
+}

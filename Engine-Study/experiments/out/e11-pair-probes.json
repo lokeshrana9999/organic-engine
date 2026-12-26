@@ -1,0 +1,94 @@
+{
+ "clay-gasket": {
+  "plain": {
+   "verdict": "unresolved",
+   "reasons": [
+    "no-seal:1",
+    "open-mesh:245"
+   ],
+   "ms": 89
+  },
+  "deepGroove": {
+   "clay": "ok",
+   "own": 419,
+   "verdict": "fault",
+   "reasons": [
+    "transversal:421",
+    "no-seal:1",
+    "open-mesh:156",
+    "sub-tolerance-gap:3"
+   ],
+   "ms": 96
+  }
+ },
+ "socket-gasket": {
+  "status": "ok",
+  "lining": {
+   "verdict": "unresolved",
+   "reasons": [
+    "no-seal:1",
+    "open-mesh:158"
+   ],
+   "ms": 29
+  },
+  "solid": {
+   "verdict": "unresolved",
+   "reasons": [
+    "no-seal:1"
+   ],
+   "ms": 76
+  }
+ },
+ "bot-gasket": {
+  "status": "valid",
+  "verdict": "unresolved",
+  "reasons": [
+   "no-seal:1",
+   "open-mesh:332"
+  ],
+  "ms": 315
+ },
+ "bot-clay": {
+  "triangles": 614,
+  "import": "ok",
+  "code": "ok",
+  "msg": "fixture accepted",
+  "shrinkMax": 1.113,
+  "shrinkAtAddress": [
+   0.613333333333685,
+   0
+  ]
+ },
+ "clay-bud": {
+  "triangles": 1984,
+  "import": "ok",
+  "code": "ok",
+  "shrinkMax": 0.5319,
+  "thicknessBefore": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "thicknessAfter": [
+   0.4756,
+   0.4996,
+   0.6208
+  ]
+ },
+ "bot-duct seam": {
+  "fieldMax": 0.45,
+  "largestJumpAcrossSeam": 0.558
+ },
+ "bot-duct seam, default margin fade": 1.6601116401663498e-8,
+ "soft accepts": {
+  "wholeBud": "invalid-input mesh-connected",
+  "budBaseOnly": "ok ",
+  "duct": "invalid-input mesh-closed",
+  "botanicalSheet": "invalid-input mesh-closed"
+ },
+ "duct-bud section vs ellipse": {
+  "a": 0.6949,
+  "b": 0.535,
+  "worstRadialMismatch": 0.0625
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "gasket-closure-preset",
+  "version": "1.0.0",
+  "name": "crowned-ends-curved",
+  "description": "Crown opens both ends of the curved seam around a closed middle.",
+  "request": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0.018,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+  },
+  "fixture": {
+    "kind": "curved20",
+    "scale": 1
+  }
+}

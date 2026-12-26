@@ -1,0 +1,445 @@
+{
+  "schema": "socket-designer/browser-report@1",
+  "date": "2026-12-25T02:35:27.464Z",
+  "ok": true,
+  "passed": 35,
+  "failed": 0,
+  "browser": "chromium 159.0.8154.112",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "platform": "linux 6.18.44-fc-v5705"
+  },
+  "drawMs": {
+    "p50": 24.59999999962747,
+    "p95": 28.59999999962747,
+    "worst": 51.40000000037253,
+    "samples": 300,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "meaning": "WebGL submit until the GPU fence signals"
+  },
+  "presentedMs": {
+    "p50": 66.69999999925494,
+    "p95": 83.5,
+    "worst": 113.59999999962747,
+    "samples": 300,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "meaning": "edit start until the first animation frame after the draw finished"
+  },
+  "console": {
+    "problems": [],
+    "softwareReadbackMessages": 0,
+    "sameMessageOnBlankControlPage": 4
+  },
+  "foreignRequests": [],
+  "results": [
+    {
+      "name": "loads the round fixture with an accepted mesh",
+      "ok": true,
+      "detail": {
+        "status": "ok",
+        "label": "Round"
+      },
+      "ms": 182
+    },
+    {
+      "name": "every parameter has a slider and a number field",
+      "ok": true,
+      "detail": [
+        "width",
+        "length",
+        "sideBias",
+        "tiltDeg",
+        "adapterRadius",
+        "blendLength",
+        "response",
+        "heldStation",
+        "flex.amplitude",
+        "flex.rockDeg"
+      ],
+      "ms": 65
+    },
+    {
+      "name": "slider width changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 0.75,
+        "status": "ok"
+      },
+      "ms": 1388
+    },
+    {
+      "name": "slider length changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 2.5,
+        "status": "ok"
+      },
+      "ms": 1138
+    },
+    {
+      "name": "slider sideBias changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 1.9000005722045898,
+        "status": "ok"
+      },
+      "ms": 1189
+    },
+    {
+      "name": "slider tiltDeg changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 1.1199073791503906,
+        "status": "ok"
+      },
+      "ms": 1146
+    },
+    {
+      "name": "slider adapterRadius changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 1.7884244918823242,
+        "status": "ok"
+      },
+      "ms": 1104
+    },
+    {
+      "name": "slider blendLength changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 0.3907737731933594,
+        "status": "ok"
+      },
+      "ms": 1160
+    },
+    {
+      "name": "slider response changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 0.2753944396972656,
+        "status": "ok"
+      },
+      "ms": 1063
+    },
+    {
+      "name": "slider heldStation changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 0,
+        "status": "ok"
+      },
+      "ms": 1373
+    },
+    {
+      "name": "slider flex.amplitude changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 0.6000003814697266,
+        "status": "ok"
+      },
+      "ms": 1085
+    },
+    {
+      "name": "slider flex.rockDeg changes the displayed mesh, reset restores it exactly",
+      "ok": true,
+      "detail": {
+        "largestMoveMm": 0.5986545085906982,
+        "status": "ok"
+      },
+      "ms": 1064
+    },
+    {
+      "name": "undo and redo restore exact positions",
+      "ok": true,
+      "detail": null,
+      "ms": 1004
+    },
+    {
+      "name": "typed values outside the slider range reach the core unclamped",
+      "ok": true,
+      "detail": {
+        "typed": -46,
+        "status": "rejected",
+        "codes": [
+          "VALUE_RANGE"
+        ]
+      },
+      "ms": 218
+    },
+    {
+      "name": "a failing request keeps the last valid mesh and says so",
+      "ok": true,
+      "detail": {
+        "status": "infeasible",
+        "reason": {
+          "code": "ADAPTER_TOO_SHORT",
+          "message": "The adapter needs a length of at least 14.89 mm with the other values as they are. Limiting check: bend radius next to the tube (mm), in 432 of 432 columns.",
+          "witnessIds": [
+            1,
+            100001
+          ],
+          "parameter": "length",
+          "expected": 14.889953302291882,
+          "observed": 1,
+          "unit": "mm"
+        }
+      },
+      "ms": 625
+    },
+    {
+      "name": "edits, failures and rebinds do not move a held camera",
+      "ok": true,
+      "detail": null,
+      "ms": 796
+    },
+    {
+      "name": "bind settings need an explicit Rebind",
+      "ok": true,
+      "detail": {
+        "from": 3,
+        "to": 4
+      },
+      "ms": 821
+    },
+    {
+      "name": "orbit, zoom and pan move the camera; view buttons set it",
+      "ok": true,
+      "detail": null,
+      "ms": 934
+    },
+    {
+      "name": "clean and wire views differ",
+      "ok": true,
+      "detail": null,
+      "ms": 506
+    },
+    {
+      "name": "every overlay draws something and can be switched off",
+      "ok": true,
+      "detail": [
+        "flow",
+        "transition",
+        "extraordinary",
+        "combs",
+        "seams",
+        "anchors",
+        "envelope",
+        "tangents",
+        "probe"
+      ],
+      "ms": 6388
+    },
+    {
+      "name": "locate buttons mark the triangle and the edge",
+      "ok": true,
+      "detail": 3,
+      "ms": 302
+    },
+    {
+      "name": "section plane moves by slider, by typed points and by dragging a handle",
+      "ok": true,
+      "detail": null,
+      "ms": 2089
+    },
+    {
+      "name": "solid wall is built and reported apart from the lining",
+      "ok": true,
+      "detail": null,
+      "ms": 1188
+    },
+    {
+      "name": "presets survive save, change, reload of the page and file round trip",
+      "ok": true,
+      "detail": null,
+      "ms": 1720
+    },
+    {
+      "name": "shipped presets load and are accepted",
+      "ok": true,
+      "detail": {
+        "oblique-flexed.json": "ok",
+        "round-offset-tilt.json": "ok"
+      },
+      "ms": 1041
+    },
+    {
+      "name": "snapshot export and load give the same mesh, read-only",
+      "ok": true,
+      "detail": {
+        "bytes": 804180
+      },
+      "ms": 1028
+    },
+    {
+      "name": "all fixtures load; importing the transfer tube matches the picker",
+      "ok": true,
+      "detail": {
+        "round": "ok",
+        "oblique": "ok",
+        "transfer": "ok"
+      },
+      "ms": 1420
+    },
+    {
+      "name": "faulty inputs show the expected status, and offered repairs work",
+      "ok": true,
+      "detail": {
+        "blend-past-held": {
+          "status": "infeasible",
+          "codes": [
+            "BLEND_EXCEEDS_HELD"
+          ],
+          "repaired": "ok"
+        },
+        "duplicate-id": {
+          "status": "rejected",
+          "codes": [
+            "DUPLICATE_ID"
+          ]
+        },
+        "flipped-mount-loop": {
+          "status": "rejected",
+          "codes": [
+            "WINDING_FLIPPED"
+          ],
+          "repaired": "ok"
+        },
+        "flipped-tube-orientation": {
+          "status": "rejected",
+          "codes": [
+            "WINDING_FLIPPED"
+          ],
+          "repaired": "ok"
+        },
+        "hidden-lid": {
+          "status": "rejected",
+          "codes": [
+            "HIDDEN_LID"
+          ],
+          "repaired": "ok"
+        },
+        "hidden-pillow": {
+          "status": "rejected",
+          "codes": [
+            "HIDDEN_LID"
+          ],
+          "repaired": "ok"
+        },
+        "mismatched-units": {
+          "status": "rejected",
+          "codes": [
+            "UNITS_MISMATCH"
+          ],
+          "repaired": "ok"
+        },
+        "one-flipped-triangle": {
+          "status": "rejected",
+          "codes": [
+            "INCONSISTENT_ORIENTATION"
+          ]
+        },
+        "punctured-dimple": {
+          "status": "rejected",
+          "codes": [
+            "UNEXPECTED_BOUNDARY"
+          ]
+        },
+        "radius-does-not-fit": {
+          "status": "infeasible",
+          "codes": [
+            "RADIUS_DOES_NOT_FIT"
+          ]
+        },
+        "removable-lid": {
+          "status": "ok",
+          "codes": []
+        },
+        "too-short": {
+          "status": "infeasible",
+          "codes": [
+            "ADAPTER_TOO_SHORT"
+          ],
+          "repaired": "ok"
+        },
+        "two-lids": {
+          "status": "rejected",
+          "codes": [
+            "MULTIPLE_LIDS"
+          ]
+        }
+      },
+      "ms": 3229
+    },
+    {
+      "name": "hidden lid: looks fine outside, shown by cut and probe",
+      "ok": true,
+      "detail": null,
+      "ms": 1331
+    },
+    {
+      "name": "guided review runs from start to finish",
+      "ok": true,
+      "detail": [
+        "The part",
+        "Is it open?",
+        "47 samples meet 64",
+        "Flex the panel",
+        "A request that cannot work",
+        "A closed passage that looks fine"
+      ],
+      "ms": 3693
+    },
+    {
+      "name": "layout holds at 1024x700 and in dark mode",
+      "ok": true,
+      "detail": null,
+      "ms": 604
+    },
+    {
+      "name": "drawing happens on demand only",
+      "ok": true,
+      "detail": null,
+      "ms": 985
+    },
+    {
+      "name": "timings are measured for repeated edits",
+      "ok": true,
+      "detail": {
+        "drawMs": {
+          "p50": 24.59999999962747,
+          "p95": 28.59999999962747,
+          "worst": 51.40000000037253,
+          "samples": 300,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        },
+        "presentedMs": {
+          "p50": 66.69999999925494,
+          "p95": 83.5,
+          "worst": 113.59999999962747,
+          "samples": 300,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      },
+      "ms": 21376
+    },
+    {
+      "name": "no console errors or warnings",
+      "ok": true,
+      "detail": {
+        "softwareReadbackMessages": 0,
+        "sameMessageOnBlankControlPage": 4
+      },
+      "ms": 0
+    },
+    {
+      "name": "no request left the local server",
+      "ok": true,
+      "detail": {
+        "requests": 147
+      },
+      "ms": 0
+    }
+  ]
+}

@@ -1,0 +1,2907 @@
+{
+ "schema": "clay-trial/1",
+ "trial": "verify",
+ "command": "node scripts/verify.mjs",
+ "hardware": "Intel(R) Xeon(R) Processor @ 2.60GHz x4, 15.7 GiB, linux 6.18.44-fc-v5705, node v22.24.0, no GPU used",
+ "quick": false,
+ "checks": [
+  {
+   "group": "tools",
+   "name": "measurement library self-test",
+   "pass": true,
+   "requested": "all pass",
+   "achieved": "20 pass",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "import",
+   "name": "default scene accepted",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-nonmanifold-edge.json",
+   "pass": true,
+   "requested": "{\"status\":\"invalid-input\"}",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "vertices": [
+      5,
+      6
+     ],
+     "face": 18
+    }
+   ]
+  },
+  {
+   "group": "negatives",
+   "name": "negative-nonmanifold-edge.json names the culprit",
+   "pass": true,
+   "requested": "{\"edge\":[5,6]}",
+   "achieved": "named",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-nonmanifold-edge.json through build()",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-orientation.json",
+   "pass": true,
+   "requested": "{\"status\":\"invalid-input\"}",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "vertices": [
+      9,
+      4
+     ],
+     "faces": [
+      6,
+      7
+     ]
+    },
+    {
+     "vertices": [
+      8,
+      9
+     ],
+     "faces": [
+      7,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "group": "negatives",
+   "name": "negative-orientation.json names the culprit",
+   "pass": true,
+   "requested": "{\"face\":7}",
+   "achieved": "named",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-orientation.json through build()",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-undeclared-seam.json",
+   "pass": true,
+   "requested": "{\"status\":\"ok\",\"warning\":true,\"components\":2,\"boundaryLoops\":2}",
+   "achieved": "ok + 1 warning",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": []
+  },
+  {
+   "group": "negatives",
+   "name": "negative-undeclared-seam.json names the culprit",
+   "pass": true,
+   "requested": "{\"pairs\":[[3,16],[7,20],[11,24],[15,28]]}",
+   "achieved": "named",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-undeclared-seam.json through build()",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "undeclared seam stays open (own topology)",
+   "pass": true,
+   "requested": "2 components, 2 loops",
+   "achieved": "2, 2",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-nan-vertex.json",
+   "pass": true,
+   "requested": "{\"status\":\"invalid-input\"}",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "vertex": 9
+    }
+   ]
+  },
+  {
+   "group": "negatives",
+   "name": "negative-nan-vertex.json names the culprit",
+   "pass": true,
+   "requested": "{\"vertex\":9}",
+   "achieved": "named",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-nan-vertex.json through build()",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-protected-loop.json",
+   "pass": true,
+   "requested": "{\"status\":\"invalid-input\"}",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "loop": 1,
+     "vertices": [
+      10,
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "group": "negatives",
+   "name": "negative-protected-loop.json names the culprit",
+   "pass": true,
+   "requested": "{\"edge\":[10,13]}",
+   "achieved": "named",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-protected-loop.json through build()",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-identification-mismatch.json",
+   "pass": true,
+   "requested": "{\"status\":\"invalid-input\"}",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "identification": 2,
+     "vertices": [
+      11,
+      24
+     ],
+     "distance": 0.010000000000000009
+    }
+   ]
+  },
+  {
+   "group": "negatives",
+   "name": "negative-identification-mismatch.json names the culprit",
+   "pass": true,
+   "requested": "{\"pair\":[11,24]}",
+   "achieved": "named",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "negative-identification-mismatch.json through build()",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "in-memory NaN coordinate",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "request radius -1",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "request falloff 1.5",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "request bary sum 2",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "request face out of range",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "request units mm",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "negatives",
+   "name": "request budget text",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "surface",
+   "name": "default scene: rest positions are Loop limits (own subdivision)",
+   "pass": true,
+   "requested": "<= 1e-12",
+   "achieved": 1.3325567187647329e-15,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 3144,
+   "witness": {
+    "root": 35,
+    "corner": 0,
+    "controlVertex": 243
+   }
+  },
+  {
+   "group": "surface",
+   "name": "transfer sleeve: rest positions are Loop limits (own subdivision)",
+   "pass": true,
+   "requested": "<= 1e-12",
+   "achieved": 4.440892098500626e-16,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 4008,
+   "witness": {
+    "root": 95,
+    "corner": 0,
+    "controlVertex": 430
+   }
+  },
+  {
+   "group": "surface",
+   "name": "one anchor id, one rest position across eval, reference and work",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "of 155931 shared",
+   "guarantee": "exact"
+  },
+  {
+   "group": "normals",
+   "name": "reported eval normals equal own angle-weighted normals",
+   "pass": true,
+   "requested": "< 0.01",
+   "achieved": 1.9124696721957184e-14,
+   "unit": "deg",
+   "guarantee": "exact",
+   "witness": {
+    "deg": 1.9124696721957184e-14,
+    "vertex": 113517
+   }
+  },
+  {
+   "group": "groove",
+   "name": "build status",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "groove",
+   "name": "work topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "groove",
+   "name": "proxy topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "groove",
+   "name": "eval topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "groove",
+   "name": "crosses coarse face boundaries",
+   "pass": true,
+   "requested": "> 1 coarse face",
+   "achieved": 8,
+   "unit": "",
+   "guarantee": "sampled",
+   "samples": 533
+  },
+  {
+   "group": "groove",
+   "name": "own centreline lies on the measured groove floor",
+   "pass": true,
+   "requested": "<= -0.028499999999999998",
+   "achieved": -0.029999999999999978,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 1120
+  },
+  {
+   "group": "groove",
+   "name": "measured wavelength agrees with the core",
+   "pass": true,
+   "requested": 0.096,
+   "achieved": 0.09651171673927728,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 3,
+   "coreReported": 0.096
+  },
+  {
+   "group": "groove",
+   "name": "intervals per shortest wavelength, worst section gap",
+   "pass": true,
+   "requested": 8,
+   "achieved": 13.328193621721066,
+   "unit": "intervals",
+   "guarantee": "sampled",
+   "samples": 3
+  },
+  {
+   "group": "groove",
+   "name": "longest rest edge in support vs wavelength / 8",
+   "pass": true,
+   "requested": 8,
+   "achieved": 8.728975140092412,
+   "unit": "intervals",
+   "guarantee": "exact",
+   "witness": {
+    "face": 30601649914,
+    "edge": 0.011056477443267815,
+    "note": "2% allowance is the uncertainty of the measured wavelength"
+   },
+   "coreReported": 0.011056477443267815
+  },
+  {
+   "group": "groove",
+   "name": "intervals across the turn, worst gap",
+   "pass": true,
+   "requested": 6,
+   "achieved": 17.142880675049273,
+   "unit": "intervals",
+   "guarantee": "sampled",
+   "samples": 481,
+   "witness": {
+    "face": 3590,
+    "at": [
+     -0.7287451862577444,
+     0.24214547422367064,
+     0.18771998918110916
+    ]
+   }
+  },
+  {
+   "group": "groove",
+   "name": "depth survives in first section",
+   "pass": true,
+   "requested": "2% of strength",
+   "achieved": 6.938893903907228e-18,
+   "unit": "du",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "groove",
+   "name": "depth survives in nearby section",
+   "pass": true,
+   "requested": "2% of strength",
+   "achieved": 6.938893903907228e-18,
+   "unit": "du",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "groove",
+   "name": "section p95 to reference",
+   "pass": true,
+   "requested": "<= 0.001 (our limit)",
+   "achieved": 0.00011652866985573936,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 13793,
+   "witness": {
+    "plane": "leg 2",
+    "component": 0,
+    "p95TestToRef": 0.000113907640379222,
+    "p95RefToTest": 0.0001144430180859506,
+    "p95": 0.0001144430180859506,
+    "max": 0.00015242756697049622,
+    "samples": 5493,
+    "chains": [
+     1,
+     1
+    ],
+    "witness": {
+     "dir": "ref->test",
+     "uv": [
+      0.16651745477218644,
+      2.0950978834091987
+     ],
+     "faceA": 826323,
+     "faceB": 22097
+    }
+   }
+  },
+  {
+   "group": "groove",
+   "name": "grazing shading vs reference, p95",
+   "pass": true,
+   "requested": "<= 0.035 (sin 2 deg)",
+   "achieved": 0.012572212692499363,
+   "unit": "Lambert",
+   "guarantee": "sampled",
+   "samples": 310152,
+   "witness": {
+    "xPx": 695,
+    "yPx": 866,
+    "ref": 0.12546050425837382,
+    "test": 0.08879851056872866
+   }
+  },
+  {
+   "group": "groove",
+   "name": "grazing test can see a missing groove",
+   "pass": true,
+   "requested": "> 0.2",
+   "achieved": 0.602040199408087,
+   "unit": "Lambert",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "groove",
+   "name": "same request rebuilt is byte-identical",
+   "pass": true,
+   "requested": "5640437c373a80da87b723e7",
+   "achieved": "5640437c373a80da87b723e7",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "sampling",
+   "name": "uniform 6 vs 7 section p95",
+   "pass": true,
+   "requested": "<= 0.001 (our limit)",
+   "achieved": 0.0003249295319285694,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 48807,
+   "witness": {
+    "plane": "x=-0.775",
+    "component": 0,
+    "p95TestToRef": 0.0003243815377252819,
+    "p95RefToTest": 0.0003249295319285694,
+    "p95": 0.0003249295319285694,
+    "max": 0.0007923999050749003,
+    "samples": 3615,
+    "chains": [
+     1,
+     1
+    ],
+    "witness": {
+     "dir": "ref->test",
+     "uv": [
+      0.18257569286041456,
+      -0.23814030783657125
+     ],
+     "faceA": 935304,
+     "faceB": 233826
+    }
+   }
+  },
+  {
+   "group": "sampling",
+   "name": "uniform 6 vs 7 section max",
+   "pass": true,
+   "requested": "<= 0.005 (our limit)",
+   "achieved": 0.0007923999050749003,
+   "unit": "du",
+   "guarantee": "sampled",
+   "witness": {
+    "plane": "x=-0.775",
+    "component": 0,
+    "p95TestToRef": 0.0003243815377252819,
+    "p95RefToTest": 0.0003249295319285694,
+    "p95": 0.0003249295319285694,
+    "max": 0.0007923999050749003,
+    "samples": 3615,
+    "chains": [
+     1,
+     1
+    ],
+    "witness": {
+     "dir": "ref->test",
+     "uv": [
+      0.18257569286041456,
+      -0.23814030783657125
+     ],
+     "faceA": 935304,
+     "faceB": 233826
+    }
+   }
+  },
+  {
+   "group": "sampling",
+   "name": "work vs doubled reference p95",
+   "pass": true,
+   "requested": "<= 0.001 (our limit)",
+   "achieved": 0.00011943870071700097,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 44229
+  },
+  {
+   "group": "sampling",
+   "name": "offset cuts tell the same story",
+   "pass": true,
+   "requested": "<= 2x the on-grid cut",
+   "achieved": "1.18e-4 / 1.19e-4",
+   "unit": "du",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "backside",
+   "name": "dab: build",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab eval topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab: eval connectivity and identities frozen",
+   "pass": true,
+   "requested": "identical",
+   "achieved": "compared by sha256",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab: rest surface unchanged",
+   "pass": true,
+   "requested": null,
+   "achieved": null,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab eval: disconnected sheets and panel bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab eval: hidden flank bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": "0 of 20769",
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab eval: hidden flank is inside Euclidean radius (the trap is real)",
+   "pass": true,
+   "requested": "< 0.18",
+   "achieved": 0.12005342936987662,
+   "unit": "du",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab eval: farthest changed vertex, own geodesic",
+   "pass": true,
+   "requested": "<= 0.18 (+0.5% for our path length)",
+   "achieved": 0.18083870023331425,
+   "unit": "du",
+   "guarantee": "exact",
+   "samples": 1392,
+   "witness": {
+    "vertex": 95684,
+    "anchorId": 11860188080,
+    "rest": [
+     1.8361625162760413,
+     1.0021875,
+     0.10288922493397522
+    ],
+    "geodesic": 0.18083870023331425,
+    "beyond": 0,
+    "tightened": 0,
+    "unreachable": 0
+   }
+  },
+  {
+   "group": "backside",
+   "name": "dab eval: nothing inside 0.9 radius was missed",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab work topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab work: disconnected sheets and panel bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab work: hidden flank bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": "0 of 919",
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab work: hidden flank is inside Euclidean radius (the trap is real)",
+   "pass": true,
+   "requested": "< 0.18",
+   "achieved": 0.12208674440217243,
+   "unit": "du",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "dab work: farthest changed vertex, own geodesic",
+   "pass": true,
+   "requested": "<= 0.18 (+0.5% for our path length)",
+   "achieved": 0.179371312695306,
+   "unit": "du",
+   "guarantee": "exact",
+   "samples": 1936,
+   "witness": {
+    "vertex": 246,
+    "anchorId": 11839216816,
+    "rest": [
+     1.9227897135416665,
+     0.99375,
+     0.10325069839550784
+    ],
+    "geodesic": 0.179371312695306,
+    "beyond": 0,
+    "tightened": 0,
+    "unreachable": 0
+   }
+  },
+  {
+   "group": "backside",
+   "name": "dab work: nothing inside 0.9 radius was missed",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge: build",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge eval topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge: eval connectivity and identities frozen",
+   "pass": true,
+   "requested": "identical",
+   "achieved": "compared by sha256",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge: rest surface unchanged",
+   "pass": true,
+   "requested": null,
+   "achieved": null,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge eval: disconnected sheets and panel bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge eval: hidden flank bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": "0 of 20769",
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge eval: hidden flank is inside Euclidean radius (the trap is real)",
+   "pass": true,
+   "requested": "< 0.15",
+   "achieved": 0.11990977958151573,
+   "unit": "du",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge eval: farthest changed vertex, own geodesic",
+   "pass": true,
+   "requested": "<= 0.15 (+0.5% for our path length)",
+   "achieved": 0.15065914812532433,
+   "unit": "du",
+   "guarantee": "exact",
+   "samples": 3002,
+   "witness": {
+    "vertex": 82629,
+    "anchorId": 9942927252,
+    "rest": [
+     1.710266927083333,
+     0.9009375,
+     0.10607762776806641
+    ],
+    "geodesic": 0.15065914812532433,
+    "beyond": 0,
+    "tightened": 0,
+    "unreachable": 0
+   }
+  },
+  {
+   "group": "backside",
+   "name": "ridge eval: nothing inside 0.9 radius was missed",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge work topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge work: disconnected sheets and panel bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge work: hidden flank bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": "0 of 898",
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge work: hidden flank is inside Euclidean radius (the trap is real)",
+   "pass": true,
+   "requested": "< 0.15",
+   "achieved": 0.1205980080176285,
+   "unit": "du",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "ridge work: farthest changed vertex, own geodesic",
+   "pass": true,
+   "requested": "<= 0.15 (+0.5% for our path length)",
+   "achieved": 0.1501604062387881,
+   "unit": "du",
+   "guarantee": "exact",
+   "samples": 3760,
+   "witness": {
+    "vertex": 2337,
+    "anchorId": 12048981683,
+    "rest": [
+     2.1277461751302083,
+     1.0949999999999995,
+     0.0978587681875
+    ],
+    "geodesic": 0.1501604062387881,
+    "beyond": 0,
+    "tightened": 0,
+    "unreachable": 0
+   }
+  },
+  {
+   "group": "backside",
+   "name": "ridge work: nothing inside 0.9 radius was missed",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab: build",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab eval topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab: eval connectivity and identities frozen",
+   "pass": true,
+   "requested": "identical",
+   "achieved": "compared by sha256",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab: rest surface unchanged",
+   "pass": true,
+   "requested": null,
+   "achieved": null,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab eval: disconnected sheets and panel bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab eval: stroke at the bend does wrap round",
+   "pass": true,
+   "requested": "> 0 back vertices",
+   "achieved": 669,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab eval: farthest changed vertex, own geodesic",
+   "pass": true,
+   "requested": "<= 0.3 (+0.5% for our path length)",
+   "achieved": 0.3014963599532078,
+   "unit": "du",
+   "guarantee": "exact",
+   "samples": 14219,
+   "witness": {
+    "vertex": 96690,
+    "anchorId": 11986049714,
+    "rest": [
+     2.1277461751302083,
+     1.010625,
+     0.10251107225183106
+    ],
+    "geodesic": 0.3014963599532078,
+    "beyond": 0,
+    "tightened": 234,
+    "unreachable": 0
+   }
+  },
+  {
+   "group": "backside",
+   "name": "bend dab eval: nothing inside 0.9 radius was missed",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab work topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab work: disconnected sheets and panel bit-identical",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab work: stroke at the bend does wrap round",
+   "pass": true,
+   "requested": "> 0 back vertices",
+   "achieved": 61,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "backside",
+   "name": "bend dab work: farthest changed vertex, own geodesic",
+   "pass": true,
+   "requested": "<= 0.3 (+0.5% for our path length)",
+   "achieved": 0.3009808729517852,
+   "unit": "du",
+   "guarantee": "exact",
+   "samples": 2600,
+   "witness": {
+    "vertex": 17529,
+    "anchorId": 12514660538,
+    "rest": [
+     2.449927699245442,
+     1.095,
+     0.035502362803873706
+    ],
+    "geodesic": 0.3009808729517852,
+    "beyond": 0,
+    "tightened": 14,
+    "unreachable": 0
+   }
+  },
+  {
+   "group": "backside",
+   "name": "bend dab work: nothing inside 0.9 radius was missed",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "contact",
+   "name": "sheets start near, not touching",
+   "pass": true,
+   "requested": "near",
+   "achieved": "near (0.0462)",
+   "unit": "",
+   "guarantee": "sampled",
+   "samples": 11881,
+   "coreReported": "near"
+  },
+  {
+   "group": "contact",
+   "name": "light press: own class on eval",
+   "pass": true,
+   "requested": "near",
+   "achieved": "near (0.0250, 0 crossings)",
+   "unit": "",
+   "guarantee": "sampled",
+   "samples": 11881,
+   "witness": {
+    "from": "b->a",
+    "vertex": 130416,
+    "face": 14633,
+    "sourceFace": 246057
+   }
+  },
+  {
+   "group": "contact",
+   "name": "light press: core agrees",
+   "pass": true,
+   "requested": "near",
+   "achieved": "near",
+   "unit": "",
+   "guarantee": "exact",
+   "coreReported": [
+    {
+     "name": "Fold front / fold back",
+     "class": "apart",
+     "minGap": 0.11659219133033513,
+     "witness": {
+      "a": {
+       "point": [
+        2.374610816666667,
+        1.4957406619965996,
+        0.059103811046492684
+       ],
+       "face": 211456
+      },
+      "b": {
+       "point": [
+        2.3746108166666664,
+        1.4831250000000002,
+        -0.056803842504069
+       ],
+       "face": 224782
+      }
+     },
+     "probeCount": 8192,
+     "crossings": 0,
+     "side": -1,
+     "restClass": "apart",
+     "restMinGap": 0.11659219133033513,
+     "passedThrough": false
+    },
+    {
+     "name": "Front sheet / back sheet",
+     "class": "near",
+     "minGap": 0.02502440072808268,
+     "witness": {
+      "a": {
+       "point": [
+        1.96226680922361,
+        -0.8262500001751708,
+        0.08541732025641899
+       ],
+       "face": 246061
+      },
+      "b": {
+       "point": [
+        1.9623896833076468,
+        -0.8259774823134087,
+        0.06039470512981486
+       ],
+       "face": 256296
+      }
+     },
+     "probeCount": 8192,
+     "crossings": 0,
+     "side": 1,
+     "restClass": "near",
+     "restMinGap": 0.04622378116848212,
+     "passedThrough": false
+    }
+   ]
+  },
+  {
+   "group": "contact",
+   "name": "press through: own class on eval",
+   "pass": true,
+   "requested": "penetrating",
+   "achieved": "penetrating (0.0000, 272 crossings)",
+   "unit": "",
+   "guarantee": "exact",
+   "samples": 11881,
+   "witness": {
+    "edge": [
+     157,
+     12269
+    ],
+    "face": 9218,
+    "at": [
+     2.0063053458448024,
+     -0.8466666668333335,
+     0.08554247736494837
+    ]
+   }
+  },
+  {
+   "group": "contact",
+   "name": "press through: core agrees",
+   "pass": true,
+   "requested": "penetrating",
+   "achieved": "penetrating",
+   "unit": "",
+   "guarantee": "exact",
+   "coreReported": [
+    {
+     "name": "Fold front / fold back",
+     "class": "apart",
+     "minGap": 0.11659219133033513,
+     "witness": {
+      "a": {
+       "point": [
+        2.374610816666667,
+        1.4957406619965996,
+        0.059103811046492684
+       ],
+       "face": 211456
+      },
+      "b": {
+       "point": [
+        2.3746108166666664,
+        1.4831250000000002,
+        -0.056803842504069
+       ],
+       "face": 224782
+      }
+     },
+     "probeCount": 8192,
+     "crossings": 0,
+     "side": -1,
+     "restClass": "apart",
+     "restMinGap": 0.11659219133033513,
+     "passedThrough": false
+    },
+    {
+     "name": "Front sheet / back sheet",
+     "class": "penetrating",
+     "minGap": -0.02494260301045049,
+     "witness": {
+      "a": {
+       "point": [
+        1.9622916468008222,
+        -0.8248341881483299,
+        0.08541195154547003
+       ],
+       "face": 246057
+      },
+      "b": {
+       "point": [
+        1.9633549215636836,
+        -0.8234180645917635,
+        0.11029161162731467
+       ],
+       "face": 256276
+      }
+     },
+     "probeCount": 8192,
+     "crossings": 136,
+     "side": 1,
+     "restClass": "near",
+     "restMinGap": 0.04622378116848212,
+     "passedThrough": false
+    }
+   ]
+  },
+  {
+   "group": "contact",
+   "name": "press to touch: own class on eval",
+   "pass": true,
+   "requested": "touching",
+   "achieved": "touching (0.00080)",
+   "unit": "",
+   "guarantee": "sampled",
+   "samples": 11881
+  },
+  {
+   "group": "contact",
+   "name": "press to touch: core agrees",
+   "pass": true,
+   "requested": "touching",
+   "achieved": "touching",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "contact",
+   "name": "press to touch: build status",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "rollback",
+   "name": "coarse display rolled back",
+   "pass": true,
+   "requested": "rolledBack with witness",
+   "achieved": "rolledBack=true; failed: intervals-per-wavelength, contact-class",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "rollback",
+   "name": "shown mesh keeps the contact class (own)",
+   "pass": true,
+   "requested": "touching",
+   "achieved": "touching",
+   "unit": "",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "rollback",
+   "name": "shown mesh topology faults",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "rollback",
+   "name": "inspect shows the coarse mesh but rejects it",
+   "pass": true,
+   "requested": "rejected, 1048 triangles",
+   "achieved": "rejected=true, 1048",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "rollback",
+   "name": "the rejected mesh really is wrong (own class)",
+   "pass": true,
+   "requested": "not touching",
+   "achieved": "near",
+   "unit": "",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "regression",
+   "name": "row of overlapping dabs, budget 8000",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok ok: build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "regression",
+   "name": "row of overlapping dabs, budget 40000",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok ok: build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "regression",
+   "name": "row of overlapping dabs, budget 120000",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok ok: build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "freeze",
+   "name": "connectivity and ids fixed through the drag",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "frames",
+   "guarantee": "exact"
+  },
+  {
+   "group": "freeze",
+   "name": "every frame moved the clay",
+   "pass": true,
+   "requested": 20,
+   "achieved": 20,
+   "unit": "frames",
+   "guarantee": "exact"
+  },
+  {
+   "group": "freeze",
+   "name": "committed state untouched by previews",
+   "pass": true,
+   "requested": null,
+   "achieved": null,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "freeze",
+   "name": "preview normals equal own normals",
+   "pass": true,
+   "requested": "< 0.01",
+   "achieved": 1.950927456562528e-14,
+   "unit": "deg",
+   "guarantee": "exact",
+   "witness": {
+    "deg": 1.950927456562528e-14,
+    "vertex": 7672
+   }
+  },
+  {
+   "group": "freeze",
+   "name": "commit reproduces the last preview at shared anchors",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "of 17902 vertices",
+   "guarantee": "exact"
+  },
+  {
+   "group": "session",
+   "name": "commit creates a linked binding",
+   "pass": true,
+   "requested": null,
+   "achieved": "{\"id\":\"b-32fc6dbed66b33a8\",\"parent\":\"b-c3b2b93008173935\"}",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "session",
+   "name": "every step changed something",
+   "pass": true,
+   "requested": 4,
+   "achieved": 4,
+   "unit": "distinct states",
+   "guarantee": "exact"
+  },
+  {
+   "group": "session",
+   "name": "undo returns each earlier state",
+   "pass": true,
+   "requested": 3,
+   "achieved": 3,
+   "unit": "states",
+   "guarantee": "exact"
+  },
+  {
+   "group": "session",
+   "name": "redo returns each later state",
+   "pass": true,
+   "requested": 3,
+   "achieved": 3,
+   "unit": "states",
+   "guarantee": "exact"
+  },
+  {
+   "group": "session",
+   "name": "a failed commit keeps the last valid result",
+   "pass": true,
+   "requested": "unchanged",
+   "achieved": "commit -> invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reload",
+   "name": "snapshot loads",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok snapshot loaded",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reload",
+   "name": "meshes survive JSON bit for bit",
+   "pass": true,
+   "requested": null,
+   "achieved": null,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reload",
+   "name": "rebuild from the snapshot is bit-identical",
+   "pass": true,
+   "requested": null,
+   "achieved": null,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reload",
+   "name": "tampered: position nudged",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reload",
+   "name": "tampered: index swapped",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reload",
+   "name": "tampered: wrong version",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reload",
+   "name": "tampered: height array removed",
+   "pass": true,
+   "requested": "invalid-input",
+   "achieved": "invalid-input",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "session",
+   "name": "reset restores the opening state",
+   "pass": true,
+   "requested": null,
+   "achieved": null,
+   "unit": "",
+   "guarantee": "exact"
+  }
+ ],
+ "notes": [
+  "Grazing worst pixel differs by 0.037 Lambert at {\"xPx\":695,\"yPx\":866,\"ref\":0.12546050425837382,\"test\":0.08879851056872866}; the p95 limit does not bound it.",
+  "Sampled checks state what was seen at finite probes; nothing is claimed between them. Exact checks inspected every element."
+ ],
+ "data": {
+  "seconds": {
+   "imports": 5.82,
+   "groove": 22.19,
+   "sampling": 1.06,
+   "backside": 89.3,
+   "contact": 27.28,
+   "session": 10.54
+  },
+  "grooveReference": {
+   "level": 7,
+   "triangles": 1572864
+  },
+  "topology": {
+   "groove/work": {
+    "triangles": 39999,
+    "vertices": 20197,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "groove/proxy": {
+    "triangles": 12000,
+    "vertices": 6097,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "groove/eval": {
+    "triangles": 268288,
+    "vertices": 135556,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "backside/dab eval": {
+    "triangles": 268288,
+    "vertices": 135556,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "backside/dab work": {
+    "triangles": 39997,
+    "vertices": 20365,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "backside/ridge eval": {
+    "triangles": 268288,
+    "vertices": 135556,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "backside/ridge work": {
+    "triangles": 40000,
+    "vertices": 20356,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "backside/bend dab eval": {
+    "triangles": 268288,
+    "vertices": 135556,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "backside/bend dab work": {
+    "triangles": 40000,
+    "vertices": 20370,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   },
+   "rollback/shown mesh": {
+    "triangles": 40000,
+    "vertices": 20360,
+    "components": 4,
+    "euler": 4,
+    "boundaryLoops": 4,
+    "nonManifoldEdges": 0,
+    "nonManifoldVertices": 0,
+    "inconsistentOrientation": 0,
+    "degenerate": 0,
+    "duplicate": 0,
+    "tJunctions": 0,
+    "nonFinite": 0,
+    "rootCoverageFaults": 0,
+    "unexpectedBorderLoops": 0,
+    "failures": 0,
+    "witnesses": [],
+    "duplicateCheck": "run"
+   }
+  },
+  "turn": {
+   "angleDeg": -106.43132672431133,
+   "arcLength": 0.11145462471630384,
+   "rho": 0.06
+  },
+  "grooveSections": [
+   {
+    "name": "leg 1",
+    "lambda": 0.09651171673927728,
+    "refDepth": 0.030000000000000013,
+    "workDepth": 0.030000000000000006,
+    "workLambda": 0.09651171680635859,
+    "worst": 17.741680483047617,
+    "mean": 47.20358246647015,
+    "count": 63,
+    "support": 0.1288088284166442,
+    "maxGap": 0.005439829492561055,
+    "witness": [
+     -1.2024371786928147,
+     0.16943782130718532,
+     0.18423167850874642
+    ]
+   },
+   {
+    "name": "leg 1, 0.011 du along",
+    "lambda": 0.09692648011031939,
+    "refDepth": 0.030000000000000006,
+    "workDepth": 0.030000000000000013,
+    "workLambda": 0.09654641724709974,
+    "worst": 13.328193621721066,
+    "mean": 48.26949850135743,
+    "count": 63,
+    "support": 0.1265057321193921,
+    "maxGap": 0.007272289318513314,
+    "witness": [
+     -1.2071855878482571,
+     0.2728105878482571,
+     0.1816886975285681
+    ]
+   },
+   {
+    "name": "leg 2",
+    "lambda": 0.09685586787177779,
+    "refDepth": 0.030000000000000013,
+    "workDepth": 0.030000000000000002,
+    "workLambda": 0.09691492057926278,
+    "worst": 14.051995439978207,
+    "mean": 47.605193608225306,
+    "count": 62,
+    "support": 0.12614303929671777,
+    "maxGap": 0.00689267714934072,
+    "witness": [
+     -0.7156869943411857,
+     -0.15625000000000003,
+     0.1976147425324195
+    ]
+   }
+  ],
+  "turnWalk": {
+   "crossings": 31,
+   "intervals": 32,
+   "worst": 17.142880675049273,
+   "maxGap": 0.006501476149859256,
+   "length": 0.111454029848716,
+   "witness": {
+    "face": 3590,
+    "at": [
+     -0.7287451862577444,
+     0.24214547422367064,
+     0.18771998918110916
+    ]
+   },
+   "offSurface": 0.000001888652967684805
+  },
+  "grooveSectionDistance": {
+   "rows": [
+    {
+     "plane": "leg 1",
+     "component": 0,
+     "p95TestToRef": 0.00011404218480669985,
+     "p95RefToTest": 0.00011385706877026083,
+     "p95": 0.00011404218480669985,
+     "max": 0.00013682768456510703,
+     "samples": 4147,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "ref->test",
+      "uv": [
+       0.1855437548787026,
+       0.6750462966170772
+      ],
+      "faceA": 373264,
+      "faceB": 19213
+     }
+    },
+    {
+     "plane": "nearby",
+     "component": 0,
+     "p95TestToRef": 0.00011652866985573936,
+     "p95RefToTest": 0.00011650354701950626,
+     "p95": 0.00011652866985573936,
+     "max": 0.00014193958676588872,
+     "samples": 4153,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "ref->test",
+      "uv": [
+       0.16524175053709583,
+       0.9889470856172086
+      ],
+      "faceA": 110045,
+      "faceB": 10035
+     }
+    },
+    {
+     "plane": "leg 2",
+     "component": 0,
+     "p95TestToRef": 0.000113907640379222,
+     "p95RefToTest": 0.0001144430180859506,
+     "p95": 0.0001144430180859506,
+     "max": 0.00015242756697049622,
+     "samples": 5493,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "ref->test",
+      "uv": [
+       0.16651745477218644,
+       2.0950978834091987
+      ],
+      "faceA": 826323,
+      "faceB": 22097
+     }
+    }
+   ],
+   "p95": 0.00011652866985573936,
+   "max": 0.00015242756697049622,
+   "samples": 13793,
+   "worst": {
+    "plane": "leg 2",
+    "component": 0,
+    "p95TestToRef": 0.000113907640379222,
+    "p95RefToTest": 0.0001144430180859506,
+    "p95": 0.0001144430180859506,
+    "max": 0.00015242756697049622,
+    "samples": 5493,
+    "chains": [
+     1,
+     1
+    ],
+    "witness": {
+     "dir": "ref->test",
+     "uv": [
+      0.16651745477218644,
+      2.0950978834091987
+     ],
+     "faceA": 826323,
+     "faceB": 22097
+    }
+   }
+  },
+  "grazing": {
+   "work": {
+    "n": 310152,
+    "min": 0,
+    "p50": 0.0014967351867600232,
+    "p95": 0.012572212692499363,
+    "max": 0.036661993689645164,
+    "referenceRange": [
+     0,
+     0.8304637844764516
+    ],
+    "witness": {
+     "xPx": 695,
+     "yPx": 866,
+     "ref": 0.12546050425837382,
+     "test": 0.08879851056872866
+    }
+   },
+   "withoutGroove": {
+    "n": 310152,
+    "min": 7.329776507969399e-9,
+    "p50": 0.13046964596026295,
+    "p95": 0.602040199408087,
+    "max": 0.6915882990899149,
+    "referenceRange": [
+     0,
+     0.8304637844764516
+    ],
+    "witness": {
+     "xPx": 773,
+     "yPx": 999,
+     "ref": 0.829134287009437,
+     "test": 0.13754598791952208
+    }
+   },
+   "camera": {
+    "type": "orthographic",
+    "position": [
+     -0.7987128967947775,
+     0.38061929123986826,
+     3.183993981623967
+    ],
+    "target": [
+     -0.7461989423502772,
+     0.27721915048564116,
+     0.18623637042845764
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "orthoHeight": 0.5,
+    "fovY": 35,
+    "width": 1440,
+    "height": 1000
+   },
+   "light": [
+    -0.9506032984346837,
+    0.2892469759515244,
+    0.11264792900004067
+   ]
+  },
+  "sampling": {
+   "levels": [
+    6,
+    7
+   ],
+   "triangles": {
+    "6": 393216,
+    "7": 1572864,
+    "work": 40000
+   },
+   "referenceVsDoubled": {
+    "rows": [
+     {
+      "plane": "x=-1.3",
+      "component": 0,
+      "p95TestToRef": 0.0000017066542491731361,
+      "p95RefToTest": 0.0000018442117603855723,
+      "p95": 0.0000018442117603855723,
+      "max": 0.00043712996506149526,
+      "samples": 3088,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15414595058664296,
+        -0.23762420345269886
+       ],
+       "faceA": 902620,
+       "faceB": 225655
+      }
+     },
+     {
+      "plane": "x=-1.3+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.000002014276171774972,
+      "p95RefToTest": 0.000002374552240188444,
+      "p95": 0.000002374552240188444,
+      "max": 0.0004086288224560333,
+      "samples": 2718,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15389227629746677,
+        -0.23761668004468586
+       ],
+       "faceA": 902619,
+       "faceB": 225654
+      }
+     },
+     {
+      "plane": "x=-1",
+      "component": 0,
+      "p95TestToRef": 0.000001843903817103303,
+      "p95RefToTest": 0.000001961776651337631,
+      "p95": 0.000001961776651337631,
+      "max": 0.00037256796175372595,
+      "samples": 3847,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15457291532333534,
+        -0.2843210934385556
+       ],
+       "faceA": 895975,
+       "faceB": 223993
+      }
+     },
+     {
+      "plane": "x=-1+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.0000010250257968847783,
+      "p95RefToTest": 0.0000012449100744835532,
+      "p95": 0.0000012449100744835532,
+      "max": 0.000479360500854857,
+      "samples": 3848,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.1543124589037312,
+        -0.28431066088929985
+       ],
+       "faceA": 895988,
+       "faceB": 223997
+      }
+     },
+     {
+      "plane": "x=-0.775",
+      "component": 0,
+      "p95TestToRef": 0.0003243815377252819,
+      "p95RefToTest": 0.0003249295319285694,
+      "p95": 0.0003249295319285694,
+      "max": 0.0007923999050749003,
+      "samples": 3615,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.18257569286041456,
+        -0.23814030783657125
+       ],
+       "faceA": 935304,
+       "faceB": 233826
+      }
+     },
+     {
+      "plane": "x=-0.775+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00015780709708627304,
+      "p95RefToTest": 0.00015982353155863458,
+      "p95": 0.00015982353155863458,
+      "max": 0.0005634619268266412,
+      "samples": 3089,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15763293836296333,
+        -0.2685885277247953
+       ],
+       "faceA": 948823,
+       "faceB": 237205
+      }
+     },
+     {
+      "plane": "y=0.22",
+      "component": 0,
+      "p95TestToRef": 0.00015962085657494058,
+      "p95RefToTest": 0.00017228635398640845,
+      "p95": 0.00017228635398640845,
+      "max": 0.0004552238527944004,
+      "samples": 4060,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.18635730868754835,
+        0.7820114263274994
+       ],
+       "faceA": 935830,
+       "faceB": 233957
+      }
+     },
+     {
+      "plane": "y=0.22+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00023619338621907532,
+      "p95RefToTest": 0.00023226576817096846,
+      "p95": 0.00023619338621907532,
+      "max": 0.0004308833606300901,
+      "samples": 3613,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.15961903893599333,
+        0.7502599624760353
+       ],
+       "faceA": 935119,
+       "faceB": 233779
+      }
+     },
+     {
+      "plane": "y=0",
+      "component": 0,
+      "p95TestToRef": 0.0000012589151813475616,
+      "p95RefToTest": 0.0000017979978850410007,
+      "p95": 0.0000017979978850410007,
+      "max": 0.0004712328633709506,
+      "samples": 5563,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.19221334223140113,
+        0.8132690963058046
+       ],
+       "faceA": 919046,
+       "faceB": 229761
+      }
+     },
+     {
+      "plane": "y=0+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.0000030911508781869813,
+      "p95RefToTest": 0.000003191261046811236,
+      "p95": 0.000003191261046811236,
+      "max": 0.00036849687580057996,
+      "samples": 5125,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.16701760799024412,
+        0.7346409126055573
+       ],
+       "faceA": 918687,
+       "faceB": 229671
+      }
+     },
+     {
+      "plane": "y=-0.3",
+      "component": 0,
+      "p95TestToRef": 0.000002462419294368493,
+      "p95RefToTest": 0.0000026301277904053275,
+      "p95": 0.0000026301277904053275,
+      "max": 0.0004027466707226418,
+      "samples": 5114,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.19619780968256767,
+        0.8523284457377248
+       ],
+       "faceA": 675019,
+       "faceB": 168754
+      }
+     },
+     {
+      "plane": "y=-0.3+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.0000012932270219264667,
+      "p95RefToTest": 0.0000015562855341427656,
+      "p95": 0.0000015562855341427656,
+      "max": 0.00047346025463048156,
+      "samples": 5127,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.16937869225794294,
+        0.820720549195307
+       ],
+       "faceA": 673140,
+       "faceB": 168285
+      }
+     }
+    ],
+    "p95": 0.0003249295319285694,
+    "max": 0.0007923999050749003,
+    "samples": 48807,
+    "worst": {
+     "plane": "x=-0.775",
+     "component": 0,
+     "p95TestToRef": 0.0003243815377252819,
+     "p95RefToTest": 0.0003249295319285694,
+     "p95": 0.0003249295319285694,
+     "max": 0.0007923999050749003,
+     "samples": 3615,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "ref->test",
+      "uv": [
+       0.18257569286041456,
+       -0.23814030783657125
+      ],
+      "faceA": 935304,
+      "faceB": 233826
+     }
+    }
+   },
+   "workVsBaseline": {
+    "rows": [
+     {
+      "plane": "x=-1.3",
+      "component": 0,
+      "p95TestToRef": 0.00012819017495236984,
+      "p95RefToTest": 0.00011793447610797744,
+      "p95": 0.00012819017495236984,
+      "max": 0.00043712996506149526,
+      "samples": 2659,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.15414595058664296,
+        -0.23762420345269886
+       ],
+       "faceA": 29030,
+       "faceB": 225655
+      }
+     },
+     {
+      "plane": "x=-1.3+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00013135007760837765,
+      "p95RefToTest": 0.0001222197488905639,
+      "p95": 0.00013135007760837765,
+      "max": 0.0004086288224560333,
+      "samples": 2259,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.15389227629746677,
+        -0.23761668004468586
+       ],
+       "faceA": 10611,
+       "faceB": 225654
+      }
+     },
+     {
+      "plane": "x=-1",
+      "component": 0,
+      "p95TestToRef": 0.00011880287607358616,
+      "p95RefToTest": 0.00010780098055378166,
+      "p95": 0.00011880287607358616,
+      "max": 0.00037256796175372595,
+      "samples": 2660,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.15457291532333534,
+        -0.2843210934385556
+       ],
+       "faceA": 12908,
+       "faceB": 223993
+      }
+     },
+     {
+      "plane": "x=-1+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00012336417173423522,
+      "p95RefToTest": 0.00011416566016153118,
+      "p95": 0.00012336417173423522,
+      "max": 0.000479360500854857,
+      "samples": 2662,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.1543124589037312,
+        -0.28431066088929985
+       ],
+       "faceA": 8882,
+       "faceB": 223997
+      }
+     },
+     {
+      "plane": "x=-0.775",
+      "component": 0,
+      "p95TestToRef": 0.0003992189097894619,
+      "p95RefToTest": 0.0003524162974780259,
+      "p95": 0.0003992189097894619,
+      "max": 0.0008079029285239615,
+      "samples": 2714,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.18279641528065388,
+        -0.23728951844053717
+       ],
+       "faceA": 11765,
+       "faceB": 233953
+      }
+     },
+     {
+      "plane": "x=-0.775+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00025822110561678853,
+      "p95RefToTest": 0.00019231059294581734,
+      "p95": 0.00025822110561678853,
+      "max": 0.0005767416931688947,
+      "samples": 2782,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.15703637812213767,
+        -0.2700582441355547
+       ],
+       "faceA": 18891,
+       "faceB": 237205
+      }
+     },
+     {
+      "plane": "y=0.22",
+      "component": 0,
+      "p95TestToRef": 0.00026508114145959644,
+      "p95RefToTest": 0.000167653192723555,
+      "p95": 0.00026508114145959644,
+      "max": 0.0004552238527944004,
+      "samples": 3643,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.18635730868754835,
+        0.7820114263274994
+       ],
+       "faceA": 8645,
+       "faceB": 233957
+      }
+     },
+     {
+      "plane": "y=0.22+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00032617727167100663,
+      "p95RefToTest": 0.00026742174375667924,
+      "p95": 0.00032617727167100663,
+      "max": 0.00047486791696144527,
+      "samples": 3119,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.1822931369490204,
+        0.9265262277849174
+       ],
+       "faceA": 234034,
+       "faceB": 11377
+      }
+     },
+     {
+      "plane": "y=0",
+      "component": 0,
+      "p95TestToRef": 0.00010991205826443542,
+      "p95RefToTest": 0.00010757184871841094,
+      "p95": 0.00010991205826443542,
+      "max": 0.0004712328633709506,
+      "samples": 3770,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.19221334223140113,
+        0.8132690963058046
+       ],
+       "faceA": 8315,
+       "faceB": 229761
+      }
+     },
+     {
+      "plane": "y=0+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.0001100089125410852,
+      "p95RefToTest": 0.0001056294358339403,
+      "p95": 0.0001100089125410852,
+      "max": 0.00036849687580057996,
+      "samples": 3550,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.16701760799024412,
+        0.7346409126055573
+       ],
+       "faceA": 3336,
+       "faceB": 229671
+      }
+     },
+     {
+      "plane": "y=-0.3",
+      "component": 0,
+      "p95TestToRef": 0.000114237310224803,
+      "p95RefToTest": 0.00010783776312775573,
+      "p95": 0.000114237310224803,
+      "max": 0.0004027466707226418,
+      "samples": 3541,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.19619780968256767,
+        0.8523284457377248
+       ],
+       "faceA": 29686,
+       "faceB": 168754
+      }
+     },
+     {
+      "plane": "y=-0.3+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00011493034000706157,
+      "p95RefToTest": 0.00011145547725781212,
+      "p95": 0.00011493034000706157,
+      "max": 0.00047346025463048156,
+      "samples": 3545,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.16937869225794294,
+        0.820720549195307
+       ],
+       "faceA": 13299,
+       "faceB": 168285
+      }
+     }
+    ],
+    "p95": 0.0003992189097894619,
+    "max": 0.0008079029285239615,
+    "samples": 36904,
+    "worst": {
+     "plane": "x=-0.775",
+     "component": 0,
+     "p95TestToRef": 0.0003992189097894619,
+     "p95RefToTest": 0.0003524162974780259,
+     "p95": 0.0003992189097894619,
+     "max": 0.0008079029285239615,
+     "samples": 2714,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "test->ref",
+      "uv": [
+       0.18279641528065388,
+       -0.23728951844053717
+      ],
+      "faceA": 11765,
+      "faceB": 233953
+     }
+    }
+   },
+   "workVsDoubled": {
+    "rows": [
+     {
+      "plane": "x=-1.3",
+      "component": 0,
+      "p95TestToRef": 0.00011640231187140377,
+      "p95RefToTest": 0.00011646436899789982,
+      "p95": 0.00011646436899789982,
+      "max": 0.00013777384312553165,
+      "samples": 2667,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.13324223774676106,
+        1.35
+       ],
+       "faceA": 13095,
+       "faceB": 100641
+      }
+     },
+     {
+      "plane": "x=-1.3+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00011911574125867689,
+      "p95RefToTest": 0.00011943870071700097,
+      "p95": 0.00011943870071700097,
+      "max": 0.00014273742771260078,
+      "samples": 2643,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.13391807766686242,
+        1.3463
+       ],
+       "faceA": 13095,
+       "faceB": 100640
+      }
+     },
+     {
+      "plane": "x=-1",
+      "component": 0,
+      "p95TestToRef": 0.00010345223402837988,
+      "p95RefToTest": 0.0001029742615318323,
+      "p95": 0.00010345223402837988,
+      "max": 0.00013306629069479505,
+      "samples": 3423,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15255173478190437,
+        -0.9921874999999999
+       ],
+       "faceA": 1167486,
+       "faceB": 18760
+      }
+     },
+     {
+      "plane": "x=-1+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00011000168752578311,
+      "p95RefToTest": 0.00011030870374341326,
+      "p95": 0.00011030870374341326,
+      "max": 0.0001294637954335482,
+      "samples": 3424,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15253595985554638,
+        -0.9921875
+       ],
+       "faceA": 1167466,
+       "faceB": 18760
+      }
+     },
+     {
+      "plane": "x=-0.775",
+      "component": 0,
+      "p95TestToRef": 0.00010479509105231544,
+      "p95RefToTest": 0.0001034346100377092,
+      "p95": 0.00010479509105231544,
+      "max": 0.0001698553986258228,
+      "samples": 3399,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.15731263335189347,
+        -0.2705348654575929
+       ],
+       "faceA": 30182,
+       "faceB": 948939
+      }
+     },
+     {
+      "plane": "x=-0.775+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00009879227064496918,
+      "p95RefToTest": 0.00009677789951360709,
+      "p95": 0.00009879227064496918,
+      "max": 0.00019119736820026733,
+      "samples": 2793,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.15688023732096124,
+        -0.2705163999801458
+       ],
+       "faceA": 11775,
+       "faceB": 948822
+      }
+     },
+     {
+      "plane": "y=0.22",
+      "component": 0,
+      "p95TestToRef": 0.00011732798452136856,
+      "p95RefToTest": 0.00011760208169796667,
+      "p95": 0.00011760208169796667,
+      "max": 0.00013936432436302822,
+      "samples": 3697,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.1558771756220607,
+        1.1217283158131621
+       ],
+       "faceA": 898756,
+       "faceB": 15422
+      }
+     },
+     {
+      "plane": "y=0.22+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00011587370576752996,
+      "p95RefToTest": 0.0001166947631404285,
+      "p95": 0.0001166947631404285,
+      "max": 0.00014166865998466253,
+      "samples": 3628,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.1701512885617381,
+        0.6957424518673047
+       ],
+       "faceA": 930835,
+       "faceB": 7299
+      }
+     },
+     {
+      "plane": "y=0",
+      "component": 0,
+      "p95TestToRef": 0.00010530189567181104,
+      "p95RefToTest": 0.00010636375480669036,
+      "p95": 0.00010636375480669036,
+      "max": 0.00013168214526931363,
+      "samples": 4861,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.18367205116771745,
+        0.7193278347526623
+       ],
+       "faceA": 918566,
+       "faceB": 7994
+      }
+     },
+     {
+      "plane": "y=0+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.00010517305693553538,
+      "p95RefToTest": 0.00010508817663845388,
+      "p95": 0.00010517305693553538,
+      "max": 0.0001249666678135431,
+      "samples": 4575,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.180904249283025,
+        0.7974198720752366
+       ],
+       "faceA": 919071,
+       "faceB": 7274
+      }
+     },
+     {
+      "plane": "y=-0.3",
+      "component": 0,
+      "p95TestToRef": 0.00010520859305467167,
+      "p95RefToTest": 0.00010545634131152043,
+      "p95": 0.00010545634131152043,
+      "max": 0.00013231614503589434,
+      "samples": 4555,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.15450430444174423,
+        -0.2726562500000001
+       ],
+       "faceA": 723147,
+       "faceB": 18630
+      }
+     },
+     {
+      "plane": "y=-0.3+0.0037",
+      "component": 0,
+      "p95TestToRef": 0.0001075483279438514,
+      "p95RefToTest": 0.00010836736201429802,
+      "p95": 0.00010836736201429802,
+      "max": 0.00013886621519191338,
+      "samples": 4564,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.15478039118322665,
+        -0.27265625000000004
+       ],
+       "faceA": 723188,
+       "faceB": 18630
+      }
+     }
+    ],
+    "p95": 0.00011943870071700097,
+    "max": 0.00019119736820026733,
+    "samples": 44229,
+    "worst": {
+     "plane": "x=-0.775+0.0037",
+     "component": 0,
+     "p95TestToRef": 0.00009879227064496918,
+     "p95RefToTest": 0.00009677789951360709,
+     "p95": 0.00009879227064496918,
+     "max": 0.00019119736820026733,
+     "samples": 2793,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "test->ref",
+      "uv": [
+       0.15688023732096124,
+       -0.2705163999801458
+      ],
+      "faceA": 11775,
+      "faceB": 948822
+     }
+    }
+   }
+  }
+ },
+ "summary": {
+  "passed": 129,
+  "failed": 0,
+  "unverified": 0,
+  "seconds": 156.2
+ }
+}

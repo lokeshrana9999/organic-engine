@@ -1,0 +1,5534 @@
+{
+ "schema": "clay-trial/1",
+ "trial": "sweep",
+ "command": "node scripts/sweep.mjs",
+ "hardware": "Intel(R) Xeon(R) Processor @ 2.60GHz x4, 15.7 GiB, linux 6.18.44-fc-v5705, node v22.24.0, no GPU used",
+ "steps": 101,
+ "mixed": 200,
+ "checks": [
+  {
+   "group": "radius",
+   "name": "101 values forward and back give equal bytes",
+   "pass": true,
+   "requested": 101,
+   "achieved": 101,
+   "unit": "values",
+   "guarantee": "exact"
+  },
+  {
+   "group": "radius",
+   "name": "the scalar has an effect",
+   "pass": true,
+   "requested": "> 25.25",
+   "achieved": 101,
+   "unit": "distinct results",
+   "guarantee": "exact"
+  },
+  {
+   "group": "strength",
+   "name": "101 values forward and back give equal bytes",
+   "pass": true,
+   "requested": 101,
+   "achieved": 101,
+   "unit": "values",
+   "guarantee": "exact"
+  },
+  {
+   "group": "strength",
+   "name": "the scalar has an effect",
+   "pass": true,
+   "requested": "> 25.25",
+   "achieved": 101,
+   "unit": "distinct results",
+   "guarantee": "exact"
+  },
+  {
+   "group": "falloff",
+   "name": "101 values forward and back give equal bytes",
+   "pass": true,
+   "requested": 101,
+   "achieved": 101,
+   "unit": "values",
+   "guarantee": "exact"
+  },
+  {
+   "group": "falloff",
+   "name": "the scalar has an effect",
+   "pass": true,
+   "requested": "> 25.25",
+   "achieved": 101,
+   "unit": "distinct results",
+   "guarantee": "exact"
+  },
+  {
+   "group": "spacing",
+   "name": "101 values forward and back give equal bytes",
+   "pass": true,
+   "requested": 101,
+   "achieved": 101,
+   "unit": "values",
+   "guarantee": "exact"
+  },
+  {
+   "group": "spacing",
+   "name": "the scalar has an effect",
+   "pass": true,
+   "requested": "> 25.25",
+   "achieved": 101,
+   "unit": "distinct results",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget",
+   "name": "101 values forward and back give equal bytes",
+   "pass": true,
+   "requested": 101,
+   "achieved": 101,
+   "unit": "values",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget",
+   "name": "the scalar has an effect",
+   "pass": true,
+   "requested": "> 25.25",
+   "achieved": 101,
+   "unit": "distinct results",
+   "guarantee": "exact"
+  },
+  {
+   "group": "cache",
+   "name": "results without the shared ctx are identical",
+   "pass": true,
+   "requested": 10,
+   "achieved": 10,
+   "unit": "requests",
+   "guarantee": "exact"
+  },
+  {
+   "group": "status",
+   "name": "no unexpected status or exception",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact",
+   "witness": []
+  },
+  {
+   "group": "status",
+   "name": "every ok result passes own topology, budget and edge checks",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact",
+   "witness": []
+  },
+  {
+   "group": "status",
+   "name": "infeasible claims hold when audited",
+   "pass": true,
+   "requested": "0 false claims",
+   "achieved": "0 false; {\"anchor-resolution\":\"0 true 0 false\",\"contact-penetration\":\"10 true 0 false\",\"feature-sampling\":\"13 true 0 false\",\"other\":\"3 true 0 false\"}",
+   "unit": "",
+   "guarantee": "sampled",
+   "witness": []
+  },
+  {
+   "group": "status",
+   "name": "each infeasible case says what it lacks",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  }
+ ],
+ "notes": [
+  "3 infeasible cases with other codes were listed but not audited.",
+  "A sweep observes the listed values only; it says nothing about values in between."
+ ],
+ "data": {
+  "falseClaims": [],
+  "ranges": {
+   "radius": [
+    0.02,
+    0.3
+   ],
+   "strength": [
+    0,
+    0.12
+   ],
+   "falloff": [
+    0.05,
+    1
+   ],
+   "spacing": [
+    0.005,
+    0.2
+   ],
+   "budget": [
+    200,
+    40000
+   ]
+  },
+  "nominal": {
+   "radius": 0.1,
+   "strength": 0.03,
+   "falloff": 0.8,
+   "spacing": 0.05,
+   "budget": 12000
+  },
+  "rows": [
+   {
+    "scalar": "radius",
+    "from": 0.02,
+    "to": 0.3,
+    "values": 202,
+    "ok": 202,
+    "infeasible": 0,
+    "unverified": 0,
+    "unexpected": 0,
+    "distinct": 101,
+    "okRange": "[0,100]"
+   },
+   {
+    "scalar": "strength",
+    "from": 0,
+    "to": 0.12,
+    "values": 202,
+    "ok": 88,
+    "infeasible": 114,
+    "unverified": 0,
+    "unexpected": 0,
+    "distinct": 101,
+    "okRange": "[0,43]"
+   },
+   {
+    "scalar": "falloff",
+    "from": 0.05,
+    "to": 1,
+    "values": 202,
+    "ok": 146,
+    "infeasible": 56,
+    "unverified": 0,
+    "unexpected": 0,
+    "distinct": 101,
+    "okRange": "[28,100]"
+   },
+   {
+    "scalar": "spacing",
+    "from": 0.005,
+    "to": 0.2,
+    "values": 202,
+    "ok": 202,
+    "infeasible": 0,
+    "unverified": 0,
+    "unexpected": 0,
+    "distinct": 101,
+    "okRange": "[0,100]"
+   },
+   {
+    "scalar": "budget",
+    "from": 200,
+    "to": 40000,
+    "values": 202,
+    "ok": 186,
+    "infeasible": 16,
+    "unverified": 0,
+    "unexpected": 0,
+    "distinct": 101,
+    "okRange": "[8,100]"
+   },
+   {
+    "scalar": "paired extremes",
+    "values": 80,
+    "ok": 38,
+    "infeasible": 42,
+    "unverified": 0,
+    "unexpected": 0
+   },
+   {
+    "scalar": "mixed (seed 987654321)",
+    "values": 200,
+    "ok": 104,
+    "infeasible": 96,
+    "unverified": 0,
+    "unexpected": 0
+   }
+  ],
+  "count": {
+   "ok": 966,
+   "infeasible": 324,
+   "unverified": 0,
+   "skipped": 0,
+   "unexpected": 0
+  },
+  "notOk": [
+   {
+    "tag": "strength fwd 44 = 0.05279999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00281 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.05279999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 45 = 0.05399999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00401 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.05399999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 46 = 0.0552",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00521 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0552,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 47 = 0.0564",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00641 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0564,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 48 = 0.0576",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00761 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0576,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 49 = 0.0588",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00881 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0588,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 50 = 0.06",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01001 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.06,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 51 = 0.061200000000000004",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01121 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.061200000000000004,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 52 = 0.062400000000000004",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01241 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.062400000000000004,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 53 = 0.06359999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01361 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.06359999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 54 = 0.0648",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01481 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0648,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 55 = 0.066",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01601 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.066,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 56 = 0.0672",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01721 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0672,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 57 = 0.0684",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01841 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0684,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 58 = 0.0696",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01961 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0696,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 59 = 0.0708",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02081 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0708,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 60 = 0.072",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02201 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.072,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 61 = 0.07319999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02321 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.07319999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 62 = 0.0744",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02441 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0744,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 63 = 0.0756",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02561 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0756,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 64 = 0.0768",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02681 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0768,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 65 = 0.078",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02801 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.078,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 66 = 0.07919999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02921 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.07919999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 67 = 0.08039999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03041 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.08039999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 68 = 0.0816",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03161 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0816,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 69 = 0.0828",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03281 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0828,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 70 = 0.084",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03401 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.084,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 71 = 0.0852",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03521 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0852,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 72 = 0.0864",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03641 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0864,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 73 = 0.0876",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03761 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0876,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 74 = 0.08879999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03881 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.08879999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 75 = 0.09",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04001 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 76 = 0.09119999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04121 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09119999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 77 = 0.0924",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04241 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0924,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 78 = 0.09359999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04361 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09359999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 79 = 0.09480000000000001",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04481 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09480000000000001,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 80 = 0.096",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04601 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.096,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 81 = 0.0972",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04721 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0972,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 82 = 0.0984",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04841 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0984,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 83 = 0.0996",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04961 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0996,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 84 = 0.1008",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1008,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 85 = 0.102",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.102,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 86 = 0.1032",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1032,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 87 = 0.10439999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10439999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 88 = 0.10559999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10559999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 89 = 0.10679999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10679999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 90 = 0.10799999999999998",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10799999999999998,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 91 = 0.1092",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1092,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 92 = 0.1104",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1104,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 93 = 0.1116",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1116,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 94 = 0.1128",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1128,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 95 = 0.114",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.114,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 96 = 0.1152",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1152,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 97 = 0.11639999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.11639999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 98 = 0.1176",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1176,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 99 = 0.11879999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.11879999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength fwd 100 = 0.12",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 100 = 0.12",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 99 = 0.11879999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.11879999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 98 = 0.1176",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1176,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 97 = 0.11639999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.11639999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 96 = 0.1152",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1152,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 95 = 0.114",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.114,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 94 = 0.1128",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1128,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 93 = 0.1116",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1116,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 92 = 0.1104",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1104,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 91 = 0.1092",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1092,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 90 = 0.10799999999999998",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10799999999999998,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 89 = 0.10679999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10679999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 88 = 0.10559999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10559999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 87 = 0.10439999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.10439999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 86 = 0.1032",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1032,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 85 = 0.102",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.102,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 84 = 0.1008",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.1008,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 83 = 0.0996",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04961 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0996,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 82 = 0.0984",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04841 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0984,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 81 = 0.0972",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04721 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0972,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 80 = 0.096",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04601 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.096,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 79 = 0.09480000000000001",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04481 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09480000000000001,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 78 = 0.09359999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04361 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09359999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 77 = 0.0924",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04241 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0924,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 76 = 0.09119999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04121 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09119999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 75 = 0.09",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04001 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.09,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 74 = 0.08879999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03881 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.08879999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 73 = 0.0876",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03761 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0876,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 72 = 0.0864",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03641 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0864,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 71 = 0.0852",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03521 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0852,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 70 = 0.084",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03401 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.084,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 69 = 0.0828",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03281 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0828,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 68 = 0.0816",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03161 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0816,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 67 = 0.08039999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03041 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.08039999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 66 = 0.07919999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02921 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.07919999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 65 = 0.078",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02801 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.078,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 64 = 0.0768",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02681 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0768,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 63 = 0.0756",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02561 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0756,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 62 = 0.0744",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02441 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0744,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 61 = 0.07319999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02321 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.07319999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 60 = 0.072",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02201 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.072,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 59 = 0.0708",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02081 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0708,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 58 = 0.0696",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01961 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0696,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 57 = 0.0684",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01841 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0684,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 56 = 0.0672",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01721 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0672,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 55 = 0.066",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01601 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.066,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 54 = 0.0648",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01481 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0648,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 53 = 0.06359999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01361 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.06359999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 52 = 0.062400000000000004",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01241 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.062400000000000004,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 51 = 0.061200000000000004",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01121 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.061200000000000004,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 50 = 0.06",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01001 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.06,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 49 = 0.0588",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00881 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0588,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 48 = 0.0576",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00761 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0576,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 47 = 0.0564",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00641 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0564,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 46 = 0.0552",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00521 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.0552,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 45 = 0.05399999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00401 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.05399999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "strength back 44 = 0.05279999999999999",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00281 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.05279999999999999,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "falloff fwd 0 = 0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "falloff fwd 1 = 0.059500000000000004",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.001488 du, achieved 0.007814 du; about 287521 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.059500000000000004,
+     "spacing": 0.05
+    },
+    "minTriangles": 287521
+   },
+   {
+    "tag": "falloff fwd 2 = 0.069",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.001725 du, achieved 0.007815 du; about 287521 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.069,
+     "spacing": 0.05
+    },
+    "minTriangles": 287521
+   },
+   {
+    "tag": "falloff fwd 3 = 0.0785",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.001963 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.0785,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff fwd 4 = 0.088",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.0022 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.088,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff fwd 5 = 0.0975",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.002438 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.0975,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff fwd 6 = 0.107",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.002675 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.107,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff fwd 7 = 0.11649999999999999",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.002913 du, achieved 0.007815 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.11649999999999999,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff fwd 8 = 0.126",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00315 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.126,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff fwd 9 = 0.1355",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.003388 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1355,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff fwd 10 = 0.14500000000000002",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.003625 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.14500000000000002,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff fwd 11 = 0.1545",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.003863 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1545,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff fwd 12 = 0.16399999999999998",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.0041 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.16399999999999998,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff fwd 13 = 0.1735",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.004338 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1735,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff fwd 14 = 0.183",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.004575 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.183,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff fwd 15 = 0.1925",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.004813 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1925,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff fwd 16 = 0.202",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00505 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.202,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff fwd 17 = 0.21149999999999997",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.005287 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.21149999999999997,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff fwd 18 = 0.22099999999999997",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.005525 du, achieved 0.011049 du; about 24393 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.22099999999999997,
+     "spacing": 0.05
+    },
+    "minTriangles": 24393
+   },
+   {
+    "tag": "falloff fwd 19 = 0.23049999999999998",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.005763 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.23049999999999998,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 20 = 0.24",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.24,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 21 = 0.2495",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006237 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.2495,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 22 = 0.259",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006475 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.259,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 23 = 0.26849999999999996",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006712 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.26849999999999996,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 24 = 0.27799999999999997",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00695 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.27799999999999997,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 25 = 0.2875",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.007187 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.2875,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 26 = 0.297",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.007425 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.297,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff fwd 27 = 0.3065",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.007663 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.3065,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 27 = 0.3065",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.007663 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.3065,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 26 = 0.297",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.007425 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.297,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 25 = 0.2875",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.007187 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.2875,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 24 = 0.27799999999999997",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00695 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.27799999999999997,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 23 = 0.26849999999999996",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006712 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.26849999999999996,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 22 = 0.259",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006475 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.259,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 21 = 0.2495",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006237 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.2495,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 20 = 0.24",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.006 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.24,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 19 = 0.23049999999999998",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.005763 du, achieved 0.011049 du; about 19991 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.23049999999999998,
+     "spacing": 0.05
+    },
+    "minTriangles": 19991
+   },
+   {
+    "tag": "falloff back 18 = 0.22099999999999997",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.005525 du, achieved 0.011049 du; about 24393 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.22099999999999997,
+     "spacing": 0.05
+    },
+    "minTriangles": 24393
+   },
+   {
+    "tag": "falloff back 17 = 0.21149999999999997",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.005287 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.21149999999999997,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff back 16 = 0.202",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00505 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.202,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff back 15 = 0.1925",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.004813 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1925,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff back 14 = 0.183",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.004575 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.183,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff back 13 = 0.1735",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.004338 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1735,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff back 12 = 0.16399999999999998",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.0041 du, achieved 0.011049 du; about 38341 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.16399999999999998,
+     "spacing": 0.05
+    },
+    "minTriangles": 38341
+   },
+   {
+    "tag": "falloff back 11 = 0.1545",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.003863 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1545,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff back 10 = 0.14500000000000002",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.003625 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.14500000000000002,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff back 9 = 0.1355",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.003388 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.1355,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff back 8 = 0.126",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00315 du, achieved 0.011049 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.126,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff back 7 = 0.11649999999999999",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.002913 du, achieved 0.007815 du; about 74549 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.11649999999999999,
+     "spacing": 0.05
+    },
+    "minTriangles": 74549
+   },
+   {
+    "tag": "falloff back 6 = 0.107",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.002675 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.107,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff back 5 = 0.0975",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.002438 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.0975,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff back 4 = 0.088",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.0022 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.088,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff back 3 = 0.0785",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.001963 du, achieved 0.007815 du; about 145873 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.0785,
+     "spacing": 0.05
+    },
+    "minTriangles": 145873
+   },
+   {
+    "tag": "falloff back 2 = 0.069",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.001725 du, achieved 0.007815 du; about 287521 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.069,
+     "spacing": 0.05
+    },
+    "minTriangles": 287521
+   },
+   {
+    "tag": "falloff back 1 = 0.059500000000000004",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.001488 du, achieved 0.007814 du; about 287521 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.059500000000000004,
+     "spacing": 0.05
+    },
+    "minTriangles": 287521
+   },
+   {
+    "tag": "falloff back 0 = 0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "budget fwd 0 = 200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3127 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget fwd 1 = 598",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 598 triangles is too small: s needs edges of at most 0.02 du, achieved 0.062508 du; about 3127 triangles would do",
+    "budget": 598,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget fwd 2 = 996",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 996 triangles is too small: s needs edges of at most 0.02 du, achieved 0.044199 du; about 3127 triangles would do",
+    "budget": 996,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget fwd 3 = 1394",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1394 triangles is too small: s needs edges of at most 0.02 du, achieved 0.031261 du; about 3127 triangles would do",
+    "budget": 1394,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget fwd 4 = 1792",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1792 triangles is too small: s needs edges of at most 0.02 du, achieved 0.031251 du; about 3127 triangles would do",
+    "budget": 1792,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget fwd 5 = 2190",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 2190 triangles is too small: s needs edges of at most 0.02 du, achieved 0.022108 du; about 3127 triangles would do",
+    "budget": 2190,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget fwd 6 = 2588",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 2588 triangles is too small: s needs edges of at most 0.02 du, achieved 0.022108 du; about 3127 triangles would do",
+    "budget": 2588,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget fwd 7 = 2986",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 2986 triangles is too small: s needs edges of at most 0.02 du, achieved 0.022104 du; about 3127 triangles would do",
+    "budget": 2986,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 7 = 2986",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 2986 triangles is too small: s needs edges of at most 0.02 du, achieved 0.022104 du; about 3127 triangles would do",
+    "budget": 2986,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 6 = 2588",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 2588 triangles is too small: s needs edges of at most 0.02 du, achieved 0.022108 du; about 3127 triangles would do",
+    "budget": 2588,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 5 = 2190",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 2190 triangles is too small: s needs edges of at most 0.02 du, achieved 0.022108 du; about 3127 triangles would do",
+    "budget": 2190,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 4 = 1792",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1792 triangles is too small: s needs edges of at most 0.02 du, achieved 0.031251 du; about 3127 triangles would do",
+    "budget": 1792,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 3 = 1394",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1394 triangles is too small: s needs edges of at most 0.02 du, achieved 0.031261 du; about 3127 triangles would do",
+    "budget": 1394,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 2 = 996",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 996 triangles is too small: s needs edges of at most 0.02 du, achieved 0.044199 du; about 3127 triangles would do",
+    "budget": 996,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 1 = 598",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 598 triangles is too small: s needs edges of at most 0.02 du, achieved 0.062508 du; about 3127 triangles would do",
+    "budget": 598,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "budget back 0 = 200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3127 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes groove radius=0.02 strength=0.12",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01089 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.02,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 9046
+   },
+   {
+    "tag": "extremes stamp radius=0.02 strength=0.12",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00726 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.02,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 6808
+   },
+   {
+    "tag": "extremes groove radius=0.3 strength=0.12",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04998 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.3,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 1519
+   },
+   {
+    "tag": "extremes stamp radius=0.3 strength=0.12",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04998 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.3,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 1533
+   },
+   {
+    "tag": "extremes groove radius=0.02 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00025 du, achieved 0.003906 du; about 5593885 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.02,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 5593885
+   },
+   {
+    "tag": "extremes stamp radius=0.02 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00025 du, achieved 0.002763 du; about 3583196 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.02,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 3583196
+   },
+   {
+    "tag": "extremes groove radius=0.3 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00375 du, achieved 0.015631 du; about 305475 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.3,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 305475
+   },
+   {
+    "tag": "extremes stamp radius=0.3 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00375 du, achieved 0.015631 du; about 307807 triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.3,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 307807
+   },
+   {
+    "tag": "extremes groove radius=0.02 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.004 du, achieved 0.088389 du; about 9046 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.02,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 9046
+   },
+   {
+    "tag": "extremes stamp radius=0.02 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.004 du, achieved 0.088389 du; about 6808 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.02,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 6808
+   },
+   {
+    "tag": "extremes groove radius=0.3 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.06 du, achieved 0.176929 du; about 1519 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.3,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 1519
+   },
+   {
+    "tag": "extremes stamp radius=0.3 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.06 du, achieved 0.176782 du; about 1533 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.3,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 1533
+   },
+   {
+    "tag": "extremes groove strength=0 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "extremes stamp strength=0 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1338502 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1338502
+   },
+   {
+    "tag": "extremes groove strength=0.12 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "extremes stamp strength=0.12 falloff=0.05",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1338502 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1338502
+   },
+   {
+    "tag": "extremes groove strength=0.12 falloff=1",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.0493 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 1,
+     "spacing": 0.05
+    },
+    "minTriangles": 2335
+   },
+   {
+    "tag": "extremes stamp strength=0.12 falloff=1",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04731 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 1,
+     "spacing": 0.05
+    },
+    "minTriangles": 1771
+   },
+   {
+    "tag": "extremes groove strength=0.12 spacing=0.005",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.005
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes stamp strength=0.12 spacing=0.005",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.005
+    },
+    "minTriangles": 3123
+   },
+   {
+    "tag": "extremes groove strength=0.12 spacing=0.2",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.2
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes stamp strength=0.12 spacing=0.2",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.2
+    },
+    "minTriangles": 2444
+   },
+   {
+    "tag": "extremes groove strength=0 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3127 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes stamp strength=0 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3081 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3081
+   },
+   {
+    "tag": "extremes groove strength=0.12 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125041 du; about 3127 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes stamp strength=0.12 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3081 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3081
+   },
+   {
+    "tag": "extremes groove strength=0.12 budget=40000",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 40000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes stamp strength=0.12 budget=40000",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 40000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.12,
+     "falloff": 0.8,
+     "spacing": 0.05
+    },
+    "minTriangles": 3081
+   },
+   {
+    "tag": "extremes groove falloff=0.05 spacing=0.005",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.005
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "extremes stamp falloff=0.05 spacing=0.005",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1375883 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.005
+    },
+    "minTriangles": 1375883
+   },
+   {
+    "tag": "extremes groove falloff=0.05 spacing=0.2",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007814 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.2
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "extremes stamp falloff=0.05 spacing=0.2",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.007813 du; about 965851 (extrapolated) triangles would do",
+    "budget": 12000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.2
+    },
+    "minTriangles": 965851
+   },
+   {
+    "tag": "extremes groove falloff=0.05 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.125003 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "extremes stamp falloff=0.05 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.125003 du; about 1338502 (extrapolated) triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1338502
+   },
+   {
+    "tag": "extremes groove falloff=0.05 budget=40000",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 40000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.003908 du; about 1368499 (extrapolated) triangles would do",
+    "budget": 40000,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1368499
+   },
+   {
+    "tag": "extremes stamp falloff=0.05 budget=40000",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 40000 triangles is too small: s needs edges of at most 0.00125 du, achieved 0.003908 du; about 1338502 (extrapolated) triangles would do",
+    "budget": 40000,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.05,
+     "spacing": 0.05
+    },
+    "minTriangles": 1338502
+   },
+   {
+    "tag": "extremes groove falloff=1 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.025 du, achieved 0.125041 du; about 2335 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 1,
+     "spacing": 0.05
+    },
+    "minTriangles": 2335
+   },
+   {
+    "tag": "extremes stamp falloff=1 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.025 du, achieved 0.125003 du; about 1771 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 1,
+     "spacing": 0.05
+    },
+    "minTriangles": 1771
+   },
+   {
+    "tag": "extremes groove spacing=0.005 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3127 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.005
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes stamp spacing=0.005 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3123 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.005
+    },
+    "minTriangles": 3123
+   },
+   {
+    "tag": "extremes groove spacing=0.2 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.125003 du; about 3127 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.2
+    },
+    "minTriangles": 3127
+   },
+   {
+    "tag": "extremes stamp spacing=0.2 budget=200",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 200 triangles is too small: s needs edges of at most 0.02 du, achieved 0.088424 du; about 2444 triangles would do",
+    "budget": 200,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1,
+     "strength": 0.03,
+     "falloff": 0.8,
+     "spacing": 0.2
+    },
+    "minTriangles": 2444
+   },
+   {
+    "tag": "mixed 2 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 10085 triangles is too small: s needs edges of at most 0.00303 du, achieved 0.011052 du; about 24733 triangles would do",
+    "budget": 10085,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.055213605836033824,
+     "strength": 0.0828656813967973,
+     "falloff": 0.5776866893982515,
+     "spacing": 0.15092880395124667
+    },
+    "minTriangles": 24733
+   },
+   {
+    "tag": "mixed 3 stampring",
+    "status": "infeasible",
+    "code": "display-limits",
+    "message": "display A: the work mesh itself misses a display limit (branch-order: requested 0, achieved 1 changed rays)",
+    "budget": 33738,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.110249262182042,
+     "strength": 0.11109968394041062,
+     "falloff": 0.6021009606891312,
+     "spacing": 0.15399142294889318
+    },
+    "minTriangles": 19641
+   },
+   {
+    "tag": "mixed 7 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 20583 triangles is too small: s needs edges of at most 0.004982 du, achieved 0.011049 du; about 22971 triangles would do",
+    "budget": 20583,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.07693368857726454,
+     "strength": 0.09174775871448218,
+     "falloff": 0.25901884329505265,
+     "spacing": 0.15164005577214995
+    },
+    "minTriangles": 22971
+   },
+   {
+    "tag": "mixed 10 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 8384 triangles is too small: s needs edges of at most 0.006925 du, achieved 0.01563 du; about 18203 triangles would do",
+    "budget": 8384,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.09268589558079839,
+     "strength": 0.04990314035676419,
+     "falloff": 0.7864914556965232,
+     "spacing": 0.03877765973214991
+    },
+    "minTriangles": 18203
+   },
+   {
+    "tag": "mixed 11 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 9972 triangles is too small: s needs edges of at most 0.003112 du, achieved 0.011053 du; about 58740 triangles would do",
+    "budget": 9972,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.10052599732764064,
+     "strength": 0.08648606719449162,
+     "falloff": 0.12382345431251451,
+     "spacing": 0.13011900202371182
+    },
+    "minTriangles": 58740
+   },
+   {
+    "tag": "mixed 12 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 14870 triangles is too small: s needs edges of at most 0.00436 du, achieved 0.015632 du; about 109183 triangles would do",
+    "budget": 14870,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.24631323922425505,
+     "strength": 0.09883662239648401,
+     "falloff": 0.18634609237778932,
+     "spacing": 0.1083868886565324
+    },
+    "minTriangles": 109183
+   },
+   {
+    "tag": "mixed 13 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 25668 triangles is too small: s needs edges of at most 0.001266 du, achieved 0.003907 du; about 36710 triangles would do",
+    "budget": 25668,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.028245170107111334,
+     "strength": 0.06765924509614706,
+     "falloff": 0.4717352490057237,
+     "spacing": 0.17734219596954062
+    },
+    "minTriangles": 36710
+   },
+   {
+    "tag": "mixed 14 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01597 du",
+    "budget": 12455,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.16929508885368702,
+     "strength": 0.06594566392712295,
+     "falloff": 0.3237302376423031,
+     "spacing": 0.12776299485587514
+    },
+    "minTriangles": 10114
+   },
+   {
+    "tag": "mixed 16 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 4021 triangles is too small: s needs edges of at most 0.003274 du, achieved 0.011053 du; about 39878 triangles would do",
+    "budget": 4021,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.056593698207288975,
+     "strength": 0.11640322289429604,
+     "falloff": 0.2314205885864794,
+     "spacing": 0.19578830458340235
+    },
+    "minTriangles": 39878
+   },
+   {
+    "tag": "mixed 18 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 11681,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.0965145799331367,
+     "strength": 0.11025524432770907,
+     "falloff": 0.3579008321743458,
+     "spacing": 0.006424439536640421
+    },
+    "minTriangles": 10161
+   },
+   {
+    "tag": "mixed 21 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1774 triangles is too small: s needs edges of at most 0.008652 du, achieved 0.044209 du; about 38637 triangles would do",
+    "budget": 1774,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.29238567378371955,
+     "strength": 0.012751662069931625,
+     "falloff": 0.11836128497961909,
+     "spacing": 0.04444034585147165
+    },
+    "minTriangles": 38637
+   },
+   {
+    "tag": "mixed 23 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 15716 triangles is too small: s needs edges of at most 0.001176 du, achieved 0.005526 du; about 357904 triangles would do",
+    "budget": 15716,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.06720775812864303,
+     "strength": 0.08558490511961281,
+     "falloff": 0.06996884371619672,
+     "spacing": 0.059158946237294
+    },
+    "minTriangles": 357904
+   },
+   {
+    "tag": "mixed 25 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 26438 triangles is too small: s needs edges of at most 0.001224 du, achieved 0.005526 du; about 355004 triangles would do",
+    "budget": 26438,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.07597189996391535,
+     "strength": 0.02266562939621508,
+     "falloff": 0.1695328922243789,
+     "spacing": 0.1202951577899512
+    },
+    "minTriangles": 355004
+   },
+   {
+    "tag": "mixed 26 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.05 du",
+    "budget": 3625,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.11364840670488774,
+     "strength": 0.11154406528919934,
+     "falloff": 0.6326956519042142,
+     "spacing": 0.13929351060884074
+    },
+    "minTriangles": 3046
+   },
+   {
+    "tag": "mixed 28 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04999 du",
+    "budget": 18154,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.15535204231739042,
+     "strength": 0.10471602288074791,
+     "falloff": 0.5749837248353288,
+     "spacing": 0.16076314680161888
+    },
+    "minTriangles": 2547
+   },
+   {
+    "tag": "mixed 31 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 23032 triangles is too small: s needs edges of at most 0.000763 du, achieved 0.005526 du; about 2203911 (extrapolated) triangles would do",
+    "budget": 23032,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.06975369586609304,
+     "strength": 0.07573308896273374,
+     "falloff": 0.11518465477274731,
+     "spacing": 0.06899082671152429
+    },
+    "minTriangles": 2203911
+   },
+   {
+    "tag": "mixed 33 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 13142 triangles is too small: s needs edges of at most 0.009067 du, achieved 0.015631 du; about 17514 triangles would do",
+    "budget": 13142,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.1626408689562231,
+     "strength": 0.11935645272955298,
+     "falloff": 0.5868118760525249,
+     "spacing": 0.05883044855203479
+    },
+    "minTriangles": 17514
+   },
+   {
+    "tag": "mixed 35 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00479 du",
+    "budget": 8327,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.08412403660826384,
+     "strength": 0.05491474404931068,
+     "falloff": 0.9419457818963565,
+     "spacing": 0.12341130880406127
+    },
+    "minTriangles": 2485
+   },
+   {
+    "tag": "mixed 37 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 213 triangles is too small: s needs edges of at most 0.055974 du, achieved 0.176777 du; about 1435 triangles would do",
+    "budget": 213,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.27758653718978166,
+     "strength": 0.02439208016730845,
+     "falloff": 0.8065851128892974,
+     "spacing": 0.18138194021186793
+    },
+    "minTriangles": 1435
+   },
+   {
+    "tag": "mixed 39 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02428 du",
+    "budget": 18056,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.05380766467191278,
+     "strength": 0.08963016344234347,
+     "falloff": 0.9693785194656812,
+     "spacing": 0.07774078578222543
+    },
+    "minTriangles": 3892
+   },
+   {
+    "tag": "mixed 41 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 25215 triangles is too small: s needs edges of at most 0.001801 du, achieved 0.005526 du; about 110636 triangles would do",
+    "budget": 25215,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.04243753517046571,
+     "strength": 0.04471227935515344,
+     "falloff": 0.1697141987271607,
+     "spacing": 0.056500711330445486
+    },
+    "minTriangles": 110636
+   },
+   {
+    "tag": "mixed 42 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 4575 triangles is too small: s needs edges of at most 0.000861 du, achieved 0.007813 du; about 247727 triangles would do",
+    "budget": 4575,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.035256335027515885,
+     "strength": 0.007354589262977242,
+     "falloff": 0.09766715199220925,
+     "spacing": 0.07487864129594528
+    },
+    "minTriangles": 247727
+   },
+   {
+    "tag": "mixed 46 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 9198 triangles is too small: s needs edges of at most 0.01097 du, achieved 0.022114 du; about 35588 triangles would do",
+    "budget": 9198,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.2727956717647612,
+     "strength": 0.09498997352086007,
+     "falloff": 0.1608568170107901,
+     "spacing": 0.19334936276194642
+    },
+    "minTriangles": 35588
+   },
+   {
+    "tag": "mixed 47 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 4398 triangles is too small: s needs edges of at most 0.014312 du, achieved 0.031252 du; about 7217 triangles would do",
+    "budget": 4398,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.15543723363429304,
+     "strength": 0.037463208893314004,
+     "falloff": 0.9692144601838664,
+     "spacing": 0.18431833077571355
+    },
+    "minTriangles": 7217
+   },
+   {
+    "tag": "mixed 48 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 37244 triangles is too small: s needs edges of at most 0.001323 du, achieved 0.003906 du; about 137138 triangles would do",
+    "budget": 37244,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.02727264910005033,
+     "strength": 0.022432411573827266,
+     "falloff": 0.19410772911505775,
+     "spacing": 0.18810906742932276
+    },
+    "minTriangles": 137138
+   },
+   {
+    "tag": "mixed 49 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12358 triangles is too small: s needs edges of at most 0.014234 du, achieved 0.022114 du; about 16418 triangles would do",
+    "budget": 12358,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.289044027486816,
+     "strength": 0.10969351066276431,
+     "falloff": 0.5183824148378335,
+     "spacing": 0.17194514863658697
+    },
+    "minTriangles": 16418
+   },
+   {
+    "tag": "mixed 50 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02931 du",
+    "budget": 8271,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.23341776117682453,
+     "strength": 0.07929509413428604,
+     "falloff": 0.8012285646749661,
+     "spacing": 0.10781224584090524
+    },
+    "minTriangles": 1960
+   },
+   {
+    "tag": "mixed 53 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 31413 triangles is too small: s needs edges of at most 0.007625 du, achieved 0.011056 du; about 55952 triangles would do",
+    "budget": 31413,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.23227401850745077,
+     "strength": 0.050037920130416746,
+     "falloff": 0.3455548062454909,
+     "spacing": 0.03335307183326222
+    },
+    "minTriangles": 55952
+   },
+   {
+    "tag": "mixed 55 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 15476 triangles is too small: s needs edges of at most 0.002372 du, achieved 0.01105 du; about 149572 triangles would do",
+    "budget": 15476,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.12639944511465726,
+     "strength": 0.05249078884720802,
+     "falloff": 0.1975196074345149,
+     "spacing": 0.1997597415535711
+    },
+    "minTriangles": 149572
+   },
+   {
+    "tag": "mixed 57 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02068 du",
+    "budget": 20678,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.2127680381853133,
+     "strength": 0.07065404618158937,
+     "falloff": 0.4818428203347139,
+     "spacing": 0.13735003337264062
+    },
+    "minTriangles": 3783
+   },
+   {
+    "tag": "mixed 58 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 11101 triangles is too small: s needs edges of at most 0.00715 du, achieved 0.011054 du; about 22900 triangles would do",
+    "budget": 11101,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.11190960376523434,
+     "strength": 0.02541701104491949,
+     "falloff": 0.6725484690745361,
+     "spacing": 0.018290967319626362
+    },
+    "minTriangles": 22900
+   },
+   {
+    "tag": "mixed 62 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04903 du",
+    "budget": 37945,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.2854603354819119,
+     "strength": 0.09900731219910085,
+     "falloff": 0.7994420569390058,
+     "spacing": 0.06947130496730097
+    },
+    "minTriangles": 1463
+   },
+   {
+    "tag": "mixed 63 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 24218 triangles is too small: s needs edges of at most 0.003426 du, achieved 0.007815 du; about 38934 triangles would do",
+    "budget": 24218,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.05527147363871336,
+     "strength": 0.08389607646502555,
+     "falloff": 0.24796498513314874,
+     "spacing": 0.1879188937635627
+    },
+    "minTriangles": 38934
+   },
+   {
+    "tag": "mixed 65 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1809 triangles is too small: s needs edges of at most 0.001724 du, achieved 0.022104 du; about 270731 triangles would do",
+    "budget": 1809,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.09503225901164114,
+     "strength": 0.11015587901696562,
+     "falloff": 0.0725535656674765,
+     "spacing": 0.014884905214421453
+    },
+    "minTriangles": 270731
+   },
+   {
+    "tag": "mixed 69 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 24816 triangles is too small: s needs edges of at most 0.002877 du, achieved 0.007815 du; about 40262 triangles would do",
+    "budget": 24816,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.05710016241297125,
+     "strength": 0.0916883500199765,
+     "falloff": 0.20156583511270582,
+     "spacing": 0.10680140254669823
+    },
+    "minTriangles": 40262
+   },
+   {
+    "tag": "mixed 70 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00763 du",
+    "budget": 13516,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1352022038400173,
+     "strength": 0.05761964452452958,
+     "falloff": 0.7397819322301075,
+     "spacing": 0.18871255716192537
+    },
+    "minTriangles": 1880
+   },
+   {
+    "tag": "mixed 71 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04998 du",
+    "budget": 15334,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.2695341573189944,
+     "strength": 0.11541875638067722,
+     "falloff": 0.6341922360123136,
+     "spacing": 0.18068739917827772
+    },
+    "minTriangles": 2276
+   },
+   {
+    "tag": "mixed 72 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1311 triangles is too small: s needs edges of at most 0.037344 du, achieved 0.062526 du; about 2036 triangles would do",
+    "budget": 1311,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.20935564385727046,
+     "strength": 0.0982245238032192,
+     "falloff": 0.7135093722492457,
+     "spacing": 0.19222211706568487
+    },
+    "minTriangles": 2036
+   },
+   {
+    "tag": "mixed 73 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.0145 du",
+    "budget": 37756,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.1132567335292697,
+     "strength": 0.06449007430113851,
+     "falloff": 0.7565962197491899,
+     "spacing": 0.15831979572190905
+    },
+    "minTriangles": 3219
+   },
+   {
+    "tag": "mixed 76 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 25708 triangles is too small: s needs edges of at most 0.001146 du, achieved 0.003907 du; about 76228 triangles would do",
+    "budget": 25708,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.03580330468714237,
+     "strength": 0.07792859916575252,
+     "falloff": 0.12801503685768695,
+     "spacing": 0.16992691845516675
+    },
+    "minTriangles": 76228
+   },
+   {
+    "tag": "mixed 77 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 23000 triangles is too small: s needs edges of at most 0.010873 du, achieved 0.015625 du; about 25390 triangles would do",
+    "budget": 23000,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.21096096101216968,
+     "strength": 0.11988334894180297,
+     "falloff": 0.2061602981411852,
+     "spacing": 0.12703470099484548
+    },
+    "minTriangles": 25390
+   },
+   {
+    "tag": "mixed 78 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04999 du",
+    "budget": 36792,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.14471373577602206,
+     "strength": 0.11877497809007763,
+     "falloff": 0.9108072171802633,
+     "spacing": 0.15021168696694076
+    },
+    "minTriangles": 1974
+   },
+   {
+    "tag": "mixed 79 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 15090 triangles is too small: s needs edges of at most 0.002663 du, achieved 0.007814 du; about 37510 triangles would do",
+    "budget": 15090,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.027676455592736602,
+     "strength": 0.08500479955226183,
+     "falloff": 0.38489784245612096,
+     "spacing": 0.06770355321699754
+    },
+    "minTriangles": 37510
+   },
+   {
+    "tag": "mixed 80 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 19767 triangles is too small: s needs edges of at most 0.007579 du, achieved 0.01563 du; about 61307 triangles would do",
+    "budget": 19767,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.284155752742663,
+     "strength": 0.051614148672670127,
+     "falloff": 0.28075130278011784,
+     "spacing": 0.1767076912848279
+    },
+    "minTriangles": 61307
+   },
+   {
+    "tag": "mixed 81 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 38818 triangles is too small: s needs edges of at most 0.005707 du, achieved 0.011049 du; about 73602 triangles would do",
+    "budget": 38818,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.2925105256587267,
+     "strength": 0.038066196190193295,
+     "falloff": 0.07803796937223524,
+     "spacing": 0.09228485193918459
+    },
+    "minTriangles": 73602
+   },
+   {
+    "tag": "mixed 83 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 28383 triangles is too small: s needs edges of at most 0.002891 du, achieved 0.007815 du; about 36558 triangles would do",
+    "budget": 28383,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.05201852549798787,
+     "strength": 0.09525153027847409,
+     "falloff": 0.22230572615517302,
+     "spacing": 0.11031909226439894
+    },
+    "minTriangles": 36558
+   },
+   {
+    "tag": "mixed 84 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 6622 triangles is too small: s needs edges of at most 0.019474 du, achieved 0.031253 du; about 6880 triangles would do",
+    "budget": 6622,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.21402272871695455,
+     "strength": 0.04654998052865267,
+     "falloff": 0.9577852642280049,
+     "spacing": 0.09556286353850738
+    },
+    "minTriangles": 6880
+   },
+   {
+    "tag": "mixed 90 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 18324 triangles is too small: s needs edges of at most 0.001824 du, achieved 0.007815 du; about 220307 triangles would do",
+    "budget": 18324,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.08309090090915561,
+     "strength": 0.08911493341438471,
+     "falloff": 0.23105207248590887,
+     "spacing": 0.061492358340183274
+    },
+    "minTriangles": 220307
+   },
+   {
+    "tag": "mixed 91 groove",
+    "status": "infeasible",
+    "code": "display-limits",
+    "message": "display A: the work mesh itself misses a display limit (branch-order: requested 0, achieved 95 changed rays)",
+    "budget": 13678,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.2274452054593712,
+     "strength": 0.0500212681107223,
+     "falloff": 0.36373874120181426,
+     "spacing": 0.1594530391553417
+    },
+    "minTriangles": 7646
+   },
+   {
+    "tag": "mixed 92 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03012 du",
+    "budget": 14168,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.057885718075558534,
+     "strength": 0.08184803634881974,
+     "falloff": 0.7706674342625774,
+     "spacing": 0.08408389024203644
+    },
+    "minTriangles": 4178
+   },
+   {
+    "tag": "mixed 93 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 21141 triangles is too small: s needs edges of at most 0.002312 du, achieved 0.005524 du; about 78346 triangles would do",
+    "budget": 21141,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.05753100563772022,
+     "strength": 0.0013963537104427813,
+     "falloff": 0.1607385828043334,
+     "spacing": 0.16178142807446422
+    },
+    "minTriangles": 78346
+   },
+   {
+    "tag": "mixed 96 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02179 du",
+    "budget": 14523,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.037189759984612464,
+     "strength": 0.0905731797683984,
+     "falloff": 0.6071920215850696,
+     "spacing": 0.19466181591968054
+    },
+    "minTriangles": 3147
+   },
+   {
+    "tag": "mixed 99 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 11836 triangles is too small: s needs edges of at most 0.004343 du, achieved 0.01563 du; about 141930 triangles would do",
+    "budget": 11836,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.2940391024108976,
+     "strength": 0.035588370747864244,
+     "falloff": 0.059082360018510374,
+     "spacing": 0.14654421590501443
+    },
+    "minTriangles": 141930
+   },
+   {
+    "tag": "mixed 102 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 5684 triangles is too small: s needs edges of at most 0.002326 du, achieved 0.015631 du; about 260438 triangles would do",
+    "budget": 5684,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.16445874899625776,
+     "strength": 0.09654515502043068,
+     "falloff": 0.14886760141234845,
+     "spacing": 0.060114279350964354
+    },
+    "minTriangles": 260438
+   },
+   {
+    "tag": "mixed 104 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 17637 triangles is too small: s needs edges of at most 0.002356 du, achieved 0.007814 du; about 59816 triangles would do",
+    "budget": 17637,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.04448798817582428,
+     "strength": 0.09197888413444161,
+     "falloff": 0.21183280217228456,
+     "spacing": 0.12185639711096884
+    },
+    "minTriangles": 59816
+   },
+   {
+    "tag": "mixed 106 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 20285 triangles is too small: s needs edges of at most 0.00192 du, achieved 0.003907 du; about 46508 triangles would do",
+    "budget": 20285,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.02673434288240969,
+     "strength": 0.012079446595162153,
+     "falloff": 0.7559447547770105,
+     "spacing": 0.07011148067656905
+    },
+    "minTriangles": 46508
+   },
+   {
+    "tag": "mixed 108 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 27433 triangles is too small: s needs edges of at most 0.004164 du, achieved 0.011056 du; about 104777 triangles would do",
+    "budget": 27433,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.2276617276202887,
+     "strength": 0.06997122578322887,
+     "falloff": 0.07315613745013252,
+     "spacing": 0.16796945518581197
+    },
+    "minTriangles": 104777
+   },
+   {
+    "tag": "mixed 111 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01921 du",
+    "budget": 12101,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.27021318113431336,
+     "strength": 0.0691828394215554,
+     "falloff": 0.3200875431764871,
+     "spacing": 0.03416182230808772
+    },
+    "minTriangles": 9387
+   },
+   {
+    "tag": "mixed 113 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12120 triangles is too small: s needs edges of at most 0.005198 du, achieved 0.015629 du; about 122932 triangles would do",
+    "budget": 12120,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.2523519309889525,
+     "strength": 0.02744075082242489,
+     "falloff": 0.08238592377165332,
+     "spacing": 0.1289852254348807
+    },
+    "minTriangles": 122932
+   },
+   {
+    "tag": "mixed 114 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 16733 triangles is too small: s needs edges of at most 0.009584 du, achieved 0.015628 du; about 34746 triangles would do",
+    "budget": 16733,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.27425353151746096,
+     "strength": 0.0452777717448771,
+     "falloff": 0.13978923651156946,
+     "spacing": 0.1595978462137282
+    },
+    "minTriangles": 34746
+   },
+   {
+    "tag": "mixed 115 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01789 du",
+    "budget": 23006,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.10630167301744223,
+     "strength": 0.0678764530364424,
+     "falloff": 0.3771059081191197,
+     "spacing": 0.1663320290797856
+    },
+    "minTriangles": 10319
+   },
+   {
+    "tag": "mixed 117 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1372 triangles is too small: s needs edges of at most 0.002582 du, achieved 0.031256 du; about 182059 triangles would do",
+    "budget": 1372,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.12020031062886118,
+     "strength": 0.02920651610009372,
+     "falloff": 0.08593901651911437,
+     "spacing": 0.028756347732851285
+    },
+    "minTriangles": 182059
+   },
+   {
+    "tag": "mixed 118 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 15478 triangles is too small: s needs edges of at most 0.004592 du, achieved 0.015632 du; about 116143 triangles would do",
+    "budget": 15478,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.2698804797977209,
+     "strength": 0.09074328591115773,
+     "falloff": 0.17911629357840864,
+     "spacing": 0.1944236516847741
+    },
+    "minTriangles": 116143
+   },
+   {
+    "tag": "mixed 121 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 25757 triangles is too small: s needs edges of at most 0.005231 du, achieved 0.005525 du; about 37343 triangles would do",
+    "budget": 25757,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.10631874252110719,
+     "strength": 0.004711705008521676,
+     "falloff": 0.5179341080831363,
+     "spacing": 0.07592286639264785
+    },
+    "minTriangles": 37343
+   },
+   {
+    "tag": "mixed 123 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.03038 du",
+    "budget": 31862,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.20576992318965492,
+     "strength": 0.08035555405542254,
+     "falloff": 0.5007928833714687,
+     "spacing": 0.13810463291127237
+    },
+    "minTriangles": 3275
+   },
+   {
+    "tag": "mixed 124 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00324 du",
+    "budget": 8317,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.14991286888718602,
+     "strength": 0.053221489610150455,
+     "falloff": 0.7492118150694296,
+     "spacing": 0.07083672443288379
+    },
+    "minTriangles": 2591
+   },
+   {
+    "tag": "mixed 125 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 24978 triangles is too small: s needs edges of at most 0.002563 du, achieved 0.007816 du; about 295113 triangles would do",
+    "budget": 24978,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.17551163608208295,
+     "strength": 0.030920812105759976,
+     "falloff": 0.1536964335478842,
+     "spacing": 0.011222730429144578
+    },
+    "minTriangles": 295113
+   },
+   {
+    "tag": "mixed 128 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 13986 triangles is too small: s needs edges of at most 0.003459 du, achieved 0.007814 du; about 19342 triangles would do",
+    "budget": 13986,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.026641045715659856,
+     "strength": 0.056879524765536184,
+     "falloff": 0.5193673776928336,
+     "spacing": 0.12992700410657562
+    },
+    "minTriangles": 19342
+   },
+   {
+    "tag": "mixed 131 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1828 triangles is too small: s needs edges of at most 0.009798 du, achieved 0.031251 du; about 13618 triangles would do",
+    "budget": 1828,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.13170743581838903,
+     "strength": 0.00244484419003129,
+     "falloff": 0.7831115845474415,
+     "spacing": 0.04287790928035974
+    },
+    "minTriangles": 13618
+   },
+   {
+    "tag": "mixed 134 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 4668 triangles is too small: s needs edges of at most 0.001657 du, achieved 0.011053 du; about 192714 triangles would do",
+    "budget": 4668,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.07043964222073555,
+     "strength": 0.047814215244725344,
+     "falloff": 0.24758720032405107,
+     "spacing": 0.006823550778208301
+    },
+    "minTriangles": 192714
+   },
+   {
+    "tag": "mixed 140 stamp",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 6996 triangles is too small: s needs edges of at most 0.011184 du, achieved 0.022113 du; about 15122 triangles would do",
+    "budget": 6996,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.23442334003746507,
+     "strength": 0.06693209742195905,
+     "falloff": 0.19083309134002774,
+     "spacing": 0.07183929485152477
+    },
+    "minTriangles": 15122
+   },
+   {
+    "tag": "mixed 141 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 5302 triangles is too small: s needs edges of at most 0.006185 du, achieved 0.031259 du; about 70668 triangles would do",
+    "budget": 5302,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.273998395530507,
+     "strength": 0.07946547836065292,
+     "falloff": 0.23759667851263655,
+     "spacing": 0.0636161421216093
+    },
+    "minTriangles": 70668
+   },
+   {
+    "tag": "mixed 142 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 26966 triangles is too small: s needs edges of at most 0.005442 du, achieved 0.011051 du; about 151836 triangles would do",
+    "budget": 26966,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.29598449835553764,
+     "strength": 0.018524693017825482,
+     "falloff": 0.07354141725227237,
+     "spacing": 0.17984652685117908
+    },
+    "minTriangles": 151836
+   },
+   {
+    "tag": "mixed 145 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02566 du",
+    "budget": 14842,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1208750907331705,
+     "strength": 0.0756435698736459,
+     "falloff": 0.37832069022115317,
+     "spacing": 0.0606581191055011
+    },
+    "minTriangles": 6961
+   },
+   {
+    "tag": "mixed 150 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 34538 triangles is too small: s needs edges of at most 0.002224 du, achieved 0.005526 du; about 67008 triangles would do",
+    "budget": 34538,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.04962126739323139,
+     "strength": 0.08837432180531322,
+     "falloff": 0.17928823714610187,
+     "spacing": 0.05163582836161368
+    },
+    "minTriangles": 67008
+   },
+   {
+    "tag": "mixed 151 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00785 du",
+    "budget": 8213,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.10879142628982663,
+     "strength": 0.057833188315853476,
+     "falloff": 0.8108676884323358,
+     "spacing": 0.11037233638693579
+    },
+    "minTriangles": 3397
+   },
+   {
+    "tag": "mixed 154 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 19057 triangles is too small: s needs edges of at most 0.006854 du, achieved 0.015631 du; about 64166 triangles would do",
+    "budget": 19057,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.2559573415759951,
+     "strength": 0.05146534955129027,
+     "falloff": 0.2818793106242083,
+     "spacing": 0.06324985287617892
+    },
+    "minTriangles": 64166
+   },
+   {
+    "tag": "mixed 159 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 12874 triangles is too small: s needs edges of at most 0.002216 du, achieved 0.007815 du; about 95328 triangles would do",
+    "budget": 12874,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.06887272193096577,
+     "strength": 0.05724478852003813,
+     "falloff": 0.1286874962155707,
+     "spacing": 0.02119583728956059
+    },
+    "minTriangles": 95328
+   },
+   {
+    "tag": "mixed 160 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 31100 triangles is too small: s needs edges of at most 0.001751 du, achieved 0.003907 du; about 115861 triangles would do",
+    "budget": 31100,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.05138860167004168,
+     "strength": 0.007840225081890822,
+     "falloff": 0.3586121792322956,
+     "spacing": 0.0792849854240194
+    },
+    "minTriangles": 115861
+   },
+   {
+    "tag": "mixed 163 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 1095 triangles is too small: s needs edges of at most 0.007404 du, achieved 0.022105 du; about 7672 triangles would do",
+    "budget": 1095,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.03231178019195795,
+     "strength": 0.05658130765892565,
+     "falloff": 0.916551445540972,
+     "spacing": 0.08077364614582622
+    },
+    "minTriangles": 7672
+   },
+   {
+    "tag": "mixed 165 stampring",
+    "status": "infeasible",
+    "code": "display-limits",
+    "message": "display A: the work mesh itself misses a display limit (branch-order: requested 0, achieved 4 changed rays)",
+    "budget": 36307,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.04162122399546206,
+     "strength": 0.07455860523506999,
+     "falloff": 0.768097571132239,
+     "spacing": 0.13510676371399313
+    },
+    "minTriangles": 15099
+   },
+   {
+    "tag": "mixed 166 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 8463 triangles is too small: s needs edges of at most 0.003541 du, achieved 0.015632 du; about 222578 triangles would do",
+    "budget": 8463,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.2370895856618881,
+     "strength": 0.08085980859585105,
+     "falloff": 0.05974672872107476,
+     "spacing": 0.15851406223955566
+    },
+    "minTriangles": 222578
+   },
+   {
+    "tag": "mixed 167 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 13342 triangles is too small: s needs edges of at most 0.014575 du, achieved 0.015628 du; about 19086 triangles would do",
+    "budget": 13342,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.2831852422095835,
+     "strength": 0.0005948311742395162,
+     "falloff": 0.20586695736274124,
+     "spacing": 0.13256464658421466
+    },
+    "minTriangles": 19086
+   },
+   {
+    "tag": "mixed 170 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04555 du",
+    "budget": 6799,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.18937694346532222,
+     "strength": 0.0955374205391854,
+     "falloff": 0.7882382259238512,
+     "spacing": 0.1501765706727747
+    },
+    "minTriangles": 2751
+   },
+   {
+    "tag": "mixed 171 groove",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 19638 triangles is too small: s needs edges of at most 0.002258 du, achieved 0.007815 du; about 183173 triangles would do",
+    "budget": 19638,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.12081397086381912,
+     "strength": 0.034693341823294754,
+     "falloff": 0.07475206356029958,
+     "spacing": 0.02611383680137806
+    },
+    "minTriangles": 183173
+   },
+   {
+    "tag": "mixed 177 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00497 du",
+    "budget": 30164,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.2939440874196589,
+     "strength": 0.05494767433963716,
+     "falloff": 0.7305035351775587,
+     "spacing": 0.19407938948017547
+    },
+    "minTriangles": 1375
+   },
+   {
+    "tag": "mixed 178 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.01674 du",
+    "budget": 27636,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.0957878251094371,
+     "strength": 0.06672399351373315,
+     "falloff": 0.5537501936662012,
+     "spacing": 0.17236681839451196
+    },
+    "minTriangles": 3824
+   },
+   {
+    "tag": "mixed 181 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 3212 triangles is too small: s needs edges of at most 0.008169 du, achieved 0.022099 du; about 12689 triangles would do",
+    "budget": 3212,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.11812671719118951,
+     "strength": 0.03429929877631366,
+     "falloff": 0.2766050852369517,
+     "spacing": 0.036563030729303135
+    },
+    "minTriangles": 12689
+   },
+   {
+    "tag": "mixed 182 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02959 du",
+    "budget": 26461,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.2442349015921354,
+     "strength": 0.07957357783801854,
+     "falloff": 0.6673336276551709,
+     "spacing": 0.1960666031658184
+    },
+    "minTriangles": 2380
+   },
+   {
+    "tag": "mixed 186 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 19502 triangles is too small: s needs edges of at most 0.000196 du, achieved 0.003906 du; about 16189033 (extrapolated) triangles would do",
+    "budget": 19502,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.03479913620278239,
+     "strength": 0.016408700896427035,
+     "falloff": 0.05940327378921211,
+     "spacing": 0.006758810194442049
+    },
+    "minTriangles": 16189033
+   },
+   {
+    "tag": "mixed 187 ridge",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 20162 triangles is too small: s needs edges of at most 0.003613 du, achieved 0.011054 du; about 253964 triangles would do",
+    "budget": 20162,
+    "stroke": {
+     "id": "s",
+     "kind": "ridge",
+     "radius": 0.26072941915132103,
+     "strength": 0.018219379317015408,
+     "falloff": 0.05542934354161844,
+     "spacing": 0.0362663383083418
+    },
+    "minTriangles": 253964
+   },
+   {
+    "tag": "mixed 188 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.00381 du",
+    "budget": 29677,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.1166356765013188,
+     "strength": 0.053797452896833416,
+     "falloff": 0.9494224622496403,
+     "spacing": 0.14832308219512924
+    },
+    "minTriangles": 2752
+   },
+   {
+    "tag": "mixed 190 stamp",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.02925 du",
+    "budget": 6691,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "dimple",
+     "radius": 0.2805854035075754,
+     "strength": 0.07923106256872416,
+     "falloff": 0.6259403683361597,
+     "spacing": 0.11088896578410641
+    },
+    "minTriangles": 2603
+   },
+   {
+    "tag": "mixed 192 groove",
+    "status": "infeasible",
+    "code": "contact-penetration",
+    "message": "Front / back: penetration of 0.04014 du",
+    "budget": 5482,
+    "stroke": {
+     "id": "s",
+     "kind": "groove",
+     "radius": 0.11840266995131969,
+     "strength": 0.09012846549041569,
+     "falloff": 0.9394263447960839,
+     "spacing": 0.04827691974933259
+    },
+    "minTriangles": 2810
+   },
+   {
+    "tag": "mixed 194 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 18803 triangles is too small: s needs edges of at most 0.004647 du, achieved 0.015625 du; about 64064 triangles would do",
+    "budget": 18803,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.15301852997392415,
+     "strength": 0.09201594793237745,
+     "falloff": 0.319644020521082,
+     "spacing": 0.012701972102513538
+    },
+    "minTriangles": 64064
+   },
+   {
+    "tag": "mixed 197 stampring",
+    "status": "infeasible",
+    "code": "feature-sampling",
+    "message": "budget of 411 triangles is too small: s needs edges of at most 0.000843 du, achieved 0.044203 du; about 281749 triangles would do",
+    "budget": 411,
+    "stroke": {
+     "id": "s",
+     "kind": "stamp",
+     "stamp": "ring",
+     "radius": 0.05018429659307003,
+     "strength": 0.09530811955220997,
+     "falloff": 0.17687090912368147,
+     "spacing": 0.1536667007103097
+    },
+    "minTriangles": 281749
+   }
+  ],
+  "faults": []
+ },
+ "summary": {
+  "passed": 15,
+  "failed": 0,
+  "unverified": 0,
+  "seconds": 309
+ }
+}

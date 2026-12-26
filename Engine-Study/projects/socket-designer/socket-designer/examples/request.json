@@ -1,0 +1,7 @@
+{
+  "flex": { "amplitude": 1, "rockDeg": 0.5 },
+  "correspondence": "auto",
+  "sampling": 1,
+  "wall": { "mode": "lining", "thickness": 1.5 },
+  "validation": "full"
+}

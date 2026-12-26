@@ -1,0 +1,3 @@
+// Volume and crossings of the hood and ribbon in closed and nearly closed lifts.
+import { assess } from '../src/check/assess.js'; import { make } from '../verify/jobs.mjs';
+for (const stance of ['rest', 'narrow', 'wide', 'right-lift', 'left-lift', 'stride']) for (const a of [0, 0.15, 1]) { const o = assess(make({ stance, a })), q = o.checks.retention; console.log(stance, a, o.status, o.reasons.map((r) => r.message.slice(0, 80)).join(), 'S-H', (100 * q['S-H'].volumeDrift).toFixed(2), (100 * q['S-H'].lengthDrift).toFixed(2), 'R-1', (100 * q['R-1'].volumeDrift).toFixed(2), 'I-5', (100 * q['I-5'].volumeDrift).toFixed(2)); }

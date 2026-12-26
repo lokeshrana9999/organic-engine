@@ -1,0 +1,22 @@
+{
+  "name": "leaf-curling-studio",
+  "version": "1.0.0",
+  "description": "Pose a long leaf around a branch: length-exact routing core, 3D editor and independent verifier.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "exports": { ".": "./core/index.js" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "verify": "node verify/verify.mjs",
+    "transfer": "node verify/transfer.mjs",
+    "bench": "node verify/bench.mjs",
+    "bundle": "node tools/bundle.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "three": "0.188.0"
+  }
+}

@@ -1,0 +1,1418 @@
+{
+  "schema": "gasket-closure-transfer-report",
+  "version": "1.0.0",
+  "node": "v22.24.0",
+  "platform": "linux x64",
+  "total": 6,
+  "matched": 6,
+  "firstFailure": null,
+  "results": [
+    {
+      "id": "corner-closed",
+      "fixture": "examples/transfer/corner-closed.json",
+      "parameters": {
+        "variant": "closed",
+        "scale": 1,
+        "seed": 20251
+      },
+      "policy": {},
+      "reproduce": "node transfer/run-transfer.mjs --only corner-closed",
+      "expected": {
+        "verdict": "closed",
+        "path": "sealed",
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "defect": null,
+        "reason": "Both sides use the same mating sheet over the whole strip, with different exact subdivisions."
+      },
+      "outcome": "match",
+      "triangles": 2702,
+      "ms": 599.964645,
+      "observed": {
+        "verdict": "closed",
+        "path": "sealed",
+        "reasons": [
+          {
+            "code": "closed",
+            "message": "certified contact covers the span and separates inside from outside",
+            "count": 679
+          }
+        ],
+        "counts": {
+          "broadPairs": 29133,
+          "narrowPairs": 9900,
+          "separated": 3479,
+          "allowedContact": 679,
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0,
+          "neighbourPairs": 19233,
+          "impliedTouches": 5742,
+          "subToleranceGaps": 0
+        },
+        "fraction": 1,
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "interruptions": [],
+        "numericalFailures": 0
+      },
+      "mismatches": [],
+      "witnesses": [
+        {
+          "event": 0,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            329,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8260095363381954
+          ]
+        },
+        {
+          "event": 1,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            535,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8130563173026978
+          ]
+        },
+        {
+          "event": 2,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            383,
+            2009
+          ],
+          "s": [
+            0.7991431216725857,
+            0.8194459494962735
+          ]
+        },
+        {
+          "event": 3,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2009,
+            2430
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 4,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            131,
+            2312
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 5,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2312,
+            2597
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 6,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            94,
+            2597
+          ],
+          "s": [
+            0.8149629677344269,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 7,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            226,
+            1906
+          ],
+          "s": [
+            0.8035858143056817,
+            0.8386801598463508
+          ]
+        },
+        {
+          "event": 8,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            516,
+            1959
+          ],
+          "s": [
+            0.7871364824929044,
+            0.8098312297316377
+          ]
+        },
+        {
+          "event": 9,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            2578
+          ],
+          "s": [
+            1.205782291190421,
+            1.2104076496970946
+          ]
+        },
+        {
+          "event": 10,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            910
+          ],
+          "s": [
+            1.2011569326837475,
+            1.206298437792544
+          ]
+        },
+        {
+          "event": 11,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            197,
+            436
+          ],
+          "s": [
+            1.1919062156704006,
+            1.2031001662098455
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner-defect",
+      "fixture": "examples/transfer/corner-defect.json",
+      "parameters": {
+        "variant": "defect",
+        "scale": 1,
+        "seed": 20251
+      },
+      "policy": {},
+      "reproduce": "node transfer/run-transfer.mjs --only corner-defect",
+      "expected": {
+        "verdict": "open",
+        "path": "leak",
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "reason": "Side A is lifted by 0.003 on one row at the middle of the corner and returns to the sheet 0.006 to either side. The slit crosses the whole contact strip.",
+        "defect": {
+          "kind": "open",
+          "s": [
+            0.6523246338171443,
+            0.6643382671883351
+          ],
+          "tol": 0.0002,
+          "width": 0.012013633371190768
+        }
+      },
+      "outcome": "match",
+      "triangles": 2702,
+      "ms": 574.631559,
+      "observed": {
+        "verdict": "open",
+        "path": "leak",
+        "reasons": [
+          {
+            "code": "leak-route",
+            "message": "a contact-free route connects inside and outside",
+            "count": 1
+          },
+          {
+            "code": "coverage-interruption",
+            "message": "contact is interrupted along the seam, longest stretch 0.0120 du",
+            "count": 1
+          }
+        ],
+        "counts": {
+          "broadPairs": 28994,
+          "narrowPairs": 9761,
+          "separated": 3643,
+          "allowedContact": 605,
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0,
+          "neighbourPairs": 19233,
+          "impliedTouches": 5513,
+          "subToleranceGaps": 0
+        },
+        "fraction": 0.9911519922220602,
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "interruptions": [
+          {
+            "s0": 0.6523207693343668,
+            "s1": 0.6642987822269025,
+            "length": 0.01197801289253575,
+            "class": "open",
+            "nearEnd": null
+          }
+        ],
+        "numericalFailures": 0
+      },
+      "mismatches": [],
+      "witnesses": [
+        {
+          "event": 0,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            329,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8260095363381954
+          ]
+        },
+        {
+          "event": 1,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            535,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8130563173026978
+          ]
+        },
+        {
+          "event": 2,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            383,
+            2009
+          ],
+          "s": [
+            0.7991431216725857,
+            0.8194459494962735
+          ]
+        },
+        {
+          "event": 3,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2009,
+            2430
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 4,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            131,
+            2312
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 5,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2312,
+            2597
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 6,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            94,
+            2597
+          ],
+          "s": [
+            0.8149629677344269,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 7,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            226,
+            1906
+          ],
+          "s": [
+            0.8035858143056817,
+            0.8386801598463508
+          ]
+        },
+        {
+          "event": 8,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            516,
+            1959
+          ],
+          "s": [
+            0.7871364824929044,
+            0.8098312297316377
+          ]
+        },
+        {
+          "event": 9,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            2578
+          ],
+          "s": [
+            1.205782291190421,
+            1.2104076496970946
+          ]
+        },
+        {
+          "event": 10,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            910
+          ],
+          "s": [
+            1.2011569326837475,
+            1.206298437792544
+          ]
+        },
+        {
+          "event": 11,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            197,
+            436
+          ],
+          "s": [
+            1.1919062156704006,
+            1.2031001662098455
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner-defect-x100",
+      "fixture": "examples/transfer/corner-defect-x100.json",
+      "parameters": {
+        "variant": "defect",
+        "scale": 100,
+        "seed": 20251
+      },
+      "policy": {},
+      "reproduce": "node transfer/run-transfer.mjs --only corner-defect-x100",
+      "expected": {
+        "verdict": "open",
+        "path": "leak",
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "reason": "Side A is lifted by 0.003 on one row at the middle of the corner and returns to the sheet 0.006 to either side. The slit crosses the whole contact strip. All lengths are 100 times larger.",
+        "defect": {
+          "kind": "open",
+          "s": [
+            65.23246338171444,
+            66.43382671883352
+          ],
+          "tol": 0.02,
+          "width": 1.2013633371190764
+        }
+      },
+      "outcome": "match",
+      "triangles": 2702,
+      "ms": 345.7799359999999,
+      "observed": {
+        "verdict": "open",
+        "path": "leak",
+        "reasons": [
+          {
+            "code": "leak-route",
+            "message": "a contact-free route connects inside and outside",
+            "count": 1
+          },
+          {
+            "code": "coverage-interruption",
+            "message": "contact is interrupted along the seam, longest stretch 1.20 du",
+            "count": 1
+          }
+        ],
+        "counts": {
+          "broadPairs": 28994,
+          "narrowPairs": 9761,
+          "separated": 3643,
+          "allowedContact": 605,
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0,
+          "neighbourPairs": 19233,
+          "impliedTouches": 5513,
+          "subToleranceGaps": 0
+        },
+        "fraction": 0.9911519922220658,
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "interruptions": [
+          {
+            "s0": 65.23207693343798,
+            "s1": 66.42987822269076,
+            "length": 1.19780128925278,
+            "class": "open",
+            "nearEnd": null
+          }
+        ],
+        "numericalFailures": 0
+      },
+      "mismatches": [],
+      "witnesses": [
+        {
+          "event": 0,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            329,
+            2255
+          ],
+          "s": [
+            79.71824805056197,
+            82.60095363381929
+          ]
+        },
+        {
+          "event": 1,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            535,
+            2255
+          ],
+          "s": [
+            79.71824805056197,
+            81.30563173026951
+          ]
+        },
+        {
+          "event": 2,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            383,
+            2009
+          ],
+          "s": [
+            79.91431216725826,
+            81.94459494962769
+          ]
+        },
+        {
+          "event": 3,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2009,
+            2430
+          ],
+          "s": [
+            80.46437127494644,
+            84.1466436049292
+          ]
+        },
+        {
+          "event": 4,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            131,
+            2312
+          ],
+          "s": [
+            80.46437127494644,
+            84.1466436049292
+          ]
+        },
+        {
+          "event": 5,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2312,
+            2597
+          ],
+          "s": [
+            80.46437127494644,
+            84.01685326046874
+          ]
+        },
+        {
+          "event": 6,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            94,
+            2597
+          ],
+          "s": [
+            81.49629677344257,
+            84.01685326046874
+          ]
+        },
+        {
+          "event": 7,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            226,
+            1906
+          ],
+          "s": [
+            80.35858143056768,
+            83.86801598463401
+          ]
+        },
+        {
+          "event": 8,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            516,
+            1959
+          ],
+          "s": [
+            78.71364824929078,
+            80.98312297316423
+          ]
+        },
+        {
+          "event": 9,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            2578
+          ],
+          "s": [
+            120.57822911904145,
+            121.04076496970853
+          ]
+        },
+        {
+          "event": 10,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            910
+          ],
+          "s": [
+            120.11569326837436,
+            120.62984377925405
+          ]
+        },
+        {
+          "event": 11,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            197,
+            436
+          ],
+          "s": [
+            119.19062156704018,
+            120.31001662098429
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner-hairline",
+      "fixture": "examples/transfer/corner-hairline.json",
+      "parameters": {
+        "variant": "hairline",
+        "scale": 1,
+        "seed": 20251
+      },
+      "policy": {},
+      "reproduce": "node transfer/run-transfer.mjs --only corner-hairline",
+      "expected": {
+        "verdict": "open",
+        "path": "leak",
+        "codes": [
+          "sub-tolerance-gap"
+        ],
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "defect": {
+          "kind": "open",
+          "s": [
+            0.5481913296074858,
+            0.7682861687975485
+          ],
+          "tol": 0.0002,
+          "width": 0.22009483919006267
+        },
+        "reason": "All contact nodes of side A inside the region are lifted by 5e-7. That is below the uncertainty of 5e-6 but a positive gap in exact coordinates."
+      },
+      "outcome": "match",
+      "triangles": 2702,
+      "ms": 342.965698,
+      "observed": {
+        "verdict": "open",
+        "path": "leak",
+        "reasons": [
+          {
+            "code": "leak-route",
+            "message": "a contact-free route connects inside and outside",
+            "count": 1
+          },
+          {
+            "code": "coverage-interruption",
+            "message": "contact is interrupted along the seam, longest stretch 0.220 du",
+            "count": 1
+          },
+          {
+            "code": "sub-tolerance-gap",
+            "message": "certified positive gap smaller than the measurement uncertainty",
+            "count": 1331
+          }
+        ],
+        "counts": {
+          "broadPairs": 29133,
+          "narrowPairs": 9900,
+          "separated": 4810,
+          "allowedContact": 490,
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0,
+          "neighbourPairs": 19233,
+          "impliedTouches": 4600,
+          "subToleranceGaps": 1331
+        },
+        "fraction": 0.8374440258679395,
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "interruptions": [
+          {
+            "s0": 0.5481898636823127,
+            "s1": 0.7682504245203207,
+            "length": 0.22006056083800796,
+            "class": "open",
+            "nearEnd": null
+          }
+        ],
+        "numericalFailures": 0
+      },
+      "mismatches": [],
+      "witnesses": [
+        {
+          "event": 0,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            329,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8260095363381954
+          ]
+        },
+        {
+          "event": 1,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            535,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8130563173026978
+          ]
+        },
+        {
+          "event": 2,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            383,
+            2009
+          ],
+          "s": [
+            0.7991431216725857,
+            0.8194459494962735
+          ]
+        },
+        {
+          "event": 3,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2009,
+            2430
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 4,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            131,
+            2312
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 5,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            2312,
+            2597
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 6,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            94,
+            2597
+          ],
+          "s": [
+            0.8149629677344269,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 7,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            226,
+            1906
+          ],
+          "s": [
+            0.8035858143056817,
+            0.8386801598463508
+          ]
+        },
+        {
+          "event": 8,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            516,
+            1959
+          ],
+          "s": [
+            0.7871364824929044,
+            0.8098312297316377
+          ]
+        },
+        {
+          "event": 9,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            2578
+          ],
+          "s": [
+            1.205782291190421,
+            1.2104076496970946
+          ]
+        },
+        {
+          "event": 10,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            436,
+            910
+          ],
+          "s": [
+            1.2011569326837475,
+            1.206298437792544
+          ]
+        },
+        {
+          "event": 11,
+          "class": "allowed-contact",
+          "code": "contact",
+          "triangles": [
+            197,
+            436
+          ],
+          "s": [
+            1.1919062156704006,
+            1.2031001662098455
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner-hairline-measured",
+      "fixture": "examples/transfer/corner-hairline.json",
+      "parameters": {
+        "variant": "hairline",
+        "scale": 1,
+        "seed": 20251
+      },
+      "policy": {
+        "mode": "measured"
+      },
+      "reproduce": "node transfer/run-transfer.mjs --only corner-hairline-measured",
+      "expected": {
+        "verdict": "unresolved",
+        "path": "unresolved",
+        "codes": [
+          "sub-tolerance"
+        ],
+        "defect": null,
+        "reason": "The same file read as measured data: a gap of 5e-7 lies inside the uncertainty of 5e-6, so it is neither contact nor a proven gap."
+      },
+      "outcome": "match",
+      "triangles": 2702,
+      "ms": 1011.8297190000001,
+      "observed": {
+        "verdict": "unresolved",
+        "path": "unresolved",
+        "reasons": [
+          {
+            "code": "coverage-uncertain",
+            "message": "contact along part of the seam could not be certified",
+            "count": 1
+          },
+          {
+            "code": "thin-channel",
+            "message": "sealing cells stay undecided after 5 refinements",
+            "count": 51958
+          },
+          {
+            "code": "sub-tolerance",
+            "message": "geometry closer than the measurement uncertainty",
+            "count": 1851
+          }
+        ],
+        "counts": {
+          "broadPairs": 29133,
+          "narrowPairs": 9900,
+          "separated": 3479,
+          "allowedContact": 0,
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 1851,
+          "neighbourPairs": 19233,
+          "impliedTouches": 4570,
+          "subToleranceGaps": 0
+        },
+        "fraction": 0,
+        "endpoints": {
+          "start": false,
+          "end": false
+        },
+        "interruptions": [
+          {
+            "s0": 0,
+            "s1": 1.3537525274785103,
+            "length": 1.3537525274785103,
+            "class": "unresolved",
+            "nearEnd": "start"
+          }
+        ],
+        "numericalFailures": 0
+      },
+      "mismatches": [],
+      "witnesses": [
+        {
+          "event": 0,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            329,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8260095363381954
+          ]
+        },
+        {
+          "event": 1,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            535,
+            2255
+          ],
+          "s": [
+            0.7971824805056161,
+            0.8130563173026978
+          ]
+        },
+        {
+          "event": 2,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            383,
+            2009
+          ],
+          "s": [
+            0.7991431216725857,
+            0.8194459494962735
+          ]
+        },
+        {
+          "event": 3,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            2009,
+            2430
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 4,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            131,
+            2312
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8414664360492811
+          ]
+        },
+        {
+          "event": 5,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            2312,
+            2597
+          ],
+          "s": [
+            0.8046437127494614,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 6,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            94,
+            2597
+          ],
+          "s": [
+            0.8149629677344269,
+            0.8401685326046866
+          ]
+        },
+        {
+          "event": 7,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            226,
+            1906
+          ],
+          "s": [
+            0.8035858143056817,
+            0.8386801598463508
+          ]
+        },
+        {
+          "event": 8,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            516,
+            1959
+          ],
+          "s": [
+            0.7871364824929044,
+            0.8098312297316377
+          ]
+        },
+        {
+          "event": 9,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            436,
+            2578
+          ],
+          "s": [
+            1.205782291190421,
+            1.2104076496970946
+          ]
+        },
+        {
+          "event": 10,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            436,
+            910
+          ],
+          "s": [
+            1.2011569326837475,
+            1.206298437792544
+          ]
+        },
+        {
+          "event": 11,
+          "class": "unresolved",
+          "code": "sub-tolerance",
+          "triangles": [
+            197,
+            436
+          ],
+          "s": [
+            1.1919062156704006,
+            1.2031001662098455
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner-crossing",
+      "fixture": "examples/transfer/corner-crossing.json",
+      "parameters": {
+        "variant": "crossing",
+        "scale": 1,
+        "seed": 20251
+      },
+      "policy": {},
+      "reproduce": "node transfer/run-transfer.mjs --only corner-crossing",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "transversal"
+        ],
+        "defect": {
+          "kind": "crossing",
+          "s": [
+            0.6523246338171443,
+            0.6643382671883351
+          ],
+          "tol": 0.0002,
+          "width": 0.012013633371190768
+        },
+        "reason": "On the middle row the rims of side A are lifted by 0.004 while its inner nodes are pushed 0.004 below the sheet. The faces between them cut through side B."
+      },
+      "outcome": "match",
+      "triangles": 2702,
+      "ms": 378.2058199999997,
+      "observed": {
+        "verdict": "fault",
+        "path": "leak",
+        "reasons": [
+          {
+            "code": "passed-through",
+            "message": "a sealing face lies beyond the opposing face, inside its material",
+            "count": 55
+          },
+          {
+            "code": "coplanar-side-flip",
+            "message": "surfaces swap sides through a shared point, line or plane",
+            "count": 24
+          },
+          {
+            "code": "transversal",
+            "message": "triangles pass through each other",
+            "count": 12
+          },
+          {
+            "code": "leak-route",
+            "message": "a contact-free route connects inside and outside",
+            "count": 1
+          },
+          {
+            "code": "coverage-uncertain",
+            "message": "contact along part of the seam could not be certified",
+            "count": 1
+          },
+          {
+            "code": "sub-tolerance-gap",
+            "message": "certified positive gap smaller than the measurement uncertainty",
+            "count": 2
+          }
+        ],
+        "counts": {
+          "broadPairs": 28991,
+          "narrowPairs": 9758,
+          "separated": 3632,
+          "allowedContact": 599,
+          "crossing": 91,
+          "invalidCoincidence": 0,
+          "unresolved": 0,
+          "neighbourPairs": 19233,
+          "impliedTouches": 5491,
+          "subToleranceGaps": 2
+        },
+        "fraction": 0.9911519922220602,
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "interruptions": [
+          {
+            "s0": 0.6523207693343668,
+            "s1": 0.6642987822269025,
+            "length": 0.01197801289253575,
+            "class": "unresolved",
+            "nearEnd": null
+          }
+        ],
+        "numericalFailures": 0
+      },
+      "mismatches": [],
+      "witnesses": [
+        {
+          "event": 271,
+          "class": "crossing",
+          "code": "coplanar-side-flip",
+          "triangles": [
+            343,
+            434
+          ],
+          "s": [
+            0.6643340487768591,
+            0.6643341429712323
+          ]
+        },
+        {
+          "event": 272,
+          "class": "crossing",
+          "code": "coplanar-side-flip",
+          "triangles": [
+            434,
+            977
+          ],
+          "s": [
+            0.6643341429712323,
+            0.6643342236296098
+          ]
+        },
+        {
+          "event": 273,
+          "class": "crossing",
+          "code": "coplanar-side-flip",
+          "triangles": [
+            343,
+            2224
+          ],
+          "s": [
+            0.6643340487768591,
+            0.6643341429712323
+          ]
+        },
+        {
+          "event": 274,
+          "class": "crossing",
+          "code": "coplanar-side-flip",
+          "triangles": [
+            977,
+            2224
+          ],
+          "s": [
+            0.6643341429712323,
+            0.6643342236296098
+          ]
+        },
+        {
+          "event": 317,
+          "class": "crossing",
+          "code": "coplanar-side-flip",
+          "triangles": [
+            313,
+            2250
+          ],
+          "s": [
+            0.6522914138713133,
+            0.6523207693343668
+          ]
+        },
+        {
+          "event": 318,
+          "class": "crossing",
+          "code": "coplanar-side-flip",
+          "triangles": [
+            684,
+            2250
+          ],
+          "s": [
+            0.6522914138713133,
+            0.6523207693343668
+          ]
+        },
+        {
+          "event": 320,
+          "class": "crossing",
+          "code": "transversal",
+          "triangles": [
+            642,
+            1105
+          ],
+          "s": [
+            0.660240408733746,
+            0.6643342236296098
+          ]
+        },
+        {
+          "event": 321,
+          "class": "crossing",
+          "code": "transversal",
+          "triangles": [
+            915,
+            1375
+          ],
+          "s": [
+            0.6583313352047109,
+            0.6602217444424994
+          ]
+        },
+        {
+          "event": 322,
+          "class": "crossing",
+          "code": "transversal",
+          "triangles": [
+            642,
+            1375
+          ],
+          "s": [
+            0.6602217444424994,
+            0.660240408733746
+          ]
+        },
+        {
+          "event": 331,
+          "class": "crossing",
+          "code": "transversal",
+          "triangles": [
+            562,
+            2625
+          ],
+          "s": [
+            0.6522914138713133,
+            0.6583116966555119
+          ]
+        },
+        {
+          "event": 332,
+          "class": "crossing",
+          "code": "coplanar-side-flip",
+          "triangles": [
+            313,
+            1985
+          ],
+          "s": [
+            0.6522914138713133,
+            0.6523207693343668
+          ]
+        },
+        {
+          "event": 333,
+          "class": "crossing",
+          "code": "transversal",
+          "triangles": [
+            562,
+            915
+          ],
+          "s": [
+            0.6583116966555119,
+            0.6583313352047109
+          ]
+        }
+      ]
+    }
+  ]
+}

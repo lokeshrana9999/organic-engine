@@ -1,0 +1,15 @@
+{
+ "product": "clay",
+ "n": 60,
+ "status": {
+  "ok": 50,
+  "infeasible:contact-penetration": 10
+ },
+ "accepted": 50,
+ "contradicted": [],
+ "worst": {
+  "crossings": 0,
+  "flipped": 0,
+  "negDot": -0.035654406554519916
+ }
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaf Curling Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='17' cy='19' r='8' fill='%23a19283'/%3E%3Cpath d='M2 9c9-4 25-2 27 9 1 6-3 11-7 11 3-3 4-7 2-11C21 11 11 12 2 9z' fill='%233b72ab'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three.module.js", "three/addons/": "../vendor/addons/" } }
+</script>
+</head>
+<body>
+<header class="bar" id="bar">
+  <h1>Leaf Curling Studio</h1>
+  <button class="btn pick" id="preset-button" popovertarget="preset-menu" aria-haspopup="true"><span id="preset-name">Default leaf</span></button>
+  <div class="group" id="history" role="group" aria-label="History"></div>
+  <div class="group" id="setup" role="group" aria-label="Setup"></div>
+  <span class="grow"></span>
+  <button class="btn" id="files-button" popovertarget="files-menu" aria-haspopup="true">Files</button>
+  <button class="btn square" id="help-button" popovertarget="help-menu" aria-label="Keyboard shortcuts and help"></button>
+</header>
+<div id="preset-menu" class="menu" popover></div>
+<div id="files-menu" class="menu" popover></div>
+<div id="help-menu" class="menu help" popover></div>
+<div id="display-menu" class="menu" popover></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<main class="stage" id="stage" aria-label="Leaf and branch">
+  <canvas id="canvas" aria-hidden="true"></canvas>
+  <div class="pane pane-main" id="view-main" tabindex="0" role="application" aria-label="3D view. Drag to orbit, right-drag to pan, scroll to zoom. Arrow keys orbit, plus and minus zoom."></div>
+  <div class="pane pane-side" id="view-side"><button class="pane-name" data-view="branchside" title="Look from here in the main view">Side view</button><span class="scale"></span></div>
+  <div class="pane pane-axis" id="view-axis"><button class="pane-name" data-view="axis" title="Look from here in the main view">Along the branch</button><span class="scale"></span></div>
+  <div class="tools tools-top" id="tools-top"></div>
+  <div class="tools tools-bottom" id="tools-bottom"></div>
+  <div class="labels" id="labels"></div>
+  <div class="legend" id="legend" hidden></div>
+  <section class="section-pane" id="section-pane" aria-label="Section" hidden></section>
+  <p class="fatal" id="fatal" hidden></p>
+</main>
+
+<section class="dock" id="dock" aria-label="Length along the leaf">
+  <div class="ruler-head"><h2>Length along the leaf</h2><p id="ruler-note"></p></div>
+  <div class="ruler"><svg id="ruler" tabindex="0" role="slider" aria-label="Place along the leaf" aria-valuemin="0" aria-valuemax="160" aria-valuenow="0"></svg></div>
+  <dl class="budget" id="budget"></dl>
+  <div class="sequence" id="sequence" role="group" aria-label="Sequence"></div>
+</section>
+
+<aside class="panel" id="panel" aria-label="Controls">
+  <section class="status" id="status" aria-label="Result"></section>
+  <div class="mode" id="mode"></div>
+  <div class="tabs" role="tablist" aria-label="Panel"><button role="tab" id="tab-pose" aria-controls="page-pose" aria-selected="true">Pose</button><button role="tab" id="tab-values" aria-controls="page-values" aria-selected="false" tabindex="-1">Requested and achieved</button></div>
+  <div class="page" id="page-pose" role="tabpanel" aria-labelledby="tab-pose"></div>
+  <div class="page" id="page-values" role="tabpanel" aria-labelledby="tab-values" tabindex="0" hidden></div>
+</aside>
+<div class="sr" id="live" aria-live="polite"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

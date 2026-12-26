@@ -1,0 +1,225 @@
+{
+ "schema": "gasket-closure-bench",
+ "version": "1.0.0",
+ "date": "2026-12-25T00:46:22.840Z",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "memoryGB": 15.7,
+  "freeMemoryGB": 15.3,
+  "os": "linux 6.18.44-fc-v5705 x64",
+  "osVersion": "#1 SMP PREEMPT_DYNAMIC @0",
+  "node": "v22.24.0"
+ },
+ "loadAverage": {
+  "before": [
+   2.85,
+   3.32,
+   3.25
+  ],
+  "after": [
+   1.53,
+   2.79,
+   3.06
+  ],
+  "note": "other processes on the machine during the run raise p95 and worst"
+ },
+ "threads": 1,
+ "meshes": {
+  "flat": {
+   "vertices": 5120,
+   "triangles": 10240
+  },
+  "curved20": {
+   "vertices": 5120,
+   "triangles": 10240
+  }
+ },
+ "cold": {
+  "flat": {
+   "note": "each sample is a new Node process; the first build includes compiling and creating the connectivity",
+   "moduleLoad": {
+    "samples": 9,
+    "p50": 14.114,
+    "p95": 14.831,
+    "worst": 14.831,
+    "best": 11.741,
+    "unit": "ms"
+   },
+   "firstBuild": {
+    "samples": 9,
+    "p50": 15.505,
+    "p95": 17.198,
+    "worst": 17.198,
+    "best": 12.895,
+    "unit": "ms"
+   },
+   "firstInspection": {
+    "samples": 9,
+    "p50": 252.539,
+    "p95": 263.053,
+    "worst": 263.053,
+    "best": 240.195,
+    "unit": "ms"
+   },
+   "wholeProcess": {
+    "samples": 9,
+    "p50": 313.957,
+    "p95": 327.853,
+    "worst": 327.853,
+    "best": 293.867,
+    "unit": "ms"
+   }
+  },
+  "curved20": {
+   "note": "each sample is a new Node process; the first build includes compiling and creating the connectivity",
+   "moduleLoad": {
+    "samples": 9,
+    "p50": 13.922,
+    "p95": 14.642,
+    "worst": 14.642,
+    "best": 13.042,
+    "unit": "ms"
+   },
+   "firstBuild": {
+    "samples": 9,
+    "p50": 16.403,
+    "p95": 18.458,
+    "worst": 18.458,
+    "best": 14.844,
+    "unit": "ms"
+   },
+   "firstInspection": {
+    "samples": 9,
+    "p50": 219.867,
+    "p95": 239.716,
+    "worst": 239.716,
+    "best": 198.136,
+    "unit": "ms"
+   },
+   "wholeProcess": {
+    "samples": 9,
+    "p50": 285.359,
+    "p95": 305.586,
+    "worst": 305.586,
+    "best": 256.687,
+    "unit": "ms"
+   }
+  }
+ },
+ "warm": {
+  "flat": {
+   "edits": 300,
+   "refused": 0,
+   "generation": {
+    "samples": 300,
+    "p50": 1.179,
+    "p95": 3.268,
+    "worst": 6.126,
+    "best": 0.789,
+    "unit": "ms"
+   },
+   "validation": {
+    "samples": 300,
+    "p50": 75.998,
+    "p95": 112.787,
+    "worst": 133.058,
+    "best": 44.964,
+    "unit": "ms"
+   },
+   "verdicts": {
+    "open": 209,
+    "closed": 91
+   }
+  },
+  "curved20": {
+   "edits": 300,
+   "refused": 0,
+   "generation": {
+    "samples": 300,
+    "p50": 1.211,
+    "p95": 3.561,
+    "worst": 6.162,
+    "best": 0.88,
+    "unit": "ms"
+   },
+   "validation": {
+    "samples": 300,
+    "p50": 65.972,
+    "p95": 96.686,
+    "worst": 130.624,
+    "best": 39.441,
+    "unit": "ms"
+   },
+   "verdicts": {
+    "open": 209,
+    "closed": 91
+   }
+  }
+ },
+ "refined": {
+  "sampling": 2,
+  "triangles": 40960,
+  "generation": {
+   "samples": 30,
+   "p50": 10.709,
+   "p95": 16.245,
+   "worst": 20.711,
+   "best": 3.401,
+   "unit": "ms"
+  },
+  "validation": {
+   "samples": 30,
+   "p50": 311.828,
+   "p95": 402.569,
+   "worst": 405.297,
+   "best": 241.797,
+   "unit": "ms"
+  }
+ },
+ "json": {
+  "bytes": 748528,
+  "export": {
+   "samples": 20,
+   "p50": 6.315,
+   "p95": 7.066,
+   "worst": 7.754,
+   "best": 5.941,
+   "unit": "ms"
+  },
+  "load": {
+   "samples": 20,
+   "p50": 3.199,
+   "p95": 4.132,
+   "worst": 4.144,
+   "best": 3.057,
+   "unit": "ms"
+  }
+ },
+ "interval": {
+  "approach 0.3 to 0.7, linear": {
+   "keyframes": 5,
+   "motion": "linear",
+   "verdict": "allowed-contact",
+   "samples": 5,
+   "p50": 1359.259,
+   "p95": 1431.282,
+   "worst": 1431.282,
+   "best": 1287.203,
+   "unit": "ms"
+  },
+  "open skew 0 to 2 deg, bounded": {
+   "keyframes": 17,
+   "motion": "bounded",
+   "verdict": "clear",
+   "samples": 5,
+   "p50": 1539.048,
+   "p95": 1618.955,
+   "worst": 1618.955,
+   "best": 1481.187,
+   "unit": "ms"
+  }
+ },
+ "drawing": "unavailable: needs a browser, see results/browser.json",
+ "presentation": "unavailable: needs a browser, see results/browser.json"
+}

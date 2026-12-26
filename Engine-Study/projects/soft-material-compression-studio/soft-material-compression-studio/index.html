@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Material Compression Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./app/styles.css">
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+</script>
+</head>
+<body>
+<header>
+  <h1>Soft Material Compression Studio</h1>
+  <div class="tools" id="tools"></div>
+</header>
+<main>
+  <aside id="left" aria-label="Controls">
+    <section>
+      <h2>Shared motion <output id="travel" title="Both presses move this far, in mm"></output></h2>
+      <div id="motion"></div>
+    </section>
+    <section>
+      <h2 class="sr">Sample options</h2>
+      <div id="sample"></div>
+    </section>
+  </aside>
+  <div id="centre">
+    <div id="viewbar" role="toolbar" aria-label="View"></div>
+    <div id="stage">
+      <div id="labels"></div>
+      <div id="legend" hidden></div>
+      <svg id="triad" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"></svg>
+    </div>
+    <div id="scrub"></div>
+    <div id="dock">
+      <section class="plot-section" aria-label="Section">
+        <div id="section-head"></div>
+        <div id="section-plot" class="plot"></div>
+      </section>
+      <section class="plot-section" aria-label="Side bulge">
+        <div id="bulge-head"></div>
+        <div id="bulge-plots"></div>
+      </section>
+    </div>
+  </div>
+  <aside id="right" aria-label="Measurements">
+    <section><h2>Measurements</h2><div id="measures"></div></section>
+    <section id="diagnostics" hidden><h2>Diagnostics</h2><div id="diagnostics-body"></div></section>
+    <p class="note">An interactive approximation of shape change. It uses no measured material data.</p>
+  </aside>
+</main>
+<div id="message" role="status" aria-live="polite"></div>
+<script type="module" src="./app/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "schema": "socket-designer/preset@1",
+  "name": "Oblique 47/64, panel flexed",
+  "fixture": "oblique",
+  "request": { "correspondence": "monotone", "flex": { "amplitude": 1, "rockDeg": 1.5 } }
+}

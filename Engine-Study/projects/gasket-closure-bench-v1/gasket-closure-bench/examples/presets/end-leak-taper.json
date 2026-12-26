@@ -1,0 +1,21 @@
+{
+  "schema": "gasket-closure-preset",
+  "version": "1.0.0",
+  "name": "end-leak-taper",
+  "description": "Taper lifts the +s end off the mating plane while the rest stays in contact. Built to leak near one end.",
+  "request": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0.012,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+  },
+  "fixture": {
+    "kind": "flat",
+    "scale": 1
+  }
+}

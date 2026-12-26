@@ -1,0 +1,92 @@
+button#preset-button|Default leaf
+button|Undo
+button|Redo
+button|Reset
+button|Mirror setup
+button|Reverse route
+button#files-button|Files
+button#help-button|Keyboard shortcuts and help
+button|Side view
+button|Along the branch
+button|Home
+button|Front
+button|Side
+button|Top
+button|Along branch
+button|Perspective
+button|Ortho
+button|Hold camera
+button|Display
+button|Matte blue
+button|Wire
+button|Leaf
+button|Route
+button|Both
+button|Move branch
+button|Turn branch
+button|Section
+button|Exit guide. Drag to aim the exit. Arrow keys chang
+button|Record step
+button|Play the sequence
+input:range|Sequence position|0..1=0
+button|Remove this step
+button|Follow the branch
+button|Free posing
+button#tab-pose|Pose
+button#tab-values|Requested and achieved
+input:range#c-request-controls-rootBend-range|Root bend|-180..180=0
+input:number#c-request-controls-rootBend|Root bend
+input:range#c-request-controls-middleBend-range|Middle bend|-270..270=0
+input:number#c-request-controls-middleBend|Middle bend
+input:range#c-request-controls-tipBend-range|Tip bend|-270..270=0
+input:number#c-request-controls-tipBend|Tip bend
+input:range#c-request-controls-roll-range|Roll|-180..180=0
+input:number#c-request-controls-roll|Roll
+input:range#c-request-controls-curlLeft-range|Left edge curl|-150..150=0
+input:number#c-request-controls-curlLeft|Left edge curl
+input:range#c-request-controls-curlRight-range|Right edge curl|-150..150=0
+input:number#c-request-controls-curlRight|Right edge curl
+input:range#c-request-controls-cup-range|Cupping|-90..90=14
+input:number#c-request-controls-cup|Cupping
+input:range#c-request-controls-looseTip-range|Loose tip|0..90=30
+input:number#c-request-controls-looseTip|Loose tip
+input:range#c-request-route-wrap-range|Route wrap angle|0..270=120
+input:number#c-request-route-wrap|Wrap angle
+button|Over the top
+button|From below
+input:checkbox|Let edges lift clear of the branch
+input:range#c-fixture-branch-radius-range|Branch radius|8..30=14
+input:number#c-fixture-branch-radius|Radius
+input:range#c-fixture-branch-center-0-range|Branch position x|10..150=60
+input:number#c-fixture-branch-center-0|Position X
+input:range#c-fixture-branch-center-1-range|Branch position y|-90..90=-14.5
+input:number#c-fixture-branch-center-1|Position Y
+input:range#c-fixture-branch-center-2-range|Branch position z|-60..60=0
+input:number#c-fixture-branch-center-2|Position Z
+input:range#c-fixture-branch-yaw-range|Branch yaw|-90..90=0
+input:number#c-fixture-branch-yaw|Yaw
+input:range#c-fixture-branch-tilt-range|Branch tilt|-90..90=0
+input:number#c-fixture-branch-tilt|Tilt
+input:range#c-fixture-branch-roll-range|Branch roll|-180..180=0
+input:number#c-fixture-branch-roll|Roll
+input:checkbox|Lock base direction
+input:range#c-request-base-yaw-range|Base yaw|-180..180=0
+input:number#c-request-base-yaw|Yaw
+input:range#c-request-base-pitch-range|Base pitch|-90..90=0
+input:number#c-request-base-pitch|Pitch
+input:range#c-request-base-roll-range|Base roll|-180..180=0
+input:number#c-request-base-roll|Roll
+input:range#c-fixture-blade-length-range|Blade length|40..400=160
+input:number#c-fixture-blade-length|
+input:range#c-fixture-blade-maxWidth-range|Blade width|1..60=24
+input:number#c-fixture-blade-maxWidth|
+input:range#c-fixture-blade-thickness-range|Blade thickness|0.05..3=0.6
+input:number#c-fixture-blade-thickness|
+input:range#c-fixture-branch-oval-range|Branch oval|0.5..1=1
+input:number#c-fixture-branch-oval|
+input:range#c-fixture-branch-ovalAngle-range|Oval angle|-180..180=0
+input:number#c-fixture-branch-ovalAngle|
+input:range#c-fixture-branch-taper-range|Taper|-0.12..0.12=0
+input:number#c-fixture-branch-taper|
+input:range#c-fixture-branch-bend-range|Branch bend|-0.015..0.015=0
+input:number#c-fixture-branch-bend|

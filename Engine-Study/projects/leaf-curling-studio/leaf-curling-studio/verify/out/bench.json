@@ -1,0 +1,553 @@
+{
+ "version": 1,
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "clockMHz": null,
+  "memoryGB": 15.7,
+  "os": "linux 6.18.44-fc-v5705",
+  "node": "v22.24.0",
+  "loadBefore": 2.45,
+  "loadAfter": 2.26
+ },
+ "mesh": {
+  "baseline": {
+   "topology": "S320xA12xR1",
+   "vertices": 8346,
+   "triangles": 16688
+  },
+  "doubleSampling": {
+   "topology": "S320xA12xR2",
+   "vertices": 32050,
+   "triangles": 64096
+  }
+ },
+ "coldBuild": {
+  "runs": 10,
+  "milliseconds": {
+   "load": {
+    "p50": 4.950229,
+    "p95": 7.8560690000000015,
+    "worst": 7.8560690000000015
+   },
+   "build": {
+    "p50": 48.899993,
+    "p95": 74.816121,
+    "worst": 74.816121
+   },
+   "generation": {
+    "p50": 28.790233999999998,
+    "p95": 43.762625,
+    "worst": 43.762625
+   },
+   "validation": {
+    "p50": 19.934811999999994,
+    "p95": 30.376177,
+    "worst": 30.376177
+   },
+   "process": {
+    "p50": 80.113179,
+    "p95": 111.00561900000002,
+    "worst": 111.00561900000002
+   }
+  }
+ },
+ "warm": {
+  "baseline": {
+   "edits": 300,
+   "status": {
+    "ok": 285,
+    "infeasible": 15
+   },
+   "total": {
+    "p50": 17.217070000000604,
+    "p95": 31.936091999999917,
+    "worst": 50.51755400000002
+   },
+   "generation": {
+    "p50": 9.29956600000014,
+    "p95": 22.48425000000043,
+    "worst": 35.647633999999925
+   },
+   "validation": {
+    "p50": 7.381013000000166,
+    "p95": 11.59457999999995,
+    "worst": 35.049770999999964
+   }
+  },
+  "doubleSampling": {
+   "edits": 300,
+   "status": {
+    "ok": 285,
+    "infeasible": 15
+   },
+   "total": {
+    "p50": 38.40711300000112,
+    "p95": 75.72288300000037,
+    "worst": 141.24556099999973
+   },
+   "generation": {
+    "p50": 15.768588999999338,
+    "p95": 45.63326800000141,
+    "worst": 89.47515600000042
+   },
+   "validation": {
+    "p50": 21.111157999999705,
+    "p95": 42.44546699999955,
+    "worst": 80.09096499999941
+   }
+  }
+ },
+ "browser": {
+  "ranAt": "2026-12-24T23:49:19.955Z",
+  "browser": {
+   "calls": 18,
+   "triangles": 72788,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "size": [
+    932,
+    442
+   ],
+   "pixelRatio": 1,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  },
+  "hardware": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "threads": 4,
+   "note": "Software rendering when the GPU line names SwiftShader; drawing times are then far slower than on a graphics card."
+  },
+  "passed": 38,
+  "failed": 0,
+  "checks": [
+   {
+    "name": "page fits 1280 x 720 without scrolling",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "every slider changes the displayed mesh",
+    "pass": true,
+    "detail": {
+     "sliders": 26,
+     "movedLeaf": 24,
+     "movedBranchOnly": [
+      "fixture.branch.center.2",
+      "fixture.branch.bend"
+     ],
+     "stuck": []
+    }
+   },
+   {
+    "name": "reset restores the exact display buffer after each slider",
+    "pass": true,
+    "detail": {
+     "digest": "499c64a1",
+     "failed": []
+    }
+   },
+   {
+    "name": "typing in a number field edits the pose",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "undo and redo by keyboard restore exact buffers",
+    "pass": true,
+    "detail": {
+     "undone": "499c64a1",
+     "typed": "d27643db"
+    }
+   },
+   {
+    "name": "direction, mirror and base lock act, and reset undoes them",
+    "pass": true,
+    "detail": {
+     "direction": true,
+     "mirror": true,
+     "lock": true,
+     "back": true
+    }
+   },
+   {
+    "name": "an impossible request keeps the last valid leaf and draws a ghost",
+    "pass": true,
+    "detail": {
+     "ok": "ok",
+     "now": "infeasible",
+     "code": "length-shortage",
+     "shortage": 18.385821459212224,
+     "kept": true,
+     "tipKept": true,
+     "ghost": true,
+     "title": "Not possible as asked",
+     "fixes": [
+      "Use the largest wrap that fits: 218.1°",
+      "Shorten the loose tip to 6.6 mm",
+      "Go back to the last working pose"
+     ]
+    }
+   },
+   {
+    "name": "the offered fix gives a valid pose",
+    "pass": true,
+    "detail": {
+     "status": "ok",
+     "wrap": 218.1,
+     "ghost": false
+    }
+   },
+   {
+    "name": "an out-of-range number is reported, not clamped",
+    "pass": true,
+    "detail": {
+     "status": "infeasible",
+     "value": 42,
+     "code": "out-of-range",
+     "kept": true,
+     "invalid": "true"
+    }
+   },
+   {
+    "name": "switching to free posing moves nothing",
+    "pass": true,
+    "detail": {
+     "note": "Free posing. The leaf kept its shape, nothing moved."
+    }
+   },
+   {
+    "name": "switching to follow animates and reports the distance",
+    "pass": true,
+    "detail": {
+     "same": true,
+     "note": "Free posing. The leaf kept its shape, nothing moved.",
+     "moved": 38.01116719733293,
+     "frames": 11,
+     "ms": 783.8999999999069,
+     "largestStep": 13.780314538381603,
+     "said": "Following the branch. The tip moved 38.0 mm.",
+     "arrived": true
+    }
+   },
+   {
+    "name": "reduced motion skips the animation",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "a branch dragged through the leaf between two good poses is reported",
+    "pass": true,
+    "detail": {
+     "end": "ok",
+     "state": "conflict",
+     "note": "Conflict on the way. The branch passes through the leaf from about 33% to 54% of the move, up to 13.9 mm deep. This pose itself works.",
+     "ms": 229.40000000037253
+    }
+   },
+   {
+    "name": "a move too close to prove is marked unresolved, not a conflict",
+    "pass": true,
+    "detail": {
+     "end": "ok",
+     "state": "unresolved",
+     "title": "Move not fully resolved.",
+     "bar": 1,
+     "ms": 603.8999999999069
+    }
+   },
+   {
+    "name": "free posing can be reached from a request that failed",
+    "pass": true,
+    "detail": {
+     "failed": "ok",
+     "bad": "infeasible",
+     "mode": "free",
+     "status": "ok",
+     "d": "e9096b67"
+    }
+   },
+   {
+    "name": "the exit guide sets the wrap; an unreachable guide keeps the pose",
+    "pass": true,
+    "detail": {
+     "near": {
+      "status": "ok",
+      "wrap": 94.45931075627368,
+      "lost": false
+     },
+     "wrap": 94.45931075627368,
+     "moved": true,
+     "far": {
+      "status": "infeasible",
+      "wrap": null,
+      "lost": true
+     },
+     "kept": true
+    }
+   },
+   {
+    "name": "dragging the guide with the mouse changes the wrap",
+    "pass": true,
+    "detail": {
+     "before": 120,
+     "after": 109.59780318807725
+    }
+   },
+   {
+    "name": "the branch gizmo edits the branch",
+    "pass": true,
+    "detail": {
+     "x": 66,
+     "moved": true
+    }
+   },
+   {
+    "name": "a saved preset survives a page reload with the same shape",
+    "pass": true,
+    "detail": {
+     "mine": "76102dc8",
+     "again": "76102dc8"
+    }
+   },
+   {
+    "name": "a saved preset can be deleted",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "exported leaf, preset and sequence load back to the same shape",
+    "pass": true,
+    "detail": {
+     "contact": 30.935804926741156,
+     "vertices": 8346,
+     "objVertices": 8346,
+     "snapshotSays": "Opened pose.json. The rebuilt shape matches the file exactly.",
+     "snapshot": true,
+     "preset": true,
+     "sequenceSays": "Opened 3 steps from sequence.json. Every step matches the recorded shape.",
+     "steps": 3,
+     "scrubMoves": true,
+     "between": "Between steps 1 and 2",
+     "errors": [
+      "broken.json is not valid JSON.",
+      "other.json is not a leaf, preset or sequence file from this editor.",
+      "Snapshot version 9 is not supported; this build reads version 1.",
+      "Snapshot array \"positions\" holds non-finite values."
+     ],
+     "kept": true
+    }
+   },
+   {
+    "name": "bad files are refused with a reason and change nothing",
+    "pass": true,
+    "detail": {
+     "errors": [
+      "broken.json is not valid JSON.",
+      "other.json is not a leaf, preset or sequence file from this editor.",
+      "Snapshot version 9 is not supported; this build reads version 1.",
+      "Snapshot array \"positions\" holds non-finite values."
+     ]
+    }
+   },
+   {
+    "name": "scrubbing the sequence shows in-between shapes",
+    "pass": true,
+    "detail": "Between steps 1 and 2"
+   },
+   {
+    "name": "the file dialog path shows the error in the panel",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "sections cut real triangles into closed loops with 0.6 mm thickness",
+    "pass": true,
+    "detail": {
+     "leaf": {
+      "leafSegments": 122,
+      "branchSegments": 234,
+      "leafLoops": 2,
+      "branchLoops": 1,
+      "open": 0,
+      "measured": {
+       "t": 0.5999684258314435,
+       "w": 23.88261291875564
+      }
+     },
+     "branch": {
+      "leafSegments": 1284,
+      "branchSegments": 144,
+      "leafLoops": 1,
+      "branchLoops": 1,
+      "open": 0,
+      "measured": {
+       "t": 0.5999827967350058,
+       "w": 159.99849037422305
+      }
+     },
+     "vertical": {
+      "leafSegments": 118,
+      "branchSegments": 232,
+      "leafLoops": 2,
+      "branchLoops": 1,
+      "open": 0,
+      "measured": {
+       "t": 0.5999894901391443,
+       "w": 23.775389732060795
+      }
+     },
+     "moves": true
+    }
+   },
+   {
+    "name": "hold camera keeps the camera through loads, resets, edits and undo",
+    "pass": true,
+    "detail": {
+     "kept": true,
+     "movesWhenOff": true
+    }
+   },
+   {
+    "name": "view presets and projection switch work",
+    "pass": true,
+    "detail": {
+     "views": 4,
+     "ortho": "orthographic"
+    }
+   },
+   {
+    "name": "mouse orbit and zoom move the camera",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "both inset views show the branch and the leaf, and follow a turned branch",
+    "pass": true,
+    "detail": {
+     "default": {
+      "side": {
+       "covered": 0.2175925925925926,
+       "blue": 2612,
+       "hash": 900325662
+      },
+      "axis": {
+       "covered": 0.04834686284457974,
+       "blue": 296,
+       "hash": -583281420
+      }
+     },
+     "turned": {
+      "side": {
+       "covered": 0.23951462878403518,
+       "blue": 2900,
+       "hash": 746368712
+      },
+      "axis": {
+       "covered": 0.0480509047860646,
+       "blue": 328,
+       "hash": 1002106777
+      }
+     }
+    }
+   },
+   {
+    "name": "hovering the ruler marks the leaf, and hovering the leaf marks the ruler",
+    "pass": true,
+    "detail": {
+     "link": {
+      "s": 57.831325301204814,
+      "tag": true
+     },
+     "s3": 77.92547508567344
+    }
+   },
+   {
+    "name": "hovering a slider shows its region on the ruler",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "scrubbing traces the tip and the trace can be cleared",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "a drag rewrites the same buffers",
+    "pass": true,
+    "detail": {
+     "allocations": 0
+    }
+   },
+   {
+    "name": "page fits 1920 x 1080 without scrolling",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "phone width has no sideways scroll and stacks the view first",
+    "pass": true,
+    "detail": {}
+   },
+   {
+    "name": "the one-file build opens from file:// and draws the same leaf",
+    "pass": true,
+    "detail": {
+     "digest": "499c64a1",
+     "changed": true,
+     "status": "ok",
+     "bytes": 819230
+    }
+   },
+   {
+    "name": "no console errors, warnings or failed requests from the app",
+    "pass": true,
+    "detail": {
+     "lines": []
+    }
+   },
+   {
+    "name": "no request leaves the page origin",
+    "pass": true,
+    "detail": {
+     "network": []
+    }
+   }
+  ],
+  "timing": {
+   "label": "Measured in this browser, milliseconds",
+   "generation": {
+    "n": 300,
+    "p50": 3.6000000000931323,
+    "p95": 5,
+    "worst": 7.300000000279397
+   },
+   "validation": {
+    "n": 300,
+    "p50": 4.699999999720603,
+    "p95": 6.399999999906868,
+    "worst": 16.699999999720603
+   },
+   "drawSubmit": {
+    "n": 300,
+    "p50": 4.900000000372529,
+    "p95": 6.699999999720603,
+    "worst": 8.100000000093132
+   },
+   "inputToPresented": {
+    "n": 300,
+    "p50": 80.79999999981374,
+    "p95": 103.29999999981374,
+    "worst": 132.5
+   },
+   "note": "drawSubmit is time inside the draw call on the main thread. inputToPresented runs from the input event to the first animation frame after the drawing was submitted.",
+   "leafBufferAllocations": 0,
+   "displayVertices": 9682,
+   "coreVertices": 8346,
+   "coreTriangles": 16688
+  },
+  "driverMessages": {
+   "note": "Chrome prints these when a test reads pixels back or takes a screenshot. They do not come from the app and are not counted as app warnings.",
+   "count": 4,
+   "sample": "app: [warning] [.WebGL-0x1a3400343800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  }
+ }
+}

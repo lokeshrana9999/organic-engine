@@ -1,2 +1,4 @@
 * text=auto eol=lf
 vendor/study/** -text
+Engine-Study/** -text
+handoff/phase-b/scripts/** -text

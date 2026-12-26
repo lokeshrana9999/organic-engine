@@ -1,0 +1,193 @@
+button#undo|Undo
+button#redo|Redo
+button#reset|Reset
+input:radio|Exact
+input:radio|Measured
+button#tour-open|Tour
+button#export-snapshot|Export snapshot
+button#export-report|Export report
+button#tab-generator|Generator
+button#tab-library|Fault library
+button#tab-file|Mesh file
+input:text#in-approach|Approach
+input:range#in-approach-slider|Approach slider|0..1=0.7
+input:range#in-skewDeg-slider|Skew slider|-8..8=0
+input:text#in-skewDeg|Skew
+input:range#in-taper-slider|Taper slider|-0.04..0.04=0
+input:text#in-taper|Taper
+input:range#in-crown-slider|Crown slider|-0.04..0.04=0
+input:text#in-crown|Crown
+input:range#in-offset-slider|Lateral offset slider|-0.1..0.1=0
+input:text#in-offset|Offset
+input:radio|Flat
+input:radio|Curved 20°
+input:text#in-segmentsA|Cells A
+input:text#in-segmentsB|Cells B
+input:text#in-bandSegments|Band cells
+input:radio|1×
+input:radio|2×
+select#preset-list|Preset Closed strip Hairline gap End leak Closed s|Closed strip,Hairline gap,End leak,Closed strip, curved
+button#preset-load|Load
+button#preset-delete|Delete
+input:text#preset-name|Name for the new preset
+button|Save
+button#preset-export|Export to file
+button#preset-import|Import from file
+button#fit|Fit
+button|Angled
+button|Top
+button|Front
+button|Side
+button|Start
+button|End
+input:radio|Perspective
+input:radio|Orthographic
+input:radio|Both
+input:radio|A only
+input:radio|B only
+input:radio|Clean
+input:radio|Wire
+input:radio|Material
+input:radio|Events
+input:checkbox#section-on|Section
+select#section-axis|Section axis Along seam Across Closing axis|s,t,h
+input:range#section-value|Section position in design units|-0.25000000000000006..1.2500000000000002=0.5
+input:checkbox#section-flip|Flip
+input:checkbox#section-cap|Cap
+input:checkbox|
+input:checkbox|
+input:checkbox|
+input:checkbox|
+input:checkbox|
+input:checkbox|
+input:radio|Gap
+input:radio|Whole
+button#tab-map|Seam map
+button#tab-interval|Interval check
+input:range#lens-zoom|Magnifier zoom|0..8=1.1
+button|Crossing 0
+button|Invalid coincidence 0
+button|Unresolved 0
+button|Contact 516
+button|Separated 25,516
+button|Contact s 0.010
+button|Contact s 0.010
+button|Contact s 0.010
+button|Contact s 0.010
+button|Contact s 0.010
+button|Contact s 0.010
+button|Contact s 0.010
+button|Contact s 0.010
+button|Contact s 0.031
+button|Contact s 0.031
+button|Contact s 0.031
+button|Contact s 0.031
+button|Contact s 0.031
+button|Contact s 0.031
+button|Contact s 0.031
+button|Contact s 0.031
+button|Contact s 0.052
+button|Contact s 0.052
+button|Contact s 0.052
+button|Contact s 0.052
+button|Contact s 0.052
+button|Contact s 0.052
+button|Contact s 0.052
+button|Contact s 0.052
+button|Contact s 0.073
+button|Contact s 0.073
+button|Contact s 0.073
+button|Contact s 0.073
+button|Contact s 0.073
+button|Contact s 0.073
+button|Contact s 0.073
+button|Contact s 0.073
+button|Contact s 0.094
+button|Contact s 0.094
+button|Contact s 0.094
+button|Contact s 0.094
+button|Contact s 0.094
+button|Contact s 0.094
+button|Contact s 0.094
+button|Contact s 0.094
+button|Contact s 0.115
+button|Contact s 0.115
+button|Contact s 0.115
+button|Contact s 0.115
+button|Contact s 0.115
+button|Contact s 0.115
+button|Contact s 0.115
+button|Contact s 0.115
+button|Contact s 0.135
+button|Contact s 0.135
+button|Contact s 0.135
+button|Contact s 0.135
+button|Contact s 0.135
+button|Contact s 0.135
+button|Contact s 0.135
+button|Contact s 0.135
+button|Contact s 0.156
+button|Contact s 0.156
+button|Contact s 0.156
+button|Contact s 0.156
+button|Contact s 0.156
+button|Contact s 0.156
+button|Contact s 0.156
+button|Contact s 0.156
+button|Contact s 0.177
+button|Contact s 0.177
+button|Contact s 0.177
+button|Contact s 0.177
+button|Contact s 0.177
+button|Contact s 0.177
+button|Contact s 0.177
+button|Contact s 0.177
+button|Contact s 0.198
+button|Contact s 0.198
+button|Contact s 0.198
+button|Contact s 0.198
+button|Contact s 0.198
+button|Contact s 0.198
+button|Contact s 0.198
+button|Contact s 0.198
+button|Contact s 0.219
+button|Contact s 0.219
+button|Contact s 0.219
+button|Contact s 0.219
+button|Contact s 0.219
+button|Contact s 0.219
+button|Contact s 0.219
+button|Contact s 0.219
+button|Contact s 0.240
+button|Contact s 0.240
+button|Contact s 0.240
+button|Contact s 0.240
+button|Contact s 0.240
+button|Contact s 0.240
+button|Contact s 0.240
+button|Contact s 0.240
+button|Contact s 0.260
+button|Contact s 0.260
+button|Contact s 0.260
+button|Contact s 0.260
+button|Contact s 0.260
+button|Contact s 0.260
+button|Contact s 0.260
+button|Contact s 0.260
+button|Contact s 0.281
+button|Contact s 0.281
+button|Contact s 0.281
+button|Contact s 0.281
+button|Contact s 0.281
+button|Contact s 0.281
+button|Contact s 0.281
+button|Contact s 0.281
+button|Contact s 0.302
+button|Contact s 0.302
+button|Contact s 0.302
+button|Contact s 0.302
+button|Contact s 0.302
+button|Contact s 0.302
+button|Contact s 0.302
+button|Contact s 0.302
+button|Show more (396 left)

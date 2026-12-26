@@ -1,0 +1,56 @@
+select|Open an example, preset or saved setup|preset:showcase,preset:groove,preset:backside,preset:budget40,preset:budget120,preset:transferStamp,scene:default,scene:minimal,fixture:transfer-sleeve,fixture:transfer-sleeve-ringloop
+button|File
+button|Undo
+button|Redo
+button|Reset to the opened state
+button|A
+button|A | B
+button|B
+button|Clay
+button|Wire
+button|Grazing light
+button|Section
+button|Persp
+button|Ortho
+select|Orthographic view|,front,back,left,right,top,bottom
+button|Reset view
+button|Hold the measured camera
+button|Review
+button|Keyboard shortcuts
+button|Show or hide the inspector
+button|Orbit
+button|Groove
+button|Ridge
+button|Stamp
+button|Select stroke
+input:range#u1|Radius|0..1000=501.219982536068
+input:text|Radius value in du
+input:range#u2|Strength|0..1000=225
+input:text|Strength value in du
+input:range#u3|Falloff|0..1000=684.210526315789
+input:text|Falloff value in × radius
+input:range#u4|Spacing|0..1000=698.970004336019
+input:text|Spacing value in du
+input:range#u5|Budget|0..1000=50
+input:text|Budget value in tris
+input:checkbox|Raise for new strokes
+button|Work
+button|Proxy
+button|Uniform
+input:range#u6|Triangles|0..1000=50
+input:text|Triangles value in tris
+input:range#u7|Level|0..1000=50
+input:text|Level value in splits
+button|
+button|
+button|Work
+button|Proxy
+button|Uniform
+input:range#u8|Triangles|0..1000=50
+input:text|Triangles value in tris
+input:range#u9|Level|0..1000=50
+input:text|Level value in splits
+button|
+button|
+button|
+input:checkbox|Diagnostics

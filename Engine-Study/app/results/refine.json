@@ -1,0 +1,203 @@
+[
+ {
+  "f": 1,
+  "surface": "seed-17",
+  "width": null,
+  "triangles": 93088,
+  "want": 5,
+  "skin": {
+   "lines": 303,
+   "least": 2,
+   "median": 2,
+   "enough": 0.0033003300330033004
+  },
+  "well": {
+   "lines": 77,
+   "least": 2,
+   "median": 8,
+   "enough": 0.7272727272727273
+  },
+  "ribbon": {
+   "lines": 36,
+   "least": 2,
+   "median": 2,
+   "enough": 0
+  },
+  "ms": 5786,
+  "rss": 979017728
+ },
+ {
+  "f": 2,
+  "surface": "seed-17",
+  "width": null,
+  "triangles": 376832,
+  "want": 5,
+  "skin": {
+   "lines": 446,
+   "least": 2,
+   "median": 3,
+   "enough": 0.05605381165919283
+  },
+  "well": {
+   "lines": 153,
+   "least": 2,
+   "median": 15,
+   "enough": 0.934640522875817
+  },
+  "ribbon": {
+   "lines": 61,
+   "least": 2,
+   "median": 2,
+   "enough": 0
+  },
+  "ms": 3526,
+  "rss": 963608576
+ },
+ {
+  "f": 3,
+  "surface": "seed-17",
+  "width": null,
+  "triangles": 851232,
+  "want": 5,
+  "skin": {
+   "lines": 493,
+   "least": 2,
+   "median": 3,
+   "enough": 0.17647058823529413
+  },
+  "well": {
+   "lines": 233,
+   "least": 3,
+   "median": 22,
+   "enough": 0.9399141630901288
+  },
+  "ribbon": {
+   "lines": 70,
+   "least": 2,
+   "median": 3,
+   "enough": 0.07142857142857142
+  },
+  "ms": 5515,
+  "rss": 1090367488
+ },
+ {
+  "f": 2,
+  "surface": "seed-17",
+  "width": 1,
+  "triangles": 376832,
+  "want": 5,
+  "skin": {
+   "lines": 155,
+   "least": 2,
+   "median": 2,
+   "enough": 0
+  },
+  "well": {
+   "lines": 153,
+   "least": 2,
+   "median": 15,
+   "enough": 0.934640522875817
+  },
+  "ribbon": {
+   "lines": 61,
+   "least": 2,
+   "median": 2,
+   "enough": 0
+  },
+  "ms": 2838,
+  "rss": 726126592
+ },
+ {
+  "a": 1,
+  "stance": "rest",
+  "points": 62806,
+  "median": 0.0169,
+  "p99": 0.5446,
+  "largest": 0.9114,
+  "byPart": {
+   "body": 0.6119,
+   "S-R": 0.5842,
+   "S-L": 0.5317,
+   "G-1": 0.9114,
+   "well": 0.2517,
+   "I-1": 0.4856,
+   "I-2": 0.809,
+   "I-3": 0.8549,
+   "I-4": 0.8187,
+   "I-5": 0.4026,
+   "R-1": 0.6396,
+   "S-H": 0.4021
+  },
+  "pixels": {
+   "p99": 1.2996,
+   "largest": 2.1751
+  },
+  "mmPerPixel": 0.419,
+  "trianglesCoarse": 93088,
+  "trianglesFine": 376832,
+  "ms": 37917,
+  "rss": 1068314624
+ },
+ {
+  "a": 0,
+  "stance": "rest",
+  "points": 62806,
+  "median": 0.0122,
+  "p99": 0.51,
+  "largest": 1.248,
+  "byPart": {
+   "body": 0.6119,
+   "S-R": 0.4301,
+   "S-L": 0.4403,
+   "G-1": 0.9114,
+   "well": 0.2517,
+   "I-1": 0.4449,
+   "I-2": 1.0257,
+   "I-3": 0.8335,
+   "I-4": 1.248,
+   "I-5": 0.5007,
+   "R-1": 0.9741,
+   "S-H": 0.5629
+  },
+  "pixels": {
+   "p99": 1.2172,
+   "largest": 2.9784
+  },
+  "mmPerPixel": 0.419,
+  "trianglesCoarse": 93088,
+  "trianglesFine": 376832,
+  "ms": 60566,
+  "rss": 624545792
+ },
+ {
+  "a": 1,
+  "stance": "right-lift",
+  "points": 62806,
+  "median": 0.0162,
+  "p99": 0.6757,
+  "largest": 2.6074,
+  "byPart": {
+   "body": 0.6119,
+   "S-R": 0.561,
+   "S-L": 0.5503,
+   "G-1": 0.9094,
+   "well": 0.251,
+   "I-1": 0.4888,
+   "I-2": 0.8148,
+   "I-3": 0.8667,
+   "I-4": 0.8197,
+   "I-5": 0.4518,
+   "R-1": 2.6074,
+   "S-H": 0.408
+  },
+  "pixels": {
+   "p99": 1.6126,
+   "largest": 6.2226
+  },
+  "mmPerPixel": 0.419,
+  "trianglesCoarse": 93088,
+  "trianglesFine": 376832,
+  "ms": 52869,
+  "rss": 719798272
+ }
+]

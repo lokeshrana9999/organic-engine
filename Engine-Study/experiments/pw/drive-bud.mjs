@@ -1,0 +1,10 @@
+import {serve,browser,open,shot} from './h.mjs';
+const s=await serve('E:/Organic-3D-Research/experiments/work/bud');const b=await browser();const p=await open(b,s.url+'/index.html');
+const state=async t=>console.log(t,'|',(await p.evaluate(()=>document.body.innerText)).split('\n').filter(l=>/OK|fit|cannot|trapped|blocked|Infeasible|No room|valid|crossing|Rebuild|reach/i.test(l)).slice(0,8).join(' / ').slice(0,500));
+const opening=async v=>{const t=p.locator('input[type=text]:visible').first();await t.fill(String(v));await t.press('Enter');await p.waitForTimeout(5000)};
+await p.waitForTimeout(15000);
+await opening(0);await state('0%');await shot(p,'bud/01-closed');await p.getByText('Overhead',{exact:true}).click({force:true});await p.waitForTimeout(2500);await shot(p,'bud/02-closed-overhead');
+await opening(10);await shot(p,'bud/03-10pct-overhead');await p.getByText('Exterior',{exact:true}).click({force:true});await opening(100);await state('100%');await shot(p,'bud/04-open');
+await p.locator('select[id^=s-]').filter({hasText:'R2P3'}).first().selectOption('R1P2');await p.waitForTimeout(1500);await shot(p,'bud/05-petal-panel');
+const list=await p.evaluate(()=>[...document.querySelectorAll('input[type=range],input[type=text]')].filter(e=>e.offsetParent).map(e=>[e.id,e.type,e.getAttribute('aria-label')||e.closest('label')?.innerText||document.querySelector(`label[for="${e.id}"]`)?.innerText,e.min,e.max,e.value].join('|')));console.log(list.join('\n'));
+console.log('errs',p.errs);await b.close();s.close();

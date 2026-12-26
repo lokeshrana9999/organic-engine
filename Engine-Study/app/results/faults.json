@@ -1,0 +1,657 @@
+[
+ {
+  "name": "pinned ribbon across the seam, density 1",
+  "expect": "surfaces-cross",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "R-1 crosses S-L at 226 triangle pairs; R-1 crosses S-R at 34 triangle pairs.",
+  "conflict": {
+   "pair": "R-1|S-L",
+   "count": 226,
+   "triangles": [
+    24736,
+    82304
+   ],
+   "point": [
+    -11.2323,
+    12.7283,
+    222.6227
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 51815,
+  "rss": 3023253504
+ },
+ {
+  "name": "pinned ribbon across the seam, density 2",
+  "expect": "surfaces-cross",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "R-1 crosses S-L at 486 triangle pairs; R-1 crosses S-R at 46 triangle pairs.",
+  "conflict": {
+   "pair": "R-1|S-L",
+   "count": 486,
+   "triangles": [
+    96765,
+    333728
+   ],
+   "point": [
+    -11.7771,
+    18.1507,
+    218.992
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 155568,
+  "rss": 1285423104
+ },
+ {
+  "name": "ribbon unpinned again, density 1",
+  "expect": "valid",
+  "status": "valid",
+  "codes": [],
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 22576,
+  "rss": 2221977600
+ },
+ {
+  "name": "ribbon unpinned again, density 2",
+  "expect": "valid",
+  "status": "valid",
+  "codes": [],
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 67226,
+  "rss": 3117473792
+ },
+ {
+  "name": "hairline gap 0.03 mm at one end, density 1",
+  "expect": "seam-open",
+  "status": "infeasible",
+  "codes": [
+   "seam-open"
+  ],
+  "message": "The seam is open: a contact-free route connects inside and outside.",
+  "conflict": null,
+  "seal": "open",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 17667,
+  "rss": 2018942976
+ },
+ {
+  "name": "hairline gap 0.03 mm at one end, density 2",
+  "expect": "seam-open",
+  "status": "infeasible",
+  "codes": [
+   "seam-open"
+  ],
+  "message": "The seam is open: a contact-free route connects inside and outside.",
+  "conflict": null,
+  "seal": "open",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 55314,
+  "rss": 3140816896
+ },
+ {
+  "name": "hairline gap 0.002 mm at one end, density 1",
+  "expect": "seam-open",
+  "status": "infeasible",
+  "codes": [
+   "seam-open"
+  ],
+  "message": "The seam is open: a contact-free route connects inside and outside.",
+  "conflict": null,
+  "seal": "open",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 24161,
+  "rss": 2356502528
+ },
+ {
+  "name": "hairline gap 0.002 mm at one end, density 2",
+  "expect": "seam-open",
+  "status": "infeasible",
+  "codes": [
+   "seam-open"
+  ],
+  "message": "The seam is open: a contact-free route connects inside and outside.",
+  "conflict": null,
+  "seal": "open",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 69836,
+  "rss": 3177127936
+ },
+ {
+  "name": "penetration 0.05 mm, density 1",
+  "expect": "surfaces-cross|seam-fault",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "S-L crosses S-R at 104 triangle pairs.",
+  "conflict": {
+   "pair": "S-L|S-R",
+   "count": 104,
+   "triangles": [
+    22442,
+    22559
+   ],
+   "point": [
+    -11.142,
+    21.0135,
+    223.3924
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 8089,
+  "rss": 2323095552
+ },
+ {
+  "name": "penetration 0.05 mm, density 2",
+  "expect": "surfaces-cross|seam-fault",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "S-L crosses S-R at 200 triangle pairs.",
+  "conflict": {
+   "pair": "S-L|S-R",
+   "count": 200,
+   "triangles": [
+    90781,
+    90547
+   ],
+   "point": [
+    -11.875,
+    22.6885,
+    221.5443
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 63090,
+  "rss": 3061567488
+ },
+ {
+  "name": "packing above the available volume, density 1",
+  "expect": "pack-volume",
+  "status": "infeasible",
+  "codes": [
+   "pack-volume",
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "The stored ranks and coil need 100.0 mm between floor and crown at the coil; this stance and fullness leave 86.4 mm. Reduce leaf length, thickness or relief, or raise shoulder fullness.",
+  "conflict": {
+   "pair": "I-5|S-R",
+   "count": 252,
+   "triangles": [
+    78712,
+    18107
+   ],
+   "point": [
+    31.9155,
+    43.0514,
+    183.0422
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 10595,
+  "rss": 2674450432
+ },
+ {
+  "name": "packing above the available volume, density 2",
+  "expect": "pack-volume",
+  "status": "infeasible",
+  "codes": [
+   "pack-volume",
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "The stored ranks and coil need 100.0 mm between floor and crown at the coil; this stance and fullness leave 86.0 mm. Reduce leaf length, thickness or relief, or raise shoulder fullness.",
+  "conflict": {
+   "pair": "I-5|S-R",
+   "count": 486,
+   "triangles": [
+    317556,
+    111787
+   ],
+   "point": [
+    31.2678,
+    33.9593,
+    192.1096
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 50163,
+  "rss": 3273175040
+ },
+ {
+  "name": "lid hidden in the well, density 1",
+  "expect": "well-lid",
+  "status": "infeasible",
+  "codes": [
+   "well-lid"
+  ],
+  "message": "The 12 mm probe stops at station 0.26 (11.9 mm clear): lid: the whole section closes in.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 9343,
+  "rss": 2909544448
+ },
+ {
+  "name": "lid hidden in the well, density 2",
+  "expect": "well-lid",
+  "status": "infeasible",
+  "codes": [
+   "well-lid"
+  ],
+  "message": "The 12 mm probe stops at station 0.30 (11.8 mm clear): lid: the whole section closes in.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 63137,
+  "rss": 3282788352
+ },
+ {
+  "name": "wall bent into the probe, density 1",
+  "expect": "well-wall",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault",
+   "well-wall",
+   "perimeter-drift"
+  ],
+  "message": "well crosses well at 63 triangle pairs.",
+  "conflict": {
+   "pair": "well|well",
+   "count": 63,
+   "triangles": [
+    47681,
+    47662
+   ],
+   "point": [
+    -42.1808,
+    0.0154,
+    117.7625
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 26363,
+  "rss": 3172327424
+ },
+ {
+  "name": "wall bent into the probe, density 2",
+  "expect": "well-wall",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault",
+   "well-wall",
+   "perimeter-drift"
+  ],
+  "message": "well crosses well at 126 triangle pairs.",
+  "conflict": {
+   "pair": "well|well",
+   "count": 126,
+   "triangles": [
+    189927,
+    189911
+   ],
+   "point": [
+    -42.6994,
+    -0.0026,
+    117.9741
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 34841,
+  "rss": 3114549248
+ },
+ {
+  "name": "deep groove across the tight coil, density 1",
+  "expect": "surfaces-cross",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "R-1 crosses R-1 at 112 triangle pairs.",
+  "conflict": {
+   "pair": "R-1|R-1",
+   "count": 112,
+   "triangles": [
+    91216,
+    91214
+   ],
+   "point": [
+    -17.8637,
+    -2.0853,
+    203.9726
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 18153,
+  "rss": 3066220544
+ },
+ {
+  "name": "deep groove across the tight coil, density 2",
+  "expect": "surfaces-cross",
+  "status": "infeasible",
+  "codes": [
+   "surfaces-cross",
+   "seam-fault"
+  ],
+  "message": "R-1 crosses R-1 at 243 triangle pairs.",
+  "conflict": {
+   "pair": "R-1|R-1",
+   "count": 243,
+   "triangles": [
+    369240,
+    369238
+   ],
+   "point": [
+    -18.2406,
+    -1.5868,
+    203.9975
+   ]
+  },
+  "seal": "fault",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 41203,
+  "rss": 3126382592
+ },
+ {
+  "name": "both pads lifted, density 1",
+  "expect": "no-support",
+  "status": "infeasible",
+  "codes": [
+   "no-support"
+  ],
+  "message": "Both pads are asked to lift. One pad must stay planted.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 7392,
+  "rss": 3037519872
+ },
+ {
+  "name": "both pads lifted, density 2",
+  "expect": "no-support",
+  "status": "infeasible",
+  "codes": [
+   "no-support"
+  ],
+  "message": "Both pads are asked to lift. One pad must stay planted.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 92483,
+  "rss": 739196928
+ },
+ {
+  "name": "pinned pad asked to lift, density 1",
+  "expect": "pin-against-lift",
+  "status": "infeasible",
+  "codes": [
+   "pin-against-lift"
+  ],
+  "message": "The right pad is pinned to the ground and also asked to lift 20 mm.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 9477,
+  "rss": 3216760832
+ },
+ {
+  "name": "pinned pad asked to lift, density 2",
+  "expect": "pin-against-lift",
+  "status": "infeasible",
+  "codes": [
+   "pin-against-lift"
+  ],
+  "message": "The right pad is pinned to the ground and also asked to lift 20 mm.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 42740,
+  "rss": 3005493248
+ },
+ {
+  "name": "both pads pinned, spread changed, density 1",
+  "expect": "pins-against-spread",
+  "status": "infeasible",
+  "codes": [
+   "pins-against-spread"
+  ],
+  "message": "Both pads are pinned 210.0 mm apart, but this spread and swing need 282.4 mm. Release one pin or return the spread.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 12493,
+  "rss": 3295531008
+ },
+ {
+  "name": "both pads pinned, spread changed, density 2",
+  "expect": "pins-against-spread",
+  "status": "infeasible",
+  "codes": [
+   "pins-against-spread"
+  ],
+  "message": "Both pads are pinned 210.0 mm apart, but this spread and swing need 282.4 mm. Release one pin or return the spread.",
+  "conflict": null,
+  "seal": "closed",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 33975,
+  "rss": 3008024576
+ },
+ {
+  "name": "ribbon too short for the wrap, density 1",
+  "expect": "ribbon-too-short",
+  "status": "infeasible",
+  "codes": [
+   "ribbon-too-short",
+   "surfaces-cross"
+  ],
+  "message": "A 215° wrap with its free exit needs 398 mm of leaf; R-1 has 305 mm, 94 mm short. Lower the wrap angle or lengthen the leaf.",
+  "conflict": {
+   "pair": "R-1|R-1",
+   "count": 29,
+   "triangles": [
+    79350,
+    79542
+   ],
+   "point": [
+    -66.257,
+    -12.006,
+    150.8659
+   ]
+  },
+  "seal": "not-requested",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 5922,
+  "rss": 3358781440
+ },
+ {
+  "name": "ribbon too short for the wrap, density 2",
+  "expect": "ribbon-too-short",
+  "status": "infeasible",
+  "codes": [
+   "ribbon-too-short",
+   "surfaces-cross"
+  ],
+  "message": "A 215° wrap with its free exit needs 400 mm of leaf; R-1 has 305 mm, 95 mm short. Lower the wrap angle or lengthen the leaf.",
+  "conflict": {
+   "pair": "R-1|R-1",
+   "count": 73,
+   "triangles": [
+    321838,
+    322350
+   ],
+   "point": [
+    -63.9802,
+    -10.5164,
+    151.2918
+   ]
+  },
+  "seal": "not-requested",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 35115,
+  "rss": 2496860160
+ },
+ {
+  "name": "wrap of 300 degrees, density 1",
+  "expect": "ribbon-too-short",
+  "status": "infeasible",
+  "codes": [
+   "ribbon-too-short"
+  ],
+  "message": "A 300° wrap with its free exit needs 462 mm of leaf; R-1 has 435 mm, 27 mm short. Lower the wrap angle or lengthen the leaf.",
+  "conflict": null,
+  "seal": "not-requested",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 7884,
+  "rss": 3278635008
+ },
+ {
+  "name": "wrap of 300 degrees, density 2",
+  "expect": "ribbon-too-short",
+  "status": "infeasible",
+  "codes": [
+   "ribbon-too-short"
+  ],
+  "message": "A 300° wrap with its free exit needs 462 mm of leaf; R-1 has 435 mm, 27 mm short. Lower the wrap angle or lengthen the leaf.",
+  "conflict": null,
+  "seal": "not-requested",
+  "detected": true,
+  "hashMatches": true,
+  "ms": 25403,
+  "rss": 2888429568
+ },
+ {
+  "name": "value outside its range, density 1",
+  "expect": "invalid-input",
+  "status": "invalid-input",
+  "codes": [
+   "invalid-input"
+  ],
+  "message": "pose.spreadL: 60 is outside 0..45",
+  "conflict": null,
+  "detected": true,
+  "hashMatches": false,
+  "ms": 2,
+  "rss": 3282817024
+ },
+ {
+  "name": "value outside its range, density 2",
+  "expect": "invalid-input",
+  "status": "invalid-input",
+  "codes": [
+   "invalid-input"
+  ],
+  "message": "pose.spreadL: 60 is outside 0..45",
+  "conflict": null,
+  "detected": true,
+  "hashMatches": false,
+  "ms": 0,
+  "rss": 3282817024
+ },
+ {
+  "ends": [
+   0,
+   0
+  ],
+  "verdict": "fault",
+  "first": {
+   "t0": 0,
+   "t1": 0.25879955291748047,
+   "state": "clear",
+   "code": null,
+   "codes": {},
+   "pairs": 0,
+   "witnesses": []
+  },
+  "ms": 59749,
+  "rss": 1006804992
+ },
+ {
+  "stance": "narrow",
+  "shelterOnly": {
+   "crossings": 4000,
+   "pairs": [
+    "R-1|R-1 3557",
+    "R-1|S-L 416",
+    "R-1|body 27"
+   ]
+  },
+  "wholeScene": {
+   "crossings": 0,
+   "pairs": []
+  },
+  "ms": 8995,
+  "rss": 3308290048
+ },
+ {
+  "solid": "valid",
+  "hollow": {
+   "status": "invalid-input",
+   "code": "not-bulk",
+   "message": "40 of 151 vertical columns cross more than one layer of material. The cushion solver only accepts solid bodies.",
+   "witness": [
+    -19.02689663489748,
+    -12.171436959768961
+   ]
+  },
+  "tableDifference": 0,
+  "key": true,
+  "ms": 18488,
+  "rss": 2142298112
+ }
+]

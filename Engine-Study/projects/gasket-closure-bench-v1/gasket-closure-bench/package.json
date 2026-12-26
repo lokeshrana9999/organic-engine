@@ -1,0 +1,23 @@
+{
+  "name": "gasket-closure-bench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent contact, crossing and leak-route inspector for split gasket meshes, with a parametric generator and a 3D studio.",
+  "type": "module",
+  "engines": { "node": ">=22.0.0" },
+  "exports": {
+    ".": "./src/index.js",
+    "./inspect": "./src/inspect/index.js",
+    "./build": "./src/build/index.js",
+    "./snapshot": "./src/core/snapshot.js"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/unit/*.test.js",
+    "verify": "node scripts/verify.mjs",
+    "transfer": "node transfer/run-transfer.mjs",
+    "bench": "node scripts/bench.mjs",
+    "test:browser": "node scripts/browser-check.mjs"
+  },
+  "devDependencies": { "playwright-core": "1.63.0" }
+}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tide Cradle — The Returning Tide</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="src/ui/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script></head>
+<body>
+<main id="stage"><canvas id="view" aria-label="Sculpture viewport. Drag to orbit, scroll to zoom."></canvas><div id="handles"></div><div id="marks"></div></main>
+<header id="title"><h1>Tide Cradle</h1><p>The Returning Tide</p><button id="verdict" type="button" aria-live="polite"><i></i><b>Solving</b><span></span></button><div id="reasons" hidden></div></header>
+<nav id="cameras" aria-label="Views"></nav>
+<aside id="panel"><div id="tabs" role="tablist"></div><div id="pages"></div><section id="readout" aria-label="Requested and achieved"></section></aside>
+<footer id="tide"><button id="play" type="button" title="Play or pause (space)">Play</button><div id="track"><input id="opening" type="range" min="0" max="1" step="0.001" aria-label="Deployment"><div id="ticks"></div></div><input id="openingN" type="number" min="0" max="1" step="0.01" aria-label="Deployment value"></footer>
+<dialog id="grid"></dialog>
+<script type="module" src="src/ui/app.js"></script>
+</body></html>

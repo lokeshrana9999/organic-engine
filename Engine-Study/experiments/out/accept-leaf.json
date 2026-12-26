@@ -1,0 +1,15 @@
+{
+ "product": "leaf",
+ "n": 250,
+ "status": {
+  "infeasible": 113,
+  "ok": 137
+ },
+ "accepted": 137,
+ "contradicted": [],
+ "worst": {
+  "crossings": 0,
+  "penetration": 0.017512697524569302,
+  "boundary": 0
+ }
+}

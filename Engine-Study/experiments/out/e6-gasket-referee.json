@@ -1,0 +1,191 @@
+[
+ {
+  "case": "bud closed, static, exact",
+  "verdict": "unresolved",
+  "reasons": [
+   "no-seal:1"
+  ],
+  "counts": {
+   "contact": 0,
+   "crossing": 0,
+   "invalid": 0,
+   "unresolved": 0,
+   "subTol": 0
+  },
+  "ms": 225
+ },
+ {
+  "case": "bud closed, fit disabled (negative control)",
+  "verdict": "fault",
+  "reasons": [
+   "transversal:1683",
+   "no-seal:1"
+  ],
+  "counts": {
+   "contact": 0,
+   "crossing": 1683,
+   "invalid": 0,
+   "unresolved": 0,
+   "subTol": 0
+  },
+  "ms": 219,
+  "budStatus": "infeasible"
+ },
+ {
+  "case": "two petals 0->0.01, linear",
+  "verdict": "clear",
+  "reasons": [
+   "clear:1"
+  ],
+  "ms": 83,
+  "midDeviation": 0.0031,
+  "wallMs": 84,
+  "segments": 1
+ },
+ {
+  "case": "two petals 0->0.01, bounded by 1.5x mid deviation",
+  "verdict": "unresolved",
+  "reasons": [
+   "deviation-band:188"
+  ],
+  "ms": 100,
+  "wallMs": 101
+ },
+ {
+  "case": "two petals 0->0.05, linear",
+  "verdict": "clear",
+  "reasons": [
+   "clear:1"
+  ],
+  "ms": 72,
+  "midDeviation": 0.4501,
+  "wallMs": 73,
+  "segments": 1
+ },
+ {
+  "case": "two petals 0->0.05, bounded by 1.5x mid deviation",
+  "verdict": "unresolved",
+  "reasons": [
+   "deviation-band:303924"
+  ],
+  "ms": 2901,
+  "wallMs": 2902
+ },
+ {
+  "case": "two petals 0->0.25, linear",
+  "verdict": "fault",
+  "reasons": [
+   "transversal:2386",
+   "clear:3"
+  ],
+  "ms": 763,
+  "midDeviation": 2.903,
+  "wallMs": 763,
+  "segments": 5
+ },
+ {
+  "case": "two petals 0->1, linear",
+  "verdict": "fault",
+  "reasons": [
+   "transversal:5420",
+   "clear:3"
+  ],
+  "ms": 1580,
+  "midDeviation": 6.1103,
+  "wallMs": 1581,
+  "segments": 5
+ },
+ {
+  "case": "21 petals 0->0.01, linear",
+  "verdict": "clear",
+  "reasons": [
+   "clear:1"
+  ],
+  "ms": 632,
+  "wallMs": 634
+ },
+ {
+  "case": "21 petals 0->0.05, linear",
+  "verdict": "clear",
+  "reasons": [
+   "clear:1"
+  ],
+  "ms": 656,
+  "wallMs": 659
+ },
+ {
+  "case": "leaf on branch, exact",
+  "verdict": "fault",
+  "reasons": [
+   "transversal:252",
+   "no-seal:1",
+   "uncertified-touch:168"
+  ],
+  "counts": {
+   "contact": 0,
+   "crossing": 252,
+   "invalid": 0,
+   "unresolved": 204,
+   "subTol": 0
+  },
+  "ms": 204,
+  "leafStatus": "ok",
+  "leafClearance": -0.0021
+ },
+ {
+  "case": "leaf on branch, measured",
+  "verdict": "fault",
+  "reasons": [
+   "transversal:252",
+   "no-seal:1",
+   "uncertified-touch:168"
+  ],
+  "counts": {
+   "contact": 0,
+   "crossing": 252,
+   "invalid": 0,
+   "unresolved": 204,
+   "subTol": 0
+  },
+  "ms": 181,
+  "leafStatus": "ok",
+  "leafClearance": -0.0021
+ },
+ {
+  "case": "soft block between support and plate",
+  "verdict": "unresolved",
+  "reasons": [
+   "no-seal:1"
+  ],
+  "counts": {
+   "contact": 2255,
+   "crossing": 0,
+   "invalid": 0,
+   "unresolved": 0,
+   "subTol": 0
+  },
+  "ms": 52,
+  "contactAreaListed": {
+   "1-3": 4714.121884531177,
+   "1-2": 2583.9999999999895
+  }
+ },
+ {
+  "case": "duct cover on outlet",
+  "verdict": "unresolved",
+  "reasons": [
+   "no-seal:1",
+   "uncertified-touch:63",
+   "below-floor:6"
+  ],
+  "counts": {
+   "contact": 0,
+   "crossing": 0,
+   "invalid": 0,
+   "unresolved": 69,
+   "subTol": 0
+  },
+  "ms": 59,
+  "ductStatus": "ok"
+ }
+]

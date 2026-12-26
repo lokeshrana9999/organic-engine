@@ -1,0 +1,81 @@
+{
+  "generatedBy": "node scripts/embed-test.mjs",
+  "sameMeshInEveryMode": true,
+  "results": [
+    {
+      "name": "no-restrictions",
+      "expectedMode": "blob",
+      "firstPoseMs": 5446,
+      "mode": "blob",
+      "status": "ok",
+      "first": "d32c5087aef06f93",
+      "closed": "50d1dd6a4780bc02",
+      "edited": "3e117b6bc7796fa5",
+      "undone": "50d1dd6a4780bc02",
+      "back": "d32c5087aef06f93",
+      "order": 165,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "blob-addresses-replaced",
+      "expectedMode": "data",
+      "firstPoseMs": 5375,
+      "mode": "data",
+      "status": "ok",
+      "first": "d32c5087aef06f93",
+      "closed": "50d1dd6a4780bc02",
+      "edited": "3e117b6bc7796fa5",
+      "undone": "50d1dd6a4780bc02",
+      "back": "d32c5087aef06f93",
+      "order": 165,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "workers-blocked",
+      "expectedMode": "page",
+      "firstPoseMs": 6022,
+      "mode": "page",
+      "status": "ok",
+      "first": "d32c5087aef06f93",
+      "closed": "50d1dd6a4780bc02",
+      "edited": "3e117b6bc7796fa5",
+      "undone": "50d1dd6a4780bc02",
+      "back": "d32c5087aef06f93",
+      "order": 165,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "workers-blocked-by-policy-only",
+      "expectedMode": "page",
+      "firstPoseMs": 3629,
+      "mode": "page",
+      "status": "ok",
+      "first": "d32c5087aef06f93",
+      "closed": "50d1dd6a4780bc02",
+      "edited": "3e117b6bc7796fa5",
+      "undone": "50d1dd6a4780bc02",
+      "back": "d32c5087aef06f93",
+      "order": 165,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "sandboxed-frame",
+      "expectedMode": "page",
+      "firstPoseMs": 4066,
+      "mode": "page",
+      "status": "ok",
+      "first": "d32c5087aef06f93",
+      "closed": "50d1dd6a4780bc02",
+      "edited": "3e117b6bc7796fa5",
+      "undone": "50d1dd6a4780bc02",
+      "back": "d32c5087aef06f93",
+      "order": 165,
+      "errors": [],
+      "pass": true
+    }
+  ]
+}

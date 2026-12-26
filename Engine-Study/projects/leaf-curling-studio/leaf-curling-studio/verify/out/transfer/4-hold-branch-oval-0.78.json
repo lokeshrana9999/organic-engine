@@ -1,0 +1,89 @@
+{
+ "name": "hold, branch oval 0.78",
+ "what": "unsupported-bend",
+ "expected": "stretch <= 0.12",
+ "observed": 0.12154046969953258,
+ "ids": [
+  14801,
+  14901,
+  14905
+ ],
+ "request": {
+  "version": 1,
+  "mode": "follow",
+  "base": {
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0,
+   "lockDirection": true
+  },
+  "controls": {
+   "rootBend": 0,
+   "middleBend": 0,
+   "tipBend": 0,
+   "roll": 0,
+   "curlLeft": 0,
+   "curlRight": 0,
+   "cup": 14,
+   "looseTip": 30
+  },
+  "route": {
+   "face": "back",
+   "wrap": 150,
+   "minExit": 0,
+   "approachWindow": 14
+  },
+  "response": {
+   "margins": "lift",
+   "maxLift": 150,
+   "strain": "hold"
+  },
+  "limits": {
+   "maxStretch": 0.12,
+   "minBendRadius": 4,
+   "penetration": 0.02,
+   "contactGap": 0.05
+  },
+  "sampling": {
+   "stations": 320,
+   "across": 12,
+   "refine": 1
+  },
+  "basePose": null
+ },
+ "fixture": {
+  "version": 1,
+  "name": "transfer-curved-tapered-oval",
+  "blade": {
+   "profile": "leaf",
+   "length": 160,
+   "maxWidth": 24,
+   "rootWidth": 7,
+   "tipWidth": 1,
+   "widestAt": 0.42,
+   "thickness": 0.6,
+   "pinned": 6
+  },
+  "branch": {
+   "center": [
+    60,
+    -20,
+    4
+   ],
+   "yaw": 10,
+   "tilt": 8,
+   "roll": 0,
+   "length": 140,
+   "radius": 14,
+   "oval": 0.78,
+   "ovalAngle": 30,
+   "taper": 0.05,
+   "bend": 0.005
+  }
+ }
+}

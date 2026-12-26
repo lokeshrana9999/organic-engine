@@ -1,0 +1,4 @@
+import { solve } from '../src/core/model.js';
+import { defaultRecipe, STANCES } from '../src/core/recipe.js';
+const r = defaultRecipe(); r.active.opening = +(process.argv[2] ?? 1); Object.assign(r.pose, STANCES[process.argv[3] ?? 'rest']);
+for (let i = 0; i < 3; i++) { r.active.opening = Math.max(0, r.active.opening - (i ? 0.001 : 0)); const m = solve(r); console.log(m.status, m.issues.map((q) => q.code + ': ' + q.message), Object.fromEntries(Object.entries(m.timing ?? {}).map(([k, v]) => [k, +v.toFixed(1)]))); if (m.X && !i) { let bad = 0; for (const x of m.X) if (!Number.isFinite(x)) bad++; const L = m.stage.leaf['R-1']; console.log({ bad, room: m.stage.room, need: m.stage.need, coilR: L.coilRadius, sArm: L.sArm, route: L.routeLength, strain: L.inPlaneStrain, beam: m.sh.residual, wellLen: m.W.length, fillet: m.base.join.fillet, ach: m.W.achieved.map((a) => [a.w.toFixed(1), a.h.toFixed(1)].join('x')).join(' ') }); } }

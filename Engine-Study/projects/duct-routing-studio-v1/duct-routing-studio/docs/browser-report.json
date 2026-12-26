@@ -1,0 +1,879 @@
+{
+ "schema": "duct-browser-report/1",
+ "command": "node scripts/browser-check.mjs",
+ "date": "2026-12-24T23:50:16.372Z",
+ "environment": {
+  "chrome": "159.0.8154.112",
+  "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logicalCpus": 4,
+  "node": "v22.24.0",
+  "viewport": "1440 x 900"
+ },
+ "summary": {
+  "checks": 96,
+  "passed": 96,
+  "failed": 0
+ },
+ "timing": {
+  "label": "SOFTWARE-RENDERED (SwiftShader on the CPU), not representative of a GPU",
+  "edits": 60,
+  "mesh": "80 x 64",
+  "unit": "ms",
+  "build": {
+   "samples": 60,
+   "p50": 12.2,
+   "p95": 14.6,
+   "worst": 30.8,
+   "meaning": "core build() including validation"
+  },
+  "draw": {
+   "samples": 60,
+   "p50": 1.2,
+   "p95": 1.6,
+   "worst": 2.5,
+   "meaning": "CPU time inside renderer.render(); GPU work is not included"
+  },
+  "presentation": {
+   "samples": 60,
+   "p50": 47.1,
+   "p95": 54.8,
+   "worst": 87,
+   "meaning": "edit call to the first animation frame after the render"
+  }
+ },
+ "filteredDriverNotices": {
+  "count": 4,
+  "pattern": "^\\[\\.WebGL-0x[0-9a-f]+\\]GL Driver Message \\(OpenGL, Performance, GL_CLOSE_PATH_NV, High\\): GPU stall due to ReadPixels( \\(this message will no longer repeat\\))?$",
+  "why": "Software WebGL prints this performance notice when a screenshot reads pixels back. Only this exact message is excluded."
+ },
+ "failure": null,
+ "checks": [
+  {
+   "name": "server: MIME types, no path traversal, no dot files",
+   "pass": true,
+   "observed": []
+  },
+  {
+   "name": "server: a taken port falls to the next free one",
+   "pass": true,
+   "observed": [
+    34259,
+    34260
+   ]
+  },
+  {
+   "name": "starts on the straight coupon with the beam in conflict",
+   "pass": true,
+   "observed": [
+    {
+     "name": "clearance",
+     "verdict": "fail",
+     "requested": 0.1,
+     "achieved": -0.39999999999999736,
+     "unit": "du",
+     "witness": {
+      "station": 0.5,
+      "m": 0.09375,
+      "materialId": 2555984,
+      "position": [
+       5.000000000000003,
+       -0.3536870043019535,
+       0.5293300088181973
+      ]
+     }
+    },
+    {
+     "name": "perimeter",
+     "verdict": "pass",
+     "requested": 4,
+     "achieved": 3.999999387067797,
+     "unit": "du",
+     "witness": {
+      "station": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "names the handles as the lock in the way and marks them",
+   "pass": true,
+   "observed": {
+    "conflict": true,
+    "status": "ok",
+    "cause": "handles",
+    "locks": [
+     "handles"
+    ],
+    "message": "The clearance goal asks for 0.1 and the duct reaches -0.4000.",
+    "suggest": "Release handles: slide both handles 0.559 du along the slack direction.",
+    "trials": [
+     {
+      "lock": "handles",
+      "resolves": true,
+      "change": "slide both handles 0.559 du along the slack direction",
+      "needed": {
+       "length": 10.119992127849658,
+       "handleShift": 0.558624267578125
+      },
+      "unit": "du"
+     },
+     {
+      "lock": "aspect",
+      "resolves": false,
+      "change": null,
+      "needed": null,
+      "unit": "ratio"
+     },
+     {
+      "lock": "perimeter",
+      "resolves": false,
+      "change": null,
+      "needed": null,
+      "unit": "ratio"
+     }
+    ]
+   }
+  },
+  {
+   "name": "the offered handle slide clears the beam",
+   "pass": true,
+   "observed": [
+    {
+     "name": "clearance",
+     "verdict": "pass",
+     "requested": 0.1,
+     "achieved": 0.10045462742244465,
+     "unit": "du",
+     "witness": {
+      "station": 0.5426219940185545,
+      "m": 0,
+      "materialId": 2818048,
+      "position": [
+       5.404415161816412,
+       -4.857225732735059e-17,
+       -0.05035755336155358
+      ]
+     }
+    },
+    {
+     "name": "perimeter",
+     "verdict": "pass",
+     "requested": 4,
+     "achieved": 3.999999387067797,
+     "unit": "du",
+     "witness": {
+      "station": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "reset restores the start mesh bit for bit",
+   "pass": true,
+   "observed": 0
+  },
+  {
+   "name": "control: handle x changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.07433265447616577,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: handle z changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.29089900851249695,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: inlet tangent length changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.2199721336364746,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: outlet tangent length changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.04499180614948273,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: length target changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.48154664039611816,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: perimeter changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.06366199254989624,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: aspect changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.29227036237716675,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: roundness changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.07565277814865112,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: crown offset changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.09929364919662476,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: right offset changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.10177093744277954,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: floor offset changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.07789063453674316,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: left offset changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.13135230541229248,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: twist at .35 changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.22104311734437943,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: twist at .60 changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.4350591152906418,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: twist at .85 changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.3293621987104416,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "a sideways handle that turns the seam off the outlet mark is refused, not clamped",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "control: handle y, with the outlet mark adapter on changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.4026083648204804,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "a perimeter missed by holding area names the hold setting",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "hold area changes the mesh against hold perimeter",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "control: hold area changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.2411699891090393,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: outlet cover changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": null,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: cover offset changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.35000038146972656,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: cover tilt changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.07251596450805664,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: second cover tilt changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.16927623748779297,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: cover shift changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.20000004768371582,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: shoulder scale changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.1576060652732849,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "control: closure height changes the displayed mesh; undo and redo are exact",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "moved": 0.3293337821960449,
+    "back": 0,
+    "again": 0
+   }
+  },
+  {
+   "name": "cover declares three boundary loops and one open aperture",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "reset after all edits restores the start mesh bit for bit",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "sampling rebinds to a denser mesh",
+   "pass": true,
+   "observed": {
+    "length": 10.599999999360062,
+    "vertices": 10304
+   }
+  },
+  {
+   "name": "undo returns to the first sampling exactly",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "moving the outlet flange moves the mesh",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "a sideways outlet that breaks the seam mark is refused, last valid stays",
+   "pass": true,
+   "observed": {
+    "code": "OUTLET_PHASE_MISMATCH",
+    "stayed": 0
+   }
+  },
+  {
+   "name": "the offered adapter resolves it",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "beam position changes the measured clearance",
+   "pass": true,
+   "observed": [
+    0.9691489630055383,
+    0.07478713828611071
+   ]
+  },
+  {
+   "name": "required clearance is judged as a goal, not as validity",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "mouse: dragging a handle in the side elevation moves the route",
+   "pass": true,
+   "observed": {
+    "before": [
+     3.4,
+     0,
+     -1.1
+    ],
+    "after": [
+     2.959322033898305,
+     0,
+     -1.6288135593220339
+    ]
+   }
+  },
+  {
+   "name": "mouse: the drag rebuilt on several frames",
+   "pass": true,
+   "observed": 8
+  },
+  {
+   "name": "mouse: the whole drag is one undo step",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "mouse: dragging a tangent grip lengthens the tangent",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "mouse: dragging the beam moves it",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "mouse: the plan edits y and leaves z alone",
+   "pass": true,
+   "observed": [
+    [
+     3.4,
+     0,
+     -1.1
+    ],
+    [
+     6.6,
+     0.40253164556962023,
+     -1.1
+    ]
+   ]
+  },
+  {
+   "name": "mouse: dragging the crown grip sets a crown offset",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "mouse: dragging the corner grip sets aspect",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "mouse: a slider drag edits the mesh",
+   "pass": true,
+   "observed": {
+    "s": 0.6,
+    "perimeter": 4,
+    "aspect": 4.25,
+    "roundness": 1,
+    "offsets": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "mouse: the slider drag is one undo step",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "keyboard: arrow keys move a focused handle",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "keyboard: Ctrl+Z undoes",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "keyboard: Ctrl+Shift+Z redoes",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "clicking a station in the plot selects it",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "length 8 is refused as infeasible",
+   "pass": true,
+   "observed": "LENGTH_BELOW_CHORD"
+  },
+  {
+   "name": "length 8 keeps the last valid mesh bit for bit",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "length 8 is shown as typed, with request and limit",
+   "pass": true,
+   "observed": "Showing last valid resultRequested 8.000 du, limit 10.000 duRequested length 8.0000 du is shorter than the 10.0000 du straight line between the flanges."
+  },
+  {
+   "name": "length 8 marks the length lock",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "releasing the lock recovers",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "aspect 20 is refused as unsupported and not clamped",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "aspect 20 marks the aspect control",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "text that is not a number changes nothing and says so",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "station 0 against the fixed flange loop is refused",
+   "pass": true,
+   "observed": "FLANGE_SHAPE_CONFLICT"
+  },
+  {
+   "name": "recutting the flange loop is offered and works",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "held camera stays put across edits, steps, presets, undo and reset",
+   "pass": true,
+   "observed": []
+  },
+  {
+   "name": "without the hold, a step frames its scene",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "side, top and end are orthographic along the axes",
+   "pass": true,
+   "observed": {
+    "Side": {
+     "kind": "orthographic",
+     "dir": [
+      0,
+      -1,
+      0
+     ]
+    },
+    "Top": {
+     "kind": "orthographic",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "End": {
+     "kind": "orthographic",
+     "dir": [
+      -1,
+      0,
+      0
+     ]
+    },
+    "Perspective": {
+     "kind": "perspective",
+     "dir": [
+      -0.38,
+      -0.9,
+      0.22
+     ]
+    }
+   }
+  },
+  {
+   "name": "orbit, zoom and pan move the camera",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "every layer toggle changes the picture",
+   "pass": true,
+   "observed": []
+  },
+  {
+   "name": "the envelope is labelled as an offset, not a thickness",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "wire view changes the picture",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "section cut on the coupon measures perimeter 4 and area 4/pi within 1%",
+   "pass": true,
+   "observed": [
+    [
+     3.998393351822242,
+     1.2711949294592557
+    ],
+    [
+     3.998393810084612,
+     1.2711952208556898
+    ],
+    [
+     3.998393893821705,
+     1.2711952741005084
+    ],
+    [
+     3.998393893821705,
+     1.2711952741005086
+    ],
+    [
+     3.998393678403043,
+     1.2711951371246222
+    ]
+   ]
+  },
+  {
+   "name": "section cut at the flattened station keeps perimeter 4 within 1% while area falls",
+   "pass": true,
+   "observed": {
+    "s": 0.6,
+    "perimeter": 3.9970676720047487,
+    "area": 0.9892574838891004,
+    "loops": 1,
+    "triangles": 146,
+    "points": 146,
+    "closed": true
+   }
+  },
+  {
+   "name": "the radial comparison marks the wall it loses",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "saving a preset is confirmed",
+   "pass": true,
+   "observed": "Saved preset \"Site visit\"."
+  },
+  {
+   "name": "a saved preset survives a page reload and restores the mesh exactly",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "an exported preset file imports to the same mesh",
+   "pass": true,
+   "observed": "Loaded preset \"Duct design\"."
+  },
+  {
+   "name": "an exported snapshot loads and rebuilds to the same mesh",
+   "pass": true,
+   "observed": "Snapshot loaded. The rebuilt mesh equals the stored one exactly."
+  },
+  {
+   "name": "a foreign file is rejected with a reason and changes nothing",
+   "pass": true,
+   "observed": "The snapshot was not loaded: Snapshot rejected: expected duct-snapshot/1, got something-else"
+  },
+  {
+   "name": "supplied preset \"Awkward flanges\" loads as ok",
+   "pass": true,
+   "observed": "Loaded preset \"Awkward flanges\"."
+  },
+  {
+   "name": "supplied preset \"U-turn\" loads as ok",
+   "pass": true,
+   "observed": "Loaded preset \"U-turn\"."
+  },
+  {
+   "name": "supplied preset \"Transfer S-bend\" loads as ok",
+   "pass": true,
+   "observed": "Loaded preset \"Transfer S-bend\"."
+  },
+  {
+   "name": "supplied preset \"Flat under beam\" loads as ok",
+   "pass": true,
+   "observed": "Loaded preset \"Flat under beam\"."
+  },
+  {
+   "name": "supplied preset \"Beam bypass\" loads as ok",
+   "pass": true,
+   "observed": "Loaded preset \"Beam bypass\"."
+  },
+  {
+   "name": "three options compared, with the length lock blocking the failing one",
+   "pass": true,
+   "observed": [
+    {
+     "name": "Under, round",
+     "goalsMet": true,
+     "cause": null
+    },
+    {
+     "name": "Under, flattened",
+     "goalsMet": true,
+     "cause": null
+    },
+    {
+     "name": "Over, round",
+     "goalsMet": false,
+     "cause": "length"
+    }
+   ]
+  },
+  {
+   "name": "using an option loads it",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "the self-crossing is refused and drawn as an attempt",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "1180 wide: no page scroll and nothing overflows",
+   "pass": true,
+   "observed": {
+    "page": 0,
+    "toolbar": 0,
+    "results": 0,
+    "index": 0
+   }
+  },
+  {
+   "name": "60 edits each produced one build and one presentation",
+   "pass": true,
+   "observed": [
+    60,
+    60
+   ]
+  },
+  {
+   "name": "with storage blocked, presets still work until the page closes",
+   "pass": true,
+   "observed": "Saved \"Temporary\" until this page closes. The browser is not allowing storage here."
+  },
+  {
+   "name": "standalone html works from file:// with no server and no network",
+   "pass": true,
+   "observed": {
+    "opened": 1.5816128849983215,
+    "clears": true,
+    "refusal": "LENGTH_BELOW_CHORD"
+   }
+  },
+  {
+   "name": "standalone html has the examples inside",
+   "pass": true,
+   "observed": null
+  },
+  {
+   "name": "no console errors, warnings or page errors",
+   "pass": true,
+   "observed": []
+  },
+  {
+   "name": "no external requests",
+   "pass": true,
+   "observed": []
+  }
+ ]
+}

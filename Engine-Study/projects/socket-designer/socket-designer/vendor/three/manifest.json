@@ -1,0 +1,14 @@
+{
+  "package": "three",
+  "version": "0.188.0",
+  "license": "MIT",
+  "files": {
+    "LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "build/three.core.js": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+    "build/three.module.js": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+    "examples/jsm/controls/OrbitControls.js": "8801a6fbfe0775849c8f2abb0708c102517168520a777ee91c7770d8fa03de01",
+    "examples/jsm/lines/LineMaterial.js": "8d8cdf1a44d093e5464a775a961bdaea84f3f0e638cf79916810f1cdafe5654b",
+    "examples/jsm/lines/LineSegments2.js": "333fa4f46ae9e069dd0e340eb26f03a691378141938dbfd287aee10032b7cf5d",
+    "examples/jsm/lines/LineSegmentsGeometry.js": "c3eca20e644c602fdff5f130fae93b829fbf4acb71b83d9852f1086c0afe525c"
+  }
+}

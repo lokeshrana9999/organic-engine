@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "units": "mm",
+  "name": "two-petal",
+  "base": {
+    "radiusX": 4,
+    "radiusY": 4,
+    "height": 3
+  },
+  "clearance": 0.06,
+  "resolution": {
+    "along": 28,
+    "across": 12,
+    "rim": 4,
+    "strip": 2
+  },
+  "apexLean": {
+    "amount": 0,
+    "direction": 0
+  },
+  "rings": [
+    {
+      "id": "R0",
+      "count": 2,
+      "radius": 3.2,
+      "angularOffset": 0,
+      "attachAngle": 30,
+      "overlapDirection": 1,
+      "petal": {
+        "length": 34,
+        "width": 20,
+        "thickness": 0.5,
+        "baseWidth": 6,
+        "attachLength": 2.5,
+        "taper": 1.2
+      },
+      "closed": {
+        "bellyRadius": 6.2,
+        "bellyPosition": 0.34,
+        "tipRadius": 0.6,
+        "cup": 0,
+        "edgeRoll": 0
+      },
+      "open": {
+        "angle": 55,
+        "recurve": 35,
+        "recurveStart": 0.45,
+        "cup": 14,
+        "edgeRoll": 0
+      },
+      "schedule": {
+        "start": 0,
+        "duration": 1,
+        "easing": "smooth"
+      }
+    }
+  ],
+  "petals": {},
+  "orderExceptions": [],
+  "fit": {
+    "enabled": true,
+    "maxOffset": 5,
+    "iterations": 12
+  },
+  "opening": 1
+}

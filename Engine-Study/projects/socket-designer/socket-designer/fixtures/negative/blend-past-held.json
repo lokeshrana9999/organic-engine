@@ -1,0 +1,1 @@
+{"schema":"socket-designer/case@1","name":"blend-past-held","description":"The blend zone reaches beyond the ring that is declared held.","panel":"../round.panel.json","tube":"../round.tube.json","request":{"blendLength":49,"heldStation":35},"expect":{"status":"infeasible","code":"BLEND_EXCEEDS_HELD"},"repair":{"patch":{"blendLength":35},"expect":{"status":"ok"}}}

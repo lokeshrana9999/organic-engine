@@ -1,0 +1,257 @@
+Socket Designer verification, core 1.0.0, node v22.24.0, Intel(R) Xeon(R) Processor @ 2.10GHz x4
+
+== round ==
+ Close look (sampled geometry, exact index topology)
+  request           smp  status  vert   tri    loops  euler  comp  drift% max  join ap/mt deg  turn deg  quality  clear mm   self-x  pinned  held  response err
+  ----------------  ---  ------  -----  -----  -----  -----  ----  ----------  --------------  --------  -------  ---------  ------  ------  ----  ------------
+  default           1    ok      3600   7056   2      0      1     0.230       3.67/2.15       7.7       0.381    15.97>=10  0       0.0     0.0   -
+  default           2    ok      14256  28224  2      0      1     0.126       2.92/1.80       11.2      0.379    15.93>=10  0       0.0     0.0   -
+  wider             1    ok      3600   7056   2      0      1     0.234       3.75/2.14       8.0       0.381    15.97>=10  0       0.0     0.0   -
+  wider             2    ok      14256  28224  2      0      1     0.127       2.92/2.13       11.7      0.379    15.93>=10  0       0.0     0.0   -
+  shifted + tilted  1    ok      3600   7056   2      0      1     0.221       3.84/2.22       8.1       0.379    15.86>=10  0       0.0     0.0   -
+  shifted + tilted  2    ok      14256  28224  2      0      1     0.123       2.93/1.95       11.3      0.377    15.82>=10  0       0.0     0.0   -
+  flexed            1    ok      3600   7056   2      0      1     0.230       3.94/2.15       7.7       0.381    15.96>=10  0       0.0     0.0   -
+  flexed            2    ok      14256  28224  2      0      1     0.126       3.12/1.80       11.2      0.379    15.92>=10  0       0.0     0.0   -
+  longer, softer    1    ok      3600   7056   2      0      1     0.231       3.70/1.96       7.8       0.385    15.97>=10  0       0.0     0.0   2.4e-15
+  longer, softer    2    ok      14256  28224  2      0      1     0.127       2.94/1.89       11.2      0.383    15.93>=10  0       0.0     0.0   2.4e-15
+  default request  requested  measured from triangles  unit  drift %
+  ---------------  ---------  -----------------------  ----  -------
+  width            32.000     32.000                   mm    0.000
+  length           26.000     26.000                   mm    0.000
+  sideBias         0.000      7.8e-16                  mm    7.8e-14
+  tiltDeg          0.000      0.000                    deg   0.000
+  flex.amplitude   0.000      0.000                    mm    0.000
+  flex.rockDeg     0.000      0.000                    deg   0.000
+  adapterRadius    6.500      6.515                    mm    0.230
+  offset cuts, default: 103 planes on both samplings, area differs <= 0.292%, centroid <= 1.3e-13 mm, lengthwise <= 0.010%
+  offset cuts, wider: 103 planes on both samplings, area differs <= 0.280%, centroid <= 1.4e-13 mm, lengthwise <= 0.010%
+  offset cuts, shifted + tilted: 103 planes on both samplings, area differs <= 0.268%, centroid <= 0.007 mm, lengthwise <= 0.011%
+  offset cuts, flexed: 105 planes on both samplings, area differs <= 0.292%, centroid <= 0.003 mm, lengthwise <= 0.010%
+  offset cuts, longer, softer: 103 planes on both samplings, area differs <= 0.297%, centroid <= 1.3e-13 mm, lengthwise <= 0.010%
+  solid (separate from the lining): closed=true, volume 42642.7 mm3, wall 1.481..1.504 mm (asked 1.5), volume / (area x thickness) 1.008, self-x 0
+  reversed input: ok, correspondence differs by <= 5.6e-17 turn
+  session rules: impossibleEdit=infeasible ADAPTER_TOO_SHORT; nan=rejected VALUE_RANGE; bindFieldEdit=rejected REBIND_REQUIRED; rebind=ok revision 2; fast=unverified CHECKS_SKIPPED
+ Sweeps, forward and back (sampled)
+  scalar          range             accepted  feasible part  drift% max  quality min  clear min  turn max  profile err  largest step mm  fwd-back mm
+  --------------  ----------------  --------  -------------  ----------  -----------  ---------  --------  -----------  ---------------  -----------
+  width           22.40..41.60 mm   101/101   22.40..41.60   0.349       0.350        11.19      10.7      0.000        0.096            0.000
+  length          7.80..39.00 mm    83/101    13.42..39.00   0.345       0.330        15.97      8.6       1.5e-14      0.312            0.000
+  sideBias        -12.00..12.00 mm  101/101   -12.00..12.00  0.336       0.287        13.27      14.6      1.8e-15      0.240            0.000
+  tiltDeg         -25.00..25.00 °   85/101    -21.00..21.00  0.337       0.373        14.89      15.1      0.000        0.147            0.000
+  adapterRadius   1.00..16.25 mm    67/101    1.61..11.68    0.397       0.087        13.13      9.6       0.000        0.377            0.000
+  blendLength     4.20..70.00 mm    64/101    8.15..49.60    0.326       0.378        15.61      9.5       2.2e-15      0.116            0.000
+  heldStation     25.00..77.00 mm   54/101    42.16..69.72   0.326       0.378        15.93      8.1       1.8e-15      0.000            0.000
+  response        0.50..2.50        101/101   0.50..2.50     0.326       0.378        15.88      8.1       2.4e-15      0.039            0.000
+  flex.amplitude  -4.00..4.00 mm    101/101   -4.00..4.00    0.338       0.381        15.97      7.7       7.0e-15      0.080            0.000
+  flex.rockDeg    -6.00..6.00 °     101/101   -6.00..6.00    0.338       0.381        15.59      7.7       0.000        0.072            0.000
+ Combinations, replayed in reverse (sampled)
+  trial                  accepted  drift% max  quality min  clear min  fwd-back mm  cold vs warm mm
+  ---------------------  --------  ----------  -----------  ---------  -----------  ---------------
+  paired extremes        129/180   0.405       0.081        11.19      0.000        0.000 (3)
+  mixed (seed 20260607)  34/200    0.371       0.082        11.45      0.000        0.000 (2)
+
+== oblique ==
+ Close look (sampled geometry, exact index topology)
+  request           smp  status  vert   tri    loops  euler  comp  drift% max  join ap/mt deg  turn deg  quality  clear mm  self-x  pinned  held  response err
+  ----------------  ---  ------  -----  -----  -----  -----  ----  ----------  --------------  --------  -------  --------  ------  ------  ----  ------------
+  default           1    ok      4530   8902   2      0      1     0.039       3.75/2.63       9.6       0.256    15.48>=9  0       0.0     0.0   -
+  default           2    ok      17962  35608  2      0      1     0.072       3.50/1.32       8.4       0.255    15.46>=9  0       0.0     0.0   -
+  wider             1    ok      4530   8902   2      0      1     0.039       3.81/2.39       9.6       0.257    15.48>=9  0       0.0     0.0   -
+  wider             2    ok      17962  35608  2      0      1     0.072       3.50/1.21       8.8       0.256    15.46>=9  0       0.0     0.0   -
+  shifted + tilted  1    ok      4530   8902   2      0      1     0.039       3.88/2.49       9.7       0.252    15.38>=9  0       0.0     0.0   -
+  shifted + tilted  2    ok      17962  35608  2      0      1     0.072       3.49/1.27       8.5       0.251    15.36>=9  0       0.0     0.0   -
+  flexed            1    ok      4530   8902   2      0      1     0.039       4.04/2.59       9.6       0.256    15.46>=9  0       0.0     0.0   -
+  flexed            2    ok      17962  35608  2      0      1     0.072       3.67/1.31       8.4       0.255    15.44>=9  0       0.0     0.0   -
+  longer, softer    1    ok      4530   8902   2      0      1     0.035       3.78/2.55       9.6       0.259    15.48>=9  0       0.0     0.0   2.4e-15
+  longer, softer    2    ok      17962  35608  2      0      1     0.072       3.51/1.28       8.4       0.258    15.46>=9  0       0.0     0.0   2.4e-15
+  default request  requested  measured from triangles  unit  drift %
+  ---------------  ---------  -----------------------  ----  -------
+  width            30.976     30.976                   mm    0.000
+  length           29.000     29.000                   mm    0.000
+  sideBias         4.000      4.000                    mm    0.000
+  tiltDeg          12.000     12.000                   deg   0.000
+  flex.amplitude   0.000      0.000                    mm    0.000
+  flex.rockDeg     0.000      0.000                    deg   0.000
+  adapterRadius    5.500      5.502                    mm    0.039
+  offset cuts, default: 109 planes on both samplings, area differs <= 0.253%, centroid <= 0.008 mm, lengthwise <= 0.021%
+  offset cuts, wider: 109 planes on both samplings, area differs <= 0.252%, centroid <= 0.008 mm, lengthwise <= 0.021%
+  offset cuts, shifted + tilted: 109 planes on both samplings, area differs <= 0.242%, centroid <= 0.009 mm, lengthwise <= 0.021%
+  offset cuts, flexed: 111 planes on both samplings, area differs <= 0.253%, centroid <= 0.008 mm, lengthwise <= 0.021%
+  offset cuts, longer, softer: 109 planes on both samplings, area differs <= 0.256%, centroid <= 0.007 mm, lengthwise <= 0.021%
+  solid (separate from the lining): closed=true, volume 43176.3 mm3, wall 1.481..1.505 mm (asked 1.5), volume / (area x thickness) 1.009, self-x 0
+  reversed input: ok, correspondence differs by <= 1.7e-16 turn
+  session rules: impossibleEdit=infeasible ADAPTER_TOO_SHORT; nan=rejected VALUE_RANGE; bindFieldEdit=rejected REBIND_REQUIRED; rebind=ok revision 2; fast=unverified CHECKS_SKIPPED
+ Sweeps, forward and back (sampled)
+  scalar          range            accepted  feasible part  drift% max  quality min  clear min  turn max  profile err  largest step mm  fwd-back mm
+  --------------  ---------------  --------  -------------  ----------  -----------  ---------  --------  -----------  ---------------  -----------
+  width           21.68..40.27 mm  101/101   21.68..40.27   0.105       0.246        10.84      10.5      0.000        0.091            0.000
+  length          8.70..43.50 mm   74/101    18.10..43.50   0.107       0.229        14.88      9.7       6.1e-15      0.348            0.000
+  sideBias        -8.00..16.00 mm  101/101   -8.00..16.00   0.069       0.218        13.65      12.7      2.3e-15      0.240            0.000
+  tiltDeg         -13.00..37.00 °  82/101    -10.00..30.50  0.062       0.250        14.36      12.0      0.000        0.147            0.000
+  adapterRadius   1.00..13.75 mm   80/101    1.89..11.96    0.124       0.083        12.76      11.0      0.000        0.392            0.000
+  blendLength     4.30..72.00 mm   66/101    7.68..51.69    0.039       0.251        14.99      12.2      1.7e-15      0.125            0.000
+  heldStation     26.00..79.20 mm  55/101    43.02..71.75   0.039       0.251        15.44      9.7       1.4e-15      0.000            0.000
+  response        0.50..2.50       101/101   0.50..2.50     0.039       0.251        15.38      9.7       1.8e-15      0.038            0.000
+  flex.amplitude  -4.00..4.00 mm   101/101   -4.00..4.00    0.039       0.256        15.47      9.6       6.1e-15      0.080            0.000
+  flex.rockDeg    -6.00..6.00 °    101/101   -6.00..6.00    0.039       0.256        15.07      9.6       0.000        0.081            0.000
+ Combinations, replayed in reverse (sampled)
+  trial                  accepted  drift% max  quality min  clear min  fwd-back mm  cold vs warm mm
+  ---------------------  --------  ----------  -----------  ---------  -----------  ---------------
+  paired extremes        133/180   0.172       0.080        10.82      0.000        0.000 (3)
+  mixed (seed 20260607)  44/200    0.469       0.092        10.30      0.000        0.000 (1)
+
+== transfer ==
+ Close look (sampled geometry, exact index topology)
+  request           smp  status  vert   tri    loops  euler  comp  drift% max  join ap/mt deg  turn deg  quality  clear mm  self-x  pinned  held  response err
+  ----------------  ---  ------  -----  -----  -----  -----  ----  ----------  --------------  --------  -------  --------  ------  ------  ----  ------------
+  default           1    ok      4194   8232   2      0      1     0.193       3.73/3.01       8.5       0.186    13.98>=9  0       0.0     0.0   -
+  default           2    ok      16620  32928  2      0      1     0.106       2.73/1.61       10.9      0.186    13.96>=9  0       0.0     0.0   -
+  wider             1    ok      4194   8232   2      0      1     0.195       3.81/2.98       8.8       0.187    13.98>=9  0       0.0     0.0   -
+  wider             2    ok      16620  32928  2      0      1     0.107       2.73/1.60       11.3      0.186    13.96>=9  0       0.0     0.0   -
+  shifted + tilted  1    ok      4194   8232   2      0      1     0.188       3.88/3.02       9.0       0.185    13.98>=9  0       0.0     0.0   -
+  shifted + tilted  2    ok      16620  32928  2      0      1     0.104       2.74/1.62       10.9      0.184    13.96>=9  0       0.0     0.0   -
+  flexed            1    ok      4194   8232   2      0      1     0.193       3.97/2.98       8.5       0.186    13.98>=9  0       0.0     0.0   -
+  flexed            2    ok      16620  32928  2      0      1     0.106       2.93/1.60       10.9      0.186    13.96>=9  0       0.0     0.0   -
+  longer, softer    1    ok      4194   8232   2      0      1     0.196       3.75/2.84       8.5       0.190    13.98>=9  0       0.0     0.0   3.1e-15
+  longer, softer    2    ok      16620  32928  2      0      1     0.108       2.76/1.52       10.9      0.189    13.96>=9  0       0.0     0.0   3.1e-15
+  default request  requested  measured from triangles  unit  drift %
+  ---------------  ---------  -----------------------  ----  -------
+  width            34.000     34.000                   mm    0.000
+  length           27.000     27.000                   mm    0.000
+  sideBias         3.000      3.000                    mm    0.000
+  tiltDeg          10.000     10.000                   deg   0.000
+  flex.amplitude   0.000      0.000                    mm    0.000
+  flex.rockDeg     0.000      0.000                    deg   0.000
+  adapterRadius    3.500      3.507                    mm    0.193
+  offset cuts, default: 103 planes on both samplings, area differs <= 0.259%, centroid <= 0.007 mm, lengthwise <= 0.050%
+  offset cuts, wider: 103 planes on both samplings, area differs <= 0.255%, centroid <= 0.007 mm, lengthwise <= 0.050%
+  offset cuts, shifted + tilted: 103 planes on both samplings, area differs <= 0.245%, centroid <= 0.009 mm, lengthwise <= 0.050%
+  offset cuts, flexed: 105 planes on both samplings, area differs <= 0.259%, centroid <= 0.007 mm, lengthwise <= 0.021%
+  offset cuts, longer, softer: 103 planes on both samplings, area differs <= 0.259%, centroid <= 0.006 mm, lengthwise <= 0.050%
+  solid (separate from the lining): closed=true, volume 42068.0 mm3, wall 1.481..1.504 mm (asked 1.5), volume / (area x thickness) 1.008, self-x 0
+  reversed input: ok, correspondence differs by <= 1.1e-16 turn
+  session rules: impossibleEdit=infeasible ADAPTER_TOO_SHORT; nan=rejected VALUE_RANGE; bindFieldEdit=rejected REBIND_REQUIRED; rebind=ok revision 2; fast=unverified CHECKS_SKIPPED
+ Sweeps, forward and back (sampled)
+  scalar          range            accepted  feasible part  drift% max  quality min  clear min  turn max  profile err  largest step mm  fwd-back mm
+  --------------  ---------------  --------  -------------  ----------  -----------  ---------  --------  -----------  ---------------  -----------
+  width           23.80..44.20 mm  101/101   23.80..44.20   0.294       0.177        11.89      11.1      0.000        0.100            0.000
+  length          8.10..40.50 mm   87/101    12.64..40.50   0.304       0.139        13.87      11.4      1.3e-14      0.324            0.000
+  sideBias        -9.00..15.00 mm  101/101   -9.00..15.00   0.288       0.152        13.94      13.5      2.7e-15      0.240            0.000
+  tiltDeg         -15.00..35.00 °  101/101   -15.00..35.00  0.280       0.181        13.96      15.4      0.000        0.155            0.000
+  adapterRadius   1.00..8.75 mm    93/101    1.62..8.75     0.344       0.084        13.98      11.2      0.000        0.161            0.000
+  blendLength     4.20..70.00 mm   64/101    8.15..49.60    0.267       0.184        13.98      12.7      1.4e-15      0.110            0.000
+  heldStation     25.00..77.00 mm  54/101    42.16..69.72   0.267       0.184        13.98      9.1       1.0e-15      0.000            0.000
+  response        0.50..2.50       101/101   0.50..2.50     0.267       0.184        13.98      9.1       2.4e-15      0.039            0.000
+  flex.amplitude  -4.00..4.00 mm   101/101   -4.00..4.00    0.277       0.186        13.98      8.5       7.3e-15      0.080            0.000
+  flex.rockDeg    -6.00..6.00 °    101/101   -6.00..6.00    0.277       0.186        13.98      8.5       0.000        0.077            0.000
+ Combinations, replayed in reverse (sampled)
+  trial                  accepted  drift% max  quality min  clear min  fwd-back mm  cold vs warm mm
+  ---------------------  --------  ----------  -----------  ---------  -----------  ---------------
+  paired extremes        130/180   0.368       0.081        11.68      0.000        0.000 (3)
+  mixed (seed 20260607)  41/200    0.330       0.080        11.23      0.000        0.000 (1)
+
+== Damaged inputs ==
+  case                      expected                           got                                witness IDs           explicit repair
+  ------------------------  ---------------------------------  ---------------------------------  --------------------  ---------------------------
+  blend-past-held           infeasible BLEND_EXCEEDS_HELD      infeasible BLEND_EXCEEDS_HELD                            ok  repairs: none
+  duplicate-id              rejected DUPLICATE_ID              rejected DUPLICATE_ID              101247                -
+  flipped-mount-loop        rejected WINDING_FLIPPED           rejected WINDING_FLIPPED           100001                ok  repairs: REPAIR_WINDING
+  flipped-tube-orientation  rejected WINDING_FLIPPED           rejected WINDING_FLIPPED           100001,100002         ok  repairs: REPAIR_WINDING
+  hidden-lid                rejected HIDDEN_LID                rejected HIDDEN_LID                100482,100481,101249  ok  repairs: REPAIR_LID
+  hidden-pillow             rejected HIDDEN_LID                rejected HIDDEN_LID                101249,101250,101273  ok  repairs: REPAIR_LID
+  mismatched-units          rejected UNITS_MISMATCH            rejected UNITS_MISMATCH                                  ok  repairs: REPAIR_UNITS
+  one-flipped-triangle      rejected INCONSISTENT_ORIENTATION  rejected INCONSISTENT_ORIENTATION  100601,100602,100649  -
+  punctured-dimple          rejected UNEXPECTED_BOUNDARY       rejected UNEXPECTED_BOUNDARY       197,292,293           -
+  radius-does-not-fit       infeasible RADIUS_DOES_NOT_FIT     infeasible RADIUS_DOES_NOT_FIT     1,100001              -
+  removable-lid             ok                                 ok                                                       -
+  too-short                 infeasible ADAPTER_TOO_SHORT       infeasible ADAPTER_TOO_SHORT       1,100001              ok  repairs: none
+  two-lids                  rejected MULTIPLE_LIDS             rejected MULTIPLE_LIDS             2,1,1441              -
+
+ Why a watertight-looking outside is not enough (tube measured on its own)
+  case           boundary loops  faces/edge  clashing  components  outside looks right  all edge tests pass  passage open
+  -------------  --------------  ----------  --------  ----------  -------------------  -------------------  ------------
+  hidden-lid     2               3           0         1           true                 false                false
+  hidden-pillow  2               2           0         2           true                 true                 false
+
+== Refused requests: 1035 (counted, not dropped) ==
+  fixture   trial                  status      code                 count  first witness
+  --------  ---------------------  ----------  -------------------  -----  ------------------------------------------------------------------------------------------
+  round     sweep length           infeasible  ADAPTER_TOO_SHORT    18     {"length":7.8}
+  round     sweep tiltDeg          infeasible  ADAPTER_TOO_SHORT    16     {"tiltDeg":-25}
+  round     sweep adapterRadius    infeasible  BAD_TRIANGLE         4      {"adapterRadius":1}
+  round     sweep adapterRadius    infeasible  ADAPTER_TOO_SHORT    11     {"adapterRadius":11.828}
+  round     sweep adapterRadius    infeasible  RADIUS_DOES_NOT_FIT  19     {"adapterRadius":13.505}
+  round     sweep blendLength      infeasible  JOIN_ANGLE           6      {"blendLength":4.2}
+  round     sweep blendLength      infeasible  BLEND_EXCEEDS_HELD   31     {"blendLength":50.26}
+  round     sweep heldStation      infeasible  BLEND_EXCEEDS_HELD   33     {"heldStation":25}
+  round     sweep heldStation      infeasible  HELD_BEYOND_TUBE     14     {"heldStation":70.24}
+  oblique   sweep length           infeasible  ADAPTER_TOO_SHORT    27     {"length":8.7}
+  oblique   sweep tiltDeg          infeasible  TANGENT_CONE         6      {"tiltDeg":-13}
+  oblique   sweep tiltDeg          infeasible  ADAPTER_TOO_SHORT    13     {"tiltDeg":31}
+  oblique   sweep adapterRadius    infeasible  BAD_TRIANGLE         7      {"adapterRadius":1}
+  oblique   sweep adapterRadius    infeasible  ADAPTER_TOO_SHORT    4      {"adapterRadius":12.092}
+  oblique   sweep adapterRadius    infeasible  RADIUS_DOES_NOT_FIT  10     {"adapterRadius":12.602}
+  oblique   sweep blendLength      infeasible  JOIN_ANGLE           5      {"blendLength":4.3}
+  oblique   sweep blendLength      infeasible  BLEND_EXCEEDS_HELD   30     {"blendLength":52.367}
+  oblique   sweep heldStation      infeasible  BLEND_EXCEEDS_HELD   32     {"heldStation":26}
+  oblique   sweep heldStation      infeasible  HELD_BEYOND_TUBE     14     {"heldStation":72.284}
+  transfer  sweep length           infeasible  ADAPTER_TOO_SHORT    14     {"length":8.1}
+  transfer  sweep adapterRadius    infeasible  BAD_TRIANGLE         8      {"adapterRadius":1}
+  transfer  sweep blendLength      infeasible  JOIN_ANGLE           6      {"blendLength":4.2}
+  transfer  sweep blendLength      infeasible  BLEND_EXCEEDS_HELD   31     {"blendLength":50.26}
+  transfer  sweep heldStation      infeasible  BLEND_EXCEEDS_HELD   33     {"heldStation":25}
+  transfer  sweep heldStation      infeasible  HELD_BEYOND_TUBE     14     {"heldStation":70.24}
+  round     paired extremes        infeasible  ADAPTER_TOO_SHORT    10     {"width":22.4,"length":13.416}
+  round     paired extremes        infeasible  JOIN_ANGLE           15     {"width":22.4,"sideBias":-12}
+  round     paired extremes        infeasible  RADIUS_DOES_NOT_FIT  10     {"width":41.6,"sideBias":-12}
+  round     paired extremes        infeasible  TUBE_FOLDS           10     {"length":39,"sideBias":-12}
+  round     paired extremes        infeasible  BAD_TRIANGLE         3      {"length":13.416,"adapterRadius":1.61}
+  round     paired extremes        infeasible  TANGENT_CONE         2      {"tiltDeg":-21,"flex.rockDeg":-6}
+  round     paired extremes        infeasible  BLEND_EXCEEDS_HELD   1      {"blendLength":49.602,"heldStation":42.16}
+  round     mixed (seed 20260607)  infeasible  BAD_TRIANGLE         18     {"width":32.586,"length":38.03,"sideBias":7.316,"tiltDeg":-10.895,"adapterRadius":11.669,"
+  round     mixed (seed 20260607)  infeasible  TUBE_FOLDS           28     {"width":39.727,"length":33.811,"sideBias":4.189,"tiltDeg":18.746,"adapterRadius":5.849,"b
+  round     mixed (seed 20260607)  infeasible  RADIUS_DOES_NOT_FIT  40     {"width":40.76,"length":26.156,"sideBias":-8.299,"tiltDeg":-0.058,"adapterRadius":10.739,"
+  round     mixed (seed 20260607)  infeasible  JOIN_ANGLE           27     {"width":22.842,"length":34.657,"sideBias":-6.339,"tiltDeg":17.703,"adapterRadius":6.726,"
+  round     mixed (seed 20260607)  infeasible  ADAPTER_TOO_SHORT    23     {"width":28.567,"length":20.521,"sideBias":-8.187,"tiltDeg":19.308,"adapterRadius":5.074,"
+  round     mixed (seed 20260607)  infeasible  BLEND_EXCEEDS_HELD   19     {"width":25.751,"length":16.595,"sideBias":-2.276,"tiltDeg":-16.985,"adapterRadius":7.11,"
+  round     mixed (seed 20260607)  infeasible  HELD_BEYOND_TUBE     11     {"width":38.487,"length":12.857,"sideBias":-11.316,"tiltDeg":-22.823,"adapterRadius":7.118
+  oblique   paired extremes        infeasible  ADAPTER_TOO_SHORT    8      {"width":21.683,"length":18.096}
+  oblique   paired extremes        infeasible  TUBE_FOLDS           13     {"width":21.683,"length":43.5}
+  oblique   paired extremes        infeasible  RADIUS_DOES_NOT_FIT  6      {"width":40.269,"sideBias":16}
+  oblique   paired extremes        infeasible  JOIN_ANGLE           12     {"width":21.683,"blendLength":7.685}
+  oblique   paired extremes        infeasible  BAD_TRIANGLE         5      {"length":18.096,"adapterRadius":1.893}
+  oblique   paired extremes        infeasible  TANGENT_CONE         2      {"tiltDeg":-10,"flex.rockDeg":-6}
+  oblique   paired extremes        infeasible  BLEND_EXCEEDS_HELD   1      {"blendLength":51.69,"heldStation":43.024}
+  oblique   mixed (seed 20260607)  infeasible  BAD_TRIANGLE         16     {"width":31.543,"length":42.536,"sideBias":11.316,"tiltDeg":-0.255,"adapterRadius":11.959,
+  oblique   mixed (seed 20260607)  infeasible  TUBE_FOLDS           36     {"width":38.456,"length":38.348,"sideBias":8.189,"tiltDeg":28.327,"adapterRadius":6.135,"b
+  oblique   mixed (seed 20260607)  infeasible  ADAPTER_TOO_SHORT    20     {"width":39.456,"length":30.746,"sideBias":-4.299,"tiltDeg":10.194,"adapterRadius":11.028,
+  oblique   mixed (seed 20260607)  infeasible  RADIUS_DOES_NOT_FIT  31     {"width":38.336,"length":26.907,"sideBias":13.362,"tiltDeg":13.857,"adapterRadius":6.349,"
+  oblique   mixed (seed 20260607)  infeasible  JOIN_ANGLE           22     {"width":37.569,"length":30.804,"sideBias":-4.985,"tiltDeg":-0.306,"adapterRadius":10.267,
+  oblique   mixed (seed 20260607)  infeasible  BLEND_EXCEEDS_HELD   20     {"width":24.927,"length":21.252,"sideBias":1.724,"tiltDeg":-6.128,"adapterRadius":7.396,"b
+  oblique   mixed (seed 20260607)  infeasible  HELD_BEYOND_TUBE     11     {"width":37.255,"length":14.34,"sideBias":-7.316,"tiltDeg":-10.823,"adapterRadius":6.115,"
+  transfer  paired extremes        infeasible  ADAPTER_TOO_SHORT    8      {"width":23.8,"length":12.636}
+  transfer  paired extremes        infeasible  RADIUS_DOES_NOT_FIT  6      {"width":44.2,"length":12.636}
+  transfer  paired extremes        infeasible  TUBE_FOLDS           16     {"width":44.2,"length":40.5}
+  transfer  paired extremes        infeasible  BAD_TRIANGLE         5      {"width":23.8,"adapterRadius":1.62}
+  transfer  paired extremes        infeasible  JOIN_ANGLE           12     {"width":23.8,"blendLength":8.148}
+  transfer  paired extremes        infeasible  TANGENT_CONE         2      {"tiltDeg":-15,"flex.rockDeg":-6}
+  transfer  paired extremes        infeasible  BLEND_EXCEEDS_HELD   1      {"blendLength":49.602,"heldStation":42.16}
+  transfer  mixed (seed 20260607)  infeasible  TUBE_FOLDS           32     {"width":34.623,"length":39.443,"sideBias":10.316,"tiltDeg":-2.97,"adapterRadius":8.746,"b
+  transfer  mixed (seed 20260607)  infeasible  ADAPTER_TOO_SHORT    30     {"width":31.234,"length":15.849,"sideBias":-7.162,"tiltDeg":4.251,"adapterRadius":6.156,"b
+  transfer  mixed (seed 20260607)  infeasible  RADIUS_DOES_NOT_FIT  31     {"width":42.078,"length":22.3,"sideBias":12.362,"tiltDeg":14.453,"adapterRadius":4.775,"bl
+  transfer  mixed (seed 20260607)  infeasible  JOIN_ANGLE           20     {"width":26.33,"length":26.715,"sideBias":10.997,"tiltDeg":-3.396,"adapterRadius":6.271,"b
+  transfer  mixed (seed 20260607)  infeasible  BLEND_EXCEEDS_HELD   19     {"width":27.361,"length":16.098,"sideBias":0.724,"tiltDeg":-10.22,"adapterRadius":5.516,"b
+  transfer  mixed (seed 20260607)  infeasible  BAD_TRIANGLE         16     {"width":36.466,"length":35.031,"sideBias":12.875,"tiltDeg":-5.758,"adapterRadius":6.681,"
+  transfer  mixed (seed 20260607)  infeasible  HELD_BEYOND_TUBE     11     {"width":40.892,"length":13.351,"sideBias":-8.316,"tiltDeg":-12.823,"adapterRadius":4.109,
+
+== What kind of evidence this is ==
+ EXACT    Index topology (two faces per interior edge, one fan per vertex, orientation, components, Euler number, boundary loops) depends only on the triangle list. The list was compared after every edit and is frozen, so these hold for every shape a session can produce with that list.
+ EXACT    Pinned IDs are compared with the fixture file at zero tolerance on every accepted request.
+ SAMPLED  Dimensions, join angles, triangle quality, held drift, coincidence, clearance and the open route were measured at the listed requests only. Nothing is claimed between samples.
+ SAMPLED  Self-intersection, hanging nodes and wall continuity between sections were measured at every 10th sweep step, every 5th combination and all close looks.
+ SAMPLED  The route is exact on each cut plane; between planes only the cast tracks were tested.
+
+== Failures: 0 distinct ==
+
+PASSED: 8396 attempts {"ok":6314,"infeasible":2073,"rejected":9}, 3176 meshes measured, 0 unresolved, 149.1 s. Skipped: none.
+wrote verify/out/report.json

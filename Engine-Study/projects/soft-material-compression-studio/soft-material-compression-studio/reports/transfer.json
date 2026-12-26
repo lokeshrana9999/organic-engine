@@ -1,0 +1,3931 @@
+{
+ "schema": "smcs.transfer/1",
+ "fixtures": {
+  "reference": "fixtures/rounded-block.json",
+  "transfer": "fixtures/pear.json"
+ },
+ "method": "Same press motion in mm on both samples, public API only, one code path. Sections are cut from the exported triangles at fixed positions along the rest length.",
+ "requiredMotionPassed": true,
+ "targets": [
+  {
+   "name": "rounded-block, centre pad: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "rounded-block, centre pad: volume drift",
+   "ok": true,
+   "measured": 9.652290078321357e-8,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "rounded-block, centre pad: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "pear, centre pad: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "pear, centre pad: volume drift",
+   "ok": true,
+   "measured": 4.312666890271544e-8,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "pear, centre pad: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "rounded-block, pad at (15, 8): 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "rounded-block, pad at (15, 8): volume drift",
+   "ok": true,
+   "measured": 1.4832376438178585e-7,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "rounded-block, pad at (15, 8): residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "pear, pad at (15, 8): 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "pear, pad at (15, 8): volume drift",
+   "ok": true,
+   "measured": 7.138216906454886e-7,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "pear, pad at (15, 8): residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "rounded-block, bar, 10°: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "rounded-block, bar, 10°: volume drift",
+   "ok": true,
+   "measured": 9.5808279088061e-7,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "rounded-block, bar, 10°: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "pear, bar, 10°: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "pear, bar, 10°: volume drift",
+   "ok": true,
+   "measured": 9.509549814268325e-8,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "pear, bar, 10°: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "rounded-block, plate: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "rounded-block, plate: volume drift",
+   "ok": true,
+   "measured": 2.4590618430408995e-8,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "rounded-block, plate: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "pear, plate: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "pear, plate: volume drift",
+   "ok": true,
+   "measured": 7.404085011764039e-7,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "pear, plate: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "rounded-block, plate, left stop 5 mm: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "rounded-block, plate, left stop 5 mm: volume drift",
+   "ok": true,
+   "measured": 1.204230049012267e-8,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "rounded-block, plate, left stop 5 mm: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  },
+  {
+   "name": "pear, plate, left stop 5 mm: 7 poses accepted and clean",
+   "ok": true,
+   "measured": 7,
+   "limit": 7,
+   "unit": "poses"
+  },
+  {
+   "name": "pear, plate, left stop 5 mm: volume drift",
+   "ok": true,
+   "measured": 2.5575781492648275e-7,
+   "limit": 1,
+   "unit": "%"
+  },
+  {
+   "name": "pear, plate, left stop 5 mm: residual after release",
+   "ok": true,
+   "measured": 0,
+   "limit": 0.1,
+   "unit": "mm"
+  }
+ ],
+ "sections": [
+  {
+   "motion": "centre pad",
+   "travelMm": 9,
+   "sample": "rounded-block",
+   "thinnestMm": 21,
+   "bulgeMm": {
+    "left": 2.849330275202284,
+    "right": 2.849330275202284,
+    "front": 4.873505644713845,
+    "back": 4.8735056447138625
+   },
+   "largestMoveMm": 9.316140303200944,
+   "heightAtPressMm": 21,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 30,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1347.3457039280293,
+      "widthMm": 57.15308876221073,
+      "heightMm": 29.272891779595955
+     },
+     "areaChangePct": -8.207066153980225,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 1467.80982748429,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1241.4019792493577,
+      "widthMm": 59.747011289427704,
+      "heightMm": 25.342809894685185
+     },
+     "areaChangePct": -15.424876165530076,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1347.345703928028,
+      "widthMm": 57.1530887622107,
+      "heightMm": 29.272891779595955
+     },
+     "areaChangePct": -8.207066153980314,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "centre pad",
+   "travelMm": 9,
+   "sample": "pear",
+   "thinnestMm": 17.124142341560564,
+   "bulgeMm": {
+    "left": 1.8536431398169029,
+    "right": 11.292417483591567,
+    "front": 2.659974163789883,
+    "back": 2.659974163789876
+   },
+   "largestMoveMm": 8.890197148404265,
+   "heightAtPressMm": 21,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 26.4329767464991,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1263.582123088619,
+      "widthMm": 49.49854785119459,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1134.6476730919615,
+      "widthMm": 53.41600836405012,
+      "heightMm": 25.35085783339331
+     },
+     "areaChangePct": -10.20388367647197,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 855.0826883658267,
+      "widthMm": 38.016766663927015,
+      "heightMm": 26.43297678652708
+     },
+     "current": {
+      "areaMm2": 804.0568085818243,
+      "widthMm": 43.24378881582349,
+      "heightMm": 21
+     },
+     "areaChangePct": -5.96736204325683,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 456.5572636923771,
+      "widthMm": 27.64661408883315,
+      "heightMm": 19.40694752885141
+     },
+     "current": {
+      "areaMm2": 492.076125017861,
+      "widthMm": 29.34715438127517,
+      "heightMm": 19.754363713362885
+     },
+     "areaChangePct": 7.7797166204798485,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "pad at (15, 8)",
+   "travelMm": 9,
+   "sample": "rounded-block",
+   "thinnestMm": 20.999528767753095,
+   "bulgeMm": {
+    "left": 1.4422575611341628,
+    "right": 4.609233153794889,
+    "front": 3.809586295181372,
+    "back": 4.857075800892602
+   },
+   "largestMoveMm": 9.471815152897392,
+   "heightAtPressMm": 21,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 30,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1592.5047226814931,
+      "widthMm": 53.46514728821725,
+      "heightMm": 31.05628936245954
+     },
+     "areaChangePct": 8.495303196799187,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 1467.80982748429,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1295.2021249329118,
+      "widthMm": 57.59058264857125,
+      "heightMm": 30.75722015562269
+     },
+     "areaChangePct": -11.759541278396679,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1258.7321009325294,
+      "widthMm": 58.48959693513367,
+      "heightMm": 29.973996316920037
+     },
+     "areaChangePct": -14.244197213892573,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "pad at (15, 8)",
+   "travelMm": 9,
+   "sample": "pear",
+   "thinnestMm": 16.92514127215233,
+   "bulgeMm": {
+    "left": 0.4657516011979155,
+    "right": 8.678163493517324,
+    "front": 0.9817892201905778,
+    "back": 1.211856596387122
+   },
+   "largestMoveMm": 5.859664148001103,
+   "heightAtPressMm": 19.592655921370085,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 19.638909549446208,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1263.582123088619,
+      "widthMm": 49.49854785119459,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1295.4776177187994,
+      "widthMm": 50.40148162115667,
+      "heightMm": 30.299961802786896
+     },
+     "areaChangePct": 2.5242122413236645,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 855.0826883658267,
+      "widthMm": 38.016766663927015,
+      "heightMm": 26.43297678652708
+     },
+     "current": {
+      "areaMm2": 780.1958854289193,
+      "widthMm": 40.13358872299527,
+      "heightMm": 23.405598572227994
+     },
+     "areaChangePct": -8.75784341746244,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 456.5572636923771,
+      "widthMm": 27.64661408883315,
+      "heightMm": 19.40694752885141
+     },
+     "current": {
+      "areaMm2": 470.79094683920636,
+      "widthMm": 28.504605886147857,
+      "heightMm": 19.324645804535987
+     },
+     "areaChangePct": 3.117611804424114,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "bar, 10°",
+   "travelMm": 9,
+   "sample": "rounded-block",
+   "thinnestMm": 19.64022431556823,
+   "bulgeMm": {
+    "left": 2.0214173328806737,
+    "right": 2.784008124768313,
+    "front": 4.393694812665402,
+    "back": 4.393694812665402
+   },
+   "largestMoveMm": 10.656589163645718,
+   "heightAtPressMm": 20.9999999823673,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 30,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1587.6749401601787,
+      "widthMm": 55.43337934213139,
+      "heightMm": 29.95945658886187
+     },
+     "areaChangePct": 8.166256311373154,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 1467.80982748429,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1173.175289979288,
+      "widthMm": 58.73313939918875,
+      "heightMm": 21
+     },
+     "areaChangePct": -20.073072954551773,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1319.9120581857242,
+      "widthMm": 57.27356393153265,
+      "heightMm": 24.14867487828103
+     },
+     "areaChangePct": -10.076085234559907,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "bar, 10°",
+   "travelMm": 9,
+   "sample": "pear",
+   "thinnestMm": 16.98282844012647,
+   "bulgeMm": {
+    "left": 0.8475409785513719,
+    "right": 10.681812134007128,
+    "front": 1.6846403070853952,
+    "back": 1.6846403070853846
+   },
+   "largestMoveMm": 6.1471941935825,
+   "heightAtPressMm": 20.999999982367303,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 26.4329767464991,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1263.582123088619,
+      "widthMm": 49.49854785119459,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1306.4528127674669,
+      "widthMm": 51.30232181408941,
+      "heightMm": 29.67745362962208
+     },
+     "areaChangePct": 3.3927901396750837,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 855.0826883658267,
+      "widthMm": 38.016766663927015,
+      "heightMm": 26.43297678652708
+     },
+     "current": {
+      "areaMm2": 772.003224139796,
+      "widthMm": 41.38604727809779,
+      "heightMm": 21
+     },
+     "areaChangePct": -9.715956755574862,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 456.5572636923771,
+      "widthMm": 27.64661408883315,
+      "heightMm": 19.40694752885141
+     },
+     "current": {
+      "areaMm2": 489.15198868852247,
+      "widthMm": 29.069613360557447,
+      "heightMm": 19.972536834910958
+     },
+     "areaChangePct": 7.139241358802972,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "plate",
+   "travelMm": 9,
+   "sample": "rounded-block",
+   "thinnestMm": 20.98266085887229,
+   "bulgeMm": {
+    "left": 8.384221866329241,
+    "right": 8.384221866329298,
+    "front": 9.167134495210014,
+    "back": 9.167134495209986
+   },
+   "largestMoveMm": 10.930786425636947,
+   "heightAtPressMm": 21,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 30,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1300.3777927986937,
+      "widthMm": 66.7821829408287,
+      "heightMm": 21
+     },
+     "areaChangePct": -11.406929668304489,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 1467.80982748429,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1324.974620931751,
+      "widthMm": 68.33426899042,
+      "heightMm": 21
+     },
+     "areaChangePct": -9.731179331136342,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1300.3777927986953,
+      "widthMm": 66.78218294082878,
+      "heightMm": 21
+     },
+     "areaChangePct": -11.406929668304377,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "plate",
+   "travelMm": 9,
+   "sample": "pear",
+   "thinnestMm": 17.488958228836385,
+   "bulgeMm": {
+    "left": 4.8137128323555345,
+    "right": 12.593599640294649,
+    "front": 4.3035695701567995,
+    "back": 4.303569570156778
+   },
+   "largestMoveMm": 9.200018153337684,
+   "heightAtPressMm": 21,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 26.4329767464991,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1263.582123088619,
+      "widthMm": 49.49854785119459,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1084.0544545556047,
+      "widthMm": 57.80857532858328,
+      "heightMm": 21
+     },
+     "areaChangePct": -14.207835426967607,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 855.0826883658267,
+      "widthMm": 38.016766663927015,
+      "heightMm": 26.43297678652708
+     },
+     "current": {
+      "areaMm2": 845.3320218041773,
+      "widthMm": 45.989349001231375,
+      "heightMm": 21
+     },
+     "areaChangePct": -1.1403185556573714,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 456.5572636923771,
+      "widthMm": 27.64661408883315,
+      "heightMm": 19.40694752885141
+     },
+     "current": {
+      "areaMm2": 508.11235712871394,
+      "widthMm": 30.057292903373487,
+      "heightMm": 19.853352074602782
+     },
+     "areaChangePct": 11.292141761011187,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "plate, left stop 5 mm",
+   "travelMm": 9,
+   "sample": "rounded-block",
+   "thinnestMm": 20.997202677497,
+   "bulgeMm": {
+    "left": 5.099524760135601,
+    "right": 8.808268190977635,
+    "front": 9.644936597319955,
+    "back": 9.64493659731992
+   },
+   "largestMoveMm": 11.154513033142157,
+   "heightAtPressMm": 21,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 30,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1314.3857159910804,
+      "widthMm": 67.65883382846425,
+      "heightMm": 21
+     },
+     "areaChangePct": -10.452587836679395,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 1467.80982748429,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1340.2442587207447,
+      "widthMm": 69.28987319463988,
+      "heightMm": 21
+     },
+     "areaChangePct": -8.690878503122068,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 1467.8098274842878,
+      "widthMm": 50,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1314.3857378651167,
+      "widthMm": 67.65883657750231,
+      "heightMm": 21
+     },
+     "areaChangePct": -10.45258634642937,
+     "openEnds": 0
+    }
+   ]
+  },
+  {
+   "motion": "plate, left stop 5 mm",
+   "travelMm": 9,
+   "sample": "pear",
+   "thinnestMm": 17.422225367760408,
+   "bulgeMm": {
+    "left": 4.794234517358781,
+    "right": 12.614587931119782,
+    "front": 4.3274108513552925,
+    "back": 4.327410851355271
+   },
+   "largestMoveMm": 9.202575602008674,
+   "heightAtPressMm": 21,
+   "pressPlaneMm": 21,
+   "restHeightAtPressMm": 26.4329767464991,
+   "sections": [
+    {
+     "place": "1/4",
+     "x": -20,
+     "rest": {
+      "areaMm2": 1263.582123088619,
+      "widthMm": 49.49854785119459,
+      "heightMm": 30
+     },
+     "current": {
+      "areaMm2": 1084.8116811156924,
+      "widthMm": 57.85462768137863,
+      "heightMm": 21
+     },
+     "areaChangePct": -14.147908450615908,
+     "openEnds": 0
+    },
+    {
+     "place": "1/2",
+     "x": 0,
+     "rest": {
+      "areaMm2": 855.0826883658267,
+      "widthMm": 38.016766663927015,
+      "heightMm": 26.43297678652708
+     },
+     "current": {
+      "areaMm2": 846.0775252361068,
+      "widthMm": 46.03530000849799,
+      "heightMm": 21
+     },
+     "areaChangePct": -1.0531336035968564,
+     "openEnds": 0
+    },
+    {
+     "place": "3/4",
+     "x": 20,
+     "rest": {
+      "areaMm2": 456.5572636923771,
+      "widthMm": 27.64661408883315,
+      "heightMm": 19.40694752885141
+     },
+     "current": {
+      "areaMm2": 508.4665127867355,
+      "widthMm": 30.073368690966966,
+      "heightMm": 19.857490185114383
+     },
+     "areaChangePct": 11.36971267843725,
+     "openEnds": 0
+    }
+   ]
+  }
+ ],
+ "harderMotions": {
+  "poses": 288,
+  "range": "compression 35–50%, tilt 0, 8, 15, −15°, three presses, both bases, no stops / left closed / left, front and back closed",
+  "outcomes": {
+   "ok": 252,
+   "numerical-failure": 36
+  },
+  "firstFailureAt": 197
+ },
+ "firstFailure": {
+  "id": "nf-024466bcda",
+  "source": "transfer, harder motions #197: pad, 0°, 45%, pinned, left, front and back closed",
+  "kind": "numerical-failure",
+  "code": "check-inverted-faces",
+  "fixture": {
+   "kind": "pear",
+   "level": 0
+  },
+  "parameters": {
+   "compression": 0.45,
+   "press": {
+    "type": "pad"
+   },
+   "stops": {
+    "left": {
+     "enabled": true
+    },
+    "front": {
+     "enabled": true
+    },
+    "back": {
+     "enabled": true
+    }
+   }
+  },
+  "request": {
+   "schema": "smcs.request/1",
+   "model": "localized",
+   "compression": 0.45,
+   "press": {
+    "type": "pad",
+    "x": 0,
+    "y": 0,
+    "tiltDeg": 0,
+    "width": 30,
+    "softness": 4
+   },
+   "spread": 0,
+   "base": "pinned",
+   "stops": {
+    "left": {
+     "enabled": true,
+     "gap": 0
+    },
+    "right": {
+     "enabled": false,
+     "gap": 0
+    },
+    "front": {
+     "enabled": true,
+     "gap": 0
+    },
+    "back": {
+     "enabled": true,
+     "gap": 0
+    }
+   },
+   "volume": {
+    "mode": "preserve",
+    "targetRatio": 1
+   },
+   "recovery": {
+    "mode": "reversible",
+    "set": 0
+   },
+   "phase": 1,
+   "minThickness": 1
+  },
+  "witnesses": [
+   1104,
+   1106,
+   1137,
+   1139,
+   1148,
+   1150,
+   1152,
+   1179
+  ],
+  "expected": "a verified shape, or an infeasible result with a bound",
+  "observed": "A shape was found but failed \"inverted-faces\": observed -0.3802 volume ratio, limit 0",
+  "reproduce": "node scripts/transfer.mjs --repro",
+  "alsoReproduce": "node scripts/verify.mjs --repro nf-024466bcda"
+ },
+ "failures": [
+  {
+   "id": "nf-024466bcda",
+   "source": "transfer, harder motions #197: pad, 0°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "pad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1104,
+    1106,
+    1137,
+    1139,
+    1148,
+    1150,
+    1152,
+    1179
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.3802 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-024466bcda"
+  },
+  {
+   "id": "nf-f29edae85e",
+   "source": "transfer, harder motions #199: pad, 0°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "pad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1102,
+    1103,
+    1104,
+    1105,
+    1106,
+    1107,
+    1108,
+    1135
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.8100 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-f29edae85e"
+  },
+  {
+   "id": "nf-4224f0a086",
+   "source": "transfer, harder motions #205: pad, 8°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "pad",
+     "tiltDeg": 8
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 8,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1417,
+    1419,
+    1420,
+    1421,
+    1422,
+    1423,
+    1424,
+    1425
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.2486 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-4224f0a086"
+  },
+  {
+   "id": "nf-d356df7607",
+   "source": "transfer, harder motions #207: pad, 8°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "pad",
+     "tiltDeg": 8
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 8,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1279,
+    1280,
+    1281,
+    1282,
+    1283,
+    1284,
+    1285,
+    1286
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.8078 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-d356df7607"
+  },
+  {
+   "id": "nf-1834cefea2",
+   "source": "transfer, harder motions #213: pad, 15°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "pad",
+     "tiltDeg": 15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1461,
+    1462,
+    1463,
+    1464,
+    1465,
+    1466,
+    1467,
+    1468
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.1875 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-1834cefea2"
+  },
+  {
+   "id": "nf-456f7bdd6f",
+   "source": "transfer, harder motions #215: pad, 15°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "pad",
+     "tiltDeg": 15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1367,
+    1368,
+    1369,
+    1370,
+    1371,
+    1372,
+    1373,
+    1374
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.7278 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-456f7bdd6f"
+  },
+  {
+   "id": "nf-46820a4865",
+   "source": "transfer, harder motions #217: pad, -15°, 35%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.35,
+    "press": {
+     "type": "pad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.35,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1016,
+    1017,
+    1018,
+    1019,
+    1020,
+    1021,
+    1022,
+    1023
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.1563 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-46820a4865"
+  },
+  {
+   "id": "nf-e191f6dc76",
+   "source": "transfer, harder motions #219: pad, -15°, 40%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4,
+    "press": {
+     "type": "pad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019,
+    1020,
+    1021
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.4064 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-e191f6dc76"
+  },
+  {
+   "id": "nf-45765f1f01",
+   "source": "transfer, harder motions #221: pad, -15°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "pad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    972,
+    974,
+    976,
+    1003,
+    1005,
+    1007,
+    1012,
+    1013
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.5637 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-45765f1f01"
+  },
+  {
+   "id": "nf-4f49558364",
+   "source": "transfer, harder motions #223: pad, -15°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "pad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "pad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 30,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    972,
+    973,
+    974,
+    975,
+    976,
+    977,
+    978,
+    979
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.7477 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-4f49558364"
+  },
+  {
+   "id": "nf-881b51b73f",
+   "source": "transfer, harder motions #253: bar, -15°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "bar",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "bar",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 12,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    974,
+    975,
+    976,
+    977,
+    978,
+    979,
+    980,
+    999
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.1674 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-881b51b73f"
+  },
+  {
+   "id": "nf-3a1bf3f5e7",
+   "source": "transfer, harder motions #255: bar, -15°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "bar",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "bar",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 12,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    972,
+    973,
+    974,
+    975,
+    976,
+    977,
+    978,
+    979
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.3870 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-3a1bf3f5e7"
+  },
+  {
+   "id": "nf-8c77ad20e6",
+   "source": "transfer, harder motions #257: broad, 0°, 35%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.35,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.35,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1411,
+    1412,
+    1413,
+    1414,
+    1415,
+    1416,
+    1417,
+    1418
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.6663 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-8c77ad20e6"
+  },
+  {
+   "id": "nf-fe082b3873",
+   "source": "transfer, harder motions #259: broad, 0°, 40%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1369,
+    1370,
+    1371,
+    1372,
+    1399,
+    1400,
+    1401,
+    1402
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -1.245 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-fe082b3873"
+  },
+  {
+   "id": "nf-7b32ccefae",
+   "source": "transfer, harder motions #261: broad, 0°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1320,
+    1321,
+    1322,
+    1323,
+    1324,
+    1326,
+    1357,
+    1359
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -2.003 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-7b32ccefae"
+  },
+  {
+   "id": "nf-664103b584",
+   "source": "transfer, harder motions #262: broad, 0°, 45%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "broad"
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1461,
+    1462,
+    1463,
+    1464,
+    1465,
+    1466,
+    1467,
+    1468
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.3705 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-664103b584"
+  },
+  {
+   "id": "nf-69970c1a9c",
+   "source": "transfer, harder motions #263: broad, 0°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1188,
+    1190,
+    1192,
+    1194,
+    1196,
+    1198,
+    1200,
+    1219
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -2.041 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-69970c1a9c"
+  },
+  {
+   "id": "nf-a5dd5caa75",
+   "source": "transfer, harder motions #264: broad, 0°, 50%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad"
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1417,
+    1418,
+    1419,
+    1420,
+    1421,
+    1422,
+    1423,
+    1424
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.5765 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-a5dd5caa75"
+  },
+  {
+   "id": "nf-3117126213",
+   "source": "transfer, harder motions #267: broad, 8°, 40%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 8
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 8,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    3657,
+    3659,
+    3685,
+    3686,
+    3687,
+    3689,
+    3712,
+    3713
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.4487 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-3117126213"
+  },
+  {
+   "id": "nf-a1e437743e",
+   "source": "transfer, harder motions #269: broad, 8°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 8
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 8,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1364,
+    1407,
+    1412,
+    1413,
+    1414,
+    1415,
+    1416,
+    1417
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -1.699 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-a1e437743e"
+  },
+  {
+   "id": "nf-d3cc9959e2",
+   "source": "transfer, harder motions #271: broad, 8°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 8
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 8,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1367,
+    1368,
+    1369,
+    1370,
+    1371,
+    1372,
+    1373,
+    1374
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -1.203 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-d3cc9959e2"
+  },
+  {
+   "id": "nf-267df75a25",
+   "source": "transfer, harder motions #272: broad, 8°, 50%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 8
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 8,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1411,
+    1412,
+    1413,
+    1414,
+    1416,
+    1443,
+    1445,
+    1446
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.08164 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-267df75a25"
+  },
+  {
+   "id": "nf-8d336061be",
+   "source": "transfer, harder motions #273: broad, 15°, 35%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.35,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.35,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 58489 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-8d336061be"
+  },
+  {
+   "id": "nf-13d8c79397",
+   "source": "transfer, harder motions #274: broad, 15°, 35%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.35,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.35,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 58522 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-13d8c79397"
+  },
+  {
+   "id": "nf-d47d167b12",
+   "source": "transfer, harder motions #275: broad, 15°, 40%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 56484 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-d47d167b12"
+  },
+  {
+   "id": "nf-e6019cd0ca",
+   "source": "transfer, harder motions #276: broad, 15°, 40%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 55742 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-e6019cd0ca"
+  },
+  {
+   "id": "nf-df4ac51bad",
+   "source": "transfer, harder motions #277: broad, 15°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 52371 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-df4ac51bad"
+  },
+  {
+   "id": "nf-0d4835d3e9",
+   "source": "transfer, harder motions #278: broad, 15°, 45%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 51071 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-0d4835d3e9"
+  },
+  {
+   "id": "nf-07febe53f6",
+   "source": "transfer, harder motions #279: broad, 15°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 38839 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-07febe53f6"
+  },
+  {
+   "id": "nf-6fcb032784",
+   "source": "transfer, harder motions #280: broad, 15°, 50%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "tiltDeg": 15
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 38832 mm³ for the target of 62927 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-6fcb032784"
+  },
+  {
+   "id": "nf-6a22f37da4",
+   "source": "transfer, harder motions #281: broad, -15°, 35%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.35,
+    "press": {
+     "type": "broad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.35,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1101,
+    1102,
+    1103,
+    1104,
+    1105,
+    1106,
+    1107,
+    1108
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.7442 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-6a22f37da4"
+  },
+  {
+   "id": "nf-57feac26c4",
+   "source": "transfer, harder motions #283: broad, -15°, 40%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.4,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1104,
+    1105,
+    1106,
+    1107,
+    1108,
+    1135,
+    1136,
+    1137
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -1.147 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-57feac26c4"
+  },
+  {
+   "id": "nf-ff0af78df7",
+   "source": "transfer, harder motions #285: broad, -15°, 45%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1104,
+    1105,
+    1106,
+    1107,
+    1108,
+    1109,
+    1110,
+    1111
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -1.507 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-ff0af78df7"
+  },
+  {
+   "id": "nf-f3d4fb271a",
+   "source": "transfer, harder motions #286: broad, -15°, 45%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "tiltDeg": -15
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.45,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1463,
+    1465,
+    1466,
+    1467,
+    1468,
+    1469,
+    1470,
+    1471
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.1693 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-f3d4fb271a"
+  },
+  {
+   "id": "nf-a612a74b8e",
+   "source": "transfer, harder motions #287: broad, -15°, 50%, pinned, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "tiltDeg": -15
+    },
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1100,
+    1101,
+    1102,
+    1103,
+    1104,
+    1105,
+    1106,
+    1107
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -1.748 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-a612a74b8e"
+  },
+  {
+   "id": "nf-1e5e42939a",
+   "source": "transfer, harder motions #288: broad, -15°, 50%, slide, left, front and back closed",
+   "kind": "numerical-failure",
+   "code": "check-inverted-faces",
+   "fixture": {
+    "kind": "pear",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "tiltDeg": -15
+    },
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true
+     },
+     "front": {
+      "enabled": true
+     },
+     "back": {
+      "enabled": true
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.5,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": -15,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "slide",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 0
+     },
+     "right": {
+      "enabled": false,
+      "gap": 0
+     },
+     "front": {
+      "enabled": true,
+      "gap": 0
+     },
+     "back": {
+      "enabled": true,
+      "gap": 0
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [
+    1459,
+    1461,
+    1462,
+    1463,
+    1464,
+    1465,
+    1466,
+    1467
+   ],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "A shape was found but failed \"inverted-faces\": observed -0.4002 volume ratio, limit 0",
+   "reproduce": "node scripts/verify.mjs --repro nf-1e5e42939a"
+  }
+ ]
+}

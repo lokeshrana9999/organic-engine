@@ -1,0 +1,3 @@
+// Self-crossings of the leg over flexion and extreme spread at the current ankle blend.
+import { solve } from '../src/core/model.js'; import { make } from '../verify/jobs.mjs'; import { scanCrossings } from '../src/check/crossings.js';
+const o = []; for (const p of [...[30, 40, 46, 55, 65].map((flexR) => ({ flexR })), ...[55, 65].map((flexR) => ({ flexR, liftR: 30 })), { spreadL: 38, spreadR: 38 }, { spreadL: 45, spreadR: 45, load: 1 }, { swingL: 35, swingR: -35 }]) { const m = solve(make({ f: 1, a: 1, pose: p }), { plain: true }), c = scanCrossings(m.X, m.T.triangles, m.T.materials); o.push(`${JSON.stringify(p).replace(/[{}"]/g, '')}=${m.issues[0]?.code ?? ''}${c.pairs.filter((q) => q.pair === 'body|body')[0]?.count ?? 0}`); } console.log(o.join('  '));

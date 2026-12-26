@@ -1,0 +1,5 @@
+{
+ "frozenAt": "2026-12-24T23:47:27Z",
+ "coreSha256": "1d7dd43b12aaf0ae7d563f607be0bd3cb7d4ec74ffddfe81fb15c6c350534c63",
+ "note": "SHA-256 over core/*.js, sorted by name. Recorded before verify/transfer.mjs first ran on examples/transfer.json."
+}
