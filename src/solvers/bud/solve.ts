@@ -110,7 +110,8 @@ export function solve(prepared: Prepared, opening: number): Solution {
   if (!positions.every(Number.isFinite)) return done('numerical-failure', [{ code: 'not-finite', message: 'The solver produced coordinates that are not finite.', parts: [] }]);
 
   // An unfinished pose is full of crossings and gaps that say nothing. The reason it was given up does.
-  const givenUp = (): Solution => done('infeasible', [noRoom(largestPush(rings), request.fit.maxOffset, true)]);
+  // Relief next to an attachment can be why: nothing moves there, so what is around it runs away. Then that is said as well.
+  const givenUp = (): Solution => done('infeasible', [noRoom(largestPush(rings), request.fit.maxOffset, true), ...atRoot(rings)]);
   if (found.stopped) return givenUp();
 
   // The fit works on nodes and slopes. Where triangles still cross, ask for more room there and solve again.
@@ -141,15 +142,7 @@ export function solve(prepared: Prepared, opening: number): Solution {
         message: `The contact fit stopped after ${request.fit.iterations} passes with ${l.amount.toFixed(3)} mm still missing between ${l.inner} and ${l.outer}.`,
       });
     }
-    if (rings.some((rg) => rg.pads)) for (const rg of rings) {
-      const r = rg.root;
-      if (!(r.amount > rg.clearance)) continue;
-      fail('infeasible', {
-        code: 'relief-at-root', parts: [r.inner!, r.outer!], at: point(r.ring!, r.at!), observed: r.observed, limit: r.expected, unit: 'mm',
-        message: `${r.inner} and ${r.outer} lack ${r.amount.toFixed(3)} mm of room at ${Math.round(100 * r.s!)}% of the length, next to their attachment, where nothing may move.`,
-        hint: 'Let the relief start further from the base.',
-      });
-    }
+    for (const issue of atRoot(rings)) fail('infeasible', issue);
   }
   for (const rg of rings) {
     const t = rg.tight;
@@ -168,6 +161,16 @@ export function solve(prepared: Prepared, opening: number): Solution {
     });
   }
   return done(status, issues);
+}
+
+/** Places next to an attachment, where nothing may move, that lack room for the relief there. */
+function atRoot(rings: readonly Ring[]): Issue[] {
+  if (!rings.some((rg) => rg.pads)) return [];
+  return rings.filter((rg) => rg.root.amount > rg.clearance).map(({ root: r }): Issue => ({
+    code: 'relief-at-root', parts: [r.inner!, r.outer!], at: point(r.ring!, r.at!), observed: r.observed, limit: r.expected, unit: 'mm',
+    message: `${r.inner} and ${r.outer} lack ${r.amount.toFixed(3)} mm of room at ${Math.round(100 * r.s!)}% of the length, next to their attachment, where nothing may move.`,
+    hint: 'Let the relief start further from the base.',
+  }));
 }
 
 const point = (rg: Ring, at: number): Vec3 => [rg.x[at], rg.y[at], rg.z[at]];

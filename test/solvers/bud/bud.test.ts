@@ -136,7 +136,8 @@ test('a fit past its budget is given up at once, and says so', () => {
   const { request, layers } = sample('low', 0.2), { status, issues, solution } = ok(makeBud(request, layers, { room: 'local' })).pose(0);
   assert.equal(status, 'infeasible');
   assert.equal(solution.fit.stopped, true);
-  assert.equal(issues.length, 1, JSON.stringify(issues));
+  // Only causes: these ridges also start too near the attachment. Crossings and gaps of the unfinished pose are left out.
+  assert.deepEqual(issues.map((i) => i.code), ['no-room', 'relief-at-root'], JSON.stringify(issues));
   assert.ok(issues[0].observed! > 5 && issues[0].observed! < 7 && issues[0].limit === 5 && issues[0].message.includes('given up'), JSON.stringify(issues));
   // A wall of 2 mm fits neither way. The reason for both is given.
   const { layers: wall } = sample('plateau', 2), pose = ok(makeBud(defaultRequest(), wall)).pose(0);
@@ -162,11 +163,15 @@ test('one bud keeps one kind of room, so attachments stay put from pose to pose'
 });
 
 test('relief as tall as a bend is reported before it is applied', () => {
-  const { request, layers } = sample('cones1'), local = ok(makeBud(request, layers, { room: 'local' })).pose(0.22);
+  const { request, layers } = sample('cones1'), tried = ok(makeBud(request, layers, { room: 'local' })), local = tried.pose(0.4);
   assert.equal(local.status, 'unverified');
   const tall = local.issues.filter((i) => i.code === 'relief-taller-than-bend');
   assert.ok(tall.length && tall.length === local.issues.length && tall.every((i) => i.observed! >= 1 && i.limit === 1 && i.at), JSON.stringify(local.issues));
   assert.throws(() => petalMesh(local, layers, 0.3), /relief-folds/);
+  // Further closed, one petal bends tighter than half its own thickness: that is a refusal, relief or not.
+  const closer = tried.pose(0.22);
+  assert.equal(closer.status, 'infeasible');
+  assert.ok(closer.issues.some((i) => i.code === 'too-thick-for-bend' && i.observed! > 1), JSON.stringify(closer.issues));
   // Even room leaves the petals smooth enough for the same cones.
   const bud = ok(makeBud(request, layers));
   for (const opening of [0, 0.22]) for (const edge of [0.6, 0.3]) {
