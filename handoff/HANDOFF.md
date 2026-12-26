@@ -5,9 +5,17 @@ Phases A to D are built. Phase E (steps 13 to 15) is under way on branch `claude
 ## open work now, in order
 
 1. Step 13, clips: done (`src/motion/`, `src/check/bones.ts`, the `clips` tool, play controls in the viewer).
-2. The speed change the owner approved on 2026-12-26: in the engine. Its patch stays in `handoff/speed/` for reference. One full slider test on the finished plant has to be timed and reported.
-3. **Steps 14 and 15**: the four-legged creature with a walk clip and sliders, built by an agent, passed by the checker and by two review subagents (D24). Never show the owner a picture of it.
-4. Fill in deviations and deferred rows, run the whole suite, have the branch reviewed, merge to `main`.
+2. The first speed change: done. One full slider test on the finished plant takes 11.6 minutes (`research/09-motion.md`).
+3. **The five speedups from the speed study, in its order** (the owner, 2026-12-26: before more creature work). Report: https://claude.ai/artifact/RBLsTpBfughpvMbDFWYD77. Trials: `speed-study/trials/` in the project files, made on a separate copy.
+   1. Keep finished work, build each join on its own, start from the last join setting that worked (`1-keep-results.patch`). When the checker refuses, go back to the full trials.
+   2. Exact shortcuts in the leaf and stem formulas (`2-faster-formulas.patch`).
+   3. Petals: skip poses that cannot work, closing levels on threads, the answer stored on disk outside the app.
+   4. The checker's joins on threads, with every verdict collected.
+   5. Formulas and the join strip compiled from Rust (`3-call-compiled.patch`, `compiled/`).
+   Stop there: step 6 (the rest of joining in Rust) is not wanted now. Then time the slider test on the finished plant again.
+4. **Steps 14 and 15**, the creature: body and walk clip pass the checker; sliders, `finished`, a save named `final` and the two reviews (D24) are left. The owner asked on 2026-12-26 for screenshots of the finished creature with frames of the walk. Until it is finished, the rule against creature pictures stands.
+5. The finished plant's opening clip, with pictures; its look is the owner's to approve.
+6. Fill in deviations and deferred rows, run the whole suite, have the branch reviewed, merge to `main`.
 
 ## read first
 
