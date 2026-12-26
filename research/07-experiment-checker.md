@@ -133,3 +133,7 @@ A rule that no single edge may convict on a coarse mesh was tried and dropped: i
 
 Run on 7a3ec22 plus this change.
 
+
+The two smooth sets were run again on the finished repair at the end of Phase B: 111 of 202 and 68 of 243 certified, 10 called creased in each.
+
+**Several joins on one part.** The first whole plant showed a fault no fixture had: every blended triangle of a stem was judged with each of its joins, so a smooth blend read as creased against a join further up. Each triangle now belongs to the join it is nearest to. A reviewer who did not build it spoiled 116 blends beside other joins and found no false pass due to the change; 8 spoiled meshes that passed both with and without the extra joins were not looked into. Test: `test/check/many-joins.test.ts`.

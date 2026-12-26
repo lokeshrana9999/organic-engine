@@ -116,3 +116,11 @@ Limits found:
 - The strip costs triangles: 1.6k to 1.8k more than the two parts for the fork, 2.6k to 3.3k for the leaf. Ten leaves joined this way would use most of the 30,000 of a finished plant, so it needs thinning for export.
 - It is slow: one join of the final version took 5 to 16 s for the fork and 22 to 43 s for the leaf, on a machine that other work kept busy. No quiet run was made. Nearly all of it is evaluating the exact shapes.
 - It needs the carrier of the part named in the join, also when that side is already a joined mesh.
+
+## After the test: whole plants (cloud container, 4 cores, Node 24.24.0)
+
+- Speed: the seam between two columns is read off a polynomial. Evaluations of the exact shapes fell from 312k to 102k for the fork and from 1.23M to 276k for the leaf at the coarse edges. The joint judge still meets every mark (`node test/joint/run.ts src/join/index.ts manifoldJoin`, exit 0).
+- A carrier can mesh a place more finely than the rest (`FineZone`), so a coarse plant still has the short edges a join needs.
+- The ring between strip and mesh is laid out further when a thin rim cuts across it, and slivers that come out turned over are mended.
+- The recipe tries up to five widths and densities on the two bare parts and keeps the first the checker passes.
+- 16 seeded joins each, before the last leaf outline change: leaves 14 valid, 2 undecided; forks 13 valid, 3 refused, all three on oval stems; bodies on tips 13 valid, 2 undecided, 1 refused.
