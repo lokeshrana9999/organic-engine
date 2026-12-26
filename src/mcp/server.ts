@@ -181,7 +181,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20), moments = z.array(z.tuple([z.number(), z.number()])).min(2).max(60);
   server.registerTool('clips', {
-    description: "Movements the person can play in the viewer, such as a flower opening or a walk. A clip moves any number of recipe values over time. publish works out every frame, has the checker certify each one and the whole way from each to the next, and then makes a revision; a revision with clips is valid only if they hold. test does the same and keeps nothing. This takes some seconds per frame. See describe 'clips'.",
+    description: "Movements the person can play in the viewer, such as a flower opening or a walk. A clip moves any number of recipe values over time. publish works out every frame, has the checker certify each one and the whole way from each to the next, and then makes a revision; a revision with clips is valid only if they hold. test does the same and keeps nothing. With about 8 frames a second a large plant can take half a minute per frame, so give `seconds` enough. See describe 'clips'.",
     inputSchema: z.object({
       asset, action: z.enum(['publish', 'test', 'remove', 'list']), baseRevision: z.string().optional().describe('For publish, test and remove: the current head.'),
       clips: z.array(z.object({

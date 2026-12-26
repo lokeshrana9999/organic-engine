@@ -11,6 +11,7 @@
 // so base and tip are ordinary points in the middle of the sides v = 0 and v = 1. The map is only
 // flat at the square's four corners, which land on the outline. Normals and curvature do not use
 // it, and the mesh is not laid out along u and v but in rings around the midrib.
+import { Remembered } from '../math/remember.ts';
 import type { FineZone, Carrier, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
 import { between, falloff, smooth, steady, type Fn } from '../math/interpolate.ts';
@@ -105,8 +106,6 @@ interface SheetShape {
   stations: readonly number[];
 }
 
-const KEPT = 20000;
-
 class SheetCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
@@ -176,19 +175,8 @@ class SheetCarrier implements Carrier {
     };
   }
 
-  /** Points already worked out: each is asked for several times while a mesh is made. */
-  private readonly seen = new Map<number, Map<number, Middle>>();
-  private kept = 0;
-  private middle(s: number, w: number): Middle {
-    let row = this.seen.get(s);
-    const old = row?.get(w);
-    if (old) return old;
-    if (++this.kept > KEPT) { this.seen.clear(); this.kept = 0; row = undefined; }
-    if (!row) this.seen.set(s, row = new Map());
-    const made = this.middleOf(s, w);
-    row.set(w, made);
-    return made;
-  }
+  private readonly seen = new Remembered<Middle>((w, s) => this.middleOf(s, w));
+  private middle(s: number, w: number): Middle { return this.seen.at(w, s); }
 
   private middleOf(s: number, w: number): Middle {
     const { length: L, spine, curl } = this.shape;

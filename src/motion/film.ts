@@ -10,7 +10,7 @@ import { repose } from '../mesh/index.ts';
 import { bendTowards } from '../mesh/relief.ts';
 import { planRecipe, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
 import { atTime } from './clip.ts';
-import { makeSkeleton, moves, poseOf, skin, stationsOf, type Pose, type Skeleton } from './skeleton.ts';
+import { makeSkeleton, moves, poseOf, skin, stationsOf, type Skeleton } from './skeleton.ts';
 
 /** Frames to start with: this many a second within these limits. An interval that cannot be certified is halved this often. */
 const RATE = 8, LEAST = 8, MOST = 96, HALVES = 4;
@@ -33,27 +33,25 @@ const lengthOf = (c: Carrier): number => Math.max(...c.charts[0].restSize);
 const within = (clip: ClipSpec, t: number, issues: readonly Issue[]): Issue[] => issues.map((i) => ({ ...i, message: `Clip '${clip.id}' at ${Number(t.toFixed(3))} s: ${i.message}` }));
 
 export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSpec, { judge = true, progress = () => {} }: { judge?: boolean; progress?: (text: string) => void } = {}): FilmResult {
-  const plans = new Map<number, Plan>();
+  // Plans are not kept: the petals of one moment of a plant can take 150 MB.
   const planAt = (t: number): Plan | Issue[] => {
-    const known = plans.get(t);
-    if (known) return known;
     const { ok, issues } = planRecipe(atTime(design, clip, t));
     if (!ok) return within(clip, t, issues);
     if ([...ok.carriers.keys()].join() !== [...still.carriers.keys()].join()) return within(clip, t, [{ code: 'parts-changed', message: 'the parts are not the same as in the design.', parts: [] }]);
-    plans.set(t, ok);
     return ok;
   };
   const count = Math.min(MOST, Math.max(LEAST, Math.ceil(clip.seconds * RATE))), times = Array.from({ length: count + 1 }, (_, i) => (clip.seconds * i) / count);
-  for (const t of times) { const p = planAt(t); if (Array.isArray(p)) return { issues: p }; }
-
   // ---- what follows bones, and how many it needs
   const joins = built.subject.joins, together = new Map<string, string>(), root = (n: string): string => { const up = together.get(n); return up === undefined ? n : root(up); };
   for (const j of joins) together.set(root(j.b), root(j.a));
   const grown = [...still.shapes.keys()].filter((n) => joins.some((j) => j.a === n || j.b === n));
   const apart = (a: Carrier, b: Carrier): number => Math.max(...a.charts.flatMap(({ id }) => [0.05, 0.3, 0.55, 0.8].flatMap((u) => [0, 0.15, 0.35, 0.5, 0.65, 0.85, 1].map((v) => dist(a.evaluate(id, u, v).point, b.evaluate(id, u, v).point)))));
   const carrierAt = (p: Plan, n: string): Carrier => p.shapes.get(n)!.main;
-  const moving = new Set(grown.filter((n) => times.some((t) => apart(carrierAt(still, n), carrierAt(plans.get(t)!, n)) > STILL)).map(root)), chained = grown.filter((n) => moving.has(root(n)));
-  const counts = new Map(chained.map((n) => [n, chainFor(carrierAt(still, n), times.map((t) => carrierAt(plans.get(t)!, n)))]));
+  /** Of every moment only the shapes that bones have to follow. */
+  const poses: Map<string, Carrier>[] = [];
+  for (const t of times) { const p = planAt(t); if (Array.isArray(p)) return { issues: p }; poses.push(new Map(grown.map((n) => [n, carrierAt(p, n)]))); }
+  const moving = new Set(grown.filter((n) => poses.some((p) => apart(carrierAt(still, n), p.get(n)!) > STILL)).map(root)), chained = grown.filter((n) => moving.has(root(n)));
+  const counts = new Map(chained.map((n) => [n, chainFor(carrierAt(still, n), poses.map((p) => p.get(n)!))]));
   const skeleton = chained.length ? makeSkeleton(built.mesh, still.shapes, joins.map((j) => ({ part: j.b, on: j.a, radius: j.radius })), counts) : undefined;
   const loose = [...still.carriers.keys()].filter((n) => !grown.includes(n));
 
@@ -67,7 +65,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     if (Array.isArray(plan)) return plan;
     let mesh = built.mesh;
     if (skeleton) {
-      const poses: Pose[] = skeleton.bones.map((b) => poseOf(carrierAt(plan, b.part), b.station)), move = moves(skeleton, poses);
+      const move = moves(skeleton, skeleton.bones.map((b) => poseOf(carrierAt(plan, b.part), b.station)));
       const positions = mesh.positions.slice(), surfaceNormals = mesh.surfaceNormals.slice(), bend = mesh.bend.slice();
       skin(mesh, skeleton, move, positions, surfaceNormals);
       motion.set(t, move);

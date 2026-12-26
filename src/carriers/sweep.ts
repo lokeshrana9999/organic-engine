@@ -57,7 +57,7 @@ const SPLITS = 10;
 const TAU = 2 * Math.PI;
 
 type Ring = ReturnType<SweepCarrier['ringAt']>;
-const RINGS = 2048;
+const RINGS = 512;
 
 export class SweepCarrier implements Carrier {
   readonly part: string;

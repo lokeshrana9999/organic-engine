@@ -65,7 +65,8 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
 
 /**
  * `spacing` is the edge length of a design this one is a variation of. Variations keep it, so their meshes look alike and
- * nothing has to be searched for. Only one that would get too many triangles with it finds its own.
+ * nothing has to be searched for. One that gets too many triangles with it finds its own, and so does one that gets clearly
+ * fewer vertices than were asked for: on a small closed flower that spacing is too coarse, and petals cut into each other.
  */
 export function buildRecipe(raw: unknown, spacing?: number): BuildResult {
   const { ok: plan, issues } = planRecipe(raw);
@@ -93,11 +94,11 @@ function meshPlan(plan: Plan, spacing?: number): Built {
   if (!carriers.size) throw new Refused([{ code: 'no-parts', message: 'The recipe has no parts yet.', parts: [], hint: 'Add a stem first.' }]);
   const joints = jointsOf(plan);
   if (detail.edge) return meshAt(plan, joints, detail.edge);
+  const aim = detail.vertices || DEFAULT_VERTICES[recipe.kind], counts = new Map<number, number>();
   if (spacing) {
     const made = meshAt(plan, joints, spacing);
-    if (made.triangles <= mostTriangles(recipe)) return made;
+    if (made.triangles <= mostTriangles(recipe) && made.vertices >= (1 - NEAR) * aim) return made;
   }
-  const aim = detail.vertices || DEFAULT_VERTICES[recipe.kind], counts = new Map<number, number>();
   const bare = (rung: number): number => {
     if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + bareMesh(plan, joints, name, RUNG ** rung).pointId.length + s.loose.reduce((m, c) => m + meshOf(c, Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
     return counts.get(rung)!;
