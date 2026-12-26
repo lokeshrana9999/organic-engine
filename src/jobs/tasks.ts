@@ -1,12 +1,13 @@
 // The slow work, one function per kind of job. They run in a thread of their own (`worker.ts`), so a job that never ends can
 // be stopped.
 import { check } from '../check/index.ts';
-import type { CheckReport, Issue, Vec3 } from '../contract/types.ts';
+import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { AskError, distanceBetween, fingerprint, placeOn, sectionOf, summarise, thicknessOf, type Cut, type Summary } from '../engine/numbers.ts';
-import { buildRecipe, planRecipe, shapeOnly, type Built, type Recipe } from '../recipe/index.ts';
+import { makeFilm } from '../motion/film.ts';
+import { buildRecipe, planRecipe, shapeOnly, type Built, type ClipSpec, type Recipe } from '../recipe/index.ts';
 import { recipeHash } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
-import { packMesh } from './packet.ts';
+import { packFilm, packMesh } from './packet.ts';
 
 export type Question =
   | { ask: 'distance'; a: string; b: string }
@@ -46,6 +47,17 @@ export const TASKS = {
   trial({ recipe }: { recipe: Recipe }): CheckReport | Refused {
     const b = built(recipe);
     return refused(b) ? b : check(b.subject);
+  },
+  /** Works out the frames of a clip and has the checker judge every one, and the way from each to the next. */
+  film({ recipe, clip, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
+    const b = built(recipe);
+    if (refused(b)) return b;
+    const plan = planRecipe(recipe);
+    if (!plan.ok) return { issues: plan.issues };
+    const { ok, issues } = makeFilm(b, plan.ok, recipe, clip, { judge });
+    if (!ok) return { issues };
+    if (file) writeWhole(file, packFilm(b.mesh, ok));
+    return { items: ok.items, frames: ok.times.length, bones: ok.skeleton?.bones.length ?? 0, ...(bytes ? { film: packFilm(b.mesh, ok) } : {}) };
   },
   /** Where the exact shapes lie, without making a mesh. */
   shapes({ recipe }: { recipe: Recipe }): { places: Record<string, number[]> } | Refused {

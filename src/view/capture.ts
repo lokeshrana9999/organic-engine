@@ -4,7 +4,7 @@ import { chromium, type Browser, type Page } from 'playwright-core';
 
 export interface Shot {
   revision: string; compare?: string; views: { name?: string; from?: number[]; to?: number[]; focus?: string }[]; isolate?: string[]; lines?: boolean;
-  section?: { point: readonly number[]; normal: readonly number[]; cuts?: unknown[] }; width: number; height: number; clip?: string; time?: number; values?: Record<string, number>;
+  section?: { point: readonly number[]; normal: readonly number[]; cuts?: unknown[] }; width: number; height: number; clip?: string; times?: number[];
 }
 const IDLE_MS = 60_000;
 

@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync,
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CheckReport, Issue } from '../contract/types.ts';
-import { emptyRecipe, shapeOnly, type Recipe } from '../recipe/types.ts';
+import { emptyRecipe, shapeOnly, type ClipSpec, type Recipe } from '../recipe/types.ts';
 import { appendLine, locked, readLines, writeWhole } from './files.ts';
 
 export interface Revision {
@@ -316,6 +316,8 @@ export class Project {
 
   /** Where a derived file of a recipe lives. It may be missing at any time. */
   cached(recipe: Recipe, kind: string): string { return join(this.folder, 'cache', `${recipeHash(shapeOnly(recipe))}.${kind}`); }
+  /** The frames of a clip on that recipe. */
+  film(recipe: Recipe, { label: _, ...clip }: ClipSpec): string { return this.cached(recipe, `${createHash('sha256').update(JSON.stringify(sorted(clip))).digest('hex').slice(0, 12)}.clip`); }
 }
 
 /** What differs between two recipes, by part and field. */

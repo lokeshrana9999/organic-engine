@@ -1,7 +1,7 @@
 // The page around the scene: it follows the asset's folder, and lets the person look, compare, cut, undo and leave notes.
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { boxOf, fit, paint, readPacket, Stage, VIEWS, type Asset, type CutLine, type Look, type Section, type View } from './scene.ts';
+import { boxOf, fit, paint, pose, readFilm, readPacket, Stage, VIEWS, type Asset, type CutLine, type Film, type Look, type Section, type View } from './scene.ts';
 
 interface Version { id: string; step: number; at: string; by: string; words: string; verdict: string; place: 'ahead' | 'head' | 'behind'; saves: string[] }
 interface Trouble { code: string; message: string; hint?: string }
@@ -11,7 +11,8 @@ interface State {
   variations: { name: string; revision: string; values: Record<string, number> }[];
 }
 interface Slider { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number }
-interface Revision { sliders?: Slider[]; id: string; step: number; verdict: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
+interface Clip { id: string; label: string; seconds: number; loop: boolean }
+interface Revision { sliders?: Slider[]; clips?: Clip[]; id: string; step: number; verdict: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
 interface Loaded { revision: Revision; asset?: Asset }
 
 const $ = <E extends HTMLElement>(id: string): E => document.getElementById(id) as E;
@@ -46,13 +47,26 @@ function load(id: string): Promise<Loaded> {
 
 // ---------------------------------------------------------------- pictures for agents
 
-interface Shot { revision: string; compare?: string; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
+const films = new Map<string, Promise<Film>>();
+function loadFilm(id: string, clip: string): Promise<Film> {
+  const key = `${id}/${encodeURIComponent(clip)}`, known = films.get(key);
+  if (known) return known;
+  const job = fetch(`${api}/film/${key}`).then(async (r) => { if (!r.ok) throw new Error((await r.json()).error); return readFilm(await r.arrayBuffer()); });
+  films.set(key, job);
+  job.catch(() => films.delete(key));
+  if (films.size > 4) films.delete(films.keys().next().value!);
+  return job;
+}
+
+interface Shot { revision: string; compare?: string; clip?: string; times?: number[]; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
 async function capture(shot: Shot): Promise<{ data: string; renderer: string }> {
-  const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), cells = shot.views.flatMap((v) => sides.map((s) => ({ v, s })));
-  const columns = shot.compare ? 2 * Math.ceil(Math.sqrt(shot.views.length / 2)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8)), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
+  const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), cells = shot.views.flatMap((v) => (shot.clip ? shot.times ?? [0] : [undefined]).flatMap((t) => sides.map((s) => ({ v, s, t }))));
+  const film = shot.clip ? await loadFilm(shot.revision, shot.clip) : undefined;
+  const columns = shot.compare ? 2 * Math.ceil(Math.sqrt(cells.length / 4)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8)), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
   stage.resize(shot.width, shot.height, 1);
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 1e5), sheet = document.createElement('canvas'), pen = sheet.getContext('2d')!;
-  cells.forEach(({ v, s }, i) => {
+  cells.forEach(({ v, s, t }, i) => {
+    if (film && s.asset) pose(s.asset, film, t);
     // Both sides of a comparison are seen from the same place.
     const ground = sides.at(-1)!.asset ?? s.asset;
     if (ground) stage.aim(camera, ground, v, w / h, shot.isolate);
@@ -61,8 +75,8 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
   Object.assign(sheet, { width: shot.width, height: shot.height });
   pen.drawImage(canvas, 0, 0);
   pen.font = '600 13px "Segoe UI", system-ui, sans-serif';
-  cells.forEach(({ v, s }, i) => {
-    const x = (i % columns) * w, y = Math.floor(i / columns) * h, text = `${v.from ? 'camera' : v.name ?? 'three-quarter'}${v.focus ? ` on ${v.focus}` : ''}${shot.compare ? `, version ${s.revision.step} (${s.revision.id})` : ''}`;
+  cells.forEach(({ v, s, t }, i) => {
+    const x = (i % columns) * w, y = Math.floor(i / columns) * h, text = `${v.from ? 'camera' : v.name ?? 'three-quarter'}${v.focus ? ` on ${v.focus}` : ''}${t === undefined ? '' : `, ${t} s`}${shot.compare ? `, version ${s.revision.step} (${s.revision.id})` : ''}`;
     pen.fillStyle = '#20291d';
     pen.fillText(text, x + 10, y + h - 11);
     pen.strokeStyle = '#c3cabd';
@@ -89,6 +103,7 @@ function live(): void {
   const frame = (): void => {
     requestAnimationFrame(frame);
     controls.update();
+    advance();
     if (!dirty && !waiting) return;
     dirty = false;
     const { w, h } = size(), mine = variant?.asset ?? now?.asset, full = { ...look, isolate, section, noise: waiting > 0 };
@@ -121,7 +136,7 @@ function live(): void {
     try {
       const got = await load(id);
       if (mine !== turn) return;
-      if (now?.revision.id !== got.revision.id) { variant = undefined; values = {}; panel(got.revision.sliders ?? []); }
+      if (now?.revision.id !== got.revision.id) { still(); variant = undefined; values = {}; panel(got.revision.sliders ?? []); reel(got.revision.clips ?? []); }
       now = got;
       if (!placed && got.asset) { placed = true; resize(); aim('three-quarter'); }
       isolate = isolate.filter((n) => got.revision.summary && Object.hasOwn(got.revision.summary.parts, n));
@@ -236,8 +251,8 @@ function live(): void {
       for (let seen = -1; (seen !== wanted || judge) && now === home;) {
         if (seen !== wanted) {
           seen = wanted;
-          const still = (home.revision.sliders ?? []).every((s) => (values[s.id] ?? s.start) === s.start);
-          if (still) { variant = undefined; judge = false; why('', ''); continue; }
+          const unmoved = (home.revision.sliders ?? []).every((s) => (values[s.id] ?? s.start) === s.start);
+          if (unmoved) { variant = undefined; void refilm(); judge = false; why('', ''); continue; }
           const got = await post<{ key?: string; issues?: Trouble[]; summary?: Revision['summary']; colours?: Record<string, string> }>('vary', { revision: home.revision.id, values });
           if (now !== home) return;
           if (got.issues) { if (seen === wanted) { judge = false; variant = good; why(last, `Not possible here, so the last good shape is shown. ${got.issues[0].message}`); } continue; }
@@ -246,6 +261,7 @@ function live(): void {
           const asset = readPacket('variation', bytes);
           paint(asset, got.colours!);
           if (variant?.asset && variant !== good) variant.asset.geometry.dispose();
+          film = undefined;
           variant = { asset, summary: got.summary, verdict: 'unchecked' };
           why('', '');
           describe();
@@ -255,6 +271,7 @@ function live(): void {
         // The shape is there; only its verdict is still to come.
         waiting--;
         dirty = true;
+        void refilm();
         try {
           const mine = variant, { why: reason } = await post<{ why: string | null }>('judge', { revision: home.revision.id, values });
           if (seen !== wanted || now !== home || !mine || variant !== mine) continue;
@@ -265,6 +282,45 @@ function live(): void {
     } catch (e) { say((e as Error).message); } finally { solving = false; waiting--; dirty = true; if (now) describe(); }
     if (now !== home && judge) void solve();
   }
+
+  // ---- movements: played along the checked frames; after a slider has been let go they are worked out again on the new shape
+
+  let film: Film | undefined, moment = 0, running = false, active = false, before = 0, asked = 0;
+  const clip = (): Clip | undefined => now?.revision.clips?.find((c) => c.id === $<HTMLSelectElement>('clip').value), body = (): Asset | undefined => variant?.asset ?? now?.asset;
+  const buttons = (): void => { $('play').textContent = active && !film ? 'Preparing' : running ? 'Pause' : 'Play'; $('play').ariaPressed = String(running); $<HTMLButtonElement>('rest').disabled = !active; };
+  const put = (): void => { const a = body(), c = clip(); if (!a || !film || !c) return; pose(a, film, moment); $<HTMLInputElement>('when').value = String(moment / c.seconds); dirty = true; };
+  function reel(clips: Clip[]): void { $('playing').hidden = !clips.length; $('clip').hidden = clips.length < 2; $('clip').replaceChildren(...clips.map((c) => new Option(c.label, c.id))); buttons(); }
+  function still(): void { asked++; for (const a of [now?.asset, variant?.asset, good?.asset]) if (a) pose(a); film = undefined; active = running = false; moment = 0; $<HTMLInputElement>('when').value = '0'; dirty = true; buttons(); }
+  function advance(): void {
+    const t = performance.now() / 1000, c = clip();
+    if (running && film && c) { moment += Math.min(0.1, t - before); if (moment >= c.seconds) { if (c.loop) moment %= c.seconds; else { moment = c.seconds; running = false; buttons(); } } put(); }
+    before = t;
+  }
+  async function refilm(): Promise<void> {
+    const home = now, c = clip(), mine = ++asked, moved = variant;
+    if (!active || !home || !c) return;
+    film = undefined;
+    buttons();
+    try {
+      if (!moved) film = await loadFilm(home.revision.id, c.id).then((f) => (mine === asked ? f : film));
+      else {
+        const got = await post<{ key?: string; why?: string }>('film', { revision: home.revision.id, values, clip: c.id });
+        if (mine !== asked) return;
+        if (!got.key) { still(); say(`${c.label} cannot play on this variation. ${got.why}`); return; }
+        const bytes = await (await fetch(`${api}/variation/${got.key}`)).arrayBuffer();
+        if (mine !== asked) return;
+        film = readFilm(bytes);
+        void post<{ why?: string }>('film', { revision: home.revision.id, values, clip: c.id, judge: true }).then(({ why: no }) => { if (no && mine === asked) { still(); say(`${c.label} did not pass the check on this variation. ${no}`); } });
+      }
+      put();
+    } catch (e) { if (mine === asked) { still(); say((e as Error).message); } }
+    buttons();
+  }
+  const begin = async (): Promise<void> => { if (!active) { active = true; await refilm(); } };
+  $('play').onclick = attempt(async () => { if (running) running = false; else { const c = clip(); if (c && moment >= c.seconds) moment = 0; running = true; await begin(); } buttons(); });
+  $('when').oninput = attempt(async () => { const c = clip(), at = $<HTMLInputElement>('when').valueAsNumber; running = false; if (c) moment = at * c.seconds; await begin(); put(); buttons(); });
+  $('rest').onclick = still;
+  $('clip').onchange = attempt(async () => { moment = 0; if (active) await refilm(); });
 
   const place = (to: Record<string, number>): void => { values = {}; panel(now!.revision.sliders ?? []); for (const [id, v] of Object.entries(to)) { const box = $<HTMLInputElement>(`s-${id}`); if (box) { box.value = String(v); box.dispatchEvent(new Event('change')); } } wanted++; judge = true; void solve(); };
   $('reset').onclick = () => place({});

@@ -89,6 +89,11 @@ export function check(subject: CheckSubject): CheckReport {
   };
 }
 
+/** Adds what the checker found elsewhere, such as in the frames of a clip. More findings can only take validity away. */
+export function withItems(report: CheckReport, more: readonly CheckItem[]): CheckReport {
+  return { ...report, items: [...report.items, ...more], valid: report.valid && more.every((i) => i.outcome === 'pass' || i.outcome === 'skipped') };
+}
+
 function capsItem(m: Prepared, subject: CheckSubject): CheckItem {
   const { caps, bones, textureSize } = subject;
   const measured: Record<string, number> = { triangles: m.nt, ...(typeof bones === 'number' ? { bones } : {}), ...(typeof textureSize === 'number' ? { texturePx: textureSize } : {}) };

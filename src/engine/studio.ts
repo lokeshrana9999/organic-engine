@@ -1,8 +1,11 @@
 // What the agent tools and the viewer have in common: an asset's history, the jobs on it, and the checker's verdicts.
-import type { CheckReport, Issue, Vec3 } from '../contract/types.ts';
+import { existsSync } from 'node:fs';
+import { withItems } from '../check/index.ts';
+import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
 import type { Question, Tasks } from '../jobs/tasks.ts';
-import type { Recipe, SliderSpec } from '../recipe/index.ts';
+import { clipIssues } from '../motion/clip.ts';
+import type { ClipSpec, Recipe, SliderSpec } from '../recipe/index.ts';
 import { sliderIssues, testSliders, vary, type TestResult, type Values } from '../sliders/index.ts';
 import { readVariations, saveVariation, type Variation } from '../sliders/variations.ts';
 import { runScript } from '../script/run.ts';
@@ -26,6 +29,11 @@ export type Verdictless = { check: string; outcome: string; issues: Issue[] };
 /** What did not pass, short enough to read. */
 export const failing = (report: Pick<CheckReport, 'items'> | undefined, most = 5): Verdictless[] =>
   (report?.items ?? []).filter((i) => i.outcome === 'fail' || i.outcome === 'unresolved').map((i) => ({ check: i.name, outcome: i.outcome, issues: i.issues.slice(0, most).map(({ witnesses: _, ...issue }) => issue) }));
+
+export interface Filmed { items: CheckItem[]; frames: number; bones: number }
+const FILMS = 200;
+/** The findings of a clip carry its name. One that cannot even be worked out counts as failed. */
+const filmed = (clip: ClipSpec, got: ReturnType<Tasks['film']>): Filmed => ('issues' in got ? { items: [{ name: `clip (${clip.id})`, outcome: 'fail', measured: {}, issues: got.issues }], frames: 0, bones: 0 } : { items: got.items.map((i) => ({ ...i, name: `${i.name} (${clip.id})` })), frames: got.frames, bones: got.bones });
 
 const isRefused = <T extends object>(x: T): x is Extract<T, { issues: Issue[] }> => 'issues' in x;
 
@@ -61,7 +69,7 @@ export class Studio {
     const empty = !Object.keys(recipe.parts).length, made = empty ? undefined : await this.build(p, recipe, limit, !dryRun);
     if (made && isRefused(made)) return { ...this.refuse(p, request, made.issues.map((i) => ({ ...i, operation: blame(ops, i) }))), output };
     if (dryRun) {
-      const report = check && !empty ? await this.pool.run('check', { recipe }, { limit }) : undefined, items = report && !isRefused(report) ? report : undefined;
+      const report = check && !empty ? await this.judge(p, recipe, limit) : undefined, items = report && !isRefused(report) ? report : undefined;
       return { status: 'dry-run', base, validity: items ? (items.valid ? 'valid' : items.items.some((i) => i.outcome === 'fail') ? 'invalid' : 'unresolved') : 'unchecked', lastValid: p.state().lastValid, ...(await this.difference(from.recipe, recipe)), summary: made ? made.summary : EMPTY, failing: failing(items), output };
     }
     const made2 = p.commit(base, recipe, request.script === undefined ? ops : [{ op: 'script', code: request.script }, ...ops], by, key);
@@ -89,9 +97,45 @@ export class Studio {
   async check(p: Project, revision: Revision, limit = FIVE_MINUTES): Promise<Verdict> {
     const known = p.verdict(revision.id);
     if (known !== 'unchecked') return known;
-    const report = await this.pool.run('check', { recipe: revision.recipe }, { limit });
+    const report = await this.judge(p, revision.recipe, limit);
     if (isRefused(report)) throw new Error(`The recipe no longer builds: ${report.issues[0]?.message}`);
     return p.attest(revision.id, report).verdict;
+  }
+
+  /** The checker on the still shape and on every clip. */
+  private async judge(p: Project, recipe: Recipe, limit: number): Promise<CheckReport | { issues: Issue[] }> {
+    const { clips = [], ...still } = recipe, wrong = clipIssues(recipe, clips);
+    const report = await this.pool.run('check', { recipe: still }, { limit });
+    if (isRefused(report) || !clips.length) return report;
+    if (wrong.length) return withItems(report, [{ name: 'clips', outcome: 'fail', measured: {}, issues: wrong }]);
+    return withItems(report, (await Promise.all(clips.map((c) => this.film(p, still, c, limit)))).flatMap((f) => f.items));
+  }
+
+  /** What the checker found in each clip made here. The frames themselves lie in the asset's cache. */
+  private readonly films = new Map<string, Filmed>();
+  /** Works out and judges a clip, unless that has been done. */
+  async film(p: Project, recipe: Recipe, clip: ClipSpec, limit = FIVE_MINUTES): Promise<Filmed> {
+    const file = p.film(recipe, clip), known = this.films.get(file);
+    if (known && existsSync(file)) return known;
+    const { clips: _, sliders: __, ...still } = recipe, out = filmed(clip, await this.pool.run('film', { recipe: still, clip, file }, { limit }));
+    if (this.films.size >= FILMS) this.films.clear();
+    this.films.set(file, out);
+    return out;
+  }
+
+  /** Tries clips and, when every moment of them holds, adds them to the design as a new revision. */
+  async publishClips(p: Project, base: string, given: readonly ClipSpec[], { dryRun = false, seconds = 300 }: { dryRun?: boolean; seconds?: number } = {}): Promise<{ status: 'published' | 'dry-run' | 'rejected'; revision?: string; validity?: Verdict; clips: object[]; issues: Issue[] }> {
+    const design = p.revision(base).recipe, fresh = new Set(given.map((c) => c.id)), all = [...(design.clips ?? []).filter((c) => !fresh.has(c.id)), ...given], ops = [{ op: 'clips', publish: [...fresh] }];
+    const refuse = (issues: Issue[], clips: object[] = []): Awaited<ReturnType<Studio['publishClips']>> => { if (!dryRun) p.reject(base, ops, issues); return { status: 'rejected', clips, issues: issues.slice(0, 10).map(({ witnesses: _, ...i }) => i) }; };
+    if (p.state().head !== base) return refuse([{ code: 'stale-base', message: `The asset has moved on: its head is ${p.state().head}, not ${base}.`, parts: [] }]);
+    const wrong = clipIssues(design, all);
+    if (wrong.length) return refuse(wrong);
+    const got = await Promise.all(given.map((c) => this.film(p, design, c, seconds * 1000))), clips = got.map(({ items, ...f }, i) => ({ id: given[i].id, seconds: given[i].seconds, ...f, ...Object.assign({}, ...items.map((q) => q.measured)) }));
+    const bad = got.flatMap((f) => f.items).filter((i) => i.outcome === 'fail' || i.outcome === 'unresolved');
+    if (bad.length) return refuse(bad.flatMap((i) => i.issues), clips);
+    if (dryRun) return { status: 'dry-run', clips, issues: [] };
+    const made = p.commit(base, { ...design, clips: all }, ops);
+    return { status: 'published', revision: made.id, validity: await this.check(p, made, seconds * 1000), clips, issues: [] };
   }
 
   private async difference(a: Recipe, b: Recipe): Promise<Pick<Success, 'changed' | 'movedAtMostMm' | 'unmoved'>> {
@@ -148,6 +192,11 @@ export class Studio {
 
   /** The mesh of a variation. Nothing of it is kept on disk. */
   variation(design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), bytes: true }); }
+  /** A clip on a variation. Quick without the checker; nothing of it is kept on disk. */
+  async filmVariation(design: Recipe, values: Values, clip: ClipSpec, judge: boolean): Promise<Filmed & { film?: Uint8Array }> {
+    const { clips: _, ...recipe } = vary(design, values), got = await this.live.run('film', { recipe, clip, bytes: !judge, judge });
+    return { ...filmed(clip, got), ...('film' in got ? { film: got.film } : {}) };
+  }
   keepVariation(p: Project, name: string, r: Revision, values: Values, by: string): Variation { return saveVariation(p.folder, { name, revision: r.id, values, recipe: vary(r.recipe, values), by }); }
   variations(p: Project): Variation[] { return readVariations(p.folder); }
 

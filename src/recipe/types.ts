@@ -20,11 +20,16 @@ export interface Recipe {
   contacts: ContactDeclaration[];
   /** Controls published for the person (D34). They never change the design by themselves. */
   sliders?: SliderSpec[];
+  /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
+  clips?: ClipSpec[];
 }
 
 /** How a slider changes one value of the recipe: `to` sets it, `times` and `plus` start from the design's own value. Between positions it runs straight. */
 export type Drive = { path: string } & ({ to: [number, number][] } | { times: [number, number][] } | { plus: [number, number][] });
 export interface SliderSpec { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number; drives: Drive[] }
+
+/** `loop`: the end runs on into the start, so both must be the same. Between times the values run smoothly and never overshoot. */
+export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
 export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body';
@@ -37,6 +42,7 @@ const on = (help: string): Field => ({
     part: { is: 'name', help: 'The part it grows out of: a stem or a body.' },
     at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip.', 0, 1, 0.5, 'ratio'),
     around: n('Which way round that part it grows. On an upright stem 0 is towards +X and 90 towards +Y.', -3600, 3600, 0, 'deg'),
+    aside: n('Shift of the root to the side, mm, seen the way it grows out: two legs under a body stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
     blend: n('Width of the rounding where they meet, as a share of the widest allowed. Smaller is crisper.', 0.3, 1, 0.9, 'ratio'),
   },
 });
@@ -68,6 +74,14 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       radius: { is: 'profile', min: 0.2, max: 500, unit: 'mm', fallback: 2, help: 'Radius along the length.' },
       bend: n('Total turn on the way, towards the direction the parent grows in; below 0 it droops. A stem that stands by itself leans towards -X above 0 and +X below.', -300, 300, 0, 'deg'),
       sway: n('Total turn sideways.', -300, 300, 0, 'deg'),
+      joints: {
+        is: 'list', optional: true, most: 6, help: 'Places where the stem turns more sharply, such as a knee. Clips move a limb through these.', of: {
+          is: 'group', help: 'One joint.', fields: {
+            at: n('Place along the visible length.', 0.02, 0.98, undefined, 'ratio'), bend: n('Turn there, counted like the bend of the stem.', -160, 160, 0, 'deg'), sway: n('Turn sideways there.', -160, 160, 0, 'deg'),
+            soft: n('Share of the length the turn is spread over. Must be long enough for the thickness there.', 0.02, 1, 0.15, 'ratio'),
+          },
+        },
+      },
       wander: n('Seeded irregularity of the route, as a share of the length.', 0, 0.2, 0.01, 'ratio'),
       points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free route instead of length, angle, bend and sway: [out, sideways, along the parent] in mm from the start.', of: { is: 'vector', help: 'A point.' } },
       oval: { is: 'profile', min: 0.2, max: 5, unit: 'ratio', fallback: 1, help: 'Thickness across the other direction, as a multiple of the radius.' },
@@ -157,7 +171,7 @@ export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readon
 }
 
 /** The recipe without what cannot change its mesh. */
-export const shapeOnly = (recipe: Recipe): Recipe => JSON.parse(JSON.stringify(recipe, (key, value) => (key === 'colour' || key === 'sliders' ? undefined : value))) as Recipe;
+export const shapeOnly = (recipe: Recipe): Recipe => JSON.parse(JSON.stringify(recipe, (key, value) => (key === 'colour' || key === 'sliders' || key === 'clips' ? undefined : value))) as Recipe;
 
 export const DEFAULT_VERTICES = { plant: 15_000, creature: 25_000 } as const;
 export const RECIPE: Fields = {
@@ -177,7 +191,7 @@ export const emptyRecipe = (kind: Recipe['kind'] = 'plant'): Recipe =>
   ({ format: 1, kind, seed: 1, look: 0.5, detail: {}, finished: false, parts: {}, contacts: [] });
 
 /** What a stem, leaf and so on look like once every field has a value. */
-export interface Attach { part: string; at: number; around: number; blend: number }
+export interface Attach { part: string; at: number; around: number; aside: number; blend: number }
 export interface ReliefSpec { pattern: string; height: number; count: number; side?: string }
 export interface Filled {
   name: string;
@@ -189,7 +203,7 @@ export interface Filled {
   f: Record<string, any>;
 }
 
-export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail' | 'sliders'> {
+export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail' | 'sliders' | 'clips'> {
   detail: { vertices: number; edge: number };
   /** Parents before children, otherwise in the recipe's order. */
   parts: Filled[];
@@ -199,7 +213,7 @@ export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail' | 'sliders
 export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | { ok?: undefined; issues: Issue[] } {
   const issues: Issue[] = [];
   if (!isRecord(recipe) || recipe.format !== 1) return { issues: [{ code: 'not-a-recipe', message: 'This is not a recipe of format 1.', parts: [] }] };
-  const { format: _, parts: given, contacts, sliders: __, ...rest } = recipe;
+  const { format: _, parts: given, contacts, sliders: __, clips: ___, ...rest } = recipe;
   const top = read({ is: 'group', help: '', fields: RECIPE }, rest, 'recipe', [], issues) as FilledRecipe;
   if (!isRecord(given)) return { issues: [...issues, { code: 'not-an-object', message: 'recipe.parts must be an object of named parts.', parts: [] }] };
   const filled = new Map<string, Filled>();

@@ -8,7 +8,7 @@ import type { Field, Fields } from '../recipe/schema.ts';
 export type Values = Record<string, number>;
 
 /** The field a path leads to. Steps into a profile end at one of its numbers. */
-function fieldAt(recipe: Recipe, path: string): Field | undefined {
+export function fieldAt(recipe: Recipe, path: string): Field | undefined {
   const way = steps(path);
   let fields: Fields = RECIPE, rest = way;
   if (way[0] === 'parts') { const type = recipe.parts[way[1]]?.type; if (!type || !Object.hasOwn(PARTS, type)) return undefined; fields = PARTS[type].fields; rest = way.slice(2); }
@@ -22,28 +22,36 @@ function fieldAt(recipe: Recipe, path: string): Field | undefined {
   return at;
 }
 
-const isRows = (x: unknown): x is [number, number][] => Array.isArray(x) && x.every((r) => Array.isArray(r) && r.length === 2);
-const rowsOf = (d: Drive): [number, number][] => ('to' in d ? d.to : 'times' in d ? d.times : d.plus);
+export const isRows = (x: unknown): x is [number, number][] => Array.isArray(x) && x.every((r) => Array.isArray(r) && r.length === 2);
+export const rowsOf = (d: Drive): [number, number][] => ('to' in d ? d.to : 'times' in d ? d.times : d.plus);
 /** The design's own value, or the default that holds there. */
-const designed = (recipe: Recipe, path: string): unknown => { const f = fieldAt(recipe, path); return valueAt(recipe, path) ?? (f && 'fallback' in f ? f.fallback : undefined); };
+export const designed = (recipe: Recipe, path: string): unknown => { const f = fieldAt(recipe, path); return valueAt(recipe, path) ?? (f && 'fallback' in f ? f.fallback : undefined); };
 
 function along(rows: readonly [number, number][], x: number): number {
   const i = Math.min(rows.length - 1, Math.max(1, rows.findIndex(([p]) => p >= x) < 0 ? rows.length - 1 : rows.findIndex(([p]) => p >= x))), [a, b] = [rows[i - 1], rows[i]];
   return a[1] + ((b[1] - a[1]) * (Math.min(b[0], Math.max(a[0], x)) - a[0])) / (b[0] - a[0]);
 }
 
+/** Moves every value the drives name, each to what `read` makes of its rows. Changes the recipe it is given. */
+export function drive(r: Recipe, drives: readonly Drive[], read: (rows: readonly [number, number][]) => number): void {
+  for (const d of drives) {
+    const now = designed(r, d.path), y = read(rowsOf(d)), f = fieldAt(r, d.path), whole = f?.is === 'number' && f.whole;
+    const move = (v: number): number => { const z = 'to' in d ? y : 'times' in d ? v * y : v + y; return whole ? Math.round(z) : Number(z.toPrecision(12)); };
+    writeAt(r, d.path, isRows(now) ? now.map(([p, v]) => [p, move(v)]) : move(now as number));
+  }
+}
+
+/** A copy in which no two parts share a list, so that moving one never moves the other. */
+export const separate = (design: Recipe): Recipe => JSON.parse(JSON.stringify(design)) as Recipe;
+
 /** The design with every slider at a position. Those left out stand at their start. */
 export function vary(design: Recipe, values: Values): Recipe {
-  const r = structuredClone(design);
+  const r = separate(design);
   for (const s of design.sliders ?? []) {
     const x = Math.min(s.max, Math.max(s.min, values[s.id] ?? s.start));
     // At its start a slider changes nothing at all, not even by rounding.
     if (x === s.start) continue;
-    for (const d of s.drives) {
-      const now = designed(r, d.path), y = along(rowsOf(d), x), f = fieldAt(design, d.path), whole = f?.is === 'number' && f.whole;
-      const move = (v: number): number => { const z = 'to' in d ? y : 'times' in d ? v * y : v + y; return whole ? Math.round(z) : Number(z.toPrecision(12)); };
-      writeAt(r, d.path, isRows(now) ? now.map(([p, v]) => [p, move(v)]) : move(now as number));
-    }
+    drive(r, s.drives, (rows) => along(rows, x));
   }
   return r;
 }

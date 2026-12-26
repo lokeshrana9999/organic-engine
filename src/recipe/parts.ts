@@ -1,9 +1,9 @@
 // One part of a recipe turned into exact shapes. Nothing here makes a mesh.
-import type { Carrier, DetailLayer, FineZone, Issue, Vec3 } from '../contract/types.ts';
+import type { Carrier, DetailLayer, FineZone, Issue, Refusal, Vec3 } from '../contract/types.ts';
 import { makeBulk, makeSheet, makeTube, type Made } from '../carriers/index.ts';
 import { DEG, add, combine, cross, dot, mad, sub, unit } from '../math/vec.ts';
 import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
-import { defaultRequest, makeBud, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
+import { defaultRequest, makeBud, type Bud, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
 import { draw, veinField } from './relief.ts';
 import type { Filled, FilledRecipe } from './types.ts';
@@ -40,7 +40,7 @@ const LEAF_HINTS: Record<string, string> = {
 };
 
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe): ShapeResult {
-  const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around) : frameAt(p.base!.position, p.base!.direction);
+  const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);
   const plain = (made: Made, root: number, stalk = 0): ShapeResult => (made.status === 'ok'
     ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk, frame, root: Math.min(root, frame.girth) }, issues: [] }
     : { issues: made.issues.map((i) => ({ ...i, hint: (p.type === 'leaf' && LEAF_HINTS[i.code]) || i.hint })) });
@@ -65,11 +65,13 @@ function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: FilledRecip
   let points: Vec3[];
   if (f.points) points = route(f.points, frame);
   else {
-    const { ahead, above } = heading(frame, angle), side = cross(ahead, above), n = 6, shake = f.wander * 2 * look * length;
+    const { ahead, above } = heading(frame, angle), side = cross(ahead, above), joints = (f.joints ?? []) as { at: number; bend: number; sway: number; soft: number }[];
+    const n = joints.length ? Math.min(60, Math.ceil(6 / Math.min(...joints.map((j) => j.soft)) + 6)) : 6, shake = (f.wander * 2 * look * length * 6) / n;
+    const turned = (t: number, way: 'bend' | 'sway'): number => joints.reduce((sum, j) => { const x = Math.min(1, Math.max(0, (t - j.at) / j.soft + 0.5)); return sum + j[way] * x * x * (3 - 2 * x); }, f[way] * t) * DEG;
     points = [start];
     for (let i = 0, at = start; i < n; i++) {
       // The hidden start goes straight, so the way out of the parent is what was asked for.
-      const t = Math.max(0, ((i + 0.5) / n) * length - under) / f.length, a = f.bend * DEG * t, b = f.sway * DEG * t;
+      const t = Math.max(0, ((i + 0.5) / n) * length - under) / f.length, a = turned(t, 'bend'), b = turned(t, 'sway');
       at = mad(at, combine(Math.cos(a) * Math.cos(b), ahead, Math.sin(a) * Math.cos(b), above, Math.sin(b), side), length / n);
       const off = i < n - 1 ? shake * Math.min(1, t * 3) : 0, turn = 2 * Math.PI * draw(seed, name, 'way', i);
       points.push(off ? add(at, combine(off * Math.cos(turn) * draw(seed, name, 'far', i), above, off * Math.sin(turn) * draw(seed, name, 'far', i), side, 0, ahead)) : at);
@@ -164,11 +166,13 @@ function flower({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): Shap
     layers.push(layer(`${name}/${part}`, height * scale));
   }
   const say = (issues: Issue[]): ShapeResult => ({ issues: issues.map((i) => ({ ...i, parts: [name, ...i.parts.map((q) => `${name}/${q}`)] })) });
-  const pose = closing(request, inner, f.opening);
+  const buds = budsOf(request, inner, height), pose = closing(buds, f.opening);
   if (!pose.carriers) return say(pose.issues);
 
   const raised = (c: Carrier, chart: string, u: number, v: number): number => inner.find((l) => l.part === c.part)?.height(chart, u, v).h ?? 0;
-  const seat = seatFor(request, pose.carriers, raised);
+  // One seat for every opening, or it would change its shape while the flower opens.
+  buds.seat ??= seatFor(request, [...pose.bud.pose(0).carriers, ...pose.bud.pose(0.5).carriers, ...pose.bud.pose(1).carriers], raised);
+  const { seat } = buds;
   if (!seat) return say([{ code: 'no-seat', message: 'The petals leave no room for the part of the flower that carries them.', parts: [], hint: 'Use fewer petals or another opening.' }]);
   const { ahead, above } = heading(frame, f.angle), under = frame.depth;
   const at = { origin: mad(frame.origin, ahead, under), x: above, y: cross(ahead, above), z: ahead, scale };
@@ -182,17 +186,37 @@ function flower({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): Shap
  * least that lets it close. That amount belongs to the flower and not to the opening, or petals would jump
  * while it opens. A flower that cannot close even so is still built at the openings that work.
  */
-function closing(request: BudRequest, layers: readonly DetailLayer[], opening: number): { carriers: Carrier[]; issues: Issue[] } | { carriers?: undefined; issues: Issue[] } {
-  let here: Carrier[] | undefined, issues: Issue[] | undefined;
-  for (const give of GIVE) {
-    const bud = makeBud({ ...request, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers);
-    if (bud.status !== 'ok') { issues ??= bud.issues; continue; }
-    const closes = CLOSING.every((x) => bud.pose(x).status === 'ok'), pose = bud.pose(opening);
-    if (pose.status !== 'ok') { issues ??= pose.issues; continue; }
-    if (closes) return { carriers: pose.carriers, issues: [] };
-    here ??= pose.carriers;
+function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Bud; issues: Issue[] } | { carriers?: undefined; issues: Issue[] } {
+  if (!buds.bud) {
+    let issues: Issue[] | undefined;
+    for (const make of buds.tries) {
+      const bud = make();
+      if (bud.status !== 'ok') { issues ??= bud.issues; continue; }
+      if (CLOSING.every((x) => bud.pose(x).status === 'ok')) { buds.bud = bud; break; }
+    }
+    buds.why = issues;
   }
-  return here ? { carriers: here, issues: [] } : { issues: issues!.map((i) => ({ ...i, hint: FLOWER_HINTS[i.code] ?? i.hint })) };
+  let issues = buds.why;
+  for (const make of buds.bud ? [() => buds.bud!] : buds.tries) {
+    const bud = make();
+    if (bud.status !== 'ok') continue;
+    const pose = bud.pose(opening);
+    if (pose.status === 'ok') return { carriers: pose.carriers, bud, issues: [] };
+    issues ??= pose.issues;
+  }
+  return { issues: issues!.map((i) => ({ ...i, hint: FLOWER_HINTS[i.code] ?? i.hint })) };
+}
+
+/** The last few flowers without their opening: a clip or a slider asks for the same one many times. */
+interface Buds { tries: (() => Bud | Refusal)[]; bud?: Bud; why?: Issue[]; seat?: ReturnType<typeof seatFor> }
+const budCache = new Map<string, Buds>(), BUDS = 8;
+function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailLayer[], height: number): Buds {
+  const key = JSON.stringify([request, height]), known = budCache.get(key);
+  if (known) return known;
+  const made: Buds = { tries: GIVE.map((give) => { let bud: Bud | Refusal | undefined; return () => (bud ??= makeBud({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
+  budCache.set(key, made);
+  if (budCache.size > BUDS) budCache.delete(budCache.keys().next().value!);
+  return made;
 }
 
 /** The solver's own hints name settings that a flower in a recipe does not have. */

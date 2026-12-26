@@ -31,7 +31,7 @@ const STEM = { op: 'add', part: 'stem', spec: { type: 'stem', length: 60, radius
 
 test('the tools explain themselves', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'describe', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'sliders', 'validate']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'clips', 'describe', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'sliders', 'validate']);
   for (const topic of (await call('describe')).topics) assert.ok(!(await call('describe', { topic })).isError, topic);
 });
 
@@ -166,6 +166,44 @@ test('sliders: tested before they are published, moved by the person, saved, and
   assert.equal(open.validity, 'valid');
   assert.equal((await call('inspect', { asset })).parts.stem.spec.length, 64);
   assert.equal((await call('checkout', { asset, action: 'switch', name: 'main' })).head, got.revision);
+  assert.deepEqual(wrong, []);
+  await page.close();
+});
+
+test('clips: certified before they are published, played by the person, and worked out again for a variation', async () => {
+  const { asset, head, viewer } = await start('clips'), made = await call('apply_edit', { asset, baseRevision: head, ops: [{ op: 'add', part: 'stem', spec: { type: 'stem', length: 40, radius: 3, joints: [{ at: 0.5, soft: 0.4 }] } }, { op: 'set', path: 'detail.vertices', value: 3000 }] });
+  assert.equal(made.validity, 'valid', JSON.stringify(made).slice(0, 600));
+  const nod = { id: 'nod', label: 'Nod', seconds: 1, loop: true, drives: [{ path: 'parts.stem.joints.0.bend', to: [[0, 0], [0.5, 40], [1, 0]] }] }, finish = async (a: Answer): Promise<Answer> => { while (a.status === 'working') a = await call('history', { job: a.job }); return a; };
+  const bad = await call('clips', { asset, action: 'publish', baseRevision: made.revision, clips: [{ ...nod, drives: [{ path: 'parts.stem.joints.0.bend', to: [[0, 0], [1, 40]] }] }] });
+  assert.ok(bad.isError && bad.issues[0].code === 'open-loop');
+  const got = await finish(await call('clips', { asset, action: 'publish', baseRevision: made.revision, clips: [nod] }));
+  assert.deepEqual([got.status, got.validity, got.clips[0].certifiedShare], ['published', 'valid', 1], JSON.stringify(got).slice(0, 800));
+  const slid = await finish(await call('sliders', { asset, action: 'publish', baseRevision: got.revision, sliders: [{ id: 'height', label: 'Height', min: 80, max: 120, start: 100, drives: [{ path: 'parts.stem.length', times: [[80, 0.8], [120, 1.2]] }] }] }));
+  assert.equal(slid.validity, 'valid');
+  assert.ok((await call('validate', { asset })).checks['interval (nod)'].outcome === 'pass');
+  const shot = await call('render', { asset, clip: 'nod', times: [0, 0.5], views: [{ name: 'right' }], width: 400, height: 300 });
+  assert.ok(shot.picture, JSON.stringify(shot).slice(0, 300));
+
+  const page = await browser.newPage(), wrong: string[] = [], films: object[] = [];
+  page.on('pageerror', (e) => wrong.push(String(e)));
+  page.on('request', (q) => { if (q.url().endsWith('/film') && q.method() === 'POST') films.push(q.postDataJSON().judge ?? false); });
+  await page.goto(viewer);
+  const look = (): Promise<string> => page.evaluate(() => (document.getElementById('canvas') as HTMLCanvasElement).toDataURL()), play = page.locator('#play'), at = async (v: number): Promise<string> => { await page.locator('#when').evaluate((e, x) => { (e as HTMLInputElement).value = String(x); e.dispatchEvent(new Event('input')); }, v); await page.waitForFunction(() => document.getElementById('play')!.textContent === 'Play'); await page.waitForTimeout(200); return look(); };
+  await play.waitFor();
+  await page.waitForTimeout(300);
+  const still = await look(), bent = await at(0.5);
+  assert.notEqual(bent, still);
+  await page.click('#rest');
+  await page.waitForTimeout(200);
+  assert.equal(await look(), still, 'back at rest it looks as before');
+  await play.click();
+  await page.waitForFunction(() => Number((document.getElementById('when') as HTMLInputElement).value) > 0.2);
+  assert.equal(await play.textContent(), 'Pause');
+  await page.locator('#s-height').evaluate((e) => { (e as HTMLInputElement).value = '120'; e.dispatchEvent(new Event('change')); });
+  await page.waitForFunction(() => /Variation: checked and valid/.test(document.body.innerText) && document.getElementById('play')!.textContent === 'Pause', null, { timeout: 60_000 });
+  assert.ok(films.length >= 2, 'the clip was worked out again, then checked');
+  assert.notEqual(await at(0.5), bent);
+  assert.equal(await page.locator('#message').isVisible(), false, await page.locator('#message').textContent() ?? '');
   assert.deepEqual(wrong, []);
   await page.close();
 });

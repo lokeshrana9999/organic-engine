@@ -1,0 +1,150 @@
+// A clip worked out frame by frame. Every frame is solved from the recipe as it stands at that moment, on the triangles of the
+// still design. Parts that stand free keep that exact motion. Parts grown together follow bones that were taken from it.
+//
+// Between frames every vertex goes in a straight line. That is what the viewer plays, and what the checker certifies.
+import { CREATURE_CAPS, NO_CHART, PLANT_CAPS, type Carrier, type CheckItem, type CheckSubject, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
+import { check, checkInterval } from '../check/index.ts';
+import { checkBones, type Track } from '../check/bones.ts';
+import { dist, mad } from '../math/vec.ts';
+import { repose } from '../mesh/index.ts';
+import { bendTowards } from '../mesh/relief.ts';
+import { planRecipe, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
+import { atTime } from './clip.ts';
+import { makeSkeleton, moves, poseOf, skin, stationsOf, type Pose, type Skeleton } from './skeleton.ts';
+
+/** Frames to start with: this many a second within these limits. An interval that cannot be certified is halved this often. */
+const RATE = 8, LEAST = 8, MOST = 96, HALVES = 4;
+const STILL = 1e-9;
+/** Bones a part may get, and how close they have to follow by themselves, as a share of its length. The checker's mark is 1%. */
+const CHAINS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24], CLOSE = 0.004;
+
+export interface Film {
+  clip: ClipSpec;
+  times: number[];
+  frames: Mesh[];
+  skeleton?: Skeleton;
+  /** For each frame the motion of every bone from its rest, 3 rows of 4. */
+  bones: Float64Array[];
+  items: CheckItem[];
+}
+export type FilmResult = { ok: Film; issues: Issue[] } | { ok?: undefined; issues: Issue[] };
+
+const lengthOf = (c: Carrier): number => Math.max(...c.charts[0].restSize);
+const within = (clip: ClipSpec, t: number, issues: readonly Issue[]): Issue[] => issues.map((i) => ({ ...i, message: `Clip '${clip.id}' at ${Number(t.toFixed(3))} s: ${i.message}` }));
+
+export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSpec, { judge = true, progress = () => {} }: { judge?: boolean; progress?: (text: string) => void } = {}): FilmResult {
+  const plans = new Map<number, Plan>();
+  const planAt = (t: number): Plan | Issue[] => {
+    const known = plans.get(t);
+    if (known) return known;
+    const { ok, issues } = planRecipe(atTime(design, clip, t));
+    if (!ok) return within(clip, t, issues);
+    if ([...ok.carriers.keys()].join() !== [...still.carriers.keys()].join()) return within(clip, t, [{ code: 'parts-changed', message: 'the parts are not the same as in the design.', parts: [] }]);
+    plans.set(t, ok);
+    return ok;
+  };
+  const count = Math.min(MOST, Math.max(LEAST, Math.ceil(clip.seconds * RATE))), times = Array.from({ length: count + 1 }, (_, i) => (clip.seconds * i) / count);
+  for (const t of times) { const p = planAt(t); if (Array.isArray(p)) return { issues: p }; }
+
+  // ---- what follows bones, and how many it needs
+  const joins = built.subject.joins, together = new Map<string, string>(), root = (n: string): string => { const up = together.get(n); return up === undefined ? n : root(up); };
+  for (const j of joins) together.set(root(j.b), root(j.a));
+  const grown = [...still.shapes.keys()].filter((n) => joins.some((j) => j.a === n || j.b === n));
+  const apart = (a: Carrier, b: Carrier): number => Math.max(...a.charts.flatMap(({ id }) => [0.05, 0.3, 0.55, 0.8].flatMap((u) => [0, 0.15, 0.35, 0.5, 0.65, 0.85, 1].map((v) => dist(a.evaluate(id, u, v).point, b.evaluate(id, u, v).point)))));
+  const carrierAt = (p: Plan, n: string): Carrier => p.shapes.get(n)!.main;
+  const moving = new Set(grown.filter((n) => times.some((t) => apart(carrierAt(still, n), carrierAt(plans.get(t)!, n)) > STILL)).map(root)), chained = grown.filter((n) => moving.has(root(n)));
+  const counts = new Map(chained.map((n) => [n, chainFor(carrierAt(still, n), times.map((t) => carrierAt(plans.get(t)!, n)))]));
+  const skeleton = chained.length ? makeSkeleton(built.mesh, still.shapes, joins.map((j) => ({ part: j.b, on: j.a, radius: j.radius })), counts) : undefined;
+  const loose = [...still.carriers.keys()].filter((n) => !grown.includes(n));
+
+  // ---- frames
+  const tracks = new Map<string, { moved: number[]; exact: number[] }>(chained.map((n) => [n, { moved: [], exact: [] }]));
+  const names = built.mesh.parts.map((p) => p.name), motion = new Map<number, Float64Array>(), frames = new Map<number, Mesh>();
+  const frameAt = (t: number): Mesh | Issue[] => {
+    const known = frames.get(t);
+    if (known) return known;
+    const plan = planAt(t);
+    if (Array.isArray(plan)) return plan;
+    let mesh = built.mesh;
+    if (skeleton) {
+      const poses: Pose[] = skeleton.bones.map((b) => poseOf(carrierAt(plan, b.part), b.station)), move = moves(skeleton, poses);
+      const positions = mesh.positions.slice(), surfaceNormals = mesh.surfaceNormals.slice(), bend = mesh.bend.slice();
+      skin(mesh, skeleton, move, positions, surfaceNormals);
+      motion.set(t, move);
+      for (let v = 0; v < mesh.pointId.length; v++) {
+        const part = names[mesh.vertexPart[v]], chart = mesh.vertexChart[v];
+        if (!counts.has(part) || chart === NO_CHART) continue;
+        const c = carrierAt(plan, part), s = c.evaluate(c.charts[chart].id, mesh.uv[2 * v], mesh.uv[2 * v + 1]);
+        bend[v] = bendTowards(mesh.relief[v], s.curvature);
+        if (skeleton.soft[v]) continue;
+        const track = tracks.get(part)!;
+        track.moved.push(positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]);
+        track.exact.push(...mad(s.point, s.normal, mesh.relief[v]));
+      }
+      mesh = { ...mesh, positions, surfaceNormals, bend };
+    }
+    for (const n of loose) {
+      const c = plan.carriers.get(n)!, was = still.carriers.get(n)!;
+      if (apart(was, c) <= STILL) continue;
+      const got = repose(mesh, c);
+      if (got.status !== 'ok') return within(clip, t, got.issues);
+      mesh = got.mesh;
+    }
+    frames.set(t, mesh);
+    return mesh;
+  };
+  const subject = (mesh: Mesh): CheckSubject => ({ mesh, contacts: built.subject.contacts, joins: built.subject.joins });
+
+  // ---- the checker: every frame by itself, then the way from each to the next
+  const items: CheckItem[] = [];
+  const add = (item: CheckItem, t: number): void => { if (item.outcome === 'fail' || item.outcome === 'unresolved') items.push({ ...item, issues: within(clip, t, item.issues) }); };
+  let certified = 0;
+  if (judge) for (const t of times) {
+    if (clip.loop && t === clip.seconds) continue;
+    const mesh = frameAt(t);
+    if (Array.isArray(mesh)) return { issues: mesh };
+    if (mesh === built.mesh) continue;
+    for (const item of check(subject(mesh)).items) add(item, t);
+    progress(`frame at ${t.toFixed(2)} s`);
+    if (items.length) break;
+  }
+  if (judge && !items.length) for (let i = 0; i + 1 < times.length;) {
+    const [a, b] = [times[i], times[i + 1]], [from, to] = [frameAt(a), frameAt(b)];
+    if (Array.isArray(from)) return { issues: from };
+    if (Array.isArray(to)) return { issues: to };
+    const item = from === to ? undefined : checkInterval(subject(from), subject(to));
+    progress(`motion up to ${b.toFixed(2)} s`);
+    if (!item || item.outcome === 'pass') { i++; certified += b - a; continue; }
+    if (b - a < (1.5 * clip.seconds) / count / 2 ** HALVES) { add(item, a); break; }
+    const middle = (a + b) / 2, half = frameAt(middle);
+    if (Array.isArray(half)) return { issues: half };
+    for (const q of check(subject(half)).items) add(q, middle);
+    if (items.length) break;
+    times.splice(i + 1, 0, middle);
+  }
+  const made: Mesh[] = [];
+  for (const t of times) { const m = frameAt(t); if (Array.isArray(m)) return { issues: m }; made.push(m); }
+  if (judge) {
+    if (!items.length) items.push({ name: 'interval', outcome: 'pass', measured: { certifiedShare: certified / clip.seconds, frames: times.length, seconds: clip.seconds }, issues: [] });
+    if (skeleton) {
+      const list: Track[] = [...tracks].filter(([, q]) => q.moved.length).map(([part, q]) => ({ part, length: lengthOf(carrierAt(still, part)), moved: Float64Array.from(q.moved), exact: Float64Array.from(q.exact) })), item = checkBones(list);
+      items.push({ ...item, issues: item.issues.map((i) => ({ ...i, message: `Clip '${clip.id}': ${i.message}` })) });
+      const caps = design.finished ? (design.kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS) : undefined, bones = skeleton.bones.length;
+      if (caps && bones > caps.bones) items.push({ name: 'caps', outcome: 'fail', measured: { bones }, issues: [{ code: 'too-many-bones', parts: [], observed: bones, limit: caps.bones, unit: 'count', message: `Clip '${clip.id}' needs ${bones} bones, the limit is ${caps.bones}.` }] });
+    }
+  }
+  return { ok: { clip, times, frames: made, ...(skeleton ? { skeleton } : {}), bones: times.map((t) => motion.get(t) ?? new Float64Array()), items }, issues: [] };
+}
+
+/** The fewest bones with which a part by itself follows its exact motion closely. */
+function chainFor(rest: Carrier, posed: readonly Carrier[]): number {
+  const spots = rest.charts.slice(0, rest.kind === 'sheet' ? 2 : 1).flatMap(({ id }) => [0, 0.25, 0.5, 0.75].flatMap((u) => Array.from({ length: 33 }, (_, i) => ({ id, u, v: i / 32, p: rest.evaluate(id, u, i / 32).point })))), limit = CLOSE * lengthOf(rest);
+  // A mesh of nothing but these spots goes through the same skinning as the real one.
+  const mesh = { positions: Float64Array.from(spots.flatMap((s) => s.p)), surfaceNormals: Float64Array.from(spots.flatMap((): Vec3 => [0, 0, 1])), pointId: Uint32Array.from(spots, (_, i) => i), indices: new Uint32Array(), vertexPart: new Uint16Array(spots.length), vertexChart: Uint16Array.from(spots, (s) => rest.charts.findIndex((c) => c.id === s.id)), uv: Float64Array.from(spots.flatMap((s) => [s.u, s.v])), trianglePart: new Uint16Array(), parts: [{ name: rest.part, kind: rest.kind, charts: rest.charts, closed: false }], relief: new Float64Array(spots.length), bend: new Float64Array(spots.length), units: 'mm' } as Mesh;
+  const shapes = new Map([[rest.part, { main: rest }]]) as unknown as Parameters<typeof makeSkeleton>[1], out = new Float64Array(3 * spots.length), normals = out.slice();
+  for (const n of CHAINS) {
+    const s = makeSkeleton(mesh, shapes, [], new Map([[rest.part, n]]));
+    if (posed.every((c) => { skin(mesh, s, moves(s, stationsOf(n).map((v) => poseOf(c, v))), out, normals); return spots.every((q, i) => dist([out[3 * i], out[3 * i + 1], out[3 * i + 2]], c.evaluate(q.id, q.u, q.v).point) <= limit); })) return n;
+  }
+  return CHAINS.at(-1)!;
+}

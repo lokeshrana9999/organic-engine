@@ -76,7 +76,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   server.registerTool('describe', {
     description: 'How to use this engine: the steps, the kinds of part with every field, its range and default, the operations, scripts and checks. Start here.',
-    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'leaf', 'recipe', 'operations', 'scripts', 'sliders', 'checks' or 'example'.") }), annotations: { readOnlyHint: true },
+    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'leaf', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks' or 'example'.") }), annotations: { readOnlyHint: true },
   }, ({ topic }) => { const d = describe(topic); return say(d, undefined, typeof d === 'object' && d !== null && 'error' in d); });
 
   server.registerTool('open_project', {
@@ -165,17 +165,45 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     inputSchema: z.object({
       asset, revision, compare: z.string().optional().describe('Another revision.'),
       views: z.array(z.object({ name: z.enum(['front', 'back', 'left', 'right', 'top', 'bottom', 'three-quarter']).optional(), focus: z.string().optional(), from: vector.optional(), to: vector.optional() })).min(1).max(9).default([{ name: 'three-quarter' }, { name: 'front' }, { name: 'right' }, { name: 'top' }]),
+      clip: z.string().optional().describe('Show moments of this clip.'), times: z.array(z.number().min(0).max(60)).min(1).max(12).default([0]).describe('With `clip`: the moments in seconds; every view is shown at each.'),
       isolate: z.array(z.string()).optional().describe('Show only these parts.'), lines: z.boolean().default(false).describe('Draw the mesh lines.'), cut: z.object({ point: vector, normal: vector }).optional().describe('Take away the half the normal points to.'), ...pixels,
     }), annotations: { readOnlyHint: true },
-  }, ({ asset: at, revision: ref, compare, views, isolate, lines, cut, width, height }) => answer(async () => {
+  }, ({ asset: at, revision: ref, compare, views, clip, times, isolate, lines, cut, width, height }) => answer(async () => {
     const p = Project.open(at), r = p.resolve(ref), names = Object.keys(r.recipe.parts), wrong = [...(isolate ?? []), ...views.flatMap((v) => v.focus ?? [])].filter((n) => !names.includes(n.split('/')[0]));
     if (!names.length) throw new StoreError('nothing-to-show', 'This revision has no parts yet.');
     if (wrong.length) throw new StoreError('unknown-part', `No part ${wrong.join(', ')}. Parts: ${names.join(', ')}.`);
+    if (clip && !r.recipe.clips?.some((c) => c.id === clip)) throw new StoreError('unknown-clip', `There is no clip '${clip}'. Clips: ${(r.recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
+    if (clip && compare) throw new StoreError('not-both', 'Give either `clip` or `compare`.');
+    if (views.length * (clip ? times.length : 1) > 16) throw new StoreError('too-many', 'At most 16 pictures on a sheet: fewer views or fewer times.');
     const got = cut && await studio.section(r, cut);
-    return picture(p, { revision: r.id, ...(compare ? { compare: p.resolve(compare).id } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: got && 'cuts' in got ? got.cuts : [] } } : {}), width, height }, {});
+    return picture(p, { revision: r.id, ...(compare ? { compare: p.resolve(compare).id } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: got && 'cuts' in got ? got.cuts : [] } } : {}), width, height }, {});
   }));
 
-  const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20);
+  const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20), moments = z.array(z.tuple([z.number(), z.number()])).min(2).max(60);
+  server.registerTool('clips', {
+    description: "Movements the person can play in the viewer, such as a flower opening or a walk. A clip moves any number of recipe values over time. publish works out every frame, has the checker certify each one and the whole way from each to the next, and then makes a revision; a revision with clips is valid only if they hold. test does the same and keeps nothing. This takes some seconds per frame. See describe 'clips'.",
+    inputSchema: z.object({
+      asset, action: z.enum(['publish', 'test', 'remove', 'list']), baseRevision: z.string().optional().describe('For publish, test and remove: the current head.'),
+      clips: z.array(z.object({
+        id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/), label: z.string().min(1).max(40), seconds: z.number().positive().max(60), loop: z.boolean().default(false).describe('Every value must end where it starts.'),
+        drives: z.array(z.union([z.strictObject({ path: z.string(), to: moments }), z.strictObject({ path: z.string(), times: moments }), z.strictObject({ path: z.string(), plus: moments })])).min(1).max(400),
+      })).max(20).default([]), ids: z.array(z.string()).default([]).describe('For remove.'), seconds: editing.seconds,
+    }),
+  }, ({ asset: where, action, baseRevision: base, clips, ids, seconds }) => answer(async () => {
+    const p = Project.open(where), head = p.resolve(), have = head.recipe.clips ?? [];
+    if (action === 'list') return say({ revision: head.id, clips: have });
+    if (!base) throw new StoreError('no-base', `${action} needs baseRevision.`);
+    if (action === 'remove') {
+      const gone = ids.filter((id) => !have.some((c) => c.id === id));
+      if (gone.length || !ids.length) throw new StoreError('unknown-clip', `No clip ${gone.join(', ') || 'named'}. Clips: ${have.map((c) => c.id).join(', ') || 'none'}.`);
+      const made = p.commit(base, { ...head.recipe, clips: have.filter((c) => !ids.includes(c.id)) }, [{ op: 'clips', remove: ids }]);
+      return say({ revision: made.id, validity: await studio.check(p, made), clips: made.recipe.clips!.map((c) => c.id) });
+    }
+    if (!clips.length) throw new StoreError('no-clips', 'Give at least one clip.');
+    const got = await studio.publishClips(p, base, clips, { dryRun: action === 'test', seconds });
+    return say(got, undefined, got.status === 'rejected');
+  }));
+
   server.registerTool('sliders', {
     description: "Controls for the person in the viewer, the only shape controls they get. Each slider drives any number of recipe values. publish tries the design, both ends of every new slider and six mixes of all, narrows only what fails, and then makes a revision. With n sliders that is about 7 + 2n builds with a check each, a few at a time, so an asset that takes a minute to build and check needs some ten minutes. test does the same and keeps nothing. variations lists what the person saved; open puts one on a branch of its own. See describe 'sliders'.",
     inputSchema: z.object({

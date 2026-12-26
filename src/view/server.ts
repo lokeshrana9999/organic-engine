@@ -11,7 +11,7 @@ import { addNote, readNotes, resolveNote } from '../engine/notes.ts';
 import { failing, type Studio } from '../engine/studio.ts';
 import { steps, type Op } from '../engine/edits.ts';
 import type { CheckReport, Vec3 } from '../contract/types.ts';
-import { coloursOf, readRecipe } from '../recipe/index.ts';
+import { coloursOf, readRecipe, type ClipSpec } from '../recipe/index.ts';
 import { Project, StoreError, type Revision } from '../store/index.ts';
 import { vary, type Values } from '../sliders/index.ts';
 
@@ -27,6 +27,7 @@ export function inWords(ops: readonly unknown[]): string {
       case 'restore': return `Went back to ${o.from}`;
       case 'script': return 'Ran a script';
       case 'sliders': return 'Changed the sliders';
+      case 'clips': return 'Changed the clips';
       case 'variation': return `Opened variation ${(o as unknown as { name: string }).name}`;
       case 'add': return `Added ${(o as { part: string }).part}`;
       case 'remove': return `Removed ${(o as { part: string }).part}`;
@@ -122,6 +123,13 @@ export class Viewer {
       if (way[2] === 'state') { json(this.state(p)); return; }
       const rev = p.resolve(way[3]);
       if (way[2] === 'revision') { json(await this.revision(p, rev)); return; }
+      if (way[2] === 'film') {
+        const clip = clipOf(rev, way[4]), at = p.film(rev.recipe, clip);
+        if (!existsSync(at)) { const { items } = await this.studio.film(p, rev.recipe, clip); if (!existsSync(at)) throw new Error(items[0].issues[0].message); }
+        r.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
+        r.end(readFileSync(at));
+        return;
+      }
       if (way[2] === 'mesh') { await this.mesh(p, rev, r); return; }
       json({ error: 'Nothing here.' }, 404);
     } catch (error) {
@@ -153,7 +161,7 @@ export class Viewer {
     const got = Object.keys(r.recipe.parts).length ? await this.studio.build(p, r.recipe) : undefined;
     if (got && 'issues' in got) return { id: r.id, issues: got.issues };
     const recipe = readRecipe(r.recipe).ok;
-    return { id: r.id, step: r.step, verdict: p.verdict(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got, sliders: r.recipe.sliders ?? [] };
+    return { id: r.id, step: r.step, verdict: p.verdict(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got, sliders: r.recipe.sliders ?? [], clips: (r.recipe.clips ?? []).map(({ drives: _, ...c }) => c) };
   }
 
   private async mesh(p: Project, rev: Revision, r: ServerResponse): Promise<void> {
@@ -161,6 +169,13 @@ export class Viewer {
     if (!existsSync(file)) { const got = await this.studio.build(p, rev.recipe); if ('issues' in got) throw new Error(got.issues[0].message); }
     r.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
     r.end(readFileSync(file));
+  }
+
+  private offer(bytes: Uint8Array): string {
+    const key = randomUUID();
+    this.fresh.set(key, bytes);
+    if (this.fresh.size > 4) this.fresh.delete(this.fresh.keys().next().value!);
+    return key;
   }
 
   private async act(p: Project, what: string, given: Record<string, unknown>): Promise<unknown> {
@@ -174,10 +189,13 @@ export class Viewer {
       case 'vary': {
         const { recipe } = p.resolve(String(given.revision)), values = numbers(given.values), got = await this.studio.variation(recipe, values);
         if ('issues' in got) return { issues: got.issues };
-        const key = randomUUID(), filled = readRecipe(vary(recipe, values)).ok!;
-        this.fresh.set(key, got.mesh!);
-        if (this.fresh.size > 4) this.fresh.delete(this.fresh.keys().next().value!);
+        const key = this.offer(got.mesh!), filled = readRecipe(vary(recipe, values)).ok!;
         return { key, summary: got.summary, colours: coloursOf(filled, new Map(got.owns)) };
+      }
+      case 'film': {
+        const rev = p.resolve(String(given.revision)), got = await this.studio.filmVariation(rev.recipe, numbers(given.values), clipOf(rev, String(given.clip)), given.judge === true), bad = got.items.find((i) => i.outcome === 'fail' || i.outcome === 'unresolved');
+        if (bad) return { why: bad.issues[0]?.message ?? 'The check did not pass.' };
+        return got.film ? { key: this.offer(got.film) } : {};
       }
       case 'judge': return { why: await this.studio.trial(vary(p.resolve(String(given.revision)).recipe, numbers(given.values))) ?? null };
       case 'keep': return { name: this.studio.keepVariation(p, String(given.name ?? '').trim(), p.resolve(String(given.revision)), numbers(given.values), by).name };
@@ -193,6 +211,11 @@ export class Viewer {
   }
 }
 
+const clipOf = (r: Revision, id: string): ClipSpec => {
+  const clip = r.recipe.clips?.find((c) => c.id === id);
+  if (!clip) throw new StoreError('unknown-clip', `There is no clip '${id}'. Clips: ${(r.recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
+  return clip;
+};
 const numbers = (x: unknown): Values => Object.fromEntries(Object.entries((x ?? {}) as object).filter(([, v]) => Number.isFinite(v)));
 
 async function body(q: IncomingMessage): Promise<Record<string, unknown>> {

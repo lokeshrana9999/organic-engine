@@ -9,10 +9,10 @@ const START = {
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid plant can still look wrong.',
-    '6. sliders publishes controls with which the person can try variations.',
+    '6. sliders publishes controls with which the person can try variations, clips publishes movements they can play. Do both last: a later change of shape has every clip checked again.',
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it a plant gets about 15,000 and a creature 25,000, or more when its joins need them.",
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'recipe', 'operations', 'scripts', 'sliders', 'checks', 'example'],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'example'],
 };
 
 const OPERATIONS = {
@@ -45,11 +45,21 @@ const SLIDERS = {
   rules: ['The mapping must cover min to max.', 'At start it must give the design: `to` its value, `times` 1, `plus` 0.', 'Two sliders may share a value only with times or plus.', "Use plain labels such as 'Leaf length' and units such as '%' or 'degrees'.", 'Publishing again with the same id replaces a slider. After changing the shape, publish again so the ranges are tested on the new design.'],
 };
 
+const CLIPS = {
+  what: 'A clip moves recipe values over time. The still design is untouched, and between the rows the value runs on smoothly without going past them.',
+  clip: '{ id, label, seconds, loop, drives: [...] }. Each drive is { path, to }, { path, times } or { path, plus } as for sliders, with the second in place of the slider position: rows from exactly 0 to exactly `seconds`.',
+  opening: "{ id: 'open', label: 'Open', seconds: 4, drives: [{ path: 'parts.flower.opening', to: [[0, 0], [4, 1]] }] }",
+  limbs: "Give a stem `joints` in the recipe first, such as joints: [{ at: 0.15 }, { at: 0.5 }]; then drive 'parts.leg.joints.1.bend' or '.sway' in degrees. With loop, the last row repeats the first value.",
+  rules: ['Only numbers and profiles of parts can move, not counts, relief or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except petals and declared contacts. A refusal names the parts and the second.'],
+  look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
+};
+
 const CHECKS = {
   verdicts: { valid: 'every check passed', invalid: 'a check failed', unresolved: 'a check could not decide; this never counts as valid', unchecked: 'not looked at yet: use validate' },
   checks: {
     topology: 'closed, consistent surfaces', 'self-crossing': 'no part runs through itself', fold: 'no turned-over triangles, no relief taller than its bend allows',
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
+    interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
     'penetration between leaves or petals and a stem: turn one with on.around, move it with on.at, or change its angle or droop.',
@@ -77,6 +87,7 @@ export function describe(topic = 'start'): unknown {
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;
+    case 'clips': return CLIPS;
     case 'checks': return CHECKS;
     case 'example': return EXAMPLE;
     default: return { error: `There is no topic '${topic}'.`, topics: START.topics };
