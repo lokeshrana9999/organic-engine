@@ -18,7 +18,13 @@ export interface Recipe {
   parts: Record<string, PartSpec>;
   /** Pairs that may rest on each other beyond those the parts themselves imply. */
   contacts: ContactDeclaration[];
+  /** Controls published for the person (D34). They never change the design by themselves. */
+  sliders?: SliderSpec[];
 }
+
+/** How a slider changes one value of the recipe: `to` sets it, `times` and `plus` start from the design's own value. Between positions it runs straight. */
+export type Drive = { path: string } & ({ to: [number, number][] } | { times: [number, number][] } | { plus: [number, number][] });
+export interface SliderSpec { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
 export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body';
@@ -151,7 +157,7 @@ export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readon
 }
 
 /** The recipe without what cannot change its mesh. */
-export const shapeOnly = (recipe: Recipe): Recipe => JSON.parse(JSON.stringify(recipe, (key, value) => (key === 'colour' ? undefined : value))) as Recipe;
+export const shapeOnly = (recipe: Recipe): Recipe => JSON.parse(JSON.stringify(recipe, (key, value) => (key === 'colour' || key === 'sliders' ? undefined : value))) as Recipe;
 
 export const DEFAULT_VERTICES = { plant: 15_000, creature: 25_000 } as const;
 export const RECIPE: Fields = {
@@ -183,7 +189,7 @@ export interface Filled {
   f: Record<string, any>;
 }
 
-export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail'> {
+export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail' | 'sliders'> {
   detail: { vertices: number; edge: number };
   /** Parents before children, otherwise in the recipe's order. */
   parts: Filled[];
@@ -193,7 +199,7 @@ export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail'> {
 export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | { ok?: undefined; issues: Issue[] } {
   const issues: Issue[] = [];
   if (!isRecord(recipe) || recipe.format !== 1) return { issues: [{ code: 'not-a-recipe', message: 'This is not a recipe of format 1.', parts: [] }] };
-  const { format: _, parts: given, contacts, ...rest } = recipe;
+  const { format: _, parts: given, contacts, sliders: __, ...rest } = recipe;
   const top = read({ is: 'group', help: '', fields: RECIPE }, rest, 'recipe', [], issues) as FilledRecipe;
   if (!isRecord(given)) return { issues: [...issues, { code: 'not-an-object', message: 'recipe.parts must be an object of named parts.', parts: [] }] };
   const filled = new Map<string, Filled>();

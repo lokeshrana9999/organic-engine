@@ -31,7 +31,7 @@ const STEM = { op: 'add', part: 'stem', spec: { type: 'stem', length: 60, radius
 
 test('the tools explain themselves', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'describe', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'validate']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'describe', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'sliders', 'validate']);
   for (const topic of (await call('describe')).topics) assert.ok(!(await call('describe', { topic })).isError, topic);
 });
 
@@ -118,6 +118,55 @@ test('the viewer follows new revisions without a reload, and pictures come from 
   assert.ok(existsSync(shot.file) && shot.file.startsWith(asset));
   // Another page of the same browser gets nothing.
   assert.equal((await fetch(`${viewer.replace('/a/', '/api/')}/state`, { headers: { origin: 'http://elsewhere.example' } })).status, 403);
+  await page.close();
+});
+
+test('sliders: tested before they are published, moved by the person, saved, and opened by another agent', async () => {
+  const { asset, head, viewer } = await start('sliders'), made = await call('apply_edit', { asset, baseRevision: head, ops: [{ op: 'add', part: 'stem', spec: { type: 'stem', length: 40, radius: 3 } }, { op: 'set', path: 'detail.vertices', value: 3000 }] });
+  const height = { id: 'height', label: 'Height', unit: '%', min: 50, max: 200, start: 100, step: 1, drives: [{ path: 'parts.stem.length', times: [[50, 0.5], [200, 2]] }] };
+  // Far too thick for its length towards the end, so part of the range has to go.
+  const curl = { id: 'curl', label: 'Curl', unit: 'degrees', min: 0, max: 300, start: 0, drives: [{ path: 'parts.stem.radius', times: [[0, 1], [300, 40]] }] };
+  const bad = await call('sliders', { asset, action: 'publish', baseRevision: made.revision, sliders: [{ ...height, drives: [{ path: 'parts.stem.height', times: [[50, 0.5], [200, 2]] }] }] });
+  assert.ok(bad.isError && bad.issues[0].code === 'bad-path');
+  let got = await call('sliders', { asset, action: 'publish', baseRevision: made.revision, sliders: [height, curl] });
+  while (got.status === 'working') got = await call('history', { job: got.job });
+  assert.equal(got.status, 'published', JSON.stringify(got).slice(0, 800));
+  assert.equal(got.validity, 'valid');
+  assert.ok(got.tried >= 68);
+  assert.ok(got.narrowed.some((n: { id: string }) => n.id === 'curl') && got.sliders.find((s: { id: string }) => s.id === 'curl').max < 300);
+
+  const design = await call('inspect', { asset }), page = await browser.newPage(), wrong: string[] = [];
+  page.on('pageerror', (e) => wrong.push(String(e)));
+  await page.goto(viewer);
+  await page.waitForSelector('#s-height');
+  assert.equal(await page.locator('#sliders input[type=range]').count(), 2);
+  // A slow solve: the first answer is held back while the slider moves on.
+  const asked: number[] = [];
+  await page.route('**/vary', async (route) => { asked.push(route.request().postDataJSON().values.height); if (asked.length === 1) await new Promise((go) => { setTimeout(go, 800); }); await route.continue(); });
+  const move = (v: number, name = 'input'): Promise<void> => page.locator('#s-height').evaluate((e, [x, n]) => { (e as HTMLInputElement).value = String(x); e.dispatchEvent(new Event(n as string)); }, [v, name] as const);
+  const grey = async (): Promise<number> => page.evaluate(() => { const c = document.getElementById('canvas') as HTMLCanvasElement, s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const p = s.getContext('2d')!; p.drawImage(c, 0, 0); const d = p.getImageData(c.width / 2 - 8, c.height / 2 - 8, 16, 16).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === d[i + 1] && d[i] === d[i + 2]) n++; return n / 256; });
+  assert.ok(await grey() < 0.1);
+  await move(120);
+  await page.waitForTimeout(300);
+  assert.ok(await grey() > 0.9, 'noise while solving');
+  await move(130); await move(140); await move(150); await move(160, 'change');
+  await page.waitForFunction(() => /Variation: checked and valid/.test(document.body.innerText), null, { timeout: 30_000 });
+  assert.deepEqual(asked, [120, 160]);
+  assert.ok(await grey() < 0.1);
+  assert.deepEqual((await call('inspect', { asset })), design);
+
+  await page.click('#keep');
+  await page.fill('#ask-text', 'Tall one');
+  await page.click('dialog .main');
+  await page.waitForFunction(() => /Tall one/.test(document.getElementById('variation')!.textContent!));
+  await page.click('#reset');
+  await page.waitForFunction(() => /^Checked and valid$/.test(document.getElementById('verdict')!.textContent!));
+  assert.equal((await call('sliders', { asset, action: 'variations' })).variations[0].values.height, 160);
+  const open = await call('sliders', { asset, action: 'open', name: 'Tall one' });
+  assert.equal(open.validity, 'valid');
+  assert.equal((await call('inspect', { asset })).parts.stem.spec.length, 64);
+  assert.equal((await call('checkout', { asset, action: 'switch', name: 'main' })).head, got.revision);
+  assert.deepEqual(wrong, []);
   await page.close();
 });
 

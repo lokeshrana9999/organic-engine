@@ -39,7 +39,7 @@ const editing = {
   seconds: z.number().min(1).max(7200).default(300).describe('A job that takes longer is stopped and counts as failed.'),
 };
 
-export interface Shared { studio: Studio; viewer: Promise<Viewer>; camera: Camera; jobs: Map<string, Promise<CallToolResult>> }
+export interface Shared { studio: Studio; viewer: Promise<Viewer>; camera: Camera; jobs: Map<string, { work: Promise<CallToolResult>; at: { now?: string } }> }
 export const share = (port = 0): Shared => { const studio = new Studio(); return { studio, viewer: new Viewer(studio).start(port), camera: new Camera(), jobs: new Map() }; };
 export async function closeAll({ studio, viewer, camera }: Shared): Promise<void> { await Promise.all([studio.close(), camera.close(), viewer.then((v) => v.stop())]); }
 
@@ -53,26 +53,26 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   const { studio, viewer, camera, jobs } = shared, server = new McpServer({ name: 'organic-engine', version: '0.1.0' }, { instructions: INSTRUCTIONS });
 
   /** Turns what goes wrong into an answer an agent can act on, and long work into a job to ask for again. */
-  const answer = async (work: () => Promise<CallToolResult>): Promise<CallToolResult> => {
-    const safe = work().catch((error: unknown) => {
+  const answer = async (work: (at: { now?: string }) => Promise<CallToolResult>): Promise<CallToolResult> => {
+    const at: { now?: string } = {}, safe = work(at).catch((error: unknown) => {
       if (error instanceof StoreError) return say({ error: error.code, message: error.message }, undefined, true);
       if (error instanceof JobStopped) return say({ error: 'stopped', message: `${error.message} It counts as failed; nothing was changed. Ask for fewer vertices or give more seconds.` }, undefined, true);
       return say({ error: 'internal', message: error instanceof Error ? error.message : String(error) }, undefined, true);
     });
-    return collect(safe, randomUUID().slice(0, 8));
+    return collect(safe, randomUUID().slice(0, 8), at);
   };
-  const collect = async (work: Promise<CallToolResult>, id: string): Promise<CallToolResult> => {
+  const collect = async (work: Promise<CallToolResult>, id: string, at: { now?: string }): Promise<CallToolResult> => {
     let timer: NodeJS.Timeout | undefined;
     const late = new Promise<'late'>((go) => { timer = setTimeout(go, wait, 'late'); }), first = await Promise.race([work, late]);
     clearTimeout(timer);
     if (first !== 'late') { jobs.delete(id); return first; }
-    jobs.set(id, work);
-    return say({ status: 'working', job: id, next: `This takes longer. Call history with job '${id}' for the result; it waits up to ${Math.round(wait / 1000)} s each time.` });
+    jobs.set(id, { work, at });
+    return say({ status: 'working', job: id, ...(at.now ? { progress: at.now } : {}), next: `This takes longer. Call history with job '${id}' for the result; it waits up to ${Math.round(wait / 1000)} s each time.` });
   };
 
   server.registerTool('describe', {
     description: 'How to use this engine: the steps, the kinds of part with every field, its range and default, the operations, scripts and checks. Start here.',
-    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'leaf', 'recipe', 'operations', 'scripts', 'checks' or 'example'.") }), annotations: { readOnlyHint: true },
+    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'leaf', 'recipe', 'operations', 'scripts', 'sliders', 'checks' or 'example'.") }), annotations: { readOnlyHint: true },
   }, ({ topic }) => { const d = describe(topic); return say(d, undefined, typeof d === 'object' && d !== null && 'error' in d); });
 
   server.registerTool('open_project', {
@@ -171,6 +171,47 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     return picture(p, { revision: r.id, ...(compare ? { compare: p.resolve(compare).id } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: got && 'cuts' in got ? got.cuts : [] } } : {}), width, height }, {});
   }));
 
+  const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20);
+  server.registerTool('sliders', {
+    description: "Controls for the person in the viewer, the only shape controls they get. Each slider drives any number of recipe values. publish tests every new slider at 9 positions and all of them in 50 mixes, narrows a range that fails, and then makes a revision; expect some minutes. test does the same and keeps nothing. variations lists what the person saved; open puts one on a branch of its own. See describe 'sliders'.",
+    inputSchema: z.object({
+      asset, action: z.enum(['publish', 'test', 'remove', 'list', 'save', 'variations', 'open']), baseRevision: z.string().optional().describe('For publish, test and remove: the current head.'),
+      sliders: z.array(z.object({
+        id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/), label: z.string().min(1).max(40).describe('Plain words the person understands.'), unit: z.string().max(12).default(''), group: z.string().max(40).default('Shape'),
+        min: z.number(), max: z.number(), start: z.number().describe('Position at which the design is unchanged.'), step: z.number().min(0).default(0),
+        drives: z.array(z.union([z.strictObject({ path: z.string(), to: rows }), z.strictObject({ path: z.string(), times: rows }), z.strictObject({ path: z.string(), plus: rows })])).min(1).max(200),
+      })).max(100).default([]),
+      ids: z.array(z.string()).default([]).describe('For remove.'), name: z.string().optional().describe('For save and open.'), values: z.record(z.string(), z.number()).default({}).describe('For save: position of each slider by id.'), seconds: editing.seconds,
+    }),
+  }, ({ asset: where, action, baseRevision: base, sliders, ids, name, values, seconds }) => answer(async (at) => {
+    const p = Project.open(where), head = p.resolve(), have = head.recipe.sliders ?? [], from = (): string => { if (!base) throw new StoreError('no-base', `${action} needs baseRevision.`); return base; };
+    switch (action) {
+      case 'list': return say({ revision: head.id, sliders: have });
+      case 'variations': return say({ variations: studio.variations(p).map(({ recipe: _, ...v }) => v) });
+      case 'save': return say({ saved: studio.keepVariation(p, name ?? '', head, values, 'agent').name });
+      case 'open': {
+        const v = studio.variations(p).find((x) => x.name === name);
+        if (!v) throw new StoreError('unknown-variation', `There is no variation '${name}'. Variations: ${studio.variations(p).map((x) => x.name).join(', ') || 'none'}.`);
+        // The sliders were tested on the design, and here they would start somewhere else.
+        const { sliders: _, ...recipe } = v.recipe, start = p.has(v.revision) ? v.revision : head.id, branch = v.name.replace(/[^A-Za-z0-9 _.-]/g, '-').replace(/^[^A-Za-z0-9]+/, '') || 'variation';
+        p.branch(branch, start);
+        const made = p.commit(start, recipe, [{ op: 'variation', name: v.name }]);
+        return say({ opened: v.name, branch, revision: made.id, validity: await studio.check(p, made), values: v.values });
+      }
+      case 'remove': {
+        const gone = ids.filter((id) => !have.some((s) => s.id === id));
+        if (gone.length || !ids.length) throw new StoreError('unknown-slider', `No slider ${gone.join(', ') || 'named'}. Sliders: ${have.map((s) => s.id).join(', ') || 'none'}.`);
+        const made = p.commit(from(), { ...head.recipe, sliders: have.filter((s) => !ids.includes(s.id)) }, [{ op: 'sliders', remove: ids }]);
+        return say({ revision: made.id, validity: await studio.check(p, made), sliders: made.recipe.sliders!.map((s) => s.id) });
+      }
+      default: {
+        if (!sliders.length) throw new StoreError('no-sliders', 'Give at least one slider.');
+        const got = await studio.publish(p, from(), sliders, { dryRun: action === 'test', seconds, progress: (done, of) => { at.now = `${done} of about ${of} variations tried`; } });
+        return say({ ...got, sliders: got.sliders.map(({ id, min, max, start }) => ({ id, min, max, start })) }, undefined, got.status === 'rejected');
+      }
+    }
+  }));
+
   server.registerTool('validate', {
     description: 'Has the separate checker judge a revision, or gives its earlier verdict. Only this verdict makes a revision valid. Failures name the parts, the place, the amount found and the limit.',
     inputSchema: z.object({ asset, revision, seconds: editing.seconds }),
@@ -185,7 +226,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     description: 'The versions of the asset and what was tried, newest first. With `from` and `to`, what differs between two revisions. With `job`, the result of work that took longer than one call.',
     inputSchema: z.object({ asset: asset.optional(), limit: z.number().int().min(1).max(200).default(20), from: z.string().optional(), to: z.string().optional(), job: z.string().optional() }), annotations: { readOnlyHint: true },
   }, ({ asset: at, limit, from, to, job }) => {
-    if (job) { const work = jobs.get(job); return work ? collect(work, job) : say({ error: 'unknown-job', message: `There is no job '${job}': its result was already given, or the engine has restarted. Look at the history of the asset.` }, undefined, true); }
+    if (job) { const work = jobs.get(job); return work ? collect(work.work, job, work.at) : say({ error: 'unknown-job', message: `There is no job '${job}': its result was already given, or the engine has restarted. Look at the history of the asset.` }, undefined, true); }
     return answer(async () => {
       if (!at) throw new StoreError('no-asset', 'Give the `asset` path, or a `job`.');
       const p = Project.open(at);

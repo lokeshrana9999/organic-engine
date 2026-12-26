@@ -9,9 +9,10 @@ const START = {
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid plant can still look wrong.',
+    '6. sliders publishes controls with which the person can try variations.',
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it a plant gets about 15,000 and a creature 25,000, or more when its joins need them.",
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'recipe', 'operations', 'scripts', 'checks', 'example'],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'recipe', 'operations', 'scripts', 'sliders', 'checks', 'example'],
 };
 
 const OPERATIONS = {
@@ -31,6 +32,17 @@ const SCRIPTS = {
   names: "recipe (a copy to read), add(part, spec), set(path, value), remove(part, withGrowth), rename(part, to), copy(part, to, { path: value }), contact(a, b, allow). Math.random is seeded by the recipe's seed. console.log comes back to you.",
   limits: "It runs in a separate process: it may write only in the asset's `files` folder, starts no other process, has no network, and is stopped after 5 minutes unless you give `seconds`.",
   example: "for (let i = 0; i < 6; i++) add(`leaf${i}`, { type: 'leaf', on: { part: 'stem', at: 0.2 + 0.1 * i, around: 137.5 * i }, length: 50 - 4 * i });",
+};
+
+const SLIDERS = {
+  what: 'A slider lets the person try variations in the viewer. It never changes your design; they can reset it or save a variation under a name, which you can open.',
+  slider: "{ id, label, unit, group, min, max, start, step, drives: [...] }. `start` is the position at which the design is unchanged.",
+  drives: {
+    to: "{ path: 'parts.flower.opening', to: [[0, 0], [100, 1]] } sets the value: [slider position, value], straight between",
+    times: "{ path: 'parts.leaf1.length', times: [[50, 0.5], [100, 1], [150, 1.5]] } multiplies the design's value; also works on a whole profile such as 'parts.stem.radius'",
+    plus: "{ path: 'parts.leaf1.droop', plus: [[-30, -30], [30, 30]] } adds to it",
+  },
+  rules: ['The mapping must cover min to max.', 'At start it must give the design: `to` its value, `times` 1, `plus` 0.', 'Two sliders may share a value only with times or plus.', "Use plain labels such as 'Leaf length' and units such as '%' or 'degrees'.", 'Publishing again with the same id replaces a slider. After changing the shape, publish again so the ranges are tested on the new design.'],
 };
 
 const CHECKS = {
@@ -64,6 +76,7 @@ export function describe(topic = 'start'): unknown {
     case 'recipe': return { recipe: Object.fromEntries(Object.entries(RECIPE).map(([k, f]) => [k, explain(f)])), parts: "an object of named parts; see 'parts'" };
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
+    case 'sliders': return SLIDERS;
     case 'checks': return CHECKS;
     case 'example': return EXAMPLE;
     default: return { error: `There is no topic '${topic}'.`, topics: START.topics };

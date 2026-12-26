@@ -1,8 +1,11 @@
 // What the agent tools and the viewer have in common: an asset's history, the jobs on it, and the checker's verdicts.
 import type { CheckReport, Issue, Vec3 } from '../contract/types.ts';
-import { Pool, FIVE_MINUTES } from '../jobs/pool.ts';
+import { availableParallelism } from 'node:os';
+import { JobStopped, Pool, FIVE_MINUTES } from '../jobs/pool.ts';
 import type { Question, Tasks } from '../jobs/tasks.ts';
-import type { Recipe } from '../recipe/index.ts';
+import type { Recipe, SliderSpec } from '../recipe/index.ts';
+import { sliderIssues, testSliders, vary, type TestResult, type Values } from '../sliders/index.ts';
+import { readVariations, saveVariation, type Variation } from '../sliders/variations.ts';
 import { runScript } from '../script/run.ts';
 import { compareRecipes, Project, type Revision, type Verdict } from '../store/index.ts';
 import { applyOps, blame, EditError, type Op } from './edits.ts';
@@ -17,7 +20,7 @@ export interface EditRequest { base: string; ops?: Op[]; script?: string; dryRun
 export interface Failure { status: 'rejected'; base: string; lastValid: string | null; issues: (Issue & { operation?: number })[]; advice?: string; output?: string }
 export interface Success {
   status: 'committed' | 'dry-run' | 'already-done'; revision?: string; base: string; validity: Verdict; lastValid: string | null;
-  changed: ReturnType<typeof compareRecipes>; movedAtMostMm: Record<string, number>; unmoved: string[]; summary: Summary; failing: Verdictless[]; advice?: string; output?: string;
+  changed: ReturnType<typeof compareRecipes>; movedAtMostMm: Record<string, number>; unmoved: string[]; summary: Summary; failing: Verdictless[]; advice?: string; output?: string; slidersToRepublish?: string[];
 }
 export type Verdictless = { check: string; outcome: string; issues: Issue[] };
 
@@ -29,6 +32,8 @@ const isRefused = <T extends object>(x: T): x is Extract<T, { issues: Issue[] }>
 
 export class Studio {
   readonly pool: Pool;
+  /** For what the person moves in the viewer, so that it never waits behind an agent's work. */
+  readonly live = new Pool();
   constructor(pool = new Pool()) { this.pool = pool; }
 
   /** Builds a recipe and leaves its mesh in the asset's cache. */
@@ -62,7 +67,8 @@ export class Studio {
     }
     const made2 = p.commit(base, recipe, request.script === undefined ? ops : [{ op: 'script', code: request.script }, ...ops], by, key);
     if (check && !empty) await this.check(p, made2, limit);
-    return { ...(await this.describe(p, made2, from, limit)), output };
+    const off = sliderIssues(recipe, recipe.sliders ?? []).map((i) => i.message);
+    return { ...(await this.describe(p, made2, from, limit)), output, ...(off.length ? { slidersToRepublish: off } : {}) };
   }
 
   private refuse(p: Project, { base, ops, script, dryRun, by }: EditRequest, issues: Issue[], count = true): Failure {
@@ -113,7 +119,40 @@ export class Studio {
 
   measure(r: Revision, questions: Question[]): Promise<ReturnType<Tasks['measure']>> { return this.pool.run('measure', { recipe: r.recipe, questions }); }
   section(r: Revision, cut: { point?: Vec3; normal?: Vec3; part?: string; at?: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut }); }
-  close(): Promise<void> { return this.pool.close(); }
+  // ---------------------------------------------------------------- sliders
+
+  /** Tries sliders as D37 asks and, when they hold, publishes them as a new revision with the ranges that passed. */
+  async publish(p: Project, base: string, given: readonly SliderSpec[], { dryRun = false, seconds = 300, progress }: { dryRun?: boolean; seconds?: number; progress?: (done: number, of: number) => void } = {}): Promise<{ revision?: string; validity?: Verdict } & Omit<TestResult, 'ok'> & { status: 'published' | 'dry-run' | 'rejected' }> {
+    const design = p.revision(base).recipe, fresh = new Set(given.map((s) => s.id)), all = [...(design.sliders ?? []).filter((s) => !fresh.has(s.id)), ...given], ops = [{ op: 'sliders', publish: [...fresh] }];
+    const refuse = (issues: Issue[], rest: Partial<TestResult> = {}): ReturnType<Studio['publish']> => { if (!dryRun) p.reject(base, ops, issues); return Promise.resolve({ sliders: [...given], tried: 0, narrowed: [], ...rest, issues, status: 'rejected' }); };
+    if (p.state().head !== base) return refuse([{ code: 'stale-base', message: `The asset has moved on: its head is ${p.state().head}, not ${base}.`, parts: [] }]);
+    const wrong = sliderIssues(design, all);
+    if (wrong.length) return refuse(wrong);
+    const crew = new Pool(Math.max(1, availableParallelism() - 1));
+    try {
+      const got = await testSliders(design, all, (recipe) => this.trial(recipe, crew, seconds * 1000), fresh, progress);
+      if (!got.ok) return refuse(got.issues, got);
+      const { ok: _, ...rest } = got;
+      if (dryRun) return { ...rest, status: 'dry-run' };
+      const made = p.commit(base, { ...design, sliders: got.sliders }, ops);
+      return { ...rest, status: 'published', revision: made.id, validity: await this.check(p, made) };
+    } finally { await crew.close(); }
+  }
+
+  /** Why the checker does not pass a recipe, or undefined when it does. */
+  async trial(recipe: Recipe, pool = this.live, limit = FIVE_MINUTES): Promise<string | undefined> {
+    try {
+      const got = await pool.run('trial', { recipe }, { limit });
+      return 'items' in got ? (got.valid ? undefined : failing(got)[0]?.issues[0]?.message ?? 'The check did not pass.') : got.issues[0].message;
+    } catch (error) { if (error instanceof JobStopped) return error.message; throw error; }
+  }
+
+  /** The mesh of a variation. Nothing of it is kept on disk. */
+  variation(design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), bytes: true }); }
+  keepVariation(p: Project, name: string, r: Revision, values: Values, by: string): Variation { return saveVariation(p.folder, { name, revision: r.id, values, recipe: vary(r.recipe, values), by }); }
+  variations(p: Project): Variation[] { return readVariations(p.folder); }
+
+  async close(): Promise<void> { await Promise.all([this.pool.close(), this.live.close()]); }
 }
 
 const EMPTY: Summary = { vertices: 0, triangles: 0, edgeMm: 0, min: [0, 0, 0], max: [0, 0, 0], parts: {}, volumesMm3: {}, notes: [] };

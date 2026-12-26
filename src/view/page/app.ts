@@ -8,8 +8,10 @@ interface Trouble { code: string; message: string; hint?: string }
 interface State {
   name: string; branch: string; branches: Record<string, string>; head: string; shown: string; lastValid: string | null; verdict: string; canUndo: number; canRedo: number; warning?: string;
   headFailed: boolean; failing: { check: string; issues: Trouble[] }[]; rejected?: Trouble[]; versions: Version[]; notes: { id: string; text: string; part?: string; resolved?: string }[];
+  variations: { name: string; revision: string; values: Record<string, number> }[];
 }
-interface Revision { id: string; step: number; verdict: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
+interface Slider { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number }
+interface Revision { sliders?: Slider[]; id: string; step: number; verdict: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
 interface Loaded { revision: Revision; asset?: Asset }
 
 const $ = <E extends HTMLElement>(id: string): E => document.getElementById(id) as E;
@@ -74,6 +76,8 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
 
 function live(): void {
   let state: State, now: Loaded | undefined, other: Loaded | undefined, picked: string | undefined, isolate: string[] = [], section: Section | undefined, waiting = 0, placed = false, dirty = true, comparing = false, pinning = false;
+  /** What the sliders have made of the shown version. It lives only on this page until it is saved. */
+  let variant: { asset?: Asset; summary?: Revision['summary']; verdict: string } | undefined;
   const look: Look = {}, controls = new OrbitControls(stage.camera, canvas);
   controls.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   controls.addEventListener('change', () => { dirty = true; });
@@ -87,10 +91,10 @@ function live(): void {
     controls.update();
     if (!dirty && !waiting) return;
     dirty = false;
-    const { w, h } = size(), full = { ...look, isolate, section, noise: waiting > 0 };
+    const { w, h } = size(), mine = variant?.asset ?? now?.asset, full = { ...look, isolate, section, noise: waiting > 0 };
     if (!w || !h) return;
-    if (comparing && other) { stage.draw(other.asset, { ...full, noise: false }, stage.camera, { x: 0, y: 0, w: w / 2, h }); stage.draw(now?.asset, full, stage.camera, { x: w / 2, y: 0, w: w / 2, h }); }
-    else stage.draw(now?.asset, full, stage.camera, { x: 0, y: 0, w, h });
+    if (comparing && other) { stage.draw(other.asset, { ...full, noise: false }, stage.camera, { x: 0, y: 0, w: w / 2, h }); stage.draw(mine, full, stage.camera, { x: w / 2, y: 0, w: w / 2, h }); }
+    else stage.draw(mine, full, stage.camera, { x: 0, y: 0, w, h });
   };
   requestAnimationFrame(frame);
 
@@ -117,6 +121,7 @@ function live(): void {
     try {
       const got = await load(id);
       if (mine !== turn) return;
+      if (now?.revision.id !== got.revision.id) { variant = undefined; values = {}; panel(got.revision.sliders ?? []); }
       now = got;
       if (!placed && got.asset) { placed = true; resize(); aim('three-quarter'); }
       isolate = isolate.filter((n) => got.revision.summary && Object.hasOwn(got.revision.summary.parts, n));
@@ -128,9 +133,12 @@ function live(): void {
   function describe(): void {
     const { revision } = now!, verdict = state.versions.find((v) => v.id === revision.id)?.verdict ?? revision.verdict;
     $('name').textContent = document.title = state.name;
-    $('verdict').textContent = revision.empty ? 'Nothing built yet' : VERDICT[verdict];
-    $('verdict').className = `pill ${verdict}`;
-    const s = revision.summary;
+    $('verdict').textContent = revision.empty ? 'Nothing built yet' : variant ? `Variation: ${VERDICT[variant.verdict].toLowerCase()}` : VERDICT[verdict];
+    $('verdict').className = `pill ${variant?.verdict ?? verdict}`;
+    const s = variant?.summary ?? revision.summary, kept = state.variations.filter((v) => v.revision === revision.id), saved = $<HTMLSelectElement>('variation');
+    saved.hidden = !kept.length;
+    saved.replaceChildren(new Option('Saved variations', ''), ...kept.map((v) => new Option(v.name, v.name)));
+    $<HTMLButtonElement>('reset').disabled = $<HTMLButtonElement>('keep').disabled = !variant;
     $('facts').textContent = s ? `Version ${revision.step}, ${s.vertices.toLocaleString('en')} vertices, ${s.triangles.toLocaleString('en')} triangles` : `Version ${revision.step}`;
     if (revision.issues) say(trouble(revision.issues));
     else if (state.headFailed && !picked) say(`${state.shown !== state.head ? 'The newest version failed its check, so the last valid one is shown.' : 'This version failed its check.'}\n${trouble(state.failing.flatMap((f) => f.issues))}`);
@@ -181,6 +189,98 @@ function live(): void {
     if (comparing && other) { $('half-a').textContent = `Version ${other.revision.step}`; $('half-b').textContent = `Version ${revision.step}`; }
   }
 
+  // ---- sliders: only the newest position is worked out, with noise on the shape meanwhile, and the check follows on release
+
+  let values: Record<string, number> = {}, solving = false, wanted = 0, judge = false, good: typeof variant, last = '';
+  const why = (id: string, text: string): void => { for (const p of document.querySelectorAll<HTMLElement>('.why')) { p.hidden = p.dataset.id !== id || !text; if (!p.hidden) p.textContent = text; } };
+
+  function panel(sliders: Slider[]): void {
+    $('shape').hidden = !sliders.length;
+    good = undefined;
+    const groups = new Map<string, HTMLFieldSetElement>();
+    for (const s of sliders) {
+      let box = groups.get(s.group);
+      if (!box) { box = document.createElement('fieldset'); const legend = document.createElement('legend'); legend.textContent = s.group; if (s.group !== 'Shape') box.append(legend); groups.set(s.group, box); }
+      const row = document.createElement('div'), label = document.createElement('label'), range = document.createElement('input'), number = document.createElement('input'), unit = document.createElement('small'), note = document.createElement('p');
+      row.className = 'slider';
+      label.textContent = s.label;
+      label.htmlFor = `s-${s.id}`;
+      Object.assign(range, { type: 'range', id: `s-${s.id}`, min: String(s.min), max: String(s.max), step: s.step ? String(s.step) : 'any', value: String(s.start) });
+      Object.assign(number, { type: 'number', min: String(s.min), max: String(s.max), step: 'any', value: String(s.start), ariaLabel: `${s.label}, number` });
+      unit.textContent = s.unit;
+      Object.assign(note, { className: 'why', hidden: true });
+      note.dataset.id = s.id;
+      const to = (x: number, done: boolean): void => {
+        const v = Math.min(s.max, Math.max(s.min, Number.isFinite(x) ? x : s.start));
+        range.value = String(v);
+        if (document.activeElement !== number || done) number.value = String(Number(v.toFixed(2)));
+        if (values[s.id] !== v) { values = { ...values, [s.id]: v }; last = s.id; wanted++; }
+        judge ||= done;
+        void solve();
+      };
+      range.oninput = () => to(range.valueAsNumber, false);
+      range.onchange = () => to(range.valueAsNumber, true);
+      number.onchange = () => to(number.valueAsNumber, true);
+      row.append(label, number, unit, range, note);
+      box.append(row);
+    }
+    $('sliders').replaceChildren(...groups.values());
+  }
+
+  async function solve(): Promise<void> {
+    if (solving || !now) return;
+    solving = true;
+    waiting++;
+    const home = now;
+    try {
+      for (let seen = -1; (seen !== wanted || judge) && now === home;) {
+        if (seen !== wanted) {
+          seen = wanted;
+          const still = (home.revision.sliders ?? []).every((s) => (values[s.id] ?? s.start) === s.start);
+          if (still) { variant = undefined; judge = false; why('', ''); continue; }
+          const got = await post<{ key?: string; issues?: Trouble[]; summary?: Revision['summary']; colours?: Record<string, string> }>('vary', { revision: home.revision.id, values });
+          if (now !== home) return;
+          if (got.issues) { if (seen === wanted) { judge = false; variant = good; why(last, `Not possible here, so the last good shape is shown. ${got.issues[0].message}`); } continue; }
+          const bytes = await (await fetch(`${api}/variation/${got.key}`)).arrayBuffer();
+          if (now !== home || seen !== wanted) continue;
+          const asset = readPacket('variation', bytes);
+          paint(asset, got.colours!);
+          if (variant?.asset && variant !== good) variant.asset.geometry.dispose();
+          variant = { asset, summary: got.summary, verdict: 'unchecked' };
+          why('', '');
+          describe();
+          continue;
+        }
+        judge = false;
+        // The shape is there; only its verdict is still to come.
+        waiting--;
+        dirty = true;
+        try {
+          const mine = variant, { why: reason } = await post<{ why: string | null }>('judge', { revision: home.revision.id, values });
+          if (seen !== wanted || now !== home || !mine || variant !== mine) continue;
+          if (reason) { variant = good; why(last, `Did not pass the check, so the last good shape is shown. ${reason}`); } else { mine.verdict = 'valid'; good = mine; }
+          describe();
+        } finally { waiting++; }
+      }
+    } catch (e) { say((e as Error).message); } finally { solving = false; waiting--; dirty = true; if (now) describe(); }
+    if (now !== home && judge) void solve();
+  }
+
+  const place = (to: Record<string, number>): void => { values = {}; panel(now!.revision.sliders ?? []); for (const [id, v] of Object.entries(to)) { const box = $<HTMLInputElement>(`s-${id}`); if (box) { box.value = String(v); box.dispatchEvent(new Event('change')); } } wanted++; judge = true; void solve(); };
+  $('reset').onclick = () => place({});
+  $('variation').onchange = () => { const v = state.variations.find((x) => x.name === $<HTMLSelectElement>('variation').value); if (v) place(v.values); };
+  $('keep').onclick = () => write('Name this variation', async (name) => { await post('keep', { revision: now!.revision.id, values, name }); });
+
+  /** Asks for some words in a dialog. */
+  function write(title: string, then: (text: string) => Promise<unknown>): void {
+    const dialog = $<HTMLDialogElement>('ask'), text = $<HTMLTextAreaElement>('ask-text');
+    $('ask-title').textContent = title;
+    text.value = '';
+    dialog.returnValue = 'no';
+    dialog.onclose = attempt(async () => { if (dialog.returnValue === 'yes' && text.value.trim()) await then(text.value.trim()); });
+    dialog.showModal();
+  }
+
   async function cut(): Promise<void> {
     if (!now?.asset) return;
     const axis = 'xyz'.indexOf($<HTMLSelectElement>('cut-axis').value), at = Number($<HTMLInputElement>('cut-at').value), { min, max } = now.asset, point = min.clone().add(max).multiplyScalar(0.5).toArray();
@@ -211,12 +311,8 @@ function live(): void {
     $('pin').click();
     const r = canvas.getBoundingClientRect(), wide = comparing ? r.width / 2 : r.width, ray = new T.Raycaster(), x = (e.clientX - r.left) % wide;
     ray.setFromCamera(new T.Vector2((x / wide) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), stage.camera);
-    const hit = ray.intersectObject(new T.Mesh(now.asset.geometry, new T.MeshBasicMaterial()))[0], part = hit && now.asset.parts[now.asset.trianglePart[hit.faceIndex!]].owner, dialog = $<HTMLDialogElement>('ask'), text = $<HTMLTextAreaElement>('ask-text');
-    $('ask-title').textContent = part ? `Note on ${part}` : 'Note on the whole plant';
-    text.value = '';
-    dialog.returnValue = 'no';
-    dialog.onclose = attempt(async () => { if (dialog.returnValue === 'yes' && text.value.trim()) await post('note', { revision: now!.revision.id, text: text.value, part, point: hit?.point.toArray() }); });
-    dialog.showModal();
+    const hit = ray.intersectObject(new T.Mesh(now.asset.geometry, new T.MeshBasicMaterial()))[0], part = hit && now.asset.parts[now.asset.trianglePart[hit.faceIndex!]].owner;
+    write(part ? `Note on ${part}` : 'Note on the whole asset', (text) => post('note', { revision: now!.revision.id, text, part, point: hit?.point.toArray() }));
   });
 
   let busy = false, again = false;

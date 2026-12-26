@@ -12,6 +12,8 @@
 //     cache/           meshes, worked out again when missing
 //     files/           the only place custom scripts may write
 //     pictures/        what was rendered
+//     variations.json  slider positions the person or an agent has named
+//     notes.jsonl      notes pinned in the viewer
 //
 // Order of writing: the snapshot first, then refs.json. A crash in between leaves a snapshot nobody refers to
 // and the old references, so the last valid revision stays readable.

@@ -1,6 +1,6 @@
 // The viewer's web server. It listens on this computer only and serves one page per asset, which follows the asset's folder:
 // whoever changes it, this process or another, the page hears of it.
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { stripTypeScriptTypes } from 'node:module';
@@ -13,6 +13,7 @@ import { steps, type Op } from '../engine/edits.ts';
 import type { CheckReport, Vec3 } from '../contract/types.ts';
 import { coloursOf, readRecipe } from '../recipe/index.ts';
 import { Project, StoreError, type Revision } from '../store/index.ts';
+import { vary, type Values } from '../sliders/index.ts';
 
 const PAGE = fileURLToPath(new URL('./page/', import.meta.url)), THREE = fileURLToPath(new URL('../../node_modules/three/', import.meta.url));
 const TYPES: Record<string, string> = { html: 'text/html', css: 'text/css', js: 'text/javascript', ts: 'text/javascript' };
@@ -25,6 +26,8 @@ export function inWords(ops: readonly unknown[]): string {
       case 'create': return 'Started';
       case 'restore': return `Went back to ${o.from}`;
       case 'script': return 'Ran a script';
+      case 'sliders': return 'Changed the sliders';
+      case 'variation': return `Opened variation ${(o as unknown as { name: string }).name}`;
       case 'add': return `Added ${(o as { part: string }).part}`;
       case 'remove': return `Removed ${(o as { part: string }).part}`;
       case 'copy': return `Copied ${(o as { part: string }).part} to ${(o as { to: string }).to}`;
@@ -46,6 +49,8 @@ export class Viewer {
   private readonly server: Server;
   private timer?: NodeJS.Timeout;
   private port = 0;
+  /** Meshes of variations waiting to be fetched, by a number of their own. They are never written to disk. */
+  private readonly fresh = new Map<string, Uint8Array>();
 
   constructor(studio: Studio) { this.studio = studio; this.server = createServer((q, r) => { void this.answer(q, r); }); }
 
@@ -78,7 +83,7 @@ export class Viewer {
   private look(): void {
     for (const [id, set] of this.listeners) {
       if (!set.size) continue;
-      const folder = this.assets.get(id)!, mark = ['refs.json', 'log.jsonl', 'reports', 'notes.jsonl', 'sliders.json', 'clips.json'].map((f) => { try { return statSync(join(folder, f)).mtimeMs; } catch { return 0; } }).join();
+      const folder = this.assets.get(id)!, mark = ['refs.json', 'log.jsonl', 'reports', 'notes.jsonl', 'variations.json'].map((f) => { try { return statSync(join(folder, f)).mtimeMs; } catch { return 0; } }).join();
       if (this.marks.get(id) === mark) continue;
       this.marks.set(id, mark);
       for (const r of set) r.write('data: changed\n\n');
@@ -104,6 +109,12 @@ export class Viewer {
         const set = this.listeners.get(way[1]) ?? new Set();
         this.listeners.set(way[1], set.add(r));
         q.on('close', () => set.delete(r));
+        return;
+      }
+      if (way[2] === 'variation' && this.fresh.has(way[3])) {
+        r.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
+        r.end(this.fresh.get(way[3]));
+        this.fresh.delete(way[3]);
         return;
       }
       const p = Project.open(folder);
@@ -133,6 +144,7 @@ export class Viewer {
     return {
       ...s, shown: failed && s.lastValid ? s.lastValid : s.head, headFailed: failed, failing: failed ? failing(p.report(s.head)?.report as CheckReport) : [],
       rejected: last?.what === 'rejected' ? last.issues : undefined, notes: readNotes(p.folder),
+      variations: this.studio.variations(p).map(({ recipe: _, ...v }) => v),
       versions: p.versions().map(({ ops, ...v }) => ({ ...v, words: inWords(ops) })),
     };
   }
@@ -141,7 +153,7 @@ export class Viewer {
     const got = Object.keys(r.recipe.parts).length ? await this.studio.build(p, r.recipe) : undefined;
     if (got && 'issues' in got) return { id: r.id, issues: got.issues };
     const recipe = readRecipe(r.recipe).ok;
-    return { id: r.id, step: r.step, verdict: p.verdict(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got };
+    return { id: r.id, step: r.step, verdict: p.verdict(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got, sliders: r.recipe.sliders ?? [] };
   }
 
   private async mesh(p: Project, rev: Revision, r: ServerResponse): Promise<void> {
@@ -159,6 +171,16 @@ export class Viewer {
       case 'restore': return { head: p.restore(String(given.ref), by).id };
       case 'switch': return { head: p.switchTo(String(given.branch), by).id };
       case 'save': return { head: p.save(String(given.name), String(given.ref ?? 'head'), by).id };
+      case 'vary': {
+        const { recipe } = p.resolve(String(given.revision)), values = numbers(given.values), got = await this.studio.variation(recipe, values);
+        if ('issues' in got) return { issues: got.issues };
+        const key = randomUUID(), filled = readRecipe(vary(recipe, values)).ok!;
+        this.fresh.set(key, got.mesh!);
+        if (this.fresh.size > 4) this.fresh.delete(this.fresh.keys().next().value!);
+        return { key, summary: got.summary, colours: coloursOf(filled, new Map(got.owns)) };
+      }
+      case 'judge': return { why: await this.studio.trial(vary(p.resolve(String(given.revision)).recipe, numbers(given.values))) ?? null };
+      case 'keep': return { name: this.studio.keepVariation(p, String(given.name ?? '').trim(), p.resolve(String(given.revision)), numbers(given.values), by).name };
       case 'section': return this.studio.section(p.resolve(String(given.revision)), { point: given.point as Vec3, normal: given.normal as Vec3 });
       case 'note': {
         const text = String(given.text ?? '').trim().slice(0, 2000);
@@ -170,6 +192,8 @@ export class Viewer {
     }
   }
 }
+
+const numbers = (x: unknown): Values => Object.fromEntries(Object.entries((x ?? {}) as object).filter(([, v]) => Number.isFinite(v)));
 
 async function body(q: IncomingMessage): Promise<Record<string, unknown>> {
   let text = '';

@@ -32,13 +32,18 @@ const refused = (x: object): x is Refused => 'issues' in x;
 
 export const TASKS = {
   /** Builds the mesh and writes it for the viewer. */
-  build({ recipe, file }: { recipe: Recipe; file?: string }): { summary: Summary; owns: [string, string[]][] } | Refused {
+  build({ recipe, file, bytes }: { recipe: Recipe; file?: string; bytes?: boolean }): { summary: Summary; owns: [string, string[]][]; mesh?: Uint8Array } | Refused {
     const b = built(recipe);
     if (refused(b)) return b;
     if (file) writeWhole(file, packMesh(b.mesh, b.owns));
-    return { summary: summarise(b), owns: [...b.owns] };
+    return { summary: summarise(b), owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
   },
   check({ recipe }: { recipe: Recipe }): CheckReport | Refused {
+    const b = built(recipe);
+    return refused(b) ? b : check(b.subject);
+  },
+  /** Builds and has the checker judge, in one go: for trying many variations at once. */
+  trial({ recipe }: { recipe: Recipe }): CheckReport | Refused {
     const b = built(recipe);
     return refused(b) ? b : check(b.subject);
   },
