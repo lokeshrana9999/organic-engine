@@ -24,3 +24,19 @@ Two rules while the owner is away:
 | 13 | 6 | Whether obstacles in the contract get `axis` and `elsewhere` | Both are optional questions the leaf solver asks; not in `src/contract/types.ts` | open |
 | 14 | 6 | Whether the contract gets a word for a hinge folded flat | Without it the fixture `hairpin-hinge` is refused, and the 41 of 41 mark is not met | open |
 | 15 | 6 | Whether the contract gets a bound on motion that is not straight between frames | Without it two gasket motions are accepted where the study says unresolved | open |
+
+## Postponed until a whole plant builds
+
+On 2026-12-26 the owner asked whether such edge cases are essential and which could be polished once the engine is built. The split below is provisional. Each row is a known fault, not a finished item.
+
+| # | Part | Known fault | What protects the plant meanwhile |
+|---|---|---|---|
+| P1 | Checker | 30 of 298 creased joins of the fifth review still pass (6.5 to 11.5 degrees). In the seven looked at closely by ring, all but one had rings beside the seam that turn about as much as the seam does, on staggered rings | `src/join` lays regular grids, not turned rings |
+| P2 | Checker | About 10 of 243 smooth joins at 4 to 14 rows per right angle are still called creased; most coarse ones come back undecided. A leaf clasped over 180 degrees round a stem can read `same-side-contact` (seeds 44 and 600 of the review) | It refuses, it never passes them |
+| P3 | Leaf | On ringed stems (grass, bamboo) 2 of 60 distances wrong by up to 1.2 mm on seed 1002; the last repair was not measured | The checker judges the finished mesh |
+| P4 | Leaf | Front face on a 160 mm blade: warm build about 31 ms against 30; prototype match to 1e-6 mm not met | Marks recorded as missed |
+| P5 | Leaf | Front-face leaves on stems of aspect 2.4 often undecided | Undecided is never valid |
+| P6 | Bud | Relief other than the study's veins grows the bud by 11 to 20%, not 10; dense relief can be refused or slow | Refusal |
+| P7 | Join | Steep, broad-based and shifted leaves, shallow forks undecided; notch on the leaf's rim at the strip's end | Undecided is never valid |
+
+No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

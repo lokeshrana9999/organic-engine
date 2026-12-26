@@ -104,3 +104,32 @@ Commit 879e8260 with uncommitted changes; the last edit of `src/check` is before
 | `node test/library/sweep.ts <folder> i/14`, 14 shards | not recorded | 785 requests | |
 
 The final full run took 517 s. `fourth-review.test.ts` and `irregular.test.ts` take most of it.
+
+## Fifth review (Linux cloud container, 4 cores, Node 24.24.0)
+
+Two agents that did not build the checker looked for false passes and false refusals. Their scripts are not kept; five of the meshes are in `test/check/fifth-review.json`.
+
+- Contacts, crossings and motion: no false pass in about 2,260 cases.
+- Joins: systemic false passes. 298 of 40,654 cases aimed at weak spots, 12 of 144,278 broad ones. A patch fitted over fine rows beside coarse ones took the crease for curvature, and `beside` read the diagonals of turned rings as the next row.
+- Repair in `crease.ts` and `join.ts`: a fit that reads smooth is held against the rows beside it, a certain crease can no longer be certified by the other reading, and `beside` prefers edges that truly run alongside.
+
+| Set | Before | After |
+|---|---|---|
+| Targeted creased joins accepted | 298 | 30 |
+| Smooth joins, capped columns, 202 judged: certified | 103 | 111 |
+| The same: called creased | 11 | 10 |
+| Smooth joins, stretched columns, 243 with a verdict (260 before): certified | 66 | 68 |
+| The same: called creased | 17 | 10 |
+
+A rule that no single edge may convict on a coarse mesh was tried and dropped: it left real 8 degree creases undecided in the library.
+
+| Command | Exit | Run | Failed |
+|---|---|---|---|
+| `node --test test/check/check.test.ts test/check/[h-z]*.test.ts test/check/interval.test.ts` | 0 | 104 | 0 |
+| `node --test test/check/f*.test.ts test/library/*.test.ts` | 0 | 351 | 0 |
+| `node --test test/check/crossings.test.ts` | 0 | 3 | 0 |
+| `node --test test/join/join.test.ts test/joint/*.test.ts` | 0 | 33 | 0 |
+| `node test/joint/run.ts src/join/index.ts manifoldJoin` | 0 | every mark met | |
+
+Run on 7a3ec22 plus this change.
+

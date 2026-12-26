@@ -32,6 +32,11 @@ export interface Crease {
   grid?: boolean;
   /** True where a crease is certain by itself: read off a grid, or in a surface that turns little around it. */
   alone?: boolean;
+  /**
+   * Set where it reads smooth, but the triangles right beside the edge say otherwise: 'rows' where the next edges on both
+   * sides truly run alongside. One such edge is chance, a line of them is not.
+   */
+  doubted?: 'rows' | 'loose';
 }
 
 /** Triangles that turn more than this against the edge's own are around a corner, not on this face. */
@@ -98,8 +103,12 @@ export function creaseAt(m: Prepared, edge: Edge, mark: number, blur: number, zo
     if (here.angle + here.error <= mark) smoothEnd = true;
     if (here.angle - here.error > worst.angle - worst.error || (worst.angle <= mark && here.angle + here.error > worst.angle + worst.error)) worst = here;
   }
+  // Capped by the plain angle below, a certain crease would come to look like an uncertain one.
+  const certain = worst.angle - worst.error > mark;
   if (wide && worst.angle > plain) worst = { ...worst, angle: plain };
-  if (worst.angle + worst.error <= mark) return worst;
+  const smooth = worst.angle + worst.error <= mark;
+  // A line of a grid shows smoothness by itself. A patch may have taken the crease for curvature.
+  if (smooth && (worst.grid || !wide)) return worst;
   /** Neither smooth nor creased. */
   const open = (angle: number): Crease => ({ angle, error: Math.abs(angle - mark) + 1 });
   const calm = (most = CALM): boolean => [edge.from, edge.to].every((t, i) => {
@@ -114,8 +123,16 @@ export function creaseAt(m: Prepared, edge: Edge, mark: number, blur: number, zo
     // They also turn by plain curvature, so twice the mark is asked of them, and that the narrow ones hide no more.
     return !smoothEnd && between > 2 * mark && between > turned / 2 ? { angle: between, error: 0, alone: calm() } : open(between);
   }
-  const seen = beside(m, edge, along, outward, blur);
-  if (worst.angle - worst.error <= mark) return seen && seen.angle + seen.error <= mark ? seen : worst;
+  const seen = beside(m, edge, along, outward, blur), agrees = !!seen && seen.angle + seen.error <= mark;
+  if (smooth) {
+    const [a, b] = [width(edge.from), width(edge.to)];
+    // Otherwise the bend close by has to explain the turn, on triangles of about one size.
+    const explained = Math.max(a, b) < ALIKE * Math.min(a, b) && plain - usualTurn(m, edge, along, blur) <= mark;
+    const against = !agrees && !explained && !!seen && seen.angle - seen.error > mark;
+    if (against && seen.rows && Math.max(a, b) > UNLIKE * Math.min(a, b)) return open(worst.angle);
+    return against ? { ...worst, doubted: seen.rows ? 'rows' : 'loose' } : worst;
+  }
+  if (worst.angle - worst.error <= mark) return certain ? open(worst.angle) : agrees ? seen : worst;
   // A crease does not stop half way along an edge: where one end reads smooth the other reading is in doubt.
   const more = plain - usualTurn(m, edge, along, blur), long = plain - more > STEP;
   const usual = smoothEnd || more <= STANDS_OUT * mark || (long && worst.angle - worst.error > more + ROUGHLY * mark) || (seen && (seen.angle <= mark || seen.coarse) && !calm());
@@ -174,19 +191,26 @@ const TIGHT = 15;
 /** Share of the turn explained by the neighbours that is left as doubt, and the same where both turn alike. */
 const UNEVEN = 0.25;
 const EVEN = 0.05;
+/** Edges this close to parallel, as a cosine, belong to the next row rather than to its diagonals. */
+const ALONGSIDE = Math.cos((10 * Math.PI) / 180);
+/** Fine triangles beside wide ones make a patch take a crease for curvature. Widths within this factor are alike. */
+const ALIKE = 1.5;
+/** Widths further apart than this make a patch worth nothing against what the rows beside the edge show. */
+const UNLIKE = 3;
 
 /**
  * The turn at an edge beyond what the surface bends by over its two triangles. The bend on each side is taken from the
  * nearest edge there that runs beside this one. Half of the triangle on each side belongs to this edge, so on
  * an even round nothing is left over, and at the end of a fillet, where one side is straight, nothing either.
+ * `rows` where the next edges on both sides truly run alongside, as in a mesh laid in rows.
  * `coarse` where a neighbour turns so much that it could be a corner itself, and the other one does not turn alike.
  * Undefined where a side has no neighbour. The angle is the least that explains the turn.
  */
-function beside(m: Prepared, edge: Edge, along: Vec3, outward: Vec3, blur: number): (Crease & { coarse: boolean }) | undefined {
+function beside(m: Prepared, edge: Edge, along: Vec3, outward: Vec3, blur: number): (Crease & { coarse: boolean; rows: boolean }) | undefined {
   const o = m.P[edge.p], width = (t: number, p: number, q: number): number => (2 * m.area[t]) / distance(m.P[p], m.P[q]);
   const here = turnAt(m, edge.from, edge.to, edge.p), sign = here < 0 ? -1 : 1;
-  const side = (start: number, way: number): { rate: number; turn: number } | undefined => {
-    let best: { rate: number; turn: number } | undefined, nearest = Infinity;
+  const side = (start: number, way: number): { rate: number; turn: number; straight: boolean } | undefined => {
+    let best: { rate: number; turn: number; straight: boolean } | undefined, nearest = Infinity, straight = false;
     const done = new Set<number>();
     for (let c = 0; c < 3; c++) {
       const x = m.tp[3 * start + c];
@@ -200,10 +224,12 @@ function beside(m: Prepared, edge: Edge, along: Vec3, outward: Vec3, blur: numbe
           // One that starts at an end of this edge is the diagonal of the row between, not the next row.
           if (p === edge.p || p === edge.q || q === edge.p || q === edge.q) continue;
           const aside = way * dot(sub(scale(add(m.P[p], m.P[q]), 0.5), o), outward);
-          if (aside <= Math.max(blur, distance(m.P[p], m.P[q]) / 4) || aside >= nearest) continue;
-          nearest = aside;
+          // The next row may also show as the slanted edges within it: those only count where none runs truly alongside.
+          const alongside = Math.abs(dot(unit(sub(m.P[q], m.P[p])), along)) >= ALONGSIDE;
+          if (aside <= Math.max(blur, distance(m.P[p], m.P[q]) / 4) || (alongside === straight ? aside >= nearest : straight)) continue;
+          [nearest, straight] = [aside, alongside];
           const turn = sign * turnAt(m, a, b, p);
-          best = { turn, rate: turn / (width(a, p, q) + width(b, p, q)) };
+          best = { turn, straight, rate: turn / (width(a, p, q) + width(b, p, q)) };
         }
       }
     }
@@ -216,7 +242,7 @@ function beside(m: Prepared, edge: Edge, along: Vec3, outward: Vec3, blur: numbe
   const least = Math.min(a.rate, b.rate), usual = (long ? least : a.rate) * wa + (long ? least : b.rate) * wb;
   const rest = Math.abs(Math.abs(here) - usual), doubt = (long ? EVEN : UNEVEN) * Math.abs(usual), angle = Math.max(0, rest - doubt);
   const tight = Math.max(Math.abs(a.rate), Math.abs(b.rate)) * 2 * blur > TIGHT || Math.max(Math.abs(a.turn), Math.abs(b.turn)) > SQUARED;
-  return { angle, error: tight ? 180 : rest + doubt - angle, coarse: long && Math.abs(a.turn - b.turn) > STEP / 2 };
+  return { angle, error: tight ? 180 : rest + doubt - angle, coarse: long && Math.abs(a.turn - b.turn) > STEP / 2, rows: a.straight && b.straight };
 }
 
 /** How far apart these directions lie about `along`, in degrees. All are within a right angle of `up`. */

@@ -180,7 +180,9 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
       ? '; if this is an edge of the part itself, end the blend at least one row of vertices before it' : '');
     const all = looked.filter((x) => sure(x.crease)), firm = chained(all, [], Math.min(COMPANY, seam.length));
     const creased = all.filter((x) => x.crease.alone || x.crease.angle > PLAINLY || firm.includes(x));
-    const open = looked.filter((x) => unsure(x.crease) || (sure(x.crease) && !creased.includes(x)));
+    // In rows a few doubted edges in line will do; elsewhere chance makes more of them.
+    const doubted = [...chained(looked.filter((x) => x.crease.doubted === 'rows'), []), ...chained(looked.filter((x) => x.crease.doubted), [], Math.min(COMPANY, seam.length))];
+    const open = looked.filter((x) => unsure(x.crease) || doubted.includes(x) || (sure(x.crease) && !creased.includes(x)));
     if (creased.length) {
       const { edge, crease } = top(creased);
       issues.push({

@@ -169,3 +169,4 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-26 all steps: the owner said "lets move to projects", so work goes on in a Claude Project in the cloud, not only in the first chat (D30); see `handoff/HANDOFF.md`
 - 2026-12-26 step 1: the owner said "feel free to commit the reference study files as well", so `Engine-Study/` is in the private repo (D26); the ZIP stays out
 - 2026-12-26 steps 5 and 6: Phase B was stopped by the owner before its last checks and its integration; what is open is in `handoff/HANDOFF.md`
+- 2026-12-26 steps 4 to 6: the owner questioned fixing edge cases before the engine exists, so faults outside the planned plant are postponed and listed in `organic-engine-deferred.md` (P1 to P7); Phase B closes with them recorded as missed
