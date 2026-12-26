@@ -565,6 +565,8 @@ const HIGHER = 0.05;
 const CHANGE = 0.5;
 const JUMP = 1;
 const UNKNOWNS = 12;
+/** A row of the system: the unknowns and the right side. */
+const WIDE = UNKNOWNS + 1;
 /** Share of the bend over the patch that is always left as doubt. */
 const PATCH_DOUBT = 0.1;
 
@@ -587,7 +589,7 @@ export function kinkAt(o: Vec3, before: readonly Vec3[], beyond: readonly Vec3[]
     t1 = unit(sub(t1, scale(n, dot(t1, n))));
     const t2 = cross(n, t1), strong = Math.max(Math.abs(a), Math.abs(c), 1e-3);
     const cs = Math.cos(tip), sn = Math.sin(tip);
-    const A = Array.from({ length: UNKNOWNS }, () => new Float64Array(UNKNOWNS + 1));
+    const A = new Float64Array(UNKNOWNS * WIDE);
     const kept: { row: number[]; w: number }[] = [];
     const put = (d: Vec3, isFar: boolean): void => {
       const x = dot(d, t1) / size, y = dot(d, t2) / size, z = dot(d, n) / size, flat = x * x + y * y;
@@ -600,7 +602,7 @@ export function kinkAt(o: Vec3, before: readonly Vec3[], beyond: readonly Vec3[]
       const off = HIGHER * strong ** 3 * flat * flat + 1e-7 * Math.sqrt(flat);
       const w = 1 / (off * off);
       kept.push({ row, w });
-      for (let i = 0; i < UNKNOWNS; i++) for (let j = 0; j <= UNKNOWNS; j++) A[i][j] += w * row[i] * row[j];
+      for (let i = 0, k = 0; i < UNKNOWNS; i++) { const f = w * row[i]; for (let j = 0; j < WIDE; j++, k++) A[k] += f * row[j]; }
     };
     for (const d of near) put(d, false);
     // Undo the tip found so far; what the fit still finds is added to it.
@@ -610,9 +612,9 @@ export function kinkAt(o: Vec3, before: readonly Vec3[], beyond: readonly Vec3[]
     }
     const change = CHANGE * strong * strong;
     const spread = [1e3, 1e3, 10, 10, 10, change, change, change, change, strong, 1e3, JUMP * strong];
-    for (let i = 0; i < UNKNOWNS; i++) A[i][i] += 1 / spread[i] ** 2;
+    for (let i = 0; i < UNKNOWNS; i++) A[i * WIDE + i] += 1 / spread[i] ** 2;
     const weaker = Math.abs(a) < Math.abs(c) ? a : c;
-    A[9][UNKNOWNS] += weaker / strong ** 2;
+    A[9 * WIDE + UNKNOWNS] += weaker / strong ** 2;
     const s = solve(A);
     if (!s) return hopeless;
 
@@ -633,8 +635,8 @@ export function kinkAt(o: Vec3, before: readonly Vec3[], beyond: readonly Vec3[]
     if (moved > 1e-9 && round < 50) continue;
     if (!(moved < 1e-3) || Math.abs(tip) > 2) return hopeless; // it never settled
 
-    const unitTip = A.map((r, i) => { const x = r.slice(); x[UNKNOWNS] = i === 10 ? 1 : 0; return x; });
-    const v = solve(unitTip);
+    for (let i = 0; i < UNKNOWNS; i++) A[i * WIDE + UNKNOWNS] = i === 10 ? 1 : 0;
+    const v = solve(A);
     let misfit = 0;
     for (const { row, w } of kept) misfit += w * (row.slice(0, UNKNOWNS).reduce((x, y, i) => x + y * s[i], 0) - row[UNKNOWNS]) ** 2;
     for (const i of [5, 6, 7, 8, 11]) misfit += (s[i] / spread[i]) ** 2;
@@ -645,24 +647,26 @@ export function kinkAt(o: Vec3, before: readonly Vec3[], beyond: readonly Vec3[]
   }
 }
 
-/** Gaussian elimination with pivoting on an n by n + 1 system. The input is left as it is. */
-function solve(system: readonly Float64Array[]): number[] | null {
-  const A = system.map((r) => r.slice()), n = A.length;
+/** Gaussian elimination with pivoting on UNKNOWNS rows of WIDE numbers. The input is left as it is. */
+function solve(system: Float64Array): number[] | null {
+  const A = system.slice(), n = UNKNOWNS, at = Array.from({ length: n }, (_, i) => i * WIDE);
   for (let c = 0; c < n; c++) {
     let best = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[best][c])) best = r;
-    [A[c], A[best]] = [A[best], A[c]];
-    if (!(Math.abs(A[c][c]) > 1e-300)) return null;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[at[r] + c]) > Math.abs(A[at[best] + c])) best = r;
+    const top = at[best];
+    at[best] = at[c];
+    at[c] = top;
+    if (!(Math.abs(A[top + c]) > 1e-300)) return null;
     for (let r = c + 1; r < n; r++) {
-      const f = A[r][c] / A[c][c];
-      for (let j = c; j <= n; j++) A[r][j] -= f * A[c][j];
+      const row = at[r], f = A[row + c] / A[top + c];
+      for (let j = c; j <= n; j++) A[row + j] -= f * A[top + j];
     }
   }
   const x = new Array<number>(n).fill(0);
   for (let r = n - 1; r >= 0; r--) {
-    let s = A[r][n];
-    for (let j = r + 1; j < n; j++) s -= A[r][j] * x[j];
-    x[r] = s / A[r][r];
+    let s = A[at[r] + n];
+    for (let j = r + 1; j < n; j++) s -= A[at[r] + j] * x[j];
+    x[r] = s / A[at[r] + r];
   }
   return x.every(Number.isFinite) ? x : null;
 }
