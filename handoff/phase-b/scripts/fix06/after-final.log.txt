@@ -1,0 +1,43 @@
+edge 261 infeasible overstretched The middle surface would have to stretch by 14.4% at 108.2 mm.
+edge 265 infeasible overstretched The middle surface would have to stretch by 16.9% at 168.2 mm.
+edge 394 infeasible overstretched The middle surface would have to stretch by 23.4% at 100.6 mm.
+edge 40 infeasible bend-too-tight The blade would bend to a radius of 3.5 mm at 165.1 mm.
+across 2 ok  
+across 4 ok  
+across 6 ok  
+across 8 ok  
+across 10 invalid-input out-of-range sampling.across must be 2, 4, 6, 8 or 12.
+across 12 ok  
+coil: wrong 0 of 150, by up to 0 obstacle ms 2852
+wide 1 9.8 infeasible The middle surface would have to stretch by 101.2% at 130.0 mm. 148 ms 
+wide 1 10.1 infeasible The middle surface would have to stretch by 99.6% at 130.0 mm. 107 ms 
+wide 1 10.4 infeasible The middle surface would have to stretch by 97.7% at 130.0 mm. 34 ms 
+wide 1 10.7 infeasible The middle surface would have to stretch by 95.5% at 130.0 mm. 36 ms 
+wide 0.8 9.8 infeasible The middle surface would have to stretch by 100.1% at 130.0 mm. 110 ms 
+wide 0.8 10.1 infeasible The middle surface would have to stretch by 98.4% at 130.0 mm. 101 ms 
+wide 0.8 10.4 infeasible The middle surface would have to stretch by 96.3% at 130.0 mm. 96 ms 
+wide 0.8 10.7 infeasible The middle surface would have to stretch by 93.9% at 130.0 mm. 30 ms 
+wide 0.6 9.8 infeasible The middle surface would have to stretch by 99.0% at 130.0 mm. 110 ms 
+wide 0.6 10.1 infeasible The middle surface would have to stretch by 97.0% at 130.0 mm. 110 ms 
+wide 0.6 10.4 infeasible The middle surface would have to stretch by 94.9% at 130.0 mm. 91 ms 
+wide 0.6 10.7 infeasible The middle surface would have to stretch by 92.2% at 130.0 mm. 30 ms 
+wide 0.4 9.8 infeasible The middle surface would have to stretch by 97.6% at 130.0 mm. 101 ms 
+wide 0.4 10.1 infeasible The middle surface would have to stretch by 95.6% at 130.0 mm. 130 ms 
+wide 0.4 10.4 infeasible The middle surface would have to stretch by 93.5% at 130.0 mm. 101 ms 
+wide 0.4 10.7 infeasible The middle surface would have to stretch by 91.3% at 130.0 mm. 103 ms 
+slim 2 30 infeasible The right margin cuts 1.841 mm into 'stem' near 30.1 mm. 37 ms 
+slim 2 30 infeasible The middle surface would have to stretch by 16.1% at 120.3 mm. 26 ms 
+slim 2 31.3 ok  31 ms skin -0.0197
+slim 1 30 infeasible The middle surface would have to stretch by 19.6% at 120.3 mm. 37 ms 
+slim 1 30 numerical-failure Between its stations the right margin cuts at least 0.022 mm into 'stem' near 30.3 mm. 75 ms 
+slim 1 31.3 numerical-failure Between its stations the right margin cuts at least 0.021 mm into 'stem' near 31.5 mm. 72 ms 
+slim 0.6 30 numerical-failure Between its stations the right margin cuts at least 0.024 mm into 'stem' near 30.3 mm. 74 ms 
+slim 0.6 30 ok  62 ms skin -0.0189
+slim 0.6 31.3 numerical-failure Between its stations the right margin cuts at least 0.022 mm into 'stem' near 31.5 mm. 90 ms 
+slim 0.4 30 numerical-failure Between its stations the right margin cuts at least 0.020 mm into 'stem' near 30.2 mm. 106 ms 
+slim 0.4 30 ok  49 ms skin -0.0145
+slim 0.4 31.3 numerical-failure Between its stations the right margin cuts at least 0.023 mm into 'stem' near 31.5 mm. 78 ms 
+slim 0.3 30 ok  44 ms skin -0.0139
+slim 0.3 30 ok  58 ms skin -0.0074
+slim 0.3 31.3 numerical-failure Between its stations the right margin cuts at least 0.025 mm into 'stem' near 31.5 mm. 85 ms 
+'ok' 5, of them deeper than 0.02 mm: 0

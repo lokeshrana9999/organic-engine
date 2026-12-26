@@ -1,0 +1,2 @@
+{"name":"fine own mesh","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":16406,"cross":0,"who":[],"gap":0.0597,"base":0,"baseBare":0,"r0":11.0679,"r1":11.8893,"growth":7.42,"withRelief":8.46,"checker":true,"pairs":0,"failed":[]}
+{"name":"fine own mesh","o":0.067,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":13711,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":11.2593,"r1":11.9208,"growth":5.87,"withRelief":6.52,"checker":true,"pairs":0,"failed":[]}

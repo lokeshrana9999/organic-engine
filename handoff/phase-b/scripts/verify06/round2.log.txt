@@ -1,0 +1,48 @@
+  case 67: ok/ -> ok/ off 2.624e-5; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  engine tube, case 67: ok  off 2.624e-5
+  THROWS on case 261, bent false: u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+  THROWS on case 265, bent false: u = -2.220446049250313e-16 on chart 'front' of 'leaf' is outside 0..1.
+  THROWS on case 394, bent false: u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+  case 577: ok/ -> ok/ off 7.754e-6; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  engine tube, case 577: ok  off 7.754e-6
+  case 591: ok/ -> ok/ off 1.580e-5; the study's own answer jumps by over 1e-6 when its branch moves 1e-9 mm
+  engine tube, case 591: ok  off 1.580e-5
+
+plain cylinders: 700 drawn, study ok 462; over 1e-6: 3 (0 without a shape), worst 2.624e-5
+  contract-only obstacle, no axis: over 1e-6 3 of 462 (0 without a shape), worst 2.624e-5 mm
+  engine tube through carrierObstacle: over 3 of 462 (0 without a shape), worst 2.624e-5
+  462 x ok/ -> ok/
+  100 x unverified/mesh-too-coarse -> unverified/lattice-too-coarse
+  71 x infeasible/unsupported-bend -> infeasible/overstretched
+  33 x infeasible/length-shortage -> infeasible/length-shortage
+  19 x infeasible/bend-too-tight -> infeasible/bend-too-tight
+  7 x infeasible/self-crossing -> infeasible/self-crossing
+  5 x infeasible/branch-clip -> infeasible/support-clip
+  2 x infeasible/unsupported-bend -> THROWS/u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is ou
+  1 x infeasible/unsupported-bend -> THROWS/u = -2.220446049250313e-16 on chart 'front' of 'leaf' is out
+  THROWS on case 40, bent true: u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+  THROWS on case 261, bent true: u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+  THROWS on case 265, bent true: u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+
+tapered and bent: 700 drawn, study ok 408; over 1e-6: 0 (0 without a shape), worst 1.579e-9
+  contract-only obstacle, no axis: over 1e-6 408 of 408 (0 without a shape), worst 2.101e+0 mm
+  408 x ok/ -> ok/
+  99 x unverified/mesh-too-coarse -> unverified/lattice-too-coarse
+  96 x infeasible/unsupported-bend -> infeasible/overstretched
+  32 x infeasible/length-shortage -> infeasible/length-shortage
+  21 x infeasible/unsupported-bend -> infeasible/unsupported-bend
+  17 x infeasible/bend-too-tight -> infeasible/bend-too-tight
+  12 x infeasible/route-leaves-branch -> ok/
+  3 x infeasible/self-crossing -> infeasible/self-crossing
+  3 x infeasible/branch-clip -> infeasible/support-clip
+  2 x infeasible/unsupported-bend -> THROWS/u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is ou
+  2 x infeasible/route-leaves-branch -> infeasible/overstretched
+  1 x infeasible/bend-too-tight -> THROWS/u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is ou
+  1 x numerical-failure/approach-not-converged -> infeasible/length-shortage
+  1 x infeasible/route-leaves-branch -> infeasible/support-clip
+  1 x numerical-failure/approach-not-converged -> infeasible/unsupported-bend
+  1 x infeasible/unsupported-bend -> unverified/lattice-too-coarse
+
+real	2m20.667s
+user	0m0.031s
+sys	0m0.062s

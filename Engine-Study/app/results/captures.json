@@ -1,0 +1,691 @@
+{
+ "date": "2026-12-25T13:14:25.113Z",
+ "viewport": "1440 x 1000, device scale 1",
+ "errors": [],
+ "captures": {
+  "01-app-wrapped": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -53.45,
+     -695.1,
+     236.87
+    ],
+    [
+     -8.1,
+     1.94,
+     114.25
+    ]
+   ]
+  },
+  "02-app-sheltered": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -369.24,
+     -550.64,
+     327.64
+    ],
+    [
+     -1.77,
+     -4.19,
+     102.72
+    ]
+   ]
+  },
+  "03-app-well-editor": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -43.36,
+     -645.24,
+     226.48
+    ],
+    [
+     -0.45,
+     1.11,
+     112.45
+    ]
+   ]
+  },
+  "10-wrap-front-colour": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -60,
+     -930,
+     270
+    ],
+    [
+     0,
+     0,
+     118
+    ]
+   ]
+  },
+  "10-wrap-front-matte": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -60,
+     -930,
+     270
+    ],
+    [
+     0,
+     0,
+     118
+    ]
+   ]
+  },
+  "10-wrap-front-wire": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -60,
+     -930,
+     270
+    ],
+    [
+     0,
+     0,
+     118
+    ]
+   ]
+  },
+  "10-wrap-rear-colour": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     60,
+     930,
+     270
+    ],
+    [
+     0,
+     0,
+     118
+    ]
+   ]
+  },
+  "10-wrap-rear-matte": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     60,
+     930,
+     270
+    ],
+    [
+     0,
+     0,
+     118
+    ]
+   ]
+  },
+  "10-wrap-rear-wire": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     60,
+     930,
+     270
+    ],
+    [
+     0,
+     0,
+     118
+    ]
+   ]
+  },
+  "20-return-1-at-1.00": {
+   "hash": "3757b390c8fecec6",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -330,
+     -900,
+     330
+    ],
+    [
+     0,
+     0,
+     150
+    ]
+   ]
+  },
+  "20-return-2-at-0.65": {
+   "hash": "d81e74d3ae5afb27",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 0.65,
+   "density": 2,
+   "camera": [
+    [
+     -330,
+     -900,
+     330
+    ],
+    [
+     0,
+     0,
+     150
+    ]
+   ]
+  },
+  "20-return-3-at-0.40": {
+   "hash": "54dcec9fbadb1aed",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 0.4,
+   "density": 2,
+   "camera": [
+    [
+     -330,
+     -900,
+     330
+    ],
+    [
+     0,
+     0,
+     150
+    ]
+   ]
+  },
+  "20-return-4-at-0.15": {
+   "hash": "66f6d2f64ef9c290",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 0.15,
+   "density": 2,
+   "camera": [
+    [
+     -330,
+     -900,
+     330
+    ],
+    [
+     0,
+     0,
+     150
+    ]
+   ]
+  },
+  "20-return-5-at-0.00": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -330,
+     -900,
+     330
+    ],
+    [
+     0,
+     0,
+     150
+    ]
+   ]
+  },
+  "30-cut-front-taper": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     0,
+     -900,
+     150
+    ],
+    [
+     0,
+     0,
+     130
+    ]
+   ]
+  },
+  "30-cut-centre": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     0,
+     -900,
+     150
+    ],
+    [
+     0,
+     0,
+     130
+    ]
+   ]
+  },
+  "30-cut-rear-taper": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     0,
+     -900,
+     150
+    ],
+    [
+     0,
+     0,
+     130
+    ]
+   ]
+  },
+  "31-cut-along-well": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -10,
+     -640,
+     250
+    ],
+    [
+     0,
+     0,
+     150
+    ]
+   ]
+  },
+  "32-cut-across-well": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -330,
+     -180,
+     190
+    ],
+    [
+     -40,
+     0,
+     125
+    ]
+   ]
+  },
+  "40-well-smooth": {
+   "hash": "459cb6f7dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -58,
+     -330,
+     205
+    ],
+    [
+     -50,
+     0,
+     121
+    ]
+   ]
+  },
+  "40-well-seed-17": {
+   "hash": "dd63a693dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -58,
+     -330,
+     205
+    ],
+    [
+     -50,
+     0,
+     121
+    ]
+   ]
+  },
+  "40-well-seed-42": {
+   "hash": "5cfc4572dbc24c4e",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -58,
+     -330,
+     205
+    ],
+    [
+     -50,
+     0,
+     121
+    ]
+   ]
+  },
+  "50-narrow-sheltered": {
+   "hash": "f8ca0889f5b1ceb5",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-narrow-wrapped": {
+   "hash": "c924640d79fa628e",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-wide-sheltered": {
+   "hash": "7d855e04c7eecc02",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-wide-wrapped": {
+   "hash": "6fcfcbc0d0e49944",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-right-lift-sheltered": {
+   "hash": "6fcfcbc0d0e49944",
+   "status": "failed",
+   "verdict": "Not possible showing last valid shape",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-right-lift-wrapped": {
+   "hash": "acb016cd3a4fa497",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-left-lift-sheltered": {
+   "hash": "a4e117fdb4f9401c",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-left-lift-wrapped": {
+   "hash": "695b29f2523ea3af",
+   "status": "valid",
+   "verdict": "Valid this pose has no crossings",
+   "opening": 1,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-stride-sheltered": {
+   "hash": "71eade0268732995",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "50-stride-wrapped": {
+   "hash": "71eade0268732995",
+   "status": "failed",
+   "verdict": "Not possible showing last valid shape",
+   "opening": 0,
+   "density": 2,
+   "camera": [
+    [
+     -250,
+     -960,
+     330
+    ],
+    [
+     0,
+     0,
+     112
+    ]
+   ]
+  },
+  "60-local-movement-right-lift": {
+   "hash": "a195deb392d8fa83",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 1,
+   "camera": [
+    [
+     0,
+     -620,
+     420
+    ],
+    [
+     0,
+     0,
+     140
+    ]
+   ]
+  },
+  "61-balance-and-contacts": {
+   "hash": "a195deb392d8fa83",
+   "status": "valid",
+   "verdict": "Valid seam certified closed, no crossings",
+   "opening": 0,
+   "density": 1,
+   "camera": [
+    [
+     0,
+     -620,
+     420
+    ],
+    [
+     0,
+     0,
+     140
+    ]
+   ]
+  },
+  "70-blocked-closure-keeps-valid-shape": {
+   "hash": "c6b6ad55dbc24c4e",
+   "status": "failed",
+   "verdict": "Not possible showing last valid shape",
+   "opening": 0,
+   "density": 1,
+   "camera": [
+    [
+     -43.39,
+     -646.11,
+     227.65
+    ],
+    [
+     -1.26,
+     1.41,
+     113.75
+    ]
+   ]
+  },
+  "71-blocked-closure-witnesses": {
+   "hash": "9b6f65abdbc24c4e",
+   "status": "failed",
+   "verdict": "Not possible showing the rejected shape",
+   "opening": 0,
+   "density": 1,
+   "camera": [
+    [
+     -69.74,
+     -320.97,
+     381.04
+    ],
+    [
+     -8.32,
+     13.27,
+     221.66
+    ]
+   ]
+  }
+ }
+}

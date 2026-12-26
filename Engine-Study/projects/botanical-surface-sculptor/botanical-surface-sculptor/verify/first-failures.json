@@ -1,0 +1,39 @@
+{
+ "title": "Failures first seen while the core was being written. Kept by hand; the cases stay in the suite.",
+ "failures": [
+  {
+   "check": "verdict/fullnessRight, verdict/widthLeft, verdict/length (group verdict)",
+   "seen": "working copy of src/core before commit 92f3782",
+   "fixture": "leaf-ovate, default veins",
+   "parameters": { "form": { "fullnessRight": 1 } },
+   "expected": "the same request is accepted or blocked alike on a fresh, a coarser and a frozen mesh",
+   "observed": "infeasible, FOLDED, 'The base form folds over itself (1 triangles)', on the fresh mesh only",
+   "witness": { "triangles": [540], "vertices": [12, 3077, 3076], "addresses": [[0.00485, -0.8], [0.0102, -0.5]] },
+   "cause": "one triangle inverted in the flat rest layout near the base, where rows fan out quickly: a meshing fault, not a fold of the form",
+   "after": "fixed by the core at the fixture sampling; still seen at half sampling, see pairs/verdict-*",
+   "reproduce": "node verify/verify.mjs --only verdict"
+  },
+  {
+   "check": "transfer/brackets (withdrawn)",
+   "seen": "commit 95168b5",
+   "expected": "motif points stay between the same midrib landmarks",
+   "observed": "21 of 340 points near the margin did not",
+   "cause": "a wrong expectation of the verifier: near the margin the margin landmarks decide. Replaced by transfer/landmarks, transfer/monotone and transfer/sides, which probe the warp directly",
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "check": "case2-paint/curl-angle",
+   "expected": "120 minus 12 degrees of extra turning on the arched leaf",
+   "observed": "101.2",
+   "cause": "a wrong expectation of the verifier: arch and sideways bend turn in other directions, so angles do not add. Now measured with curl alone",
+   "reproduce": "node verify/verify.mjs --only case2-paint"
+  },
+  {
+   "check": "case2-paint/start",
+   "expected": "valid",
+   "observed": "unverified, UNDERSAMPLED: the soft edge of the mask |v| 0.1 to 0.9 with the default feather 0.05 is 2.7 mesh edges wide, 3 are needed",
+   "cause": "correct by the core's declared rule; the case needs an accepted mesh, so it now expects ok and records the status",
+   "reproduce": "node verify/verify.mjs --only case2-paint/start"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+90028 unverified Straight lines between stations sag 0.026 mm into 'sup'.
+90031 unverified Straight lines between stations sag 0.024 mm into 'sup'.
+{
+  ok: 31,
+  'infeasible:overstretched': 5,
+  'infeasible:bend-too-tight': 12,
+  'unverified:lattice-too-coarse': 2
+} {
+  cases: 50,
+  deepestOk: 0.006628365383051363,
+  over: 0,
+  judged: 12,
+  valid: 12
+}

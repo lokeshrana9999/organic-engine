@@ -1,0 +1,56 @@
+{
+ "bot": {
+  "same": true,
+  "max": 0
+ },
+ "bud": {
+  "case3-closed.snapshot.json": 0,
+  "default-closed-refined.snapshot.json": 9.50350909079134e-12,
+  "default-closed.snapshot.json": 0,
+  "default-half.snapshot.json": 1.4598100506191258e-11,
+  "default-open.snapshot.json": 1.2427392448444152e-11,
+  "infeasible-enlarged-ring.snapshot.json": 0
+ },
+ "leaf": {
+  "snapshot-leaf-default.json": 1.4210854715202004e-14
+ },
+ "duct": {},
+ "ms": {
+  "botFrozenEdit": {
+   "p50": 125,
+   "p95": 135.2
+  },
+  "botCold": {
+   "p50": 519.5,
+   "p95": 529.5
+  },
+  "budSolve": {
+   "p50": 82.2,
+   "p95": 95.8
+  },
+  "leaf": {
+   "p50": 6.9,
+   "p95": 12
+  },
+  "duct": {
+   "p50": 6.6,
+   "p95": 9.9
+  },
+  "soft": {
+   "p50": 50.2,
+   "p95": 56.9
+  },
+  "socketEdit": {
+   "p50": 16.5,
+   "p95": 32.6
+  },
+  "clayCommit40k": {
+   "p50": 2.1,
+   "p95": 2.5
+  },
+  "gasketInspect": {
+   "p50": 104.9,
+   "p95": 149.2
+  }
+ }
+}

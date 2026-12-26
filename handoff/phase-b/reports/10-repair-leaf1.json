@@ -1,0 +1,85 @@
+{
+ "summary": "I reproduced all eight findings. The solver faults are fixed and have tests. Two marks are still not met: warm build time on some front-face leaves, and the 1e-6 mm match with the study.\n\n**Fixed**\n- **False 'ok' with a shoot through the blade (and the smaller 0.024 to 0.038 mm cases):** the new `skin.ts` checks the whole exact skin, not only the lattice points. Before, 20 of 24 'ok' leaves in my reproduction were deeper than 0.02 mm; now 0 of 5 are, and the rest are refused. In 150 further random shoots there were 45 'ok' leaves, the deepest at 0.0184 mm. A clip found only between stations is retried once with finer margins, then refused as `numerical-failure`, code `clip-between-stations`.\n- **makeLeaf throwing at the blade's edge:** fixed. The four cases I tried now give ordinary refusals.\n- **`across` = 10:** refused as invalid input. A shape with non-finite numbers is never returned.\n- **Wrong nearest point on the 40-turn coil:** 0 of 150 wrong, was 28.\n\n**Not met, or limited**\n- **Study match:** 10 of 870 round branches differ by more than 1e-6 mm.\n  - Three plain cylinders are off by one halving step of a margin lift. The study makes the same jump itself under pushes as small as 1e-11 mm (radius), 3e-10 mm (root) or 1e-8 degrees (cup), depending on the case.\n  - The other seven differ on purpose, because the study's own shape cuts 0.021 to 0.071 mm into the branch there.\n- **Build time:** the skin check adds about 3 to 6 ms on the back face. Front-face leaves with a 160 mm blade have medians of 30.7 to 31.4 ms; they were already at 30.1 to 30.7 ms before, and the back-only timings had not shown it.\n- **Limit of the skin check:** it relies on a new optional question, `elsewhere`, which `carrierObstacle` answers. An obstacle with only the contract's methods is taken to be one smooth body, so a second stretch hidden beside a contact could be missed. Where the support curves towards the leaf, the check uses an allowance, not a proof.\n\nThe research file has a \"Second round\" section with the corrected 2.10 mm axis figure, the corrected halving explanation, front-face depth rows and the 14 mm stem limit. I did not touch `src/check`; the two unresolved front-face leaves remain.",
+ "files": [
+  "E:/projects/personal/engine/src/solvers/leaf/skin.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/measure.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/index.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/obstacle.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/spec.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/leaf.test.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/obstacle.test.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/setup.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/run.ts",
+  "E:/projects/personal/engine/research/06-experiment-obstacle.md"
+ ],
+ "marks": [
+  {
+   "mark": "Penetration of a leaf on a flattened stem at aspect 1.0, 1.4 and 2.4",
+   "limit": "at most 0.02 mm",
+   "measured": "62 of 66 leaves are ok (girth radius 14, 18 and 25, both faces). The deepest exact skin is 0.0078 mm against an analytic ellipse; the solver's own reading is 0.0180 mm at most. The checker calls 60 resting and valid, at most 0.0100 mm deep. It leaves 2 front-face leaves at aspect 2.4 (radius 18 and 25) unresolved, with an upper bound of 0.026 mm. The other 4, at radius 14 and aspect 2.4, are refused as bend-too-tight and have no depth.",
+   "met": true,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/marks.ts (log fix06/marks.log in the same scratchpad); node test/solvers/leaf/run.ts depth (fix06/run-depth.log)"
+  },
+  {
+   "mark": "Warm build",
+   "limit": "under 30 ms",
+   "measured": "Medians over 60 builds each, in a loop where the vendored build took 9.9 to 12.0 ms. Back face: 18.1 to 23.7 ms. Front face, 210 mm blade: 24.4 to 26.8 ms. Front face, 160 mm blade: 30.7 to 31.4 ms, over the limit (30.1 to 30.7 ms before the fixes). p95 is 28 to 46 ms. Building the obstacle, once per stem, adds about 6 ms. Under heavier load medians were 28 to 54 ms.",
+   "met": false,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/fix06/time4.ts (time-final.log; loaded run time-h.log)"
+  },
+  {
+   "mark": "Round branches give the vendored answers",
+   "limit": "1e-6 mm",
+   "measured": "Plain cylinders: 5 of 462 miss. Three (67, 577, 591) are off by 2.6e-5, 7.8e-6 and 1.6e-5 mm, one halving step that the study also makes by itself. Two (257, 312) differ on purpose. Tapered and bent, with axis(): 5 of 408 miss, all on purpose. In all seven deliberate cases the study's own shape is 0.021 to 0.071 mm deep; 4 now give a clear leaf and 3 are refused. Contract-only obstacle: all 408 tapered or bent branches differ, by up to 2.10 mm. The builder's own set: 176 of 176 within 1e-6 mm.",
+   "met": false,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/round2.ts 700 (fix06/round2.log); fix06/flip.ts, fix06/c577.ts, fix06/seven.ts; node test/solvers/leaf/run.ts study"
+  },
+  {
+   "mark": "Control: stem moved 1 mm into the leaf reads as a fault",
+   "limit": "must be a fault",
+   "measured": "All 50 controls run read as fault and not valid.",
+   "met": true,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/marks.ts (fix06/marks.log)"
+  },
+  {
+   "mark": "Stop condition: seeded cases that fail to converge",
+   "limit": "stop when more than 10% of 200",
+   "measured": "0 of 200: 163 ok, 20 overstretched, 14 bend-too-tight, 3 length-shortage. The deepest exact skin of an ok leaf is 0.0181 mm. The checker left 1 of the first 45 unresolved (seed 39).",
+   "met": true,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/seeds.ts 200 0 45 (fix06/seeds.log)"
+  }
+ ],
+ "stopHit": false,
+ "needs": [
+  "Owner decision, study match: accept one halving step (up to 2.6e-5 mm seen) for lifted margins, and accept differing from the study where the study's own shape is over 0.02 mm deep. Otherwise the 1e-6 mm mark stays unmet.",
+  "Owner decision, contract: should `axis` and `elsewhere` join Obstacle in src/contract/types.ts? Without `axis` the wrap angle means something else on tapered or bent stems (up to 2.10 mm in shape). Without `elsewhere` a second stretch of the support hidden beside a contact could be missed.",
+  "Checker task: settle the front-face leaves at aspect 2.4 (girth radius 18 and 25, stem turn 0, leaf edge 0.5, stem edge 1) and seed 39 of verify06/seeds.ts. The checker's upper bounds are 0.022 to 0.026 mm; the measured skin of the two leaves is under 0.004 mm deep.",
+  "For the owner: at aspect 2.4 the depth mark holds for stems of about 18 mm girth radius and up. The usual 14 mm stem is mostly refused at the default 4 mm bend limit.",
+  "Owner decision, time: does the 30 ms mark apply to front-face leaves on 160 mm blades (median about 31 ms here), and by median or by p95? A timing run on an idle machine would settle the borderline rows."
+ ],
+ "testRuns": [
+  {
+   "command": "node --test test/solvers/leaf/leaf.test.ts test/solvers/leaf/obstacle.test.ts (HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: .claude/shipyard/plans/organic-engine.md and models.md (not mine), src/check/contact.ts, crease.ts, interval-contact.ts, interval.ts, join.ts, through.ts, research/04, 05 and 06, src/join/, src/solvers/, test/join/, test/joint/, test/solvers/, tools/render.ts; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/fix06/test1.log). The failure was a wrong expected distance in my new test, not the solver.",
+   "exitCode": 1,
+   "run": 30,
+   "failed": 1,
+   "failing": [
+    "elsewhere finds the other stretch of a stem that hooks back, and only that"
+   ]
+  },
+  {
+   "command": "node --test test/solvers/leaf/obstacle.test.ts (same HEAD and uncommitted paths; only this test file changed since the run above, so leaf.test.ts, 18 of 18 passing there, was not rerun; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/fix06/test2.log)",
+   "exitCode": 0,
+   "run": 12,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "npm run -s typecheck (same HEAD, after the last code change; not a test run, so run is 0)",
+   "exitCode": 0,
+   "run": 0,
+   "failed": 0,
+   "failing": []
+  }
+ ]
+}

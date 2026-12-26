@@ -1,0 +1,100 @@
+{
+ "schema": "bss/fixture@1",
+ "id": "patch-flat",
+ "name": "Flat patch",
+ "kind": "patch",
+ "form": {
+  "length": 40,
+  "widthLeft": 10,
+  "widthRight": 10,
+  "bendAngle": 0,
+  "bendDirection": 0
+ },
+ "outline": {
+  "left": {
+   "width": [
+    [0, 1],
+    [1, 1]
+   ],
+   "sweep": [
+    [0, 0],
+    [1, 0]
+   ]
+  },
+  "right": {
+   "width": [
+    [0, 1],
+    [1, 1]
+   ],
+   "sweep": [
+    [0, 0],
+    [1, 0]
+   ]
+  }
+ },
+ "stem": null,
+ "landmarks": [
+  {
+   "id": "start",
+   "name": "Start",
+   "color": "#7a4b2a",
+   "address": {
+    "region": "blade",
+    "side": "M",
+    "u": 0,
+    "v": 0
+   }
+  },
+  {
+   "id": "end",
+   "name": "End",
+   "color": "#d1495b",
+   "address": {
+    "region": "blade",
+    "side": "M",
+    "u": 1,
+    "v": 0
+   }
+  },
+  {
+   "id": "centre",
+   "name": "Centre",
+   "color": "#edae49",
+   "address": {
+    "region": "blade",
+    "side": "M",
+    "u": 0.5,
+    "v": 0
+   }
+  },
+  {
+   "id": "left",
+   "name": "Left edge",
+   "color": "#66a182",
+   "address": {
+    "region": "blade",
+    "side": "L",
+    "u": 0.5,
+    "v": 1
+   }
+  },
+  {
+   "id": "right",
+   "name": "Right edge",
+   "color": "#2e86ab",
+   "address": {
+    "region": "blade",
+    "side": "R",
+    "u": 0.5,
+    "v": -1
+   }
+  }
+ ],
+ "sampling": {
+  "spacing": 1,
+  "refine": true,
+  "maxVertices": 120000,
+  "scale": 1,
+  "samplesAcross": 12
+ }
+}

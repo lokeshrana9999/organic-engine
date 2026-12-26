@@ -1,0 +1,1209 @@
+{
+ "generatedBy": "node scripts/sweeps.mjs",
+ "kind": "sampled observations; nothing is claimed about values between the samples",
+ "seed": 20240611,
+ "seconds": 331.2,
+ "workers": 3,
+ "cases": 372,
+ "total": {
+  "poses": 3668,
+  "ok": 3648,
+  "infeasible": 13,
+  "numerical": 7,
+  "unverified": 0,
+  "invalid": 0,
+  "skipped": 0,
+  "crashed": 0
+ },
+ "groups": {
+  "scalar-101": {
+   "poses": 2424,
+   "ok": 2422,
+   "infeasible": 2,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0
+  },
+  "scalar-other-petals": {
+   "poses": 528,
+   "ok": 528,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0
+  },
+  "paired-extremes": {
+   "poses": 336,
+   "ok": 323,
+   "infeasible": 11,
+   "numerical": 2,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0
+  },
+  "mixed-half-range": {
+   "poses": 180,
+   "ok": 179,
+   "infeasible": 0,
+   "numerical": 1,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0
+  },
+  "mixed-full-range": {
+   "poses": 180,
+   "ok": 176,
+   "infeasible": 0,
+   "numerical": 4,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0
+  },
+  "refinement": {
+   "poses": 20,
+   "ok": 20,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0
+  }
+ },
+ "scalars": {
+  "opening": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00039,
+   "maxNeighbourPush": 1.4409,
+   "firstFailure": null
+  },
+  "lengthScale": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00082,
+   "maxNeighbourPush": 2.9188,
+   "firstFailure": null
+  },
+  "widthScale": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00052,
+   "maxNeighbourPush": 1.5392,
+   "firstFailure": null
+  },
+  "thickness": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00047,
+   "maxNeighbourPush": 1.5992,
+   "firstFailure": null
+  },
+  "sideBias": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00048,
+   "maxNeighbourPush": 1.4677,
+   "firstFailure": null
+  },
+  "cup": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00093,
+   "maxNeighbourPush": 2.8081,
+   "firstFailure": null
+  },
+  "edgeRoll": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00069,
+   "maxNeighbourPush": 3.0137,
+   "firstFailure": null
+  },
+  "tipCurl": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00048,
+   "maxNeighbourPush": 2.7996,
+   "firstFailure": null
+  },
+  "azimuthShift": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00053,
+   "maxNeighbourPush": 2.0257,
+   "firstFailure": null
+  },
+  "hold": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00049,
+   "maxNeighbourPush": 4.5355,
+   "firstFailure": null
+  },
+  "clearance": {
+   "poses": 202,
+   "ok": 200,
+   "infeasible": 2,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00056,
+   "maxNeighbourPush": 2.2681,
+   "firstFailure": {
+    "value": 0,
+    "code": "BASE_CROWDED",
+    "text": "R2P0 and R2P1 cross next to their fixed attachment strips, where nothing may move (36 triangle pairs)",
+    "witnessIds": [
+     "R2P0",
+     "R2P1"
+    ],
+    "expected": 0,
+    "observed": 0,
+    "reproduce": "node scripts/sweeps.mjs --case \"clearance@0#0\""
+   }
+  },
+  "apexLean.amount": {
+   "poses": 202,
+   "ok": 202,
+   "infeasible": 0,
+   "numerical": 0,
+   "unverified": 0,
+   "invalid": 0,
+   "skipped": 0,
+   "crashed": 0,
+   "returnMismatches": 0,
+   "maxSpineDriftPercent": 0.00064,
+   "maxNeighbourPush": 1.2811,
+   "firstFailure": null
+  }
+ },
+ "okResultsRecheckedForCrossings": 775,
+ "okResultsWithCrossing": 0,
+ "forwardBackMismatches": 0,
+ "maxSpineDriftPercent": 0.00123,
+ "thinnestShareOfRequestedThickness": {
+  "value": 0.47046,
+  "id": "mixed.43",
+  "note": "every sixth ok pose; coarse facets at sharp folds near the tip"
+ },
+ "continuity": {
+  "poses": 401,
+  "largestStepMm": 0.35409,
+  "largestChangeOfStepMm": 0.07856,
+  "atOpening": 0.15
+ },
+ "refinement": [
+  {
+   "id": "refine.default@0",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.56924,
+   "spineLengthDiffPercent": 0.00014,
+   "widthDiffPercent": 0.11451,
+   "areaDiffPercent": 0.09474
+  },
+  {
+   "id": "refine.default@0.05",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.47946,
+   "spineLengthDiffPercent": 0.00014,
+   "widthDiffPercent": 0.11721,
+   "areaDiffPercent": 0.09474
+  },
+  {
+   "id": "refine.default@0.3",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.21456,
+   "spineLengthDiffPercent": 0.00017,
+   "widthDiffPercent": 0.11516,
+   "areaDiffPercent": 0.07957
+  },
+  {
+   "id": "refine.default@0.6",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.19032,
+   "spineLengthDiffPercent": 0.00029,
+   "widthDiffPercent": 0.1147,
+   "areaDiffPercent": 0.04789
+  },
+  {
+   "id": "refine.default@1",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.19166,
+   "spineLengthDiffPercent": 0.0002,
+   "widthDiffPercent": 0.1147,
+   "areaDiffPercent": 0.04701
+  },
+  {
+   "id": "refine.long-curled@0",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.79279,
+   "spineLengthDiffPercent": 0.00071,
+   "widthDiffPercent": 0.11575,
+   "areaDiffPercent": 0.19029
+  },
+  {
+   "id": "refine.long-curled@0.05",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.71999,
+   "spineLengthDiffPercent": 0.00071,
+   "widthDiffPercent": 0.11502,
+   "areaDiffPercent": 0.19029
+  },
+  {
+   "id": "refine.long-curled@0.3",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.39147,
+   "spineLengthDiffPercent": 0.00019,
+   "widthDiffPercent": 0.11516,
+   "areaDiffPercent": 0.11231
+  },
+  {
+   "id": "refine.long-curled@0.6",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.19032,
+   "spineLengthDiffPercent": 0.00029,
+   "widthDiffPercent": 0.1147,
+   "areaDiffPercent": 0.06664
+  },
+  {
+   "id": "refine.long-curled@1",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.22366,
+   "spineLengthDiffPercent": 0.00027,
+   "widthDiffPercent": 0.1147,
+   "areaDiffPercent": 0.07757
+  },
+  {
+   "id": "refine.wide-rolled@0",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 1.06139,
+   "spineLengthDiffPercent": 0.00041,
+   "widthDiffPercent": 0.12763,
+   "areaDiffPercent": 0.15065
+  },
+  {
+   "id": "refine.wide-rolled@0.05",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.84186,
+   "spineLengthDiffPercent": 0.00016,
+   "widthDiffPercent": 0.12902,
+   "areaDiffPercent": 0.10442
+  },
+  {
+   "id": "refine.wide-rolled@0.3",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.21456,
+   "spineLengthDiffPercent": 0.00018,
+   "widthDiffPercent": 0.12988,
+   "areaDiffPercent": 0.07957
+  },
+  {
+   "id": "refine.wide-rolled@0.6",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.22964,
+   "spineLengthDiffPercent": 0.00029,
+   "widthDiffPercent": 0.12932,
+   "areaDiffPercent": 0.04789
+  },
+  {
+   "id": "refine.wide-rolled@1",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.23066,
+   "spineLengthDiffPercent": 0.00033,
+   "widthDiffPercent": 0.12865,
+   "areaDiffPercent": 0.0509
+  },
+  {
+   "id": "refine.thick-cupped@0",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.82994,
+   "spineLengthDiffPercent": 0.00037,
+   "widthDiffPercent": 0.11656,
+   "areaDiffPercent": 0.17037
+  },
+  {
+   "id": "refine.thick-cupped@0.05",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.7616,
+   "spineLengthDiffPercent": 0.00037,
+   "widthDiffPercent": 0.11637,
+   "areaDiffPercent": 0.17037
+  },
+  {
+   "id": "refine.thick-cupped@0.3",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.28981,
+   "spineLengthDiffPercent": 0.00025,
+   "widthDiffPercent": 0.11516,
+   "areaDiffPercent": 0.13031
+  },
+  {
+   "id": "refine.thick-cupped@0.6",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.23121,
+   "spineLengthDiffPercent": 0.0004,
+   "widthDiffPercent": 0.1147,
+   "areaDiffPercent": 0.16628
+  },
+  {
+   "id": "refine.thick-cupped@1",
+   "baseline": "ok",
+   "doubled": "ok",
+   "sameVerdict": true,
+   "doubledMessage": null,
+   "trianglesBaseline": 43296,
+   "trianglesDoubled": 168288,
+   "maxVertexDeviation": 0.29337,
+   "spineLengthDiffPercent": 0.00042,
+   "widthDiffPercent": 0.1147,
+   "areaDiffPercent": 0.40146
+  }
+ ],
+ "firstFailure": {
+  "id": "clearance@0#0",
+  "group": "scalar-101",
+  "value": 0,
+  "dir": "forward",
+  "status": "infeasible",
+  "code": "BASE_CROWDED",
+  "text": "R2P0 and R2P1 cross next to their fixed attachment strips, where nothing may move (36 triangle pairs)",
+  "ids": [
+   "R2P0",
+   "R2P1"
+  ],
+  "at": {
+   "s": 0.0714,
+   "point": [
+    2.2988,
+    2.4426,
+    5.5121
+   ]
+  },
+  "expected": 0,
+  "observed": 0,
+  "change": {
+   "opening": 0,
+   "clearance": 0
+  },
+  "reproduce": "node scripts/sweeps.mjs --case \"clearance@0#0\""
+ },
+ "failures": [
+  {
+   "id": "clearance@0#0",
+   "group": "scalar-101",
+   "value": 0,
+   "dir": "forward",
+   "status": "infeasible",
+   "code": "BASE_CROWDED",
+   "text": "R2P0 and R2P1 cross next to their fixed attachment strips, where nothing may move (36 triangle pairs)",
+   "ids": [
+    "R2P0",
+    "R2P1"
+   ],
+   "at": {
+    "s": 0.0714,
+    "point": [
+     2.2988,
+     2.4426,
+     5.5121
+    ]
+   },
+   "expected": 0,
+   "observed": 0,
+   "change": {
+    "opening": 0,
+    "clearance": 0
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"clearance@0#0\""
+  },
+  {
+   "id": "pair.lengthScale=1.3.cup=-35",
+   "group": "paired-extremes",
+   "value": 0,
+   "status": "infeasible",
+   "code": "TIP_TRAPPED",
+   "text": "the tip of R1P2 is trapped at 87% of the length: R1P4 would have to move 5.22 mm, the budget is 5 mm, and R1P3 lies on the other side",
+   "ids": [
+    "R1P2",
+    "R1P4",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.8678,
+    "point": [
+     -1.5031,
+     -7.9652,
+     26.1565
+    ]
+   },
+   "expected": 0.06,
+   "observed": -0.1552,
+   "change": {
+    "opening": 0,
+    "petals": {
+     "R1P2": {
+      "lengthScale": 1.3,
+      "cup": -35
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.lengthScale=1.3.cup=-35\""
+  },
+  {
+   "id": "pair.lengthScale=1.3.cup=35",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 5.69 mm of displacement at 74% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.7386,
+    "point": [
+     -12.6803,
+     3.8308,
+     21.9084
+    ]
+   },
+   "expected": 0.06,
+   "observed": -0.6256,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "lengthScale": 1.3,
+      "cup": 35
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.lengthScale=1.3.cup=35\""
+  },
+  {
+   "id": "pair.lengthScale=1.3.edgeRoll=-45",
+   "group": "paired-extremes",
+   "value": 0,
+   "status": "infeasible",
+   "code": "TIP_TRAPPED",
+   "text": "the tip of R1P2 is trapped at 85% of the length: R1P6 would have to move 5.01 mm, the budget is 5 mm, and R1P3 lies on the other side",
+   "ids": [
+    "R1P2",
+    "R1P6",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.8472,
+    "point": [
+     7.9919,
+     0.8543,
+     25.9691
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0.0485,
+   "change": {
+    "opening": 0,
+    "petals": {
+     "R1P2": {
+      "lengthScale": 1.3,
+      "edgeRoll": -45
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.lengthScale=1.3.edgeRoll=-45\""
+  },
+  {
+   "id": "pair.lengthScale=1.3.edgeRoll=45",
+   "group": "paired-extremes",
+   "value": 0,
+   "status": "infeasible",
+   "code": "TIP_TRAPPED",
+   "text": "the tip of R1P2 is trapped at 87% of the length: R1P5 would have to move 5.46 mm, the budget is 5 mm, and R1P3 lies on the other side",
+   "ids": [
+    "R1P2",
+    "R1P5",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.8678,
+    "point": [
+     5.316,
+     -6.3852,
+     26.2546
+    ]
+   },
+   "expected": 0.06,
+   "observed": -0.3969,
+   "change": {
+    "opening": 0,
+    "petals": {
+     "R1P2": {
+      "lengthScale": 1.3,
+      "edgeRoll": 45
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.lengthScale=1.3.edgeRoll=45\""
+  },
+  {
+   "id": "pair.widthScale=1.3.cup=35",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 5.98 mm of displacement at 76% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.7634,
+    "point": [
+     -12.9512,
+     1.0149,
+     21.3498
+    ]
+   },
+   "expected": 0.06,
+   "observed": -0.9247,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "widthScale": 1.3,
+      "cup": 35
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.widthScale=1.3.cup=35\""
+  },
+  {
+   "id": "pair.thickness=0.2.cup=35",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 5.07 mm of displacement at 64% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.6382,
+    "point": [
+     -10.635,
+     1.9798,
+     18.792
+    ]
+   },
+   "expected": 0.06,
+   "observed": -0.0135,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "thickness": 0.2,
+      "cup": 35
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.thickness=0.2.cup=35\""
+  },
+  {
+   "id": "pair.thickness=1.cup=35",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 5 mm of displacement at 74% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.7386,
+    "point": [
+     -12.2677,
+     2.6762,
+     20.5177
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0.056,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "thickness": 1,
+      "cup": 35
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.thickness=1.cup=35\""
+  },
+  {
+   "id": "pair.thickness=0.2.edgeRoll=45",
+   "group": "paired-extremes",
+   "value": 0.35,
+   "status": "numerical-failure",
+   "code": "FIT_UNRESOLVED",
+   "text": "R1P3 and R1P3 still cross after 4 repair rounds although the displacement budget is not used up (14 triangle pairs); this is not a proof that the request cannot fit",
+   "ids": [
+    "R1P3",
+    "R1P3"
+   ],
+   "at": {
+    "s": 1,
+    "point": [
+     -7.8252,
+     -0.0737,
+     30.1415
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0,
+   "change": {
+    "opening": 0.35,
+    "petals": {
+     "R1P2": {
+      "thickness": 0.2,
+      "edgeRoll": 45
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.thickness=0.2.edgeRoll=45\""
+  },
+  {
+   "id": "pair.thickness=1.edgeRoll=45",
+   "group": "paired-extremes",
+   "value": 0.35,
+   "status": "numerical-failure",
+   "code": "FIT_UNRESOLVED",
+   "text": "R1P3 and R1P3 still cross after 4 repair rounds although the displacement budget is not used up (10 triangle pairs); this is not a proof that the request cannot fit",
+   "ids": [
+    "R1P3",
+    "R1P3"
+   ],
+   "at": {
+    "s": 1,
+    "point": [
+     -7.1347,
+     0.073,
+     30.1638
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0,
+   "change": {
+    "opening": 0.35,
+    "petals": {
+     "R1P2": {
+      "thickness": 1,
+      "edgeRoll": 45
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.thickness=1.edgeRoll=45\""
+  },
+  {
+   "id": "pair.sideBias=1.cup=35",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 6.02 mm of displacement at 79% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.7853,
+    "point": [
+     -13.4222,
+     1.0165,
+     21.6757
+    ]
+   },
+   "expected": 0.06,
+   "observed": -0.9624,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "sideBias": 1,
+      "cup": 35
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.sideBias=1.cup=35\""
+  },
+  {
+   "id": "pair.cup=35.edgeRoll=-45",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 5.63 mm of displacement at 74% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.7386,
+    "point": [
+     -11.1958,
+     2.6514,
+     20.3429
+    ]
+   },
+   "expected": 0.06,
+   "observed": -0.5693,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "cup": 35,
+      "edgeRoll": -45
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.cup=35.edgeRoll=-45\""
+  },
+  {
+   "id": "pair.cup=35.tipCurl=-60",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 5.04 mm of displacement at 64% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.6382,
+    "point": [
+     -10.5569,
+     1.9798,
+     18.8507
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0.0184,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "cup": 35,
+      "tipCurl": -60
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.cup=35.tipCurl=-60\""
+  },
+  {
+   "id": "pair.cup=35.tipCurl=60",
+   "group": "paired-extremes",
+   "value": 1,
+   "status": "infeasible",
+   "code": "NO_ROOM",
+   "text": "R1P2 and R1P3 need 5.04 mm of displacement at 64% of the length; the budget is 5 mm",
+   "ids": [
+    "R1P2",
+    "R1P3"
+   ],
+   "at": {
+    "s": 0.6382,
+    "point": [
+     -10.5569,
+     1.9798,
+     18.8507
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0.0184,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R1P2": {
+      "cup": 35,
+      "tipCurl": 60
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"pair.cup=35.tipCurl=60\""
+  },
+  {
+   "id": "mixed.11",
+   "group": "mixed-full-range",
+   "value": 0,
+   "status": "numerical-failure",
+   "code": "FIT_UNRESOLVED",
+   "text": "R1P2 and R1P2 still cross after 4 repair rounds although the displacement budget is not used up (3 triangle pairs); this is not a proof that the request cannot fit",
+   "ids": [
+    "R1P2",
+    "R1P2"
+   ],
+   "at": {
+    "s": 0.9286,
+    "point": [
+     -2.5159,
+     3.7877,
+     27.634
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0,
+   "change": {
+    "opening": 0,
+    "petals": {
+     "R1P6": {
+      "thickness": 0.549,
+      "cup": 21.874,
+      "edgeRoll": -36.622,
+      "tipCurl": -29.44
+     },
+     "R2P3": {
+      "cup": -30.571
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"mixed.11\""
+  },
+  {
+   "id": "mixed.11",
+   "group": "mixed-full-range",
+   "value": 0.3,
+   "status": "numerical-failure",
+   "code": "FIT_UNRESOLVED",
+   "text": "R1P0 and R1P0 still cross after 4 repair rounds although the displacement budget is not used up (34 triangle pairs); this is not a proof that the request cannot fit",
+   "ids": [
+    "R1P0",
+    "R1P0"
+   ],
+   "at": {
+    "s": 0.9643,
+    "point": [
+     6.3752,
+     3.1123,
+     28.441
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0,
+   "change": {
+    "opening": 0.3,
+    "petals": {
+     "R1P6": {
+      "thickness": 0.549,
+      "cup": 21.874,
+      "edgeRoll": -36.622,
+      "tipCurl": -29.44
+     },
+     "R2P3": {
+      "cup": -30.571
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"mixed.11\""
+  },
+  {
+   "id": "mixed.25",
+   "group": "mixed-full-range",
+   "value": 1,
+   "status": "numerical-failure",
+   "code": "FIT_UNRESOLVED",
+   "text": "R2P4 and R2P4 still cross after 4 repair rounds although the displacement budget is not used up (5 triangle pairs); this is not a proof that the request cannot fit",
+   "ids": [
+    "R2P4",
+    "R2P4"
+   ],
+   "at": {
+    "s": 0.9286,
+    "point": [
+     -11.8895,
+     2.262,
+     21.8464
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R2P8": {
+      "thickness": 0.212,
+      "cup": -2.653
+     },
+     "R2P5": {
+      "lengthScale": 1.066,
+      "widthScale": 0.925,
+      "sideBias": -0.692,
+      "edgeRoll": 36.58,
+      "azimuthShift": -7.733
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"mixed.25\""
+  },
+  {
+   "id": "mixed.117",
+   "group": "mixed-full-range",
+   "value": 1,
+   "status": "numerical-failure",
+   "code": "FIT_UNRESOLVED",
+   "text": "R2P5 and R2P5 still cross after 4 repair rounds although the displacement budget is not used up (3 triangle pairs); this is not a proof that the request cannot fit",
+   "ids": [
+    "R2P5",
+    "R2P5"
+   ],
+   "at": {
+    "s": 0.8571,
+    "point": [
+     -8.3009,
+     -6.2428,
+     19.3554
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0,
+   "change": {
+    "opening": 1,
+    "petals": {
+     "R2P4": {
+      "lengthScale": 0.87,
+      "cup": 25.519,
+      "edgeRoll": -40.947
+     },
+     "R2P8": {
+      "lengthScale": 0.711,
+      "cup": 19.562
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"mixed.117\""
+  },
+  {
+   "id": "mixed.118",
+   "group": "mixed-half-range",
+   "value": 0.3,
+   "status": "numerical-failure",
+   "code": "FIT_UNRESOLVED",
+   "text": "R1P6 and R1P6 still cross after 4 repair rounds although the displacement budget is not used up (4 triangle pairs); this is not a proof that the request cannot fit",
+   "ids": [
+    "R1P6",
+    "R1P6"
+   ],
+   "at": {
+    "s": 0.9643,
+    "point": [
+     5.0462,
+     -2.6276,
+     29.7636
+    ]
+   },
+   "expected": 0.06,
+   "observed": 0,
+   "change": {
+    "opening": 0.3,
+    "petals": {
+     "R1P0": {
+      "widthScale": 0.879,
+      "sideBias": 0.415,
+      "edgeRoll": 20.963
+     },
+     "R0P4": {
+      "widthScale": 1.08,
+      "thickness": 0.536,
+      "edgeRoll": 13.762,
+      "tipCurl": -3.935,
+      "azimuthShift": -7.719
+     },
+     "R2P4": {
+      "lengthScale": 1.068,
+      "cup": 1.297
+     }
+    }
+   },
+   "reproduce": "node scripts/sweeps.mjs --case \"mixed.118\""
+  }
+ ]
+}

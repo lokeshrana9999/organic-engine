@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duct routing studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./studio/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<header class="topbar">
+  <h1>Duct routing studio</h1>
+  <div id="commands" class="commands"></div>
+</header>
+<nav id="review" class="review" aria-label="Review sequence"></nav>
+<main class="bench">
+  <section id="view" class="view" aria-label="Whole route in 3D"></section>
+  <section id="results" class="results" aria-label="Locks and results"></section>
+  <section id="elevation" class="panel" aria-label="Elevation"></section>
+  <section id="plot" class="panel" aria-label="Station plot"></section>
+</main>
+<aside id="inspector" class="inspector" aria-label="Inspector"></aside>
+<footer class="foot">
+  <p id="notice" role="status" aria-live="polite"></p>
+  <p>Software test targets only. Nothing here states wall thickness, flow, pressure or structural behaviour. du = design unit.</p>
+</footer>
+<dialog id="compare" class="compare" aria-labelledby="compare-title"></dialog>
+<script type="module" src="./studio/main.js"></script>
+</body>
+</html>

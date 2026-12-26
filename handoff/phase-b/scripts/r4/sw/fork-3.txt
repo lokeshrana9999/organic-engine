@@ -1,0 +1,1 @@
+# fork 3 ball f/r 1 R/r 1.83 lean 57 declared 2.20; exact normal turns 52.989,3.828,0.385,0.039 deg over .03,.01,.001,.0001 f; least bend radius 0.03 f; NOT SMOOTH

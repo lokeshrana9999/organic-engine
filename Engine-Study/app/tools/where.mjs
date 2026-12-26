@@ -1,0 +1,12 @@
+// node tools/where.mjs stance opening [pairFilter] [fidelity]: where crossings sit, in leaf coordinates (u along, v across) and space
+import { solve } from '../src/core/model.js'; import { defaultRecipe, STANCES } from '../src/core/recipe.js'; import { scanCrossings } from '../src/check/crossings.js';
+const [,, st = 'rest', as = '0', filter = '', f = 1, extra = '{}'] = process.argv;
+for (const a of as.split(',')) {
+  const r = defaultRecipe(); Object.assign(r.pose, STANCES[st]); r.fidelity = +f; r.active.opening = +a; const ex = JSON.parse(extra); for (const k in ex) { const p = k.split('.'); let o = r; while (p.length > 1) o = o[p.shift()]; o[p[0]] = ex[k]; }
+  const m = solve(r); console.log('==', st, a, m.status, m.issues.map((q) => q.code).join()); if (!m.X) continue;
+  const at = new Map(); for (const [id, L] of Object.entries(m.T.leaves)) for (let k = 0; k <= L.rows; k++) { L.front[k].forEach((v, j) => at.set(v, [id, k / L.rows, 2 * j / L.cols[k] - 1])); L.back[k].forEach((v, j) => at.has(v) || at.set(v, [id, k / L.rows, 2 * j / L.cols[k] - 1])); }
+  m.T.shelter.forEach((R, k) => R.forEach((v, j) => at.set(v, ['sh', k / m.T.rowsOf.SR, j / m.T.M]))); m.T.wall.forEach((R, k) => R.forEach((v, j) => at.set(v, ['wall', k / m.T.nW, j / m.T.M]))); m.T.rim.forEach((R, k) => R.forEach((v, j) => at.set(v, ['rim', k / 9, j / m.T.M]))); m.T.bed.forEach((R, k) => R.forEach((v, j) => at.has(v) || at.set(v, ['bed', k / m.T.nBed, j / m.T.M])));
+  const c = scanCrossings(m.X, m.T.triangles, m.T.materials, { witnesses: 4000 });
+  for (const p of c.pairs) { if (filter && !p.pair.includes(filter)) continue; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], S = new Map(); for (const w of p.witnesses) { w.point.forEach((x, d) => { lo[d] = Math.min(lo[d], x); hi[d] = Math.max(hi[d], x); }); w.triangles.forEach((t, i) => { for (let k = 0; k < 3; k++) { const q = at.get(m.T.triangles[3 * t + k]); if (!q) continue; const key = i + q[0]; const e = S.get(key) ?? [1, 0, 1, -1]; e[0] = Math.min(e[0], q[1]); e[1] = Math.max(e[1], q[1]); e[2] = Math.min(e[2], q[2]); e[3] = Math.max(e[3], q[2]); S.set(key, e); } }); }
+    console.log(p.pair.padEnd(10), String(p.count).padStart(4), `x ${lo[0].toFixed(0)}..${hi[0].toFixed(0)} y ${lo[1].toFixed(0)}..${hi[1].toFixed(0)} z ${lo[2].toFixed(0)}..${hi[2].toFixed(0)}`, [...S].map(([k, e]) => `${k} u${e[0].toFixed(2)}-${e[1].toFixed(2)} v${e[2].toFixed(2)}..${e[3].toFixed(2)}`).join(' | ')); }
+}

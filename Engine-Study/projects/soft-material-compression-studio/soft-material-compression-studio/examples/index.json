@@ -1,0 +1,89 @@
+{
+  "schema": "smcs.examples/1",
+  "cases": [
+    {
+      "file": "1-calibration.json",
+      "fixture": "../fixtures/rectangular-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "Uniform 25% height cut, equal in-plane growth"
+    },
+    {
+      "file": "2-centre-pad.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "Pad at the centre to 30%"
+    },
+    {
+      "file": "2-offset-pad.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "The same pad off-centre; the pattern moves with it"
+    },
+    {
+      "file": "3-left-stop.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "Broad plate with a stop 5 mm from the left side"
+    },
+    {
+      "file": "3-closed-box.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "infeasible",
+      "code": "enclosure-bound",
+      "note": "Four stops leave less room than the sample needs"
+    },
+    {
+      "file": "4-tilted-bar.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "Narrow bar, 15° tilt, half the height"
+    },
+    {
+      "file": "4-hidden-pinch.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "infeasible",
+      "code": "thickness-bound",
+      "note": "A tilted plate edge comes closer to the support than allowed"
+    },
+    {
+      "file": "4-damaged-mesh.json",
+      "fixture": "../fixtures/rounded-block-damaged.json",
+      "expected": "invalid-input",
+      "code": "mesh-closed",
+      "note": "One triangle is missing; no volume can be stated"
+    },
+    {
+      "file": "5-release.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "Fully lifted press in reversible mode"
+    },
+    {
+      "file": "5-residual.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "Lifted press with 20% of the stroke retained"
+    },
+    {
+      "file": "5-pear-transfer.json",
+      "fixture": "../fixtures/pear.json",
+      "expected": "ok",
+      "code": null,
+      "note": "The centre pad motion on the pear"
+    },
+    {
+      "file": "6-compressible.json",
+      "fixture": "../fixtures/rounded-block.json",
+      "expected": "ok",
+      "code": null,
+      "note": "Compressible mode with a target of 85% volume"
+    }
+  ]
+}

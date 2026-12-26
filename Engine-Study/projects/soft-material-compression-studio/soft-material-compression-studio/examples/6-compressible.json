@@ -1,0 +1,43 @@
+{
+  "schema": "smcs.request/1",
+  "model": "localized",
+  "compression": 0.3,
+  "press": {
+    "type": "broad",
+    "x": 0,
+    "y": 0,
+    "tiltDeg": 0,
+    "width": 100,
+    "softness": 4
+  },
+  "spread": 0,
+  "base": "pinned",
+  "stops": {
+    "left": {
+      "enabled": false,
+      "gap": 0
+    },
+    "right": {
+      "enabled": false,
+      "gap": 0
+    },
+    "front": {
+      "enabled": false,
+      "gap": 0
+    },
+    "back": {
+      "enabled": false,
+      "gap": 0
+    }
+  },
+  "volume": {
+    "mode": "compressible",
+    "targetRatio": 0.85
+  },
+  "recovery": {
+    "mode": "reversible",
+    "set": 0
+  },
+  "phase": 1,
+  "minThickness": 1
+}

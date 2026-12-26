@@ -1,0 +1,9 @@
+{
+  ok: 103,
+  'infeasible:overstretched': 70,
+  'infeasible:margin-clip': 31,
+  'numerical-failure:clip-between-stations': 25,
+  'infeasible:support-clip': 10,
+  'unverified:check-incomplete': 10,
+  'infeasible:margin-blocked': 1
+} { ok: 103, over: 0, worst: 0 }

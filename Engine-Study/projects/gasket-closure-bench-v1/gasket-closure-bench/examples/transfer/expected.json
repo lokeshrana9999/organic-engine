@@ -1,0 +1,156 @@
+{
+  "schema": "gasket-closure-transfer-expected",
+  "version": "1.0.0",
+  "note": "Written from the construction in transfer/generate-transfer.mjs, not from detector output. Lengths along the seam count along the station polyline.",
+  "cases": [
+    {
+      "id": "corner-closed",
+      "file": "corner-closed.json",
+      "parameters": {
+        "variant": "closed",
+        "scale": 1,
+        "seed": 20251
+      },
+      "expected": {
+        "verdict": "closed",
+        "path": "sealed",
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "defect": null,
+        "reason": "Both sides use the same mating sheet over the whole strip, with different exact subdivisions."
+      }
+    },
+    {
+      "id": "corner-defect",
+      "file": "corner-defect.json",
+      "parameters": {
+        "variant": "defect",
+        "scale": 1,
+        "seed": 20251
+      },
+      "expected": {
+        "verdict": "open",
+        "path": "leak",
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "reason": "Side A is lifted by 0.003 on one row at the middle of the corner and returns to the sheet 0.006 to either side. The slit crosses the whole contact strip.",
+        "defect": {
+          "kind": "open",
+          "s": [
+            0.6523246338171443,
+            0.6643382671883351
+          ],
+          "tol": 0.0002,
+          "width": 0.012013633371190768
+        }
+      }
+    },
+    {
+      "id": "corner-defect-x100",
+      "file": "corner-defect-x100.json",
+      "parameters": {
+        "variant": "defect",
+        "scale": 100,
+        "seed": 20251
+      },
+      "expected": {
+        "verdict": "open",
+        "path": "leak",
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "reason": "Side A is lifted by 0.003 on one row at the middle of the corner and returns to the sheet 0.006 to either side. The slit crosses the whole contact strip. All lengths are 100 times larger.",
+        "defect": {
+          "kind": "open",
+          "s": [
+            65.23246338171444,
+            66.43382671883352
+          ],
+          "tol": 0.02,
+          "width": 1.2013633371190764
+        }
+      }
+    },
+    {
+      "id": "corner-hairline",
+      "file": "corner-hairline.json",
+      "parameters": {
+        "variant": "hairline",
+        "scale": 1,
+        "seed": 20251
+      },
+      "expected": {
+        "verdict": "open",
+        "path": "leak",
+        "codes": [
+          "sub-tolerance-gap"
+        ],
+        "endpoints": {
+          "start": true,
+          "end": true
+        },
+        "defect": {
+          "kind": "open",
+          "s": [
+            0.5481913296074858,
+            0.7682861687975485
+          ],
+          "tol": 0.0002,
+          "width": 0.22009483919006267
+        },
+        "reason": "All contact nodes of side A inside the region are lifted by 5e-7. That is below the uncertainty of 5e-6 but a positive gap in exact coordinates."
+      }
+    },
+    {
+      "id": "corner-hairline-measured",
+      "file": "corner-hairline.json",
+      "parameters": {
+        "variant": "hairline",
+        "scale": 1,
+        "seed": 20251
+      },
+      "policy": {
+        "mode": "measured"
+      },
+      "expected": {
+        "verdict": "unresolved",
+        "path": "unresolved",
+        "codes": [
+          "sub-tolerance"
+        ],
+        "defect": null,
+        "reason": "The same file read as measured data: a gap of 5e-7 lies inside the uncertainty of 5e-6, so it is neither contact nor a proven gap."
+      }
+    },
+    {
+      "id": "corner-crossing",
+      "file": "corner-crossing.json",
+      "parameters": {
+        "variant": "crossing",
+        "scale": 1,
+        "seed": 20251
+      },
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "transversal"
+        ],
+        "defect": {
+          "kind": "crossing",
+          "s": [
+            0.6523246338171443,
+            0.6643382671883351
+          ],
+          "tol": 0.0002,
+          "width": 0.012013633371190768
+        },
+        "reason": "On the middle row the rims of side A are lifted by 0.004 while its inner nodes are pushed 0.004 below the sheet. The faces between them cut through side B."
+      }
+    }
+  ]
+}

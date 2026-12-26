@@ -1,0 +1,31 @@
+{
+  "name": "flower-bud-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Botanical animation editor for flowers that open from a compact bud and return to the same bud",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./src/core/index.js"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "verify": "node verify/cli.mjs",
+    "test": "node --test tests/",
+    "examples": "node scripts/gen-examples.mjs",
+    "bundle": "node scripts/bundle-standalone.mjs",
+    "test:browser": "node scripts/browser-test.mjs",
+    "test:embed": "node scripts/embed-test.mjs",
+    "transfer": "node scripts/transfer-check.mjs",
+    "review": "node scripts/review-cases.mjs",
+    "sweeps": "node scripts/sweeps.mjs",
+    "bench": "node scripts/bench.mjs",
+    "film": "node scripts/film-sequence.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

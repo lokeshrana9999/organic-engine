@@ -1,0 +1,11 @@
+{"name":"between","o":0.025,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":6.58}
+{"name":"between","o":0.125,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":2.56}
+{"name":"between","o":0.225,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"between","o":0.325,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"between","o":0.425,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"between","o":0.525,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"between","o":0.625,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"between","o":0.725,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"between","o":0.825,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"between","o":0.925,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"fine","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}

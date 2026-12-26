@@ -1,0 +1,71 @@
+  case 6: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 6: unverified 'branch' gave no distance for 1232 points of the leaf. off NaN
+  case 12: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 12: unverified 'branch' gave no distance for 1952 points of the leaf. off NaN
+  case 22: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 22: unverified 'branch' gave no distance for 1536 points of the leaf. off NaN
+  case 58: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 58: unverified 'branch' gave no distance for 2064 points of the leaf. off NaN
+  case 61: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 61: unverified 'branch' gave no distance for 768 points of the leaf. off NaN
+  case 66: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 66: unverified 'branch' gave no distance for 1888 points of the leaf. off NaN
+  case 67: ok/ -> ok/ off 2.624e-5; the study against itself at +-1e-11, +-1e-10 mm: 2.3e-11 9.5e-11 2.1e-10 1.7e-10
+  tube case 67: ok  off 2.624e-5
+  case 72: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 72: unverified 'branch' gave no distance for 1424 points of the leaf. off NaN
+  case 87: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 87: unverified 'branch' gave no distance for 1088 points of the leaf. off NaN
+  case 112: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 112: unverified 'branch' gave no distance for 1808 points of the leaf. off NaN
+  case 143: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 143: unverified 'branch' gave no distance for 2064 points of the leaf. off NaN
+  case 150: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 150: unverified 'branch' gave no distance for 1184 points of the leaf. off NaN
+  case 173: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 173: unverified 'branch' gave no distance for 880 points of the leaf. off NaN
+  case 181: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 181: unverified 'branch' gave no distance for 1792 points of the leaf. off NaN
+  case 192: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 192: unverified 'branch' gave no distance for 1472 points of the leaf. off NaN
+  case 204: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 204: unverified 'branch' gave no distance for 1728 points of the leaf. off NaN
+  case 206: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 206: unverified 'branch' gave no distance for 2240 points of the leaf. off NaN
+  case 218: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 218: unverified 'branch' gave no distance for 1520 points of the leaf. off NaN
+  case 228: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 228: unverified 'branch' gave no distance for 1552 points of the leaf. off NaN
+  tube case 233: ok  off 1.277e-1
+  case 235: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 235: unverified 'branch' gave no distance for 1200 points of the leaf. off NaN
+  case 240: ok/ -> unverified/check-incomplete off NaN; the study against itself at +-1e-11, +-1e-10 mm: NaN NaN NaN NaN
+  tube case 240: unverified 'branch' gave no distance for 1680 points of the leaf. off NaN
+file:///E:/projects/personal/engine/src/carriers/input.ts:177
+      throw new IssueError({
+            ^
+
+IssueError: u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+    at checkAddress (file:///E:/projects/personal/engine/src/carriers/input.ts:177:13)
+    at LeafCarrier.evaluate (file:///E:/projects/personal/engine/src/solvers/leaf/carrier.ts:74:20)
+    at placeAt (file:///E:/projects/personal/engine/src/solvers/leaf/index.ts:87:18)
+    at Module.makeLeaf (file:///E:/projects/personal/engine/src/solvers/leaf/index.ts:100:159)
+    at file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/round.ts:24:25
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  issue: {
+    code: 'address-out-of-range',
+    parts: [ 'leaf' ],
+    observed: -1.1102230246251565e-16,
+    limit: 0,
+    unit: 'ratio',
+    message: "u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1."
+  }
+}
+
+Node.js v24.19.0
+
+real	1m36.938s
+user	0m0.046s
+sys	0m0.031s

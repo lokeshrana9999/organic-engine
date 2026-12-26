@@ -1,0 +1,4 @@
+{"name":"grid 10x6","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":28254,"cross":0,"who":[],"gap":0.0695,"base":0,"baseBare":0,"r0":11.8245,"r1":12.7752,"growth":8.04,"withRelief":8.67,"checker":true,"pairs":0,"failed":[]}
+{"name":"grid 10x6","o":0.15,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":6047,"cross":0,"who":[],"gap":0.0695,"base":0,"baseBare":0,"r0":12.2586,"r1":13.0787,"growth":6.69,"withRelief":6.71,"checker":true,"pairs":0,"failed":[]}
+{"name":"grid 48x20","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":26950,"cross":0,"who":[],"gap":0.0567,"base":0,"baseBare":0,"r0":11.0402,"r1":12.0245,"growth":8.92,"withRelief":9.8,"checker":true,"pairs":0,"failed":[]}
+{"name":"grid 48x20","o":0.15,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":7783,"cross":0,"who":[],"gap":0.0567,"base":0,"baseBare":0,"r0":12.192,"r1":12.5198,"growth":2.69,"withRelief":3.41,"checker":true,"pairs":0,"failed":[]}

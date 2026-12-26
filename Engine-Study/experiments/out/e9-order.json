@@ -1,0 +1,46 @@
+{
+ "A": {
+  "clay": "ok",
+  "verts": 20128,
+  "mountCount": 128,
+  "distinctStations": 337,
+  "tries": [
+   {
+    "rev": 0,
+    "flip": 0,
+    "status": "rejected",
+    "code": "WINDING_FLIPPED",
+    "msg": "Loop \"mount\" runs clockwise about the downstream axis."
+   },
+   {
+    "rev": 1,
+    "flip": 0,
+    "status": "infeasible",
+    "code": "PASSAGE_BLOCKED",
+    "msg": "No single open passage runs from the aperture to the outlet."
+   },
+   {
+    "rev": 0,
+    "flip": 1,
+    "status": "rejected",
+    "code": "WINDING_FLIPPED",
+    "msg": "Loop \"mount\" runs clockwise about the downstream axis."
+   },
+   {
+    "rev": 1,
+    "flip": 1,
+    "status": "rejected",
+    "code": "WINDING_FLIPPED",
+    "msg": "All triangles of the tube face the wrong side: tube normals must point into the lumen."
+   }
+  ]
+ },
+ "B": {
+  "status": "ok",
+  "reliefAmplitudeError": 2.220446049250313e-15,
+  "heldRegionVertices": 704,
+  "heldRegionChange": 0,
+  "crossings": 0,
+  "maxRelief": 1.1999226678932884
+ }
+}

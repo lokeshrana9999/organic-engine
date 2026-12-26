@@ -1,0 +1,22 @@
+92000 unverified Straight lines between stations sag 0.050 mm into 'sup'.
+92004 unverified Straight lines between stations sag 0.033 mm into 'sup'.
+92017 unverified Straight lines between stations sag 0.024 mm into 'sup'.
+92018 unverified Straight lines between stations sag 0.035 mm into 'sup'.
+92024 unverified Straight lines between stations sag 0.029 mm into 'sup'.
+92033 unverified Straight lines between stations sag 0.057 mm into 'sup'.
+92034 unverified Straight lines between stations sag 0.031 mm into 'sup'.
+92039 unverified Straight lines between stations sag 0.030 mm into 'sup'.
+92045 unverified Straight lines between stations sag 0.043 mm into 'sup'.
+{
+  'unverified:lattice-too-coarse': 9,
+  'infeasible:bend-too-tight': 11,
+  'infeasible:overstretched': 8,
+  ok: 21,
+  'infeasible:length-shortage': 1
+} {
+  cases: 50,
+  deepestOk: 0.012002809931334917,
+  over: 0,
+  judged: 0,
+  valid: 0
+}

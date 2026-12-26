@@ -1,0 +1,6 @@
+cones1 0 ok even  bound*k out 0.13 in 0.20 height*k 0.10 R0P4 back 0.07 0.88 | 0.6: true  | 0.3: true 
+cones1 0.22 ok even  bound*k out 0.12 in 0.20 height*k 0.11 R0P0 back 0.18 0.82 | 0.6: true  | 0.3: true 
+cones2 0 ok even  bound*k out 0.17 in 0.19 height*k 0.14 R0P1 back 0.72 0.88 | 0.6: true  | 0.3: true 
+cones2 0.22 ok even  bound*k out 0.08 in 0.19 height*k 0.07 R0P0 back 0.83 0.80 | 0.6: true  | 0.3: true 
+bumps1 0 ok local  bound*k out 0.76 in 0.39 height*k 0.59 R2P5 back 0.28 0.79 | 0.6: true  | 0.3: true 
+bumps1 0.3 ok local  bound*k out 0.97 in 0.37 height*k 0.80 R2P5 back 0.28 0.78 | 0.6: true  | 0.3: true 

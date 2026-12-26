@@ -1,0 +1,13 @@
+shoot radius 1, z 9.8: solver ok , solver's least -0.0076 | dense skin -1.0000, brute force -1.0000 at 59.9,1.4,10.2 | checker fault depth>=0.981 valid=false
+shoot radius 1, z 10.1: solver ok , solver's least -0.0075 | dense skin -1.0000, brute force -1.0000 at 59.9,0.8,10.5 | checker fault depth>=0.981 valid=false
+shoot radius 1, z 10.4: solver infeasible The middle surface would have to stretch by 97.7% at 130.0 mm., solver's least -0.0076 | dense skin -0.0046, brute force -0.0046 at 60.0,10.1,9.6 | checker resting depth>=0.008 valid=true
+shoot radius 1, z 10.7: solver infeasible The middle surface would have to stretch by 95.5% at 130.0 mm., solver's least -0.0264 | dense skin -0.0301, brute force -0.0301 at 60.0,10.5,9.9 | checker fault depth>=0.033 valid=false
+shoot radius 0.8, z 9.8: solver ok , solver's least -0.0076 | dense skin -0.8000, brute force -0.8000 at 59.9,0.2,10.2 | checker fault depth>=0.773 valid=false
+shoot radius 0.8, z 10.1: solver ok , solver's least -0.0075 | dense skin -0.8000, brute force -0.8000 at 59.9,0.2,10.5 | checker fault depth>=0.773 valid=false
+shoot radius 0.8, z 10.4: solver ok , solver's least -0.0076 | dense skin -0.8000, brute force -0.8000 at 59.9,0.2,10.8 | checker fault depth>=0.773 valid=false
+shoot radius 0.8, z 10.7: solver infeasible The middle surface would have to stretch by 93.9% at 130.0 mm., solver's least -0.0605 | dense skin -0.0646, brute force -0.0646 at 60.0,10.7,10.1 | checker fault depth>=0.056 valid=false
+shoot radius 0.6, z 9.8: solver ok , solver's least -0.0076 | dense skin -0.6000, brute force -0.6000 at 59.9,0.2,10.2 | checker fault depth>=0.554 valid=false
+shoot radius 0.6, z 10.1: solver ok , solver's least -0.0075 | dense skin -0.6000, brute force -0.6000 at 59.9,0.2,10.5 | checker fault depth>=0.554 valid=false
+shoot radius 0.6, z 10.4: solver ok , solver's least -0.0076 | dense skin -0.6000, brute force -0.6000 at 59.9,0.2,10.8 | checker fault depth>=0.554 valid=false
+shoot radius 0.6, z 10.7: solver infeasible The middle surface would have to stretch by 92.2% at 130.0 mm., solver's least -0.0830 | dense skin -0.1037, brute force -0.1037 at 60.0,10.9,10.4 | checker fault depth>=0.079 valid=false
+shoot radius 0.4, z 9.8: solver ok , solver's least -0.0076 | dense skin -0.4000, brute force -0.4000 at 59.9,0.2,10.2 | checker fault depth>=0.370 valid=false

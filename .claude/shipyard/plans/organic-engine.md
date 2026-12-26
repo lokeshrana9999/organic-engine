@@ -162,4 +162,13 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 
 ## deviations
 
-none
+- 2026-12-26 build: the owner said "continue through all phases without waiting for me", so steps that go to the owner no longer pause the build; they are collected in `organic-engine-deferred.md` and stay unapproved until the owner answers
+- 2026-12-26 step 4: the checker reads D31 more closely than the plan states it; the five readings are provisional and listed in `organic-engine-deferred.md`, rows 4 to 8
+- 2026-12-26 step 5: Phase B starts from the `phase-a` branch before Phase A is merged, because the checker's last fixes still need a clean review; that review runs inside Phase B and `main` waits for it
+- 2026-12-26 all steps: the owner said "all opus", which replaces D28; every agent role runs on Opus, set in `.claude/shipyard/models.md`
+- 2026-12-26 all steps: the owner said "lets move to projects", so work goes on in a Claude Project in the cloud, not only in the first chat (D30); see `handoff/HANDOFF.md`
+- 2026-12-26 step 1: the owner said "feel free to commit the reference study files as well", so `Engine-Study/` is in the private repo (D26); the ZIP stays out
+- 2026-12-26 steps 5 and 6: Phase B was stopped by the owner before its last checks and its integration; what is open is in `handoff/HANDOFF.md`
+- 2026-12-26 steps 4 to 6: the owner questioned fixing edge cases before the engine exists, so faults outside the planned plant are postponed and listed in `organic-engine-deferred.md` (P1 to P7); Phase B closes with them recorded as missed
+- 2026-12-26 all steps: the owner said "we are fine with any speed. Just give the ability to customize like number of vertices", so the times in D20, D38 and roadmap experiments 2 and 4 are measured but no longer pass marks, an agent sets each asset's vertex count, and D16's triangle caps are only the default; read as: the 5-minute stop stays as a runaway guard that a caller can raise
+- 2026-12-26 all steps: the owner said "we don't really have to test for each edge case. That can be handed off for like polishing later", so tests cover the ordinary path and clear refusals, and edge cases go to `organic-engine-deferred.md`

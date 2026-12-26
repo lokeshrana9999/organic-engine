@@ -1,0 +1,15 @@
+{
+ "product": "socket",
+ "n": 160,
+ "status": {
+  "ok": 116,
+  "infeasible": 44
+ },
+ "accepted": 116,
+ "contradicted": [],
+ "worst": {
+  "crossings": 0,
+  "nonmanifold": 0,
+  "inconsistent": 0
+ }
+}

@@ -1,0 +1,51 @@
+# fork 21 cubic f/r 0.45 R/r 1.45 lean 37 declared 2.20; exact normal turns 7.791,2.668,0.269,0.027 deg over .03,.01,.001,.0001 f; least bend radius 0.21 f; smooth
+R fork 21 cubic 0.45 kept 1 CREASE tri 2134 edge 0.990 turn 104 min 0.472 off 1e-12 blend-too-wide said 55.5 facets 76.5 exact 59.4 length 1.033
+R fork 21 cubic 0.45 zig 1 CREASE tri 2128 edge 0.990 turn 78 min 0.734 off 9e-13 blend-too-wide said 59.1 facets 59.1 exact 28.8 length 0.889
+R fork 21 cubic 0.45 cut 1 CREASE tri 2228 edge 0.990 turn 90 min 0.028 off 9e-13 blend-too-wide said 85.1 facets 87.8 exact 77.3 length 0.156
+R fork 21 cubic 0.45 rough 1 CREASE tri 2316 edge 0.990 turn 99 min 0.381 off 9e-13 blend-too-wide said 76.2 facets 99.0 exact 70.3 length 1.048
+R fork 21 cubic 0.45 level 1 CREASE tri 4828 edge 0.990 turn 97 min 0.331 off 8e-13 blend-too-wide said 48.3 facets 51.2 exact 29.0 length 0.529
+R fork 21 cubic 0.45 level0 1 CREASE tri 4828 edge 0.990 turn 131 min 0.226 off 1e-12 blend-too-wide said 66.0 facets 81.1 exact 47.6 length 0.325
+R fork 21 cubic 0.45 grid 1 CREASE tri 460 edge 0.990 turn 177 min 0.212 off 5e-13 self-crossing+turned-triangle+folded-surface+blend-too-wide said 72.8 facets 88.3 exact 80.5 length 0.956
+R fork 21 cubic 0.45 long 1 CREASE tri 400 edge 0.990 turn 177 min 0.310 off 4e-13 self-crossing+turned-triangle+folded-surface+blend-too-wide said 67.4 facets 82.4 exact 72.9 length 1.105
+R fork 21 cubic 0.45 kept 0.7 CREASE tri 3086 edge 0.693 turn 89 min 0.370 off 1e-12 blend-too-wide said 67.0 facets 89.3 exact 63.8 length 0.694
+R fork 21 cubic 0.45 zig 0.7 CREASE tri 3064 edge 0.693 turn 75 min 0.521 off 1e-12 blend-too-wide said 71.0 facets 73.6 exact 42.1 length 0.580
+R fork 21 cubic 0.45 cut 0.7 CREASE tri 3212 edge 0.693 turn 73 min 0.009 off 1e-12 blend-too-wide said 55.6 facets 66.2 exact 51.1 length 0.265
+R fork 21 cubic 0.45 rough 0.7 CREASE tri 3240 edge 0.693 turn 83 min 0.349 off 1e-12 blend-too-wide said 59.0 facets 70.9 exact 51.8 length 0.655
+R fork 21 cubic 0.45 level 0.7 CREASE tri 9888 edge 0.693 turn 72 min 0.228 off 1e-12 blend-too-wide said 20.9 facets 21.8 exact 18.2 length 0.553
+R fork 21 cubic 0.45 level0 0.7 CREASE tri 9888 edge 0.693 turn 95 min 0.134 off 1e-12 blend-too-wide said 29.1 facets 29.1 exact 13.3 length 0.583
+R fork 21 cubic 0.45 grid 0.7 CREASE tri 768 edge 0.693 turn 177 min 0.118 off 9e-13 self-crossing+turned-triangle+folded-surface+blend-too-wide said 53.9 facets 84.8 exact 77.6 length 0.685
+R fork 21 cubic 0.45 long 0.7 CREASE tri 480 edge 0.693 turn 75 min 0.271 off 9e-13 self-crossing+turned-triangle+folded-surface+blend-too-wide said 51.5 facets 73.3 exact 61.5 length 1.105
+R fork 21 cubic 0.45 kept 0.5 CREASE tri 3612 edge 0.495 turn 81 min 0.259 off 1e-12 blend-too-wide said 56.2 facets 81.1 exact 58.1 length 0.428
+R fork 21 cubic 0.45 zig 0.5 CREASE tri 3602 edge 0.495 turn 54 min 0.369 off 9e-13 blend-too-wide said 19.9 facets 31.4 exact 22.0 length 0.387
+R fork 21 cubic 0.45 cut 0.5 CREASE tri 3802 edge 0.495 turn 52 min 0.011 off 9e-13 blend-too-wide said 51.5 facets 10.5 exact 6.5 length 0.467
+R fork 21 cubic 0.45 rough 0.5 CREASE tri 3782 edge 0.495 turn 81 min 0.170 off 1e-12 blend-too-wide said 63.0 facets 67.0 exact 45.9 length 0.480
+R fork 21 cubic 0.45 level 0.5 CREASE tri 20400 edge 0.495 turn 55 min 0.164 off 1e-12 blend-too-wide said 36.9 facets 36.9 exact 29.3 length 0.373
+R fork 21 cubic 0.45 level0 0.5 CREASE tri 20400 edge 0.495 turn 64 min 0.100 off 1e-12 blend-too-wide said 46.9 facets 63.7 exact 38.6 length 0.453
+R fork 21 cubic 0.45 grid 0.5 CREASE tri 1260 edge 0.495 turn 178 min 0.001 off 9e-13 self-crossing+turned-triangle+folded-surface+blend-too-wide said 40.2 facets 76.3 exact 62.0 length 0.494
+R fork 21 cubic 0.45 long 0.5 CREASE tri 560 edge 0.495 turn 175 min 0.119 off 9e-13 self-crossing+turned-triangle+folded-surface+blend-too-wide said 36.1 facets 63.4 exact 51.0 length 1.105
+R fork 21 cubic 0.45 kept 0.35 CREASE tri 4362 edge 0.347 turn 64 min 0.184 off 1e-12 blend-too-wide said 40.2 facets 56.9 exact 40.6 length 0.300
+R fork 21 cubic 0.45 zig 0.35 CREASE tri 4342 edge 0.347 turn 57 min 0.247 off 1e-12 blend-too-wide said 18.5 facets 31.6 exact 25.1 length 0.356
+R fork 21 cubic 0.45 cut 0.35 CREASE tri 4634 edge 0.347 turn 44 min 0.003 off 1e-12 blend-too-wide said 32.5 facets 13.2 exact 15.0 length 0.065
+R fork 21 cubic 0.45 rough 0.35 CREASE tri 4624 edge 0.347 turn 63 min 0.177 off 1e-12 blend-too-wide said 38.6 facets 63.0 exact 42.2 length 0.323
+R fork 21 cubic 0.45 level 0.35 OTHER tri 41146 edge 0.347 turn 48 min 0.114 off 1e-12 blend-too-wide join:fail join-unresolved 18.45@3.32,-0.36,7.73|blend-too-wide 6.77@-3.30,0.00,-1.75
+R fork 21 cubic 0.45 level0 0.35 CREASE tri 41146 edge 0.347 turn 48 min 0.074 off 1e-12 blend-too-wide said 14.4 facets 45.4 exact 33.1 length 0.288
+R fork 21 cubic 0.45 grid 0.35 CREASE tri 2080 edge 0.347 turn 177 min 0.006 off 1e-12 self-crossing+turned-triangle+folded-surface+blend-too-wide said 24.6 facets 66.6 exact 51.5 length 0.342
+R fork 21 cubic 0.45 long 0.35 CREASE tri 704 edge 0.347 turn 177 min 0.068 off 9e-13 self-crossing+turned-triangle+blend-too-wide said 23.9 facets 53.9 exact 47.2 length 0.996
+R fork 21 cubic 0.45 kept 0.25 CREASE tri 5286 edge 0.248 turn 48 min 0.128 off 1e-12 blend-too-wide said 38.8 facets 48.1 exact 32.2 length 0.208
+R fork 21 cubic 0.45 zig 0.25 CREASE tri 5198 edge 0.248 turn 46 min 0.184 off 1e-12 blend-too-wide said 22.3 facets 37.8 exact 24.5 length 0.249
+R fork 21 cubic 0.45 cut 0.25 CREASE tri 5586 edge 0.248 turn 40 min 0.002 off 1e-12 blend-too-wide said 26.8 facets 26.8 exact 18.3 length 0.110
+R fork 21 cubic 0.45 rough 0.25 CREASE tri 5530 edge 0.248 turn 48 min 0.104 off 1e-12 blend-too-wide said 26.4 facets 39.3 exact 25.5 length 0.219
+R fork 21 cubic 0.45 grid 0.25 CREASE tri 3240 edge 0.248 turn 55 min 0.047 off 1e-12 blend-too-wide said 13.0 facets 55.1 exact 40.7 length 0.248
+R fork 21 cubic 0.45 long 0.25 CREASE tri 1080 edge 0.248 turn 49 min 0.172 off 1e-12 blend-too-wide said 12.6 facets 49.2 exact 40.1 length 0.734
+R fork 21 cubic 0.45 kept 0.18 CREASE tri 6460 edge 0.178 turn 38 min 0.081 off 1e-12 blend-too-wide said 19.4 facets 32.6 exact 21.4 length 0.146
+R fork 21 cubic 0.45 zig 0.18 OTHER tri 6392 edge 0.178 turn 36 min 0.117 off 1e-12 blend-too-wide join:fail join-unresolved 24.79@3.44,0.53,7.66|blend-too-wide 6.81@-3.27,0.46,-2.35
+R fork 21 cubic 0.45 cut 0.18 CREASE tri 6950 edge 0.178 turn 28 min 0.000 off 1e-12 blend-too-wide said 27.2 facets 8.8 exact 5.0 length 0.146
+R fork 21 cubic 0.45 rough 0.18 OTHER tri 7038 edge 0.178 turn 77 min 0.072 off 1e-12 blend-too-wide join:fail join-unresolved 70.37@2.83,1.99,5.63|blend-too-wide 6.87@-3.27,0.44,-2.38
+R fork 21 cubic 0.45 grid 0.18 OTHER tri 4500 edge 0.178 turn 45 min 0.073 off 1e-12 no-addresses+no-addresses join:unresolved join-unresolved 20.73@3.38,0.26,7.75; address:fail no-addresses 0.00@0.95,-3.03,3.22|no-addresses 0.00@2.44,-2.48,3.02
+R fork 21 cubic 0.45 long 0.18 CREASE tri 1512 edge 0.178 turn 42 min 0.174 off 1e-12 no-addresses+no-addresses said 10.5 facets 19.3 exact 16.0 length 0.561
+R fork 21 cubic 0.45 kept 0.12 CREASE tri 8434 edge 0.119 turn 32 min 0.056 off 1e-12 blend-too-wide said 10.3 facets 32.2 exact 21.4 length 0.117
+R fork 21 cubic 0.45 zig 0.12 OTHER tri 8340 edge 0.119 turn 33 min 0.075 off 1e-12 blend-too-wide join:fail join-unresolved 18.62@3.54,-0.01,7.77|blend-too-wide 6.82@-3.30,-0.12,-2.01
+R fork 21 cubic 0.45 cut 0.12 CREASE tri 9160 edge 0.119 turn 28 min 0.000 off 1e-12 blend-too-wide said 18.1 facets 14.7 exact 10.8 length 0.105
+R fork 21 cubic 0.45 rough 0.12 OTHER tri 9118 edge 0.119 turn 33 min 0.029 off 1e-12 blend-too-wide join:fail join-unresolved 12.59@3.39,0.22,7.76|blend-too-wide 6.87@-3.27,0.44,-2.38
+R fork 21 cubic 0.45 grid 0.12 OTHER tri 6768 edge 0.119 turn 33 min 0.071 off 1e-12 no-addresses+no-addresses join:unresolved join-unresolved 11.15@3.26,-0.49,7.67; address:fail no-addresses 0.00@1.45,-2.87,3.09|no-addresses 0.00@2.43,-2.49,2.96
+R fork 21 cubic 0.45 long 0.12 OTHER tri 2268 edge 0.119 turn 31 min 0.117 off 1e-12 no-addresses+no-addresses join:unresolved join-unresolved 5.97@3.29,-0.06,7.81; address:fail no-addresses 0.00@1.47,-2.84,3.35|no-addresses 0.00@2.46,-2.46,3.19

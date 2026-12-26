@@ -1,0 +1,94 @@
+{
+ "schema": "clay-negatives/1",
+ "cases": [
+  {
+   "file": "negative-nonmanifold-edge.json",
+   "expect": {
+    "status": "invalid-input"
+   },
+   "witness": {
+    "edge": [
+     5,
+     6
+    ]
+   },
+   "why": "three faces share one edge"
+  },
+  {
+   "file": "negative-orientation.json",
+   "expect": {
+    "status": "invalid-input"
+   },
+   "witness": {
+    "face": 7
+   },
+   "why": "neighbours disagree on orientation"
+  },
+  {
+   "file": "negative-undeclared-seam.json",
+   "expect": {
+    "status": "ok",
+    "warning": true,
+    "components": 2,
+    "boundaryLoops": 2
+   },
+   "witness": {
+    "pairs": [
+     [
+      3,
+      16
+     ],
+     [
+      7,
+      20
+     ],
+     [
+      11,
+      24
+     ],
+     [
+      15,
+      28
+     ]
+    ]
+   },
+   "why": "touching borders must stay open and be reported, never welded"
+  },
+  {
+   "file": "negative-nan-vertex.json",
+   "expect": {
+    "status": "invalid-input"
+   },
+   "witness": {
+    "vertex": 9
+   },
+   "why": "non-finite coordinate; the suite also injects a real NaN"
+  },
+  {
+   "file": "negative-protected-loop.json",
+   "expect": {
+    "status": "invalid-input"
+   },
+   "witness": {
+    "edge": [
+     10,
+     13
+    ]
+   },
+   "why": "consecutive loop vertices are not joined by an edge"
+  },
+  {
+   "file": "negative-identification-mismatch.json",
+   "expect": {
+    "status": "invalid-input"
+   },
+   "witness": {
+    "pair": [
+     11,
+     24
+    ]
+   },
+   "why": "identified vertices do not coincide"
+  }
+ ]
+}

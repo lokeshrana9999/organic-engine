@@ -1,0 +1,85 @@
+{
+ "name": "Leaf, 180 deg wrap, 25 mm loose",
+ "request": {
+  "version": 1,
+  "mode": "follow",
+  "base": {
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0,
+   "lockDirection": true
+  },
+  "controls": {
+   "rootBend": 0,
+   "middleBend": 0,
+   "tipBend": 0,
+   "roll": 0,
+   "curlLeft": 0,
+   "curlRight": 0,
+   "cup": 14,
+   "looseTip": 25
+  },
+  "route": {
+   "face": "back",
+   "wrap": 180,
+   "minExit": 0,
+   "approachWindow": 14
+  },
+  "response": {
+   "margins": "lift",
+   "maxLift": 150,
+   "strain": "relax"
+  },
+  "limits": {
+   "maxStretch": 0.12,
+   "minBendRadius": 4,
+   "penetration": 0.02,
+   "contactGap": 0.05
+  },
+  "sampling": {
+   "stations": 320,
+   "across": 12,
+   "refine": 1
+  },
+  "basePose": null
+ },
+ "fixture": {
+  "version": 1,
+  "name": "Leaf, 180 deg wrap, 25 mm loose",
+  "blade": {
+   "profile": "leaf",
+   "length": 160,
+   "maxWidth": 24,
+   "rootWidth": 7,
+   "tipWidth": 1,
+   "widestAt": 0.42,
+   "thickness": 0.6,
+   "pinned": 6
+  },
+  "branch": {
+   "center": [
+    60,
+    -14.3,
+    0
+   ],
+   "yaw": 0,
+   "tilt": 0,
+   "roll": 0,
+   "length": 140,
+   "radius": 14,
+   "oval": 1,
+   "ovalAngle": 0,
+   "taper": 0,
+   "bend": 0
+  }
+ },
+ "expected": {
+  "status": "ok",
+  "codes": []
+ }
+}

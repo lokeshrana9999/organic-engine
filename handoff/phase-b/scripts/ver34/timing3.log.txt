@@ -1,0 +1,21 @@
+sleeve 0.3: 40000 tris, median 158.7 worst 194.6 ms
+sleeve 0.5: 39999 tris, median 158.8 worst 179.3 ms
+sleeve 0.8: 39999 tris, median 171.2 worst 180.9 ms
+sleeve 1.1: 39999 tris, median 162.6 worst 176.6 ms
+sleeve 1.4: 40000 tris, median 148.0 worst 196.6 ms
+pair of sheets, groove: 40000 tris, median 184.3 worst 200.8 ms
+pair of sheets, stamp: 40000 tris, median 186.6 worst 207.4 ms
+exit 0
+sleeve 0.3: 40000 tris, median 137.1 worst 183.5 ms
+sleeve 0.5: 39999 tris, median 133.3 worst 160.1 ms
+sleeve 0.8: 39999 tris, median 161.2 worst 177.4 ms
+sleeve 1.1: 39999 tris, median 153.3 worst 175.6 ms
+sleeve 1.4: 40000 tris, median 219.9 worst 274.6 ms
+pair of sheets, groove: 40000 tris, median 293.0 worst 353.0 ms
+pair of sheets, stamp: 40000 tris, median 301.6 worst 474.9 ms
+exit 0
+sleeve 0.3: 40000 tris, median 216.1 worst 452.4 ms
+sleeve 0.5: 39999 tris, median 224.6 worst 563.3 ms
+sleeve 0.8: 39999 tris, median 260.2 worst 571.8 ms
+sleeve 1.1: 39999 tris, median 273.5 worst 802.2 ms
+exit 124

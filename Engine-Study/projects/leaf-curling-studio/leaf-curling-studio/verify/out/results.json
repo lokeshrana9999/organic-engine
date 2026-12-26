@@ -1,0 +1,4310 @@
+{
+ "version": 1,
+ "node": "v22.24.0",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "threads": 4,
+ "seconds": 136.20162122499997,
+ "seed": 20260,
+ "passed": 229,
+ "failed": 0,
+ "checks": [
+  {
+   "group": "instruments",
+   "name": "own distance: straight round branch against the exact value",
+   "pass": true,
+   "value": 8.881784197001252e-15,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "300 points inside and outside"
+  },
+  {
+   "group": "instruments",
+   "name": "own distance: curved, tapered, oval branch",
+   "pass": true,
+   "value": 1.5987211554602254e-14,
+   "unit": "mm",
+   "limit": "< 1e-5",
+   "note": "points on the surface read 1.3e-8; 300 nearby points against createBranch().clearance"
+  },
+  {
+   "group": "instruments",
+   "name": "planted faults are noticed, a clean pose is not accused",
+   "pass": true,
+   "value": 6,
+   "note": "penetration, stretch, spine length, root moved, mesh, self-crossing"
+  },
+  {
+   "group": "case4",
+   "name": "rigid margins: spine clears, curled left edge clips",
+   "pass": true,
+   "value": -1.2997986157010388,
+   "unit": "mm",
+   "note": "spine band -0.0022 mm; core says margin-clip depth 1.299, id 18150"
+  },
+  {
+   "group": "case4",
+   "name": "rigid margins: core depth agrees with own measurement",
+   "pass": true,
+   "value": -0.0009371847036665493,
+   "unit": "mm",
+   "limit": "< 0.05"
+  },
+  {
+   "group": "case4",
+   "name": "lifting margins: same request clears",
+   "pass": true,
+   "value": -0.0021565443465364252,
+   "unit": "mm",
+   "limit": ">= -0.02",
+   "note": "ok "
+  },
+  {
+   "group": "case4",
+   "name": "free pose near the branch: spine clears, right edge clips",
+   "pass": true,
+   "value": -1.613951287624107,
+   "unit": "mm",
+   "note": "spine band 0.700 mm; core says margin-clip"
+  },
+  {
+   "group": "case4",
+   "name": "transition: branch passes up through the blade",
+   "pass": true,
+   "value": -13.950000000000001,
+   "unit": "mm",
+   "note": "ends ok/ok; core conflict (guaranteed) in 3 poses; own minimum over 201 samples at t = 0.470"
+  },
+  {
+   "group": "case4",
+   "name": "transition: same pass, long travel, off centre",
+   "pass": true,
+   "value": -13.899999999999986,
+   "unit": "mm",
+   "note": "ends ok/ok; core conflict (guaranteed) in 10 poses; own minimum over 201 samples at t = 0.795"
+  },
+  {
+   "group": "case4",
+   "name": "transition: branch end sweeps through a margin",
+   "pass": true,
+   "value": -0.9926230140534216,
+   "unit": "mm",
+   "note": "ends ok/ok; core conflict (guaranteed) in 3 poses; own minimum over 201 samples at t = 0.385"
+  },
+  {
+   "group": "case4",
+   "name": "transition: branch drops away",
+   "pass": true,
+   "value": 5.699999999999999,
+   "unit": "mm",
+   "note": "ends ok/ok; core clear (guaranteed) in 5 poses; own minimum over 201 samples at t = 0.000"
+  },
+  {
+   "group": "case4",
+   "name": "transition: branch slides past below",
+   "pass": true,
+   "value": 10.7,
+   "unit": "mm",
+   "note": "ends ok/ok; core clear (guaranteed) in 17 poses; own minimum over 201 samples at t = 0.000"
+  },
+  {
+   "group": "case4",
+   "name": "transition: following blade, branch crosses the root line",
+   "pass": true,
+   "note": "core unresolved, 128 intervals"
+  },
+  {
+   "group": "freeFollow",
+   "name": "free posing keeps the followed shape: default",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "status ok/ok "
+  },
+  {
+   "group": "freeFollow",
+   "name": "free posing keeps the followed shape: strip",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "status ok/ok "
+  },
+  {
+   "group": "freeFollow",
+   "name": "free posing keeps the followed shape: curled leaf",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "status ok/ok "
+  },
+  {
+   "group": "freeFollow",
+   "name": "free posing keeps the followed shape: turned branch",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "status ok/ok "
+  },
+  {
+   "group": "freeFollow",
+   "name": "free posing keeps the followed shape: curved tapered branch",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "status ok/ok "
+  },
+  {
+   "group": "freeFollow",
+   "name": "free posing keeps the followed shape: front route",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "status ok/ok "
+  },
+  {
+   "group": "freeFollow",
+   "name": "free posing keeps the followed shape: unlocked base",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-6",
+   "note": "status ok/ok "
+  },
+  {
+   "group": "freeFollow",
+   "name": "blend default to curled leaf: ends",
+   "pass": true,
+   "value": 1.380186631649849e-9,
+   "unit": "mm",
+   "limit": "< 1e-6"
+  },
+  {
+   "group": "freeFollow",
+   "name": "blend default to curled leaf: spine length at 21 steps",
+   "pass": true,
+   "value": 0.000020648172124992925,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "largest tip step 0.3 mm"
+  },
+  {
+   "group": "freeFollow",
+   "name": "blend curled leaf to turned branch: ends",
+   "pass": true,
+   "value": 1.7957262343770708e-9,
+   "unit": "mm",
+   "limit": "< 1e-6"
+  },
+  {
+   "group": "freeFollow",
+   "name": "blend curled leaf to turned branch: spine length at 21 steps",
+   "pass": true,
+   "value": 0.000020648172124992925,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "largest tip step 1.1 mm"
+  },
+  {
+   "group": "freeFollow",
+   "name": "blend default to unlocked base: ends",
+   "pass": true,
+   "value": 3.079406951655983e-9,
+   "unit": "mm",
+   "limit": "< 1e-6"
+  },
+  {
+   "group": "freeFollow",
+   "name": "blend default to unlocked base: spine length at 21 steps",
+   "pass": true,
+   "value": 0.000020291684592166348,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "largest tip step 1.2 mm"
+  },
+  {
+   "group": "freeFollow",
+   "name": "same input gives the same digest whatever was built before",
+   "pass": true,
+   "note": "7 poses rebuilt in another order of history"
+  },
+  {
+   "group": "freeFollow",
+   "name": "reset restores the first pose",
+   "pass": true
+  },
+  {
+   "group": "case1",
+   "name": "flat strip, baseline",
+   "pass": true,
+   "kind": "measured",
+   "value": 160,
+   "unit": "mm",
+   "note": "5 offset cuts, height off plane 0.0e+0, thickness error 0.0e+0 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: status",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: contact arc, spine",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.005080379751914772,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.461 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: contact arc, left",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.005080379751914772,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.461 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: contact arc, right",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.005080379751914772,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.461 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: average of front and back faces",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.005080380231780651,
+   "unit": "%",
+   "limit": "< 1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: 6 offset cuts",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.005080379752231097,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "plane offsets -5.93 to 5.61 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: oblique cut keeps its rest length",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0007155418721181536,
+   "unit": "%",
+   "limit": "< 0.1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: approach + contact + exit fill the blade",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0011411971727852688,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "60.00 + 22.46 + 77.54 = 159.999 mm of polyline"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, baseline: 10 mm marks",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0011453460917465463,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "15 marks: arc position error 0.0011, place on the ideal path 0.0000 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: status",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: contact arc, spine",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.005080379751914772,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.461 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: contact arc, left",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.005080379751914772,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.461 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: contact arc, right",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.005080379751914772,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.461 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: average of front and back faces",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.005080380231780651,
+   "unit": "%",
+   "limit": "< 1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: 6 offset cuts",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.005080379752231097,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "plane offsets -5.93 to 5.61 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: oblique cut keeps its rest length",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0007152306879159048,
+   "unit": "%",
+   "limit": "< 0.1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: approach + contact + exit fill the blade",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0011411971727852688,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "60.00 + 22.46 + 77.54 = 159.999 mm of polyline"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, baseline: 10 mm marks",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0011453460917465463,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "15 marks: arc position error 0.0011, place on the ideal path 0.0000 mm"
+  },
+  {
+   "group": "case1",
+   "name": "flat strip, double sampling",
+   "pass": true,
+   "kind": "measured",
+   "value": 160,
+   "unit": "mm",
+   "note": "5 offset cuts, height off plane 0.0e+0, thickness error 0.0e+0 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: status",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: contact arc, spine",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0012708720061202945,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.462 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: contact arc, left",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0012708720061202945,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.462 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: contact arc, right",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0012708720061202945,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.462 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: average of front and back faces",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.001270872127272985,
+   "unit": "%",
+   "limit": "< 1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: 6 offset cuts",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0012708720070692713,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "plane offsets -5.93 to 5.61 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: oblique cut keeps its rest length",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0001787904175942573,
+   "unit": "%",
+   "limit": "< 0.1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: approach + contact + exit fill the blade",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.00028549078210460266,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "60.00 + 22.46 + 77.54 = 160.000 mm of polyline"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, back, double sampling: 10 mm marks",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0002861843792061336,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "15 marks: arc position error 0.0003, place on the ideal path 0.0000 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: status",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: contact arc, spine",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0012708720061202945,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.462 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: contact arc, left",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0012708720061202945,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.462 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: contact arc, right",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.0012708720061202945,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "22.462 mm, circular arc 22.462; turned 90.000 deg at mid radius 14.3000"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: average of front and back faces",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.001270872127272985,
+   "unit": "%",
+   "limit": "< 1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: 6 offset cuts",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0012708720070692713,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "plane offsets -5.93 to 5.61 mm"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: oblique cut keeps its rest length",
+   "pass": true,
+   "kind": "measured",
+   "value": -0.00017871263382090305,
+   "unit": "%",
+   "limit": "< 0.1"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: approach + contact + exit fill the blade",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.00028549078210460266,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "60.00 + 22.46 + 77.54 = 160.000 mm of polyline"
+  },
+  {
+   "group": "case1",
+   "name": "90 deg wrap, front, double sampling: 10 mm marks",
+   "pass": true,
+   "kind": "measured",
+   "value": 0.0002861843792061336,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "15 marks: arc position error 0.0003, place on the ideal path 0.0000 mm"
+  },
+  {
+   "group": "case2",
+   "name": "180 deg wrap, 25 mm free end: status",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "group": "case2",
+   "name": "180 deg wrap: contact arc",
+   "pass": true,
+   "value": -0.0050826962989399095,
+   "unit": "%",
+   "limit": "< 1",
+   "note": "44.922 mm, turned 180.00 deg"
+  },
+  {
+   "group": "case2",
+   "name": "180 deg wrap: free end leaves below, heading back to the root, and stays straight",
+   "pass": true,
+   "value": 42.90140957693638,
+   "unit": "mm",
+   "note": "gap grows steadily to the tip; 55.1 mm free, off-line 5.8e-16 mm"
+  },
+  {
+   "group": "case2",
+   "name": "requested face picks the exit side",
+   "pass": true,
+   "note": "back exits under the branch, front exits over it"
+  },
+  {
+   "group": "case2",
+   "name": "raising wrap: runs out of length where expected",
+   "pass": true,
+   "value": 212,
+   "unit": "deg",
+   "note": "length alone allows 211.68 deg; first refusal: length-shortage"
+  },
+  {
+   "group": "case2",
+   "name": "raising wrap: shortage value",
+   "pass": true,
+   "value": 2.655614537161455e-7,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "against 60 + 20.3 x angle + 25 - 160 for all refused steps; first shortage 0.112 mm"
+  },
+  {
+   "group": "case2",
+   "name": "raising wrap: previous feasible pose is kept",
+   "pass": true,
+   "note": "50 edits; still 211 deg"
+  },
+  {
+   "group": "case3",
+   "name": "mirror, curled leaf: shape, length, span and tip",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-5",
+   "note": "status ok/ok; the mirrored blade differs from the original by up to 3.3 mm; span 0.0e+0, length 0.0e+0, tip 0.0e+0"
+  },
+  {
+   "group": "case3",
+   "name": "mirror, curled leaf: left and right ids swap sides",
+   "pass": true,
+   "note": "each world place holds the opposite edge id; each id keeps its rest place"
+  },
+  {
+   "group": "case3",
+   "name": "mirror, turned branch: shape, length, span and tip",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-5",
+   "note": "status ok/ok; the mirrored blade differs from the original by up to 31.1 mm; span 0.0e+0, length 0.0e+0, tip 0.0e+0"
+  },
+  {
+   "group": "case3",
+   "name": "mirror, turned branch: left and right ids swap sides",
+   "pass": true,
+   "note": "each world place holds the opposite edge id; each id keeps its rest place"
+  },
+  {
+   "group": "case3",
+   "name": "mirror, curved tapered branch: shape, length, span and tip",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 1e-5",
+   "note": "status ok/ok; the mirrored blade differs from the original by up to 28.8 mm; span 0.0e+0, length 0.0e+0, tip 0.0e+0"
+  },
+  {
+   "group": "case3",
+   "name": "mirror, curved tapered branch: left and right ids swap sides",
+   "pass": true,
+   "note": "each world place holds the opposite edge id; each id keeps its rest place"
+  },
+  {
+   "group": "case3",
+   "name": "reverse: same contact arc on the other face",
+   "pass": true,
+   "value": 0.00000972816864930337,
+   "unit": "mm",
+   "limit": "< 0.05",
+   "note": "measured 32.444, mirrored 32.444, reversed 32.444 mm; reversed status ok "
+  },
+  {
+   "group": "case3",
+   "name": "undo restores mirror, then the original",
+   "pass": true,
+   "note": "digests f349d593cce08, ad6da06945b0a; reversed root error 0.0e+0 mm"
+  },
+  {
+   "group": "case3",
+   "name": "redo returns to the reversed route",
+   "pass": true
+  },
+  {
+   "group": "meshAndIds",
+   "name": "closed mesh, no degenerate triangles: strip",
+   "pass": true,
+   "value": 0.14682322604777134,
+   "unit": "mm2",
+   "note": "8346 vertices, 16688 triangles, smallest area shown, volume 1152 mm3"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "oriented boundary loops: strip",
+   "pass": true,
+   "note": "front loop follows the front triangles; the back loop runs the same way seen from the front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "right-handed: strip",
+   "pass": true,
+   "value": 0.9998459982282274,
+   "note": "front normals point from the mid-surface to the front; root-to-tip x left = front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "root strip and anchors: strip",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 0.001"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "closed mesh, no degenerate triangles: leaf",
+   "pass": true,
+   "value": 0.020769700914750243,
+   "unit": "mm2",
+   "note": "8346 vertices, 16688 triangles, smallest area shown, volume 1651 mm3"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "oriented boundary loops: leaf",
+   "pass": true,
+   "note": "front loop follows the front triangles; the back loop runs the same way seen from the front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "right-handed: leaf",
+   "pass": true,
+   "value": 0.9997905849156997,
+   "note": "front normals point from the mid-surface to the front; root-to-tip x left = front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "root strip and anchors: leaf",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 0.001"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "closed mesh, no degenerate triangles: leaf, double sampling",
+   "pass": true,
+   "value": 0.005192425345488353,
+   "unit": "mm2",
+   "note": "32050 vertices, 64096 triangles, smallest area shown, volume 1651 mm3"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "oriented boundary loops: leaf, double sampling",
+   "pass": true,
+   "note": "front loop follows the front triangles; the back loop runs the same way seen from the front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "right-handed: leaf, double sampling",
+   "pass": true,
+   "value": 0.9999476657749929,
+   "note": "front normals point from the mid-surface to the front; root-to-tip x left = front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "root strip and anchors: leaf, double sampling",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 0.001"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "closed mesh, no degenerate triangles: curled leaf",
+   "pass": true,
+   "value": 0.019203632563656887,
+   "unit": "mm2",
+   "note": "8346 vertices, 16688 triangles, smallest area shown, volume 1650 mm3"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "oriented boundary loops: curled leaf",
+   "pass": true,
+   "note": "front loop follows the front triangles; the back loop runs the same way seen from the front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "right-handed: curled leaf",
+   "pass": true,
+   "value": 0.9823022431840244,
+   "note": "front normals point from the mid-surface to the front; root-to-tip x left = front"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "root strip and anchors: curled leaf",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "< 0.001"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "rebind to double sampling keeps every baseline id",
+   "pass": true,
+   "value": 8346,
+   "note": "8346 kept, 23704 new, rest shift 0.0e+0 mm"
+  },
+  {
+   "group": "meshAndIds",
+   "name": "refinement parents are baseline ids",
+   "pass": true
+  },
+  {
+   "group": "meshAndIds",
+   "name": "rebind back reports what it dropped",
+   "pass": true,
+   "value": 23704
+  },
+  {
+   "group": "meshAndIds",
+   "name": "connectivity and ids are frozen during edits",
+   "pass": true,
+   "note": "5 edits"
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot declares and restores typed arrays",
+   "pass": true,
+   "note": "bit-exact after JSON"
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: cut-off JSON",
+   "pass": true,
+   "note": "Expected ',' or ']' after array element in JSON at position 5000 (line 1 column 5001)"
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: other format",
+   "pass": true,
+   "note": "Not a leaf snapshot: format is \"something/else\"."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: version 2",
+   "pass": true,
+   "note": "Snapshot version 2 is not supported; this build reads version 1."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: no version",
+   "pass": true,
+   "note": "Snapshot version undefined is not supported; this build reads version 1."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: NaN position (null in JSON)",
+   "pass": true,
+   "note": "Snapshot array \"positions\" holds non-finite values."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: text position",
+   "pass": true,
+   "note": "Snapshot array \"positions\" holds non-finite values."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: index past the end",
+   "pass": true,
+   "note": "Snapshot arrays do not agree on the vertex count."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: negative index",
+   "pass": true,
+   "note": "Snapshot array \"indices\" holds values that do not fit Uint32Array."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: fractional index",
+   "pass": true,
+   "note": "Snapshot array \"indices\" holds values that do not fit Uint32Array."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: half a triangle",
+   "pass": true,
+   "note": "Snapshot array \"indices\" does not divide into items of 3."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: missing region",
+   "pass": true,
+   "note": "Snapshot needs one region per triangle."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: repeated id",
+   "pass": true,
+   "note": "Snapshot material ids are not unique."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: missing vertex",
+   "pass": true,
+   "note": "Snapshot arrays do not agree on the vertex count."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: unknown array type",
+   "pass": true,
+   "note": "Snapshot array \"rest\" has an unknown type Float16Array."
+  },
+  {
+   "group": "negatives",
+   "name": "snapshot refused: no mesh",
+   "pass": true,
+   "note": "The snapshot has no mesh."
+  },
+  {
+   "group": "negatives",
+   "name": "out-of-range and non-numeric values are reported, never clamped",
+   "pass": true,
+   "value": 210,
+   "note": "210 values over 35 fields"
+  },
+  {
+   "group": "negatives",
+   "name": "bad choices, points and sampling are reported",
+   "pass": true,
+   "value": 6
+  },
+  {
+   "group": "negatives",
+   "name": "a skipped check cannot be ok",
+   "pass": true,
+   "note": "unverified"
+  },
+  {
+   "group": "negatives",
+   "name": "blade too short is infeasible with a shortage",
+   "pass": true,
+   "value": 49.91641685489657,
+   "unit": "mm"
+  },
+  {
+   "group": "negatives",
+   "name": "a sequence replays with the same digests",
+   "pass": true,
+   "value": 2
+  },
+  {
+   "group": "negatives",
+   "name": "malformed sequences are refused",
+   "pass": true,
+   "value": 4
+  },
+  {
+   "group": "sampling",
+   "name": "double sampling, default leaf: tip and contact interval hold",
+   "pass": true,
+   "value": 2.8944236338498797e-11,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "refined mesh, then a finer solver grid (640 stations); status ok/ok/ok; interval moves 0.004 mm (limit 0.3); stretch 5.12% to 5.12%; clearance -0.0021 to -0.0005 mm"
+  },
+  {
+   "group": "sampling",
+   "name": "contact interval, default leaf: own gap fit against core",
+   "pass": true,
+   "value": 0.032675204442085715,
+   "unit": "mm",
+   "limit": "< 0.5",
+   "note": "own 60.03 to 89.92, core 60.00 to 89.95 mm"
+  },
+  {
+   "group": "sampling",
+   "name": "double sampling, curled leaf: tip and contact interval hold",
+   "pass": true,
+   "value": 0.000047196617331157595,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "refined mesh, then a finer solver grid (640 stations); status ok/ok/ok; interval moves 0.004 mm (limit 0.3); stretch 9.46% to 9.45%; clearance -0.0021 to -0.0005 mm"
+  },
+  {
+   "group": "sampling",
+   "name": "contact interval, curled leaf: own gap fit against core",
+   "pass": true,
+   "value": 0.03282316958753029,
+   "unit": "mm",
+   "limit": "< 0.5",
+   "note": "own 60.03 to 92.41, core 60.00 to 92.45 mm"
+  },
+  {
+   "group": "sampling",
+   "name": "double sampling, turned branch: tip and contact interval hold",
+   "pass": true,
+   "value": 0.000002524943428625644,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "refined mesh, then a finer solver grid (640 stations); status ok/ok/ok; interval moves 0.000 mm (limit 0.3); stretch 8.70% to 8.76%; clearance -0.0020 to -0.0005 mm"
+  },
+  {
+   "group": "sampling",
+   "name": "contact interval, turned branch: own gap fit against core",
+   "pass": true,
+   "value": 0.034175280870321956,
+   "unit": "mm",
+   "limit": "< 0.5",
+   "note": "own 62.95 to 91.00, core 62.91 to 91.03 mm"
+  },
+  {
+   "group": "sampling",
+   "name": "double sampling, curved tapered branch: tip and contact interval hold",
+   "pass": true,
+   "value": 0.0007070396339444348,
+   "unit": "mm",
+   "limit": "< 0.02",
+   "note": "refined mesh, then a finer solver grid (640 stations); status ok/ok/ok; interval moves 0.003 mm (limit 0.3); stretch 8.86% to 9.02%; clearance -0.0050 to -0.0013 mm"
+  },
+  {
+   "group": "sampling",
+   "name": "contact interval, curved tapered branch: own gap fit against core",
+   "pass": true,
+   "value": 0.07852231531902021,
+   "unit": "mm",
+   "limit": "< 0.5",
+   "note": "own 62.70 to 83.59, core 62.67 to 83.67 mm"
+  },
+  {
+   "group": "verdict",
+   "name": "verdict at double sampling, turned oval branch, wrap 20 to 160 deg",
+   "pass": true,
+   "value": 0,
+   "unit": "of 22 accepted poses are refused at double sampling",
+   "note": ""
+  },
+  {
+   "group": "verdict",
+   "name": "refused wraps between accepted ones are confirmed by own stretch",
+   "pass": true,
+   "value": 14,
+   "unit": "of 14",
+   "note": "ok from 20, infeasible from 40, ok from 96; smallest own stretch 13.4% at wrap 40"
+  },
+  {
+   "group": "coarse",
+   "name": "faces between vertices: 40 stations",
+   "pass": true,
+   "value": -0.13670295666504034,
+   "unit": "mm",
+   "limit": ">= -0.02 if ok",
+   "note": "status unverified mesh-too-coarse; core minimum at vertices -1.4e-1",
+   "repro": {
+    "request": {
+     "sampling": {
+      "stations": 40
+     }
+    },
+    "fixture": {}
+   }
+  },
+  {
+   "group": "coarse",
+   "name": "faces between vertices: 80 stations",
+   "pass": true,
+   "value": -0.034217554919504,
+   "unit": "mm",
+   "limit": ">= -0.02 if ok",
+   "note": "status unverified mesh-too-coarse; core minimum at vertices -3.4e-2",
+   "repro": {
+    "request": {
+     "sampling": {
+      "stations": 80
+     }
+    },
+    "fixture": {}
+   }
+  },
+  {
+   "group": "coarse",
+   "name": "faces between vertices: 160 stations, 300 mm blade",
+   "pass": true,
+   "value": -0.010353880641742112,
+   "unit": "mm",
+   "limit": ">= -0.02 if ok",
+   "note": "status ok ; core minimum at vertices -1.0e-2",
+   "repro": {
+    "request": {
+     "route": {
+      "wrap": 90
+     }
+    },
+    "fixture": {
+     "blade": {
+      "length": 300
+     },
+     "branch": {
+      "radius": 10,
+      "center": [
+       120,
+       -10.3,
+       0
+      ]
+     }
+    }
+   }
+  },
+  {
+   "group": "coarse",
+   "name": "faces between vertices: oval 0.6, sharp side",
+   "pass": true,
+   "value": -0.005891082472172222,
+   "unit": "mm",
+   "limit": ">= -0.02 if ok",
+   "note": "status ok ; core minimum at vertices -5.9e-3",
+   "repro": {
+    "request": {
+     "route": {
+      "wrap": 150
+     },
+     "controls": {
+      "cup": 0
+     }
+    },
+    "fixture": {
+     "branch": {
+      "oval": 0.6,
+      "center": [
+       60,
+       -8.7,
+       0
+      ]
+     }
+    }
+   }
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.rootBend: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.rootBend: tip moves without a jump",
+   "pass": true,
+   "value": 1.8581586902096976,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.rootBend: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.middleBend: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.middleBend: tip moves without a jump",
+   "pass": true,
+   "value": 7.687638805177642,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.middleBend: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.tipBend: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.tipBend: tip moves without a jump",
+   "pass": true,
+   "value": 1.4132605774462428,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.tipBend: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.roll: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.roll: tip moves without a jump",
+   "pass": true,
+   "value": 3.9891770164837796e-13,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.roll: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.curlLeft: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.curlLeft: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.curlLeft: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.curlRight: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.curlRight: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.curlRight: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.cup: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.cup: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.cup: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.looseTip: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.looseTip: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow controls.looseTip: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow route.wrap: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow route.wrap: tip moves without a jump",
+   "pass": true,
+   "value": 4.696076699913325,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow route.wrap: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.yaw: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.yaw: tip moves without a jump",
+   "pass": true,
+   "value": 10.051442905004148,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.yaw: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.pitch: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.pitch: tip moves without a jump",
+   "pass": true,
+   "value": 0.613268105988877,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.pitch: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.roll: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.roll: tip moves without a jump",
+   "pass": true,
+   "value": 9.358700758311896,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow base.roll: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.radius: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.radius: tip moves without a jump",
+   "pass": true,
+   "value": 0.7477376259265273,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.radius: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.yaw: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.yaw: tip moves without a jump",
+   "pass": true,
+   "value": 4.992912703927334,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.yaw: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.tilt: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.tilt: tip moves without a jump",
+   "pass": true,
+   "value": 12.875079804663066,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.tilt: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.oval: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.oval: tip moves without a jump",
+   "pass": true,
+   "value": 0.13551349374841187,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.oval: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.taper: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.taper: tip moves without a jump",
+   "pass": true,
+   "value": 0.4273916942916095,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.taper: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.bend: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.bend: tip moves without a jump",
+   "pass": true,
+   "value": 5.897652634814712e-11,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.bend: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.x: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.x: tip moves without a jump",
+   "pass": true,
+   "value": 2.598076207576767,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.x: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.y: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.y: tip moves without a jump",
+   "pass": true,
+   "value": 2.4443525468090415,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.y: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.z: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.z: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep follow branch.center.z: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.rootBend: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.rootBend: tip moves without a jump",
+   "pass": true,
+   "value": 8.053725678871801,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.rootBend: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.middleBend: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.middleBend: tip moves without a jump",
+   "pass": true,
+   "value": 7.53712151073197,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.middleBend: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.tipBend: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.tipBend: tip moves without a jump",
+   "pass": true,
+   "value": 1.4132605774458038,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.tipBend: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.roll: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.roll: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.roll: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.curlLeft: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.curlLeft: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.curlLeft: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.curlRight: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.curlRight: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.curlRight: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.cup: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.cup: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.cup: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.looseTip: forward and back agree",
+   "pass": true
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.looseTip: tip moves without a jump",
+   "pass": true,
+   "value": 0,
+   "unit": "mm largest step"
+  },
+  {
+   "group": "sweeps",
+   "name": "sweep free controls.looseTip: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "pinned strip (first 5 mm, spine and both edges) stays put through every sweep that does not move the base",
+   "pass": true,
+   "value": 0,
+   "unit": "mm",
+   "limit": "<= 0.001"
+  },
+  {
+   "group": "pairs",
+   "name": "CORNER PAIRS of all primary scalars: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "random",
+   "name": "SEEDED MIXED REQUESTS, seed 20260: no claim contradicted",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "group": "sweeps",
+   "name": "root centre sits on base.position in every sampled shape",
+   "pass": true,
+   "value": 1.3877787807814457e-17,
+   "unit": "mm",
+   "limit": "<= 0.001"
+  }
+ ],
+ "sweeps": [
+  {
+   "scalar": "request.controls.rootBend",
+   "mode": "follow",
+   "range": [
+    -180,
+    180
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 79,
+    "infeasible": 22,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "bend-too-tight": 22
+    },
+    "measuredOk": 79,
+    "crossingChecked": 16,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021398073364627904,
+    "stretch": 0.0511626663857061,
+    "contactDrift": 7.673647373085402e-8,
+    "root": 0,
+    "length": 0.00007354230496048331
+   },
+   "first": {
+    "value": -180,
+    "status": "infeasible",
+    "codes": [
+     "bend-too-tight"
+    ],
+    "message": "The blade would bend to a 2.8 mm radius at 12.9 mm; the limit is 4 mm.",
+    "witness": {
+     "s": 12.875,
+     "radius": 2.793104089962629,
+     "limit": 4
+    }
+   },
+   "runs": [
+    {
+     "tag": "bend-too-tight",
+     "from": -180,
+     "to": -140.4
+    },
+    {
+     "tag": "ok",
+     "from": -136.8,
+     "to": 144
+    },
+    {
+     "tag": "bend-too-tight",
+     "from": 147.60000000000002,
+     "to": 180
+    }
+   ],
+   "jump": {
+    "step": 1.8581586902096976,
+    "from": 28.80000000000001,
+    "to": 32.400000000000006,
+    "i": 59,
+    "after10Halvings": 0.0018149265136094277,
+    "continuous": true,
+    "median": 1.308974434447171
+   },
+   "refined": 8,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.middleBend",
+   "mode": "follow",
+   "range": [
+    -270,
+    270
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 81,
+    "infeasible": 0,
+    "numerical-failure": 20,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "approach-not-converged": 20
+    },
+    "measuredOk": 81,
+    "crossingChecked": 17,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.002139544878387141,
+    "stretch": 0.07375167081202061,
+    "contactDrift": 7.662534695640488e-8,
+    "root": 0,
+    "length": 0.00007305023555659318
+   },
+   "first": {
+    "value": -270,
+    "status": "numerical-failure",
+    "codes": [
+     "approach-not-converged"
+    ],
+    "message": "The approach solver did not converge on this branch position.",
+    "witness": null
+   },
+   "runs": [
+    {
+     "tag": "approach-not-converged",
+     "from": -270,
+     "to": -167.4
+    },
+    {
+     "tag": "ok",
+     "from": -162,
+     "to": 270
+    }
+   ],
+   "jump": {
+    "step": 7.687638805177642,
+    "from": -162,
+    "to": -156.6,
+    "i": 21,
+    "after10Halvings": 0.017623987902019748,
+    "continuous": true,
+    "median": 2.2385209486895463
+   },
+   "refined": 9,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.tipBend",
+   "mode": "follow",
+   "range": [
+    -270,
+    270
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 79,
+    "infeasible": 22,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "bend-too-tight": 22,
+     "self-crossing": 10
+    },
+    "measuredOk": 79,
+    "crossingChecked": 15,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.0511626663694682,
+    "contactDrift": 7.44047939926773e-8,
+    "root": 0,
+    "length": 0.000036770307531242
+   },
+   "first": {
+    "value": -270,
+    "status": "infeasible",
+    "codes": [
+     "bend-too-tight",
+     "self-crossing"
+    ],
+    "message": "The blade would bend to a 3.2 mm radius at 144.9 mm; the limit is 4 mm.",
+    "witness": {
+     "s": 144.875,
+     "radius": 3.183644339538841,
+     "limit": 4
+    }
+   },
+   "runs": [
+    {
+     "tag": "bend-too-tight+self-crossing",
+     "from": -270,
+     "to": -248.4
+    },
+    {
+     "tag": "bend-too-tight",
+     "from": -243,
+     "to": -216
+    },
+    {
+     "tag": "ok",
+     "from": -210.6,
+     "to": 210.60000000000002
+    },
+    {
+     "tag": "bend-too-tight",
+     "from": 216,
+     "to": 243
+    },
+    {
+     "tag": "bend-too-tight+self-crossing",
+     "from": 248.39999999999998,
+     "to": 270
+    }
+   ],
+   "jump": {
+    "step": 1.4132605774462428,
+    "from": -5.399999999999977,
+    "to": 0,
+    "i": 50,
+    "after10Halvings": 0.0013805880788903227,
+    "continuous": true,
+    "median": 1.2775576184621487
+   },
+   "refined": 7,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.roll",
+   "mode": "follow",
+   "range": [
+    -180,
+    180
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 91,
+    "infeasible": 10,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "unsupported-bend": 10
+    },
+    "measuredOk": 91,
+    "crossingChecked": 19,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0044460910018988,
+    "stretch": 0.10161494898770562,
+    "contactDrift": 7.44047939926773e-8,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": {
+    "value": -180,
+    "status": "infeasible",
+    "codes": [
+     "unsupported-bend"
+    ],
+    "message": "The mid-surface would have to stretch 14.2% at 96.5 mm; the limit is 12.0%.",
+    "witness": {
+     "s": 96.5,
+     "w": 10.978427736351737,
+     "materialId": 19349,
+     "stretch": 0.14176045205314214,
+     "limit": 0.12
+    }
+   },
+   "runs": [
+    {
+     "tag": "unsupported-bend",
+     "from": -180,
+     "to": -165.6
+    },
+    {
+     "tag": "ok",
+     "from": -162,
+     "to": 162
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 165.60000000000002,
+     "to": 180
+    }
+   ],
+   "jump": {
+    "step": 3.9891770164837796e-13,
+    "from": -3.5999999999999943,
+    "to": 0,
+    "i": 50,
+    "after10Halvings": 1.1121753006547784e-13,
+    "continuous": true,
+    "median": 1.3649080239232024e-13
+   },
+   "refined": 9,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.curlLeft",
+   "mode": "follow",
+   "range": [
+    -150,
+    150
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.0947591766321414,
+    "contactDrift": 7.44047939926773e-8,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -150,
+     "to": 150
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.curlRight",
+   "mode": "follow",
+   "range": [
+    -150,
+    150
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.09534267959571263,
+    "contactDrift": 7.44047939926773e-8,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -150,
+     "to": 150
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.cup",
+   "mode": "follow",
+   "range": [
+    -90,
+    90
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0026397493373255024,
+    "stretch": 0.09446326197511001,
+    "contactDrift": 7.44047939926773e-8,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -90,
+     "to": 90
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.looseTip",
+   "mode": "follow",
+   "range": [
+    0,
+    90
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 78,
+    "infeasible": 23,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "length-shortage": 23
+    },
+    "measuredOk": 78,
+    "crossingChecked": 16,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.0511626663694682,
+    "contactDrift": 7.44047939926773e-8,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": {
+    "value": 70.2,
+    "status": "infeasible",
+    "codes": [
+     "length-shortage"
+    ],
+    "message": "The route needs 0.1 mm more blade: 160.1 mm requested, 160.0 mm available.",
+    "witness": {
+     "required": 160.14985001776324,
+     "available": 160,
+     "shortage": 0.14985001776324225
+    }
+   },
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 0,
+     "to": 69.3
+    },
+    {
+     "tag": "length-shortage",
+     "from": 70.2,
+     "to": 90
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 8,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.route.wrap",
+   "mode": "follow",
+   "range": [
+    0,
+    270
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 80,
+    "infeasible": 21,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "self-crossing": 21
+    },
+    "measuredOk": 80,
+    "crossingChecked": 16,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021396181434934288,
+    "stretch": 0.0511626663694682,
+    "contactDrift": 2.4015983579595e-7,
+    "root": 0,
+    "length": 0.000020286646417844167
+   },
+   "first": {
+    "value": 216,
+    "status": "infeasible",
+    "codes": [
+     "self-crossing"
+    ],
+    "message": "The leaf crosses itself where 15.3 mm meets 158.3 mm.",
+    "witness": {
+     "s1": 15.25,
+     "s2": 158.25,
+     "point": [
+      15.499862064531566,
+      0.30372227702384824,
+      0.8878161655425695
+     ],
+     "ids": [
+      3021,
+      31601
+     ]
+    }
+   },
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 0,
+     "to": 213.3
+    },
+    {
+     "tag": "self-crossing",
+     "from": 216,
+     "to": 270
+    }
+   ],
+   "jump": {
+    "step": 4.696076699913325,
+    "from": 0,
+    "to": 2.7,
+    "i": 1,
+    "after10Halvings": 0.004601927209823869,
+    "continuous": true,
+    "median": 3.457728656211634
+   },
+   "refined": 8,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.base.yaw",
+   "mode": "follow",
+   "range": [
+    -180,
+    180
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 21,
+    "infeasible": 78,
+    "numerical-failure": 2,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "bend-too-tight": 50,
+     "length-shortage": 54,
+     "route-leaves-branch": 30,
+     "approach-not-converged": 2
+    },
+    "measuredOk": 21,
+    "crossingChecked": 5,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.08613460012296703,
+    "contactDrift": 7.57983982802024e-8,
+    "root": 0,
+    "length": 0.00007778865841601146
+   },
+   "first": {
+    "value": -180,
+    "status": "infeasible",
+    "codes": [
+     "bend-too-tight"
+    ],
+    "message": "The blade would bend to a 2.5 mm radius at 12.9 mm; the limit is 4 mm.",
+    "witness": {
+     "s": 12.875,
+     "radius": 2.486973089290343,
+     "limit": 4
+    }
+   },
+   "runs": [
+    {
+     "tag": "bend-too-tight",
+     "from": -180,
+     "to": -147.6
+    },
+    {
+     "tag": "length-shortage+bend-too-tight",
+     "from": -144,
+     "to": -140.4
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch+bend-too-tight",
+     "from": -136.8,
+     "to": -115.2
+    },
+    {
+     "tag": "length-shortage+bend-too-tight",
+     "from": -111.6,
+     "to": -93.6
+    },
+    {
+     "tag": "approach-not-converged",
+     "from": -90,
+     "to": -90
+    },
+    {
+     "tag": "length-shortage",
+     "from": -86.4,
+     "to": -68.4
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": -64.8,
+     "to": -46.80000000000001
+    },
+    {
+     "tag": "route-leaves-branch",
+     "from": -43.19999999999999,
+     "to": -39.599999999999994
+    },
+    {
+     "tag": "ok",
+     "from": -36,
+     "to": 36
+    },
+    {
+     "tag": "route-leaves-branch",
+     "from": 39.599999999999994,
+     "to": 43.19999999999999
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": 46.80000000000001,
+     "to": 64.80000000000001
+    },
+    {
+     "tag": "length-shortage",
+     "from": 68.4,
+     "to": 86.39999999999998
+    },
+    {
+     "tag": "approach-not-converged",
+     "from": 90,
+     "to": 90
+    },
+    {
+     "tag": "length-shortage+bend-too-tight",
+     "from": 93.60000000000002,
+     "to": 111.60000000000002
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch+bend-too-tight",
+     "from": 115.19999999999999,
+     "to": 136.8
+    },
+    {
+     "tag": "length-shortage+bend-too-tight",
+     "from": 140.39999999999998,
+     "to": 144
+    },
+    {
+     "tag": "bend-too-tight",
+     "from": 147.60000000000002,
+     "to": 180
+    }
+   ],
+   "jump": {
+    "step": 10.051442905004148,
+    "from": -3.5999999999999943,
+    "to": 0,
+    "i": 50,
+    "after10Halvings": 0.009817477041725121,
+    "continuous": true,
+    "median": 10.051442904529354
+   },
+   "refined": 3,
+   "flips": 0,
+   "stripMove": null,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.base.pitch",
+   "mode": "follow",
+   "range": [
+    -90,
+    90
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 96,
+    "infeasible": 5,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "bend-too-tight": 5
+    },
+    "measuredOk": 96,
+    "crossingChecked": 19,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.002139877176431036,
+    "stretch": 0.05116266638563949,
+    "contactDrift": 7.675407831531089e-8,
+    "root": 0,
+    "length": 0.000043568719632958164
+   },
+   "first": {
+    "value": -90,
+    "status": "infeasible",
+    "codes": [
+     "bend-too-tight"
+    ],
+    "message": "The blade would bend to a 3.9 mm radius at 12.9 mm; the limit is 4 mm.",
+    "witness": {
+     "s": 12.875,
+     "radius": 3.8501675904863615,
+     "limit": 4
+    }
+   },
+   "runs": [
+    {
+     "tag": "bend-too-tight",
+     "from": -90,
+     "to": -86.4
+    },
+    {
+     "tag": "ok",
+     "from": -84.6,
+     "to": 86.4
+    },
+    {
+     "tag": "bend-too-tight",
+     "from": 88.19999999999999,
+     "to": 90
+    }
+   ],
+   "jump": {
+    "step": 0.613268105988877,
+    "from": -7.200000000000003,
+    "to": -5.400000000000006,
+    "i": 47,
+    "after10Halvings": 0.0005989555456003158,
+    "continuous": true,
+    "median": 0.46085732360431525
+   },
+   "refined": 9,
+   "flips": 0,
+   "stripMove": null,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.base.roll",
+   "mode": "follow",
+   "range": [
+    -180,
+    180
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 78,
+    "infeasible": 22,
+    "numerical-failure": 1,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "route-leaves-branch": 10,
+     "length-shortage": 18,
+     "approach-not-converged": 1
+    },
+    "measuredOk": 78,
+    "crossingChecked": 18,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.002940370516014468,
+    "stretch": 0.0880703199487125,
+    "contactDrift": 7.589953610054323e-8,
+    "root": 0,
+    "length": 0.000020291685302709084
+   },
+   "first": {
+    "value": -115.2,
+    "status": "infeasible",
+    "codes": [
+     "route-leaves-branch"
+    ],
+    "message": "The route runs off the end of the branch at 114.0 mm.",
+    "witness": {
+     "s": 114,
+     "over": 0.13669283181344838
+    }
+   },
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -180,
+     "to": -118.8
+    },
+    {
+     "tag": "route-leaves-branch",
+     "from": -115.2,
+     "to": -111.6
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": -108,
+     "to": -100.8
+    },
+    {
+     "tag": "length-shortage",
+     "from": -97.2,
+     "to": -93.6
+    },
+    {
+     "tag": "ok",
+     "from": -90,
+     "to": -90
+    },
+    {
+     "tag": "length-shortage",
+     "from": -86.4,
+     "to": -75.6
+    },
+    {
+     "tag": "ok",
+     "from": -72,
+     "to": 72
+    },
+    {
+     "tag": "length-shortage",
+     "from": 75.6,
+     "to": 86.39999999999998
+    },
+    {
+     "tag": "approach-not-converged",
+     "from": 90,
+     "to": 90
+    },
+    {
+     "tag": "length-shortage",
+     "from": 93.60000000000002,
+     "to": 97.19999999999999
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": 100.80000000000001,
+     "to": 108
+    },
+    {
+     "tag": "route-leaves-branch",
+     "from": 111.60000000000002,
+     "to": 115.19999999999999
+    },
+    {
+     "tag": "ok",
+     "from": 118.80000000000001,
+     "to": 180
+    }
+   ],
+   "jump": {
+    "step": 9.358700758311896,
+    "from": 118.80000000000001,
+    "to": 122.39999999999998,
+    "i": 84,
+    "after10Halvings": 0.009590174628247116,
+    "continuous": true,
+    "median": 3.75191729261784e-10
+   },
+   "refined": 9,
+   "flips": 0,
+   "stripMove": null,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.radius",
+   "mode": "follow",
+   "range": [
+    8,
+    30
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0036286992932586387,
+    "stretch": 0.0880760222940844,
+    "contactDrift": 1.2772422558482432e-7,
+    "root": 0,
+    "length": 0.00003638363577351811
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 8,
+     "to": 30
+    }
+   ],
+   "jump": {
+    "step": 0.7477376259265273,
+    "from": 8,
+    "to": 8.22,
+    "i": 1,
+    "after10Halvings": 0.0007308535795250563,
+    "continuous": true,
+    "median": 0.6940568400569299
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.yaw",
+   "mode": "follow",
+   "range": [
+    -90,
+    90
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 71,
+    "infeasible": 30,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "unsupported-bend": 2,
+     "length-shortage": 28,
+     "route-leaves-branch": 24
+    },
+    "measuredOk": 71,
+    "crossingChecked": 15,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.08970006834698974,
+    "contactDrift": 7.634076082396746e-8,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": {
+    "value": -90,
+    "status": "infeasible",
+    "codes": [
+     "unsupported-bend"
+    ],
+    "message": "The branch stops curving away from the leaf at 60.0 mm, so the leaf cannot stay in contact.",
+    "witness": {
+     "s": 60,
+     "curvature": 0
+    }
+   },
+   "runs": [
+    {
+     "tag": "unsupported-bend",
+     "from": -90,
+     "to": -90
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": -88.2,
+     "to": -68.4
+    },
+    {
+     "tag": "length-shortage",
+     "from": -66.6,
+     "to": -64.8
+    },
+    {
+     "tag": "ok",
+     "from": -63,
+     "to": 63
+    },
+    {
+     "tag": "length-shortage",
+     "from": 64.80000000000001,
+     "to": 66.6
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": 68.4,
+     "to": 88.19999999999999
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 90,
+     "to": 90
+    }
+   ],
+   "jump": {
+    "step": 4.992912703927334,
+    "from": -63,
+    "to": -61.2,
+    "i": 16,
+    "after10Halvings": 0.004896862596092615,
+    "continuous": true,
+    "median": 4.24889525543415
+   },
+   "refined": 7,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.tilt",
+   "mode": "follow",
+   "range": [
+    -90,
+    90
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 89,
+    "infeasible": 10,
+    "numerical-failure": 2,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "approach-not-converged": 2,
+     "length-shortage": 6,
+     "route-leaves-branch": 10
+    },
+    "measuredOk": 89,
+    "crossingChecked": 17,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.0830470050708636,
+    "contactDrift": 7.664576789911948e-8,
+    "root": 0,
+    "length": 0.000020509821951009144
+   },
+   "first": {
+    "value": -90,
+    "status": "numerical-failure",
+    "codes": [
+     "approach-not-converged"
+    ],
+    "message": "The approach solver did not converge on this branch position.",
+    "witness": null
+   },
+   "runs": [
+    {
+     "tag": "approach-not-converged",
+     "from": -90,
+     "to": -90
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": -88.2,
+     "to": -84.6
+    },
+    {
+     "tag": "route-leaves-branch",
+     "from": -82.8,
+     "to": -81
+    },
+    {
+     "tag": "ok",
+     "from": -79.2,
+     "to": 79.19999999999999
+    },
+    {
+     "tag": "route-leaves-branch",
+     "from": 81,
+     "to": 82.80000000000001
+    },
+    {
+     "tag": "length-shortage+route-leaves-branch",
+     "from": 84.6,
+     "to": 88.19999999999999
+    },
+    {
+     "tag": "approach-not-converged",
+     "from": 90,
+     "to": 90
+    }
+   ],
+   "jump": {
+    "step": 12.875079804663066,
+    "from": -79.2,
+    "to": -77.4,
+    "i": 7,
+    "after10Halvings": 0.01334262137783814,
+    "continuous": true,
+    "median": 3.68048087273721
+   },
+   "refined": 9,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.oval",
+   "mode": "follow",
+   "range": [
+    0.5,
+    1
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 98,
+    "infeasible": 3,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "bend-too-tight": 3
+    },
+    "measuredOk": 98,
+    "crossingChecked": 20,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.007767434625189544,
+    "stretch": 0.09410516337418873,
+    "contactDrift": 0.0005948349005227005,
+    "root": 0,
+    "length": 0.00007372728902055314
+   },
+   "first": {
+    "value": 0.5,
+    "status": "infeasible",
+    "codes": [
+     "bend-too-tight"
+    ],
+    "message": "The blade would bend to a 3.8 mm radius at 77.9 mm; the limit is 4 mm.",
+    "witness": {
+     "s": 77.875,
+     "radius": 3.7998124832522113,
+     "limit": 4
+    }
+   },
+   "runs": [
+    {
+     "tag": "bend-too-tight",
+     "from": 0.5,
+     "to": 0.51
+    },
+    {
+     "tag": "ok",
+     "from": 0.515,
+     "to": 1
+    }
+   ],
+   "jump": {
+    "step": 0.13551349374841187,
+    "from": 0.89,
+    "to": 0.895,
+    "i": 79,
+    "after10Halvings": 0.0001323379492140634,
+    "continuous": true,
+    "median": 0.13458448530302886
+   },
+   "refined": 10,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.taper",
+   "mode": "follow",
+   "range": [
+    -0.12,
+    0.12
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.057888300195352516,
+    "contactDrift": 0.000015780169941803646,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -0.12,
+     "to": 0.12
+    }
+   ],
+   "jump": {
+    "step": 0.4273916942916095,
+    "from": 0,
+    "to": 0.0024000000000000132,
+    "i": 51,
+    "after10Halvings": 0.0004173763357635021,
+    "continuous": true,
+    "median": 0.4260369436905091
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.bend",
+   "mode": "follow",
+   "range": [
+    -0.015,
+    0.015
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.003040286783180144,
+    "stretch": 0.09194481016457079,
+    "contactDrift": 7.44122197193775e-8,
+    "root": 0,
+    "length": 0.000020291685387974212
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -0.015,
+     "to": 0.015
+    }
+   ],
+   "jump": {
+    "step": 5.897652634814712e-11,
+    "from": -0.0078,
+    "to": -0.0075,
+    "i": 25,
+    "after10Halvings": 8.289427749914623e-11,
+    "continuous": true,
+    "median": 9.965092720425099e-12
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.center.x",
+   "mode": "follow",
+   "range": [
+    10,
+    160
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 54,
+    "infeasible": 47,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "approach-too-short": 7,
+     "length-shortage": 40
+    },
+    "measuredOk": 54,
+    "crossingChecked": 11,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144236995052,
+    "stretch": 0.05116266638568767,
+    "contactDrift": 7.440780674938807e-8,
+    "root": 0,
+    "length": 0.000020291685387974212
+   },
+   "first": {
+    "value": 10,
+    "status": "infeasible",
+    "codes": [
+     "approach-too-short"
+    ],
+    "message": "Contact would start at 10.0 mm, inside the 20.0 mm approach bend.",
+    "witness": null
+   },
+   "runs": [
+    {
+     "tag": "approach-too-short",
+     "from": 10,
+     "to": 19
+    },
+    {
+     "tag": "ok",
+     "from": 20.5,
+     "to": 100
+    },
+    {
+     "tag": "length-shortage",
+     "from": 101.5,
+     "to": 160
+    }
+   ],
+   "jump": {
+    "step": 2.598076207576767,
+    "from": 20.5,
+    "to": 22,
+    "i": 8,
+    "after10Halvings": 0.002537184015389765,
+    "continuous": true,
+    "median": 2.5980762075135866
+   },
+   "refined": 6,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.center.y",
+   "mode": "follow",
+   "range": [
+    -60,
+    60
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021397617541404944,
+    "stretch": 0.051162666385437205,
+    "contactDrift": 7.67707398208195e-8,
+    "root": 0,
+    "length": 0.000028919453711750975
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -60,
+     "to": 60
+    }
+   ],
+   "jump": {
+    "step": 2.4443525468090415,
+    "from": 18,
+    "to": 19.200000000000003,
+    "i": 66,
+    "after10Halvings": 0.0023872417277075084,
+    "continuous": true,
+    "median": 2.2260165118883215
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "fixture.branch.center.z",
+   "mode": "follow",
+   "range": [
+    -50,
+    50
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": -0.0021394144208205703,
+    "stretch": 0.0511626663694682,
+    "contactDrift": 7.44047939926773e-8,
+    "root": 0,
+    "length": 0.000020291685189022246
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -50,
+     "to": 50
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.rootBend",
+   "mode": "free",
+   "range": [
+    -180,
+    180
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 90,
+    "infeasible": 11,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "margin-clip": 11,
+     "branch-clip": 10
+    },
+    "measuredOk": 90,
+    "crossingChecked": 19,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 1.807446864929307,
+    "stretch": 0.05776273940683618,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 0.0000014414271447549254
+   },
+   "first": {
+    "value": -75.6,
+    "status": "infeasible",
+    "codes": [
+     "margin-clip",
+     "margin-clip"
+    ],
+    "message": "The right margin cuts 0.37 mm into the branch near 74.0 mm.",
+    "witness": {
+     "part": "right margin",
+     "depth": 0.37395337189720546,
+     "count": 20,
+     "start": 71,
+     "end": 77,
+     "materialId": 14801,
+     "s": 74,
+     "w": -11.952453800644241,
+     "face": "front",
+     "point": [
+      46.788608236966155,
+      -43.33590683246295,
+      11.886559906835988
+     ]
+    }
+   },
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -180,
+     "to": -79.2
+    },
+    {
+     "tag": "margin-clip+margin-clip",
+     "from": -75.6,
+     "to": -75.6
+    },
+    {
+     "tag": "margin-clip+margin-clip+branch-clip",
+     "from": -72,
+     "to": -64.8
+    },
+    {
+     "tag": "margin-clip+branch-clip+margin-clip",
+     "from": -61.2,
+     "to": -46.80000000000001
+    },
+    {
+     "tag": "branch-clip+margin-clip+margin-clip",
+     "from": -43.19999999999999,
+     "to": -39.599999999999994
+    },
+    {
+     "tag": "ok",
+     "from": -36,
+     "to": 180
+    }
+   ],
+   "jump": {
+    "step": 8.053725678871801,
+    "from": -3.5999999999999943,
+    "to": 0,
+    "i": 50,
+    "after10Halvings": 0.007866254478708604,
+    "continuous": true,
+    "median": 7.845744489507451
+   },
+   "refined": 10,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.middleBend",
+   "mode": "free",
+   "range": [
+    -270,
+    270
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 60,
+    "infeasible": 41,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "self-crossing": 24,
+     "margin-clip": 19,
+     "branch-clip": 18
+    },
+    "measuredOk": 60,
+    "crossingChecked": 12,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 0.3525753287468632,
+    "stretch": 0.06399162942832715,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 8.70662034913039e-7
+   },
+   "first": {
+    "value": -270,
+    "status": "infeasible",
+    "codes": [
+     "self-crossing"
+    ],
+    "message": "The leaf crosses itself where 45.3 mm meets 113.8 mm.",
+    "witness": {
+     "s1": 45.25,
+     "s2": 113.75,
+     "point": [
+      45.50020252403026,
+      0.013199022347032817,
+      7.972467147592447
+     ],
+     "ids": [
+      9006,
+      22701
+     ]
+    }
+   },
+   "runs": [
+    {
+     "tag": "self-crossing",
+     "from": -270,
+     "to": -216
+    },
+    {
+     "tag": "margin-clip+margin-clip+self-crossing",
+     "from": -210.6,
+     "to": -210.6
+    },
+    {
+     "tag": "margin-clip+margin-clip+branch-clip",
+     "from": -205.2,
+     "to": -189
+    },
+    {
+     "tag": "margin-clip+branch-clip+margin-clip",
+     "from": -183.6,
+     "to": -151.2
+    },
+    {
+     "tag": "branch-clip+margin-clip+margin-clip",
+     "from": -145.8,
+     "to": -145.8
+    },
+    {
+     "tag": "margin-clip+branch-clip+margin-clip",
+     "from": -140.4,
+     "to": -118.80000000000001
+    },
+    {
+     "tag": "ok",
+     "from": -113.4,
+     "to": 205.2
+    },
+    {
+     "tag": "self-crossing",
+     "from": 210.60000000000002,
+     "to": 264.6
+    },
+    {
+     "tag": "margin-clip+margin-clip+branch-clip+self-crossing",
+     "from": 270,
+     "to": 270
+    }
+   ],
+   "jump": {
+    "step": 7.53712151073197,
+    "from": -5.399999999999977,
+    "to": 0,
+    "i": 50,
+    "after10Halvings": 0.007363108803656643,
+    "continuous": true,
+    "median": 7.262640107938184
+   },
+   "refined": 6,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.tipBend",
+   "mode": "free",
+   "range": [
+    -270,
+    270
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 79,
+    "infeasible": 22,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {
+     "bend-too-tight": 22,
+     "self-crossing": 10
+    },
+    "measuredOk": 79,
+    "crossingChecked": 15,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 25.700000000000003,
+    "stretch": 0.025915889517841295,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 0.00001647862242748488
+   },
+   "first": {
+    "value": -270,
+    "status": "infeasible",
+    "codes": [
+     "bend-too-tight",
+     "self-crossing"
+    ],
+    "message": "The blade would bend to a 3.2 mm radius at 144.9 mm; the limit is 4 mm.",
+    "witness": {
+     "s": 144.875,
+     "radius": 3.183644339538841,
+     "limit": 4
+    }
+   },
+   "runs": [
+    {
+     "tag": "bend-too-tight+self-crossing",
+     "from": -270,
+     "to": -248.4
+    },
+    {
+     "tag": "bend-too-tight",
+     "from": -243,
+     "to": -216
+    },
+    {
+     "tag": "ok",
+     "from": -210.6,
+     "to": 210.60000000000002
+    },
+    {
+     "tag": "bend-too-tight",
+     "from": 216,
+     "to": 243
+    },
+    {
+     "tag": "bend-too-tight+self-crossing",
+     "from": 248.39999999999998,
+     "to": 270
+    }
+   ],
+   "jump": {
+    "step": 1.4132605774458038,
+    "from": -5.399999999999977,
+    "to": 0,
+    "i": 50,
+    "after10Halvings": 0.0013805880788959346,
+    "continuous": true,
+    "median": 1.2775576184620696
+   },
+   "refined": 7,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.roll",
+   "mode": "free",
+   "range": [
+    -180,
+    180
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 16.91224300566782,
+    "stretch": 0.1096048272904957,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 0
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -180,
+     "to": 180
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.curlLeft",
+   "mode": "free",
+   "range": [
+    -150,
+    150
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 23.113312361993152,
+    "stretch": 0.08989700496718878,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 0
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -150,
+     "to": 150
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.curlRight",
+   "mode": "free",
+   "range": [
+    -150,
+    150
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 23.113312361993152,
+    "stretch": 0.0898970353287919,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 0
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -150,
+     "to": 150
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.cup",
+   "mode": "free",
+   "range": [
+    -90,
+    90
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 21.38302997132176,
+    "stretch": 0.011840570964928743,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 0
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": -90,
+     "to": 90
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  },
+  {
+   "scalar": "request.controls.looseTip",
+   "mode": "free",
+   "range": [
+    0,
+    90
+   ],
+   "samples": 101,
+   "counts": {
+    "ok": 101,
+    "infeasible": 0,
+    "numerical-failure": 0,
+    "unverified": 0,
+    "skipped": 0,
+    "codes": {},
+    "measuredOk": 101,
+    "crossingChecked": 21,
+    "conservative": 0
+   },
+   "worst": {
+    "clearance": 25.700000000000003,
+    "stretch": 0.00028960915894726824,
+    "contactDrift": 0,
+    "root": 0,
+    "length": 0
+   },
+   "first": null,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 0,
+     "to": 90
+    }
+   ],
+   "jump": {
+    "step": 0,
+    "continuous": true,
+    "median": 0
+   },
+   "refined": 11,
+   "flips": 0,
+   "stripMove": 0,
+   "sameBack": true,
+   "against": []
+  }
+ ],
+ "tipSteps": [
+  {
+   "sweep": "follow fixture.branch.tilt",
+   "step": 12.875079804663066,
+   "from": -79.2,
+   "to": -77.4,
+   "i": 7,
+   "after10Halvings": 0.01334262137783814,
+   "continuous": true,
+   "median": 3.68048087273721
+  },
+  {
+   "sweep": "follow request.base.yaw",
+   "step": 10.051442905004148,
+   "from": -3.5999999999999943,
+   "to": 0,
+   "i": 50,
+   "after10Halvings": 0.009817477041725121,
+   "continuous": true,
+   "median": 10.051442904529354
+  },
+  {
+   "sweep": "follow request.base.roll",
+   "step": 9.358700758311896,
+   "from": 118.80000000000001,
+   "to": 122.39999999999998,
+   "i": 84,
+   "after10Halvings": 0.009590174628247116,
+   "continuous": true,
+   "median": 3.75191729261784e-10
+  },
+  {
+   "sweep": "free request.controls.rootBend",
+   "step": 8.053725678871801,
+   "from": -3.5999999999999943,
+   "to": 0,
+   "i": 50,
+   "after10Halvings": 0.007866254478708604,
+   "continuous": true,
+   "median": 7.845744489507451
+  },
+  {
+   "sweep": "follow request.controls.middleBend",
+   "step": 7.687638805177642,
+   "from": -162,
+   "to": -156.6,
+   "i": 21,
+   "after10Halvings": 0.017623987902019748,
+   "continuous": true,
+   "median": 2.2385209486895463
+  },
+  {
+   "sweep": "free request.controls.middleBend",
+   "step": 7.53712151073197,
+   "from": -5.399999999999977,
+   "to": 0,
+   "i": 50,
+   "after10Halvings": 0.007363108803656643,
+   "continuous": true,
+   "median": 7.262640107938184
+  },
+  {
+   "sweep": "follow fixture.branch.yaw",
+   "step": 4.992912703927334,
+   "from": -63,
+   "to": -61.2,
+   "i": 16,
+   "after10Halvings": 0.004896862596092615,
+   "continuous": true,
+   "median": 4.24889525543415
+  },
+  {
+   "sweep": "follow request.route.wrap",
+   "step": 4.696076699913325,
+   "from": 0,
+   "to": 2.7,
+   "i": 1,
+   "after10Halvings": 0.004601927209823869,
+   "continuous": true,
+   "median": 3.457728656211634
+  },
+  {
+   "sweep": "follow fixture.branch.center.x",
+   "step": 2.598076207576767,
+   "from": 20.5,
+   "to": 22,
+   "i": 8,
+   "after10Halvings": 0.002537184015389765,
+   "continuous": true,
+   "median": 2.5980762075135866
+  },
+  {
+   "sweep": "follow fixture.branch.center.y",
+   "step": 2.4443525468090415,
+   "from": 18,
+   "to": 19.200000000000003,
+   "i": 66,
+   "after10Halvings": 0.0023872417277075084,
+   "continuous": true,
+   "median": 2.2260165118883215
+  },
+  {
+   "sweep": "follow request.controls.rootBend",
+   "step": 1.8581586902096976,
+   "from": 28.80000000000001,
+   "to": 32.400000000000006,
+   "i": 59,
+   "after10Halvings": 0.0018149265136094277,
+   "continuous": true,
+   "median": 1.308974434447171
+  },
+  {
+   "sweep": "follow request.controls.tipBend",
+   "step": 1.4132605774462428,
+   "from": -5.399999999999977,
+   "to": 0,
+   "i": 50,
+   "after10Halvings": 0.0013805880788903227,
+   "continuous": true,
+   "median": 1.2775576184621487
+  },
+  {
+   "sweep": "free request.controls.tipBend",
+   "step": 1.4132605774458038,
+   "from": -5.399999999999977,
+   "to": 0,
+   "i": 50,
+   "after10Halvings": 0.0013805880788959346,
+   "continuous": true,
+   "median": 1.2775576184620696
+  },
+  {
+   "sweep": "follow fixture.branch.radius",
+   "step": 0.7477376259265273,
+   "from": 8,
+   "to": 8.22,
+   "i": 1,
+   "after10Halvings": 0.0007308535795250563,
+   "continuous": true,
+   "median": 0.6940568400569299
+  },
+  {
+   "sweep": "follow request.base.pitch",
+   "step": 0.613268105988877,
+   "from": -7.200000000000003,
+   "to": -5.400000000000006,
+   "i": 47,
+   "after10Halvings": 0.0005989555456003158,
+   "continuous": true,
+   "median": 0.46085732360431525
+  },
+  {
+   "sweep": "follow fixture.branch.taper",
+   "step": 0.4273916942916095,
+   "from": 0,
+   "to": 0.0024000000000000132,
+   "i": 51,
+   "after10Halvings": 0.0004173763357635021,
+   "continuous": true,
+   "median": 0.4260369436905091
+  },
+  {
+   "sweep": "follow fixture.branch.oval",
+   "step": 0.13551349374841187,
+   "from": 0.89,
+   "to": 0.895,
+   "i": 79,
+   "after10Halvings": 0.0001323379492140634,
+   "continuous": true,
+   "median": 0.13458448530302886
+  },
+  {
+   "sweep": "follow fixture.branch.bend",
+   "step": 5.897652634814712e-11,
+   "from": -0.0078,
+   "to": -0.0075,
+   "i": 25,
+   "after10Halvings": 8.289427749914623e-11,
+   "continuous": true,
+   "median": 9.965092720425099e-12
+  },
+  {
+   "sweep": "follow request.controls.roll",
+   "step": 3.9891770164837796e-13,
+   "from": -3.5999999999999943,
+   "to": 0,
+   "i": 50,
+   "after10Halvings": 1.1121753006547784e-13,
+   "continuous": true,
+   "median": 1.3649080239232024e-13
+  },
+  {
+   "sweep": "follow request.controls.curlLeft",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "follow request.controls.curlRight",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "follow request.controls.cup",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "follow request.controls.looseTip",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "follow fixture.branch.center.z",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "free request.controls.roll",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "free request.controls.curlLeft",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "free request.controls.curlRight",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "free request.controls.cup",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  },
+  {
+   "sweep": "free request.controls.looseTip",
+   "step": 0,
+   "continuous": true,
+   "median": 0
+  }
+ ],
+ "pairs": {
+  "samples": 840,
+  "counts": {
+   "ok": 228,
+   "infeasible": 477,
+   "numerical-failure": 135,
+   "unverified": 0,
+   "skipped": 0,
+   "codes": {
+    "approach-not-converged": 135,
+    "bend-too-tight": 259,
+    "length-shortage": 108,
+    "self-crossing": 104,
+    "approach-too-short": 29,
+    "unsupported-bend": 107,
+    "branch-clip": 15,
+    "margin-clip": 16,
+    "margin-blocked": 5,
+    "no-tangent-route": 1,
+    "out-of-range": 2,
+    "root-inside-branch": 7,
+    "route-leaves-branch": 8
+   },
+   "measuredOk": 228,
+   "crossingChecked": 228,
+   "conservative": 0
+  },
+  "contradictions": 0,
+  "numerical": []
+ },
+ "mixed": {
+  "samples": 400,
+  "counts": {
+   "ok": 203,
+   "infeasible": 170,
+   "numerical-failure": 27,
+   "unverified": 0,
+   "skipped": 0,
+   "codes": {
+    "length-shortage": 63,
+    "unsupported-bend": 64,
+    "approach-not-converged": 27,
+    "route-leaves-branch": 37,
+    "bend-too-tight": 15,
+    "margin-clip": 50,
+    "branch-clip": 31,
+    "margin-blocked": 2,
+    "self-crossing": 10,
+    "out-of-range": 3,
+    "approach-too-short": 1
+   },
+   "measuredOk": 203,
+   "crossingChecked": 203,
+   "conservative": 4
+  },
+  "contradictions": 0,
+  "numerical": [
+   {
+    "i": 10,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 79,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 81,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 106,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 114,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 117,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 172,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 180,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 191,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 209,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 224,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 225,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 237,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 246,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 252,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 277,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 279,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 296,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 305,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 307,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 333,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 336,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 340,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 353,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 366,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 388,
+    "codes": [
+     "approach-not-converged"
+    ]
+   },
+   {
+    "i": 394,
+    "codes": [
+     "approach-not-converged"
+    ]
+   }
+  ]
+ },
+ "total": {
+  "ok": 2968,
+  "infeasible": 1014,
+  "numerical-failure": 187,
+  "unverified": 0,
+  "skipped": 0,
+  "codes": {
+   "bend-too-tight": 398,
+   "approach-not-converged": 187,
+   "self-crossing": 179,
+   "unsupported-bend": 183,
+   "length-shortage": 340,
+   "route-leaves-branch": 119,
+   "approach-too-short": 37,
+   "margin-clip": 96,
+   "branch-clip": 74,
+   "margin-blocked": 7,
+   "no-tangent-route": 1,
+   "out-of-range": 5,
+   "root-inside-branch": 7
+  },
+  "measuredOk": 2968,
+  "crossingChecked": 954,
+  "conservative": 4
+ },
+ "worst": {
+  "clearance": -0.010849333451850554,
+  "stretch": 0.11372077866094177,
+  "contactDrift": 0.0034308220337369577,
+  "root": 1.3877787807814457e-17,
+  "length": 0.00543689149895954
+ },
+ "contradictions": [],
+ "scope": {
+  "sampledObservations": [
+   "clearance: mesh vertices, triangle edge midpoints and centroids of the sampled shapes",
+   "stretch: every mid-surface triangle of the sampled shapes",
+   "self-crossing: all triangle pairs without a common vertex; every 5th forward sweep value, every refusal that claims a crossing, all pairs and mixed requests",
+   "values between two samples of a sweep are not covered",
+   "transitions: 201 branch positions"
+  ],
+  "guaranteed": [
+   "closed and oriented mesh, frozen connectivity and ids: exact integer checks on the shapes built",
+   "same input, same digest: exact comparison on the shapes rebuilt",
+   "transition \"clear\" for a still blade and a rigid branch: motion bound in the core, confirmed here by sampling only"
+  ],
+  "notIndependentlyConfirmed": [
+   "refusals no-tangent-route, approach-too-short, approach-not-converged, margin-blocked and route-leaves-branch are counted, not re-derived"
+  ]
+ },
+ "slowestJobs": [
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "request.base.yaw",
+    "mode": "follow"
+   },
+   "ms": 21162
+  },
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "request.controls.middleBend",
+    "mode": "follow"
+   },
+   "ms": 18267
+  },
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "request.base.roll",
+    "mode": "follow"
+   },
+   "ms": 16018
+  },
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "request.controls.rootBend",
+    "mode": "follow"
+   },
+   "ms": 15521
+  },
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "fixture.branch.yaw",
+    "mode": "follow"
+   },
+   "ms": 14781
+  },
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "fixture.branch.tilt",
+    "mode": "follow"
+   },
+   "ms": 13478
+  },
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "request.controls.cup",
+    "mode": "follow"
+   },
+   "ms": 12352
+  },
+  {
+   "job": {
+    "kind": "sweep",
+    "scalar": "request.controls.curlLeft",
+    "mode": "follow"
+   },
+   "ms": 11810
+  }
+ ]
+}

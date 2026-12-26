@@ -1,0 +1,21 @@
+{
+  "schema": "gasket-closure-preset",
+  "version": "1.0.0",
+  "name": "hairline-gap",
+  "description": "Uniform gap of about 2e-6 du, below the 5e-6 du measurement uncertainty. It looks closed. Built to be open.",
+  "request": {
+    "approach": 0.49995,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+  },
+  "fixture": {
+    "kind": "flat",
+    "scale": 1
+  }
+}

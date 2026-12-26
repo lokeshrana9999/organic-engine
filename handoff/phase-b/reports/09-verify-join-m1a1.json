@@ -1,0 +1,164 @@
+{
+ "pass": true,
+ "marks": [
+  {
+   "mark": "Self-crossings, both joints, both densities",
+   "limit": "0",
+   "measured": "0 crossing and 0 folded pairs in all 4 cases, by my own triangle test and by the checker (also 0 overlapping, 0 touching). Control: a vertex pushed through the branch gives 14 pairs in both.",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify05/lib.ts and one.ts; `node all.mjs ten.jsonl 4 D-fork-0.9:5 D-fork-0.9:5 D-fork-0.45:5 D-fork-0.45:5 D-leaf-0.6:5 D-leaf-0.6:5 D-leaf-0.3:5 D-leaf-0.3:5`; table with `node tab.mjs ten.jsonl`. Repeated on the newest checker in last.jsonl"
+  },
+  {
+   "mark": "Same hash on 10 runs",
+   "limit": "1 hash",
+   "measured": "1 hash per case over 10 runs, split over 2 processes, shapes rebuilt each run: fork 5fe655ca (0.9 mm), c7ff3491 (0.45 mm); leaf 2b5180c2 (0.6 mm), 89fd5f43 (0.3 mm). Later separate processes gave the same hashes. Input meshes unchanged.",
+   "met": true,
+   "evidence": "verify05/one.ts, ten.jsonl (same command as above)"
+  },
+  {
+   "mark": "Addresses recovered outside the band, per part",
+   "limit": "at least 95%",
+   "measured": "100% for stem, branch and leaf in all 4 cases by D31's reading (corner within 0.05 mm of the place it names); worst corner is 9.7e-11 mm off. Stricter reading of my own, where the address interpolated inside a facet must also lead back: leaf at 0.6 mm 91.7%, but the leaf mesh before joining reads 91.5%, so the join loses nothing. Every other part is at least 99.0% on that reading.",
+   "met": true,
+   "evidence": "verify05/libv.ts, onev.ts: `node allv.mjs v.jsonl 4 D-fork-0.9 D-fork-0.45 D-leaf-0.6 D-leaf-0.3`; strict reading and baseline: `node all.mjs t1.jsonl 2 D-fork-0.9 D-leaf-0.6` and ten.jsonl"
+  },
+  {
+   "mark": "Crease",
+   "limit": "at most 5 degrees once curvature is taken out",
+   "measured": "Where the parts meet: 1.81 / 0.56 (fork) and 3.54 / 1.09 (leaf) degrees after fit error. Checker: at most 5.00, item passes, in all 4 cases. Inside the band my one-mesh fit reads up to 8.9 (fork) and 8.9 / 6.2 (leaf), over the limit. I judged that to be facet size, not a crease: on copies of the method with 4 times smaller turn steps it falls to 1.17 (fork) and 2.07 / 1.88 (leaf), and the plain facet angle falls from 11.9 to 3.1 and from 12.4 to 3.2. A real crease keeps its angle: a bare union reads 107 and 98. Plain facet angles in the shipped meshes are up to 9.4 at the part border and 12.4 in the band, so the mark is not met if curvature is left in.",
+   "met": true,
+   "evidence": "verify05/lib.ts (jumpAcross), ten.jsonl; `JOIN=file:///<verify05>/fine4/index.ts node all.mjs f4.jsonl 2 D-fork-0.9 D-leaf-0.6`, also g4.jsonl for the finer densities and f2.jsonl for the halved steps; control `JOIN=file:///<verify05>/bare.ts node allv.mjs bare.jsonl 2 D-fork-0.9 D-leaf-0.6`"
+  },
+  {
+   "mark": "Band",
+   "limit": "at most 1 local radius (declared 2.2 mm fork, 1.1 mm leaf)",
+   "measured": "Furthest blended vertex from my own crossing curve: fork 0.767 / 0.764, leaf 0.781 / 0.777. Furthest corner of any triangle touching the blend: 0.858 / 0.853 and 0.868 / 0.868. No addressed vertex is off its exact shape. The declared radii are below the measured mean radius of the crossing (2.71 and 1.27 mm).",
+   "met": true,
+   "evidence": "verify05/lib.ts (crossingSegments), ten.jsonl"
+  },
+  {
+   "mark": "One closed surface",
+   "limit": "1 surface, closed",
+   "measured": "1 shell, 0 open, 0 crowded and 0 flipped edges, 0 pinched points, Euler number 2, no unwelded doubles, in all 4 cases. Control: one triangle removed gives 3 open edges.",
+   "met": true,
+   "evidence": "verify05/lib.ts, ten.jsonl; controls in t0.jsonl"
+  },
+  {
+   "mark": "Checker calls the mesh valid, on its newest version",
+   "limit": "valid",
+   "measured": "Valid in all 4 cases with crease.ts sha256 b17f1788 and join.ts e92a79c5, unchanged from start to end of that run. crease.ts changed twice earlier while I was measuring; the verdict was the same each time.",
+   "met": true,
+   "evidence": "verify05/last.jsonl: `node allv.mjs last.jsonl 4 D-fork-0.9 D-fork-0.45 D-leaf-0.6 D-leaf-0.3`, hashes in sha-3.txt"
+  },
+  {
+   "mark": "Same method for both joints, no special cases",
+   "limit": "one method",
+   "measured": "One entry point, manifoldJoin. I read all of src/join and found no branch on joint, part name or carrier kind. Behaviour switches only on geometry (spokes against slender).",
+   "met": true,
+   "evidence": "Read src/join/index.ts, blend.ts, seam.ts, ring.ts, shape.ts, union.ts; the 32 other shapes in verify05/cases.ts use the same call"
+  }
+ ],
+ "findings": [
+  {
+   "severity": "major",
+   "title": "Outside the two fixed joints, 6 of 32 ordinary plant joints do not end up valid, and 5 of those come back as 'ok' with no issue",
+   "evidence": "16 hand-picked and 16 seeded shapes, one run each: 26 valid, 1 refused, 5 left 'join-unresolved' by the checker. Unresolved: leaf-steep (direction 1,0,1.8; 2.7 give or take 3.4 degrees), leaf-broad-base (base radius 2 mm; 4.1 give or take 1.2), leaf-shifted (1.4 mm off the stem's axis; 35 give or take 144), fork-shallow (radius 1.4 branch leaving at about 17 degrees; 45 give or take 20), R-leaf-7 (5.1 give or take 4.6). Leaves are worst: 4 of 17. My fit finds no real crease at the seam in these, and smaller strip steps did not make the four I retried decidable. This does not break a D12 mark, since D12 names two joints, but step 6 onward will meet such leaves. Run: `node all.mjs wild.jsonl 6 <cases>`, `node all.mjs rand.jsonl 6 <cases>`, `node all.mjs g2.jsonl 2 leaf-steep fork-shallow leaf-shifted leaf-broad-base` in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify05",
+   "file": "E:/projects/personal/engine/src/join/blend.ts",
+   "fix": "Add these shapes as test cases. Work on the ring and rim beside the strip, where the undecided edges sit, and make callers treat 'ok' as unchecked until the checker has passed the mesh."
+  },
+  {
+   "severity": "major",
+   "title": "Joins are slow enough to block whole plants",
+   "evidence": "Single joins on this busy machine: fork 7 to 32 s at 0.9 mm and 16 to 65 s at 0.45 mm; leaf 22 to 81 s at 0.6 mm and 61 to 186 s at 0.3 mm; leaf-shifted 208 s. My own parallel runs added to the load, so these are upper figures, but the leaf range is well above the builder's 22 to 43 s. See joinMs in t1.jsonl, ten.jsonl, last.jsonl and wild.jsonl.",
+   "file": "E:/projects/personal/engine/src/join/shape.ts",
+   "fix": "Cut the number of exact evaluations: a cheaper first pass for the column search, fewer strip rounds, or a faster Carrier.evaluate. Time it on a quiet machine."
+  },
+  {
+   "severity": "minor",
+   "title": "A branch about as thick as its stem is refused",
+   "evidence": "fork-even: branch radius 2.9 mm on a stem of 3 mm, edge 0.8 mm, gives infeasible, 'no-room-for-blend: the strip along the seam folds' after 23 s. The refusal is honest. The builder's own nearly-as-thick case stops at 2.5 on 3. `node one.ts fork-even`",
+   "file": "E:/projects/personal/engine/src/join/blend.ts",
+   "fix": "State the thickness limit in the research file, or handle near-equal radii."
+  },
+  {
+   "severity": "minor",
+   "title": "The method never compares the declared radius with the crossing, so the blend can be wider than one real local radius",
+   "evidence": "F-graze (declared 1 mm, crossing mean radius 0.404 mm) blends out to 0.767 mm, 1.9 real radii; the checker is undecided there but does not name the band. X-twig-r0.5 (declared 0.5, real 0.359) blends out to 0.369 mm, 1.03 real radii, and the checker says valid. F-radius-lie (declared 8, real 2.70) blends out to 4.8 mm, 1.8 real radii, after 69 s; the checker does fail that one. The two fixed joints declare less than their real radius, so they are not affected. `node one.ts F-graze`, `node one.ts X-twig-r0.5`, `node one.ts F-radius-lie`",
+   "file": "E:/projects/personal/engine/src/join/index.ts",
+   "fix": "Refuse, or limit the reach, when join.radius is above the seam's own mean radius (Seam.radius is already there). The checker measures the ring at the strip's middle row, not where the shapes cross; the checker task should know."
+  },
+  {
+   "severity": "minor",
+   "title": "Pictures: the leaf's rim changes abruptly from smooth to faceted, with a pointed notch where the strip ends",
+   "evidence": "In joint-manifold-1-leaf-base-key.png and -grazing.png the smooth rim runs into three flat facets at about pixel (360, 520), with a small pointed notch. It is plainly visible, and the builder only mentions the facets. The seam itself shows no line. On leaf-steep the same place is a clear dark triangular notch, up to 23 degrees between facets (verify05/leaf-steep-grazing.png, made with `node pic.ts leaf-steep 3.6 0 22.5 9 0.9 -0.8 0.7`). The fork pictures are clean apart from faint mottling on the branch near the band edge in the grazing view; the sharp line in the key view is the colour change between parts. On fork-shallow a wavy line shows along the branch where the strip ends.",
+   "file": "E:/projects/personal/engine/src/join/ring.ts",
+   "fix": "Grade the ring into the old rim over more rows, or tessellate the leaf's rim finer near its base."
+  },
+  {
+   "severity": "minor",
+   "title": "The crease mark holds only with curvature taken out",
+   "evidence": "Neighbouring facets turn by up to 9.4 degrees at the part border and 12.4 in the band on the D12 meshes (seamPlainDeg and bandPlainDeg in ten.jsonl). D31 says 'at most 5 degrees between neighbouring normals'; types.ts adds 'after curvature is accounted for'. The strip is built for 7 degrees per row and 12 per column, so it cannot meet the literal wording. The checker's 5.00 is a ceiling that any mesh with facets under 5 degrees produces, not a measured crease.",
+   "file": "E:/projects/personal/engine/research/04-joint-test.md",
+   "fix": "Say in the research file which reading was used and give the plain facet angles beside it, so the owner can confirm the reading."
+  }
+ ],
+ "testRuns": [
+  {
+   "command": "node all.mjs ten.jsonl 4 D-fork-0.9:5 D-fork-0.9:5 D-fork-0.45:5 D-fork-0.45:5 D-leaf-0.6:5 D-leaf-0.6:5 D-leaf-0.3:5 D-leaf-0.3:5 (in scratchpad/verify05; 40 joins in 8 processes; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: plan file, src/check/{contact,crease,interval-contact,interval,join,through}.ts, .claude/shipyard/models.md, research/04 to 06, src/join, src/solvers, test/join, test/joint, test/solvers, tools/render.ts; run in background, exit code not captured, all 8 results written, no process error)",
+   "exitCode": 0,
+   "run": 8,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node allv.mjs last.jsonl 4 D-fork-0.9 D-fork-0.45 D-leaf-0.6 D-leaf-0.3 (same HEAD and paths; checker crease.ts b17f1788, unchanged during the run; exit code not captured separately, all 4 results written)",
+   "exitCode": 0,
+   "run": 4,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node all.mjs t0.jsonl 6 D-fork-0.9 D-leaf-0.6 D-fork-0.9:1:hole D-fork-0.9:1:slide D-fork-0.9:1:dent D-fork-0.9:1:poke (4 damaged controls, each caught by my measuring and not valid by the checker, as intended)",
+   "exitCode": 0,
+   "run": 6,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "JOIN=file:///<verify05>/fine2/index.ts and fine4/index.ts, node all.mjs f2.jsonl / f4.jsonl 2 D-fork-0.9 D-leaf-0.6 (altered copies of src/join with 2 and 4 times smaller turn steps, to tell facets from a crease)",
+   "exitCode": 0,
+   "run": 4,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node all.mjs wild.jsonl 6 with 26 cases: 6 other densities, 16 other shapes, 4 meant to fail (background, exit code not captured, all results written). 'failed' counts cases expected to join that did not come out valid. The 4 meant to fail did: 2 refused, 1 failed by the checker, 1 left undecided",
+   "exitCode": 0,
+   "run": 26,
+   "failed": 5,
+   "failing": [
+    "fork-even (refused)",
+    "fork-shallow (unresolved)",
+    "leaf-steep (unresolved)",
+    "leaf-broad-base (unresolved)",
+    "leaf-shifted (unresolved)"
+   ]
+  },
+  {
+   "command": "node all.mjs rand.jsonl 6 with 21 cases: 16 seeded forks and leaves, 2 very coarse densities, 3 other declared radii (background, exit code not captured, all results written)",
+   "exitCode": 0,
+   "run": 21,
+   "failed": 1,
+   "failing": [
+    "R-leaf-7 (unresolved)"
+   ]
+  },
+  {
+   "command": "JOIN=file:///<verify05>/bare.ts node allv.mjs bare.jsonl 2 D-fork-0.9 D-leaf-0.6 (control: the bare union must fail, and does, on crease, touching pairs and topology)",
+   "exitCode": 0,
+   "run": 2,
+   "failed": 0,
+   "failing": []
+  }
+ ]
+}

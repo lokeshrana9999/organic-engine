@@ -1,0 +1,42 @@
+kept    separation                       static open             accepted apart 
+kept    first-point-contact              static open             accepted resting 
+kept    edge-line-contact                static open             accepted resting 
+kept    finite-strip                     static closed           accepted resting 
+kept    finite-strip-unequal             static closed           accepted resting 
+kept    finite-strip-curved20            static closed           accepted resting 
+kept    finite-strip-curved20-unequal    static closed           accepted resting 
+kept    enclosed-pocket                  static closed           accepted resting 
+kept    penetration                      static fault            refused fault self-crossing,self-touching,undeclared-contact,penetration
+kept    penetration-aligned              static fault            refused fault self-touching,self-crossing,undeclared-contact,penetration
+kept    deep-penetration                 static fault            refused fault self-crossing,self-touching,undeclared-contact,penetration
+kept    flush-penetration                static fault            refused fault self-touching,coplanar-overlap,penetration
+kept    hairpin-closed                   static closed           accepted resting 
+CHANGED hairpin-hinge                    static closed           refused resting coplanar-overlap
+kept    hairpin-inverted                 static fault            refused resting coplanar-overlap
+kept    detached-loop                    static open             accepted apart,resting 
+kept    false-bridge                     static fault            refused resting self-touching,coplanar-overlap,undeclared-contact
+kept    false-bridge-gap                 static open             accepted resting 
+kept    endpoint-leak-thin               static open             accepted resting 
+kept    endpoint-leak-curved20           static open             accepted resting 
+kept    endpoint-leak-hairline           static open             accepted resting 
+CHANGED middle-pinhole                   static open             unresolved unresolved crossing-unresolved,contact-unresolved
+kept    staggered-patches                static open             accepted resting 
+kept    corner-touch-patches             static unresolved       unresolved unresolved crossing-unresolved,contact-unresolved
+kept    duplicate-faces                  static fault            refused resting,resting,resting,resting,resting,resting,resting,resting,resting,resting,resting,resting,resting,resting,resting,resting
+kept    duplicate-indexed                static fault            refused unresolved non-manifold-edge,coplanar-overlap,contact-unresolved
+kept    sub-tolerance-gap                static open             accepted apart 
+kept    sub-tolerance-gap-measured       static unresolved       accepted apart 
+kept    below-floor-gap                  static unresolved       accepted resting 
+kept    welded                           static fault            refused resting non-manifold-edge
+kept    forbidden-border-contact         static fault            refused resting self-touching,coplanar-overlap,undeclared-contact
+kept    flipped-side                     static fault            refused fault inside-out,self-touching,coplanar-overlap,same-side-contact
+kept    motion-vertex-face               motion fault            refused  penetration,undecided-motion
+kept    motion-edge-edge                 motion fault            refused  penetration,undecided-contact
+kept    motion-intermediate-crossing     motion fault            refused  penetration
+kept    motion-onset-release             motion allowed-contact  accepted  
+kept    motion-graze                     motion allowed-contact  accepted  
+kept    motion-clear                     motion clear            accepted  
+CHANGED motion-undeclared-nonlinear      motion unresolved       accepted  
+kept    motion-bounded-nonlinear         motion clear            accepted  
+CHANGED motion-bounded-too-loose         motion unresolved       accepted  
+37 of 41

@@ -1,0 +1,42 @@
+same   separation: study open, checker accepted  [apart]
+same   first-point-contact: study open, checker accepted  [resting,apart]
+same   edge-line-contact: study open, checker accepted  [resting]
+same   finite-strip: study closed, checker accepted  [resting]
+same   finite-strip-unequal: study closed, checker accepted  [resting]
+same   finite-strip-curved20: study closed, checker accepted  [resting]
+same   finite-strip-curved20-unequal: study closed, checker accepted  [resting]
+same   enclosed-pocket: study closed, checker accepted  [resting]
+same   penetration: study fault, checker refused self-crossing+self-touching+undeclared-contact+penetration [fault,apart]
+same   penetration-aligned: study fault, checker refused self-touching+self-crossing+undeclared-contact+penetration [fault,apart]
+same   deep-penetration: study fault, checker refused self-crossing+self-touching+swallowed+undeclared-contact+penetration [apart,fault]
+same   flush-penetration: study fault, checker refused self-touching+coplanar-overlap+penetration [fault,resting]
+DIFFER hairpin-closed: study closed, checker unresolved crossing-unresolved+contact-unresolved [unresolved,resting,apart]
+DIFFER hairpin-hinge: study closed, checker refused coplanar-overlap+contact-unresolved [resting,unresolved,apart]
+same   hairpin-inverted: study fault, checker refused coplanar-overlap+contact-unresolved [resting,unresolved,apart]
+same   detached-loop: study open, checker accepted  [apart,resting]
+same   false-bridge: study fault, checker refused self-touching+coplanar-overlap+undeclared-contact [resting]
+same   false-bridge-gap: study open, checker accepted  [resting]
+same   endpoint-leak-thin: study open, checker accepted  [resting]
+same   endpoint-leak-curved20: study open, checker accepted  [resting]
+same   endpoint-leak-hairline: study open, checker accepted  [resting]
+DIFFER middle-pinhole: study open, checker unresolved crossing-unresolved+contact-unresolved [unresolved]
+same   staggered-patches: study open, checker accepted  [resting]
+same   corner-touch-patches: study unresolved, checker unresolved crossing-unresolved+contact-unresolved [unresolved]
+same   duplicate-faces: study fault, checker refused self-touching+coplanar-overlap+undeclared-contact [resting,apart]
+same   duplicate-indexed: study fault, checker refused non-manifold-edge+coplanar-overlap+contact-unresolved [unresolved]
+same   sub-tolerance-gap: study open, checker accepted  [apart]
+same   sub-tolerance-gap-measured: study unresolved, checker accepted  [apart]
+same   below-floor-gap: study unresolved, checker accepted  [resting]
+same   welded: study fault, checker refused non-manifold-edge [resting,apart]
+same   forbidden-border-contact: study fault, checker refused self-touching+coplanar-overlap+undeclared-contact [resting]
+same   flipped-side: study fault, checker refused inside-out+self-touching+coplanar-overlap+same-side-contact [fault,resting]
+same   motion-vertex-face: study fault, checker refused penetration+undecided-motion
+same   motion-edge-edge: study fault, checker refused penetration+undecided-contact
+same   motion-intermediate-crossing: study fault, checker refused penetration
+same   motion-onset-release: study allowed-contact, checker accepted 
+same   motion-graze: study allowed-contact, checker accepted 
+same   motion-clear: study clear, checker accepted 
+DIFFER motion-undeclared-nonlinear: study unresolved, checker accepted 
+same   motion-bounded-nonlinear: study clear, checker accepted 
+DIFFER motion-bounded-too-loose: study unresolved, checker accepted 
+fixtures 41, same 36, faults accepted 0, scale 10

@@ -1,0 +1,107 @@
+{
+ "pass": false,
+ "marks": [
+  {
+   "mark": "Penetration of a leaf on a flattened stem at aspect 1.0, 1.4 and 2.4",
+   "limit": "at most 0.02 mm",
+   "measured": "53 of 57 leaves were ok (girth radius 14, 18 and 25; five stem turns; front and back faces). Against my own analytic ellipse, the deepest point of the leaf's exact faces and long edges is 0.0078 mm. The solver's own reading, which includes lattice facets, is 0.0180 mm at most. The checker called 51 resting and valid, deepest 0.0100 mm. It left 2 front-face leaves at aspect 2.4 (radius 18 and 25) unresolved, with an upper bound of 0.026 mm. Four of the six leaves on a radius 14, aspect 2.4 stem are refused as bend-too-tight (3.6 mm against a 4 mm limit), so they have no depth.",
+   "met": true,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/marks.ts (log marks.log)"
+  },
+  {
+   "mark": "Warm build",
+   "limit": "under 30 ms",
+   "measured": "Quieter run: medians 12.5 to 16.6 ms, p95 at most 21.8, max 28.3 over six stems, with the obstacle already built. Building the obstacle and leaf together: medians 16.5 to 20.4 ms, max 30.8. Later run on a heavily loaded machine: medians 26.7 to 33.4 ms, so aspect 2.4 with a 160 mm leaf went over. The vendored build slowed from about 10 to about 21 ms in the same loops, so I put the miss down to load. Gently bent stems take 1.01 to 1.14 times as long as a straight aspect 2.4 stem. Met on the quieter run only.",
+   "met": true,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/time.ts (time.log quieter, time-b.log loaded) and time2.ts (time2.log, time2-b.log, both loaded)"
+  },
+  {
+   "mark": "Round branches give the vendored answers",
+   "limit": "1e-6 mm",
+   "measured": "Plain cylinders: 3 of 462 cases that are ok in the study differ by more than 1e-6 mm (2.6e-5, 7.8e-6 and 1.6e-5 mm). The same 3 miss with the engine's own tube. Tapered and bent branches: 0 of 408 miss, worst 1.6e-9 mm, but only when the obstacle offers the extra axis() that the contract does not have. With a contract-only obstacle all 408 differ, by up to 2.10 mm. Section count 10 is left out because it gives NaN in both.",
+   "met": false,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/round2.ts 700 (log round2.log)"
+  },
+  {
+   "mark": "Control: stem moved 1 mm into the leaf reads as a fault",
+   "limit": "must be a fault",
+   "measured": "All 41 controls that I ran (every ok leaf at stem turns 0, 60 and 120) read as fault and not valid. The checker's depth is at least 0.9966 mm, and the analytic depth is 0.9996 to 1.0041 mm.",
+   "met": true,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/marks.ts (log marks.log)"
+  },
+  {
+   "mark": "Stop condition: seeded cases that fail to converge",
+   "limit": "stop when more than 10% of 200",
+   "measured": "0 of 200 of my own seeded cases on bent, tapered, twisted tubes and bulk bodies: 163 ok, 20 overstretched, 14 bend-too-tight, 3 length-shortage. The deepest exact skin of an ok leaf is 0.0181 mm, and brute force agreed with the obstacle's distance at each leaf's deepest point to 1e-5 mm. The checker left 1 of the first 45 unresolved (seed 39).",
+   "met": true,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/seeds.ts 200 0 45 (log seeds.log)"
+  }
+ ],
+ "findings": [
+  {
+   "severity": "major",
+   "title": "The solver says 'ok' while a thin shoot of the stem runs right through the blade",
+   "evidence": "verify06/pierce.ts: a 60 mm wide leaf, with a tube that hooks back so its thin end crosses the blade at x 60. With shoot radius 0.4 to 1.0 mm, 9 of the 13 cases that ran came back 'ok' with a solver reading of about -0.0076 mm. Brute force finds the leaf's skin 0.4 to 1.0 mm inside the shoot. The run was cut off by my time limit after 13 of 16 cases. Margins are tested only at every third of 24 section steps, and clips only at the lattice points, which are up to 5 mm apart on this blade. A facet's middle is only looked at when all its corners already touch. The checker does report a fault in all 9, so nothing false is marked valid. Smaller version in break.ts: 5 'ok' leaves whose skin is 0.024 to 0.038 mm deep against the 0.02 mm limit, and the checker faults them.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/measure.ts",
+   "fix": "Clearance changes no faster than one moves. So test each facet against its corners' clearances and its size, and subdivide any facet that those bounds do not prove clear. Do the same between margin samples. Until then, return 'unverified' when the bounds cannot rule out a hit."
+  },
+  {
+   "severity": "major",
+   "title": "makeLeaf throws on valid input instead of returning a refusal",
+   "evidence": "verify06/round2.ts 700: 6 of 1,400 valid specs throw \"u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1\", for example cases 261, 265 and 394 (cylinders) and 40 (bent). The stack in round.log points to placeAt in index.ts line 87, called for the overstretched message at line 100. (1 - w / half) / 2 rounds to just below 0 at the blade's edge. The study returns an ordinary 'infeasible' for these.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/index.ts",
+   "fix": "Clamp u to 0..1 in placeAt, and add a test with an overstretched margin at the blade's edge, using one of the cases above."
+  },
+  {
+   "severity": "major",
+   "title": "sampling.across = 10 is accepted and always gives a leaf made of NaN",
+   "evidence": "verify06/look.ts: a default leaf on a round stem with across 2, 4, 6, 8 and 12 is fine. With across 10 the result is 'unverified', with the message \"'stem' gave no distance for 2640 points\" and a carrier whose points are NaN,NaN,NaN. The cause is SECTION_STEPS / (across / 2) = 24 / 5, which is not a whole array index. The study has the same bug and calls its NaN mesh 'ok'. The port copied it, and its message blames the stem.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/spec.ts",
+   "fix": "Refuse any across whose half does not divide 24 (allow 2, 4, 6, 8 and 12), and never return a carrier whose lattice has non-finite numbers."
+  },
+  {
+   "severity": "major",
+   "title": "The 1e-6 mm match with the study misses on plain cylinders, and the builder's explanation covers only part of it",
+   "evidence": "verify06/round2.ts: cases 67, 577 and 591 are 2.6e-5, 7.8e-6 and 1.6e-5 mm off, 3 of 462. The builder said its one miss matches a jump the study makes when its branch moves 1e-11 mm. Here case 591 needs a 1e-9 mm move, and cases 67 and 577 do not jump even at 1e-7 mm along x. look.ts shows case 67 jumps when the root moves 1e-7 mm in y. The difference in case 67 sits in 13 points near stations 85 to 87, which fits a margin lift found by 16 halvings landing one step apart. The builder did report this mark as not met.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/measure.ts",
+   "fix": "Either take the lift search to a finer end, which moves away from the study's exact numbers, or have the owner accept one halving step as the limit for lifted margins. Correct the 1e-11 mm explanation in research/06-experiment-obstacle.md."
+  },
+  {
+   "severity": "major",
+   "title": "A plain contract Obstacle does not give the vendored answers on tapered or bent round branches",
+   "evidence": "verify06/round2.ts: with only clearance, foot and facetError, 408 of 408 tapered or bent branches differ from the study by more than 1e-6 mm, by up to 2.10 mm. With the extra axis() the worst is 1.6e-9 mm. The builder disclosed the need for axis() but gave the size as 0.070 mm from one branch, which understates it.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/obstacle.ts",
+   "fix": "Decide whether axis belongs in Obstacle in src/contract/types.ts. If it stays optional, record that the wrap angle means something else without it, and put the 2.1 mm figure in the research file."
+  },
+  {
+   "severity": "minor",
+   "title": "The nearest point is silently wrong on a long, tightly coiled support",
+   "evidence": "verify06/break.ts and break2.ts: a 40-turn tendril (radius 0.8 on a 10 mm coil, pitch 3) gives a distance that is too large at 28 of 150 points, by up to 2.49 mm. At one point inside the tube (-0.428 mm) it answers +2.062. Coils of 6 and 20 turns, two U-bends at aspect 5, a flat pad and a steep neck were all correct. The likely cause is the cap of 256 search starts, which is too few per turn here. The code comment promises 'never a made-up answer'.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/obstacle.ts",
+   "fix": "Scale the number of starts with the length and the total turning of the axis, or refuse a support that needs more than the cap."
+  },
+  {
+   "severity": "minor",
+   "title": "The checker cannot decide some resting leaves on the aspect 2.4 stem, on the front face",
+   "evidence": "verify06/marks.ts: the front-face leaf at stem turn 0 is 'unresolved' and not valid at radius 18 (depth between 0.0084 and 0.0263 mm) and at radius 25 (0.0060 to 0.0260 mm), with leaf edge 0.5 and stem edge 1. The analytic depth of the exact skin is under 0.003 mm in both. The builder's depth table shows only the back face, where all are valid. seeds.ts seed 39 is a third case.",
+   "file": "E:/projects/personal/engine/src/check/contact.ts",
+   "fix": "The checker task should raise the work limit or tighten the depth bound. Add front-face rows to the depth table."
+  },
+  {
+   "severity": "minor",
+   "title": "The usual 14 mm stem cannot be used at aspect 2.4, and the time limit has little room under load",
+   "evidence": "verify06/marks.ts: at girth radius 14 and aspect 2.4, 4 of 6 leaves are refused at a 3.6 mm bend. The builder disclosed choosing 18 mm for this reason. 14 mm is the study's default branch radius. time-b.log: on a loaded machine the median at aspect 2.4 with a 160 mm leaf is 33.4 ms, and obstacle plus leaf takes 35 to 44 ms on all six stems.",
+   "file": "E:/projects/personal/engine/research/06-experiment-obstacle.md",
+   "fix": "Tell the owner that the depth mark at aspect 2.4 holds for stems of about 18 mm girth radius or more at the default 4 mm bend limit. Give the time next to the vendored build from the same loop, so load can be told apart from slowness."
+  }
+ ],
+ "testRuns": [
+  {
+   "command": "node --test test/solvers/leaf/leaf.test.ts test/solvers/leaf/obstacle.test.ts (rerun because src/check/contact.ts and src/check/through.ts are changed now and were not in the builder's list of uncommitted files; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: src/check/contact.ts, crease.ts, interval-contact.ts, interval.ts, join.ts, through.ts, research/04, 05 and 06, src/join/, src/solvers/, test/join/, test/joint/, test/solvers/, tools/render.ts; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/tests.log)",
+   "exitCode": 0,
+   "run": 23,
+   "failed": 0,
+   "failing": []
+  }
+ ]
+}

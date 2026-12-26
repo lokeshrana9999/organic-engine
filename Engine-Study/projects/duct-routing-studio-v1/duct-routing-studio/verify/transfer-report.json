@@ -1,0 +1,964 @@
+{
+ "schema": "duct-transfer/1",
+ "command": "node verify/transfer.mjs",
+ "node": "v22.24.0",
+ "coreSha256": "1d7dd43b12aaf0ae7d563f607be0bd3cb7d4ec74ffddfe81fb15c6c350534c63",
+ "fixtures": {
+  "adapted": "examples/transfer.json",
+  "unadapted": "examples/transfer-unadapted.json"
+ },
+ "adapted": {
+  "result": {
+   "status": "ok",
+   "issues": []
+  },
+  "adaptersApplied": [
+   {
+    "flange": "inlet",
+    "adapter": "resample",
+    "value": "arc-length",
+    "from": 47,
+    "to": 96
+   },
+   {
+    "flange": "inlet",
+    "adapter": "station",
+    "value": "from-loop"
+   },
+   {
+    "flange": "outlet",
+    "adapter": "phase",
+    "value": "twist",
+    "correctionDeg": 16.298477325277442
+   },
+   {
+    "flange": "outlet",
+    "adapter": "station",
+    "value": "from-loop"
+   }
+  ],
+  "relabel": null,
+  "measured": {
+   "stations": [
+    {
+     "s": 0,
+     "perimeter": 4.489701584445451,
+     "area": 1.5592300762906581
+    },
+    {
+     "s": 0.35,
+     "perimeter": 4.498000689820511,
+     "area": 1.5885404130045035
+    },
+    {
+     "s": 0.6,
+     "perimeter": 4.497885761658235,
+     "area": 1.567758913247134
+    },
+    {
+     "s": 0.85,
+     "perimeter": 4.498000689820512,
+     "area": 1.5885404130045035
+    },
+    {
+     "s": 1,
+     "perimeter": 4.477066367218092,
+     "area": 1.5556664253424037
+    }
+   ],
+   "chord": 10.515228675426151,
+   "arc": 11.60054109299485,
+   "clearance": 0.3750919399075288,
+   "frames": {
+    "maxTurnDeg": 5.147217695746601,
+    "maxSeamStepDeg": 1.9737063030720143,
+    "at": 0.3
+   },
+   "axialAdvance": 0.5350513205193582,
+   "crossings": 0,
+   "triangles": 10240
+  }
+ },
+ "unadapted": {
+  "status": "unsupported",
+  "issues": [
+   {
+    "code": "LOOP_NEEDS_RESAMPLING",
+    "stage": "flange",
+    "message": "The inlet loop has 47 samples. The native contract is 64 equally spaced samples.",
+    "locks": [
+     "inlet loop"
+    ],
+    "requested": 47,
+    "achieved": 64,
+    "unit": "samples",
+    "witness": null,
+    "suggest": "Set adapters.inlet.resample to \"arc-length\"."
+   }
+  ]
+ },
+ "stripped": [
+  {
+   "removed": "inlet.resample=arc-length",
+   "status": "unsupported",
+   "issues": [
+    {
+     "code": "LOOP_NEEDS_RESAMPLING",
+     "stage": "flange",
+     "message": "The inlet loop has 47 samples. The native contract is 64 equally spaced samples.",
+     "locks": [
+      "inlet loop"
+     ],
+     "requested": 47,
+     "achieved": 64,
+     "unit": "samples",
+     "witness": null,
+     "suggest": "Set adapters.inlet.resample to \"arc-length\"."
+    }
+   ]
+  },
+  {
+   "removed": "inlet.station=from-loop",
+   "status": "infeasible",
+   "issues": [
+    {
+     "code": "FLANGE_SHAPE_CONFLICT",
+     "stage": "flange",
+     "message": "The inlet loop is fixed and differs from the station 0 section by 0.2073 du.",
+     "locks": [
+      "inlet loop",
+      "station 0 aspect"
+     ],
+     "requested": 1,
+     "achieved": 1.1166482680762952,
+     "unit": "ratio",
+     "witness": {
+      "m": 0.5260416666666666,
+      "deviation": 0.20729446687765288
+     },
+     "suggest": "Match the station to the loop, or set adapters.inlet.station to \"from-loop\" or \"recut-loop\"."
+    }
+   ]
+  },
+  {
+   "removed": "outlet.station=from-loop",
+   "status": "infeasible",
+   "issues": [
+    {
+     "code": "FLANGE_SHAPE_CONFLICT",
+     "stage": "flange",
+     "message": "The outlet loop is fixed and differs from the station 1 section by 0.0930 du.",
+     "locks": [
+      "outlet loop",
+      "station 1 aspect"
+     ],
+     "requested": 1,
+     "achieved": 1.2903225806423462,
+     "unit": "ratio",
+     "witness": {
+      "m": 0,
+      "deviation": 0.09301416324119627
+     },
+     "suggest": "Match the station to the loop, or set adapters.outlet.station to \"from-loop\" or \"recut-loop\"."
+    }
+   ]
+  },
+  {
+   "removed": "outlet.phase=twist",
+   "status": "unsupported",
+   "issues": [
+    {
+     "code": "OUTLET_PHASE_MISMATCH",
+     "stage": "frame",
+     "message": "The transported seam reaches the outlet 16.30 degrees away from the outlet mark.",
+     "locks": [
+      "outlet loop",
+      "twist"
+     ],
+     "requested": 0,
+     "achieved": 16.298477325277442,
+     "unit": "deg",
+     "witness": {
+      "station": 1,
+      "position": [
+       10.2,
+       2.3,
+       1.1
+      ]
+     },
+     "suggest": "Set adapters.outlet.phase to \"twist\" to rotate the duct into the mark, or \"relabel\" to move the material start."
+    }
+   ]
+  }
+ ],
+ "passed": true,
+ "firstFailure": null,
+ "failures": 0,
+ "parameters": {
+  "schema": "duct-request/1",
+  "units": "du",
+  "route": {
+   "handles": [
+    [
+     3.4,
+     -0.15,
+     -0.35
+    ],
+    [
+     6.8,
+     2.35,
+     1.5
+    ]
+   ],
+   "tangentLengths": [
+    1.1,
+    1.1
+   ],
+   "lengthLock": {
+    "enabled": false,
+    "target": 11,
+    "direction": [
+     0,
+     0,
+     -1
+    ]
+   }
+  },
+  "stations": [
+   {
+    "s": 0,
+    "perimeter": 4.49,
+    "aspect": 1,
+    "roundness": 1,
+    "offsets": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "s": 0.35,
+    "perimeter": 4.5,
+    "aspect": 1.2,
+    "roundness": 1,
+    "offsets": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "s": 0.6,
+    "perimeter": 4.5,
+    "aspect": 1.3,
+    "roundness": 1,
+    "offsets": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "s": 0.85,
+    "perimeter": 4.5,
+    "aspect": 1.2,
+    "roundness": 1,
+    "offsets": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "s": 1,
+    "perimeter": 4.48,
+    "aspect": 1,
+    "roundness": 1,
+    "offsets": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "hold": "perimeter",
+  "twist": {
+   "stationsDeg": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "outlet": {
+   "mode": "open"
+  },
+  "adapters": {
+   "inlet": {
+    "resample": "arc-length",
+    "order": null,
+    "station": "from-loop"
+   },
+   "outlet": {
+    "resample": null,
+    "order": null,
+    "station": "from-loop",
+    "phase": "twist"
+   }
+  },
+  "requirements": {
+   "clearance": 0.1,
+   "minArea": null
+  },
+  "sampling": {
+   "stations": 80,
+   "around": 64
+  }
+ },
+ "checks": [
+  {
+   "name": "status is ok",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "ok",
+   "observed": {
+    "status": "ok",
+    "issues": []
+   },
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "the adapters applied are exactly the ones requested",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": [
+    "inlet.resample=arc-length",
+    "inlet.station=from-loop",
+    "outlet.station=from-loop",
+    "outlet.phase=twist"
+   ],
+   "observed": [
+    "inlet.resample=arc-length",
+    "inlet.station=from-loop",
+    "outlet.phase=twist",
+    "outlet.station=from-loop"
+   ],
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "goal clearance is pass",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "pass",
+   "observed": {
+    "name": "clearance",
+    "verdict": "pass",
+    "requested": 0.1,
+    "achieved": 0.37502456580757143,
+    "unit": "du",
+    "witness": {
+     "station": 0.5997924804687499,
+     "m": 0.8891353607177734,
+     "materialId": 3081104,
+     "position": [
+      5.445676020606836,
+      1.868133406039839,
+      1.6724135766649544
+     ]
+    }
+   },
+   "unit": "du",
+   "witness": {
+    "station": 0.5997924804687499,
+    "m": 0.8891353607177734,
+    "materialId": 3081104,
+    "position": [
+     5.445676020606836,
+     1.868133406039839,
+     1.6724135766649544
+    ]
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "goal perimeter is pass",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "pass",
+   "observed": {
+    "name": "perimeter",
+    "verdict": "pass",
+    "requested": 4.5,
+    "achieved": 4.499999999999998,
+    "unit": "du",
+    "witness": {
+     "station": 0.35
+    }
+   },
+   "unit": "du",
+   "witness": {
+    "station": 0.35
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "triangles form an oriented manifold with the declared loops",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "no degenerate triangle, no fan apex",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": null,
+   "observed": {
+    "minArea": 0.0027231983372220598,
+    "maxValence": 6
+   },
+   "unit": null,
+   "witness": {
+    "triangle": 3049,
+    "materialIds": [
+     1508160,
+     1573712,
+     1573696
+    ]
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "triangles do not cross",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "no wall sample moves backwards between rings",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "> 0",
+   "observed": 0.5350513205193582,
+   "unit": null,
+   "witness": {
+    "station": 0.2875,
+    "vertex": 1524,
+    "materialId": 1508160
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "adjacent frames do not flip",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "< 30",
+   "observed": {
+    "maxTurnDeg": 5.147217695746601,
+    "maxSeamStepDeg": 1.9737063030720143,
+    "at": 0.3
+   },
+   "unit": "deg",
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "inlet: all 47 loop samples lie on the exported ring",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "<= 0.0143",
+   "observed": 0.0013208226874595254,
+   "unit": "du",
+   "witness": {
+    "sample": 22,
+    "position": [
+     0,
+     -0.2210191082397336,
+     -0.6419168241394323
+    ],
+    "nearestMaterialId": 448
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "inlet: material coordinate 0 sits on the mark",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 0,
+   "observed": 2.2887833992611187e-16,
+   "unit": "du",
+   "witness": {
+    "sample": 0,
+    "vertex": 0,
+    "materialId": 0
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "inlet: samples keep their order along the ring",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "increasing material coordinate",
+   "observed": "increasing",
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "inlet: ring perimeter equals the loop within 1%",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 4.486450209895982,
+   "observed": 4.489701584445451,
+   "unit": "du",
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "inlet: ring plane is normal to the flange tangent",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 1,
+   "observed": 1,
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "outlet: all 64 loop samples lie on the exported ring",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "<= 0.0143",
+   "observed": 0.0000027920755524442524,
+   "unit": "du",
+   "witness": {
+    "sample": 47,
+    "position": [
+     10.180396654258365,
+     2.983044571329444,
+     1.5121088770825404
+    ],
+    "nearestMaterialId": 5243632
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "outlet: material coordinate 0 sits on the mark",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "unit": "du",
+   "witness": {
+    "sample": 0,
+    "vertex": 5120,
+    "materialId": 5242880
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "outlet: samples keep their order along the ring",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "increasing material coordinate",
+   "observed": "increasing",
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "outlet: ring perimeter equals the loop within 1%",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 4.4770675667529405,
+   "observed": 4.477066367218092,
+   "unit": "du",
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "outlet: ring plane is normal to the flange tangent",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 1,
+   "observed": 0.9999999999999998,
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "station 0: requested perimeter within 1%",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 4.49,
+   "observed": 4.489701584445451,
+   "unit": "du",
+   "witness": {
+    "firstMaterialId": 0
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "station 0.35: requested perimeter within 1%",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 4.5,
+   "observed": 4.498000689820511,
+   "unit": "du",
+   "witness": {
+    "firstMaterialId": 1835008
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "station 0.6: requested perimeter within 1%",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 4.5,
+   "observed": 4.497885761658235,
+   "unit": "du",
+   "witness": {
+    "firstMaterialId": 3145728
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "station 0.85: requested perimeter within 1%",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 4.5,
+   "observed": 4.498000689820512,
+   "unit": "du",
+   "witness": {
+    "firstMaterialId": 4456448
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "station 1: requested perimeter within 1%",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 4.48,
+   "observed": 4.477066367218092,
+   "unit": "du",
+   "witness": {
+    "firstMaterialId": 5242880
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "offset cuts between rings are single closed loops",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": null,
+   "observed": [
+    [
+     0.055375,
+     4.490105867851725,
+     1.5612390181439424
+    ],
+    [
+     0.167875,
+     4.493654170882978,
+     1.583536669947102
+    ],
+    [
+     0.280375,
+     4.495244484253296,
+     1.5901390954321233
+    ],
+    [
+     0.39287500000000003,
+     4.497657287570448,
+     1.5850165926634363
+    ],
+    [
+     0.505375,
+     4.497918500202087,
+     1.573403757146565
+    ],
+    [
+     0.6178750000000001,
+     4.497407367851161,
+     1.5676210153247836
+    ],
+    [
+     0.730375,
+     4.496503639428892,
+     1.5787007426784652
+    ],
+    [
+     0.842875,
+     4.49793170368952,
+     1.5883488450891026
+    ],
+    [
+     0.955375,
+     4.481284435927074,
+     1.564021974994158
+    ]
+   ],
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "the exported route is an S-bend",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "< 0",
+   "observed": -0.9956884998546237,
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "core clearance matches the triangle distance",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": 0.3750919399075288,
+   "observed": 0.3750919403146784,
+   "unit": "du",
+   "witness": {
+    "triangle": 6128,
+    "materialIds": [
+     3081088,
+     3081104,
+     3146640
+    ]
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "triangles keep the required clearance",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": ">= 0.1",
+   "observed": 0.3750919399075288,
+   "unit": "du",
+   "witness": {
+    "triangle": 6128,
+    "materialIds": [
+     3081088,
+     3081104,
+     3146640
+    ]
+   },
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "obstacle is not inside the duct",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": null,
+   "observed": null,
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "doubled sampling keeps the status",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "ok",
+   "observed": {
+    "status": "ok",
+    "issues": []
+   },
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "ring perimeters change by less than 0.5% when sampling doubles",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "< 0.005",
+   "observed": 0.0003732452851836765,
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "without adapters the request comes back as a diagnosed \"unsupported\"",
+   "fixture": "examples/transfer-unadapted.json",
+   "pass": true,
+   "expected": "unsupported",
+   "observed": {
+    "status": "unsupported",
+    "issues": [
+     {
+      "code": "LOOP_NEEDS_RESAMPLING",
+      "stage": "flange",
+      "message": "The inlet loop has 47 samples. The native contract is 64 equally spaced samples.",
+      "locks": [
+       "inlet loop"
+      ],
+      "requested": 47,
+      "achieved": 64,
+      "unit": "samples",
+      "witness": null,
+      "suggest": "Set adapters.inlet.resample to \"arc-length\"."
+     }
+    ]
+   },
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs"
+  },
+  {
+   "name": "without inlet.resample the request is refused and the missing adapter is named",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "a diagnosis suggesting adapters.inlet.resample",
+   "observed": {
+    "status": "unsupported",
+    "issues": [
+     {
+      "code": "LOOP_NEEDS_RESAMPLING",
+      "stage": "flange",
+      "message": "The inlet loop has 47 samples. The native contract is 64 equally spaced samples.",
+      "locks": [
+       "inlet loop"
+      ],
+      "requested": 47,
+      "achieved": 64,
+      "unit": "samples",
+      "witness": null,
+      "suggest": "Set adapters.inlet.resample to \"arc-length\"."
+     }
+    ]
+   },
+   "unit": null,
+   "witness": null,
+   "reproduce": "node verify/transfer.mjs --strip inlet.resample"
+  },
+  {
+   "name": "without inlet.station the request is refused and the missing adapter is named",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "a diagnosis suggesting adapters.inlet.station",
+   "observed": {
+    "status": "infeasible",
+    "issues": [
+     {
+      "code": "FLANGE_SHAPE_CONFLICT",
+      "stage": "flange",
+      "message": "The inlet loop is fixed and differs from the station 0 section by 0.2073 du.",
+      "locks": [
+       "inlet loop",
+       "station 0 aspect"
+      ],
+      "requested": 1,
+      "achieved": 1.1166482680762952,
+      "unit": "ratio",
+      "witness": {
+       "m": 0.5260416666666666,
+       "deviation": 0.20729446687765288
+      },
+      "suggest": "Match the station to the loop, or set adapters.inlet.station to \"from-loop\" or \"recut-loop\"."
+     }
+    ]
+   },
+   "unit": null,
+   "witness": {
+    "m": 0.5260416666666666,
+    "deviation": 0.20729446687765288
+   },
+   "reproduce": "node verify/transfer.mjs --strip inlet.station"
+  },
+  {
+   "name": "without outlet.station the request is refused and the missing adapter is named",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "a diagnosis suggesting adapters.outlet.station",
+   "observed": {
+    "status": "infeasible",
+    "issues": [
+     {
+      "code": "FLANGE_SHAPE_CONFLICT",
+      "stage": "flange",
+      "message": "The outlet loop is fixed and differs from the station 1 section by 0.0930 du.",
+      "locks": [
+       "outlet loop",
+       "station 1 aspect"
+      ],
+      "requested": 1,
+      "achieved": 1.2903225806423462,
+      "unit": "ratio",
+      "witness": {
+       "m": 0,
+       "deviation": 0.09301416324119627
+      },
+      "suggest": "Match the station to the loop, or set adapters.outlet.station to \"from-loop\" or \"recut-loop\"."
+     }
+    ]
+   },
+   "unit": null,
+   "witness": {
+    "m": 0,
+    "deviation": 0.09301416324119627
+   },
+   "reproduce": "node verify/transfer.mjs --strip outlet.station"
+  },
+  {
+   "name": "without outlet.phase the request is refused and the missing adapter is named",
+   "fixture": "examples/transfer.json",
+   "pass": true,
+   "expected": "a diagnosis suggesting adapters.outlet.phase",
+   "observed": {
+    "status": "unsupported",
+    "issues": [
+     {
+      "code": "OUTLET_PHASE_MISMATCH",
+      "stage": "frame",
+      "message": "The transported seam reaches the outlet 16.30 degrees away from the outlet mark.",
+      "locks": [
+       "outlet loop",
+       "twist"
+      ],
+      "requested": 0,
+      "achieved": 16.298477325277442,
+      "unit": "deg",
+      "witness": {
+       "station": 1,
+       "position": [
+        10.2,
+        2.3,
+        1.1
+       ]
+      },
+      "suggest": "Set adapters.outlet.phase to \"twist\" to rotate the duct into the mark, or \"relabel\" to move the material start."
+     }
+    ]
+   },
+   "unit": null,
+   "witness": {
+    "station": 1,
+    "position": [
+     10.2,
+     2.3,
+     1.1
+    ]
+   },
+   "reproduce": "node verify/transfer.mjs --strip outlet.phase"
+  }
+ ]
+}

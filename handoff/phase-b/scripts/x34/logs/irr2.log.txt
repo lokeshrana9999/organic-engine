@@ -1,0 +1,91 @@
+✔ tube: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (32432.0745ms)
+✖ tube: creases of 8 and 12 degrees on the same meshes are found, and never pass (4349.3003ms)
+✔ ball: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (28588.6236ms)
+✖ ball: creases of 8 and 12 degrees on the same meshes are found, and never pass (5726.5188ms)
+✔ torus: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (56765.1345ms)
+✖ torus: creases of 8 and 12 degrees on the same meshes are found, and never pass (8678.5925ms)
+✔ fork: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (41300.3916ms)
+✖ fork: creases of 8 and 12 degrees on the same meshes are found, and never pass (13410.5583ms)
+✔ narrow triangles beside a seam that goes straight through the mesh make no crease, and hide none (272196.7748ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 5
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464855.4174
+
+✖ failing tests:
+
+test at test\check\irregular.test.ts:122:3
+✖ tube: creases of 8 and 12 degrees on the same meshes are found, and never pass (4349.3003ms)
+  AssertionError [ERR_ASSERTION]: 8 degrees, edge 0.6, band 0, 0 rounds: {"name":"join","outcome":"unresolved","measured":{"joins":1,"largestCreaseDeg":13.575920240323189,"largestReachRadii":0},"issues":[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 13.6 degrees, give or take 22.6; use shorter edges near the join","parts":["a","b"],"at":[0,-1.977371992842139,-0.3055555522441864],"observed":13.575920240323189,"limit":5,"unit":"deg","witnesses":[556,557,218,203,690,147,832,362,865,394,989,513,1023,544,1540,1525,1719,1257,1748,1287,1899,1457,2114,1669,2148,1700,2570,2578,2827,2365,2856,2395]}]}
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/irregular.test.ts:127:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\check\irregular.test.ts:122:3
+✖ ball: creases of 8 and 12 degrees on the same meshes are found, and never pass (5726.5188ms)
+  AssertionError [ERR_ASSERTION]: 8 degrees, edge 0.6, band 0, 0 rounds: {"name":"join","outcome":"unresolved","measured":{"joins":1,"largestCreaseDeg":9.892956201706474,"largestReachRadii":0},"issues":[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 9.9 degrees, give or take 0.7; use shorter edges near the join","parts":["a","b"],"at":[-4.70065005739973,-1.7590106319553231,-0.5471326062195033],"observed":9.892956201706474,"limit":5,"unit":"deg","witnesses":[277,278,30,29,61,60,612,34,651,66,662,67,686,115,691,119,795,311,1006,513,1497,1496,1552,1551,1561,1560,1585,1584,1905,1421,2142,1503]}]}
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/irregular.test.ts:127:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\check\irregular.test.ts:122:3
+✖ torus: creases of 8 and 12 degrees on the same meshes are found, and never pass (8678.5925ms)
+  AssertionError [ERR_ASSERTION]: 8 degrees, edge 0.6, band 0, 0 rounds: {"name":"join","outcome":"unresolved","measured":{"joins":1,"largestCreaseDeg":20.83530345991648,"largestReachRadii":0},"issues":[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 20.8 degrees, give or take 45.3; use shorter edges near the join","parts":["a","b"],"at":[4.011425687108601,-0.30000002627699046,0],"observed":20.83530345991648,"limit":5,"unit":"deg","witnesses":[4189,4602,220,219,254,239,338,343,375,364,387,381,466,465,1143,1142,1145,1152,1225,1226,1278,1277,1353,1362,1357,1412,1387,1395,1885,214,1915,190]}]}
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/irregular.test.ts:127:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\check\irregular.test.ts:122:3
+✖ fork: creases of 8 and 12 degrees on the same meshes are found, and never pass (13410.5583ms)
+  AssertionError [ERR_ASSERTION]: 8 degrees, edge 0.6, band 0, 0 rounds: {"name":"join","outcome":"unresolved","measured":{"joins":1,"largestCreaseDeg":16.248512300923743,"largestReachRadii":0},"issues":[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 16.2 degrees, give or take 11.2; use shorter edges near the join","parts":["a","b"],"at":[4.799590851789187,-1.1113648306898194,-3.9735418248174534],"observed":16.248512300923743,"limit":5,"unit":"deg","witnesses":[2189,2249,1653,1649,1657,1654,1682,1672,1683,1652,1770,1674,1774,1773,1843,1775,1850,1842,1851,1846,1861,1834,2154,2152,2183,2159,2184,2174,2187,2175,2250,2253]}]}
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/irregular.test.ts:127:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

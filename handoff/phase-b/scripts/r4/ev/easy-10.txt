@@ -1,0 +1,11 @@
+# easy 10 cubic f/r 0.65 R/r 1.26 lean 90 declared 2.20; exact normal turns 2.371,0.796,0.080,0.008 deg over .03,.01,.001,.0001 f; least bend radius 0.72 f; smooth
+R easy 10 cubic 0.65 kept 0.5 OTHER tri 1526 edge 0.715 turn 32 min 0.348 off 9e-13 blend-too-wide join:fail join-unresolved 19.31@2.56,-0.95,-3.06|blend-too-wide 5.45@-2.95,-0.63,-2.86
+R easy 10 cubic 0.65 zig 0.5 OTHER tri 1516 edge 0.715 turn 33 min 0.509 off 1e-12 blend-too-wide join:fail join-unresolved 15.16@2.81,-0.52,2.61|blend-too-wide 5.31@-2.95,-0.63,-2.86
+R easy 10 cubic 0.65 kept 0.35 OTHER tri 2048 edge 0.501 turn 24 min 0.252 off 1e-12 blend-too-wide join:fail join-unresolved 5.95@2.95,-0.33,-2.71|blend-too-wide 5.26@-2.99,-0.08,-2.77
+R easy 10 cubic 0.65 zig 0.35 OTHER tri 2032 edge 0.501 turn 23 min 0.348 off 1e-12 blend-too-wide join:fail join-unresolved 9.76@3.34,-1.03,2.12|blend-too-wide 5.15@-2.91,-0.85,-2.43
+R easy 10 cubic 0.65 kept 0.25 OTHER tri 3068 edge 0.358 turn 17 min 0.185 off 1e-12 blend-too-wide join:fail join-unresolved 5.86@1.58,0.95,4.73|blend-too-wide 5.29@-2.99,-0.09,-2.84
+R easy 10 cubic 0.65 zig 0.25 OTHER tri 3028 edge 0.358 turn 21 min 0.255 off 1e-12 blend-too-wide join:fail join-unresolved 4.89@3.13,-0.30,-2.56|blend-too-wide 5.26@-2.99,-0.09,-2.84
+R easy 10 cubic 0.65 kept 0.17 OTHER tri 5270 edge 0.243 turn 13 min 0.118 off 1e-12 blend-too-wide join:fail join-unresolved 7.37@1.14,1.41,4.85|blend-too-wide 5.38@-2.98,-0.46,-2.54
+R easy 10 cubic 0.65 zig 0.17 OTHER tri 5212 edge 0.243 turn 13 min 0.155 off 1e-12 blend-too-wide join:fail join-unresolved 4.09@1.03,-2.27,4.60|blend-too-wide 5.30@-2.98,-0.46,-2.54
+R easy 10 cubic 0.65 kept 0.12 OTHER tri 9238 edge 0.172 turn 10 min 0.088 off 1e-12 blend-too-wide join:fail join-unresolved 2.64@1.12,1.56,4.54|blend-too-wide 5.28@-3.02,-0.46,2.76
+R easy 10 cubic 0.65 zig 0.12 OTHER tri 9174 edge 0.172 turn 10 min 0.110 off 1e-12 blend-too-wide join:fail join-unresolved 5.35@1.12,1.56,4.54|blend-too-wide 5.24@-2.99,-0.32,-2.41

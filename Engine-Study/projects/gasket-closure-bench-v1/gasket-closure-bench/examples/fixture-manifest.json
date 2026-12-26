@@ -1,0 +1,1208 @@
+{
+  "schema": "gasket-closure-fixture-manifest",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "id": "separation",
+      "title": "Clearly separated",
+      "description": "Two rounded profiles face each other with a wide, even gap. Nothing touches.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": false,
+            "end": false
+          },
+          "totalArea": {
+            "value": 0,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "notes": "Lands lie at y = +0.04 and y = -0.04: gap 0.08 everywhere."
+      },
+      "file": "negative/separation.json"
+    },
+    {
+      "id": "first-point-contact",
+      "title": "First touch at one point",
+      "description": "A slightly domed profile just touches a flat one at a single point. A touch is not a seal.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": false,
+            "end": false
+          },
+          "totalArea": {
+            "value": 0,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "codes": [
+          "point-touch"
+        ],
+        "notes": "y(A) = 0.4 s^2 + 1.5 t^2 at the mesh vertices is 0 only at s = t = 0; that vertex lies inside a triangle of B. Contact area is exactly 0."
+      },
+      "file": "negative/first-point-contact.json"
+    },
+    {
+      "id": "edge-line-contact",
+      "title": "Contact along a line without width",
+      "description": "A roof-shaped profile rests on a flat one along its ridge. The line runs from end to end but has no width.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "unresolved"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": false,
+            "end": false
+          },
+          "totalArea": {
+            "value": 0,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "codes": [
+          "edge-touch"
+        ],
+        "alternatives": [
+          {
+            "path": {
+              "status": "leak"
+            },
+            "reason": "The path test asks for positive-area contact. The ridge touches along a line of area zero, so its neighbouring cells may be left undecided, or be certified free of positive-area contact, which links both sides across the ridge."
+          }
+        ],
+        "notes": "y(A) = |t| / 4 is 0 only on the ridge t = 0. The covered area, and with it the covered length, is exactly 0."
+      },
+      "file": "negative/edge-line-contact.json"
+    },
+    {
+      "id": "finite-strip",
+      "title": "True closed strip",
+      "description": "Both flat lands lie on each other over the full length. This is a real closed contact strip.",
+      "category": "static",
+      "expected": {
+        "verdict": "closed",
+        "path": {
+          "status": "sealed"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "totalArea": {
+            "value": 0.2,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "notes": "Both lands lie in y = 0 for |t| <= 0.1 and |s| <= 0.5: area 0.2 x 1."
+      },
+      "file": "fixtures/finite-strip.json"
+    },
+    {
+      "id": "finite-strip-unequal",
+      "title": "Closed strip, unequal meshes",
+      "description": "The same closed strip, but the two sides use different triangle sizes and cuts. It must still read as closed.",
+      "category": "static",
+      "expected": {
+        "verdict": "closed",
+        "path": {
+          "status": "sealed"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "totalArea": {
+            "value": 0.2,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "notes": "Same planar rectangle as finite-strip; only the subdivision differs (16 x 6 against 11 x 5 cells, other diagonals)."
+      },
+      "file": "fixtures/finite-strip-unequal.json"
+    },
+    {
+      "id": "finite-strip-curved20",
+      "title": "Closed strip on the 20 degree cover",
+      "description": "The closed strip on a cover that bends by 20 degrees.",
+      "category": "static",
+      "expected": {
+        "verdict": "closed",
+        "path": {
+          "status": "sealed"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "totalArea": {
+            "value": 0.19998413488695263,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "notes": "The bend leaves y untouched, and both sides pass through the same function, so land positions are identical."
+      },
+      "file": "fixtures/finite-strip-curved20.json"
+    },
+    {
+      "id": "finite-strip-curved20-unequal",
+      "title": "Closed strip on the curved cover, unequal meshes",
+      "description": "The curved closed strip with different triangle sizes on both sides.",
+      "category": "static",
+      "expected": {
+        "verdict": "closed",
+        "path": {
+          "status": "sealed"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "totalArea": {
+            "value": 0.19998413488695263,
+            "tol": 0.0005
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "notes": "Both lands lie in y = 0. Their curved rims are different chord polygons, so the overlap is about 1.6e-4 smaller than the finer land, but it spans every station. The t rows match so both end lines are identical."
+      },
+      "file": "fixtures/finite-strip-curved20-unequal.json"
+    },
+    {
+      "id": "enclosed-pocket",
+      "title": "Closed strip with a blind pocket",
+      "description": "A small hollow sits inside the strip, fully surrounded by contact. No route passes it, so the strip is closed.",
+      "category": "static",
+      "expected": {
+        "verdict": "closed",
+        "path": {
+          "status": "sealed"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "notes": "One interior land vertex of A is lifted by 0.01. All cells around it still touch along |t| in [0.033, 0.1] at every station."
+      },
+      "file": "fixtures/enclosed-pocket.json"
+    },
+    {
+      "id": "penetration",
+      "title": "Crowned front pushed too far",
+      "description": "One front bulges and cuts into the other in the middle, while both ends stay open.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "transversal"
+        ],
+        "notes": "y(A) = 0.02 - 0.05 cos^2(pi s) runs from +0.02 at the ends to -0.03 in the middle, through the plane of B."
+      },
+      "file": "negative/penetration.json"
+    },
+    {
+      "id": "penetration-aligned",
+      "title": "Crowned front pushed too far, matching meshes",
+      "description": "The same bulge, but both sides use the same triangle pattern, so mesh edges meet mesh edges exactly where the surfaces cut.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "transversal"
+        ],
+        "notes": "As penetration. With equal rows, every edge of A crosses the plane of B exactly above an edge of B, never inside a face. The surfaces still cross along lines of positive length."
+      },
+      "file": "negative/penetration-aligned.json"
+    },
+    {
+      "id": "deep-penetration",
+      "title": "Fronts passed through each other",
+      "description": "A narrow front sits deep inside the other body. The two front faces are far apart again, but on the wrong side.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "transversal"
+        ],
+        "notes": "The land of A lies at y = -0.12 inside body B (which spans y in [-0.35, 0]). The walls and end caps of A cut through the front of B."
+      },
+      "file": "negative/deep-penetration.json"
+    },
+    {
+      "id": "flush-penetration",
+      "title": "Dent pushed through a closed strip",
+      "description": "Inside an otherwise closed strip, one spot of a side is pressed into the other body. The dent starts exactly on the contact plane, so no triangle is pierced in its middle.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [],
+        "classes": [
+          "crossing"
+        ],
+        "notes": "One land vertex of A sits at y = -0.01, inside the solid of B. Its triangles meet B only along their rim in y = 0, then continue on the wrong side."
+      },
+      "file": "negative/flush-penetration.json"
+    },
+    {
+      "id": "hairpin-closed",
+      "title": "Folded strip touching itself",
+      "description": "One single strip is folded like a hairpin and its two legs touch over the full length. This contact is intended and closed.",
+      "category": "static",
+      "expected": {
+        "verdict": "closed",
+        "path": {
+          "status": "sealed"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "totalArea": {
+            "value": 0.2,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "topology": {
+          "components": 1
+        },
+        "notes": "Both legs carry the land rectangle in y = 0. The turn beyond s = 0 is an open rounded bulb and joins them into one connected solid."
+      },
+      "file": "fixtures/hairpin-closed.json"
+    },
+    {
+      "id": "hairpin-hinge",
+      "title": "Folded strip with a permitted flat crease",
+      "description": "The turn of the folded strip is pressed flat. The declaration permits this crease as a hinge, so the strip is closed.",
+      "category": "static",
+      "expected": {
+        "verdict": "closed",
+        "path": {
+          "status": "sealed"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "topology": {
+          "components": 1
+        },
+        "notes": "The two crease faces share an edge and lie on each other; the pair A.join/B.join is declared with hinge: true. Its area does not count towards coverage."
+      },
+      "file": "fixtures/hairpin-hinge.json"
+    },
+    {
+      "id": "hairpin-inverted",
+      "title": "Folded strip with an inverted crease",
+      "description": "The same flat crease, but nobody declared a hinge there. Neighbouring faces lie on each other, which is a mesh inversion.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "adjacent-inversion"
+        ],
+        "topology": {
+          "components": 1
+        },
+        "notes": "Faces sharing the crease edge at s = -0.12 overlap with positive area; the pair is allowed for contact but not as a hinge."
+      },
+      "file": "negative/hairpin-inverted.json"
+    },
+    {
+      "id": "detached-loop",
+      "title": "Loose ring in the gap",
+      "description": "A loose ring lies on one side and makes real ring-shaped contact, even across the middle half. It is not joined to the seam, and both ends stay open.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0.7,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": false,
+            "end": false
+          },
+          "totalArea": {
+            "value": 0.08053328492825779,
+            "tol": 1e-9
+          },
+          "interruption": {
+            "s": [
+              0,
+              0.15
+            ],
+            "tol": 0.000001,
+            "class": "open",
+            "nearEnd": "start"
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "The annulus reaches exactly 0.35 to each side of the middle. The upper body hovers 0.1 above B, clear of the ring (height 0.05)."
+      },
+      "file": "negative/detached-loop.json"
+    },
+    {
+      "id": "false-bridge",
+      "title": "Foreign patch bridges a notch",
+      "description": "A strip of foreign material fills a notch and touches both sides. In a clearance plot the seam looks closed, but this material must not carry the seal.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "forbidden-pair"
+        ],
+        "coverage": {
+          "fraction": {
+            "value": 0.8,
+            "tol": 0.000001
+          },
+          "interruption": {
+            "s": [
+              0.6,
+              0.8
+            ],
+            "tol": 0.000001
+          }
+        },
+        "notes": "Side A stands off between 0.6 and 0.8. The patch touches the roof at y = 0.03 and side B at y = 0, both with positive area, and its pairs are not allowed."
+      },
+      "file": "negative/false-bridge.json"
+    },
+    {
+      "id": "false-bridge-gap",
+      "title": "Foreign patch with a hairline gap",
+      "description": "The foreign strip almost fills the notch but touches neither side. The remaining gap is hard to see.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0.7999999999999999,
+            "tol": 0.000001
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "interruption": {
+            "s": [
+              0.6,
+              0.8
+            ],
+            "tol": 0.000001,
+            "class": "open",
+            "nearEnd": null
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "notes": "The patch keeps 5e-5 distance to both sides: ten times the measurement uncertainty, so nothing touches it."
+      },
+      "file": "negative/false-bridge-gap.json"
+    },
+    {
+      "id": "endpoint-leak-thin",
+      "title": "Thin leak at one end",
+      "description": "The strip is closed except for a narrow opening right at one end.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0.96,
+            "tol": 0.000001
+          },
+          "endpoints": {
+            "start": true,
+            "end": false
+          },
+          "interruption": {
+            "s": [
+              0.96,
+              1
+            ],
+            "tol": 0.000001,
+            "class": "open",
+            "nearEnd": "end"
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "Side A rises from y = 0 at 0.96 to y = 0.02 at the end. Slit width 0.04 is far above the uncertainty of 5e-6."
+      },
+      "file": "negative/endpoint-leak-thin.json"
+    },
+    {
+      "id": "endpoint-leak-curved20",
+      "title": "Thin leak at one end of the curved cover",
+      "description": "The same narrow end opening on the 20 degree cover.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0.96,
+            "tol": 0.001
+          },
+          "endpoints": {
+            "start": true,
+            "end": false
+          },
+          "interruption": {
+            "s": [
+              0.96,
+              1
+            ],
+            "tol": 0.001,
+            "class": "open",
+            "nearEnd": "end"
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "As endpoint-leak-thin. The station polyline is a little shorter than the arc, hence the wider tolerance."
+      },
+      "file": "negative/endpoint-leak-curved20.json"
+    },
+    {
+      "id": "endpoint-leak-hairline",
+      "title": "Hairline slit at one end",
+      "description": "The strip is closed up to a very fine slit at one end, far narrower than a triangle.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0.9998,
+            "tol": 0.000001
+          },
+          "endpoints": {
+            "start": true,
+            "end": false
+          },
+          "interruption": {
+            "s": [
+              0.9998,
+              1
+            ],
+            "tol": 0.000001,
+            "class": "open",
+            "nearEnd": "end"
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "Slit width 2e-4 against a mesh spacing of 0.0625. Side A has its own row of open triangles there, so its surface shows the route directly."
+      },
+      "file": "negative/endpoint-leak-hairline.json"
+    },
+    {
+      "id": "middle-pinhole",
+      "title": "Narrow channel in the middle",
+      "description": "A narrow groove crosses the whole strip near its middle and links inside and outside.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0.99,
+            "tol": 0.000001
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "interruption": {
+            "s": [
+              0.515,
+              0.525
+            ],
+            "tol": 0.000001,
+            "class": "open",
+            "nearEnd": null
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "Side A is lifted by 0.004 on the row at 0.52, between rows at 0.515 and 0.525. The groove runs across all of t."
+      },
+      "file": "negative/middle-pinhole.json"
+    },
+    {
+      "id": "staggered-patches",
+      "title": "Leak between two overlapping patches",
+      "description": "Two contact patches together cover every station from end to end, but a free lane runs between them from inside to outside.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "totalArea": {
+            "value": 0.072,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "Patches: [0, 0.6] x [-0.08, -0.02] and [0.4, 1] x [0.02, 0.08]. The free lane |t| < 0.02 links the free inner side beyond 0.6 with the free outer side before 0.4."
+      },
+      "file": "negative/staggered-patches.json"
+    },
+    {
+      "id": "corner-touch-patches",
+      "title": "Two patches meeting at one point",
+      "description": "Two contact patches cover all stations but meet only at a single point. That point can be shown neither to seal nor to leak.",
+      "category": "static",
+      "expected": {
+        "verdict": "unresolved",
+        "path": {
+          "status": "unresolved"
+        },
+        "codes": [
+          "thin-channel"
+        ],
+        "coverage": {
+          "fraction": {
+            "value": 1,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": true,
+            "end": true
+          },
+          "totalArea": {
+            "value": 0.08,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "Patches: [0, 0.5] x [-0.08, 0] and [0.5, 1] x [0, 0.08]. They share only the point (0.5, 0). The two free regions also meet only there."
+      },
+      "file": "negative/corner-touch-patches.json"
+    },
+    {
+      "id": "duplicate-faces",
+      "title": "Accidental duplicate faces",
+      "description": "A good closed strip in which some faces of one side exist twice, facing the same way.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "duplicate-same-orientation"
+        ],
+        "notes": "The land triangles of A between 0.375 and 0.625 are repeated with new vertices, same positions and same winding."
+      },
+      "file": "negative/duplicate-faces.json"
+    },
+    {
+      "id": "duplicate-indexed",
+      "title": "Same triangles listed twice",
+      "description": "Some triangles of one side are listed twice with the very same vertices.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "duplicate-same-orientation"
+        ],
+        "notes": "As duplicate-faces, but the copies refer to the original vertex indices."
+      },
+      "file": "negative/duplicate-indexed.json"
+    },
+    {
+      "id": "sub-tolerance-gap",
+      "title": "Gap below the measurement uncertainty",
+      "description": "An even gap of one millionth of the half-width. It is far too small to see, but it is a gap.",
+      "category": "static",
+      "expected": {
+        "verdict": "open",
+        "path": {
+          "status": "leak"
+        },
+        "coverage": {
+          "fraction": {
+            "value": 0,
+            "tol": 1e-9
+          },
+          "endpoints": {
+            "start": false,
+            "end": false
+          },
+          "totalArea": {
+            "value": 0,
+            "tol": 1e-9
+          }
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "unresolved": 0
+        },
+        "codes": [
+          "sub-tolerance-gap"
+        ],
+        "notes": "Gap 1e-6 D = 5e-7, positive in Float64. In exact mode it is a certified separation although it lies below 1e-5 D."
+      },
+      "file": "negative/sub-tolerance-gap.json"
+    },
+    {
+      "id": "sub-tolerance-gap-measured",
+      "title": "The same tiny gap, measured data",
+      "description": "The same mesh, now read as measured coordinates. The uncertainty is larger than the gap, so nobody can say whether it is closed.",
+      "category": "static",
+      "expected": {
+        "verdict": "unresolved",
+        "codes": [
+          "sub-tolerance"
+        ],
+        "path": {
+          "status": "unresolved"
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0
+        },
+        "notes": "The gap of 5e-7 is below the uncertainty of 5e-6: neither contact nor separation is certified."
+      },
+      "policy": {
+        "mode": "measured"
+      },
+      "file": "negative/sub-tolerance-gap-measured.json"
+    },
+    {
+      "id": "below-floor-gap",
+      "title": "Gap at the limit of the number format",
+      "description": "The two sides differ by about 1e-16, the size of rounding noise. This is neither contact nor a reliable gap.",
+      "category": "static",
+      "expected": {
+        "verdict": "unresolved",
+        "codes": [
+          "below-floor"
+        ],
+        "path": {
+          "status": "unresolved"
+        },
+        "counts": {
+          "crossing": 0,
+          "invalidCoincidence": 0,
+          "allowedContact": 0
+        },
+        "notes": "Side A lies at y = 1e-16, side B at y = 0. The floor for this mesh is about 7e-15."
+      },
+      "file": "negative/below-floor-gap.json"
+    },
+    {
+      "id": "welded",
+      "title": "Sides merged instead of touching",
+      "description": "The two sides share the same mesh vertices along the strip. They were welded together, which proves nothing about contact.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "welded"
+        ],
+        "notes": "All land vertices of B were replaced by the coincident vertices of A."
+      },
+      "file": "negative/welded.json"
+    },
+    {
+      "id": "forbidden-border-contact",
+      "title": "Protected border touches",
+      "description": "The seam is closed, but the contact spreads onto the protected border, where nothing may touch.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [
+          "forbidden-pair"
+        ],
+        "notes": "The land |t| <= 0.1 is band only up to |t| = 0.067. The strips beyond belong to the border and touch with positive area."
+      },
+      "file": "negative/forbidden-border-contact.json"
+    },
+    {
+      "id": "flipped-side",
+      "title": "One side wound the wrong way",
+      "description": "All triangles of one side are listed in the wrong direction, so its faces point into the material.",
+      "category": "static",
+      "expected": {
+        "verdict": "fault",
+        "codes": [],
+        "codesAnyOf": [
+          "normal-not-opposing",
+          "duplicate-same-orientation"
+        ],
+        "notes": "After reversing side A both lands have normal +y: exact overlap with normal dot +1. The contract gives two fitting codes for an allowed pair, so either is accepted."
+      },
+      "file": "negative/flipped-side.json"
+    },
+    {
+      "id": "motion-vertex-face",
+      "title": "Tip pushes into a face",
+      "description": "A domed profile moves straight down. Its tip first touches the flat side and then goes through it.",
+      "category": "motion",
+      "expected": {
+        "verdict": "fault",
+        "states": [
+          "clear",
+          "crossing"
+        ],
+        "events": [
+          {
+            "type": "onset",
+            "t": 0.75,
+            "kind": "vertex-face"
+          }
+        ],
+        "notes": "Tip height 0.1875 - 0.25 t reaches 0 at t = 0.75, above the inside of a triangle of B."
+      },
+      "motion": {
+        "type": "linear"
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-vertex-face.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-vertex-face.frame1.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-edge-edge",
+      "title": "Two ridges cross",
+      "description": "Two crossed ridges approach each other. Edge meets edge, away from all corners, then they cut into each other.",
+      "category": "motion",
+      "expected": {
+        "verdict": "fault",
+        "states": [
+          "clear",
+          "crossing"
+        ],
+        "events": [
+          {
+            "type": "onset",
+            "t": 0.5,
+            "kind": "edge-edge"
+          }
+        ],
+        "notes": "The ridge of A runs along s, the ridge of B along t. Both are level; heights meet at t = 0.5 over s = t = 0, inside both edges."
+      },
+      "motion": {
+        "type": "linear"
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-edge-edge.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-edge-edge.frame1.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-intermediate-crossing",
+      "title": "Clear at both ends, collision between",
+      "description": "One profile passes sideways through the other. Start and end positions are both clear, so only the motion shows the collision.",
+      "category": "motion",
+      "expected": {
+        "verdict": "fault",
+        "states": [
+          "clear",
+          "crossing",
+          "clear"
+        ],
+        "events": [
+          {
+            "type": "onset",
+            "t": 0.33999999999999997
+          },
+          {
+            "type": "release",
+            "t": 0.6599999999999999
+          }
+        ],
+        "notes": "Ridges overlap in height by 0.1. The steep ridge of A meets the slope 0.5 of B at a side shift of 0.2, so contact lasts from t = 0.34 to t = 0.66."
+      },
+      "motion": {
+        "type": "linear"
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-intermediate-crossing.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-intermediate-crossing.frame1.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-onset-release",
+      "title": "Close, hold, open",
+      "description": "The profiles close exactly, stay closed for a while, and open again. All contact is intended.",
+      "category": "motion",
+      "expected": {
+        "verdict": "allowed-contact",
+        "states": [
+          "clear",
+          "allowed-contact",
+          "clear"
+        ],
+        "events": [
+          {
+            "type": "onset",
+            "t": 0.25
+          },
+          {
+            "type": "release",
+            "t": 0.75
+          }
+        ],
+        "notes": "Gap 0.25 - t until t = 0.25, exactly 0 until t = 0.75, then t - 0.75."
+      },
+      "motion": {
+        "type": "linear"
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-onset-release.frame0.json"
+        },
+        {
+          "t": 0.25,
+          "file": "fixtures/motion-onset-release.frame1.json"
+        },
+        {
+          "t": 0.75,
+          "file": "fixtures/motion-onset-release.frame2.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-onset-release.frame3.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-graze",
+      "title": "Touch for a single instant",
+      "description": "A tip slides over a ridge and touches it for one instant only. Both ends are clear.",
+      "category": "motion",
+      "expected": {
+        "verdict": "allowed-contact",
+        "states": [
+          "clear"
+        ],
+        "events": [
+          {
+            "type": "onset",
+            "t": 0.5
+          }
+        ],
+        "alternatives": [
+          {
+            "verdict": "unresolved",
+            "reason": "The touch lasts for a single instant. A test that brackets time in intervals of positive length may honestly refuse a verdict; \"clear\" would be wrong."
+          }
+        ],
+        "notes": "The tip moves in the plane y = 0. The ridge of B reaches y = 0 only at t = 0 across, so they meet at time 0.5 exactly."
+      },
+      "motion": {
+        "type": "linear"
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-graze.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-graze.frame1.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-clear",
+      "title": "Approach that stays clear",
+      "description": "One profile comes closer and slides sideways, but never touches.",
+      "category": "motion",
+      "expected": {
+        "verdict": "clear",
+        "states": [
+          "clear"
+        ],
+        "events": [],
+        "notes": "All of A stays above y = 0.05, all of B below y = 0."
+      },
+      "motion": {
+        "type": "linear"
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-clear.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-clear.frame1.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-undeclared-nonlinear",
+      "title": "Unknown motion between clear frames",
+      "description": "Two clear positions are given, but the motion between them follows an unknown curve. Clear frames alone do not prove a clear path.",
+      "category": "motion",
+      "expected": {
+        "verdict": "unresolved",
+        "states": [
+          "unresolved"
+        ],
+        "codes": [
+          "motion-not-declared"
+        ],
+        "events": [],
+        "notes": "Same frames as motion-clear. No bound on the deviation from a straight line is given."
+      },
+      "motion": {
+        "type": "nonlinear"
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-undeclared-nonlinear.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-undeclared-nonlinear.frame1.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-bounded-nonlinear",
+      "title": "Rotation with a known deviation",
+      "description": "One profile swings about a pivot. Its curved path stays close to a straight line, and the bound is small enough to prove it clear.",
+      "category": "motion",
+      "expected": {
+        "verdict": "clear",
+        "states": [
+          "clear"
+        ],
+        "events": [],
+        "notes": "Swing of 8 degrees with reach 1.08: deviation at most R w^2 / 8 = 0.0026. The gap never falls below 0.04."
+      },
+      "motion": {
+        "type": "bounded",
+        "deviation": 0.0026246640138808015
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-bounded-nonlinear.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-bounded-nonlinear.frame1.json"
+        }
+      ]
+    },
+    {
+      "id": "motion-bounded-too-loose",
+      "title": "Deviation bound too large",
+      "description": "The motion looks clear on the straight line, but the stated deviation is larger than the remaining gap.",
+      "category": "motion",
+      "expected": {
+        "verdict": "unresolved",
+        "states": [
+          "clear",
+          "unresolved"
+        ],
+        "events": [],
+        "alternatives": [
+          {
+            "states": [
+              "unresolved"
+            ],
+            "reason": "Splitting off the safe first part is a refinement. Leaving the whole interval undecided is coarser but not wrong."
+          }
+        ],
+        "notes": "Each vertex may stray by 0.1 while the final gap is 0.05. The start gap of 0.3 is still safe."
+      },
+      "motion": {
+        "type": "bounded",
+        "deviation": 0.1
+      },
+      "frames": [
+        {
+          "t": 0,
+          "file": "fixtures/motion-bounded-too-loose.frame0.json"
+        },
+        {
+          "t": 1,
+          "file": "fixtures/motion-bounded-too-loose.frame1.json"
+        }
+      ]
+    }
+  ]
+}

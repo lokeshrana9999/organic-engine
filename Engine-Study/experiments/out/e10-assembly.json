@@ -1,0 +1,45 @@
+{
+ "leaf": "ok",
+ "rows": [
+  {
+   "opening": 0,
+   "bud": "ok",
+   "petalPetal": 0,
+   "leafStem": 0,
+   "leafPetals": 0,
+   "leafBase": 0,
+   "stemBase": 243,
+   "stemPetals": 0
+  },
+  {
+   "opening": 0.35,
+   "bud": "ok",
+   "petalPetal": 0,
+   "leafStem": 0,
+   "leafPetals": 0,
+   "leafBase": 0,
+   "stemBase": 243,
+   "stemPetals": 0
+  },
+  {
+   "opening": 0.7,
+   "bud": "ok",
+   "petalPetal": 0,
+   "leafStem": 0,
+   "leafPetals": 0,
+   "leafBase": 0,
+   "stemBase": 243,
+   "stemPetals": 0
+  },
+  {
+   "opening": 1,
+   "bud": "ok",
+   "petalPetal": 0,
+   "leafStem": 0,
+   "leafPetals": 0,
+   "leafBase": 0,
+   "stemBase": 243,
+   "stemPetals": 0
+  }
+ ]
+}

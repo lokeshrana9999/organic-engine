@@ -1,0 +1,37 @@
+planted.ts exit 0
+det.ts exit 0
+marks.ts 4 6 exit 0
+marks.ts 3 6 exit 0
+marks.ts 5 6 exit 0
+marks.ts 2 6 exit 0
+marks.ts 1 6 exit 0
+marks.ts 0 6 exit 0
+attack.ts mustfail exit 0
+attack.ts low exit 0
+attack.ts ridgesA exit 0
+attack.ts ridgesB exit 0
+attack.ts amp exit 0
+attack.ts cones exit 0
+attack.ts front exit 0
+attack.ts low2 exit 0
+attack.ts hold exit 0
+attack.ts engraved exit 0
+attack.ts one exit 0
+attack.ts dir exit 0
+attack.ts clear exit 0
+attack.ts res exit 0
+attack.ts size exit 0
+attack.ts f0,f1 exit 0
+attack.ts f2,f3 exit 0
+attack.ts f6,f7 exit 0
+attack.ts f4,f5 exit 0
+attack.ts f8,f9 exit 0
+attack.ts f10,f11 exit 0
+attack.ts f12,f13 exit 0
+attack.ts study2 exit 0
+attack.ts f14,f15 exit 0
+attack.ts f16,f17 exit 0
+attack.ts f18,f19 exit 0
+attack.ts f22,f23 exit 0
+attack.ts f20,f21 exit 0
+zero.ts exit 4294967295

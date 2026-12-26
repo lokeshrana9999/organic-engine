@@ -1,0 +1,128 @@
+[
+ {
+  "case": "straight raw orientation",
+  "around": 64,
+  "status": "rejected",
+  "reason": "WINDING_FLIPPED",
+  "msg": "All triangles of the tube face the wrong side: tube normals must point into the lumen."
+ },
+ {
+  "case": "straight",
+  "around": 64,
+  "status": "infeasible",
+  "reason": "ENVELOPE_EXCEEDED",
+  "msg": "The adapter or tube leaves the installation envelope.",
+  "envelopeWidened": true,
+  "status2": "ok",
+  "verts": 5232,
+  "counts": [
+   48,
+   53,
+   59,
+   64
+  ],
+  "edit": "ok",
+  "heldDrift": 0,
+  "movedMax": 6.296,
+  "crossings": 0,
+  "topo": {
+   "euler": 0,
+   "boundary": 160,
+   "nonmanifold": 0,
+   "inconsistent": 0
+  }
+ },
+ {
+  "case": "straight 32",
+  "around": 32,
+  "status": "infeasible",
+  "reason": "ENVELOPE_EXCEEDED",
+  "msg": "The adapter or tube leaves the installation envelope.",
+  "envelopeWidened": true,
+  "status2": "ok",
+  "verts": 3560,
+  "counts": [
+   48,
+   44,
+   40,
+   36,
+   32
+  ],
+  "edit": "ok",
+  "heldDrift": 0,
+  "movedMax": 6.296,
+  "crossings": 0,
+  "topo": {
+   "euler": 0,
+   "boundary": 128,
+   "nonmanifold": 0,
+   "inconsistent": 0
+  }
+ },
+ {
+  "case": "bent",
+  "around": 64,
+  "status": "infeasible",
+  "reason": "ENVELOPE_EXCEEDED",
+  "msg": "The adapter or tube leaves the installation envelope.",
+  "envelopeWidened": true,
+  "status2": "ok",
+  "verts": 5232,
+  "counts": [
+   48,
+   53,
+   59,
+   64
+  ],
+  "edit": "ok",
+  "heldDrift": 0,
+  "movedMax": 6.342,
+  "crossings": 0,
+  "topo": {
+   "euler": 0,
+   "boundary": 160,
+   "nonmanifold": 0,
+   "inconsistent": 0
+  }
+ },
+ {
+  "case": "flattening to 2.4",
+  "around": 64,
+  "status": "infeasible",
+  "reason": "ENVELOPE_EXCEEDED",
+  "msg": "The adapter or tube leaves the installation envelope.",
+  "envelopeWidened": true,
+  "status2": "infeasible",
+  "reason2": "CLEARANCE"
+ },
+ {
+  "case": "bent 128",
+  "around": 128,
+  "status": "infeasible",
+  "reason": "ENVELOPE_EXCEEDED",
+  "msg": "The adapter or tube leaves the installation envelope.",
+  "envelopeWidened": true,
+  "status2": "ok",
+  "verts": 8784,
+  "counts": [
+   48,
+   59,
+   71,
+   82,
+   94,
+   105,
+   117,
+   128
+  ],
+  "edit": "ok",
+  "heldDrift": 0,
+  "movedMax": 6.342,
+  "crossings": 0,
+  "topo": {
+   "euler": 0,
+   "boundary": 224,
+   "nonmanifold": 0,
+   "inconsistent": 0
+  }
+ }
+]

@@ -1,0 +1,3 @@
+{"name":"study","o":0.15,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":10103,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":12.2352,"r1":12.4956,"growth":2.13,"withRelief":2.82,"checker":true,"pairs":0,"failed":[]}
+{"name":"study","o":0.45,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":5240,"cross":0,"who":[],"gap":0.0602,"base":0,"baseBare":0,"r0":36.5489,"r1":36.5469,"growth":-0.01,"withRelief":-0.01,"checker":true,"pairs":0,"failed":[]}
+{"name":"study","o":0.75,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":4586,"cross":0,"who":[],"gap":0.0524,"base":0,"baseBare":0,"r0":43.9538,"r1":43.9483,"growth":-0.01,"withRelief":-0.01,"checker":true,"pairs":0,"failed":[]}

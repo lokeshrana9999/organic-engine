@@ -1,0 +1,3 @@
+import { patch } from './patch.mjs';
+patch('src/ui/app.js', [["// --- brush, ruler, picking", "for (const [ev, on] of [['keydown', true], ['keyup', false]]) addEventListener(ev, (e) => { if (e.key === 'Shift' && S.shift !== on) { S.shift = on; placeHandles(); } }); // Shift turns the pad handles into lifts\naddEventListener('blur', () => { S.shift = false; });\n\n// --- brush, ruler, picking"]]);
+patch('e2e/run.mjs', [["await test('failure examples each name their fault', async () => { const o = {};", "await test('failure examples each name their fault', async () => { await tab('Saved'); const o = {};"], ["await test('dragging a bend handle', async () => {", "await test('dragging a bend handle', async () => { await tab('Well');"]]);

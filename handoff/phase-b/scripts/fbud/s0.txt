@@ -1,0 +1,4 @@
+{"name":"veins","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0605,"growth":7.63,"withRelief":8.64,"passes":9,"issues":[]}
+{"name":"seven","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0563,"growth":11.32,"withRelief":11.84,"passes":10,"issues":[]}
+{"name":"dense","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0519,"growth":19.83,"withRelief":21.31,"passes":8,"issues":[]}
+{"name":"bumps1","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0509,"growth":19.43,"withRelief":20.94,"passes":17,"issues":[]}

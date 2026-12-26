@@ -1,0 +1,237 @@
+{
+ "schema": "clay-trial/1",
+ "trial": "reach",
+ "command": "node scripts/verify/reach.mjs",
+ "hardware": "Intel(R) Xeon(R) Processor @ 2.60GHz x4, 15.7 GiB, linux 6.18.44-fc-v5705, node v22.24.0, no GPU used",
+ "checks": [
+  {
+   "group": "reach",
+   "name": "build",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reach",
+   "name": "farthest moved vertex, path pulled tight",
+   "pass": true,
+   "requested": "<= 0.3 (+0.05% chord error)",
+   "achieved": 0.2998884934649891,
+   "unit": "du",
+   "guarantee": "exact",
+   "samples": 25,
+   "witness": {
+    "vertex": 79475,
+    "anchorId": 9475148941,
+    "length": 0.2998884934649891,
+    "moved": true,
+    "height": -1.4209618342988156e-14
+   }
+  },
+  {
+   "group": "reach",
+   "name": "earlier counterexample stays still",
+   "pass": true,
+   "requested": "unmoved",
+   "achieved": "unmoved at 0.30233 du",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": {
+    "vertex": 78462,
+    "anchorId": 9357676939,
+    "length": 0.30233331972257044,
+    "moved": false,
+    "height": 0
+   }
+  }
+ ],
+ "notes": [],
+ "data": {
+  "judge": [
+   {
+    "vertex": 79475,
+    "anchorId": 9475148941,
+    "length": 0.2998884934649891,
+    "moved": true,
+    "height": -1.4209618342988156e-14
+   },
+   {
+    "vertex": 79343,
+    "anchorId": 9479342477,
+    "length": 0.2989853562080907,
+    "moved": true,
+    "height": -3.4988708440309785e-9
+   },
+   {
+    "vertex": 78084,
+    "anchorId": 9265383562,
+    "length": 0.298896339413927,
+    "moved": true,
+    "height": -4.759585160607091e-9
+   },
+   {
+    "vertex": 78032,
+    "anchorId": 9271675274,
+    "length": 0.29981722539426103,
+    "moved": true,
+    "height": -7.427067067735393e-12
+   },
+   {
+    "vertex": 79399,
+    "anchorId": 9477245581,
+    "length": 0.29783782095091793,
+    "moved": true,
+    "height": -3.9257149836421216e-8
+   },
+   {
+    "vertex": 79451,
+    "anchorId": 9475148685,
+    "length": 0.29734067115301643,
+    "moved": true,
+    "height": -7.383227250106634e-8
+   },
+   {
+    "vertex": 79499,
+    "anchorId": 9473051789,
+    "length": 0.2975216435307342,
+    "moved": true,
+    "height": -6.113081220396148e-8
+   },
+   {
+    "vertex": 79314,
+    "anchorId": 9479342221,
+    "length": 0.296937062788803,
+    "moved": true,
+    "height": -1.1662029071361773e-7
+   },
+   {
+    "vertex": 79543,
+    "anchorId": 9470954893,
+    "length": 0.29840462969223447,
+    "moved": true,
+    "height": -1.461007236085331e-8
+   },
+   {
+    "vertex": 78059,
+    "anchorId": 9267480714,
+    "length": 0.29711248750215713,
+    "moved": true,
+    "height": -9.747051162312352e-8
+   },
+   {
+    "vertex": 78005,
+    "anchorId": 9273772426,
+    "length": 0.29826982936682833,
+    "moved": true,
+    "height": -2.0273765788664467e-8
+   },
+   {
+    "vertex": 79372,
+    "anchorId": 9477245325,
+    "length": 0.2955865377908286,
+    "moved": true,
+    "height": -3.5179927916259114e-7
+   },
+   {
+    "vertex": 77917,
+    "anchorId": 9282161290,
+    "length": 0.2990094350531016,
+    "moved": true,
+    "height": -3.43476603569038e-9
+   },
+   {
+    "vertex": 79426,
+    "anchorId": 9475148429,
+    "length": 0.29487869922765236,
+    "moved": true,
+    "height": -5.500814004576672e-7
+   },
+   {
+    "vertex": 7519,
+    "anchorId": 9263286154,
+    "length": 0.2949637620664616,
+    "moved": true,
+    "height": -5.253922874387909e-7
+   },
+   {
+    "vertex": 79602,
+    "anchorId": 9466760845,
+    "length": 0.29899033802412966,
+    "moved": true,
+    "height": -3.206052964467507e-9
+   },
+   {
+    "vertex": 77977,
+    "anchorId": 9275869578,
+    "length": 0.2967841986107766,
+    "moved": true,
+    "height": -1.3554013371401218e-7
+   },
+   {
+    "vertex": 78033,
+    "anchorId": 9269577866,
+    "length": 0.2953991265904784,
+    "moved": true,
+    "height": -4.0377441079041984e-7
+   },
+   {
+    "vertex": 79476,
+    "anchorId": 9473051533,
+    "length": 0.2948419863667362,
+    "moved": true,
+    "height": -5.632792007852657e-7
+   },
+   {
+    "vertex": 79564,
+    "anchorId": 9468857741,
+    "length": 0.2968775193348729,
+    "moved": true,
+    "height": -1.202151878773475e-7
+   },
+   {
+    "vertex": 79522,
+    "anchorId": 9470954637,
+    "length": 0.29550089735778823,
+    "moved": true,
+    "height": -3.717535326274199e-7
+   },
+   {
+    "vertex": 7535,
+    "anchorId": 9284258442,
+    "length": 0.2977724461918848,
+    "moved": true,
+    "height": -4.403899432916617e-8
+   },
+   {
+    "vertex": 79344,
+    "anchorId": 9477245069,
+    "length": 0.29341469153664645,
+    "moved": true,
+    "height": -0.0000011785384361306075
+   },
+   {
+    "vertex": 78737,
+    "anchorId": 9353485707,
+    "length": 0.2998590093876976,
+    "moved": true,
+    "height": -1.7864905003720201e-12
+   },
+   {
+    "vertex": 78462,
+    "anchorId": 9357676939,
+    "length": 0.30233331972257044,
+    "moved": false,
+    "height": 0
+   }
+  ],
+  "moved": 14406
+ },
+ "summary": {
+  "passed": 3,
+  "failed": 0,
+  "unverified": 0,
+  "seconds": 77.6
+ }
+}

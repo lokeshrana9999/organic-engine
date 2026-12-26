@@ -1,0 +1,717 @@
+{
+ "title": "Transfer to the heart-shaped leaf",
+ "date": "2026-12-25T03:41:03.181Z",
+ "source": {
+  "commit": "249605f",
+  "uncommittedChanges": false
+ },
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "threads": 4,
+  "memoryGB": 15.7,
+  "platform": "linux 6.18.44-fc-v5705 x64",
+  "node": "v22.24.0"
+ },
+ "seconds": 9.777740787,
+ "summary": {
+  "total": 26,
+  "passed": 26,
+  "failed": 0,
+  "skipped": 0,
+  "unresolved": 0
+ },
+ "firstFailure": null,
+ "checks": [
+  {
+   "id": "transfer/refuses-none",
+   "name": "no landmark correspondence, no transfer",
+   "kind": "exact",
+   "pass": true,
+   "expected": {
+    "status": "infeasible",
+    "recipe": null,
+    "code": true
+   },
+   "observed": {
+    "status": "infeasible",
+    "recipe": null,
+    "code": true
+   },
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    "CORRESPONDENCE_REQUIRED"
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/refuses-none"
+  },
+  {
+   "id": "transfer/refuses-null",
+   "name": "no landmark correspondence, no transfer",
+   "kind": "exact",
+   "pass": true,
+   "expected": {
+    "status": "infeasible",
+    "recipe": null,
+    "code": true
+   },
+   "observed": {
+    "status": "infeasible",
+    "recipe": null,
+    "code": true
+   },
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    "CORRESPONDENCE_REQUIRED"
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/refuses-null"
+  },
+  {
+   "id": "transfer/refuses-empty",
+   "name": "no landmark correspondence, no transfer",
+   "kind": "exact",
+   "pass": true,
+   "expected": {
+    "status": "infeasible",
+    "recipe": null,
+    "code": true
+   },
+   "observed": {
+    "status": "infeasible",
+    "recipe": null,
+    "code": true
+   },
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    "CORRESPONDENCE_REQUIRED"
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/refuses-empty"
+  },
+  {
+   "id": "transfer/refuses-crossed",
+   "name": "a correspondence that runs backwards is refused",
+   "kind": "exact",
+   "pass": true,
+   "expected": {
+    "recipe": null,
+    "code": true
+   },
+   "observed": {
+    "recipe": null,
+    "code": true
+   },
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    {
+     "source": "midrib-lower",
+     "target": "midrib-lower"
+    },
+    {
+     "source": "midrib-upper",
+     "target": "midrib-upper"
+    }
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/refuses-crossed"
+  },
+  {
+   "id": "transfer/refuses-unknown",
+   "name": "an unknown landmark ID is refused",
+   "kind": "exact",
+   "pass": true,
+   "expected": "no recipe and an error",
+   "observed": {
+    "recipe": null,
+    "status": "infeasible",
+    "codes": [
+     "CORRESPONDENCE_REQUIRED"
+    ]
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/refuses-unknown"
+  },
+  {
+   "id": "transfer/accepted",
+   "name": "the saved correspondence is accepted",
+   "kind": "exact",
+   "pass": true,
+   "expected": "a recipe",
+   "observed": {
+    "status": "unverified",
+    "codes": [
+     "AMBIGUOUS_REGION",
+     "MOTIF_CLIPPED"
+    ],
+    "recipe": true
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/accepted"
+  },
+  {
+   "id": "transfer/repeatable",
+   "name": "transferring twice gives the same recipe",
+   "kind": "exact",
+   "pass": true,
+   "expected": true,
+   "observed": true,
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/repeatable"
+  },
+  {
+   "id": "transfer/layers",
+   "name": "every layer of the stack arrives, in order",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    [
+     "undulation",
+     "undulation"
+    ],
+    [
+     "veins",
+     "veins"
+    ],
+    [
+     "strokes",
+     "strokes"
+    ],
+    [
+     "grain",
+     "grain"
+    ]
+   ],
+   "observed": [
+    [
+     "undulation",
+     "undulation"
+    ],
+    [
+     "veins",
+     "veins"
+    ],
+    [
+     "strokes",
+     "strokes"
+    ],
+    [
+     "grain",
+     "grain"
+    ]
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/layers"
+  },
+  {
+   "id": "transfer/builds",
+   "name": "the transferred stack builds on the target leaf",
+   "kind": "exact",
+   "pass": true,
+   "expected": "a mesh",
+   "observed": {
+    "status": "valid",
+    "codes": []
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/builds"
+  },
+  {
+   "id": "transfer/rules",
+   "name": "status rules hold",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/rules"
+  },
+  {
+   "id": "transfer/mesh",
+   "name": "the target mesh is sound",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/mesh"
+  },
+  {
+   "id": "transfer/independent",
+   "name": "the target is a leaf of its own: other outline, other sampling of the outline",
+   "kind": "exact",
+   "pass": true,
+   "expected": [
+    false,
+    false
+   ],
+   "observed": [
+    false,
+    false
+   ],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/independent"
+  },
+  {
+   "id": "transfer/asymmetric",
+   "name": "halves of the target differ, read from the exported layout",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "> 2% apart",
+   "observed": [
+    38,
+    32
+   ],
+   "units": "mm",
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/asymmetric"
+  },
+  {
+   "id": "transfer/recessed",
+   "name": "the base is recessed: blade area lies behind the stem joint",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "x < -1",
+   "observed": -9.951478039148238,
+   "units": "mm",
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    0.1435262314398642,
+    1
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/recessed"
+  },
+  {
+   "id": "transfer/base-kept",
+   "name": "the target keeps its own form: no source blade comes with the recipe",
+   "kind": "exact",
+   "pass": true,
+   "expected": true,
+   "observed": true,
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/base-kept"
+  },
+  {
+   "id": "transfer/motifs",
+   "name": "no motif is lost without a word: source IDs are all present or listed as clipped",
+   "kind": "exact",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": null,
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/motifs"
+  },
+  {
+   "id": "transfer/landmarks",
+   "name": "a mark on each of the 10 matched landmarks lands on its counterpart",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0,
+   "observed": 1.6653345369377348e-16,
+   "units": "address",
+   "tolerance": 0.000001,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    [
+     "midrib-lower",
+     1.6653345369377348e-16
+    ],
+    [
+     "midrib-upper",
+     1.1102230246251565e-16
+    ],
+    [
+     "margin-left-lower",
+     5.551115123125783e-17
+    ]
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/landmarks"
+  },
+  {
+   "id": "transfer/monotone",
+   "name": "the address warp keeps the order from base to tip and from margin to margin",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "of 369 points",
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/monotone"
+  },
+  {
+   "id": "transfer/sides",
+   "name": "and never moves a point to the other half or off the midrib",
+   "kind": "exact",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "points",
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/sides"
+  },
+  {
+   "id": "transfer/ambiguous-lobes",
+   "name": "every vertex of the lobes behind the base lies in a reported ambiguous area",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0,
+   "observed": 0,
+   "units": "of 379 vertices",
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/ambiguous-lobes"
+  },
+  {
+   "id": "transfer/ambiguous-size",
+   "name": "reported areas are areas, not the whole leaf",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": "above 0, below 0.6 of the blade vertices",
+   "observed": 0.020530085959885386,
+   "units": "ratio",
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    {
+     "region": "blade",
+     "side": "L",
+     "uRange": [
+      0,
+      0.2675
+     ],
+     "vRange": [
+      0.54,
+      1
+     ],
+     "area": 208.40879008498024,
+     "units": "mm2",
+     "reason": "this lobe lies behind the base, where the source leaf has no blade; its pattern is stretched from the nearest matching area"
+    },
+    {
+     "region": "blade",
+     "side": "R",
+     "uRange": [
+      0,
+      0.22
+     ],
+     "vRange": [
+      0.645,
+      1
+     ],
+     "area": 92.97049849400887,
+     "units": "mm2",
+     "reason": "this lobe lies behind the base, where the source leaf has no blade; its pattern is stretched from the nearest matching area"
+    }
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/ambiguous-size"
+  },
+  {
+   "id": "transfer/ambiguous-diagnostic",
+   "name": "and they are in the diagnostics with a reason",
+   "kind": "exact",
+   "pass": true,
+   "expected": "AMBIGUOUS_REGION, reasons",
+   "observed": {
+    "codes": [
+     "AMBIGUOUS_REGION",
+     "MOTIF_CLIPPED"
+    ],
+    "reasons": [
+     "this lobe lies behind the base, where the source leaf has no blade; its pattern is stretched from the nearest matching area",
+     "this lobe lies behind the base, where the source leaf has no blade; its pattern is stretched from the nearest matching area"
+    ]
+   },
+   "units": null,
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": null,
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/ambiguous-diagnostic"
+  },
+  {
+   "id": "transfer/clipped-complete",
+   "name": "every motif measured to reach over the margin by more than 0.1 mm is reported",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": "motif IDs",
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/clipped-complete"
+  },
+  {
+   "id": "transfer/clipped-honest",
+   "name": "no motif is reported that stays more than 0.1 mm inside",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": [],
+   "observed": [],
+   "units": "motif IDs",
+   "tolerance": 0,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/clipped-honest"
+  },
+  {
+   "id": "transfer/clipped-amount-strokes:S04",
+   "name": "the reported overlap is the measured one",
+   "kind": "sampled observation",
+   "pass": true,
+   "expected": 0.3428914437932842,
+   "observed": 0.3435150760226533,
+   "units": "mm",
+   "tolerance": 0.1,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    0.9010871886683616,
+    -0.5983406508943259
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/clipped-amount-strokes:S04"
+  },
+  {
+   "id": "transfer/clipped-present",
+   "name": "the case does contain a clipped motif, with reason, amount and units",
+   "kind": "exact",
+   "pass": true,
+   "expected": ">= 1",
+   "observed": 1,
+   "units": "motifs",
+   "tolerance": null,
+   "fixture": "leaf-heart",
+   "parameters": {
+    "recipe": "examples/recipes/veined-and-painted.json",
+    "source": "examples/fixtures/leaf-ovate.json",
+    "target": "examples/fixtures/leaf-heart.json",
+    "correspondence": "examples/correspondence/ovate-to-heart.json"
+   },
+   "witness": [
+    {
+     "layer": "strokes",
+     "motifId": "strokes:S04",
+     "reason": "reaches over the margin of the new leaf and is cut there",
+     "amount": 0.3435150760226533,
+     "units": "mm"
+    }
+   ],
+   "note": null,
+   "reproduce": "node verify/transfer.mjs --only transfer/clipped-present"
+  }
+ ]
+}

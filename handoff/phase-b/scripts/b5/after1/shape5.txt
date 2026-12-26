@@ -1,0 +1,6 @@
+len30 0 ok local  bound*k out 0.62 in 0.23 height*k 0.59 R2P2 back 0.05 0.78 | 0.6: true  | 0.3: true 
+len30 0.12 ok local  bound*k out 0.62 in 0.23 height*k 0.59 R2P2 back 0.05 0.78 | 0.6: true  | 0.3: true 
+slant30 0 ok local  bound*k out 0.64 in 0.22 height*k 0.64 R0P0 back 0.38 0.85 | 0.6: true  | 0.3: true 
+slant30 0.12 ok local  bound*k out 0.64 in 0.22 height*k 0.62 R2P3 back 0.47 0.78 | 0.6: true  | 0.3: true 
+front20 0 ok local  bound*k out 0.31 in 0.17 height*k 0.30 R2P4 front 0.05 0.80 | 0.6: true  | 0.3: true 
+front20 0.35 ok local  bound*k out 0.19 in 0.07 height*k 0.16 R2P5 front 0.17 0.97 | 0.6: true  | 0.3: true 

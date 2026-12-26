@@ -1,0 +1,290 @@
+[
+ {
+  "opening": 0,
+  "amp": 0,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.02,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.02,
+  "mode": "budgeted",
+  "clearance": 0.08,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.05,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.05,
+  "mode": "budgeted",
+  "clearance": 0.11,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.1,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.1,
+  "mode": "budgeted",
+  "clearance": 0.16,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.2,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 12087,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.45,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 40659,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.45,
+  "mode": "budgeted",
+  "status": "invalid"
+ },
+ {
+  "opening": 0.3,
+  "amp": 0,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.02,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.02,
+  "mode": "budgeted",
+  "clearance": 0.08,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.05,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.05,
+  "mode": "budgeted",
+  "clearance": 0.11,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.1,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.1,
+  "mode": "budgeted",
+  "clearance": 0.16,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.2,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 14393,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.45,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 33601,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.45,
+  "mode": "budgeted",
+  "status": "invalid"
+ },
+ {
+  "opening": 1,
+  "amp": 0,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.02,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.02,
+  "mode": "budgeted",
+  "clearance": 0.08,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.05,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.05,
+  "mode": "budgeted",
+  "clearance": 0.11,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.1,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.1,
+  "mode": "budgeted",
+  "clearance": 0.16,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.2,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 1872,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.45,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 12153,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.45,
+  "mode": "budgeted",
+  "status": "invalid"
+ }
+]

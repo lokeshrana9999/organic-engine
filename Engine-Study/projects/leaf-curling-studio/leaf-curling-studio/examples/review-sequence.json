@@ -1,0 +1,932 @@
+{
+ "format": "leaf-curling-studio/sequence",
+ "version": 1,
+ "name": "Review cases",
+ "units": {
+  "length": "mm",
+  "angle": "deg",
+  "curvature": "1/mm"
+ },
+ "steps": [
+  {
+   "index": 0,
+   "label": "Case 1: flat strip",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "free",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 0,
+     "looseTip": 0
+    },
+    "route": {
+     "face": "back",
+     "wrap": 120,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "default-leaf",
+    "blade": {
+     "profile": "strip",
+     "length": 160,
+     "maxWidth": 12,
+     "rootWidth": 12,
+     "tipWidth": 12,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -40,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "ok",
+    "digest": "9d49e8a038a8c",
+    "tip": [
+     160,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "index": 1,
+   "label": "Case 1: strip, 90 deg wrap",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 0,
+     "looseTip": 0
+    },
+    "route": {
+     "face": "back",
+     "wrap": 90,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "Strip, 90 deg wrap",
+    "blade": {
+     "profile": "strip",
+     "length": 160,
+     "maxWidth": 12,
+     "rootWidth": 12,
+     "tipWidth": 12,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -14.3,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "ok",
+    "digest": "f00fba055603f",
+    "tip": [
+     74.30000034094934,
+     -91.83761250424624,
+     0
+    ]
+   }
+  },
+  {
+   "index": 2,
+   "label": "Case 2: 180 deg wrap, 25 mm free end",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 25
+    },
+    "route": {
+     "face": "back",
+     "wrap": 180,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "Leaf, 180 deg wrap, 25 mm loose",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -14.3,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "ok",
+    "digest": "19d6315559a097",
+    "tip": [
+     4.924775127032888,
+     -28.600000595607415,
+     0
+    ]
+   }
+  },
+  {
+   "index": 3,
+   "label": "Case 2: 211 deg on a 20 mm branch, the last that fits",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 25
+    },
+    "route": {
+     "face": "back",
+     "wrap": 211,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "default-leaf",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20.3,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 20,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "ok",
+    "digest": "1c01f1e275289b",
+    "tip": [
+     27.90784254245034,
+     -24.699744694022762,
+     0
+    ]
+   }
+  },
+  {
+   "index": 4,
+   "label": "Case 2: 220 deg, out of length (infeasible)",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 25
+    },
+    "route": {
+     "face": "back",
+     "wrap": 220,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "default-leaf",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20.3,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 20,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "infeasible",
+    "digest": "52a67cc425814",
+    "tip": [
+     30.05737715392863,
+     -21.674924557967184,
+     0
+    ]
+   }
+  },
+  {
+   "index": 5,
+   "label": "Case 3: mirrored curled leaf",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 40,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 130,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "default-leaf",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -14.3,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "ok",
+    "digest": "7d40f2957f743",
+    "tip": [
+     27.53135014247158,
+     -75.2414815615772,
+     0
+    ]
+   }
+  },
+  {
+   "index": 6,
+   "label": "Case 3: mirrored and reversed",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 40,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "front",
+     "wrap": 130,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "default-leaf",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -14.3,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "ok",
+    "digest": "1f107b98267dd4",
+    "tip": [
+     67.0543967778068,
+     54.64860174793323,
+     0
+    ]
+   }
+  },
+  {
+   "index": 7,
+   "label": "Case 4: spine clears, left edge clips (infeasible)",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": -60,
+     "curlRight": 0,
+     "cup": 0,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 120,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "rigid",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "Curled left edge clips, spine clears",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -14.3,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "infeasible",
+    "digest": "174c37b59b262b",
+    "tip": [
+     37.35908866009996,
+     -82.11520964124692,
+     0
+    ]
+   }
+  },
+  {
+   "index": 8,
+   "label": "Case 4: branch inside the blade path (infeasible)",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "free",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 0,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 120,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "default-leaf",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      70,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "tilt": 0,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 1,
+     "ovalAngle": 0,
+     "taper": 0,
+     "bend": 0
+    }
+   },
+   "expected": {
+    "status": "infeasible",
+    "digest": "665b0a60451e4",
+    "tip": [
+     160,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "index": 9,
+   "label": "Case 5: curved, tapered, oval branch",
+   "seconds": 1,
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 150,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.7,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0.005
+    }
+   },
+   "expected": {
+    "status": "ok",
+    "digest": "13e6b18867ca63",
+    "tip": [
+     10.26045911179082,
+     -55.822225664984295,
+     29.60770131507146
+    ]
+   }
+  }
+ ]
+}

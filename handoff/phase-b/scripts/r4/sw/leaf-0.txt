@@ -1,0 +1,43 @@
+# leaf 0 ball f/r 0.3 R 3.05 lean 55 roll 0.00 thick 0.52 w 1.43 declared 1.01; exact normal turns 2.355,0.807,0.082,0.008 deg over .03,.01,.001,.0001 f; least bend radius 0.70 f; smooth
+R leaf 0 ball 0.3 kept 1 CREASE tri 3144 edge 0.330 turn 67 min 0.172 off 1e-12 - said 50.0 facets 50.0 exact 29.4 length 0.331
+R leaf 0 ball 0.3 zig 1 CREASE tri 3116 edge 0.330 turn 62 min 0.252 off 1e-12 - said 32.9 facets 48.2 exact 29.7 length 0.319
+R leaf 0 ball 0.3 cut 1 CREASE tri 3214 edge 0.330 turn 82 min 0.002 off 1e-12 - said 45.6 facets 79.1 exact 49.8 length 0.337
+R leaf 0 ball 0.3 rough 1 CREASE tri 4992 edge 0.330 turn 72 min 0.152 off 1e-12 - said 36.5 facets 40.4 exact 31.7 length 0.263
+R leaf 0 ball 0.3 grid 1 CREASE tri 460 edge 0.330 turn 179 min 0.012 off 9e-13 self-crossing+self-touching+turned-triangle+folded-surface said 56.5 facets 65.6 exact 37.8 length 0.327
+R leaf 0 ball 0.3 long 1 CREASE tri 300 edge 0.330 turn 179 min 0.131 off 9e-13 self-crossing+self-touching+turned-triangle+folded-surface said 49.2 facets 49.2 exact 32.4 length 0.452
+R leaf 0 ball 0.3 kept 0.7 CREASE tri 3424 edge 0.231 turn 47 min 0.120 off 1e-12 - said 30.5 facets 41.2 exact 21.3 length 0.246
+R leaf 0 ball 0.3 zig 0.7 CREASE tri 3440 edge 0.231 turn 47 min 0.174 off 1e-12 self-crossing said 30.9 facets 30.9 exact 22.5 length 0.247
+R leaf 0 ball 0.3 cut 0.7 CREASE tri 3592 edge 0.231 turn 58 min 0.003 off 1e-12 self-crossing said 26.9 facets 11.4 exact 10.4 length 0.121
+R leaf 0 ball 0.3 rough 0.7 CREASE tri 5292 edge 0.231 turn 49 min 0.124 off 1e-12 - said 29.6 facets 30.7 exact 20.0 length 0.166
+R leaf 0 ball 0.3 grid 0.7 CREASE tri 792 edge 0.231 turn 179 min 0.014 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface said 51.3 facets 34.9 exact 15.0 length 0.231
+R leaf 0 ball 0.3 long 0.7 CREASE tri 360 edge 0.231 turn 164 min 0.057 off 9e-13 self-crossing+self-touching+turned-triangle+folded-surface said 33.9 facets 45.1 exact 28.0 length 0.452
+R leaf 0 ball 0.3 kept 0.5 CREASE tri 3778 edge 0.165 turn 37 min 0.076 off 9e-13 - said 22.3 facets 28.6 exact 15.9 length 0.173
+R leaf 0 ball 0.3 zig 0.5 CREASE tri 3734 edge 0.165 turn 34 min 0.115 off 1e-12 - said 17.9 facets 17.9 exact 18.6 length 0.213
+R leaf 0 ball 0.3 cut 0.5 CREASE tri 3932 edge 0.165 turn 68 min 0.002 off 1e-12 - said 19.0 facets 3.7 exact 1.6 length 0.117
+R leaf 0 ball 0.3 rough 0.5 CREASE tri 5638 edge 0.165 turn 33 min 0.077 off 1e-12 - said 16.3 facets 28.0 exact 15.3 length 0.184
+R leaf 0 ball 0.3 grid 0.5 CREASE tri 1288 edge 0.165 turn 177 min 0.003 off 9e-13 self-crossing+self-touching+turned-triangle+folded-surface said 25.2 facets 33.7 exact 20.1 length 0.165
+R leaf 0 ball 0.3 long 0.5 CREASE tri 420 edge 0.165 turn 172 min 0.072 off 9e-13 self-crossing+self-touching+turned-triangle+folded-surface said 21.9 facets 49.5 exact 23.5 length 0.492
+R leaf 0 ball 0.3 kept 0.35 CREASE tri 4296 edge 0.115 turn 30 min 0.059 off 1e-12 - said 10.2 facets 21.8 exact 12.6 length 0.119
+R leaf 0 ball 0.3 zig 0.35 open tri 4278 edge 0.115 turn 31 min 0.072 off 9e-13 - join:unresolved join-unresolved 19.12@3.20,-0.03,2.58
+R leaf 0 ball 0.3 cut 0.35 CREASE tri 4572 edge 0.115 turn 33 min 0.002 off 1e-12 - said 16.9 facets 24.6 exact 5.5 length 0.014
+R leaf 0 ball 0.3 rough 0.35 open tri 6214 edge 0.115 turn 28 min 0.046 off 1e-12 - join:unresolved join-unresolved 21.37@2.55,-1.45,1.92
+R leaf 0 ball 0.3 grid 0.35 CREASE tri 2112 edge 0.115 turn 180 min 0.002 off 9e-13 self-crossing+self-touching+turned-triangle+folded-surface said 16.7 facets 24.2 exact 14.3 length 0.116
+R leaf 0 ball 0.3 long 0.35 CREASE tri 704 edge 0.115 turn 180 min 0.011 off 8e-13 self-crossing+self-touching+turned-triangle+folded-surface said 18.2 facets 34.6 exact 17.2 length 0.339
+R leaf 0 ball 0.3 kept 0.25 open tri 4946 edge 0.083 turn 32 min 0.039 off 1e-12 - join:unresolved join-unresolved 23.04@3.06,-1.38,2.39
+R leaf 0 ball 0.3 zig 0.25 open tri 4870 edge 0.083 turn 26 min 0.059 off 1e-12 - join:unresolved join-unresolved 19.23@3.04,-1.36,2.40
+R leaf 0 ball 0.3 cut 0.25 open tri 5270 edge 0.083 turn 26 min 0.000 off 1e-12 - join:unresolved join-unresolved 19.23@3.04,-1.36,2.40
+R leaf 0 ball 0.3 rough 0.25 open tri 6888 edge 0.083 turn 35 min 0.030 off 1e-12 - join:unresolved join-unresolved 35.49@2.68,0.97,1.52
+R leaf 0 ball 0.3 grid 0.25 OTHER tri 3312 edge 0.083 turn 179 min 0.001 off 1e-12 self-crossing+turned-triangle+folded-surface self-crossing:fail self-crossing 718.00@3.11,1.38,1.97; fold:fail turned-triangle 179.95@2.72,-1.38,1.68|folded-surface 179.00@2.84,-1.40,1.79; join:unresolved join-unresolved 10.71@2.45,-1.46,1.58
+R leaf 0 ball 0.3 long 0.25 CREASE tri 1116 edge 0.083 turn 180 min 0.001 off 7e-13 self-crossing+turned-triangle+folded-surface said 24.3 facets 17.3 exact 15.2 length 0.082
+R leaf 0 ball 0.3 kept 0.18 open tri 5770 edge 0.059 turn 67 min 0.014 off 1e-12 - join:unresolved join-unresolved 28.07@2.97,-1.43,2.26
+R leaf 0 ball 0.3 zig 0.18 open tri 5748 edge 0.059 turn 33 min 0.039 off 1e-12 - join:unresolved join-unresolved 19.61@2.73,-0.29,2.76
+R leaf 0 ball 0.3 cut 0.18 open tri 6308 edge 0.059 turn 33 min 0.000 off 1e-12 - join:unresolved join-unresolved 19.61@2.73,-0.29,2.76
+R leaf 0 ball 0.3 rough 0.18 open tri 7904 edge 0.059 turn 67 min 0.018 off 1e-12 - join:unresolved join-unresolved 16.89@2.60,-0.92,2.67
+R leaf 0 ball 0.3 grid 0.18 OTHER tri 4608 edge 0.059 turn 180 min 0.001 off 8e-13 self-crossing+self-touching+turned-triangle+folded-surface self-crossing:fail self-crossing 468.00@2.82,1.36,1.73|self-touching 2.00@2.78,-1.37,1.72; fold:fail turned-triangle 179.96@2.75,1.38,1.71|folded-surface 179.84@2.75,1.38,1.71; join:unresolved join-unresolved 14.12@3.12,-1.36,2.46
+R leaf 0 ball 0.3 long 0.18 OTHER tri 1548 edge 0.059 turn 180 min 0.006 off 8e-13 self-crossing+turned-triangle+folded-surface self-crossing:fail self-crossing 106.00@2.78,1.38,1.73; fold:fail turned-triangle 179.92@2.82,-1.39,1.77|folded-surface 177.71@2.75,-1.38,1.70; join:unresolved join-unresolved 14.04@2.88,-1.39,1.81
+R leaf 0 ball 0.3 kept 0.12 open tri 7250 edge 0.040 turn 29 min 0.014 off 1e-12 - join:unresolved join-unresolved 28.84@3.06,-1.34,2.43
+R leaf 0 ball 0.3 zig 0.12 open tri 7042 edge 0.040 turn 36 min 0.027 off 1e-12 - join:unresolved join-unresolved 22.81@3.02,-1.32,2.41
+R leaf 0 ball 0.3 cut 0.12 open tri 7876 edge 0.040 turn 36 min 0.000 off 1e-12 - join:unresolved join-unresolved 22.81@3.02,-1.32,2.41
+R leaf 0 ball 0.3 rough 0.12 CREASE tri 9584 edge 0.040 turn 67 min 0.009 off 1e-12 - said 11.2 facets 13.6 exact 4.0 length 0.024
+R leaf 0 ball 0.3 grid 0.12 OTHER tri 6912 edge 0.040 turn 180 min 0.000 off 8e-13 self-crossing+self-touching+turned-triangle+folded-surface self-crossing:fail self-crossing 110.00@2.73,1.38,1.69|self-touching 24.00@2.73,1.38,1.69; fold:fail turned-triangle 179.99@2.74,1.38,1.70|folded-surface 179.57@2.72,1.38,1.69; join:unresolved join-unresolved 6.77@2.99,-1.23,2.43
+R leaf 0 ball 0.3 long 0.12 OTHER tri 2304 edge 0.040 turn 180 min 0.001 off 8e-13 self-crossing+turned-triangle+folded-surface self-crossing:fail self-crossing 19.00@2.76,1.38,1.72; fold:fail turned-triangle 179.76@2.75,-1.38,1.71|folded-surface 177.94@2.75,1.38,1.71; join:unresolved join-unresolved 14.48@2.94,1.37,2.32

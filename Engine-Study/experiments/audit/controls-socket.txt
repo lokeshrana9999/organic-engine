@@ -1,0 +1,26 @@
+select#fixture|Fixture|
+button#undo|Undo
+button#redo|Redo
+button#reset|Reset
+button#import-part|
+button#open-snapshot|
+button#export-snapshot|
+button#guide-start|Guided review
+button#toggle-left|Parameters
+button#toggle-right|Report
+button|Iso
+button|Top
+button|Front
+button|Right
+button|Under
+input:radio|Persp
+input:radio|Ortho
+input:radio|Clean
+input:radio|Wire
+button#section-toggle|Section
+button#frame-part|Frame part
+input:checkbox#hold|Hold camera
+button#tab-result|Result
+button#tab-checks|Checks
+button#tab-section|Section
+button#tab-map|Map

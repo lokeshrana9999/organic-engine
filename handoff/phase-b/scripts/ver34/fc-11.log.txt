@@ -1,0 +1,5 @@
+refused honest seed 11 case 8: wire thick 0.036 low -0.0102 depth>=0.0102 tilt 0.95 r0 0.0095 n 3 flat 1.000 pad false leaf 2x7: refused fault(1.02e-2) self-crossing:fail:self-crossing penetration:fail:same-side-contact
+refused honest seed 11 case 118: blade thick 0.036 low -0.0104 depth>=0.0104 tilt 0.00 r0 0.2611 n 4 flat 0.024 pad true leaf 6x1: refused resting(1.04e-2) fold:fail:turned-triangle
+refused honest seed 11 case 240: blade thick 0.036 low -0.0090 depth>=0.0090 tilt 0.33 r0 0.7027 n 8 flat 0.059 pad false leaf 5x4: refused fault(9.02e-3) self-crossing:fail:self-crossing penetration:fail:same-side-contact
+refused honest seed 11 case 269: wire thick 0.3 low -0.0115 depth>=0.0115 tilt 0.15 r0 0.0201 n 3 flat 1.000 pad false leaf 7x2: refused fault(1.15e-2) self-crossing:fail:self-crossing penetration:fail:same-side-contact
+refused honest seed 11 case 345: wire thick 0.036 low -0.0137 depth>=0.0137 tilt 0.81 r0 0.0109 n 4 flat 1.000 pad false leaf 8x7: refused fault(1.37e-2) self-crossing:fail:self-crossing penetration:fail:same-side-contact

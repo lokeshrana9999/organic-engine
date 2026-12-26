@@ -1,0 +1,48 @@
+{
+ "schema": "bss/correspondence@1",
+ "name": "Ovate leaf to heart leaf",
+ "sourceFixture": "leaf-ovate",
+ "targetFixture": "leaf-heart",
+ "pairs": [
+  {
+   "source": "base",
+   "target": "base"
+  },
+  {
+   "source": "tip",
+   "target": "tip"
+  },
+  {
+   "source": "midrib-lower",
+   "target": "midrib-lower"
+  },
+  {
+   "source": "midrib-upper",
+   "target": "midrib-upper"
+  },
+  {
+   "source": "margin-left-lower",
+   "target": "margin-left-lower"
+  },
+  {
+   "source": "margin-left-upper",
+   "target": "margin-left-upper"
+  },
+  {
+   "source": "margin-right-lower",
+   "target": "margin-right-lower"
+  },
+  {
+   "source": "margin-right-upper",
+   "target": "margin-right-upper"
+  },
+  {
+   "source": "lamina-left",
+   "target": "lamina-left"
+  },
+  {
+   "source": "lamina-right",
+   "target": "lamina-right"
+  }
+ ]
+}

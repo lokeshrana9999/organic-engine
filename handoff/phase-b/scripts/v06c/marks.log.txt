@@ -1,0 +1,82 @@
+distance functions agree to 2.9100217815445906e-8
+14 1 20 back skin -0.00052 solver -0.00404 checker resting true 0.00179 | control skin -1.000 fault false 1.001
+14 1 20 front skin -0.00106 solver -0.00456 checker resting true 0.00221 | control skin -1.001 fault false 1.001
+14 1 70 back skin -0.00052 solver -0.00404 checker resting true 0.00178 | control skin -1.000 fault false 0.999
+14 1 70 front skin -0.00106 solver -0.00456 checker resting true 0.00264 | control skin -1.001 fault false 1.001
+14 1 115 back skin -0.00052 solver -0.00404 checker resting true 0.00178 | control skin -1.000 fault false 0.999
+14 1 115 front skin -0.00106 solver -0.00456 checker resting true 0.00264 | control skin -1.001 fault false 1.001
+14 1.4 20 back skin -0.00077 solver -0.00706 checker resting true 0.00273 | control skin -1.000 fault false 1.000
+14 1.4 20 front skin -0.00528 solver -0.00725 checker resting true 0.00378 | control skin -1.001 fault false 1.001
+14 1.4 70 back skin -0.00057 solver -0.00671 checker resting true 0.00187 | control skin -1.000 fault false 0.998
+14 1.4 70 front skin -0.00179 solver -0.00688 checker resting true 0.00362 | control skin -1.000 fault false 1.001
+14 1.4 115 back skin 0.00000 solver -0.00561 checker resting true 0.00139 | control skin -1.000 fault false 0.999
+14 1.4 115 front skin -0.00215 solver -0.00713 checker resting true 0.00386 | control skin -1.000 fault false 1.001
+14 2.4 20 back infeasible:bend-too-tight The blade would bend to a radius of 3.6 mm at 79.2 mm.
+14 2.4 20 front infeasible:bend-too-tight The blade would bend to a radius of 3.6 mm at 85.4 mm.
+14 2.4 70 back infeasible:bend-too-tight The blade would bend to a radius of 3.6 mm at 66.5 mm.
+14 2.4 70 front skin -0.00169 solver -0.01403 checker resting true 0.00570 | control skin -1.002 fault false 1.001
+14 2.4 115 back skin 0.00001 solver -0.01086 checker resting true 0.00442 | control skin -1.000 fault false 1.001
+14 2.4 115 front infeasible:bend-too-tight The blade would bend to a radius of 3.6 mm at 68.2 mm.
+16.5 1 20 back skin -0.00044 solver -0.00345 checker resting true 0.00178 | control skin -1.000 fault false 1.001
+16.5 1 20 front skin -0.00207 solver -0.00398 checker resting true 0.00226 | control skin -1.001 fault false 1.002
+16.5 1 70 back skin -0.00044 solver -0.00345 checker resting true 0.00160 | control skin -1.000 fault false 1.000
+16.5 1 70 front skin -0.00207 solver -0.00398 checker resting true 0.00290 | control skin -1.001 fault false 1.002
+16.5 1 115 back skin -0.00044 solver -0.00345 checker resting true 0.00160 | control skin -1.000 fault false 1.000
+16.5 1 115 front skin -0.00207 solver -0.00398 checker resting true 0.00290 | control skin -1.001 fault false 1.002
+16.5 1.4 20 back skin -0.00063 solver -0.00608 checker resting true 0.00262 | control skin -1.000 fault false 1.001
+16.5 1.4 20 front skin -0.00204 solver -0.00616 checker resting true 0.00330 | control skin -1.000 fault false 1.001
+16.5 1.4 70 back skin -0.00034 solver -0.00579 checker resting true 0.00207 | control skin -1.000 fault false 1.001
+16.5 1.4 70 front skin -0.00178 solver -0.00600 checker resting true 0.00304 | control skin -1.001 fault false 1.002
+16.5 1.4 115 back skin 0.00000 solver -0.00487 checker resting true 0.00178 | control skin -1.000 fault false 0.999
+16.5 1.4 115 front skin -0.00328 solver -0.00618 checker resting true 0.00349 | control skin -1.000 fault false 1.002
+16.5 2.4 20 back skin -0.00135 solver -0.01428 checker resting true 0.00600 | control skin -1.000 fault false 1.001
+16.5 2.4 20 front skin -0.00473 solver -0.01384 checker resting true 0.00673 | control skin -1.001 fault false 1.001
+16.5 2.4 70 back skin -0.00396 solver -0.01347 checker resting true 0.00528 | control skin -1.001 fault false 1.001
+16.5 2.4 70 front skin -0.00579 solver -0.01335 checker resting true 0.00902 | control skin -1.003 fault false 1.005
+16.5 2.4 115 back skin -0.00118 solver -0.00979 checker resting true 0.00262 | control skin -1.001 fault false 0.997
+16.5 2.4 115 front skin -0.00372 solver -0.01368 checker resting true 0.00782 | control skin -1.001 fault false 1.002
+21 1 20 back skin -0.00035 solver -0.00273 checker resting true 0.00128 | control skin -1.000 fault false 1.000
+21 1 20 front skin -0.00205 solver -0.00319 checker resting true 0.00177 | control skin -1.001 fault false 1.001
+21 1 70 back skin -0.00035 solver -0.00273 checker resting true 0.00128 | control skin -1.000 fault false 1.001
+21 1 70 front skin -0.00205 solver -0.00319 checker resting true 0.00197 | control skin -1.001 fault false 1.001
+21 1 115 back skin -0.00035 solver -0.00273 checker resting true 0.00128 | control skin -1.000 fault false 1.000
+21 1 115 front skin -0.00205 solver -0.00319 checker resting true 0.00194 | control skin -1.001 fault false 1.001
+21 1.4 20 back skin -0.00032 solver -0.00486 checker resting true 0.00227 | control skin -1.000 fault false 1.000
+21 1.4 20 front skin -0.00237 solver -0.00497 checker resting true 0.00268 | control skin -1.000 fault false 1.001
+21 1.4 70 back skin -0.00027 solver -0.00460 checker resting true 0.00203 | control skin -1.000 fault false 1.001
+21 1.4 70 front skin -0.00234 solver -0.00491 checker resting true 0.00286 | control skin -1.000 fault false 1.002
+21 1.4 115 back skin -0.00046 solver -0.00383 checker resting true 0.00198 | control skin -1.000 fault false 1.001
+21 1.4 115 front skin -0.00241 solver -0.00498 checker resting true 0.00293 | control skin -1.001 fault false 1.002
+21 2.4 20 back skin -0.00136 solver -0.01156 checker resting true 0.00484 | control skin -1.000 fault false 1.000
+21 2.4 20 front skin -0.00236 solver -0.01125 checker resting true 0.00590 | control skin -1.001 fault false 1.001
+21 2.4 70 back skin -0.00320 solver -0.01092 checker resting true 0.00427 | control skin -1.000 fault false 1.001
+21 2.4 70 front skin -0.00702 solver -0.01118 checker resting true 0.00796 | control skin -1.001 fault false 1.002
+21 2.4 115 back skin -0.00075 solver -0.00805 checker resting true 0.00313 | control skin -1.001 fault false 0.999
+21 2.4 115 front skin -0.00468 solver -0.01109 checker resting true 0.00632 | control skin -1.001 fault false 1.000
+30 1 20 back skin -0.00025 solver -0.00193 checker resting true 0.00094 | control skin -1.000 fault false 1.001
+30 1 20 front skin -0.00094 solver -0.00233 checker resting true 0.00145 | control skin -1.001 fault false 1.001
+30 1 70 back skin -0.00025 solver -0.00193 checker resting true 0.00094 | control skin -1.000 fault false 1.000
+30 1 70 front skin -0.00094 solver -0.00233 checker resting true 0.00151 | control skin -1.001 fault false 1.001
+30 1 115 back skin -0.00025 solver -0.00193 checker resting true 0.00094 | control skin -1.000 fault false 1.000
+30 1 115 front skin -0.00094 solver -0.00233 checker resting true 0.00151 | control skin -1.001 fault false 1.001
+30 1.4 20 back skin -0.00023 solver -0.00335 checker resting true 0.00168 | control skin -1.000 fault false 1.000
+30 1.4 20 front skin -0.00109 solver -0.00366 checker resting true 0.00213 | control skin -1.000 fault false 1.001
+30 1.4 70 back skin -0.00019 solver -0.00323 checker resting true 0.00154 | control skin -1.000 fault false 1.000
+30 1.4 70 front skin -0.00108 solver -0.00356 checker resting true 0.00195 | control skin -1.001 fault false 1.002
+30 1.4 115 back skin -0.00031 solver -0.00274 checker resting true 0.00129 | control skin -1.000 fault false 1.001
+30 1.4 115 front skin -0.00139 solver -0.00361 checker resting true 0.00216 | control skin -1.001 fault false 1.001
+30 2.4 20 back skin -0.00068 solver -0.00836 checker resting true 0.00358 | control skin -1.000 fault false 1.000
+30 2.4 20 front skin -0.00249 solver -0.00816 checker resting true 0.00436 | control skin -1.000 fault false 1.001
+30 2.4 70 back skin -0.00239 solver -0.00792 checker resting true 0.00322 | control skin -1.000 fault false 1.001
+30 2.4 70 front skin -0.00489 solver -0.00792 checker resting true 0.00575 | control skin -1.001 fault false 1.003
+30 2.4 115 back skin -0.00013 solver -0.00591 checker resting true 0.00243 | control skin -1.000 fault false 1.001
+30 2.4 115 front skin -0.00658 solver -0.00811 checker resting true 0.00480 | control skin -1.000 fault false 1.002
+{
+  ok: 68,
+  refused: 4,
+  deepestSkin: 0.007020706515289005,
+  solver: 0.014277600411538995,
+  checked: 68,
+  restingValid: 68
+}
+

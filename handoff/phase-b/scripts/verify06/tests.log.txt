@@ -1,0 +1,31 @@
+✔ rests on a stem of aspect 1, and the same leaf is a fault once the stem moves 1 mm up (14105.9112ms)
+✔ rests on a stem of aspect 1.4, and the same leaf is a fault once the stem moves 1 mm up (13594.8117ms)
+✔ rests on a stem of aspect 2.4, and the same leaf is a fault once the stem moves 1 mm up (11712.1745ms)
+✔ round branches give the answers of the study to 1e-6 mm (4465.9654ms)
+✔ a real round tube, and a branch that hides its axis, give the answers of the study too (218.7878ms)
+✔ at most one seeded case in ten fails to converge (29209.8845ms)
+✔ any object with a distance will do: a ball written out by hand (91.1407ms)
+✔ a facet error lifts the leaf by that much (4115.5706ms)
+✔ the same input gives the same bytes, whatever was built before (619.8928ms)
+✔ the carrier agrees with itself: tangents, normals, curvature and lattice (157.0504ms)
+✔ its mesh is valid by itself at coarse and fine edges (6319.3021ms)
+✔ refusals name the part, the place and the amount (275.008ms)
+✔ an obstacle that gives no answer never ends in ok (107.9008ms)
+✔ round: the closest point is on the carrier, and none is closer (851.8638ms)
+✔ flat: the closest point is on the carrier, and none is closer (552.6481ms)
+✔ bent: the closest point is on the carrier, and none is closer (1463.7884ms)
+✔ pad: the closest point is on the carrier, and none is closer (537.4348ms)
+✔ body: the closest point is on the carrier, and none is closer (797.1288ms)
+✔ there is an answer beside a pole, where u has no direction (434.8184ms)
+✔ answers do not depend on what was asked before (118.7887ms)
+✔ the axis is the way the stem runs (84.758ms)
+✔ facet error covers what facets of that edge cut off, and is 0 when no edge is given (116.4685ms)
+✔ a sheet and a shape without oval rings are refused (195.4134ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85850.0471

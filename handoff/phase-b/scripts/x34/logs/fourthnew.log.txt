@@ -1,0 +1,31 @@
+✔ a crease beside the seam does not pass where the mesh is too coarse to measure it: one row beyond it, or turned rings (49834.5888ms)
+✔ a square step at the seam is a crease, also where the part itself goes on with the same step (669.1112ms)
+✔ a bar cut along its own edge is no coarse round (91.8948ms)
+✔ a corner made of many small steps beside the seam is found, however little each one turns (48758.9745ms)
+✔ a crease that runs round the join in a zigzag does not count as leading away from it (10924.4122ms)
+✔ a right-angled fillet in regular rows is not called creased, and is certified at 12 rows (21288.7755ms)
+✔ an honest pad elsewhere does not hide what is wrong with one place of the contact (1559.3294ms)
+✔ a thorn that comes out of the far side of a tapering rim does not rest on it (345.7244ms)
+✔ a thorn does not get through a leaf because its two skins are two parts (9420.8665ms)
+✔ tube: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (25061.0883ms)
+✔ tube: creases of 8 and 12 degrees on the same meshes are found, and never pass (39442.3144ms)
+✔ ball: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (14336.665ms)
+✔ ball: creases of 8 and 12 degrees on the same meshes are found, and never pass (47664.6146ms)
+✔ torus: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (31543.2843ms)
+✔ torus: creases of 8 and 12 degrees on the same meshes are found, and never pass (64332.7721ms)
+✔ fork: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (12061.0618ms)
+✔ fork: creases of 8 and 12 degrees on the same meshes are found, and never pass (35128.4096ms)
+✔ narrow triangles beside a seam that goes straight through the mesh make no crease, and hide none (87783.1691ms)
+✔ the fillet of a rolling ball, 0.3 to 1 radius wide, is never called creased; with a crease in it, it never passes (80915.4133ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 440464.2863
+
+real	7m21.409s
+user	0m0.076s
+sys	0m0.107s

@@ -1,0 +1,792 @@
+[
+ {
+  "target": "botanical/core/align.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/align.js",
+  "sha256": "b7007c067917e6380f1b2a34ea28469ffcdc15d926c86a1a1c85815b65f07d4d"
+ },
+ {
+  "target": "botanical/core/build.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/build.js",
+  "sha256": "3b53842b5228fed5ca91e0e3af390e913c9502472bfa2879bc80c972379c380f"
+ },
+ {
+  "target": "botanical/core/checks.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/checks.js",
+  "sha256": "28c63c5633ffb17abe2489ea4dc53555acda1036f4de768bd1d9a876b8d8f9bd"
+ },
+ {
+  "target": "botanical/core/curve.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/curve.js",
+  "sha256": "3e2a684586b8aadfa23fbea51fda32cdd98605609a6e8fa55aadf51b32db08eb"
+ },
+ {
+  "target": "botanical/core/curves.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/curves.js",
+  "sha256": "e6692398efc186007cb77622acdda499f116c7833c9481dea1ccc3a5350af372"
+ },
+ {
+  "target": "botanical/core/files.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/files.js",
+  "sha256": "2abf9f92cd23813ded8a011c231f1c14313d69567018c61cbcd1d1ae817b4515"
+ },
+ {
+  "target": "botanical/core/fixtures.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/fixtures.js",
+  "sha256": "7206178cf8ddf2afd3dd8a1e25441f6b262a9e6588081f80a793ec073e30e66e"
+ },
+ {
+  "target": "botanical/core/hash.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/hash.js",
+  "sha256": "6a6a61fdf9f2f8d61eba6976aeb2263aad12b5c11d86065c8db49802ca538550"
+ },
+ {
+  "target": "botanical/core/index.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/index.js",
+  "sha256": "37b1805e2c63e78b077dcd662739272507e0c89d2f4ed627e47ae0e10cd56dc2"
+ },
+ {
+  "target": "botanical/core/integrity.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/integrity.js",
+  "sha256": "0cba0f604ba2a0cd1f2501475fbd1adec1175bf777bdacd434a202d8d747f02b"
+ },
+ {
+  "target": "botanical/core/intersect.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/intersect.js",
+  "sha256": "e168a151e25fb2e09be3f705edbeb6fbd2c2ffe466c7834f99ae37800d772145"
+ },
+ {
+  "target": "botanical/core/layers.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/layers.js",
+  "sha256": "05a1710f5363781f6ccebc50bac883665a629a67c9404f0a148cd00d521483be"
+ },
+ {
+  "target": "botanical/core/mask.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/mask.js",
+  "sha256": "9edd6a26be97f2623aa0ce1ac394e937578c0adba393fe180e4d4aef44d97a50"
+ },
+ {
+  "target": "botanical/core/noise.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/noise.js",
+  "sha256": "c888bc81f4dba69aa4c73edc9b495b65e00a715cd3cd7998055e2cd1bf92aefa"
+ },
+ {
+  "target": "botanical/core/recipe.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/recipe.js",
+  "sha256": "d13c15953bc16a5a916f15a3d67ffdd8eb0abe7f5a0b9c7e30a46f3e024fc100"
+ },
+ {
+  "target": "botanical/core/restmap.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/restmap.js",
+  "sha256": "651edacb1b38594fad530760b74c3eaeab0219098879fd8a2bbb630218003a01"
+ },
+ {
+  "target": "botanical/core/schema.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/schema.js",
+  "sha256": "5e7b838bf9b57834914645207a17d6c116031c163e833e60d85fa85628136513"
+ },
+ {
+  "target": "botanical/core/section.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/section.js",
+  "sha256": "2ed0dbc356347cccb8388e54b5c00576958c366e0e4a2b2121558b8f46afbbe6"
+ },
+ {
+  "target": "botanical/core/shading.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/shading.js",
+  "sha256": "38a2ca5197f38ab557c683fcc487a7b5e74045d4ca3b8c0dd938577b411c6078"
+ },
+ {
+  "target": "botanical/core/surface.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/surface.js",
+  "sha256": "6ea5b5e0163d499fa04ca38886f1f8e789241903b5b0f2945ccd54d6b15785e4"
+ },
+ {
+  "target": "botanical/core/topology.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/topology.js",
+  "sha256": "1f10225e0f9b2e1b7e8cb1b2459838a384a142cb63f6bc9fab18dc4804549b7c"
+ },
+ {
+  "target": "botanical/core/veins.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/veins.js",
+  "sha256": "ac7f3a58df423db9ed69d59f06ffd96347b3b4d512ec8ae9f284186cd57cdb82"
+ },
+ {
+  "target": "botanical/core/warp.js",
+  "source": "projects/botanical-surface-sculptor/botanical-surface-sculptor/src/core/warp.js",
+  "sha256": "11b9d2e5108df5b744c248903df32f3b72d5d1ae3f20c3dcc3073551226bb403"
+ },
+ {
+  "target": "bud/core/analyze.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/analyze.js",
+  "sha256": "533235c49030f7b0608262be062fbf83ff3b7bf444bb61ac1764fdf4dc04a72d"
+ },
+ {
+  "target": "bud/core/collide.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/collide.js",
+  "sha256": "afad5aeb8cc336e50ccaf083f310bb6c56e32a79e59fa5c9e5aa2e511d8e188d"
+ },
+ {
+  "target": "bud/core/field.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/field.js",
+  "sha256": "51e89beced1fa6b9d6dad28d839e2b12f88f9abfc0ad6b2fc5fe0f6374592ac9"
+ },
+ {
+  "target": "bud/core/fit.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/fit.js",
+  "sha256": "cf0df67d0d7db4cbf7db29e6dd2f5fe29bacf4eddb60d35a30fb7a0953a38cc2"
+ },
+ {
+  "target": "bud/core/index.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/index.js",
+  "sha256": "2ff828164e3125af78a1306a3e9d841caad189725510536fed74b7594c9915b4"
+ },
+ {
+  "target": "bud/core/mesh.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/mesh.js",
+  "sha256": "010d838bd78962fa1561c2384881df9931713369d08019edd50d7ee525747d11"
+ },
+ {
+  "target": "bud/core/motion.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/motion.js",
+  "sha256": "08ee44e3b7201586c85a5a743c6ee94d9d1db33087f699526853f5ed3d8edee0"
+ },
+ {
+  "target": "bud/core/order.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/order.js",
+  "sha256": "027bd4c02e84628bcf29fbf2faa94168cc4bc493b63feb3db69d24b29e961c50"
+ },
+ {
+  "target": "bud/core/params.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/params.js",
+  "sha256": "a6a3677aac92332ab8f5d6a8a67c70e42f9782753f518c3f56155a26ce88e9cb"
+ },
+ {
+  "target": "bud/core/profile.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/profile.js",
+  "sha256": "2cf077dcf71f283288ec0d2a9a832b7968fcba84abb23e5cd37c717c7859a31f"
+ },
+ {
+  "target": "bud/core/snapshot.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/snapshot.js",
+  "sha256": "02ba85ec7cb35ea576ae6cbbd8b58a3b1dacb7283f7a45f1eb232e255a0e7877"
+ },
+ {
+  "target": "bud/core/solve.js",
+  "source": "projects/flower-bud-simulator/flower-bud-simulator/src/core/solve.js",
+  "sha256": "cce84e4961aee6d0e9169abb41aece27255645e0b7e89a2ee96b7c164c308abd"
+ },
+ {
+  "target": "clay/core/anchors.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/anchors.js",
+  "sha256": "c1b264b5de07700619d55f3b8165bb6360081c560f481f647c411b233ddd49e3"
+ },
+ {
+  "target": "clay/core/build.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/build.js",
+  "sha256": "0fda5a9a4c2d813d7dc81d007d1a14cedca0dc0cf5b591296b14a5114600515f"
+ },
+ {
+  "target": "clay/core/clay.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/clay.js",
+  "sha256": "839f1e26c463bd8347e990176b48a5495db7a45ff86317d3e498b1e763b3a753"
+ },
+ {
+  "target": "clay/core/errors.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/errors.js",
+  "sha256": "bf4985a274790c8f7de25e237142fc9ac8ed07654dd6fea161f66c0f2b727547"
+ },
+ {
+  "target": "clay/core/hash.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/hash.js",
+  "sha256": "455cab0aee6a8f9ab0a2ee7ace6d538ee15d7d072605b603326dc2722eec2169"
+ },
+ {
+  "target": "clay/core/index.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/index.js",
+  "sha256": "b3aba7abfa2f7caf5d854b9de1d8442dca391369eb202bcc073e726d90f7efa4"
+ },
+ {
+  "target": "clay/core/indicators.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/indicators.js",
+  "sha256": "738ffa74b6827f6ff30357e0b8b99ad65ed38e26e37c7cc9287c6b8690e416d1"
+ },
+ {
+  "target": "clay/core/mesh.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/mesh.js",
+  "sha256": "ad35f004440fdd183c4bb327c0fb6d1677c870bac41e77acbd78dbf7047cfdd0"
+ },
+ {
+  "target": "clay/core/presets.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/presets.js",
+  "sha256": "50faa0b15805bf9dcc95fbe88f15c5db75935c0d7b9516c667171ede54e3ad11"
+ },
+ {
+  "target": "clay/core/profiles.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/profiles.js",
+  "sha256": "d1c1df98a8c8d11663039ff71f87e777ba3648be2c579707c05a28b0fd2bc54b"
+ },
+ {
+  "target": "clay/core/refine.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/refine.js",
+  "sha256": "68983417e1d6d686ec6c9c0a6bceb131679baaab44b33f0461b000ff8f1c12c6"
+ },
+ {
+  "target": "clay/core/request.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/request.js",
+  "sha256": "8cc68227b91ada1431a1507d3aff47b5f010ce69453f0671b16b3e2b997cad22"
+ },
+ {
+  "target": "clay/core/scenes.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/scenes.js",
+  "sha256": "e010f5e23eb58f6845eb8989e82ddbc51260154631c7abeb94043d4d7f8612b9"
+ },
+ {
+  "target": "clay/core/session.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/session.js",
+  "sha256": "7fb0f002ade97724316041c47578d9c8a297e199325b8f0c9436004795c99500"
+ },
+ {
+  "target": "clay/core/snapshot.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/snapshot.js",
+  "sha256": "0c870798f53a241b2d5dd0684f656e89906f1b52ca6fc5a07e8432a1365095d0"
+ },
+ {
+  "target": "clay/core/status.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/status.js",
+  "sha256": "10346216f8ac2143ca00b6106e70a1461d61b7dc617085295cbe183f000c2fc2"
+ },
+ {
+  "target": "clay/core/support.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/support.js",
+  "sha256": "b60c9d062cbd9eedac22337771073da0e47a7f43eae5053b69abc437ef1e0a6a"
+ },
+ {
+  "target": "clay/core/surface.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/surface.js",
+  "sha256": "4fcf9e146805402e9a50dd0a861df8756baa35a3b77281b06685eaae961e5a27"
+ },
+ {
+  "target": "clay/core/topology.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/topology.js",
+  "sha256": "21f4918243dbca577d6644f513c8d0ac3306bb97e41f482831b273b6e10e5d39"
+ },
+ {
+  "target": "clay/core/transfer.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/transfer.js",
+  "sha256": "882b568864b83fc4f15a83779f7610e9c5c1259827d0d90fa115df4f3640e87a"
+ },
+ {
+  "target": "clay/core/uniform.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/uniform.js",
+  "sha256": "e7e4e9e23e7d99c4c284e0902fb7fbd9d479721647cdf6e50afb189f71b49ef5"
+ },
+ {
+  "target": "clay/core/view.js",
+  "source": "projects/clay-workbench/clay-workbench/src/core/view.js",
+  "sha256": "4a08f311af68f09312bf586152693dc4252fa1f77b161f279ded82fe254c0e8c"
+ },
+ {
+  "target": "clay/fixtures/transfer-sleeve.json",
+  "source": "projects/clay-workbench/clay-workbench/fixtures/transfer-sleeve.json",
+  "sha256": "88f16f5f9481731fe001e551c059bf40b2da8da837880226419412f8ca07a553"
+ },
+ {
+  "target": "clay/metrics/branch.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/branch.js",
+  "sha256": "f534f60abc93ddbe75c7c57e934057930e78be237b689b94bfe1e025429313b7"
+ },
+ {
+  "target": "clay/metrics/bvh.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/bvh.js",
+  "sha256": "2ef0f77e4be410e916cc790bd806b0eebed4d78f97e29d1724ce562eba37e1eb"
+ },
+ {
+  "target": "clay/metrics/camera.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/camera.js",
+  "sha256": "1da7a986c94a0da0093408f27de6df23fa838d21d1b721f98577f31b8ed48aef"
+ },
+ {
+  "target": "clay/metrics/contact.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/contact.js",
+  "sha256": "bd4c98b13c4864041dd96e59610b9fe1d2a257e31b684999c4fa3ff94cdda416"
+ },
+ {
+  "target": "clay/metrics/index.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/index.js",
+  "sha256": "2f56325bc01009b5aa675acb37c6e58c04cfa723e3802c41077346e5f556767e"
+ },
+ {
+  "target": "clay/metrics/mesh.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/mesh.js",
+  "sha256": "f995fb58d23c4ffe8a48f38737b5336eb55656cdecc5d3313bcaf4b7209d6d3f"
+ },
+ {
+  "target": "clay/metrics/raster.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/raster.js",
+  "sha256": "9178f4a21ce36a244538d172bdbed19cd51e099c868f55628e9ca6af5a28fdcd"
+ },
+ {
+  "target": "clay/metrics/section.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/section.js",
+  "sha256": "90133303fb75655a19dc2d50149ff06eeb2d16a254258561e7c40f3c58dc9469"
+ },
+ {
+  "target": "clay/metrics/silhouette.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/silhouette.js",
+  "sha256": "7e0c708317acd4c6cb36278a87d6e5554c366fe474fed1f8f190f90b48523a90"
+ },
+ {
+  "target": "clay/metrics/topology.js",
+  "source": "projects/clay-workbench/clay-workbench/src/metrics/topology.js",
+  "sha256": "d2dfdaf0403c9a029d7dd7b153139273225ab06dc8ef5167c46d4d29ded42499"
+ },
+ {
+  "target": "duct/core/build.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/build.js",
+  "sha256": "1bcea3bf290e2e957bd119b5fd06ad3ecfa69557c41a150ebd67d3b51c2e1efe"
+ },
+ {
+  "target": "duct/core/checks.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/checks.js",
+  "sha256": "9dccc507471192074f3f5462073937a7cdd1c60c7ab3ad9c182c58ff32440a41"
+ },
+ {
+  "target": "duct/core/cover.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/cover.js",
+  "sha256": "323e030a8d92eb69848d80ed724fc486bc48cdcddbf1658cd473bbacee2371e7"
+ },
+ {
+  "target": "duct/core/curve.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/curve.js",
+  "sha256": "8de1e32fa47ed45fb6bf32cc8a2a6fd768647313bd68532a9405c78d9a6fbff6"
+ },
+ {
+  "target": "duct/core/errors.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/errors.js",
+  "sha256": "9ee9b826ebb2f535f126eb01e5895f818cff7a849d7420bdcbf526e9f0b84ee0"
+ },
+ {
+  "target": "duct/core/explain.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/explain.js",
+  "sha256": "b5078651b507ca08837f5da03d830e03716ed0de592e2f1e081681086bda697c"
+ },
+ {
+  "target": "duct/core/fixtures.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/fixtures.js",
+  "sha256": "fb66e88e50dbac6e52265d134c879829a6e25d4f241d702edd318b4df225c1be"
+ },
+ {
+  "target": "duct/core/flange.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/flange.js",
+  "sha256": "0e89718107c5d31a400805968974f823f429c2965ecac34bfc2ec813872d248f"
+ },
+ {
+  "target": "duct/core/index.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/index.js",
+  "sha256": "6740f44dc6eeacd5316498d537d5c79c30e2fd6e407995d7d45f1cdcbdf8e150"
+ },
+ {
+  "target": "duct/core/math.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/math.js",
+  "sha256": "1bc0fce54414ee236f6afabed94019b54b6ca0330fff13bc14489cdfaa9bbf19"
+ },
+ {
+  "target": "duct/core/request.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/request.js",
+  "sha256": "d8dfee7e6594481a39ab9fb7c49bc310c399904003bcbc5907d716a4b940d311"
+ },
+ {
+  "target": "duct/core/section.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/section.js",
+  "sha256": "3e1fc2319ec31ce4178e30260d723029c98fb5213c8df13598d35303f1b12f25"
+ },
+ {
+  "target": "duct/core/session.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/session.js",
+  "sha256": "3be890153e0a2af5d41ea12e8d0cf0d0229741f2f49ab4e7acee56c4bf478be2"
+ },
+ {
+  "target": "duct/core/snapshot.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/snapshot.js",
+  "sha256": "94980ebe675dc025fbe13344187bc09bb0a1affd8cb0c8f2b816f4b84f2d065f"
+ },
+ {
+  "target": "duct/core/topology.js",
+  "source": "projects/duct-routing-studio-v1/duct-routing-studio/core/topology.js",
+  "sha256": "433194f40d0be88c7e8a0aa62c1cf9838b5764ac2b5c1acb522bc39a94ca20cc"
+ },
+ {
+  "target": "gasket/build/bend.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/bend.js",
+  "sha256": "3bf6ce8f5c7cd627e11868ef60743fd248b85e4393a9708f72138e5315342c58"
+ },
+ {
+  "target": "gasket/build/index.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/index.js",
+  "sha256": "7000a4b9eb3964f8e739b7d4a3f77236fc80330c9262df4191338d6ff5f82233"
+ },
+ {
+  "target": "gasket/build/limits.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/limits.js",
+  "sha256": "117c0730b3b3a7ddecbbf8c544764285a5e1d5da9b201a4aac2733c6a5e92abb"
+ },
+ {
+  "target": "gasket/build/measure.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/measure.js",
+  "sha256": "7de3d3cce91c4d82bb5a943be81bf85f86895028b464aba10f40a5c75525de95"
+ },
+ {
+  "target": "gasket/build/motion.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/motion.js",
+  "sha256": "abbb565f8296055e29c3a3236ed32fc3d1bf76895361202d129d55d3fdd1fd5e"
+ },
+ {
+  "target": "gasket/build/pose.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/pose.js",
+  "sha256": "389ae37cbaf5a0f8fce209f74f91557a53ddca6f54bebabef3791d95a3f16957"
+ },
+ {
+  "target": "gasket/build/profile.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/profile.js",
+  "sha256": "a2729c52e144a4a8f6a1e94e638d97b60987bbccdcac8ace06aa0b2b60e50199"
+ },
+ {
+  "target": "gasket/build/session.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/session.js",
+  "sha256": "d09e7337b9ffc69c0423ba5f0f749ff032dc0f659efdeddb2131a3b2ee3eedab"
+ },
+ {
+  "target": "gasket/build/topology.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/build/topology.js",
+  "sha256": "e9cc3ebc6fba86b46d6bf4ab6aaf0a4d2ad2201025202aa23a6bd9f173fe6496"
+ },
+ {
+  "target": "gasket/core/snapshot.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/core/snapshot.js",
+  "sha256": "25b303cb723aad8f9191babe29c28a9744288e5b006ae8ca6b847314d03df39c"
+ },
+ {
+  "target": "gasket/fixtures/expect.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/fixtures/expect.js",
+  "sha256": "427b34e31b5c82f93e6e62753c176933b266019b1ed4e328c7639bf1185d7f79"
+ },
+ {
+  "target": "gasket/fixtures/index.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/fixtures/index.js",
+  "sha256": "217ed29026de7021977d1ceea5c4273504fc950e670e04d3ec5c88d5172e81ef"
+ },
+ {
+  "target": "gasket/fixtures/mesh.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/fixtures/mesh.js",
+  "sha256": "a1b31726f411f354bdf31cef1b4398cc11cad25da0e098acdb0c56936bcb3eff"
+ },
+ {
+  "target": "gasket/fixtures/motion.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/fixtures/motion.js",
+  "sha256": "323e5820348c9e9aefca56a15b2ca90120979fcc524a91920925260b5b34b2c4"
+ },
+ {
+  "target": "gasket/fixtures/static.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/fixtures/static.js",
+  "sha256": "0db346cbc3c76fb6f84f47cfc963dcfed8bcf87f944d1ae293b6e654166e2489"
+ },
+ {
+  "target": "gasket/index.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/index.js",
+  "sha256": "ca0f626b03f8ae40b99e3899b5cb423cf194160aba4d1b79ae80c666145ba779"
+ },
+ {
+  "target": "gasket/inspect/bvh.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/bvh.js",
+  "sha256": "8a27807dbe34382b2d1ed6e81218d5952e633476ddcc7adb4fdc17197d2cb85f"
+ },
+ {
+  "target": "gasket/inspect/ccd-bvh.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/ccd-bvh.js",
+  "sha256": "fe3c671beb8abaabaf3d75b1da101ab268b8a0ecf7878153b1125289bd0d9067"
+ },
+ {
+  "target": "gasket/inspect/ccd-kernel.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/ccd-kernel.js",
+  "sha256": "a62541257da9c7ea45c2c50937af85afc54767fe79fdb9d47471ba8283767bd9"
+ },
+ {
+  "target": "gasket/inspect/ccd-minnorm.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/ccd-minnorm.js",
+  "sha256": "a7711b5630042f6a8cd3364e8252e5dfc542d0922dab9cbc98caccb1bcd6ffc3"
+ },
+ {
+  "target": "gasket/inspect/ccd-pair.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/ccd-pair.js",
+  "sha256": "3730da07ae3749a3f0182d6f99b3c10e4ff27457c66819082a4c4c09f78f57aa"
+ },
+ {
+  "target": "gasket/inspect/coverage.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/coverage.js",
+  "sha256": "133d1cac781e608c8dea639b4efef45cd46d5a7e54ff315a0b47ffbaefcf84a0"
+ },
+ {
+  "target": "gasket/inspect/distance.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/distance.js",
+  "sha256": "06a7edcb1f0618e6ce29aedae342c3a96ea41414e5f3878d0e5250226e41957f"
+ },
+ {
+  "target": "gasket/inspect/frame.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/frame.js",
+  "sha256": "aaa3fce71f9fed410b140cdc1d3be40778f045a7e0cd10507cd27e94ce97a2fd"
+ },
+ {
+  "target": "gasket/inspect/index.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/index.js",
+  "sha256": "edb9f249ba96f378d05bc2dc5cc51897167e397ff2df6ff1c2716430c592c95f"
+ },
+ {
+  "target": "gasket/inspect/interior.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/interior.js",
+  "sha256": "0856eb78bfe83fd58c2b808069d2fdea5b1ab3f6c05b666eb0e19d4837fa1390"
+ },
+ {
+  "target": "gasket/inspect/interval.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/interval.js",
+  "sha256": "290fe38d4e55a0d422dac97fb01a5126786007609d3415c05a5b180bf55fa242"
+ },
+ {
+  "target": "gasket/inspect/map.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/map.js",
+  "sha256": "14137fdcc7e330c95ff9c26ca8a19ca21183b361c447d50098e252806e051a5a"
+ },
+ {
+  "target": "gasket/inspect/neighbourhood.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/neighbourhood.js",
+  "sha256": "a745f589e230e0431174d6fd870d0e239532e5ad3799f5c2a130cf0b82aaed78"
+ },
+ {
+  "target": "gasket/inspect/pairs.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/pairs.js",
+  "sha256": "2935bcdd7e2a172cbac3be1328dae9f4558b7fd9f4fd8efe717c1c33ae5fb0a6"
+ },
+ {
+  "target": "gasket/inspect/path.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/path.js",
+  "sha256": "4097b835148f09bcaf53b50b889d0112150602e0b6cd0334da470fc6f32f7219"
+ },
+ {
+  "target": "gasket/inspect/policy.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/policy.js",
+  "sha256": "7d3b665c2a2dffa1db490931f372109a1be93a4c2c07f681b68bc26f8c6be937"
+ },
+ {
+  "target": "gasket/inspect/predicates.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/predicates.js",
+  "sha256": "d4627a0cfd51341e1546ad5a46d6133c9beaa6c31f5b3750713a52ce14d118f1"
+ },
+ {
+  "target": "gasket/inspect/surface.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/surface.js",
+  "sha256": "49b521030e93bb4ce2821f8e732b6b7cf5cda24fb27d386ba7be73582927b3b5"
+ },
+ {
+  "target": "gasket/inspect/topology.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/topology.js",
+  "sha256": "7372b4a8ec442a5eb9969e9514f7729eb9085945ee9c76c26e1e8cdb80b337cb"
+ },
+ {
+  "target": "gasket/inspect/tritri.js",
+  "source": "projects/gasket-closure-bench-v1/gasket-closure-bench/src/inspect/tritri.js",
+  "sha256": "9b5eae4e949b2a88f79244e9ba0c5304425f8c8b6c813e9b9f3afb18ff35067e"
+ },
+ {
+  "target": "leaf/core/blade.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/blade.js",
+  "sha256": "a7a89c73c11bbc78cff09a6241be40c086394b4db0e62bfa3402369278b55e4f"
+ },
+ {
+  "target": "leaf/core/branch.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/branch.js",
+  "sha256": "3df20f56780ba62d6890ac22d3277bb2f24679cbbd90676b198ee990a9f9fc6c"
+ },
+ {
+  "target": "leaf/core/index.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/index.js",
+  "sha256": "a10dc36343dcdf123ba4a960aec97d44e1470504d6ea11b9c98bc27c01670c37"
+ },
+ {
+  "target": "leaf/core/measure.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/measure.js",
+  "sha256": "759887193bcfb9fb04f7396ba1c7fc6f4ab125f09ae292fb1e61cda754c8c5c8"
+ },
+ {
+  "target": "leaf/core/schema.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/schema.js",
+  "sha256": "410c8a2514d4d7e7d76122d37b348ade70099274217f72049edc6bb266dff9ac"
+ },
+ {
+  "target": "leaf/core/session.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/session.js",
+  "sha256": "699ae187fadc283b76314b087b17853dfdd2ebda82c6a8c34d915e444df71a19"
+ },
+ {
+  "target": "leaf/core/snapshot.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/snapshot.js",
+  "sha256": "6653d3acabba3ee0bfda76803b68c0c727e20eeacea6d5aa4f4600f1dd208a9c"
+ },
+ {
+  "target": "leaf/core/spine.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/spine.js",
+  "sha256": "22e352ff37375257f2d8b53e2591b7019e23dec9bdaf2007f81dd571f2851ac1"
+ },
+ {
+  "target": "leaf/core/vec.js",
+  "source": "projects/leaf-curling-studio/leaf-curling-studio/core/vec.js",
+  "sha256": "18be42fbe1ba2fac4ff7d85a0212999c95a836ab008ced49d95131f6e6d9f1bd"
+ },
+ {
+  "target": "socket/core/bind.js",
+  "source": "projects/socket-designer/socket-designer/src/core/bind.js",
+  "sha256": "a2f30bb7e62f148b450dee7af94f24a66423ef83879357be9b6fa14d1bf8fc50"
+ },
+ {
+  "target": "socket/core/correspondence.js",
+  "source": "projects/socket-designer/socket-designer/src/core/correspondence.js",
+  "sha256": "8aade3abadc0146bd8f4f2003949840773aedebc802250e4ae7b54381c1355f5"
+ },
+ {
+  "target": "socket/core/errors.js",
+  "source": "projects/socket-designer/socket-designer/src/core/errors.js",
+  "sha256": "80f02b43046148a85f249917800eeb6635cbff9feb1b0f65d6608e3dfce81b6d"
+ },
+ {
+  "target": "socket/core/generate.js",
+  "source": "projects/socket-designer/socket-designer/src/core/generate.js",
+  "sha256": "9af6bfe62e94d22ca1ffd9c34c70bd48c00c2d97632d48741d479e15f4ef02cc"
+ },
+ {
+  "target": "socket/core/index.js",
+  "source": "projects/socket-designer/socket-designer/src/core/index.js",
+  "sha256": "a7a53d57a01554750d53a52c348fa4955bf85755cad78bab4dff143577d45d00"
+ },
+ {
+  "target": "socket/core/intersect.js",
+  "source": "projects/socket-designer/socket-designer/src/core/intersect.js",
+  "sha256": "ea7a98a955807bfb548b629297c355968ca4374e2b4a4ad5a904b219b5a16742"
+ },
+ {
+  "target": "socket/core/math.js",
+  "source": "projects/socket-designer/socket-designer/src/core/math.js",
+  "sha256": "f2c69ecdcf677c50248c0c4b32b57a717a2e00fafc62d82640231c7a8fb6999a"
+ },
+ {
+  "target": "socket/core/parts.js",
+  "source": "projects/socket-designer/socket-designer/src/core/parts.js",
+  "sha256": "73cf7c07b5dd11e7d0c33bc02e87b36883909c47861c30e10f8813dd29481f5f"
+ },
+ {
+  "target": "socket/core/section.js",
+  "source": "projects/socket-designer/socket-designer/src/core/section.js",
+  "sha256": "7dcc9d3b6a7ae30434673557488d9ead1cd643555605016e53c64880d9980a56"
+ },
+ {
+  "target": "socket/core/shape.js",
+  "source": "projects/socket-designer/socket-designer/src/core/shape.js",
+  "sha256": "87ca385995268e3ea4f3ac82587c55e13379dfa62fcf8d6d30207289688c8433"
+ },
+ {
+  "target": "socket/core/snapshot.js",
+  "source": "projects/socket-designer/socket-designer/src/core/snapshot.js",
+  "sha256": "46296aa3246f09f4f04a39afb839dfea15cedb75442093efdf41bb60a4b46dcb"
+ },
+ {
+  "target": "socket/core/solid.js",
+  "source": "projects/socket-designer/socket-designer/src/core/solid.js",
+  "sha256": "d5c0108e86dc811f1646d790a3b02a0bb00aaa49f435ab8fccbeb57af6ee3f3e"
+ },
+ {
+  "target": "socket/core/topology.js",
+  "source": "projects/socket-designer/socket-designer/src/core/topology.js",
+  "sha256": "f93a3aab5f9fe8dea0bfb6ee66e16d81e1d144133c17abba74722c26b0060d14"
+ },
+ {
+  "target": "socket/core/validate.js",
+  "source": "projects/socket-designer/socket-designer/src/core/validate.js",
+  "sha256": "bfd841c9877338178a4f18ad84707fa4525d2f59d369c953e237a23da56e100d"
+ },
+ {
+  "target": "socket/core/version.js",
+  "source": "projects/socket-designer/socket-designer/src/core/version.js",
+  "sha256": "f8448a246bc6ef6717d714e05727c35197845a1869c92c398df972273a06f3a1"
+ },
+ {
+  "target": "soft/core/build.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/build.js",
+  "sha256": "35bb0b06c46beca218fd395ab87a8e05789049131e71e5a29f19824ea957564d"
+ },
+ {
+  "target": "soft/core/deform.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/deform.js",
+  "sha256": "2c440ab2487694d0fabceb5bffd4c86c804ff612a86646c872f2867734184bf5"
+ },
+ {
+  "target": "soft/core/flow.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/flow.js",
+  "sha256": "fb9ca9541ccad657f174491d56e7d8add54f1f1e10eccbc8c45c50e2e85333a2"
+ },
+ {
+  "target": "soft/core/index.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/index.js",
+  "sha256": "df5881784bcedeb2fc7bf21a733e7abb72596d343b8d9b0ce020ceea27ba6ef4"
+ },
+ {
+  "target": "soft/core/intersect.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/intersect.js",
+  "sha256": "062f6a129506c743619a5b6c2c608297bf427e05a63aff7e06310041eae18e79"
+ },
+ {
+  "target": "soft/core/measure.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/measure.js",
+  "sha256": "2a6865e6019ad01c5abd9b5f0bb7a23e45b5d1d99b53ce335ff71c264140b993"
+ },
+ {
+  "target": "soft/core/observe.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/observe.js",
+  "sha256": "1cb8c352456edb71a50e116c5bd198ca63788edc4fbbe68fc2482f4bdcb8f134"
+ },
+ {
+  "target": "soft/core/press.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/press.js",
+  "sha256": "170285931711f4f5b9ef6cd6b09223de617a8d924f13b16337c3b22c03613dfa"
+ },
+ {
+  "target": "soft/core/request.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/request.js",
+  "sha256": "0c94e6ae1d60fe7d11c66790b10db8eb6ce8ab4ac5cbbe56da17c8ec8762a6f1"
+ },
+ {
+  "target": "soft/core/rest.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/rest.js",
+  "sha256": "3520a94c7dd140248b90dee7b477b5864e8ccd59e02beaaf15665c97323f5c5c"
+ },
+ {
+  "target": "soft/core/samples.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/samples.js",
+  "sha256": "e2e6f69beb6c514f4acab3ea6428467097ffdf74c677a20a41a51b0a210def73"
+ },
+ {
+  "target": "soft/core/snapshot.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/snapshot.js",
+  "sha256": "09fefb199c3a3a0dcb034aca10b919560c2c029f694d0bb82f86c0d30a9a0794"
+ },
+ {
+  "target": "soft/core/topology.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/topology.js",
+  "sha256": "925f74dba9b51c04ca1ac412134a983f974060d51d59f13dc6b616b2c315c024"
+ },
+ {
+  "target": "soft/core/validate.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/validate.js",
+  "sha256": "9c3b0488cd43de533e5e76161a114121bc8092e6100c8ac4054e68debc6629b3"
+ },
+ {
+  "target": "soft/core/verify.js",
+  "source": "projects/soft-material-compression-studio/soft-material-compression-studio/core/verify.js",
+  "sha256": "5eda23db1efe912d56bc700816ff6fd91f77c86f82aec8e1330e5270588e6a7d"
+ }
+]

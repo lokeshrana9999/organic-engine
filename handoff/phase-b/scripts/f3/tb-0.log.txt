@@ -1,0 +1,12 @@
+36 rings R 11.4 L 323: says -1.736238560369304, a point is 0.471055007392631 away (made 0.724 off at v 0.5055), marks 0.11725322490486564,0.125,0.13274677509513436
+36 rings R 11.4 L 323: says -1.2667706490053587, a point is 0.03001240559473794 away (made 0.030 off at v 0.3875), marks 0.11725322490486564,0.125,0.13274677509513436
+now {
+  asked: 4200,
+  none: 1,
+  too: 2,
+  most: 1.265183552976673,
+  wrongSide: 0,
+  short: 0,
+  better: 2,
+  microseconds: 224.03814285816028
+} kind: asked, none, too far, wrong side, too near {"ring":[600,0,0,0,0],"rings":[600,1,2,0,0],"groove":[600,0,0,0,0],"wavy":[600,0,0,0,0],"oval":[600,0,0,0,0],"smooth":[600,0,0,0,0],"step":[600,0,0,0,0]}

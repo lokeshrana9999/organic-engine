@@ -1,0 +1,21 @@
+{
+  "schema": "gasket-closure-preset",
+  "version": "1.0.0",
+  "name": "curved-offset-closed",
+  "description": "Curved seam with a small lateral offset and skew. Built to be closed with a narrower contact strip.",
+  "request": {
+    "approach": 0.75,
+    "skewDeg": 0.4,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0.006,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+  },
+  "fixture": {
+    "kind": "curved20",
+    "scale": 1
+  }
+}

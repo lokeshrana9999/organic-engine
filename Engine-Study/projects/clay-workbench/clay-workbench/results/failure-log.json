@@ -1,0 +1,248 @@
+{
+ "schema": "clay-failure-log/1",
+ "policy": "Entries are written by scripts/transfer.mjs when a check fails for the first time. They are never removed; laterStatus is appended.",
+ "entries": [
+  {
+   "id": "Transfer sleeve / dab row over the seam / status",
+   "first": true,
+   "observedAt": "2026-12-25T00:35:03.616Z",
+   "fixture": "Transfer sleeve",
+   "parameters": {
+    "strokes": [
+     {
+      "id": "seam-dabs",
+      "kind": "stamp",
+      "stamp": "dimple",
+      "points": [
+       {
+        "face": 3,
+        "bary": [
+         0.2,
+         0.2,
+         0.6
+        ]
+       },
+       {
+        "face": 59,
+        "bary": [
+         0.2,
+         0.2,
+         0.6
+        ]
+       }
+      ],
+      "radius": 0.08,
+      "strength": 0.015,
+      "falloff": 0.9,
+      "spacing": 0.06
+     }
+    ],
+    "display": {
+     "A": {
+      "mode": "work",
+      "policy": "enforce"
+     },
+     "B": {
+      "mode": "proxy",
+      "triangles": 12000,
+      "policy": "enforce"
+     }
+    },
+    "budget": {
+     "triangles": 40000
+    }
+   },
+   "operation": "dab row over the seam",
+   "witness": [],
+   "expected": "ok",
+   "observed": "infeasible the requested sampling is finer than the dyadic anchor grid",
+   "reproduce": "node scripts/transfer.mjs transfer-sleeve",
+   "laterStatus": [
+    {
+     "at": "2026-12-25T00:35:33.663Z",
+     "status": "fails"
+    },
+    {
+     "at": "2026-12-25T00:55:17.204Z",
+     "status": "passes"
+    }
+   ],
+   "annotation": {
+    "note": "the core returned no witness; these are the coarse faces that hold the stroke anchors",
+    "coarseFaces": [
+     {
+      "stroke": "seam-dabs",
+      "face": 3,
+      "faceId": 5573
+     },
+     {
+      "stroke": "seam-dabs",
+      "face": 59,
+      "faceId": 5483
+     }
+    ]
+   }
+  },
+  {
+   "id": "Transfer sleeve / groove through the protected loop / status",
+   "first": false,
+   "observedAt": "2026-12-25T00:35:03.755Z",
+   "fixture": "Transfer sleeve",
+   "parameters": {
+    "strokes": [
+     {
+      "id": "loop-cross",
+      "kind": "groove",
+      "points": [
+       {
+        "face": 0,
+        "bary": [
+         0.9,
+         0.05,
+         0.05
+        ]
+       },
+       {
+        "face": 1,
+        "bary": [
+         0.05,
+         0.9,
+         0.05
+        ]
+       }
+      ],
+      "radius": 0.05,
+      "strength": 0.012,
+      "falloff": 0.9,
+      "spacing": 0.04
+     }
+    ],
+    "display": {
+     "A": {
+      "mode": "work",
+      "policy": "enforce"
+     },
+     "B": {
+      "mode": "proxy",
+      "triangles": 12000,
+      "policy": "enforce"
+     }
+    },
+    "budget": {
+     "triangles": 40000
+    }
+   },
+   "operation": "groove through the protected loop",
+   "witness": [],
+   "expected": "ok",
+   "observed": "infeasible the requested sampling is finer than the dyadic anchor grid",
+   "reproduce": "node scripts/transfer.mjs transfer-sleeve",
+   "laterStatus": [
+    {
+     "at": "2026-12-25T00:35:33.663Z",
+     "status": "fails"
+    },
+    {
+     "at": "2026-12-25T00:55:17.206Z",
+     "status": "passes"
+    }
+   ],
+   "annotation": {
+    "note": "the core returned no witness; these are the coarse faces that hold the stroke anchors",
+    "coarseFaces": [
+     {
+      "stroke": "loop-cross",
+      "face": 0,
+      "faceId": 5438
+     },
+     {
+      "stroke": "loop-cross",
+      "face": 1,
+      "faceId": 5447
+     }
+    ]
+   }
+  },
+  {
+   "id": "Transfer sleeve, loop through the seam / dab row over the seam / status",
+   "first": false,
+   "observedAt": "2026-12-25T00:35:17.992Z",
+   "fixture": "Transfer sleeve, loop through the seam",
+   "parameters": {
+    "strokes": [
+     {
+      "id": "seam-dabs",
+      "kind": "stamp",
+      "stamp": "dimple",
+      "points": [
+       {
+        "face": 170,
+        "bary": [
+         0.2,
+         0.2,
+         0.6
+        ]
+       },
+       {
+        "face": 183,
+        "bary": [
+         0.2,
+         0.2,
+         0.6
+        ]
+       }
+      ],
+      "radius": 0.08,
+      "strength": 0.015,
+      "falloff": 0.9,
+      "spacing": 0.06
+     }
+    ],
+    "display": {
+     "A": {
+      "mode": "work",
+      "policy": "enforce"
+     },
+     "B": {
+      "mode": "proxy",
+      "triangles": 12000,
+      "policy": "enforce"
+     }
+    },
+    "budget": {
+     "triangles": 40000
+    }
+   },
+   "operation": "dab row over the seam",
+   "witness": [],
+   "expected": "ok",
+   "observed": "infeasible the requested sampling is finer than the dyadic anchor grid",
+   "reproduce": "node scripts/transfer.mjs transfer-sleeve-ringloop",
+   "laterStatus": [
+    {
+     "at": "2026-12-25T00:35:33.663Z",
+     "status": "fails"
+    },
+    {
+     "at": "2026-12-25T00:55:17.206Z",
+     "status": "passes"
+    }
+   ],
+   "annotation": {
+    "note": "the core returned no witness; these are the coarse faces that hold the stroke anchors",
+    "coarseFaces": [
+     {
+      "stroke": "seam-dabs",
+      "face": 170,
+      "faceId": 5480
+     },
+     {
+      "stroke": "seam-dabs",
+      "face": 183,
+      "faceId": 5570
+     }
+    ]
+   }
+  }
+ ]
+}

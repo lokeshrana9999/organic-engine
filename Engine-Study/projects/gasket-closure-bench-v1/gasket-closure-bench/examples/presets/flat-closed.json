@@ -1,0 +1,21 @@
+{
+  "schema": "gasket-closure-preset",
+  "version": "1.0.0",
+  "name": "flat-closed",
+  "description": "Aligned flat seam at default approach. Built to be closed.",
+  "request": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+  },
+  "fixture": {
+    "kind": "flat",
+    "scale": 1
+  }
+}

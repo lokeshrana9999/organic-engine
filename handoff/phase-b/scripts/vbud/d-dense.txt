@@ -1,0 +1,9 @@
+dense opening 0 solver ok bare: own mesh 0 gap 0.0597 checker true
+dense project mesh, edge 0.9 false 4 self-crossing:fail:self-crossing:R0P1+R0P2 penetration:fail:undeclared-contact:R0P1+R0P2
+dense project mesh, edge 0.6 false 6 self-crossing:fail:self-crossing:R0P1+R0P2 penetration:fail:undeclared-contact:R0P1+R0P2
+dense project mesh, edge 0.45 false 14 self-crossing:fail:self-crossing:R0P1+R0P2 penetration:fail:undeclared-contact:R0P1+R0P2
+dense project mesh, edge 0.3 false 16 self-crossing:fail:self-crossing:R0P1+R0P2 penetration:fail:undeclared-contact:R0P1+R0P2
+dense project mesh, edge 0.22 false 30 self-crossing:fail:self-crossing:R0P1+R0P2 penetration:fail:undeclared-contact:R0P1+R0P2
+dense own mesh 60 110 crossings 10 gap 0.0000 R0P1-R0P2:10 -4.26,3.25,32.50
+dense own mesh 120 220 crossings 24 gap 0.0000 R0P1-R0P2:24 -4.26,3.25,32.50
+dense own mesh 200 400 crossings 48 gap 0.0000 R0P1-R0P2:48 -4.16,3.24,32.57

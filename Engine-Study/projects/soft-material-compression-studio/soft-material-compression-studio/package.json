@@ -1,0 +1,28 @@
+{
+  "name": "soft-material-compression-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Compare how two soft samples change shape under the same press motion.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "verify": "node scripts/verify.mjs",
+    "transfer": "node scripts/transfer.mjs",
+    "bench": "node scripts/bench.mjs",
+    "bench:browser": "node scripts/bench-browser.mjs",
+    "check:browser": "node scripts/browser-check.mjs",
+    "build": "node scripts/build-app.mjs"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,44 @@
+[
+ {
+  "strength": 0.1,
+  "status": "ok",
+  "code": "ok",
+  "contact": "{\"measuredOn\":\"eval\",\"evalLevel\":5,\"touchTol\":0.002,\"nearTol\":0.1,\"pairs\":[]}",
+  "selfCrossings": 0
+ },
+ {
+  "strength": 0.3,
+  "status": "ok",
+  "code": "ok",
+  "contact": "{\"measuredOn\":\"eval\",\"evalLevel\":5,\"touchTol\":0.002,\"nearTol\":0.1,\"pairs\":[]}",
+  "selfCrossings": 0
+ },
+ {
+  "strength": 0.5,
+  "status": "ok",
+  "code": "ok",
+  "contact": "{\"measuredOn\":\"eval\",\"evalLevel\":5,\"touchTol\":0.002,\"nearTol\":0.1,\"pairs\":[]}",
+  "selfCrossings": 14
+ },
+ {
+  "strength": 0.8,
+  "status": "ok",
+  "code": "ok",
+  "contact": "{\"measuredOn\":\"eval\",\"evalLevel\":5,\"touchTol\":0.002,\"nearTol\":0.1,\"pairs\":[]}",
+  "selfCrossings": 450
+ },
+ {
+  "strength": 1.1,
+  "status": "ok",
+  "code": "ok",
+  "contact": "{\"measuredOn\":\"eval\",\"evalLevel\":5,\"touchTol\":0.002,\"nearTol\":0.1,\"pairs\":[]}",
+  "selfCrossings": 645
+ },
+ {
+  "strength": 1.4,
+  "status": "ok",
+  "code": "ok",
+  "contact": "{\"measuredOn\":\"eval\",\"evalLevel\":5,\"touchTol\":0.002,\"nearTol\":0.1,\"pairs\":[]}",
+  "selfCrossings": 957
+ }
+]

@@ -1,0 +1,11 @@
+import {serve,browser,open,shot} from './h.mjs';
+const s=await serve('E:/Organic-3D-Research/experiments/work/gasket');const b=await browser();const p=await open(b,s.url+'/app/index.html');
+const state=async t=>console.log(t,'|',(await p.evaluate(()=>{let e=document.elementFromPoint(1300,65);while(e&&e.innerText.length<200&&e.parentElement)e=e.parentElement;return e.innerText})).replace(/\s+/g,' ').slice(0,330));
+await p.waitForTimeout(4000);await state('open');
+const num=async(l,v)=>{const t=p.locator("input[type=text]:visible,input[type=number]:visible").nth({Approach:0,Skew:1,Taper:2,Crown:3,Offset:4}[l]);await t.fill(String(v));await t.press("Enter");await p.waitForTimeout(3000)};
+await num('Approach',0.49995);await state('approach .49995');await shot(p,'gasket/01-hairline');
+await num('Approach',0.7);await num('Taper',0.03);await state('taper .03');await shot(p,'gasket/02-taper');await num('Taper',0);await num('Skew',5);await state('skew 5');await num('Skew',45);await state('skew 45');await shot(p,'gasket/03-skew45');
+await p.getByRole('button',{name:'Reset',exact:true}).click();await p.waitForTimeout(2500);
+await p.getByText('Fault library',{exact:true}).click();await p.waitForTimeout(1500);await shot(p,'gasket/04-library');
+await p.getByText('Interval check',{exact:true}).click();await p.waitForTimeout(1500);await shot(p,'gasket/05-interval');
+console.log('errs',p.errs);await b.close();s.close();

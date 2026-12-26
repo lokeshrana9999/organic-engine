@@ -1,0 +1,12 @@
+{
+ "product": "bud",
+ "n": 40,
+ "status": {
+  "ok": 40
+ },
+ "accepted": 40,
+ "contradicted": [],
+ "worst": {
+  "crossings": 0
+ }
+}

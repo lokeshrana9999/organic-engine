@@ -1,0 +1,114 @@
+{
+ "pass": true,
+ "marks": [
+  {
+   "mark": "0 crossings at 21 openings with relief present",
+   "limit": "0",
+   "measured": "Met on the default flower with the study's vein field, the relief the roadmap names (combos/e1-relief-on-bud.mjs), rebuilt by me at 0.45 mm on all 21 outer faces. All 21 openings gave 0 petal-petal and 0 petal-receptacle crossings (my own mesh from carrier.evaluate, my own triangle test), and the project checker called all 21 valid at edge 0.6 mm. It was also clean at 20 openings halfway between the samples. At opening 0 it stayed clean down to edge 0.22 mm. Smallest gap I measured: 0.025 mm at opening 0.9. This does NOT hold for vein relief in general: a different 0.45 mm vein layout crosses in the closed bud while the solver says 'ok' (see findings).",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud/marks.ts: node marks.ts study <0..2> 3 (output m-study-*.txt); node break.ts between 0 and 1 (b-bet0.txt, b-bet1.txt); node dense.ts study and study90 (d-study*.txt)"
+  },
+  {
+   "mark": "Radius growth at 0.45 mm relief over the same flower without relief",
+   "limit": "at most 10%",
+   "measured": "Met for the study's vein field: closed bud 11.0679 to 11.8187 mm, 6.78% on the solved surface and 7.70% with the relief counted. The next largest is 5.81% (6.48% with relief) at opening 0.05. The builder's 6.91% and 7.93% used a slightly different fade. The result depends on the relief pattern: my own vein layout of the same height grows 11.25% (11.91% with relief).",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud/marks.ts: node marks.ts study <0..2> 3, and node marks.ts own <0..2> 3; r0 comes from vendor/study/bud build()"
+  },
+  {
+   "mark": "Zero relief reproduces the vendored positions exactly",
+   "limit": "identical bytes",
+   "measured": "282 poses compared, 0 byte differences and 0 status differences: the default flower at 21 openings plus 40 seeded random flowers at 3 openings each, all with no layers and with zero-height layers. The vendored files match their checksums (158 of 158).",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud/zero.ts: node zero.ts (zero.txt); node tools/vendor-study.mjs --check"
+  },
+  {
+   "mark": "Stop when growth stays above 20% after two designs",
+   "limit": "not reached",
+   "measured": "Not reached: 6.78% with the one design, on the study's veins. I saw growth above 20% only for a 0.45 mm plateau over whole outer faces (37.54%, refused as infeasible), 0.8 mm veins (29.02%) and one random flower the solver also refused (23.53%).",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud/break.ts: node break.ts mustfail, node break.ts more, node break.ts random 18 24"
+  }
+ ],
+ "findings": [
+  {
+   "severity": "major",
+   "title": "The solver says 'ok' for closed buds whose declared relief crosses",
+   "evidence": "All cases use layers with a true bound that were given to makeBud, 0.45 mm, opening 0, status 'ok', no issues. (1) Default flower, 12 full-height side veins a side: R0P1 and R0P2 cross in the project checker at every edge tried (0.9, 0.6, 0.45, 0.3, 0.22 mm; 4, 6, 14, 16, 30 pairs) and on my mesh at every density (10, 24, 48 pairs), so refining does not remove it. (2) Default flower, 7 side veins at 60% height: 4 crossing pairs R0P2+R0P3 at edge 0.6, none at the other edges; gap 0.002 to 0.004 mm on my mesh. (3) Random flower 13 with the study's veins: 40 pairs at edge 0.6, 48 at 0.9, none at 0.45 and finer; gap 0.003 mm. The fit reports converged after 7 or 8 passes, and allowing 60 passes changes nothing, so it believes it has made room. The same three buds without relief are clean, with gaps of 0.040 to 0.060 mm. Scripts in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud: node dense.ts dense | own | random13; node passes.ts",
+   "file": "E:/projects/personal/engine/src/solvers/bud/fit.ts",
+   "fix": "Find where reliefDemand misses the shortfall; I did not trace the cause. Until it is fixed, have the solver measure the gap with the bounds added after the fit and return something other than 'ok' when it falls short. Add these three cases to the tests."
+  },
+  {
+   "severity": "major",
+   "title": "The 10% growth holds for the study's vein pattern, not for vein relief in general",
+   "evidence": "Closed bud, solved surface, 0.45 mm on outer faces unless stated. Default flower: my 7-vein layout 11.25%, 12 dense veins 16.88%, round bumps 17.2 to 19.5% (three seeds), study veins at 0.3 mm on both faces 11.72%. Random flowers with the study's own veins: of the 21 of 24 that the solver accepted when closed, three exceed 10% (10.46, 10.71 and 13.03%). The research note's 'The result holds for relief that is local, like veins' is too broad. Scripts in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud: node marks.ts own 0 3; node break.ts fields; node break.ts more; node break.ts random 0 24",
+   "file": "E:/projects/personal/engine/research/05-experiment-bud.md",
+   "fix": "State that the mark was met on the default flower with the study's vein field, and list the patterns and flowers that go over. Tell the owner before later steps rely on 10%."
+  },
+  {
+   "severity": "minor",
+   "title": "Two more cases touch or overlap by less than the mesh shows, with status 'ok'",
+   "evidence": "Random flower 14, closed, study veins: on the exact surfaces a point of R2P0's front lies 0.0006 mm inside R2P1's rim, near the tips. My mesh finds 44 crossings, then 286 when refined; the project mesh finds none down to edge 0.22 mm, with a gap of 0.0013 mm at 0.3. The bare flower has 0.041 mm there. Round bumps (seed 3), default flower at opening 0.3: R2P4 and R2P5 cross on my mesh (6, 20, 48 pairs as it is refined); the project mesh finds none, with a gap of 0.000002 mm at edge 0.3. My facet-free probe gave no reading for the bumps case. Scripts in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud: node dense.ts random14 | bumps3; node who.ts; node exact.ts",
+   "file": "E:/projects/personal/engine/src/solvers/bud/fit.ts",
+   "fix": "Same fix as the first finding. Require a minimum gap with relief, not only zero crossings, so a verdict does not depend on mesh density."
+  },
+  {
+   "severity": "minor",
+   "title": "The requested 0.06 mm clearance is not kept with relief, and the solver does not say so",
+   "evidence": "Confirms the builder's own limit. Study veins, default flower: gap 0.025 mm at opening 0.9 and 0.027 mm at 1, against 0.060 mm for the bare flower at 0.9. Status is 'ok' with no issue. Scripts in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud: node dense.ts study90; node marks.ts study 0 20",
+   "file": "E:/projects/personal/engine/src/solvers/bud/solve.ts",
+   "fix": "Report the shortfall as an issue with observed and limit in mm, or let the fit check between its grid rows near the attachment."
+  },
+  {
+   "severity": "minor",
+   "title": "The pictures do not show the result well",
+   "evidence": "I looked at all three. bud-relief-0.png: side veins are saw-toothed stair steps, because the mesh is too coarse for them, and the silhouette on the right is serrated. The midrib is a hard blade that starts abruptly. There is an open slit between petals at the base, and no receptacle, so the flower ends in a cut-off cup. bud-relief-35.png: same stair-stepped veins and missing receptacle; the right-hand petal is almost black. bud-relief-100.png: the view is from above, so the relief on the outer faces is hidden except for a small dark patch in the centre; it is no evidence of relief on the open flower. The missing receptacle is a stated limit; the rest is not mentioned.",
+   "file": "E:/projects/personal/engine/test/solvers/bud/pictures.ts",
+   "fix": "Mesh finer or along the veins, draw the receptacle, light the shaded side, and view the open flower from below."
+  }
+ ],
+ "testRuns": [
+  {
+   "command": "node zero.ts (in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vbud; 282 poses compared; exit code not captured, the script printed its final summary; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a, uncommitted: src/check/{contact,crease,interval-contact,interval,join,through}.ts, src/join/, src/solvers/, test/join/, test/joint/, test/solvers/, tools/render.ts, research/04 to 06; src/solvers/bud did not change during my runs, but another task edited src/check/crease.ts and join.ts)",
+   "exitCode": 0,
+   "run": 282,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node marks.ts study <0..2> 3 (same folder and commit; 21 openings; exit codes not captured, all 21 rows printed)",
+   "exitCode": 0,
+   "run": 21,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node marks.ts own <0..2> 3 (same folder and commit; my own vein layout, 21 openings; exit codes not captured, all 21 rows printed; failed counts openings with a crossing or growth above 10%)",
+   "exitCode": 0,
+   "run": 21,
+   "failed": 2,
+   "failing": [
+    "opening 0: 4 crossing pairs R0P2+R0P3 at edge 0.6, growth 11.25%",
+    "opening 0.05: growth 10.18%"
+   ]
+  },
+  {
+   "command": "node break.ts mustfail (same folder and commit; negative controls; failed counts controls that did not behave as expected; exit code not captured)",
+   "exitCode": 0,
+   "run": 4,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node passes.ts (same folder and commit; 4 cases at 12 and 60 fit passes; failed counts poses with status 'ok' that the checker refused)",
+   "exitCode": 0,
+   "run": 8,
+   "failed": 6,
+   "failing": [
+    "own at 12 and 60 passes",
+    "dense at 12 and 60 passes",
+    "random13 at 12 and 60 passes"
+   ]
+  }
+ ]
+}

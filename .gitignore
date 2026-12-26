@@ -1,5 +1,4 @@
-# Evidence archive: kept locally, read-only, never committed (plan D26)
-/Engine-Study/
+# The study files in Engine-Study/ are in git; the ZIP they came from is not
 *.zip
 
 node_modules/

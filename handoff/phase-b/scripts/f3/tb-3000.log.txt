@@ -1,0 +1,11 @@
+3060 rings R 5.1 L 180: says -1.260945486323037, a point is 0.10624452133210342 away (made 0.106 off at v 0.8608), marks 0.11136305351234523,0.125,0.1386369464876548
+now {
+  asked: 4200,
+  none: 0,
+  too: 1,
+  most: 1.1547009649909334,
+  wrongSide: 0,
+  short: 0,
+  better: 5,
+  microseconds: 136.01492857204937
+} kind: asked, none, too far, wrong side, too near {"oval":[600,0,0,0,0],"smooth":[600,0,0,0,0],"step":[600,0,0,0,0],"ring":[600,0,0,0,0],"rings":[600,0,1,0,0],"groove":[600,0,0,0,0],"wavy":[600,0,0,0,0]}

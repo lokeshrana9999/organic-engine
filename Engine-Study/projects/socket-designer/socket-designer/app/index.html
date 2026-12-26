@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Socket Designer</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/build/three.module.js", "three/addons/": "../vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Socket Designer</h1>
+    <label class="field"><span>Fixture</span><select id="fixture"></select></label>
+    <div class="group" role="group" aria-label="History">
+      <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+      <button type="button" id="reset" title="Set every parameter back to the fixture's own values">Reset</button>
+    </div>
+    <details class="menu" id="preset-menu"><summary>Presets</summary><div class="menu-body" id="presets"></div></details>
+    <details class="menu"><summary>File</summary>
+      <div class="menu-body">
+        <button type="button" id="import-part">Import panel or tube…</button>
+        <button type="button" id="open-snapshot">Open snapshot…</button>
+        <button type="button" id="export-snapshot">Export snapshot</button>
+      </div>
+    </details>
+    <span class="spacer"></span>
+    <button type="button" id="guide-start">Guided review</button>
+    <button type="button" id="toggle-left" aria-pressed="true" title="Show or hide the parameter panel">Parameters</button>
+    <button type="button" id="toggle-right" aria-pressed="true" title="Show or hide the report panel">Report</button>
+  </header>
+
+  <main class="layout" id="layout">
+    <aside class="panel left" id="params" aria-label="Parameters"></aside>
+
+    <section class="stage" aria-label="3D view">
+      <div class="viewbar" role="toolbar" aria-label="View">
+        <div class="group" role="group" aria-label="Camera direction" id="views">
+          <button type="button" data-view="iso">Iso</button>
+          <button type="button" data-view="top">Top</button>
+          <button type="button" data-view="front">Front</button>
+          <button type="button" data-view="right">Right</button>
+          <button type="button" data-view="under">Under</button>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Projection" id="projection">
+          <label><input type="radio" name="projection" value="perspective" checked><span>Persp</span></label>
+          <label><input type="radio" name="projection" value="orthographic"><span>Ortho</span></label>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Display" id="display">
+          <label><input type="radio" name="display" value="clean" checked><span>Clean</span></label>
+          <label><input type="radio" name="display" value="wire"><span>Wire</span></label>
+        </div>
+        <button type="button" id="section-toggle" aria-pressed="false">Section</button>
+        <button type="button" id="frame-part">Frame part</button>
+        <label class="check" title="While held, edits, rebinds and fixture changes never move the camera"><input type="checkbox" id="hold" checked>Hold camera</label>
+      </div>
+      <div class="banner" id="banner" role="status" aria-live="polite"></div>
+      <div class="viewport" id="viewport">
+        <details class="overlay-menu" id="overlay-menu" open><summary>Overlays</summary><div id="overlays"></div></details>
+        <div class="guide" id="guide" role="region" aria-label="Guided review" hidden></div>
+      </div>
+    </section>
+
+    <aside class="panel right" id="report" aria-label="Report">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" id="tab-result" aria-controls="tabpanel" data-tab="result">Result</button>
+        <button type="button" role="tab" id="tab-checks" aria-controls="tabpanel" data-tab="checks">Checks</button>
+        <button type="button" role="tab" id="tab-section" aria-controls="tabpanel" data-tab="section">Section</button>
+        <button type="button" role="tab" id="tab-map" aria-controls="tabpanel" data-tab="map">Map</button>
+      </div>
+      <div class="tabpanel" id="tabpanel" role="tabpanel" tabindex="-1"></div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="size"></span>
+    <span class="spacer"></span>
+    <dl id="timings" aria-label="Timings of the last edit"></dl>
+  </footer>
+  <dialog id="dialog"></dialog>
+  <noscript>Socket Designer needs JavaScript.</noscript>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

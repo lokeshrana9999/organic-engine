@@ -1,0 +1,1 @@
+{"schema":"socket-designer/case@1","name":"too-short","description":"The mount ring is asked to sit 2 mm behind the panel, closer than the fillet needs.","panel":"../round.panel.json","tube":"../round.tube.json","request":{"length":2},"expect":{"status":"infeasible","code":"ADAPTER_TOO_SHORT"},"repair":{"patch":{"length":26},"expect":{"status":"ok"}}}

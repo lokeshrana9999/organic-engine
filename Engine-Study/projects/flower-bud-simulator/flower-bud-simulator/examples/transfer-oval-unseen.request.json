@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "units": "mm",
+  "name": "transfer-oval-unseen",
+  "base": {
+    "radiusX": 10.5,
+    "radiusY": 8,
+    "height": 3.5
+  },
+  "clearance": 0.06,
+  "resolution": {
+    "along": 28,
+    "across": 16,
+    "rim": 4,
+    "strip": 2
+  },
+  "apexLean": {
+    "amount": 2.2,
+    "direction": 35
+  },
+  "rings": [
+    {
+      "id": "A",
+      "count": 5,
+      "radius": 7.6,
+      "angularOffset": 0,
+      "attachAngle": 28,
+      "overlapDirection": 1,
+      "petal": {
+        "length": 40,
+        "width": 26,
+        "thickness": 0.55,
+        "baseWidth": 8.5,
+        "attachLength": 2.5,
+        "taper": 1.2
+      },
+      "closed": {
+        "bellyRadius": 11.5,
+        "bellyPosition": 0.36,
+        "tipRadius": 0.8,
+        "cup": 0,
+        "edgeRoll": 0
+      },
+      "open": {
+        "angle": 66,
+        "recurve": 34,
+        "recurveStart": 0.45,
+        "cup": 22,
+        "edgeRoll": 6
+      },
+      "schedule": {
+        "start": 0,
+        "duration": 0.75,
+        "easing": "smooth"
+      }
+    },
+    {
+      "id": "B",
+      "count": 6,
+      "radius": 5,
+      "angularOffset": 20,
+      "attachAngle": 14,
+      "overlapDirection": 1,
+      "petal": {
+        "length": 27,
+        "width": 15,
+        "thickness": 0.5,
+        "baseWidth": 4.8,
+        "attachLength": 2.5,
+        "taper": 1.2
+      },
+      "closed": {
+        "bellyRadius": 8,
+        "bellyPosition": 0.38,
+        "tipRadius": 0.8,
+        "cup": 0,
+        "edgeRoll": 0
+      },
+      "open": {
+        "angle": 32,
+        "recurve": 26,
+        "recurveStart": 0.5,
+        "cup": 16,
+        "edgeRoll": 4
+      },
+      "schedule": {
+        "start": 0.1,
+        "duration": 0.8,
+        "easing": "smooth"
+      }
+    }
+  ],
+  "petals": {},
+  "orderExceptions": [],
+  "fit": {
+    "enabled": true,
+    "maxOffset": 5,
+    "iterations": 12
+  },
+  "opening": 1
+}

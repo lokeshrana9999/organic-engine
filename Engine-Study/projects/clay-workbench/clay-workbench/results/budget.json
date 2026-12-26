@@ -1,0 +1,3661 @@
+{
+ "schema": "clay-trial/1",
+ "trial": "budget",
+ "command": "node scripts/budget.mjs",
+ "hardware": "Intel(R) Xeon(R) Processor @ 2.60GHz x4, 15.7 GiB, linux 6.18.44-fc-v5705, node v22.24.0, no GPU used",
+ "checks": [
+  {
+   "group": "budget",
+   "name": "fixed camera is 1440 x 1000",
+   "pass": true,
+   "requested": "1440 x 1000",
+   "achieved": "1440 x 1000",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "status",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "triangles within budget",
+   "pass": true,
+   "requested": 40000,
+   "achieved": 39999,
+   "unit": "triangles",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "reference is denser",
+   "pass": true,
+   "requested": "> 39999",
+   "achieved": 1073152,
+   "unit": "triangles",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "topology failures",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "reference topology failures",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget40",
+   "name": "section p95, both directions",
+   "pass": true,
+   "requested": "<= 0.001 (our limit)",
+   "achieved": 0.0005602205710449246,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 85737
+  },
+  {
+   "group": "budget40",
+   "name": "section maximum",
+   "pass": true,
+   "requested": "<= 0.005 (our limit)",
+   "achieved": 0.0008752449041531796,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 85737,
+   "witness": {
+    "plane": "y=-0.9",
+    "component": 0,
+    "p95TestToRef": 0.00038464857279232764,
+    "p95RefToTest": 0.0003902618728046861,
+    "p95": 0.0003902618728046861,
+    "max": 0.0008752449041531796,
+    "samples": 3510,
+    "chains": [
+     1,
+     1
+    ],
+    "witness": {
+     "dir": "ref->test",
+     "uv": [
+      -0.21311452507911358,
+      0.8638334539391209
+     ],
+     "faceA": 102527,
+     "faceB": 18331
+    }
+   }
+  },
+  {
+   "group": "budget40",
+   "name": "silhouette change",
+   "pass": true,
+   "requested": 1,
+   "achieved": 0.25,
+   "unit": "px",
+   "guarantee": "sampled",
+   "samples": 48316,
+   "witness": {
+    "xPx": 169.25,
+    "yPx": 136.375
+   },
+   "coreReported": 0.1942683720770933
+  },
+  {
+   "group": "budget40",
+   "name": "region outlines incl. fold self-overlap",
+   "pass": true,
+   "requested": 1,
+   "achieved": 0.5,
+   "unit": "px",
+   "guarantee": "sampled",
+   "samples": 29382,
+   "witness": {
+    "xPx": 737.75,
+    "yPx": 148.5
+   }
+  },
+  {
+   "group": "reject",
+   "name": "uniform level 1 is inadequate (own measurement)",
+   "pass": true,
+   "requested": "some limit missed",
+   "achieved": "0.25 px, p95 4.69e-2 du",
+   "unit": "",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "reject",
+   "name": "level 1 enforce rolls back and says why",
+   "pass": true,
+   "requested": "rolledBack",
+   "achieved": "true: intervals-per-wavelength: 0.3699196065949379; intervals-per-turn: 2.0347362049292643; intervals-per-turn: 1.279756237238787; intervals-per-turn: 0.29413665979359777; intervals-per-turn: 0.9968226614304321; intervals-per-wavelength: 0.5244315275600959; intervals-per-turn: 4.623394535633433; intervals-per-wavelength: 0.36731464043546036; intervals-per-wavelength: 0.5056552103530906; intervals-per-wavelength: 1.0619902059300454; intervals-per-wavelength: 0.7610451608771006",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 0.3699196065949379,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "requestedInterval": 0.0165,
+     "achievedInterval": 0.35683428952318297,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 41070624772,
+      "triangle": 304,
+      "edge": 0.35683428952318297
+     }
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 2.0347362049292643,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 0,
+     "requestedInterval": 0.11994049359149356,
+     "achievedInterval": 0.3536787519706905,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 1.279756237238787,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 1,
+     "requestedInterval": 0.07576743307339091,
+     "achievedInterval": 0.35522749193331093,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 0.29413665979359777,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 2,
+     "requestedInterval": 0.01749300767002844,
+     "achievedInterval": 0.35683428952318297,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 0.9968226614304321,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 3,
+     "requestedInterval": 0.05907168868272816,
+     "achievedInterval": 0.3555598661729507,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 0.5244315275600959,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "ridge-1",
+     "requestedInterval": 0.02375,
+     "achievedInterval": 0.3622970588438305,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 9395240967,
+      "triangle": 71,
+      "edge": 0.3622970588438305
+     }
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 4.623394535633433,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "ridge-1",
+     "turn": 0,
+     "requestedInterval": 0.2782901505136413,
+     "achievedInterval": 0.36115042534501834,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 0.36731464043546036,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "rings-1",
+     "requestedInterval": 0.016245,
+     "achievedInterval": 0.35381110822571427,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 46976204804,
+      "triangle": 348,
+      "edge": 0.35381110822571427
+     }
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 0.5056552103530906,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "dimples-1",
+     "requestedInterval": 0.0228,
+     "achievedInterval": 0.36072010386807474,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 34091302917,
+      "triangle": 253,
+      "edge": 0.36072010386807474
+     }
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 1.0619902059300454,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "fold-1",
+     "requestedInterval": 0.022500000000000003,
+     "achievedInterval": 0.16949308853782105,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 109790101510,
+      "triangle": 818,
+      "edge": 0.16949308853782105
+     }
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 0.7610451608771006,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "sheet-1",
+     "requestedInterval": 0.021374999999999998,
+     "achievedInterval": 0.22469100230914466,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 121601261572,
+      "triangle": 904,
+      "edge": 0.22469100230914466
+     }
+    }
+   ]
+  },
+  {
+   "group": "reject",
+   "name": "level 1 inspect is marked rejected",
+   "pass": true,
+   "requested": "rejected",
+   "achieved": "true, 1048 triangles",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "reject",
+   "name": "uniform level 2 is inadequate (own measurement)",
+   "pass": true,
+   "requested": "some limit missed",
+   "achieved": "0.25 px, p95 2.37e-2 du",
+   "unit": "",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "reject",
+   "name": "level 2 enforce rolls back and says why",
+   "pass": true,
+   "requested": "rolledBack",
+   "achieved": "true: intervals-per-wavelength: 0.7397418076866887; intervals-per-turn: 4.069578416533418; intervals-per-turn: 2.5635306854440225; intervals-per-turn: 0.5883342462253321; intervals-per-turn: 1.990910543543407; intervals-per-wavelength: 1.0499195059089508; intervals-per-wavelength: 0.734671879789738; intervals-per-wavelength: 1.010405336078709; intervals-per-wavelength: 2.1652565001199218; intervals-per-wavelength: 1.5221038746041433",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 0.7397418076866887,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "requestedInterval": 0.0165,
+     "achievedInterval": 0.17844063783928713,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 41070624785,
+      "triangle": 1217,
+      "edge": 0.17844063783928713
+     }
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 4.069578416533418,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 0,
+     "requestedInterval": 0.11994049359149356,
+     "achievedInterval": 0.1768347695734964,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 2.5635306854440225,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 1,
+     "requestedInterval": 0.07576743307339091,
+     "achievedInterval": 0.17733534496841985,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 0.5883342462253321,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 2,
+     "requestedInterval": 0.01749300767002844,
+     "achievedInterval": 0.17839866826309425,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-turn",
+     "requested": 6,
+     "achieved": 1.990910543543407,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "groove-1",
+     "turn": 3,
+     "requestedInterval": 0.05907168868272816,
+     "achievedInterval": 0.17802413737061085,
+     "intervalUnit": "du"
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 1.0499195059089508,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "ridge-1",
+     "requestedInterval": 0.02375,
+     "achievedInterval": 0.18096625401345465,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 8858370073,
+      "triangle": 265,
+      "edge": 0.18096625401345465
+     }
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 0.734671879789738,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "rings-1",
+     "requestedInterval": 0.016245,
+     "achievedInterval": 0.17689529649235294,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 46976204818,
+      "triangle": 1394,
+      "edge": 0.17689529649235294
+     }
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 1.010405336078709,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "dimples-1",
+     "requestedInterval": 0.0228,
+     "achievedInterval": 0.18052161195810562,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 34091302933,
+      "triangle": 1013,
+      "edge": 0.18052161195810562
+     }
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 2.1652565001199218,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "fold-1",
+     "requestedInterval": 0.022500000000000003,
+     "achievedInterval": 0.08313102858254012,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 53955526677,
+      "triangle": 1605,
+      "edge": 0.08313102858254012
+     }
+    },
+    {
+     "name": "intervals-per-wavelength",
+     "requested": 8,
+     "achieved": 1.5221038746041433,
+     "unit": "intervals",
+     "pass": false,
+     "guarantee": "exact",
+     "stroke": "sheet-1",
+     "requestedInterval": 0.021374999999999998,
+     "achievedInterval": 0.11234450082749596,
+     "intervalUnit": "du",
+     "witness": {
+      "faceId": 122138132498,
+      "triangle": 3634,
+      "edge": 0.11234450082749596
+     }
+    }
+   ]
+  },
+  {
+   "group": "reject",
+   "name": "level 2 inspect is marked rejected",
+   "pass": true,
+   "requested": "rejected",
+   "achieved": "true, 4192 triangles",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "status",
+   "pass": true,
+   "requested": "ok",
+   "achieved": "ok build complete",
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "triangles within budget",
+   "pass": true,
+   "requested": 120000,
+   "achieved": 119999,
+   "unit": "triangles",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "reference is denser",
+   "pass": true,
+   "requested": "> 119999",
+   "achieved": 1073152,
+   "unit": "triangles",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "topology failures",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "reference topology failures",
+   "pass": true,
+   "requested": 0,
+   "achieved": 0,
+   "unit": "",
+   "guarantee": "exact"
+  },
+  {
+   "group": "budget120",
+   "name": "section p95, both directions",
+   "pass": true,
+   "requested": "<= 0.001 (our limit)",
+   "achieved": 0.00024159589611919617,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 87370
+  },
+  {
+   "group": "budget120",
+   "name": "section maximum",
+   "pass": true,
+   "requested": "<= 0.005 (our limit)",
+   "achieved": 0.0005235692461045254,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 87370,
+   "witness": {
+    "plane": "y=0.6+0.0041",
+    "component": 0,
+    "p95TestToRef": 0.00011569789080774932,
+    "p95RefToTest": 0.0001101436012305737,
+    "p95": 0.00011569789080774932,
+    "max": 0.0005235692461045254,
+    "samples": 3038,
+    "chains": [
+     1,
+     1
+    ],
+    "witness": {
+     "dir": "ref->test",
+     "uv": [
+      -0.15373520785383415,
+      -0.09171408504348184
+     ],
+     "faceA": 315561,
+     "faceB": 114204
+    }
+   }
+  },
+  {
+   "group": "budget120",
+   "name": "silhouette change",
+   "pass": true,
+   "requested": 1,
+   "achieved": 0.25,
+   "unit": "px",
+   "guarantee": "sampled",
+   "samples": 48316,
+   "witness": {
+    "xPx": 168.25,
+    "yPx": 161.375
+   },
+   "coreReported": 0.04498428519536217
+  },
+  {
+   "group": "budget120",
+   "name": "region outlines incl. fold self-overlap",
+   "pass": true,
+   "requested": 1,
+   "achieved": 0.3535533905932738,
+   "unit": "px",
+   "guarantee": "sampled",
+   "samples": 29382,
+   "witness": {
+    "xPx": 737.25,
+    "yPx": 148.5
+   }
+  },
+  {
+   "group": "silhouette",
+   "name": "the 1 px target separates good from bad at the fixed camera",
+   "pass": null,
+   "requested": "level 0 above 1 px",
+   "achieved": 0.7905694150420949,
+   "unit": "px",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "silhouette",
+   "name": "close camera: coarsest level breaks 1 px (own)",
+   "pass": true,
+   "requested": "> 1",
+   "achieved": 1.75,
+   "unit": "px",
+   "guarantee": "sampled"
+  },
+  {
+   "group": "silhouette",
+   "name": "close camera level 0: core verdict agrees with own outline",
+   "pass": true,
+   "requested": "reject",
+   "achieved": "core rejects at 2.00 px (raster); own 1.75 px",
+   "unit": "px",
+   "guarantee": "sampled",
+   "witness": {
+    "xPx": 99.5,
+    "yPx": 392.875
+   }
+  },
+  {
+   "group": "silhouette",
+   "name": "close camera level 1: core verdict agrees with own outline",
+   "pass": true,
+   "requested": "accept",
+   "achieved": "core accepts at 0.50 px (raster); own 0.50 px",
+   "unit": "px",
+   "guarantee": "sampled",
+   "witness": {
+    "xPx": 78.25,
+    "yPx": 72.125
+   }
+  },
+  {
+   "group": "silhouette",
+   "name": "close camera level 2: core verdict agrees with own outline",
+   "pass": true,
+   "requested": "accept",
+   "achieved": "core accepts at 0.50 px (raster); own 0.25 px",
+   "unit": "px",
+   "guarantee": "sampled",
+   "witness": {
+    "xPx": 1067.75,
+    "yPx": 1.375
+   }
+  },
+  {
+   "group": "silhouette",
+   "name": "close camera level 3: core verdict agrees with own outline",
+   "pass": true,
+   "requested": "accept",
+   "achieved": "core accepts at 0.35 px (raster); own 0.25 px",
+   "unit": "px",
+   "guarantee": "sampled",
+   "witness": {
+    "xPx": 75.75,
+    "yPx": 4.625
+   }
+  },
+  {
+   "group": "silhouette",
+   "name": "close camera level 4: core verdict agrees with own outline",
+   "pass": true,
+   "requested": "accept",
+   "achieved": "core accepts at 0.35 px (raster); own 0.25 px",
+   "unit": "px",
+   "guarantee": "sampled",
+   "witness": {
+    "xPx": 1013,
+    "yPx": 971.375
+   }
+  },
+  {
+   "group": "reject",
+   "name": "2000-triangle budget is infeasible, not clamped",
+   "pass": true,
+   "requested": "infeasible",
+   "achieved": "infeasible: budget of 2000 triangles is too small: groove-1 needs edges of at most 0.0165 du, achieved 0.08911 du; about 33351 triangles would do",
+   "unit": "",
+   "guarantee": "exact",
+   "witness": [
+    {
+     "stroke": "groove-1",
+     "requestedInterval": 0.0165,
+     "achievedInterval": 0.08911032397304486,
+     "unit": "du",
+     "budget": 2000,
+     "budgetEstimate": 33351,
+     "estimateKind": "counted",
+     "worst": {
+      "faceId": 40802189420,
+      "triangle": 760,
+      "edge": 0.08911032397304486
+     }
+    }
+   ]
+  },
+  {
+   "group": "reference",
+   "name": "level 6 vs 7, panel, section p95",
+   "pass": true,
+   "requested": "<= 0.001 (our limit)",
+   "achieved": 0.00016347436215003813,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 68237
+  },
+  {
+   "group": "reference",
+   "name": "level 6 vs 7, panel, section max",
+   "pass": true,
+   "requested": "<= 0.005 (our limit)",
+   "achieved": 0.00045241518328480493,
+   "unit": "du",
+   "guarantee": "sampled",
+   "witness": {
+    "plane": "y=0.6+0.0041",
+    "component": 0,
+    "p95TestToRef": 0.00003370052450672138,
+    "p95RefToTest": 0.00005078349770429475,
+    "p95": 0.00005078349770429475,
+    "max": 0.00045241518328480493,
+    "samples": 3640,
+    "chains": [
+     1,
+     1
+    ],
+    "witness": {
+     "dir": "ref->test",
+     "uv": [
+      -0.15443911818955264,
+      -0.09277037807345725
+     ],
+     "faceA": 1262361,
+     "faceB": 315590
+    }
+   }
+  },
+  {
+   "group": "reference",
+   "name": "40k panel work vs level 7, section p95",
+   "pass": true,
+   "requested": "<= 0.001 (our limit)",
+   "achieved": 0.00037015024304784907,
+   "unit": "du",
+   "guarantee": "sampled",
+   "samples": 61765
+  }
+ ],
+ "notes": [
+  "Silhouette change by uniform level 0-3: 0.79, 0.25, 0.25, 0.25 px. Where a coarse level passes, the silhouette target alone says little about it; feature sampling is what rejects it.",
+  "The brief fixes only the 1 px silhouette target; section limits are this project's own and are marked so.",
+  "Silhouette distances are quantised to 0.25 px."
+ ],
+ "data": {
+  "camera": {
+   "type": "perspective",
+   "position": [
+    2.9,
+    2.5,
+    8.6
+   ],
+   "target": [
+    -0.16,
+    -0.02,
+    0.05
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "fovY": 26,
+   "width": 1440,
+   "height": 1000
+  },
+  "silhouetteByLevel": {
+   "0": 0.7905694150420949,
+   "1": 0.25,
+   "2": 0.25,
+   "3": 0.25
+  },
+  "closeCamera": {
+   "camera": {
+    "type": "perspective",
+    "position": [
+     3.1,
+     1.5,
+     1.6
+    ],
+    "target": [
+     2.15,
+     0.85,
+     0.03
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "fovY": 26,
+    "width": 1440,
+    "height": 1000
+   },
+   "rows": [
+    {
+     "level": 0,
+     "ownPx": 1.75,
+     "corePx": 2,
+     "corePass": false,
+     "coreMethod": "raster",
+     "rejected": true,
+     "witness": {
+      "xPx": 99.5,
+      "yPx": 392.875
+     }
+    },
+    {
+     "level": 1,
+     "ownPx": 0.5,
+     "corePx": 0.5,
+     "corePass": true,
+     "coreMethod": "raster",
+     "rejected": false,
+     "witness": {
+      "xPx": 78.25,
+      "yPx": 72.125
+     }
+    },
+    {
+     "level": 2,
+     "ownPx": 0.25,
+     "corePx": 0.5,
+     "corePass": true,
+     "coreMethod": "raster",
+     "rejected": false,
+     "witness": {
+      "xPx": 1067.75,
+      "yPx": 1.375
+     }
+    },
+    {
+     "level": 3,
+     "ownPx": 0.25,
+     "corePx": 0.3535533905932738,
+     "corePass": true,
+     "coreMethod": "raster",
+     "rejected": false,
+     "witness": {
+      "xPx": 75.75,
+      "yPx": 4.625
+     }
+    },
+    {
+     "level": 4,
+     "ownPx": 0.25,
+     "corePx": 0.3535533905932738,
+     "corePass": true,
+     "coreMethod": "raster",
+     "rejected": false,
+     "witness": {
+      "xPx": 1013,
+      "yPx": 971.375
+     }
+    }
+   ]
+  },
+  "referenceDoubling": {
+   "levels": [
+    6,
+    7
+   ],
+   "triangles": [
+    393216,
+    1572864
+   ],
+   "strokes": 4,
+   "reference": {
+    "rows": [
+     {
+      "plane": "x=-2.2",
+      "component": 0,
+      "p95TestToRef": 0.000008347666117233465,
+      "p95RefToTest": 0.000009851613691726066,
+      "p95": 0.000009851613691726066,
+      "max": 0.00019265831415650825,
+      "samples": 4025,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.14424130362747603,
+        0.32441104603636595
+       ],
+       "faceA": 570756,
+       "faceB": 142689
+      }
+     },
+     {
+      "plane": "x=-2.2+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00009466622234222424,
+      "p95RefToTest": 0.0001049140558329075,
+      "p95": 0.0001049140558329075,
+      "max": 0.00039081047133293845,
+      "samples": 3837,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.08816724375707025,
+        -1.0045636267773852
+       ],
+       "faceA": 337408,
+       "faceB": 1357825
+      }
+     },
+     {
+      "plane": "x=-1.4",
+      "component": 0,
+      "p95TestToRef": 0.00011001213392338031,
+      "p95RefToTest": 0.0000953350349568977,
+      "p95": 0.00011001213392338031,
+      "max": 0.00032817990572587484,
+      "samples": 3834,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.18469259869627647,
+        0.5586552010677119
+       ],
+       "faceA": 385844,
+       "faceB": 96461
+      }
+     },
+     {
+      "plane": "x=-1.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00005210201482201707,
+      "p95RefToTest": 0.00007079187941267333,
+      "p95": 0.00007079187941267333,
+      "max": 0.00031594928485539924,
+      "samples": 3844,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.17408263274040794,
+        -0.46478377641294816
+       ],
+       "faceA": 910319,
+       "faceB": 227579
+      }
+     },
+     {
+      "plane": "x=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.00015291486819834994,
+      "p95RefToTest": 0.00014579712731651936,
+      "p95": 0.00015291486819834994,
+      "max": 0.00041957349449132236,
+      "samples": 3830,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.1779752942681022,
+        -0.38664314936461047
+       ],
+       "faceA": 945777,
+       "faceB": 236444
+      }
+     },
+     {
+      "plane": "x=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00006115350036791685,
+      "p95RefToTest": 0.00007036748658162345,
+      "p95": 0.00007036748658162345,
+      "max": 0.0003365093734946691,
+      "samples": 3838,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.14682729803155267,
+        -0.42461262720242654
+       ],
+       "faceA": 945799,
+       "faceB": 236449
+      }
+     },
+     {
+      "plane": "x=-0.3",
+      "component": 0,
+      "p95TestToRef": 0.0000017286947801978677,
+      "p95RefToTest": 0.0000018039813798844958,
+      "p95": 0.0000018039813798844958,
+      "max": 0.00024686193750922815,
+      "samples": 3079,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.175498130707517,
+        -0.5271829937247517
+       ],
+       "faceA": 1216018,
+       "faceB": 304004
+      }
+     },
+     {
+      "plane": "x=-0.3+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0000035561786641820126,
+      "p95RefToTest": 0.0000021285332385511695,
+      "p95": 0.0000035561786641820126,
+      "max": 0.00023379688739404663,
+      "samples": 2702,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.18357017768813277,
+        -0.402229184559813
+       ],
+       "faceA": 979235,
+       "faceB": 244808
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.000040785540784324246,
+      "p95RefToTest": 0.00007080424204414792,
+      "p95": 0.00007080424204414792,
+      "max": 0.00021708346277228913,
+      "samples": 4154,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.18843718594022782,
+        0.9304791901523827
+       ],
+       "faceA": 410359,
+       "faceB": 102589
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00006122488129239229,
+      "p95RefToTest": 0.00006978191426944246,
+      "p95": 0.00006978191426944246,
+      "max": 0.00032619356478478086,
+      "samples": 3683,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.1876058785951323,
+        0.9382914946178373
+       ],
+       "faceA": 410345,
+       "faceB": 102586
+      }
+     },
+     {
+      "plane": "y=-0.4",
+      "component": 0,
+      "p95TestToRef": 0.00007644096617718823,
+      "p95RefToTest": 0.00008000043039486346,
+      "p95": 0.00008000043039486346,
+      "max": 0.00022641599126875758,
+      "samples": 4221,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.05297852468989239,
+        -0.6980467826198438
+       ],
+       "faceA": 757199,
+       "faceB": 189299
+      }
+     },
+     {
+      "plane": "y=-0.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0001600444024997281,
+      "p95RefToTest": 0.00016347436215003813,
+      "p95": 0.00016347436215003813,
+      "max": 0.00030581352451649,
+      "samples": 3827,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.2225821859133451,
+        1.54936266451494
+       ],
+       "faceA": 597189,
+       "faceB": 149297
+      }
+     },
+     {
+      "plane": "y=0.1",
+      "component": 0,
+      "p95TestToRef": 0.00003204398730984693,
+      "p95RefToTest": 0.00003723010719934333,
+      "p95": 0.00003723010719934333,
+      "max": 0.0003309080193338976,
+      "samples": 4110,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.1763381315659676,
+        -0.1708664163708056
+       ],
+       "faceA": 983599,
+       "faceB": 245899
+      }
+     },
+     {
+      "plane": "y=0.1+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00005305512020643415,
+      "p95RefToTest": 0.00005485158572996306,
+      "p95": 0.00005485158572996306,
+      "max": 0.00035051024958625846,
+      "samples": 3619,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.17614347406523106,
+        -0.17085256370748975
+       ],
+       "faceA": 983589,
+       "faceB": 245897
+      }
+     },
+     {
+      "plane": "y=0.6",
+      "component": 0,
+      "p95TestToRef": 0.00005395257593020018,
+      "p95RefToTest": 0.00005626148792395602,
+      "p95": 0.00005626148792395602,
+      "max": 0.00030232698304587236,
+      "samples": 4135,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.15566777304007973,
+        -0.10852544669223343
+       ],
+       "faceA": 1262383,
+       "faceB": 315595
+      }
+     },
+     {
+      "plane": "y=0.6+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00003370052450672138,
+      "p95RefToTest": 0.00005078349770429475,
+      "p95": 0.00005078349770429475,
+      "max": 0.00045241518328480493,
+      "samples": 3640,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.15443911818955264,
+        -0.09277037807345725
+       ],
+       "faceA": 1262361,
+       "faceB": 315590
+      }
+     },
+     {
+      "plane": "y=0.9",
+      "component": 0,
+      "p95TestToRef": 0.00006571821616116728,
+      "p95RefToTest": 0.0000908435393081614,
+      "p95": 0.0000908435393081614,
+      "max": 0.0004210743069815797,
+      "samples": 4170,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.08229190401291699,
+        2.5213488435836933
+       ],
+       "faceA": 1057119,
+       "faceB": 264279
+      }
+     },
+     {
+      "plane": "y=0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00009923120715267903,
+      "p95RefToTest": 0.00009857834235750093,
+      "p95": 0.00009923120715267903,
+      "max": 0.00041674947271521653,
+      "samples": 3689,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.044621698247480975,
+        2.579407001398651
+       ],
+       "faceA": 1072611,
+       "faceB": 268152
+      }
+     }
+    ],
+    "p95": 0.00016347436215003813,
+    "max": 0.00045241518328480493,
+    "samples": 68237,
+    "worst": {
+     "plane": "y=0.6+0.0041",
+     "component": 0,
+     "p95TestToRef": 0.00003370052450672138,
+     "p95RefToTest": 0.00005078349770429475,
+     "p95": 0.00005078349770429475,
+     "max": 0.00045241518328480493,
+     "samples": 3640,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "ref->test",
+      "uv": [
+       -0.15443911818955264,
+       -0.09277037807345725
+      ],
+      "faceA": 1262361,
+      "faceB": 315590
+     }
+    }
+   },
+   "work": {
+    "rows": [
+     {
+      "plane": "x=-2.2",
+      "component": 0,
+      "p95TestToRef": 0.0003631937359738657,
+      "p95RefToTest": 0.0003650728754296318,
+      "p95": 0.0003650728754296318,
+      "max": 0.0004309569152033969,
+      "samples": 3557,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.043187219529175536,
+        1.1132812499999998
+       ],
+       "faceA": 61958,
+       "faceB": 2035
+      }
+     },
+     {
+      "plane": "x=-2.2+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.000364814399882753,
+      "p95RefToTest": 0.00036658383022531,
+      "p95": 0.00036658383022531,
+      "max": 0.00043188869916947244,
+      "samples": 3406,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.17917119446287022,
+        0.4190164755637521
+       ],
+       "faceA": 5435,
+       "faceB": 572030
+      }
+     },
+     {
+      "plane": "x=-1.4",
+      "component": 0,
+      "p95TestToRef": 0.00035714300926182165,
+      "p95RefToTest": 0.0003614980528130258,
+      "p95": 0.0003614980528130258,
+      "max": 0.00042961410438212185,
+      "samples": 3426,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15224800780260686,
+        1.0859375000000002
+       ],
+       "faceA": 126642,
+       "faceB": 26211
+      }
+     },
+     {
+      "plane": "x=-1.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00036631325559974764,
+      "p95RefToTest": 0.00037015024304784907,
+      "p95": 0.00037015024304784907,
+      "max": 0.0004282073912748625,
+      "samples": 3406,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.15259197165715527,
+        1.0859375
+       ],
+       "faceA": 126641,
+       "faceB": 26211
+      }
+     },
+     {
+      "plane": "x=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.00031813626539768566,
+      "p95RefToTest": 0.00031999947942333204,
+      "p95": 0.00031999947942333204,
+      "max": 0.00040160219879018937,
+      "samples": 3412,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.16807687925937498,
+        1.125
+       ],
+       "faceA": 431,
+       "faceB": 157316
+      }
+     },
+     {
+      "plane": "x=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00032459279582026934,
+      "p95RefToTest": 0.0003281506222411411,
+      "p95": 0.0003281506222411411,
+      "max": 0.00041659728046431355,
+      "samples": 3402,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.2287037708715398,
+        0.8614289728957722
+       ],
+       "faceA": 413042,
+       "faceB": 27059
+      }
+     },
+     {
+      "plane": "x=-0.3",
+      "component": 0,
+      "p95TestToRef": 0.000264730714894846,
+      "p95RefToTest": 0.0002655808733681352,
+      "p95": 0.0002655808733681352,
+      "max": 0.0003064112515008185,
+      "samples": 2626,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.1989059971843927,
+        0.05078125000000001
+       ],
+       "faceA": 715570,
+       "faceB": 546
+      }
+     },
+     {
+      "plane": "x=-0.3+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00026894347007301974,
+      "p95RefToTest": 0.0002704974320563422,
+      "p95": 0.0002704974320563422,
+      "max": 0.0003296787287547258,
+      "samples": 2590,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.1767963307982896,
+        -0.5351268445160877
+       ],
+       "faceA": 1216227,
+       "faceB": 22448
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.0002715087043831615,
+      "p95RefToTest": 0.0002786230305501079,
+      "p95": 0.0002786230305501079,
+      "max": 0.00039862753228167883,
+      "samples": 3579,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.17601114541397758,
+        1.2546875
+       ],
+       "faceA": 363714,
+       "faceB": 106
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0002704774955044134,
+      "p95RefToTest": 0.00027246183194521855,
+      "p95": 0.00027246183194521855,
+      "max": 0.00038697274516843853,
+      "samples": 3552,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.1876058785951323,
+        0.9382914946178373
+       ],
+       "faceA": 410345,
+       "faceB": 2451
+      }
+     },
+     {
+      "plane": "y=-0.4",
+      "component": 0,
+      "p95TestToRef": 0.00026283086587856777,
+      "p95RefToTest": 0.00026380656233587876,
+      "p95": 0.00026380656233587876,
+      "max": 0.00047913818578722707,
+      "samples": 3754,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.2163996015130056,
+        1.482502146512758
+       ],
+       "faceA": 11872,
+       "faceB": 597538
+      }
+     },
+     {
+      "plane": "y=-0.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00027168537466153495,
+      "p95RefToTest": 0.000273164652105224,
+      "p95": 0.000273164652105224,
+      "max": 0.00040368592312318215,
+      "samples": 3687,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.19600457769111415,
+        1.403462792670648
+       ],
+       "faceA": 34495,
+       "faceB": 639770
+      }
+     },
+     {
+      "plane": "y=0.1",
+      "component": 0,
+      "p95TestToRef": 0.00027277816819456656,
+      "p95RefToTest": 0.0002734516390525667,
+      "p95": 0.0002734516390525667,
+      "max": 0.00038683356157260916,
+      "samples": 3523,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.0708261729564879,
+        -0.7246403544819321
+       ],
+       "faceA": 1019818,
+       "faceB": 18084
+      }
+     },
+     {
+      "plane": "y=0.1+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00027672984230688215,
+      "p95RefToTest": 0.0002790865668964952,
+      "p95": 0.0002790865668964952,
+      "max": 0.0004507545774959589,
+      "samples": 3483,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.07112387646984088,
+        -0.7247024108050052
+       ],
+       "faceA": 1019838,
+       "faceB": 5774
+      }
+     },
+     {
+      "plane": "y=0.6",
+      "component": 0,
+      "p95TestToRef": 0.00028978836228444823,
+      "p95RefToTest": 0.00029202358255837977,
+      "p95": 0.00029202358255837977,
+      "max": 0.0003971315560159049,
+      "samples": 3637,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.16740944892448772,
+        0.1062662821990148
+       ],
+       "faceA": 22227,
+       "faceB": 1227042
+      }
+     },
+     {
+      "plane": "y=0.6+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00030163984040679437,
+      "p95RefToTest": 0.0003028485429125082,
+      "p95": 0.0003028485429125082,
+      "max": 0.00039225738859791163,
+      "samples": 3528,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.15848173102523722,
+        0.03935811141686868
+       ],
+       "faceA": 11324,
+       "faceB": 1219759
+      }
+     },
+     {
+      "plane": "y=0.9",
+      "component": 0,
+      "p95TestToRef": 0.0002691699959635326,
+      "p95RefToTest": 0.0002738862315915682,
+      "p95": 0.0002738862315915682,
+      "max": 0.00042215328058648925,
+      "samples": 3644,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.03115386329950375,
+        -0.7453125000000002
+       ],
+       "faceA": 1307436,
+       "faceB": 27836
+      }
+     },
+     {
+      "plane": "y=0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00026989030631400547,
+      "p95RefToTest": 0.0002712224165880825,
+      "p95": 0.0002712224165880825,
+      "max": 0.0004294332185694291,
+      "samples": 3553,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.030210940157849885,
+        -0.7470687500000001
+       ],
+       "faceA": 1307433,
+       "faceB": 27836
+      }
+     }
+    ],
+    "p95": 0.00037015024304784907,
+    "max": 0.00047913818578722707,
+    "samples": 61765,
+    "worst": {
+     "plane": "y=-0.4",
+     "component": 0,
+     "p95TestToRef": 0.00026283086587856777,
+     "p95RefToTest": 0.00026380656233587876,
+     "p95": 0.00026380656233587876,
+     "max": 0.00047913818578722707,
+     "samples": 3754,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "test->ref",
+      "uv": [
+       -0.2163996015130056,
+       1.482502146512758
+      ],
+      "faceA": 11872,
+      "faceB": 597538
+     }
+    }
+   }
+  },
+  "trials": [
+   {
+    "name": "budget40",
+    "budget": 40000,
+    "triangles": 39999,
+    "vertices": 20114,
+    "reference": 1073152,
+    "buildMs": 6619.203058,
+    "topologyFailures": 0,
+    "p95TestToRef": 0.0005602205710449246,
+    "p95RefToTest": 0.0005602205710449233,
+    "max": 0.0008752449041531796,
+    "silhouettePx": 0.25,
+    "silhouetteP95Px": 0.1767766952966369,
+    "resolutionPx": 0.25,
+    "coreSilhouettePx": 0.1942683720770933,
+    "worst": {
+     "plane": "y=-0.9",
+     "component": 0,
+     "p95TestToRef": 0.00038464857279232764,
+     "p95RefToTest": 0.0003902618728046861,
+     "p95": 0.0003902618728046861,
+     "max": 0.0008752449041531796,
+     "samples": 3510,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "ref->test",
+      "uv": [
+       -0.21311452507911358,
+       0.8638334539391209
+      ],
+      "faceA": 102527,
+      "faceB": 18331
+     }
+    },
+    "silhouetteWitness": {
+     "xPx": 169.25,
+     "yPx": 136.375
+    },
+    "workTopology": {
+     "triangles": 39999,
+     "vertices": 20114,
+     "components": 4,
+     "euler": 4,
+     "boundaryLoops": 4,
+     "nonManifoldEdges": 0,
+     "nonManifoldVertices": 0,
+     "inconsistentOrientation": 0,
+     "degenerate": 0,
+     "duplicate": 0,
+     "tJunctions": 0,
+     "nonFinite": 0,
+     "rootCoverageFaults": 0,
+     "unexpectedBorderLoops": 0,
+     "failures": 0,
+     "witnesses": [],
+     "duplicateCheck": "run"
+    },
+    "sections": [
+     {
+      "plane": "x=-2.2",
+      "component": 0,
+      "p95TestToRef": 0.0004282193472202964,
+      "p95RefToTest": 0.0004301364846931044,
+      "p95": 0.0004301364846931044,
+      "max": 0.0006319310944891063,
+      "samples": 2746,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.07935457152278633,
+        0.8750000000000004
+       ],
+       "faceA": 74048,
+       "faceB": 268
+      }
+     },
+     {
+      "plane": "x=-2.2+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0004184281382483554,
+      "p95RefToTest": 0.0004203148315419376,
+      "p95": 0.0004203148315419376,
+      "max": 0.0006257365025424179,
+      "samples": 2648,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.07993891089710542,
+        0.875
+       ],
+       "faceA": 77440,
+       "faceB": 37654
+      }
+     },
+     {
+      "plane": "x=-1.4",
+      "component": 0,
+      "p95TestToRef": 0.0004230227497391269,
+      "p95RefToTest": 0.0004265451226039188,
+      "p95": 0.0004265451226039188,
+      "max": 0.0005054288083915013,
+      "samples": 2661,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.19571097822542696,
+        0.5393937405608771
+       ],
+       "faceA": 96506,
+       "faceB": 6782
+      }
+     },
+     {
+      "plane": "x=-1.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00042628068673383074,
+      "p95RefToTest": 0.0004280096231311617,
+      "p95": 0.0004280096231311617,
+      "max": 0.0005987323857969429,
+      "samples": 2652,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.19716537121131314,
+        0.5394226419871846
+       ],
+       "faceA": 96455,
+       "faceB": 23565
+      }
+     },
+     {
+      "plane": "x=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.0004782073053666828,
+      "p95RefToTest": 0.0004785275003650406,
+      "p95": 0.0004785275003650406,
+      "max": 0.0005201407490489819,
+      "samples": 2651,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.16405739018227167,
+        1.1718750000000002
+       ],
+       "faceA": 39404,
+       "faceB": 3063
+      }
+     },
+     {
+      "plane": "x=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0004880661275987447,
+      "p95RefToTest": 0.0004888250163701254,
+      "p95": 0.0004888250163701254,
+      "max": 0.0006254027210830326,
+      "samples": 2635,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.22136375014277151,
+        0.7588525708169267
+       ],
+       "faceA": 102946,
+       "faceB": 13572
+      }
+     },
+     {
+      "plane": "x=-0.3",
+      "component": 0,
+      "p95TestToRef": 0.0003401602505897591,
+      "p95RefToTest": 0.0003428819647183131,
+      "p95": 0.0003428819647183131,
+      "max": 0.00041858070694102226,
+      "samples": 2615,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.08494015948963521,
+        1.4125
+       ],
+       "faceA": 41928,
+       "faceB": 38170
+      }
+     },
+     {
+      "plane": "x=-0.3+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0003596600548340989,
+      "p95RefToTest": 0.0003603018242987636,
+      "p95": 0.0003603018242987636,
+      "max": 0.0004643593195424415,
+      "samples": 2215,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.17554858400232903,
+        -0.41352534070119645
+       ],
+       "faceA": 244411,
+       "faceB": 29464
+      }
+     },
+     {
+      "plane": "x=1.8",
+      "component": 1,
+      "p95TestToRef": 0.0005324796097268426,
+      "p95RefToTest": 0.0005320603937225747,
+      "p95": 0.0005324796097268426,
+      "max": 0.0005675310866374331,
+      "samples": 2846,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.10622839953125002,
+        -0.7575
+       ],
+       "faceA": 618584,
+       "faceB": 33399
+      }
+     },
+     {
+      "plane": "x=1.8",
+      "component": 2,
+      "p95TestToRef": 0.0004292450901160377,
+      "p95RefToTest": 0.0004284550642790601,
+      "p95": 0.0004292450901160377,
+      "max": 0.00044253878335018796,
+      "samples": 753,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.0800653021091836,
+        0.611875000090042
+       ],
+       "faceA": 991166,
+       "faceB": 33829
+      }
+     },
+     {
+      "plane": "x=1.8",
+      "component": 3,
+      "p95TestToRef": 0.0005074596196516345,
+      "p95RefToTest": 0.000508750813442096,
+      "p95": 0.000508750813442096,
+      "max": 0.0005504539140156553,
+      "samples": 920,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.03326851952968988,
+        0.7833333334322916
+       ],
+       "faceA": 1024870,
+       "faceB": 33424
+      }
+     },
+     {
+      "plane": "x=1.8+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.0005319340674980931,
+      "p95RefToTest": 0.000532060393722586,
+      "p95": 0.000532060393722586,
+      "max": 0.000567531086637435,
+      "samples": 2844,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.10622839953125002,
+        -0.7575
+       ],
+       "faceA": 618564,
+       "faceB": 33399
+      }
+     },
+     {
+      "plane": "x=1.8+0.0041",
+      "component": 2,
+      "p95TestToRef": 0.0004214231419204957,
+      "p95RefToTest": 0.00042280564786191386,
+      "p95": 0.00042280564786191386,
+      "max": 0.00043387608164546397,
+      "samples": 917,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.08016322860527743,
+        0.6118750000900421
+       ],
+       "faceA": 991146,
+       "faceB": 33829
+      }
+     },
+     {
+      "plane": "x=1.8+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.0005051941356136225,
+      "p95RefToTest": 0.0005073144491449281,
+      "p95": 0.0005073144491449281,
+      "max": 0.0005479755921340076,
+      "samples": 920,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.03333682623256286,
+        0.7833333334322916
+       ],
+       "faceA": 1024865,
+       "faceB": 33424
+      }
+     },
+     {
+      "plane": "x=2.1",
+      "component": 1,
+      "p95TestToRef": 0.00049875071415116,
+      "p95RefToTest": 0.000498535292792992,
+      "p95": 0.00049875071415116,
+      "max": 0.0005675310866374288,
+      "samples": 2224,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.013771600468749997,
+        -0.7575
+       ],
+       "faceA": 691800,
+       "faceB": 33406
+      }
+     },
+     {
+      "plane": "x=2.1",
+      "component": 2,
+      "p95TestToRef": 0.0003722130320993822,
+      "p95RefToTest": 0.00037564584598874073,
+      "p95": 0.00037564584598874073,
+      "max": 0.000387168885278153,
+      "samples": 943,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.08192988843410152,
+        0.6118750000900421
+       ],
+       "faceA": 999356,
+       "faceB": 38431
+      }
+     },
+     {
+      "plane": "x=2.1",
+      "component": 3,
+      "p95TestToRef": 0.00041544497438860133,
+      "p95RefToTest": 0.0004158882062588849,
+      "p95": 0.0004158882062588849,
+      "max": 0.0004278640376556525,
+      "samples": 920,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.03130708121918904,
+        1.106250000090042
+       ],
+       "faceA": 1008249,
+       "faceB": 33422
+      }
+     },
+     {
+      "plane": "x=2.1+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.000498009302226531,
+      "p95RefToTest": 0.0004993089906552505,
+      "p95": 0.0004993089906552505,
+      "max": 0.0005675310866374258,
+      "samples": 2206,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.013771600468750003,
+        -0.8925
+       ],
+       "faceA": 693849,
+       "faceB": 33407
+      }
+     },
+     {
+      "plane": "x=2.1+0.0041",
+      "component": 2,
+      "p95TestToRef": 0.00037257023229509594,
+      "p95RefToTest": 0.00037393150016583885,
+      "p95": 0.00037393150016583885,
+      "max": 0.00039886917978337085,
+      "samples": 934,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.10519861441550124,
+        0.9444581175954291
+       ],
+       "faceA": 974770,
+       "faceB": 5906
+      }
+     },
+     {
+      "plane": "x=2.1+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.00040049018139205495,
+      "p95RefToTest": 0.0004023259856522894,
+      "p95": 0.0004023259856522894,
+      "max": 0.0004143018129096828,
+      "samples": 924,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.031255632352532606,
+        1.106250000090042
+       ],
+       "faceA": 1008220,
+       "faceB": 33422
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.00038464857279232764,
+      "p95RefToTest": 0.0003902618728046861,
+      "p95": 0.0003902618728046861,
+      "max": 0.0008752449041531796,
+      "samples": 3510,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.21311452507911358,
+        0.8638334539391209
+       ],
+       "faceA": 102527,
+       "faceB": 18331
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 2,
+      "p95TestToRef": 0.0004671091553609221,
+      "p95RefToTest": 0.00046864613264637975,
+      "p95": 0.00046864613264637975,
+      "max": 0.0004768119409355563,
+      "samples": 716,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.07045297994006383,
+        -1.486250000090042
+       ],
+       "faceA": 957110,
+       "faceB": 1641
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 3,
+      "p95TestToRef": 0.00048762804958932146,
+      "p95RefToTest": 0.0004888683858726401,
+      "p95": 0.0004888683858726401,
+      "max": 0.0005133486800819791,
+      "samples": 700,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.03507550334513842,
+        -1.9296875000000002
+       ],
+       "faceA": 1004627,
+       "faceB": 33528
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00039689195955224215,
+      "p95RefToTest": 0.000405339845394296,
+      "p95": 0.000405339845394296,
+      "max": 0.0007359399045064534,
+      "samples": 3003,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.21680042801127802,
+        0.8638128032382518
+       ],
+       "faceA": 102527,
+       "faceB": 17046
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 2,
+      "p95TestToRef": 0.00045105622390201355,
+      "p95RefToTest": 0.00045233333136543316,
+      "p95": 0.00045233333136543316,
+      "max": 0.00046045129101425,
+      "samples": 916,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.07048013939598351,
+        -1.4862500000900418
+       ],
+       "faceA": 957100,
+       "faceB": 1641
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.00046573827424748046,
+      "p95RefToTest": 0.0004664219847751871,
+      "p95": 0.0004664219847751871,
+      "max": 0.0004906694941638305,
+      "samples": 692,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.03510178063531981,
+        -1.9296875
+       ],
+       "faceA": 1004637,
+       "faceB": 33528
+      }
+     },
+     {
+      "plane": "y=-0.4",
+      "component": 0,
+      "p95TestToRef": 0.00038966117073368795,
+      "p95RefToTest": 0.000388428741966269,
+      "p95": 0.00038966117073368795,
+      "max": 0.0006651850023214462,
+      "samples": 3559,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.21536014723657126,
+        1.4746226121373722
+       ],
+       "faceA": 148548,
+       "faceB": 16289
+      }
+     },
+     {
+      "plane": "y=-0.4",
+      "component": 3,
+      "p95TestToRef": 0.0004721027573261679,
+      "p95RefToTest": 0.00047125747020967804,
+      "p95": 0.0004721027573261679,
+      "max": 0.0005018721139291809,
+      "samples": 699,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.019625194108256885,
+        -2.2249999999999996
+       ],
+       "faceA": 1060769,
+       "faceB": 258
+      }
+     },
+     {
+      "plane": "y=-0.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00031470998856548613,
+      "p95RefToTest": 0.00031361213508687664,
+      "p95": 0.00031470998856548613,
+      "max": 0.0005808248531044167,
+      "samples": 3129,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.04616073982079264,
+        -0.7249984425216992
+       ],
+       "faceA": 189423,
+       "faceB": 11425
+      }
+     },
+     {
+      "plane": "y=-0.4+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.0004547775468543052,
+      "p95RefToTest": 0.0004531274523263212,
+      "p95": 0.0004547775468543052,
+      "max": 0.00048374209604584316,
+      "samples": 692,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.01940946688718787,
+        -2.2249999999999996
+       ],
+       "faceA": 1060774,
+       "faceB": 258
+      }
+     },
+     {
+      "plane": "y=0.1",
+      "component": 0,
+      "p95TestToRef": 0.00041262352435178675,
+      "p95RefToTest": 0.0004157584088517615,
+      "p95": 0.0004157584088517615,
+      "max": 0.0005362807501753545,
+      "samples": 3500,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.07083348470428229,
+        -0.7572996078393456
+       ],
+       "faceA": 254774,
+       "faceB": 17889
+      }
+     },
+     {
+      "plane": "y=0.1+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0004035589983738026,
+      "p95RefToTest": 0.0004043064233201031,
+      "p95": 0.0004043064233201031,
+      "max": 0.0004778110122544443,
+      "samples": 2963,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.17287887378350505,
+        2.0124999999999997
+       ],
+       "faceA": 206809,
+       "faceB": 1447
+      }
+     },
+     {
+      "plane": "y=0.6",
+      "component": 0,
+      "p95TestToRef": 0.00037125631560798477,
+      "p95RefToTest": 0.00039051618232995196,
+      "p95": 0.00039051618232995196,
+      "max": 0.0005722105076638436,
+      "samples": 3598,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.1491393754731758,
+        -0.08062685271491504
+       ],
+       "faceA": 18899,
+       "faceB": 315568
+      }
+     },
+     {
+      "plane": "y=0.6",
+      "component": 1,
+      "p95TestToRef": 0.00045058086556628294,
+      "p95RefToTest": 0.0004505808655662774,
+      "p95": 0.00045058086556628294,
+      "max": 0.00045058086556630517,
+      "samples": 2558,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.10053161482389962,
+        -1.529625027974447
+       ],
+       "faceA": 507805,
+       "faceB": 123
+      }
+     },
+     {
+      "plane": "y=0.6+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00038156245739805514,
+      "p95RefToTest": 0.00038247199759160243,
+      "p95": 0.00038247199759160243,
+      "max": 0.0005004260946918817,
+      "samples": 2985,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.1422885697104872,
+        2.1453125
+       ],
+       "faceA": 274127,
+       "faceB": 33884
+      }
+     },
+     {
+      "plane": "y=0.6+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.00047025117190022114,
+      "p95RefToTest": 0.00047025117190020727,
+      "p95": 0.00047025117190022114,
+      "max": 0.000470251171900235,
+      "samples": 2411,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.10028350706189813,
+        -1.5303075520833336
+       ],
+       "faceA": 123,
+       "faceB": 507802
+      }
+     },
+     {
+      "plane": "y=0.9",
+      "component": 0,
+      "p95TestToRef": 0.0004672645744160146,
+      "p95RefToTest": 0.0004788681045656649,
+      "p95": 0.0004788681045656649,
+      "max": 0.0006358100306066364,
+      "samples": 3547,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.1328084684242311,
+        1.9819495427063032
+       ],
+       "faceA": 18897,
+       "faceB": 272552
+      }
+     },
+     {
+      "plane": "y=0.9",
+      "component": 1,
+      "p95TestToRef": 0.0005602205710449246,
+      "p95RefToTest": 0.0005602205710449233,
+      "p95": 0.0005602205710449246,
+      "max": 0.0005602205710449476,
+      "samples": 2690,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.10609487290437829,
+        -1.6505515162150064
+       ],
+       "faceA": 612207,
+       "faceB": 33398
+      }
+     },
+     {
+      "plane": "y=0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0004823819903659285,
+      "p95RefToTest": 0.0004873322268830104,
+      "p95": 0.0004873322268830104,
+      "max": 0.000605413824642362,
+      "samples": 3026,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.15456392942904582,
+        0.7000000000000002
+       ],
+       "faceA": 7757,
+       "faceB": 300360
+      }
+     },
+     {
+      "plane": "y=0.9+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.0005504319031955363,
+      "p95RefToTest": 0.0005504319031955363,
+      "p95": 0.0005504319031955363,
+      "max": 0.0005504319031955501,
+      "samples": 2669,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.10546569806638889,
+        -1.9098492969821672
+       ],
+       "faceA": 2536,
+       "faceB": 620348
+      }
+     }
+    ]
+   },
+   {
+    "name": "budget120",
+    "budget": 120000,
+    "triangles": 119999,
+    "vertices": 60205,
+    "reference": 1073152,
+    "buildMs": 5591.173683000001,
+    "topologyFailures": 0,
+    "p95TestToRef": 0.00024159589611919617,
+    "p95RefToTest": 0.0001620299626711323,
+    "max": 0.0005235692461045254,
+    "silhouettePx": 0.25,
+    "silhouetteP95Px": 0,
+    "resolutionPx": 0.25,
+    "coreSilhouettePx": 0.04498428519536217,
+    "worst": {
+     "plane": "y=0.6+0.0041",
+     "component": 0,
+     "p95TestToRef": 0.00011569789080774932,
+     "p95RefToTest": 0.0001101436012305737,
+     "p95": 0.00011569789080774932,
+     "max": 0.0005235692461045254,
+     "samples": 3038,
+     "chains": [
+      1,
+      1
+     ],
+     "witness": {
+      "dir": "ref->test",
+      "uv": [
+       -0.15373520785383415,
+       -0.09171408504348184
+      ],
+      "faceA": 315561,
+      "faceB": 114204
+     }
+    },
+    "silhouetteWitness": {
+     "xPx": 168.25,
+     "yPx": 161.375
+    },
+    "workTopology": {
+     "triangles": 119999,
+     "vertices": 60205,
+     "components": 4,
+     "euler": 4,
+     "boundaryLoops": 4,
+     "nonManifoldEdges": 0,
+     "nonManifoldVertices": 0,
+     "inconsistentOrientation": 0,
+     "degenerate": 0,
+     "duplicate": 0,
+     "tJunctions": 0,
+     "nonFinite": 0,
+     "rootCoverageFaults": 0,
+     "unexpectedBorderLoops": 0,
+     "failures": 0,
+     "witnesses": [],
+     "duplicateCheck": "run"
+    },
+    "sections": [
+     {
+      "plane": "x=-2.2",
+      "component": 0,
+      "p95TestToRef": 0.00009258981491013582,
+      "p95RefToTest": 0.00009296658089633965,
+      "p95": 0.00009296658089633965,
+      "max": 0.00019265831415652207,
+      "samples": 2835,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.14424130362747595,
+        0.32441104603636595
+       ],
+       "faceA": 90159,
+       "faceB": 142689
+      }
+     },
+     {
+      "plane": "x=-2.2+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00019891893492336832,
+      "p95RefToTest": 0.00012141768807011314,
+      "p95": 0.00019891893492336832,
+      "max": 0.0003908104713329382,
+      "samples": 2736,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.08816724375707025,
+        -1.0045636267773852
+       ],
+       "faceA": 337408,
+       "faceB": 49936
+      }
+     },
+     {
+      "plane": "x=-1.4",
+      "component": 0,
+      "p95TestToRef": 0.0001853484078962426,
+      "p95RefToTest": 0.00010205920642010252,
+      "p95": 0.0001853484078962426,
+      "max": 0.00032817990572588514,
+      "samples": 2737,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.18469259869627658,
+        0.5586552010677119
+       ],
+       "faceA": 110647,
+       "faceB": 96461
+      }
+     },
+     {
+      "plane": "x=-1.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00010894566422480914,
+      "p95RefToTest": 0.00008602125426575745,
+      "p95": 0.00010894566422480914,
+      "max": 0.0003159492848554681,
+      "samples": 2722,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.17408263274040783,
+        -0.46478377641294816
+       ],
+       "faceA": 83234,
+       "faceB": 227579
+      }
+     },
+     {
+      "plane": "x=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.00024159589611919617,
+      "p95RefToTest": 0.00014674187463673363,
+      "p95": 0.00024159589611919617,
+      "max": 0.000419573494491359,
+      "samples": 2713,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.1779752942681028,
+        -0.3866431493646105
+       ],
+       "faceA": 68108,
+       "faceB": 236444
+      }
+     },
+     {
+      "plane": "x=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00010539908610682863,
+      "p95RefToTest": 0.0000885546398981226,
+      "p95": 0.00010539908610682863,
+      "max": 0.0003365093734946429,
+      "samples": 2702,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.14682729803155323,
+        -0.42461262720242654
+       ],
+       "faceA": 67824,
+       "faceB": 236449
+      }
+     },
+     {
+      "plane": "x=-0.3",
+      "component": 0,
+      "p95TestToRef": 0.00009609592301031165,
+      "p95RefToTest": 0.00009790180467382873,
+      "p95": 0.00009790180467382873,
+      "max": 0.0002468619375093104,
+      "samples": 2647,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.17549813070751683,
+        -0.5271829937247517
+       ],
+       "faceA": 66941,
+       "faceB": 304004
+      }
+     },
+     {
+      "plane": "x=-0.3+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00010031583031861827,
+      "p95RefToTest": 0.0000993168886789305,
+      "p95": 0.00010031583031861827,
+      "max": 0.00023379688739398784,
+      "samples": 2245,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.18357017768813302,
+        -0.402229184559813
+       ],
+       "faceA": 35348,
+       "faceB": 244808
+      }
+     },
+     {
+      "plane": "x=1.8",
+      "component": 1,
+      "p95TestToRef": 0.00010531710188761515,
+      "p95RefToTest": 0.00010503766735770258,
+      "p95": 0.00010531710188761515,
+      "max": 0.00012138011414913358,
+      "samples": 2848,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.09990374922558594,
+        -0.58875
+       ],
+       "faceA": 515544,
+       "faceB": 125
+      }
+     },
+     {
+      "plane": "x=1.8",
+      "component": 2,
+      "p95TestToRef": 0.00009248252557096762,
+      "p95RefToTest": 0.00009251392266089796,
+      "p95": 0.00009251392266089796,
+      "max": 0.00010168199130500413,
+      "samples": 764,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.08070269613508642,
+        0.642500000116211
+       ],
+       "faceA": 991016,
+       "faceB": 53956
+      }
+     },
+     {
+      "plane": "x=1.8",
+      "component": 3,
+      "p95TestToRef": 0.00011171327434863228,
+      "p95RefToTest": 0.00011228321623848892,
+      "p95": 0.00011228321623848892,
+      "max": 0.00012377147483282668,
+      "samples": 929,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.032147791345245966,
+        1.0020833334963632
+       ],
+       "faceA": 1007385,
+       "faceB": 245
+      }
+     },
+     {
+      "plane": "x=1.8+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.00010626994402594007,
+      "p95RefToTest": 0.00010525601601532597,
+      "p95": 0.00010626994402594007,
+      "max": 0.00012138011414913685,
+      "samples": 2876,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.09990374922558594,
+        -0.58875
+       ],
+       "faceA": 515524,
+       "faceB": 125
+      }
+     },
+     {
+      "plane": "x=1.8+0.0041",
+      "component": 2,
+      "p95TestToRef": 0.00010195208218817017,
+      "p95RefToTest": 0.00010210519158036347,
+      "p95": 0.00010210519158036347,
+      "max": 0.00011113226099161709,
+      "samples": 940,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.08080062263079561,
+        0.6425000001162109
+       ],
+       "faceA": 990996,
+       "faceB": 53956
+      }
+     },
+     {
+      "plane": "x=1.8+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.00011241202623280969,
+      "p95RefToTest": 0.00011250252666876071,
+      "p95": 0.00011250252666876071,
+      "max": 0.0001212934250328953,
+      "samples": 926,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.032216098044653856,
+        1.0020833334963632
+       ],
+       "faceA": 1007278,
+       "faceB": 245
+      }
+     },
+     {
+      "plane": "x=2.1",
+      "component": 1,
+      "p95TestToRef": 0.0001052920413138781,
+      "p95RefToTest": 0.00010503766735770038,
+      "p95": 0.0001052920413138781,
+      "max": 0.00012138011414915156,
+      "samples": 2252,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.09990374922558597,
+        -1.0612499999999998
+       ],
+       "faceA": 733588,
+       "faceB": 3542
+      }
+     },
+     {
+      "plane": "x=2.1",
+      "component": 2,
+      "p95TestToRef": 0.00009139066029446398,
+      "p95RefToTest": 0.00009794471710298108,
+      "p95": 0.00009794471710298108,
+      "max": 0.00013078770791977528,
+      "samples": 963,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.10458714270577987,
+        0.943694905310353
+       ],
+       "faceA": 974783,
+       "faceB": 52598
+      }
+     },
+     {
+      "plane": "x=2.1",
+      "component": 3,
+      "p95TestToRef": 0.0001157850576650687,
+      "p95RefToTest": 0.0001156655823542319,
+      "p95": 0.0001157850576650687,
+      "max": 0.00012038105821987532,
+      "samples": 932,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.03202546693129682,
+        1.0750000001162108
+       ],
+       "faceA": 1012118,
+       "faceB": 48293
+      }
+     },
+     {
+      "plane": "x=2.1+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.00010574660565227162,
+      "p95RefToTest": 0.00010503766735769764,
+      "p95": 0.00010574660565227162,
+      "max": 0.00012138011414914808,
+      "samples": 2218,
+      "chains": [
+       2,
+       2
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.09990374922558595,
+        -1.06125
+       ],
+       "faceA": 733590,
+       "faceB": 3542
+      }
+     },
+     {
+      "plane": "x=2.1+0.0041",
+      "component": 2,
+      "p95TestToRef": 0.00009450382679353323,
+      "p95RefToTest": 0.00009538314864832807,
+      "p95": 0.00009538314864832807,
+      "max": 0.00011986366076540554,
+      "samples": 949,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        0.09311598030525946,
+        0.9024797202853124
+       ],
+       "faceA": 17251,
+       "faceB": 973503
+      }
+     },
+     {
+      "plane": "x=2.1+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.0001238693978351993,
+      "p95RefToTest": 0.00012424274984736873,
+      "p95": 0.00012424274984736873,
+      "max": 0.00013021908225292202,
+      "samples": 926,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        0.031255632352532606,
+        1.106250000090042
+       ],
+       "faceA": 1008220,
+       "faceB": 33422
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 0,
+      "p95TestToRef": 0.00011426251883080176,
+      "p95RefToTest": 0.0001132177417448069,
+      "p95": 0.00011426251883080176,
+      "max": 0.0001679502687391793,
+      "samples": 3586,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.06078318248183514,
+        -0.28471611599275004
+       ],
+       "faceA": 53288,
+       "faceB": 115018
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 2,
+      "p95TestToRef": 0.00010921509266743567,
+      "p95RefToTest": 0.00010954037316741995,
+      "p95": 0.00010954037316741995,
+      "max": 0.00013162038020158256,
+      "samples": 716,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.09161333627274716,
+        -2.101766038507416
+       ],
+       "faceA": 17251,
+       "faceB": 973502
+      }
+     },
+     {
+      "plane": "y=-0.9",
+      "component": 3,
+      "p95TestToRef": 0.00011157739882870676,
+      "p95RefToTest": 0.0001116419770854942,
+      "p95": 0.0001116419770854942,
+      "max": 0.00011362520523095358,
+      "samples": 720,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.03238412622232211,
+        -1.7421875000000002
+       ],
+       "faceA": 1005731,
+       "faceB": 109829
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00011694253326275995,
+      "p95RefToTest": 0.00011563414209624045,
+      "p95": 0.00011694253326275995,
+      "max": 0.0002954346215308236,
+      "samples": 3070,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.19034056141810438,
+        0.9293783347039564
+       ],
+       "faceA": 42803,
+       "faceB": 102591
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 2,
+      "p95TestToRef": 0.00011457614655475646,
+      "p95RefToTest": 0.0001152251945245165,
+      "p95": 0.0001152251945245165,
+      "max": 0.00012404978023861378,
+      "samples": 931,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.08855288822005956,
+        -2.1732625987915624
+       ],
+       "faceA": 972143,
+       "faceB": 13649
+      }
+     },
+     {
+      "plane": "y=-0.9+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.00010686769430607705,
+      "p95RefToTest": 0.00010696079521101305,
+      "p95": 0.00010696079521101305,
+      "max": 0.00010882820315213542,
+      "samples": 698,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.03241040350917672,
+        -1.7421875
+       ],
+       "faceA": 1005741,
+       "faceB": 109829
+      }
+     },
+     {
+      "plane": "y=-0.4",
+      "component": 0,
+      "p95TestToRef": 0.00010869419126293821,
+      "p95RefToTest": 0.0001086005922707232,
+      "p95": 0.00010869419126293821,
+      "max": 0.0002177264434643004,
+      "samples": 3699,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.050201285333379024,
+        -0.7058552808900516
+       ],
+       "faceA": 92918,
+       "faceB": 189412
+      }
+     },
+     {
+      "plane": "y=-0.4",
+      "component": 3,
+      "p95TestToRef": 0.00011377506125528191,
+      "p95RefToTest": 0.00011382570258801103,
+      "p95": 0.00011382570258801103,
+      "max": 0.00012735299288383248,
+      "samples": 713,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.015868457953634493,
+        -2.3374999999999995
+       ],
+       "faceA": 1069761,
+       "faceB": 79112
+      }
+     },
+     {
+      "plane": "y=-0.4+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00017083692742990187,
+      "p95RefToTest": 0.0001620299626711323,
+      "p95": 0.00017083692742990187,
+      "max": 0.00030490037100031097,
+      "samples": 3246,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.22228344730776647,
+        1.5496140057700312
+       ],
+       "faceA": 149310,
+       "faceB": 74752
+      }
+     },
+     {
+      "plane": "y=-0.4+0.0041",
+      "component": 3,
+      "p95TestToRef": 0.00011406569670774918,
+      "p95RefToTest": 0.00011356228346714323,
+      "p95": 0.00011406569670774918,
+      "max": 0.00012396823909445126,
+      "samples": 696,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.015652730732565474,
+        -2.3374999999999995
+       ],
+       "faceA": 1069766,
+       "faceB": 79112
+      }
+     },
+     {
+      "plane": "y=0.1",
+      "component": 0,
+      "p95TestToRef": 0.00011433232258486988,
+      "p95RefToTest": 0.00011351817205911397,
+      "p95": 0.00011433232258486988,
+      "max": 0.00033090801933390095,
+      "samples": 3547,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.17633813156596745,
+        -0.1708664163708056
+       ],
+       "faceA": 87700,
+       "faceB": 245899
+      }
+     },
+     {
+      "plane": "y=0.1+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.0001153140856683073,
+      "p95RefToTest": 0.00011362135786543644,
+      "p95": 0.0001153140856683073,
+      "max": 0.0003505102495863021,
+      "samples": 2996,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.17614347406523093,
+        -0.17085256370748975
+       ],
+       "faceA": 80600,
+       "faceB": 245897
+      }
+     },
+     {
+      "plane": "y=0.6",
+      "component": 0,
+      "p95TestToRef": 0.00010700409957259554,
+      "p95RefToTest": 0.00010702471053884884,
+      "p95": 0.00010702471053884884,
+      "max": 0.0003804623232371897,
+      "samples": 3641,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "test->ref",
+       "uv": [
+        -0.1558155224975109,
+        -0.11003689399232613
+       ],
+       "faceA": 27768,
+       "faceB": 315595
+      }
+     },
+     {
+      "plane": "y=0.6",
+      "component": 1,
+      "p95TestToRef": 0.0001083080061912779,
+      "p95RefToTest": 0.00010830800619127112,
+      "p95": 0.0001083080061912779,
+      "max": 0.00010830800619129888,
+      "samples": 2592,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.10053161482389962,
+        -1.529625027974447
+       ],
+       "faceA": 507805,
+       "faceB": 123
+      }
+     },
+     {
+      "plane": "y=0.6+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00011569789080774932,
+      "p95RefToTest": 0.0001101436012305737,
+      "p95": 0.00011569789080774932,
+      "max": 0.0005235692461045254,
+      "samples": 3038,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.15373520785383415,
+        -0.09171408504348184
+       ],
+       "faceA": 315561,
+       "faceB": 114204
+      }
+     },
+     {
+      "plane": "y=0.6+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.00009679345200438407,
+      "p95RefToTest": 0.00009679345200437617,
+      "p95": 0.00009679345200438407,
+      "max": 0.0001106292253108141,
+      "samples": 2432,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.08564041147928483,
+        -2.289999785719193
+       ],
+       "faceA": 532380,
+       "faceB": 11159
+      }
+     },
+     {
+      "plane": "y=0.9",
+      "component": 0,
+      "p95TestToRef": 0.00012512554987317035,
+      "p95RefToTest": 0.00011574023501783756,
+      "p95": 0.00012512554987317035,
+      "max": 0.0004744283242676724,
+      "samples": 3630,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.08222305037314982,
+        2.5201208778462645
+       ],
+       "faceA": 264279,
+       "faceB": 22411
+      }
+     },
+     {
+      "plane": "y=0.9",
+      "component": 1,
+      "p95TestToRef": 0.00005567715437823639,
+      "p95RefToTest": 0.00005426453165601872,
+      "p95": 0.00005567715437823639,
+      "max": 0.00011214751679540323,
+      "samples": 2742,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.08867385229569648,
+        -2.308208726614103
+       ],
+       "faceA": 638114,
+       "faceB": 4253
+      }
+     },
+     {
+      "plane": "y=0.9+0.0041",
+      "component": 0,
+      "p95TestToRef": 0.00012652431749244768,
+      "p95RefToTest": 0.00011711636320365825,
+      "p95": 0.00012652431749244768,
+      "max": 0.0004430347142359603,
+      "samples": 3093,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.11225671659667175,
+        2.124561723929893
+       ],
+       "faceA": 276458,
+       "faceB": 115028
+      }
+     },
+     {
+      "plane": "y=0.9+0.0041",
+      "component": 1,
+      "p95TestToRef": 0.00007061111394552803,
+      "p95RefToTest": 0.00006926363451065144,
+      "p95": 0.00007061111394552803,
+      "max": 0.00011136799498611557,
+      "samples": 2724,
+      "chains": [
+       1,
+       1
+      ],
+      "witness": {
+       "dir": "ref->test",
+       "uv": [
+        -0.08858659382670861,
+        -2.3082086889855065
+       ],
+       "faceA": 638158,
+       "faceB": 12439
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "summary": {
+  "passed": 35,
+  "failed": 0,
+  "unverified": 1,
+  "seconds": 71.2
+ }
+}

@@ -1,0 +1,1 @@
+{ poses: 282, diff: 0, statusDiff: 0, refusedBoth: 0, refusedOne: 0 }

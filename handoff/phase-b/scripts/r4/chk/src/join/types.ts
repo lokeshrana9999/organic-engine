@@ -1,0 +1,34 @@
+// What every way of joining two parts must look like, so one test can judge them all (plan D12, D13).
+// Types only. A method never says "valid": test/joint/judge.ts and the checker do that.
+import type { Carrier, Issue, JoinDeclaration, Mesh, Refusal } from '../contract/types.ts';
+
+/** One side of a join. */
+export interface JoinPart {
+  /** Closed mesh with addresses. It reaches into the other side; what ends up inside is dropped. */
+  mesh: Mesh;
+  /** The exact shape behind the mesh, for placing new points on it. Absent when the side is itself a joined mesh. */
+  carrier?: Carrier;
+}
+
+export interface JoinInput {
+  /** The side that is grown from, such as the stem. Its mesh holds the part `join.a`. */
+  a: JoinPart;
+  /** The side that grows out of it, such as the branch or leaf. Its mesh holds the part `join.b`. */
+  b: JoinPart;
+  /** `radius` bounds the blend: it may change the surface up to that far from where the exact shapes cross. */
+  join: JoinDeclaration;
+  /** Edge length in mm that both meshes were made with. The joined mesh may be finer near the join. */
+  edge: number;
+}
+
+/**
+ * One closed surface holding every part of both sides, or every reason there is none. Points off the
+ * exact shapes carry NO_CHART; all others keep a true address. The input is left untouched.
+ */
+export type JoinResult = { status: 'ok'; mesh: Mesh; issues: Issue[] } | (Refusal & { mesh?: undefined });
+
+export interface JoinMethod {
+  name: string;
+  /** The same input gives the same bytes. May be async only because a WebAssembly library has to load. */
+  join(input: JoinInput): JoinResult | Promise<JoinResult>;
+}

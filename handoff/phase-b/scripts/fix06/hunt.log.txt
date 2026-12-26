@@ -1,0 +1,20 @@
+{
+  N: 150,
+  refused: 0,
+  ok: 45,
+  wrong: 0,
+  worst: -0.018410935859298563,
+  open: 11,
+  slowMs: 864.7947999999997
+} {
+  'ok ': 45,
+  'numerical-failure clip-between-stations': 27,
+  'infeasible overstretched': 21,
+  'infeasible support-clip': 11,
+  'unverified lattice-too-coarse': 5,
+  'unverified check-incomplete': 6,
+  'infeasible margin-clip': 10,
+  'infeasible margin-blocked': 18,
+  'infeasible bend-too-tight': 6,
+  'infeasible approach-too-short': 1
+}

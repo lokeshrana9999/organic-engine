@@ -1,0 +1,3 @@
+# easy 9 cubic f/r 0.45 R/r 1.96 lean 80 declared 2.20; exact normal turns 2.643,0.874,0.088,0.009 deg over .03,.01,.001,.0001 f; least bend radius 0.65 f; smooth
+# easy 10 cubic f/r 0.65 R/r 1.26 lean 90 declared 2.20; exact normal turns 2.371,0.796,0.080,0.008 deg over .03,.01,.001,.0001 f; least bend radius 0.72 f; smooth
+# easy 11 cubic f/r 1 R/r 1.93 lean 87 declared 2.20; exact normal turns 2.191,0.738,0.074,0.007 deg over .03,.01,.001,.0001 f; least bend radius 0.77 f; smooth

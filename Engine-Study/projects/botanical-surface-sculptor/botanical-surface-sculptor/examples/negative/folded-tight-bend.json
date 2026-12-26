@@ -1,0 +1,168 @@
+{
+ "schema": "bss/preset@1",
+ "name": "Folded on a tight bend",
+ "description": "A 3 mm ridge on a bend of 1.8 mm radius passes the focal line. Must be blocked.",
+ "expected": {
+  "status": "infeasible",
+  "code": "FOLDED"
+ },
+ "fixture": {
+  "schema": "bss/fixture@1",
+  "id": "patch-tight",
+  "name": "Tightly bent patch",
+  "kind": "patch",
+  "form": {
+   "length": 8,
+   "widthLeft": 8,
+   "widthRight": 8,
+   "bendAngle": 0,
+   "bendDirection": 0
+  },
+  "outline": {
+   "left": {
+    "width": [
+     [0, 1],
+     [1, 1]
+    ],
+    "sweep": [
+     [0, 0],
+     [1, 0]
+    ]
+   },
+   "right": {
+    "width": [
+     [0, 1],
+     [1, 1]
+    ],
+    "sweep": [
+     [0, 0],
+     [1, 0]
+    ]
+   }
+  },
+  "stem": null,
+  "landmarks": [
+   {
+    "id": "start",
+    "name": "Start",
+    "color": "#7a4b2a",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 0,
+     "v": 0
+    }
+   },
+   {
+    "id": "end",
+    "name": "End",
+    "color": "#d1495b",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 1,
+     "v": 0
+    }
+   },
+   {
+    "id": "centre",
+    "name": "Centre",
+    "color": "#edae49",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 0.5,
+     "v": 0
+    }
+   },
+   {
+    "id": "left",
+    "name": "Left edge",
+    "color": "#66a182",
+    "address": {
+     "region": "blade",
+     "side": "L",
+     "u": 0.5,
+     "v": 1
+    }
+   },
+   {
+    "id": "right",
+    "name": "Right edge",
+    "color": "#2e86ab",
+    "address": {
+     "region": "blade",
+     "side": "R",
+     "u": 0.5,
+     "v": -1
+    }
+   }
+  ],
+  "sampling": {
+   "spacing": 1,
+   "refine": true,
+   "maxVertices": 120000,
+   "scale": 1,
+   "samplesAcross": 12
+  }
+ },
+ "request": {
+  "schema": "bss/request@1",
+  "form": {
+   "length": 8,
+   "widthLeft": 8,
+   "widthRight": 8,
+   "bendAngle": 250,
+   "bendDirection": 0
+  },
+  "layers": [
+   {
+    "id": "ridge",
+    "type": "strokes",
+    "name": "Excessive ridge",
+    "visible": true,
+    "solo": false,
+    "seed": 1,
+    "blend": "add",
+    "carrier": "geometry",
+    "direction": 0,
+    "extent": 1,
+    "strength": 1,
+    "lock": "count",
+    "mask": {
+     "sides": [
+      "L",
+      "R"
+     ],
+     "uRange": [0, 1],
+     "vRange": [0, 1],
+     "feather": 0.05,
+     "marginFade": 0
+    },
+    "params": {
+     "strokes": [
+      {
+       "id": "S01",
+       "points": [
+        [0.5, -0.6],
+        [0.5, 0.6]
+       ],
+       "radius": 3,
+       "height": 3
+      }
+     ]
+    }
+   }
+  ],
+  "sampling": {
+   "spacing": 1,
+   "refine": true,
+   "maxVertices": 120000,
+   "scale": 1,
+   "samplesAcross": 12
+  },
+  "checks": {
+   "selfIntersection": true
+  }
+ }
+}

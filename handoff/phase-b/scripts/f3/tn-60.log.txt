@@ -1,0 +1,9 @@
+now {
+  asked: 1800,
+  none: 5,
+  too: 0,
+  most: 0,
+  wrongSide: 0,
+  short: 1,
+  microseconds: 94.82150000005025
+} kind: asked, none, too far, wrong side, too near {"ring":[300,2,0,0,1],"rings":[300,1,0,0,0],"groove":[300,2,0,0,0],"wavy":[300,0,0,0,0],"oval":[300,0,0,0,0],"smooth":[300,0,0,0,0]}

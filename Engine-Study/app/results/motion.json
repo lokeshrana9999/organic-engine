@@ -1,0 +1,3784 @@
+{
+ "deployment 0 to 1, rest": {
+  "steps": 100,
+  "certified": 100,
+  "fault": 0,
+  "unresolved": 0,
+  "largestMove": 26.7423,
+  "open": []
+ },
+ "deployment 0 to 1, narrow": {
+  "steps": 60,
+  "certified": 60,
+  "fault": 0,
+  "unresolved": 0,
+  "largestMove": 43.3413,
+  "open": []
+ },
+ "deployment 0 to 1, wide": {
+  "steps": 60,
+  "certified": 57,
+  "fault": 3,
+  "unresolved": 0,
+  "largestMove": 38.7452,
+  "open": [
+   {
+    "i": 12,
+    "verdict": "fault",
+    "first": {
+     "t0": 0.6021480560302734,
+     "t1": 1,
+     "state": "crossing",
+     "code": "transversal",
+     "codes": {
+      "transversal": 23
+     },
+     "pairs": 23,
+     "witnesses": [
+      {
+       "triangles": [
+        24283,
+        76476
+       ],
+       "point": [
+        16.95886855466834,
+        -37.43297274043616,
+        134.15333081628822
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.6021490097045898
+      },
+      {
+       "triangles": [
+        24283,
+        76479
+       ],
+       "point": [
+        16.543289505886154,
+        -37.41963597474005,
+        134.5066814576457
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.6021490097045898
+      },
+      {
+       "triangles": [
+        24554,
+        76476
+       ],
+       "point": [
+        17.638320950561848,
+        -37.32458080101676,
+        134.6057234531487
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.6021490097045898
+      },
+      {
+       "triangles": [
+        24554,
+        76479
+       ],
+       "point": [
+        17.222741901779663,
+        -37.31124403532065,
+        134.95907409450618
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.6021490097045898
+      },
+      {
+       "triangles": [
+        24555,
+        76476
+       ],
+       "point": [
+        17.436436432854673,
+        -37.5465496625678,
+        133.75622475604533
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.6813278198242188
+      },
+      {
+       "triangles": [
+        24555,
+        76479
+       ],
+       "point": [
+        17.02085738407249,
+        -37.53321289687169,
+        134.1095753974028
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.6813278198242188
+      },
+      {
+       "triangles": [
+        24555,
+        76412
+       ],
+       "point": [
+        18.746204708333913,
+        -37.54210229856653,
+        133.7616133365107
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.7027835845947266
+      },
+      {
+       "triangles": [
+        24555,
+        76413
+       ],
+       "point": [
+        18.15578631143473,
+        -37.301245939638356,
+        133.59040725516456
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0.7027835845947266
+      }
+     ]
+    }
+   },
+   {
+    "i": 13,
+    "verdict": "fault",
+    "first": {
+     "t0": 0,
+     "t1": 1,
+     "state": "crossing",
+     "code": "transversal",
+     "codes": {
+      "transversal": 43
+     },
+     "pairs": 43,
+     "witnesses": [
+      {
+       "triangles": [
+        24011,
+        76476
+       ],
+       "point": [
+        17.325806769793882,
+        -37.273835971234796,
+        134.72375562814872
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24011,
+        76479
+       ],
+       "point": [
+        16.9102277210117,
+        -37.26049920553869,
+        135.0771062695062
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24282,
+        76476
+       ],
+       "point": [
+        17.95457537892698,
+        -37.0433959984915,
+        135.26257732693477
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24282,
+        76479
+       ],
+       "point": [
+        17.538996330144798,
+        -37.03005923279539,
+        135.61592796829225
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24283,
+        76413
+       ],
+       "point": [
+        18.27120889838359,
+        -36.99261881510615,
+        134.19737562708252
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24283,
+        76415
+       ],
+       "point": [
+        18.42013857701652,
+        -37.239924550458376,
+        134.72384300463003
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24283,
+        76476
+       ],
+       "point": [
+        17.583854182276642,
+        -37.22771809519243,
+        134.3739509610212
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24283,
+        76478
+       ],
+       "point": [
+        17.414141131335157,
+        -36.9857314258341,
+        134.90598756464138
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      }
+     ]
+    }
+   },
+   {
+    "i": 14,
+    "verdict": "fault",
+    "first": {
+     "t0": 0,
+     "t1": 0.33346080780029297,
+     "state": "crossing",
+     "code": "transversal",
+     "codes": {
+      "transversal": 28
+     },
+     "pairs": 28,
+     "witnesses": [
+      {
+       "triangles": [
+        24008,
+        76412
+       ],
+       "point": [
+        19.078088319499614,
+        -37.57886096160529,
+        133.79610416003547
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24008,
+        76415
+       ],
+       "point": [
+        18.636599601233357,
+        -37.585310338029345,
+        134.15136545623685
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24009,
+        76412
+       ],
+       "point": [
+        18.629946207434077,
+        -37.71785550718626,
+        132.95063528740573
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24009,
+        76415
+       ],
+       "point": [
+        18.18845748916782,
+        -37.724304883610316,
+        133.3058965836071
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24280,
+        76412
+       ],
+       "point": [
+        19.263332631846705,
+        -37.48714373094738,
+        133.48729700760646
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24280,
+        76415
+       ],
+       "point": [
+        18.82184391358045,
+        -37.49359310737144,
+        133.84255830380783
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24283,
+        76351
+       ],
+       "point": [
+        21.238193747917602,
+        -37.122145432817575,
+        135.22411738504024
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      },
+      {
+       "triangles": [
+        24283,
+        76412
+       ],
+       "point": [
+        20.362208301120393,
+        -37.14821816889027,
+        134.87234498583348
+       ],
+       "state": "crossing",
+       "code": "transversal",
+       "materials": [
+        24,
+        34
+       ],
+       "t": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "deployment 0 to 1, right-lift": {
+  "steps": 60,
+  "certified": 60,
+  "fault": 0,
+  "unresolved": 0,
+  "largestMove": 42.039,
+  "open": []
+ },
+ "spread 3 to 38, closed": {
+  "steps": 18,
+  "certified": 8,
+  "fault": 0,
+  "unresolved": 10,
+  "largestMove": 5.0816,
+  "open": [
+   {
+    "i": 3,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.2907741069793701,
+     "t1": 0.2907745838165283,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22862,
+        22953
+       ],
+       "point": [
+        15.209298476301678,
+        -39.82101941577426,
+        197.833008641464
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.2907743453979492
+      },
+      {
+       "triangles": [
+        22863,
+        22952
+       ],
+       "point": [
+        15.209298476301678,
+        -39.82101941577426,
+        197.833008641464
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.2907743453979492
+      },
+      {
+       "triangles": [
+        22863,
+        23224
+       ],
+       "point": [
+        15.140280353964567,
+        -38.92020341385366,
+        197.4233601368122
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.2907743453979492
+      },
+      {
+       "triangles": [
+        22953,
+        23134
+       ],
+       "point": [
+        15.398086384289087,
+        -37.34718868689148,
+        200.6752176356004
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.2907743453979492
+      },
+      {
+       "triangles": [
+        23134,
+        23225
+       ],
+       "point": [
+        15.140280353964567,
+        -38.92020341385366,
+        197.4233601368122
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.2907743453979492
+      },
+      {
+       "triangles": [
+        23135,
+        23224
+       ],
+       "point": [
+        15.140280353964567,
+        -38.92020341385366,
+        197.4233601368122
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.2907743453979492
+      },
+      {
+       "triangles": [
+        23135,
+        23496
+       ],
+       "point": [
+        15.071262231627454,
+        -38.01938741193307,
+        197.01371163216032
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.2907743453979492
+      },
+      {
+       "triangles": [
+        23225,
+        23406
+       ],
+       "point": [
+        15.326097602813139,
+        -36.46464025378139,
+        200.22804897980222
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.2907743453979492
+      }
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.38537096977233887,
+     "t1": 0.38537144660949707,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 2
+     },
+     "pairs": 2,
+     "witnesses": [
+      {
+       "triangles": [
+        22879,
+        22934
+       ],
+       "point": [
+        9.602351850900591,
+        -46.70455648964352,
+        175.7556137176669
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.38537120819091797
+      },
+      {
+       "triangles": [
+        22880,
+        22937
+       ],
+       "point": [
+        9.602351850900591,
+        -46.70455648964352,
+        175.7556137176669
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.38537120819091797
+      }
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.6120803356170654,
+     "t1": 0.6120808124542236,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22728,
+        22815
+       ],
+       "point": [
+        -14.796548149052256,
+        41.20570454099605,
+        190.95075742206004
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.6120805740356445
+      },
+      {
+       "triangles": [
+        22729,
+        22814
+       ],
+       "point": [
+        -14.796548149052256,
+        41.20570454099605,
+        190.95075742206004
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.6120805740356445
+      },
+      {
+       "triangles": [
+        22729,
+        23086
+       ],
+       "point": [
+        -14.73340233741758,
+        40.28141604565447,
+        190.59613618622728
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.6120805740356445
+      },
+      {
+       "triangles": [
+        22815,
+        23000
+       ],
+       "point": [
+        -15.133507014372187,
+        38.932376271286714,
+        193.90510861448212
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.6120805740356445
+      },
+      {
+       "triangles": [
+        23000,
+        23087
+       ],
+       "point": [
+        -14.73340233741758,
+        40.28141604565447,
+        190.59613618622728
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.6120805740356445
+      },
+      {
+       "triangles": [
+        23001,
+        23086
+       ],
+       "point": [
+        -14.73340233741758,
+        40.28141604565447,
+        190.59613618622728
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.6120805740356445
+      },
+      {
+       "triangles": [
+        23001,
+        23358
+       ],
+       "point": [
+        -14.670256525782904,
+        39.35712755031289,
+        190.24151495039453
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.6120805740356445
+      },
+      {
+       "triangles": [
+        23087,
+        23272
+       ],
+       "point": [
+        -15.067027276778514,
+        38.019387411933074,
+        193.52290628717884
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.6120805740356445
+      }
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.07091403007507324,
+     "t1": 0.07091450691223145,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22730,
+        22813
+       ],
+       "point": [
+        -14.2684414943396,
+        42.38372610458231,
+        183.75575128684906
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.07091426849365234
+      },
+      {
+       "triangles": [
+        22731,
+        22812
+       ],
+       "point": [
+        -14.2684414943396,
+        42.38372610458231,
+        183.75575128684906
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.07091426849365234
+      },
+      {
+       "triangles": [
+        22731,
+        23084
+       ],
+       "point": [
+        -14.210226027830569,
+        41.44663190521411,
+        183.43555180182994
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.07091426849365234
+      },
+      {
+       "triangles": [
+        22813,
+        23002
+       ],
+       "point": [
+        -14.729276481778395,
+        40.28713505560241,
+        186.64642537444865
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.07091426849365234
+      },
+      {
+       "triangles": [
+        23002,
+        23085
+       ],
+       "point": [
+        -14.210226027830569,
+        41.44663190521411,
+        183.43555180182994
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.07091426849365234
+      },
+      {
+       "triangles": [
+        23003,
+        23084
+       ],
+       "point": [
+        -14.210226027830569,
+        41.44663190521411,
+        183.43555180182994
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.07091426849365234
+      },
+      {
+       "triangles": [
+        23003,
+        23356
+       ],
+       "point": [
+        -14.152010561321534,
+        40.509537705845915,
+        183.11535231681083
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.07091426849365234
+      },
+      {
+       "triangles": [
+        23085,
+        23274
+       ],
+       "point": [
+        -14.66791235758402,
+        39.35712755031289,
+        186.30674614461887
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.07091426849365234
+      }
+     ]
+    }
+   },
+   {
+    "i": 10,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.7233250141143799,
+     "t1": 0.7233254909515381,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22732,
+        22811
+       ],
+       "point": [
+        -13.817986508079763,
+        43.13944781236702,
+        178.16604972995478
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.723325252532959
+      },
+      {
+       "triangles": [
+        22733,
+        22810
+       ],
+       "point": [
+        -13.817986508079763,
+        43.13944781236702,
+        178.16604972995478
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.723325252532959
+      },
+      {
+       "triangles": [
+        22733,
+        23082
+       ],
+       "point": [
+        -13.764315686591639,
+        42.1939638916823,
+        177.87068507681244
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.723325252532959
+      },
+      {
+       "triangles": [
+        22811,
+        23004
+       ],
+       "point": [
+        -14.208316886474268,
+        41.44932231500664,
+        180.11439121893596
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.723325252532959
+      },
+      {
+       "triangles": [
+        23004,
+        23083
+       ],
+       "point": [
+        -13.764315686591639,
+        42.1939638916823,
+        177.87068507681244
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.723325252532959
+      },
+      {
+       "triangles": [
+        23005,
+        23082
+       ],
+       "point": [
+        -13.764315686591639,
+        42.1939638916823,
+        177.87068507681244
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.723325252532959
+      },
+      {
+       "triangles": [
+        23005,
+        23354
+       ],
+       "point": [
+        -13.710644865103518,
+        41.24847997099759,
+        177.57532042367012
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.723325252532959
+      },
+      {
+       "triangles": [
+        23083,
+        23276
+       ],
+       "point": [
+        -14.151269788193202,
+        40.509537705845915,
+        179.80196582141167
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.723325252532959
+      }
+     ]
+    }
+   },
+   {
+    "i": 12,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.044603586196899414,
+     "t1": 0.04460406303405762,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22734,
+        22809
+       ],
+       "point": [
+        -13.20799533968839,
+        43.88566428987319,
+        172.80039369885358
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.044603824615478516
+      },
+      {
+       "triangles": [
+        22735,
+        22808
+       ],
+       "point": [
+        -13.20799533968839,
+        43.88566428987319,
+        172.80039369885358
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.044603824615478516
+      },
+      {
+       "triangles": [
+        22735,
+        23080
+       ],
+       "point": [
+        -13.158422186386778,
+        42.934650495889024,
+        172.52258298248702
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.044603824615478516
+      },
+      {
+       "triangles": [
+        22809,
+        23006
+       ],
+       "point": [
+        -13.763289581999066,
+        42.195545516086554,
+        174.88072372818945
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.044603824615478516
+      },
+      {
+       "triangles": [
+        23006,
+        23081
+       ],
+       "point": [
+        -13.158422186386778,
+        42.934650495889024,
+        172.52258298248702
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.044603824615478516
+      },
+      {
+       "triangles": [
+        23007,
+        23080
+       ],
+       "point": [
+        -13.158422186386778,
+        42.934650495889024,
+        172.52258298248702
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.044603824615478516
+      },
+      {
+       "triangles": [
+        23007,
+        23352
+       ],
+       "point": [
+        -13.108849033085166,
+        41.98363670190485,
+        172.24477226612046
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.044603824615478516
+      },
+      {
+       "triangles": [
+        23081,
+        23278
+       ],
+       "point": [
+        -13.710483101581469,
+        41.24847997099759,
+        174.59030731627863
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.044603824615478516
+      }
+     ]
+    }
+   },
+   {
+    "i": 13,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.34183287620544434,
+     "t1": 0.34183335304260254,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22736,
+        22807
+       ],
+       "point": [
+        -12.45925510998504,
+        44.61892883379832,
+        167.05887485785948
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.34183311462402344
+      },
+      {
+       "triangles": [
+        22737,
+        22806
+       ],
+       "point": [
+        -12.45925510998504,
+        44.61892883379832,
+        167.05887485785948
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.34183311462402344
+      },
+      {
+       "triangles": [
+        22737,
+        23078
+       ],
+       "point": [
+        -12.414144330302594,
+        43.663152802487375,
+        166.7971124841102
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.34183311462402344
+      },
+      {
+       "triangles": [
+        22807,
+        23008
+       ],
+       "point": [
+        -13.157836877599113,
+        42.93586123052904,
+        169.25659967244428
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.34183311462402344
+      },
+      {
+       "triangles": [
+        23008,
+        23079
+       ],
+       "point": [
+        -12.414144330302594,
+        43.663152802487375,
+        166.7971124841102
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.34183311462402344
+      },
+      {
+       "triangles": [
+        23009,
+        23078
+       ],
+       "point": [
+        -12.414144330302594,
+        43.663152802487375,
+        166.7971124841102
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.34183311462402344
+      },
+      {
+       "triangles": [
+        23009,
+        23350
+       ],
+       "point": [
+        -12.369033550620147,
+        42.70737677117643,
+        166.5353501103609
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.34183311462402344
+      },
+      {
+       "triangles": [
+        23079,
+        23280
+       ],
+       "point": [
+        -13.109093055645328,
+        41.98363670190485,
+        168.9828221995621
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.34183311462402344
+      }
+     ]
+    }
+   },
+   {
+    "i": 14,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.01255345344543457,
+     "t1": 0.012553930282592773,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 2
+     },
+     "pairs": 2,
+     "witnesses": [
+      {
+       "triangles": [
+        23153,
+        23204
+       ],
+       "point": [
+        8.486931639121055,
+        -46.392890817954395,
+        154.45935909145118
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.012553691864013672
+      },
+      {
+       "triangles": [
+        23154,
+        23207
+       ],
+       "point": [
+        8.486931639121055,
+        -46.392890817954395,
+        154.45935909145118
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.012553691864013672
+      }
+     ]
+    }
+   },
+   {
+    "i": 16,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.3224313259124756,
+     "t1": 0.3224318027496338,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22876,
+        22939
+       ],
+       "point": [
+        10.631114717285726,
+        -46.034732988695296,
+        153.26992153156834
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.3224315643310547
+      },
+      {
+       "triangles": [
+        22877,
+        22938
+       ],
+       "point": [
+        10.631114717285726,
+        -46.034732988695296,
+        153.26992153156834
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.3224315643310547
+      },
+      {
+       "triangles": [
+        22877,
+        23210
+       ],
+       "point": [
+        10.595714733644812,
+        -45.07101017131254,
+        153.0374380120676
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.3224315643310547
+      },
+      {
+       "triangles": [
+        22939,
+        23148
+       ],
+       "point": [
+        11.552661491173701,
+        -44.37704140391974,
+        155.68820111769887
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.3224315643310547
+      },
+      {
+       "triangles": [
+        23148,
+        23211
+       ],
+       "point": [
+        10.595714733644812,
+        -45.07101017131254,
+        153.0374380120676
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.3224315643310547
+      },
+      {
+       "triangles": [
+        23149,
+        23210
+       ],
+       "point": [
+        10.595714733644812,
+        -45.07101017131254,
+        153.0374380120676
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.3224315643310547
+      },
+      {
+       "triangles": [
+        23149,
+        23482
+       ],
+       "point": [
+        10.560314750003895,
+        -44.10728735392978,
+        152.80495449256682
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.3224315643310547
+      },
+      {
+       "triangles": [
+        23211,
+        23420
+       ],
+       "point": [
+        11.513197734197112,
+        -43.4162624784303,
+        155.44446043493454
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.3224315643310547
+      }
+     ]
+    }
+   },
+   {
+    "i": 17,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.7364151477813721,
+     "t1": 0.7364156246185303,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22742,
+        22801
+       ],
+       "point": [
+        -9.598113363155322,
+        46.7112062270781,
+        145.9670986590694
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.7364153861999512
+      },
+      {
+       "triangles": [
+        22743,
+        22800
+       ],
+       "point": [
+        -9.598113363155322,
+        46.7112062270781,
+        145.9670986590694
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.7364153861999512
+      },
+      {
+       "triangles": [
+        22743,
+        23072
+       ],
+       "point": [
+        -9.567550668890224,
+        45.74428823801925,
+        145.74755532939116
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.7364153861999512
+      },
+      {
+       "triangles": [
+        22801,
+        23014
+       ],
+       "point": [
+        -10.596147759258777,
+        45.07154334734697,
+        148.48745613907562
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.7364153861999512
+      },
+      {
+       "triangles": [
+        23014,
+        23073
+       ],
+       "point": [
+        -9.567550668890224,
+        45.74428823801925,
+        145.74755532939116
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.7364153861999512
+      },
+      {
+       "triangles": [
+        23015,
+        23072
+       ],
+       "point": [
+        -9.567550668890224,
+        45.74428823801925,
+        145.74755532939116
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.7364153861999512
+      },
+      {
+       "triangles": [
+        23015,
+        23344
+       ],
+       "point": [
+        -9.536987974625127,
+        44.777370248960395,
+        145.52801199971293
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.7364153861999512
+      },
+      {
+       "triangles": [
+        23073,
+        23286
+       ],
+       "point": [
+        -10.561517050189227,
+        44.107287353929785,
+        148.25707692098766
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.7364153861999512
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "stride -20 to 20, closed": {
+  "steps": 20,
+  "certified": 11,
+  "fault": 0,
+  "unresolved": 9,
+  "largestMove": 10.3441,
+  "open": [
+   {
+    "i": 3,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.4960615634918213,
+     "t1": 0.4960620403289795,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22768,
+        22775
+       ],
+       "point": [
+        0.04678062196353406,
+        51.12245467490162,
+        133.25284181959853
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4960618019104004
+      },
+      {
+       "triangles": [
+        22769,
+        22774
+       ],
+       "point": [
+        0.04678062196353406,
+        51.12245467490162,
+        133.25284181959853
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4960618019104004
+      },
+      {
+       "triangles": [
+        22769,
+        23046
+       ],
+       "point": [
+        0.04772097271807925,
+        50.3630112515353,
+        133.2986087380135
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4960618019104004
+      },
+      {
+       "triangles": [
+        22775,
+        23040
+       ],
+       "point": [
+        0.1188059858193573,
+        50.283084993743245,
+        135.70730029888912
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4960618019104004
+      },
+      {
+       "triangles": [
+        23040,
+        23047
+       ],
+       "point": [
+        0.04772097271807925,
+        50.3630112515353,
+        133.2986087380135
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4960618019104004
+      },
+      {
+       "triangles": [
+        23041,
+        23046
+       ],
+       "point": [
+        0.04772097271807925,
+        50.3630112515353,
+        133.2986087380135
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4960618019104004
+      },
+      {
+       "triangles": [
+        23041,
+        23318
+       ],
+       "point": [
+        0.04866132347262443,
+        49.60356782816898,
+        133.34437565642844
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4960618019104004
+      },
+      {
+       "triangles": [
+        23047,
+        23312
+       ],
+       "point": [
+        0.11779597859913749,
+        49.53708259181437,
+        135.68677378742314
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4960618019104004
+      }
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.493206262588501,
+     "t1": 0.4932067394256592,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 2
+     },
+     "pairs": 2,
+     "witnesses": [
+      {
+       "triangles": [
+        23585,
+        23588
+       ],
+       "point": [
+        0.027193626806184826,
+        48.844149584121055,
+        135.291307783567
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4932065010070801
+      },
+      {
+       "triangles": [
+        23586,
+        23591
+       ],
+       "point": [
+        0.027193626806184826,
+        48.844149584121055,
+        135.291307783567
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4932065010070801
+      }
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.15950512886047363,
+     "t1": 0.15950560569763184,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22904,
+        22911
+       ],
+       "point": [
+        0.0011668419057447314,
+        -51.121586147786424,
+        136.63487432327315
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15950536727905273
+      },
+      {
+       "triangles": [
+        22905,
+        22910
+       ],
+       "point": [
+        0.0011668419057447314,
+        -51.121586147786424,
+        136.63487432327315
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15950536727905273
+      },
+      {
+       "triangles": [
+        22905,
+        23182
+       ],
+       "point": [
+        0.00312475804101111,
+        -50.362597776397145,
+        136.67988065185332
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15950536727905273
+      },
+      {
+       "triangles": [
+        22911,
+        23176
+       ],
+       "point": [
+        0.05691920346985843,
+        -50.28359075113298,
+        139.08893474960118
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.15950536727905273
+      },
+      {
+       "triangles": [
+        23176,
+        23183
+       ],
+       "point": [
+        0.00312475804101111,
+        -50.362597776397145,
+        136.67988065185332
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15950536727905273
+      },
+      {
+       "triangles": [
+        23177,
+        23182
+       ],
+       "point": [
+        0.00312475804101111,
+        -50.362597776397145,
+        136.67988065185332
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15950536727905273
+      },
+      {
+       "triangles": [
+        23177,
+        23454
+       ],
+       "point": [
+        0.005082674176277488,
+        -49.60360940500787,
+        136.72488698043352
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15950536727905273
+      },
+      {
+       "triangles": [
+        23183,
+        23448
+       ],
+       "point": [
+        0.05737112893519342,
+        -49.53743878531975,
+        139.06709856791267
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.15950536727905273
+      }
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.20331263542175293,
+     "t1": 0.20331311225891113,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22864,
+        22951
+       ],
+       "point": [
+        14.657534219444427,
+        -41.21244619753918,
+        191.5737551639071
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.20331287384033203
+      },
+      {
+       "triangles": [
+        22865,
+        22950
+       ],
+       "point": [
+        14.657534219444427,
+        -41.21244619753918,
+        191.5737551639071
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.20331287384033203
+      },
+      {
+       "triangles": [
+        22865,
+        23222
+       ],
+       "point": [
+        14.596110724394508,
+        -40.289477088034474,
+        191.21540079188838
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.20331287384033203
+      },
+      {
+       "triangles": [
+        22951,
+        23136
+       ],
+       "point": [
+        14.996920129072068,
+        -38.935476206074654,
+        194.49626857439233
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.20331287384033203
+      },
+      {
+       "triangles": [
+        23136,
+        23223
+       ],
+       "point": [
+        14.596110724394508,
+        -40.289477088034474,
+        191.21540079188838
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.20331287384033203
+      },
+      {
+       "triangles": [
+        23137,
+        23222
+       ],
+       "point": [
+        14.596110724394508,
+        -40.289477088034474,
+        191.21540079188838
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.20331287384033203
+      },
+      {
+       "triangles": [
+        23137,
+        23494
+       ],
+       "point": [
+        14.534687229344591,
+        -39.366507978529775,
+        190.8570464198697
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.20331287384033203
+      },
+      {
+       "triangles": [
+        23223,
+        23408
+       ],
+       "point": [
+        14.932042287054541,
+        -38.02423248954216,
+        194.10963112064107
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.20331287384033203
+      }
+     ]
+    }
+   },
+   {
+    "i": 14,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.09608674049377441,
+     "t1": 0.09608721733093262,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22862,
+        22953
+       ],
+       "point": [
+        15.913798007231344,
+        -39.79593419757242,
+        193.0300527353157
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.09608697891235352
+      },
+      {
+       "triangles": [
+        22863,
+        22952
+       ],
+       "point": [
+        15.913798007231344,
+        -39.79593419757242,
+        193.0300527353157
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.09608697891235352
+      },
+      {
+       "triangles": [
+        22863,
+        23224
+       ],
+       "point": [
+        15.83716854610334,
+        -38.883225767365055,
+        192.6490610482657
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.09608697891235352
+      },
+      {
+       "triangles": [
+        22953,
+        23134
+       ],
+       "point": [
+        16.118412227362782,
+        -37.33595857345769,
+        196.14422024758252
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.09608697891235352
+      },
+      {
+       "triangles": [
+        23134,
+        23225
+       ],
+       "point": [
+        15.83716854610334,
+        -38.883225767365055,
+        192.6490610482657
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.09608697891235352
+      },
+      {
+       "triangles": [
+        23135,
+        23224
+       ],
+       "point": [
+        15.83716854610334,
+        -38.883225767365055,
+        192.6490610482657
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.09608697891235352
+      },
+      {
+       "triangles": [
+        23135,
+        23496
+       ],
+       "point": [
+        15.760539084975335,
+        -37.97051733715769,
+        192.2680693612157
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.09608697891235352
+      },
+      {
+       "triangles": [
+        23225,
+        23406
+       ],
+       "point": [
+        16.03922367246141,
+        -36.43742740625884,
+        195.7313832752439
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.09608697891235352
+      }
+     ]
+    }
+   },
+   {
+    "i": 15,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.4782588481903076,
+     "t1": 0.4782593250274658,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22898,
+        22917
+       ],
+       "point": [
+        1.2632243328035018,
+        -50.94692520826577,
+        141.8768873124306
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4782590866088867
+      },
+      {
+       "triangles": [
+        22899,
+        22916
+       ],
+       "point": [
+        1.2632243328035018,
+        -50.94692520826577,
+        141.8768873124306
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4782590866088867
+      },
+      {
+       "triangles": [
+        22899,
+        23188
+       ],
+       "point": [
+        1.2568110676244815,
+        -50.11815358386096,
+        141.8249057020706
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4782590866088867
+      },
+      {
+       "triangles": [
+        22917,
+        23170
+       ],
+       "point": [
+        1.9073038839850942,
+        -49.9687685938441,
+        144.6852033556088
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4782590866088867
+      },
+      {
+       "triangles": [
+        23170,
+        23189
+       ],
+       "point": [
+        1.2568110676244815,
+        -50.11815358386096,
+        141.8249057020706
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4782590866088867
+      },
+      {
+       "triangles": [
+        23171,
+        23188
+       ],
+       "point": [
+        1.2568110676244815,
+        -50.11815358386096,
+        141.8249057020706
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4782590866088867
+      },
+      {
+       "triangles": [
+        23171,
+        23460
+       ],
+       "point": [
+        1.2503978024454607,
+        -49.28938195945614,
+        141.7729240917106
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.4782590866088867
+      },
+      {
+       "triangles": [
+        23189,
+        23442
+       ],
+       "point": [
+        1.8973372536534707,
+        -49.084686229994816,
+        144.61598945141554
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.4782590866088867
+      }
+     ]
+    }
+   },
+   {
+    "i": 16,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.02138686180114746,
+     "t1": 0.021387338638305664,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22760,
+        22783
+       ],
+       "point": [
+        -1.9972245253680998,
+        50.807340783192345,
+        144.23042160364705
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.021387100219726562
+      },
+      {
+       "triangles": [
+        22761,
+        22782
+       ],
+       "point": [
+        -1.9972245253680998,
+        50.807340783192345,
+        144.23042160364705
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.021387100219726562
+      },
+      {
+       "triangles": [
+        22761,
+        23054
+       ],
+       "point": [
+        -1.9868061479270105,
+        49.944938234762716,
+        144.16276145326984
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.021387100219726562
+      },
+      {
+       "triangles": [
+        22783,
+        23032
+       ],
+       "point": [
+        -2.7637129107196663,
+        49.714266922639034,
+        147.21765445099823
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.021387100219726562
+      },
+      {
+       "triangles": [
+        23032,
+        23055
+       ],
+       "point": [
+        -1.9868061479270105,
+        49.944938234762716,
+        144.16276145326984
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.021387100219726562
+      },
+      {
+       "triangles": [
+        23033,
+        23054
+       ],
+       "point": [
+        -1.9868061479270105,
+        49.944938234762716,
+        144.16276145326984
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.021387100219726562
+      },
+      {
+       "triangles": [
+        23033,
+        23326
+       ],
+       "point": [
+        -1.976387770485921,
+        49.08253568633309,
+        144.0951013028927
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.021387100219726562
+      },
+      {
+       "triangles": [
+        23055,
+        23304
+       ],
+       "point": [
+        -2.748946359017251,
+        48.809678342384515,
+        147.1315558158593
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.021387100219726562
+      }
+     ]
+    }
+   },
+   {
+    "i": 17,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.5203630924224854,
+     "t1": 0.5203635692596436,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22892,
+        22923
+       ],
+       "point": [
+        3.9663747021206213,
+        -50.38416888031148,
+        148.73849335482578
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5203633308410645
+      },
+      {
+       "triangles": [
+        22893,
+        22922
+       ],
+       "point": [
+        3.9663747021206213,
+        -50.38416888031148,
+        148.73849335482578
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5203633308410645
+      },
+      {
+       "triangles": [
+        22893,
+        23194
+       ],
+       "point": [
+        3.9427444195410604,
+        -49.41689035582847,
+        148.6288108221377
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5203633308410645
+      },
+      {
+       "triangles": [
+        22923,
+        23164
+       ],
+       "point": [
+        4.924545997413215,
+        -49.01466069174862,
+        151.82849431367438
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.5203633308410645
+      },
+      {
+       "triangles": [
+        23164,
+        23195
+       ],
+       "point": [
+        3.9427444195410604,
+        -49.41689035582847,
+        148.6288108221377
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5203633308410645
+      },
+      {
+       "triangles": [
+        23165,
+        23194
+       ],
+       "point": [
+        3.9427444195410604,
+        -49.41689035582847,
+        148.6288108221377
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5203633308410645
+      },
+      {
+       "triangles": [
+        23165,
+        23466
+       ],
+       "point": [
+        3.9191141369615,
+        -48.449611831345464,
+        148.51912828944958
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5203633308410645
+      },
+      {
+       "triangles": [
+        23195,
+        23436
+       ],
+       "point": [
+        4.895119665449927,
+        -48.033827276691945,
+        151.69938978754243
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.5203633308410645
+      }
+     ]
+    }
+   },
+   {
+    "i": 18,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.8269336223602295,
+     "t1": 0.8269340991973877,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22754,
+        22789
+       ],
+       "point": [
+        -5.246222741802407,
+        49.93291384389177,
+        150.1206765897817
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.8269338607788086
+      },
+      {
+       "triangles": [
+        22755,
+        22788
+       ],
+       "point": [
+        -5.246222741802407,
+        49.93291384389177,
+        150.1206765897817
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.8269338607788086
+      },
+      {
+       "triangles": [
+        22755,
+        23060
+       ],
+       "point": [
+        -5.214115657561164,
+        48.97300486864314,
+        149.993784676166
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.8269338607788086
+      },
+      {
+       "triangles": [
+        22789,
+        23026
+       ],
+       "point": [
+        -6.265646331036079,
+        48.50384371642434,
+        153.1411890808085
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.8269338607788086
+      },
+      {
+       "triangles": [
+        23026,
+        23061
+       ],
+       "point": [
+        -5.214115657561164,
+        48.97300486864314,
+        149.993784676166
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.8269338607788086
+      },
+      {
+       "triangles": [
+        23027,
+        23060
+       ],
+       "point": [
+        -5.214115657561164,
+        48.97300486864314,
+        149.993784676166
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.8269338607788086
+      },
+      {
+       "triangles": [
+        23027,
+        23332
+       ],
+       "point": [
+        -5.182008573319923,
+        48.013095893394514,
+        149.8668927625503
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.8269338607788086
+      },
+      {
+       "triangles": [
+        23061,
+        23298
+       ],
+       "point": [
+        -6.227182492972094,
+        47.53235221044696,
+        152.99481466109896
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.8269338607788086
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "flexion and lift, closed": {
+  "steps": 20,
+  "certified": 18,
+  "fault": 0,
+  "unresolved": 2,
+  "largestMove": 5.6276,
+  "open": [
+   {
+    "i": 0,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.04031252861022949,
+     "t1": 0.040313005447387695,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 2
+     },
+     "pairs": 2,
+     "witnesses": [
+      {
+       "triangles": [
+        22704,
+        22840
+       ],
+       "point": [
+        -0.19143818342482902,
+        0.04083491268782192,
+        232.08707846421814
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.040312767028808594
+      },
+      {
+       "triangles": [
+        22838,
+        22974
+       ],
+       "point": [
+        -0.19143818342482902,
+        0.04083491268782192,
+        232.08707846421814
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.040312767028808594
+      }
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.15870928764343262,
+     "t1": 0.15870976448059082,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22864,
+        22951
+       ],
+       "point": [
+        3.4504655079206907,
+        -41.20265202368087,
+        194.60801950619856
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15870952606201172
+      },
+      {
+       "triangles": [
+        22865,
+        22950
+       ],
+       "point": [
+        3.4504655079206907,
+        -41.20265202368087,
+        194.60801950619856
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15870952606201172
+      },
+      {
+       "triangles": [
+        22865,
+        23222
+       ],
+       "point": [
+        3.4075155939091464,
+        -40.27940093539836,
+        194.24770502431906
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15870952606201172
+      },
+      {
+       "triangles": [
+        22951,
+        23136
+       ],
+       "point": [
+        3.608139027154854,
+        -38.92796107215022,
+        197.55109437216512
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.15870952606201172
+      },
+      {
+       "triangles": [
+        23136,
+        23223
+       ],
+       "point": [
+        3.4075155939091464,
+        -40.27940093539836,
+        194.24770502431906
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15870952606201172
+      },
+      {
+       "triangles": [
+        23137,
+        23222
+       ],
+       "point": [
+        3.4075155939091464,
+        -40.27940093539836,
+        194.24770502431906
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15870952606201172
+      },
+      {
+       "triangles": [
+        23137,
+        23494
+       ],
+       "point": [
+        3.3645656798976016,
+        -39.356149847115844,
+        193.8873905424395
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15870952606201172
+      },
+      {
+       "triangles": [
+        23223,
+        23408
+       ],
+       "point": [
+        3.5634781290162936,
+        -38.01629572092522,
+        197.1625902521671
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.15870952606201172
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "load 0.25 to 0.75, closed": {
+  "steps": 6,
+  "certified": 5,
+  "fault": 0,
+  "unresolved": 1,
+  "largestMove": 1.632,
+  "open": [
+   {
+    "i": 3,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.15844178199768066,
+     "t1": 0.15844225883483887,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 2
+     },
+     "pairs": 2,
+     "witnesses": [
+      {
+       "triangles": [
+        22704,
+        22840
+       ],
+       "point": [
+        -0.20926488485859568,
+        -1.8408634154530863e-7,
+        232.04861383331084
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.15844202041625977
+      },
+      {
+       "triangles": [
+        22838,
+        22974
+       ],
+       "point": [
+        -0.20926488485859568,
+        -1.8408634154530863e-7,
+        232.04861383331084
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.15844202041625977
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "spread 3 to 38, wrapped": {
+  "steps": 18,
+  "certified": 18,
+  "fault": 0,
+  "unresolved": 0,
+  "largestMove": 6.9059,
+  "open": []
+ },
+ "stride -20 to 20, wrapped": {
+  "steps": 20,
+  "certified": 20,
+  "fault": 0,
+  "unresolved": 0,
+  "largestMove": 7.3949,
+  "open": []
+ },
+ "flexion and lift, wrapped": {
+  "steps": 20,
+  "certified": 20,
+  "fault": 0,
+  "unresolved": 0,
+  "largestMove": 6.2548,
+  "open": []
+ },
+ "load 0.25 to 0.75, wrapped": {
+  "steps": 6,
+  "certified": 6,
+  "fault": 0,
+  "unresolved": 0,
+  "largestMove": 3.7699,
+  "open": []
+ },
+ "return: wrapped right lift to closed rest": {
+  "steps": 90,
+  "certified": 88,
+  "fault": 0,
+  "unresolved": 2,
+  "largestMove": 29.513,
+  "open": [
+   {
+    "i": 87,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.5965840816497803,
+     "t1": 0.5965845584869385,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 14
+     },
+     "pairs": 14,
+     "witnesses": [
+      {
+       "triangles": [
+        22864,
+        22951
+       ],
+       "point": [
+        13.019388365768489,
+        -39.822630436823154,
+        191.9511134706508
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5965843200683594
+      },
+      {
+       "triangles": [
+        22865,
+        22950
+       ],
+       "point": [
+        13.019388365768489,
+        -39.822630436823154,
+        191.9511134706508
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5965843200683594
+      },
+      {
+       "triangles": [
+        22865,
+        23222
+       ],
+       "point": [
+        12.958094985542761,
+        -38.900211042027124,
+        191.5913236889875
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5965843200683594
+      },
+      {
+       "triangles": [
+        22951,
+        23136
+       ],
+       "point": [
+        13.331885263112094,
+        -37.53594354604751,
+        194.88817536344683
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.5965843200683594
+      },
+      {
+       "triangles": [
+        23136,
+        23223
+       ],
+       "point": [
+        12.958094985542761,
+        -38.900211042027124,
+        191.5913236889875
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5965843200683594
+      },
+      {
+       "triangles": [
+        23137,
+        23222
+       ],
+       "point": [
+        12.958094985542761,
+        -38.900211042027124,
+        191.5913236889875
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5965843200683594
+      },
+      {
+       "triangles": [
+        23137,
+        23494
+       ],
+       "point": [
+        12.896801605317037,
+        -37.97779164723109,
+        191.23153390732415
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.5965843200683594
+      },
+      {
+       "triangles": [
+        23223,
+        23408
+       ],
+       "point": [
+        13.267397543527661,
+        -36.62523980825287,
+        194.50020235005297
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.5965843200683594
+      }
+     ]
+    }
+   },
+   {
+    "i": 89,
+    "verdict": "unresolved",
+    "first": {
+     "t0": 0.7492153644561768,
+     "t1": 0.749215841293335,
+     "state": "unresolved",
+     "code": "uncertified-contact",
+     "codes": {
+      "uncertified-contact": 2
+     },
+     "pairs": 2,
+     "witnesses": [
+      {
+       "triangles": [
+        23520,
+        23656
+       ],
+       "point": [
+        -0.16787638433823568,
+        0.1821560598092368,
+        229.1133764716368
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        21,
+        11
+       ],
+       "t": 0.7492156028747559
+      },
+      {
+       "triangles": [
+        23654,
+        23790
+       ],
+       "point": [
+        -0.16787638433823568,
+        0.1821560598092368,
+        229.1133764716368
+       ],
+       "state": "unresolved",
+       "code": "uncertified-contact",
+       "materials": [
+        11,
+        21
+       ],
+       "t": 0.7492156028747559
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

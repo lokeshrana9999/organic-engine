@@ -1,0 +1,85 @@
+{
+ "pass": false,
+ "marks": [
+  {
+   "mark": "No sound joint at a practical edge length is called a definite fault: irregular, evenly remeshed, edges even over the whole fillet",
+   "limit": "0 join-crease verdicts",
+   "measured": "34 smooth shapes (12 forks at 78-90 degrees, 11 forks at 35-90 degrees, 11 leaf bases), each meshed with a zigzag seam and with a kept seam line, so 68 meshes per edge length. join-crease at edge/fillet radius 0.5: 48 of 68. At 0.35: 22. At 0.25: 11. At 0.17: 6. At 0.12: 2.",
+   "met": false,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/r4/run3.ts, output in r4/ev. Command in r4: node run3.ts <easy|fork|leaf> <seed> <seed+1> 0.5,0.35,0.25,0.17,0.12 zig,kept, seeds 0 to 11; tallied by python sum.py ev and python pick.py. Smoothness: every vertex is within 1e-12 mm of the exact surface. The turn of the exact normal shrinks in step with the distance, down to 0.0001 fillet radii. Two shapes that failed this (fork 3, leaf 3) were left out."
+  },
+  {
+   "mark": "The same at the D12 edge lengths (fork 0.9 and 0.45 mm, leaf base 0.6 and 0.3 mm), fillets 0.3 to 1 local radius",
+   "limit": "0 join-crease verdicts",
+   "measured": "Fork, edge at the join 0.4-0.95 mm: 103 of 158 called creased. Fork 0.2-0.4 mm: 65 of 176. Leaf base 0.28-0.62 mm: 115 of 128. Leaf base 0.14-0.28 mm: 100 of 170. None of these 632 meshes was valid. Part of this set lets edges grow from the middle of the fillet outwards.",
+   "met": false,
+   "evidence": "python pick.py in r4, over r4/sw (run.ts, seeds 0 to 23) and r4/ev (run3.ts, seeds 0 to 11); ways kept, zig and rough"
+  },
+  {
+   "mark": "A regular grid on the simplest exact fillet (round branch square on a flat pad, arc tangent at both ends) is never called creased",
+   "limit": "0 join-crease verdicts",
+   "measured": "32 meshes per row count, fillets 0.3, 0.45, 0.65 and 1 radius. 1 step over the 90 degree arc: 24 creased. 2 steps: 0. 3 steps: 10. 4, 6, 8, 12 and 16 steps: 0. Fully valid: 0 of 32 at 4 steps, 10 at 6, 20 at 8, 32 at 12 and 32 at 16.",
+   "met": false,
+   "evidence": "node flare.ts in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/r4"
+  },
+  {
+   "mark": "Coarsest mesh with the right verdict, irregular fork close to square (edge as share of fillet radius f)",
+   "limit": "stated per shape; no limit set",
+   "measured": "Coarsest edge from which neither it nor any finer one tried gives a false crease. Rolling-ball fillet: 0.25 f for f = 0.3, 0.45 and 0.65 radii (0.165, 0.248, 0.358 mm at a 2.2 mm branch); 0.35 f for f = 1 radius (0.77 mm). Round fillet: 0.35 f, or 0.5 f for f = 0.45 radii. Curvature-continuous blend: 0.35 f (f = 0.3, 0.45) or 0.5 f (f = 0.65, 1). Valid in both meshings: only 5 of 12 shapes, all at 0.12 f (0.079 to 0.172 mm).",
+   "met": false,
+   "evidence": "python pick.py, table 'per shape', rows easy"
+  },
+  {
+   "mark": "Coarsest mesh with the right verdict, irregular slanted Y-fork",
+   "limit": "stated per shape; no limit set",
+   "measured": "No false crease from there down. Ball f = 0.3, 0.45, 0.65 radii: 0.165, 0.347, 0.243 mm. Round f = 0.3, 0.45, 0.65, 1: 0.231, 0.248, 0.501, 0.374 mm. Curvature-continuous f = 0.3, 0.45, 0.65, 1: 0.079, 0.119, 0.501, 1.1 mm. Valid in both meshings: 1 of 11 shapes, at 0.172 mm.",
+   "met": false,
+   "evidence": "python pick.py, rows fork"
+  },
+  {
+   "mark": "Coarsest mesh with the right verdict, irregular leaf base on a stem (leaf 0.5 to 0.8 mm thick, local radius 1.1 mm or less)",
+   "limit": "stated per shape; no limit set",
+   "measured": "No false crease from there down. Ball f = 0.3, 0.45, 0.65 radii: 0.115, 0.124, 0.179 mm. Round f = 0.3, 0.45, 0.65, 1: 0.115, 0.173, 0.25, 0.187 mm. Curvature-continuous f = 0.45, 1: 0.059, 0.275 mm; f = 0.3 and 0.65 still called creased at the finest edge tried (0.040 and 0.086 mm). Valid in both meshings: 0 of 11 shapes.",
+   "met": false,
+   "evidence": "python pick.py, rows leaf"
+  },
+  {
+   "mark": "Edge length that 30,000 triangles allow",
+   "limit": "30,000 triangles",
+   "measured": "A 200 mm stem with 10 leaves of 45 mm: 17,888 triangles at 1.6 mm, 30,160 at 1.2 mm, 49,048 at 0.9 mm. Test pieces refined only at the join, median triangles for the whole piece: fork 3,964 at 0.35 f, 5,794 at 0.25 f, 16,430 at 0.12 f; leaf base 4,282, 5,760 and 15,054. An edge of 0.12 f at every join does not fit a plant with several joins.",
+   "met": true,
+   "evidence": "node size.ts and python pick.py in r4. That the finest edge does not fit is my reading of these counts, not a separate run."
+  }
+ ],
+ "findings": [
+  {
+   "severity": "blocker",
+   "title": "Exactly smooth fillets of 0.3 to 1 local radius on irregular meshes are called creased, at edges the joint test will use",
+   "evidence": "With even triangles over the fillet, 22 of 68 meshes are convicted at edge 0.35 f (about 4.5 edges over a right angle) and 11 of 68 at 0.25 f (about 6). Clean examples with a constant-radius rolling-ball fillet, no other complaint:\n- fork 2, f = 0.65 r, edge 0.358 mm: said 8.0 degrees. The facets there turn 11.1, the exact surface between their middles 7.3, and no two facets near the join turn more than 17.\n- fork 0, f = 0.3 r, edge 0.231 mm: said 14.9, facets 15.3, exact 10.4.\n- easy 0, a branch almost square to the stem, f = 0.3 r, edge 0.231 mm: said 13.1, facets 17.5, exact 12.8.\n- leaf 1, f = 0.45 r, edge 0.173 mm: said 12.7, facets 15.2, exact 12.0.\nThe claimed crease is about the ordinary turn of the fillet. A traced case (why.ts, fork 0, edge 0.35 f, seam kept): the line reading at one end of the edge gives 1.27 +- 3.00, which is smooth; at the other end the patch fit gives 12.38 +- 6.17 and convicts. In that mesh 4 of 606 measured edges convict. Likely cause, not proven: the patch takes at least 7 points a side, so it runs past the ends of a narrow fillet, where curvature jumps, and its error figure does not cover that. STANDS_OUT does not stop it because the neighbouring facets lie on the flatter parts.",
+   "file": "E:/projects/personal/engine/src/check/crease.ts",
+   "fix": "Do not let a patch convict when it reaches over a distance in which the surface turns much, or when the reading at the other end of the same edge says smooth. Widen the error by what a jump of curvature inside the patch could cause, and answer 'unresolved' instead. Then hold it to exact rolling-ball fillets of 0.3 to 1 radius in test/check/irregular.test.ts. Its only fork has a 6 mm smooth blend on a 3 mm branch, much gentler than these fillets."
+  },
+  {
+   "severity": "major",
+   "title": "Sound fillets on irregular meshes are hardly ever certified, so a correct join method may be unable to pass D12",
+   "evidence": "With even edges over the fillet, valid meshes out of 68: 0 at 0.5 f, 0 at 0.35 f, 0 at 0.25 f, 2 at 0.17 f and 22 at 0.12 f. Of the 22, 16 are branches almost square to the stem, 5 are slanted forks and 1 is a leaf base. D12 needs valid = true, and unresolved is not a pass. At 0.12 f a single joint piece has a median of 15,000 to 16,000 triangles (slanted fork, leaf base). Regular rows do better: all 32 valid at 12 rows over a right angle, 20 of 32 at 8, 10 of 32 at 6, 0 of 32 at 4. Limits of this figure: some slanted round and curvature-continuous shapes also have a band that really is wider than one radius, and in the leaf cases I meshed the leaf's rim at 0.7 of its half thickness, which may be what stays open.",
+   "file": "E:/projects/personal/engine/src/check/crease.ts",
+   "fix": "Give the verdict a sharper way to tell a resolved fillet from a crease, for example by comparing the turn at the edge with the turns of the next rows across it. If that cannot be done, tell the join method what it must deliver: regular rows across the blend, at least 12 per right angle, which was the only setting where every mesh was certified."
+  },
+  {
+   "severity": "major",
+   "title": "Narrow triangles beside a seam cut straight through the mesh still produce false creases",
+   "evidence": "The way 'cut' slices an even mesh along the exact seam, as a solid union does. It is convicted at every edge length tried. In r4/sw, at edge 0.12 f: fork 3 of 22, leaf base 10 of 22. At 0.35 f: fork 12 of 22, leaf base 18 of 22. The claim can be far above the angle of the drawn facets:\n- leaf 5, f = 0.45 r, edge 0.059 mm: said 39.2 degrees where the facets turn 3.8 and the exact surface 2.6.\n- the fork shape of irregular.test.ts itself, edge 0.6 mm (control 3): said 27.9 where the facets turn 1.4 and the exact surface 3.7.\nA few cut meshes also contain triangles that really are turned over; those are faults of my mesh and are not counted here.",
+   "file": "E:/projects/personal/engine/src/check/crease.ts",
+   "fix": "The cap at the plain facet angle only applies where both triangles are wider than `blur`, and ASTRAY compares with the largest turn within `blur`, which slivers inflate. Pass over slivers when gathering points and when taking that largest turn, and never report a crease larger than the turn between the wide triangles on either side. Until then a join method must collapse slivers at the seam."
+  },
+  {
+   "severity": "minor",
+   "title": "On perfect grids, three rows over a right-angle fillet are called creased while two and four are left open",
+   "evidence": "flare.ts: 10 of 32 meshes with 3 steps (30 degrees each) fail with join-crease, against 0 of 32 with 2 steps and 0 of 32 with 4. With one step over the whole arc it is 24 of 32. Such a mesh is coarse, but the surface is exactly smooth, so the honest answer is 'unresolved', as it already is for 2 and 4 steps.",
+   "file": "E:/projects/personal/engine/src/check/crease.ts",
+   "fix": "Leave the verdict open when a line has a turn of about 30 degrees or more per step next to the edge, or when the reading depends on a point beyond the end of the fillet."
+  }
+ ],
+ "testRuns": []
+}

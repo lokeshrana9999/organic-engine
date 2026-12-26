@@ -1,0 +1,23 @@
+refused  I2b thorn dragged through a 0.004 leaf of 2 part(s), tip 0.002 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.16545908711850643 same-side-contact,same-side-contact ends otherwise join:unresolved:join-unresolved
+refused  I2b thorn dragged through a 0.004 leaf of 2 part(s), tip 0.005 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.16500400565564632 same-side-contact,same-side-contact ends otherwise join:unresolved:join-unresolved
+refused  I2b thorn dragged through a 0.008 leaf of 2 part(s), tip 0.002 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.165771484375 same-side-contact ends otherwise join:unresolved:join-unresolved
+refused  I2b thorn dragged through a 0.008 leaf of 2 part(s), tip 0.005 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.1650390625 same-side-contact,undecided-contact ends otherwise join:unresolved:join-unresolved
+refused  I2b thorn dragged through a 0.012 leaf of 2 part(s), tip 0.002 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.16514301300048828 same-side-contact,undecided-contact ends otherwise join:unresolved:join-unresolved
+refused  I2b thorn dragged through a 0.012 leaf of 2 part(s), tip 0.005 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.164794921875 same-side-contact,undecided-contact ends otherwise join:unresolved:join-unresolved
+refused  I2b thorn dragged through a 0.004 leaf of 1 part(s), tip 0.002 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.16552734375 same-side-contact,undecided-contact ends otherwise 
+refused  I2b thorn dragged through a 0.004 leaf of 1 part(s), tip 0.005 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.1650390625 same-side-contact,undecided-contact ends otherwise 
+refused  I2b thorn dragged through a 0.008 leaf of 1 part(s), tip 0.002 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.16552734375 same-side-contact,undecided-contact ends otherwise 
+refused  I2b thorn dragged through a 0.008 leaf of 1 part(s), tip 0.005 below it; penetration item start/middle/end pass fail pass clip fail certifiedShare 0.1650390625 same-side-contact,undecided-contact ends otherwise 
+refused  I2b thorn dragged through a 0.012 leaf of 1 part(s), tip 0.002 below it; penetration item start/middle/end pass fail pass clip unresolved certifiedShare 0.16514301300048828 undecided-contact ends otherwise 
+refused  I2b thorn dragged through a 0.012 leaf of 1 part(s), tip 0.005 below it; penetration item start/middle/end pass fail pass clip unresolved certifiedShare 0.16466522216796875 undecided-contact ends otherwise 
+ACCEPTED J3 seed 310 {"sides":36,"kink":10,"dir":-1,"collarOfRadius":0.047,"rowsUp":5,"rowsDown":4,"rowsIn":1,"lookup":true,"twist":0.48,"measured":4.12866942034942}
+ACCEPTED J3 seed 1299 {"sides":24,"kink":14.2,"dir":-1,"collarOfRadius":0.086,"rowsUp":2,"rowsDown":3,"rowsIn":3,"lookup":false,"twist":0.52,"measured":4.63382248274566}
+J3 tally of 1500 creased joins (9 to 80 degrees) {"twist true unresolved":793,"twist false fail":461,"twist false unresolved":156,"twist true fail":88,"twist true ACCEPTED":2}
+ACCEPTED C6 seed 55 pad 0 needs a push of 0.0241 leaf 0.0301 plate 0.0247 tilt -0.074 size 2.57 1.20 offset 9.801,0.291,0.022 depth 0.0150
+ACCEPTED C6 seed 55 pad 4 needs a push of 0.0241 leaf 0.0301 plate 0.0247 tilt -0.074 size 2.57 1.20 offset 9.801,0.291,0.022 depth 0.0150
+ACCEPTED C6 seed 85 pad 0 needs a push of 0.0214 leaf 0.0257 plate 0.0271 tilt 0.036 size 0.88 0.51 offset 6.000,-0.596,0.008 depth 0.0135
+ACCEPTED C6 seed 85 pad 4 needs a push of 0.0214 leaf 0.0257 plate 0.0271 tilt 0.036 size 0.88 0.51 offset 6.000,-0.596,0.008 depth 0.0135
+ACCEPTED C6 seed 89 pad 0 needs a push of 0.0202 leaf 0.0337 plate 0.0179 tilt -0.031 size 1.07 1.72 offset 6.000,-0.123,0.016 depth 0.0169
+ACCEPTED C6 seed 89 pad 4 needs a push of 0.0202 leaf 0.0337 plate 0.0179 tilt -0.031 size 1.07 1.72 offset 6.000,-0.123,0.016 depth 0.0169
+C6 tally of 322 plates that no push of 0.02 mm can free {"pad 0 fault":319,"pad 4 fault":319,"pad 0 ACCEPTED":3,"pad 4 ACCEPTED":3}
+exit 0

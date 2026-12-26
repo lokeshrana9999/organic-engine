@@ -1,0 +1,185 @@
+{
+ "schema": "bss/preset@1",
+ "name": "Single vein on a flat patch",
+ "description": "One tapered raised vein, the smallest useful example.",
+ "expected": {
+  "status": "valid"
+ },
+ "fixture": {
+  "schema": "bss/fixture@1",
+  "id": "patch-flat",
+  "name": "Flat patch",
+  "kind": "patch",
+  "form": {
+   "length": 40,
+   "widthLeft": 10,
+   "widthRight": 10,
+   "bendAngle": 0,
+   "bendDirection": 0
+  },
+  "outline": {
+   "left": {
+    "width": [
+     [0, 1],
+     [1, 1]
+    ],
+    "sweep": [
+     [0, 0],
+     [1, 0]
+    ]
+   },
+   "right": {
+    "width": [
+     [0, 1],
+     [1, 1]
+    ],
+    "sweep": [
+     [0, 0],
+     [1, 0]
+    ]
+   }
+  },
+  "stem": null,
+  "landmarks": [
+   {
+    "id": "start",
+    "name": "Start",
+    "color": "#7a4b2a",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 0,
+     "v": 0
+    }
+   },
+   {
+    "id": "end",
+    "name": "End",
+    "color": "#d1495b",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 1,
+     "v": 0
+    }
+   },
+   {
+    "id": "centre",
+    "name": "Centre",
+    "color": "#edae49",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 0.5,
+     "v": 0
+    }
+   },
+   {
+    "id": "left",
+    "name": "Left edge",
+    "color": "#66a182",
+    "address": {
+     "region": "blade",
+     "side": "L",
+     "u": 0.5,
+     "v": 1
+    }
+   },
+   {
+    "id": "right",
+    "name": "Right edge",
+    "color": "#2e86ab",
+    "address": {
+     "region": "blade",
+     "side": "R",
+     "u": 0.5,
+     "v": -1
+    }
+   }
+  ],
+  "sampling": {
+   "spacing": 1,
+   "refine": true,
+   "maxVertices": 120000,
+   "scale": 1,
+   "samplesAcross": 12
+  }
+ },
+ "request": {
+  "schema": "bss/request@1",
+  "form": {
+   "length": 40,
+   "widthLeft": 10,
+   "widthRight": 10,
+   "bendAngle": 0,
+   "bendDirection": 0
+  },
+  "layers": [
+   {
+    "id": "veins",
+    "type": "veins",
+    "name": "Single tapered vein",
+    "visible": true,
+    "solo": false,
+    "seed": 1,
+    "blend": "add",
+    "carrier": "geometry",
+    "direction": 0,
+    "extent": 0.88,
+    "strength": 0.45,
+    "lock": "count",
+    "mask": {
+     "sides": [
+      "L",
+      "R"
+     ],
+     "uRange": [0, 1],
+     "vRange": [0, 1],
+     "feather": 0.05,
+     "marginFade": 0.08
+    },
+    "params": {
+     "count": 7,
+     "angle": 40,
+     "width": 1.6,
+     "taper": 0.55,
+     "spacingVariation": 0,
+     "midrib": true,
+     "midribWidth": 1.5,
+     "midribHeight": 1.4,
+     "curvature": 0.75,
+     "overrides": {},
+     "network": {
+      "strength": 0.45,
+      "width": 1.6,
+      "paths": [
+       {
+        "id": "veins:single",
+        "parent": null,
+        "side": "M",
+        "points": [
+         [0.05, 0],
+         [0.95, 0]
+        ],
+        "width0": 1.6,
+        "width1": 0.9,
+        "height0": 0.45,
+        "height1": 0.25
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "sampling": {
+   "spacing": 1,
+   "refine": true,
+   "maxVertices": 120000,
+   "scale": 1,
+   "samplesAcross": 12
+  },
+  "checks": {
+   "selfIntersection": true
+  }
+ }
+}

@@ -1,0 +1,6 @@
+cones1 0 infeasible  too-thick-for-bend:R2P1:1.00 bound*k out 2.44 in 0.53 height*k 2.16 R2P2 back 0.23 0.84 | 0.6: false relief-folds | 0.3: false relief-folds
+cones1 0.22 ok   bound*k out 4.78 in 0.57 height*k 3.27 R2P0 back 0.32 0.86 | 0.6: false fold:fail:turned-triangle:R2P0 | 0.3: false relief-folds
+cones2 0 infeasible  too-thick-for-bend:R2P6:1.61 bound*k out 1.55 in 0.53 height*k 1.17 R2P1 back 0.28 0.84 | 0.6: IssueError: No mesh of 'R2P6' at an edge of 0.6 mm lies along its surface: somewhere it cu | 0.3: IssueError: No mesh of 'R2P6' at an edge of 0.3 mm lies along its surface: somewhere it cu
+cones2 0.22 infeasible  too-thick-for-bend:R2P6:1.67 bound*k out 1.88 in 0.44 height*k 1.32 R2P5 back 0.20 0.84 | 0.6: IssueError: No mesh of 'R2P6' at an edge of 0.6 mm lies along its surface: somewhere it cu | 0.3: IssueError: No mesh of 'R2P6' at an edge of 0.3 mm lies along its surface: somewhere it cu
+bumps1 0 ok   bound*k out 0.76 in 0.39 height*k 0.59 R2P5 back 0.28 0.79 | 0.6: true  | 0.3: true 
+bumps1 0.3 ok   bound*k out 0.97 in 0.37 height*k 0.80 R2P5 back 0.28 0.78 | 0.6: true  | 0.3: true 

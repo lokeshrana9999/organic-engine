@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Gasket closure bench</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<a class="skip" href="#verdict-panel">Skip to verdict</a>
+<header class="topbar">
+  <h1>Gasket closure bench</h1>
+  <div class="group" role="group" aria-label="Edit history">
+    <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button type="button" id="reset" title="Back to the starting request">Reset</button>
+  </div>
+  <fieldset class="seg" id="mode" aria-describedby="tolerance"><legend>Reading</legend>
+    <label title="Input coordinates are exact numbers. Contact needs exactly coincident surfaces."><input type="radio" name="mode" value="exact" checked><span>Exact</span></label>
+    <label title="Input coordinates carry the measurement uncertainty. A gap below it stays unresolved."><input type="radio" name="mode" value="measured"><span>Measured</span></label>
+  </fieldset>
+  <span id="tolerance" class="muted num"></span>
+  <span class="spacer"></span>
+  <button type="button" id="tour-open">Tour</button>
+  <button type="button" id="export-snapshot">Export snapshot</button>
+  <button type="button" id="export-report">Export report</button>
+</header>
+
+<main class="layout">
+  <aside class="left" aria-label="Source">
+    <div class="tabs" role="tablist" aria-label="Mesh source">
+      <button type="button" role="tab" id="tab-generator" aria-controls="panel-generator" aria-selected="true">Generator</button>
+      <button type="button" role="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" tabindex="-1">Fault library</button>
+      <button type="button" role="tab" id="tab-file" aria-controls="panel-file" aria-selected="false" tabindex="-1">Mesh file</button>
+    </div>
+    <section id="panel-generator" role="tabpanel" aria-labelledby="tab-generator" class="panel scroll">
+      <div id="controls"></div>
+      <h2>Requested and achieved</h2>
+      <p id="build-status" class="status" role="status"></p>
+      <table class="values" id="values"></table>
+      <h2>Presets</h2>
+      <div class="row"><label class="grow"><span class="sr">Preset</span><select id="preset-list"></select></label><button type="button" id="preset-load">Load</button><button type="button" id="preset-delete">Delete</button></div>
+      <form class="row" id="preset-form"><label class="grow"><span class="sr">Name for the new preset</span><input type="text" id="preset-name" placeholder="Name for the current request" maxlength="60" autocomplete="off"></label><button type="submit">Save</button></form>
+      <div class="row"><button type="button" id="preset-export">Export to file</button><button type="button" id="preset-import">Import from file</button><input type="file" id="preset-file" accept=".json,application/json" hidden></div>
+      <p id="preset-note" class="muted small" role="status"></p>
+    </section>
+    <section id="panel-library" role="tabpanel" aria-labelledby="tab-library" class="panel scroll" hidden>
+      <div class="row between"><p class="muted small" id="library-note">Expected outcomes were written before any inspection.</p><button type="button" id="check-all">Check all</button></div>
+      <ul id="fixture-list" class="fixtures"></ul>
+    </section>
+    <section id="panel-file" role="tabpanel" aria-labelledby="tab-file" class="panel scroll" hidden>
+      <p>Inspect any snapshot JSON. The generator is not used.</p>
+      <button type="button" id="file-open" class="drop"><strong>Choose a snapshot file</strong><span>or drop one anywhere in this window</span></button>
+      <input type="file" id="file-input" accept=".json,application/json" hidden>
+      <p id="file-note" class="status" role="status"></p>
+      <table class="values" id="file-values"></table>
+      <div id="examples"></div>
+    </section>
+  </aside>
+
+  <div class="centre">
+    <div id="tour" class="tour" role="region" aria-label="Review sequence" hidden></div>
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <div class="toolbar" role="group" aria-label="View">
+      <div class="group" role="group" aria-label="Camera">
+        <button type="button" id="fit" title="Show the whole mesh. The camera never moves on its own.">Fit</button>
+        <button type="button" data-view="angled">Angled</button><button type="button" data-view="top" title="From side A, same orientation as the seam map">Top</button><button type="button" data-view="front" title="From outside">Front</button><button type="button" data-view="side" title="Along the seam from its start">Side</button><button type="button" data-view="start" title="Seam start, close up">Start</button><button type="button" data-view="end" title="Seam end, close up">End</button>
+      </div>
+      <fieldset class="seg" id="projection"><legend class="sr">Projection</legend>
+        <label><input type="radio" name="projection" value="perspective" checked><span>Perspective</span></label><label><input type="radio" name="projection" value="orthographic"><span>Orthographic</span></label>
+      </fieldset>
+      <fieldset class="seg" id="half"><legend class="sr">Sides shown</legend>
+        <label><input type="radio" name="half" value="both" checked><span>Both</span></label><label title="Hides side B. Display only."><input type="radio" name="half" value="A"><span>A only</span></label><label title="Hides side A. Display only."><input type="radio" name="half" value="B"><span>B only</span></label>
+      </fieldset>
+      <fieldset class="seg" id="paint"><legend class="sr">Surface style</legend>
+        <label><input type="radio" name="paint" value="clean" checked><span>Clean</span></label><label><input type="radio" name="paint" value="wire"><span>Wire</span></label><label><input type="radio" name="paint" value="material"><span>Material</span></label><label><input type="radio" name="paint" value="events"><span>Events</span></label>
+      </fieldset>
+      <div class="group section-tools" role="group" aria-label="Section">
+        <label class="check"><input type="checkbox" id="section-on">Section</label>
+        <label><span class="sr">Section axis</span><select id="section-axis"><option value="s">Along seam</option><option value="t">Across</option><option value="h">Closing axis</option></select></label>
+        <label class="slide"><span class="sr">Section position in design units</span><input type="range" id="section-value" min="0" max="1" step="any"></label>
+        <output id="section-read" class="num" for="section-value"></output>
+        <label class="check" title="Cut the other side away"><input type="checkbox" id="section-flip">Flip</label>
+        <label class="check" title="Fill the cut faces. Off shows the cut outline only."><input type="checkbox" id="section-cap" checked>Cap</label>
+      </div>
+      <details class="menu" id="layers"><summary>Layers</summary><div>
+        <label class="check"><input type="checkbox" data-overlay="events" checked>Events</label>
+        <label class="check"><input type="checkbox" data-overlay="witnesses" checked>Witnesses</label>
+        <label class="check"><input type="checkbox" data-overlay="contact">Contact patch</label>
+        <label class="check"><input type="checkbox" data-overlay="route" checked>Leak route</label>
+        <label class="check"><input type="checkbox" data-overlay="loops">Loops</label>
+        <label class="check"><input type="checkbox" data-overlay="stations" checked>Stations</label>
+      </div></details>
+    </div>
+    <div class="stage">
+      <section class="scene" aria-label="3D view"><div id="scene"></div>
+        <p id="mesh-caption" class="caption num"></p>
+        <div id="scene-legend" class="scene-legend" hidden></div>
+        <button type="button" id="fit-hint" hidden>The mesh is outside this view. Fit</button>
+      </section>
+      <section class="inset" aria-labelledby="section-title">
+        <header><h2 id="section-title">Section at cursor</h2>
+          <fieldset class="seg small" id="section-mode"><legend class="sr">Section zoom</legend><label title="Zoom to the opening between A and B"><input type="radio" name="section-mode" value="gap" checked><span>Gap</span></label><label title="Whole seal section"><input type="radio" name="section-mode" value="whole"><span>Whole</span></label></fieldset></header>
+        <canvas id="closeup" role="img" aria-label="Cross-section through both sides at the cursor station"></canvas>
+        <p id="gap-read" class="num readout"></p>
+      </section>
+      <section class="board">
+        <header>
+          <div class="tabs" role="tablist" aria-label="Main panel">
+            <button type="button" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true">Seam map</button>
+            <button type="button" role="tab" id="tab-interval" aria-controls="panel-interval" aria-selected="false" tabindex="-1">Interval check</button>
+          </div>
+          <ul id="legend" class="legend" aria-label="Event classes"></ul>
+        </header>
+        <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" class="map-panel">
+          <canvas id="map" tabindex="0" role="application" aria-label="Unwrapped seam map. Arrow keys move the cursor, Enter selects the triangle under it, plus and minus change the magnifier." aria-describedby="hover-read"></canvas>
+          <p id="hover-read" class="num readout" role="status"></p>
+        </div>
+        <div id="panel-interval" role="tabpanel" aria-labelledby="tab-interval" class="interval scroll" hidden></div>
+      </section>
+      <section class="inset lens" aria-labelledby="lens-title">
+        <header><h2 id="lens-title">Magnifier</h2><button type="button" id="unpin" class="quiet" hidden>Follow cursor</button></header>
+        <canvas id="lens" role="img" aria-label="Magnified seam map around the cursor"></canvas>
+        <div class="row readout"><label class="grow"><span class="sr">Magnifier zoom</span><input type="range" id="lens-zoom" min="0" max="8" step="0.05"></label><output id="lens-read" class="num" for="lens-zoom"></output></div>
+      </section>
+    </div>
+  </div>
+
+  <aside class="right" aria-label="Inspection">
+    <section id="verdict-panel" class="verdict" tabindex="-1" aria-live="polite" aria-labelledby="verdict-word"></section>
+    <section class="events" aria-labelledby="events-title">
+      <header><h2 id="events-title">Events</h2><span id="events-count" class="muted num"></span></header>
+      <div id="event-filter" class="chips" role="group" aria-label="Show event classes"></div>
+      <ul id="event-list" class="event-list" tabindex="0" aria-label="Events. Choose one to see its two triangles."></ul>
+      <div id="witness" class="witness" hidden></div>
+    </section>
+  </aside>
+</main>
+<div id="drop-shade" hidden>Drop the snapshot file to inspect it</div>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

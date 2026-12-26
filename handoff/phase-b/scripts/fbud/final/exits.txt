@@ -1,0 +1,21 @@
+typecheck exit 0
+vendor exit 0
+mark2 exit 0
+mark1 exit 0
+mark0 exit 0
+bare exit 0
+tests exit 0
+vown0 exit 0
+vstudy2 exit 0
+vstudy0 exit 0
+vstudy1 exit 0
+vzero exit 0
+d-dense exit 0
+d-own exit 0
+d-random13 exit 0
+d-study90 exit 0
+d-bumps3 exit 0
+d-random14 exit 0
+fine exit 0
+between exit 0
+done

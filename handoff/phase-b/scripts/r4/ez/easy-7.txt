@@ -1,0 +1,16 @@
+# easy 7 round f/r 1 R/r 1.22 lean 78 declared 2.20; exact normal turns 2.142,0.715,0.072,0.007 deg over .03,.01,.001,.0001 f; least bend radius 0.80 f; smooth
+R easy 7 round 1 kept 0.5 CREASE tri 958 edge 1.100 turn 38 min 0.614 off 9e-13 blend-too-wide said 12.2 facets 18.3 exact 7.3 length 1.168
+R easy 7 round 1 zig 0.5 OTHER tri 926 edge 1.100 turn 35 min 0.812 off 1e-12 blend-too-wide join:fail join-unresolved 20.46@2.93,-1.08,3.02|blend-too-wide 4.46@-2.27,-0.80,0.52
+R easy 7 round 1 rough 0.5 CREASE tri 1026 edge 1.100 turn 37 min 0.516 off 1e-12 blend-too-wide said 11.6 facets 17.8 exact 7.2 length 1.147
+R easy 7 round 1 kept 0.35 CREASE tri 1622 edge 0.770 turn 28 min 0.412 off 1e-12 blend-too-wide said 9.0 facets 14.7 exact 10.4 length 0.907
+R easy 7 round 1 zig 0.35 OTHER tri 1626 edge 0.770 turn 27 min 0.574 off 1e-12 blend-too-wide join:fail join-unresolved 7.58@4.37,0.60,2.57|blend-too-wide 2.99@-1.31,-1.97,0.98
+R easy 7 round 1 rough 0.35 OTHER tri 1710 edge 0.770 turn 31 min 0.352 off 9e-13 blend-too-wide join:fail join-unresolved 10.85@4.16,0.11,2.75|blend-too-wide 3.15@-1.16,2.43,-0.30
+R easy 7 round 1 kept 0.25 OTHER tri 1860 edge 0.550 turn 22 min 0.292 off 1e-12 blend-too-wide join:fail join-unresolved 6.26@2.74,0.77,-3.98|blend-too-wide 3.27@-1.53,-1.83,0.43
+R easy 7 round 1 zig 0.25 OTHER tri 1856 edge 0.550 turn 21 min 0.411 off 1e-12 blend-too-wide join:fail join-unresolved 6.58@2.23,-1.58,-3.83|blend-too-wide 3.10@-1.10,2.47,-0.32
+R easy 7 round 1 rough 0.25 OTHER tri 1986 edge 0.550 turn 22 min 0.217 off 1e-12 blend-too-wide join:fail join-unresolved 16.19@4.75,-0.44,2.68|blend-too-wide 3.13@-1.40,-2.00,-0.64
+R easy 7 round 1 kept 0.18 OTHER tri 2248 edge 0.396 turn 21 min 0.188 off 1e-12 blend-too-wide join:fail join-unresolved 5.51@1.51,-1.96,3.63|blend-too-wide 3.12@-1.13,2.45,-0.15
+R easy 7 round 1 zig 0.18 OTHER tri 2230 edge 0.396 turn 21 min 0.282 off 1e-12 blend-too-wide join:fail join-unresolved 8.82@2.62,-0.80,3.89|blend-too-wide 3.06@-1.12,2.46,-0.14
+R easy 7 round 1 rough 0.18 OTHER tri 2386 edge 0.396 turn 30 min 0.159 off 1e-12 blend-too-wide join:fail join-unresolved 5.87@1.70,-1.84,3.69|blend-too-wide 3.12@-1.14,2.45,-0.28
+R easy 7 round 1 kept 0.12 OTHER tri 2888 edge 0.264 turn 21 min 0.125 off 1e-12 blend-too-wide join:fail join-unresolved 7.09@2.67,-0.71,3.96|blend-too-wide 3.10@-1.12,2.46,-0.24
+R easy 7 round 1 zig 0.12 OTHER tri 2866 edge 0.264 turn 20 min 0.190 off 1e-12 blend-too-wide join:fail join-unresolved 6.99@2.78,0.80,-3.87|blend-too-wide 3.08@-1.12,2.46,-0.24
+R easy 7 round 1 rough 0.12 OTHER tri 3054 edge 0.264 turn 21 min 0.108 off 1e-12 blend-too-wide join:fail join-unresolved 7.26@2.71,-0.36,4.14|blend-too-wide 3.11@-1.12,2.45,-0.28

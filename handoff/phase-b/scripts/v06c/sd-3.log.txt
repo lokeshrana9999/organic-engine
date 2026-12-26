@@ -1,0 +1,12 @@
+{
+  'infeasible:bend-too-tight': 15,
+  ok: 26,
+  'infeasible:overstretched': 8,
+  'infeasible:length-shortage': 1
+} {
+  cases: 50,
+  deepestOk: 0.011269538353343654,
+  over: 0,
+  judged: 12,
+  valid: 12
+}

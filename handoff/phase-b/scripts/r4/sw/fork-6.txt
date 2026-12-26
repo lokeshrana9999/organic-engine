@@ -1,0 +1,51 @@
+# fork 6 round f/r 0.65 R/r 1.23 lean 57 declared 2.20; exact normal turns 3.087,1.033,0.104,0.010 deg over .03,.01,.001,.0001 f; least bend radius 0.55 f; smooth
+R fork 6 round 0.65 kept 1 open tri 658 edge 1.430 turn 81 min 0.958 off 4e-13 - join:unresolved join-unresolved 68.47@2.37,0.06,3.46
+R fork 6 round 0.65 zig 1 CREASE tri 664 edge 1.430 turn 62 min 1.102 off 4e-13 - said 13.7 facets 28.6 exact 12.1 length 1.223
+R fork 6 round 0.65 cut 1 CREASE tri 724 edge 1.430 turn 61 min 0.023 off 4e-13 - said 25.9 facets 16.7 exact 10.1 length 0.110
+R fork 6 round 0.65 rough 1 open tri 822 edge 1.430 turn 71 min 0.531 off 4e-13 - join:unresolved join-unresolved 56.33@2.38,0.07,3.50
+R fork 6 round 0.65 grid 1 CREASE tri 260 edge 1.430 turn 179 min 0.155 off 8e-13 self-crossing+self-crossing+turned-triangle+folded-surface said 37.7 facets 50.5 exact 37.5 length 1.470
+R fork 6 round 0.65 long 1 CREASE tri 360 edge 1.430 turn 179 min 0.109 off 1e-12 self-crossing+self-crossing+turned-triangle+folded-surface said 42.4 facets 69.9 exact 57.6 length 1.055
+R fork 6 round 0.65 kept 0.7 CREASE tri 1382 edge 1.001 turn 61 min 0.554 off 9e-13 - said 45.0 facets 45.0 exact 33.8 length 0.857
+R fork 6 round 0.65 zig 0.7 open tri 1372 edge 1.001 turn 63 min 0.749 off 1e-12 - join:unresolved join-unresolved 34.38@2.51,0.31,3.54
+R fork 6 round 0.65 cut 0.7 CREASE tri 1458 edge 1.001 turn 62 min 0.022 off 1e-12 - said 12.3 facets 16.4 exact 6.7 length 0.460
+R fork 6 round 0.65 rough 0.7 open tri 1498 edge 1.001 turn 70 min 0.496 off 7e-13 - join:unresolved join-unresolved 35.17@2.37,-0.88,3.35
+R fork 6 round 0.65 level 0.7 open tri 3014 edge 1.001 turn 53 min 0.323 off 9e-13 - join:unresolved join-unresolved 25.25@2.53,0.14,3.71
+R fork 6 round 0.65 level0 0.7 CREASE tri 3014 edge 1.001 turn 51 min 0.237 off 9e-13 - said 8.5 facets 10.2 exact 2.7 length 1.017
+R fork 6 round 0.65 grid 0.7 CREASE tri 456 edge 1.001 turn 180 min 0.016 off 2e-13 self-crossing+self-crossing+turned-triangle+folded-surface said 13.5 facets 25.4 exact 18.5 length 1.177
+R fork 6 round 0.65 long 0.7 CREASE tri 432 edge 1.001 turn 179 min 0.018 off 7e-13 self-crossing+self-crossing+turned-triangle+folded-surface said 13.6 facets 26.4 exact 19.6 length 1.233
+R fork 6 round 0.65 kept 0.5 open tri 1956 edge 0.715 turn 51 min 0.418 off 1e-12 - join:unresolved join-unresolved 36.40@2.44,-0.40,3.55
+R fork 6 round 0.65 zig 0.5 open tri 1946 edge 0.715 turn 45 min 0.518 off 8e-13 - join:unresolved join-unresolved 21.61@2.14,-0.24,3.87
+R fork 6 round 0.65 cut 0.5 CREASE tri 2066 edge 0.715 turn 43 min 0.017 off 1e-12 - said 11.9 facets 14.5 exact 10.4 length 0.637
+R fork 6 round 0.65 rough 0.5 CREASE tri 2078 edge 0.715 turn 38 min 0.290 off 7e-13 - said 17.0 facets 17.9 exact 15.0 length 0.798
+R fork 6 round 0.65 level 0.5 CREASE tri 6180 edge 0.715 turn 41 min 0.239 off 1e-12 - said 7.6 facets 10.5 exact 5.3 length 0.525
+R fork 6 round 0.65 level0 0.5 open tri 6180 edge 0.715 turn 44 min 0.164 off 1e-12 - join:unresolved join-unresolved 10.57@2.02,1.03,3.45
+R fork 6 round 0.65 grid 0.5 CREASE tri 756 edge 0.715 turn 180 min 0.014 off 2e-13 self-crossing+turned-triangle+folded-surface said 15.6 facets 39.6 exact 28.3 length 0.711
+R fork 6 round 0.65 long 0.5 CREASE tri 504 edge 0.715 turn 178 min 0.028 off 7e-13 self-crossing+turned-triangle+folded-surface said 11.9 facets 13.8 exact 17.4 length 1.526
+R fork 6 round 0.65 kept 0.35 open tri 2272 edge 0.501 turn 40 min 0.245 off 1e-12 - join:unresolved join-unresolved 13.55@2.02,0.59,3.86
+R fork 6 round 0.65 zig 0.35 CREASE tri 2246 edge 0.501 turn 32 min 0.357 off 9e-13 - said 13.4 facets 32.0 exact 18.3 length 0.577
+R fork 6 round 0.65 cut 0.35 open tri 2404 edge 0.501 turn 27 min 0.001 off 9e-13 - join:unresolved join-unresolved 26.92@2.23,-0.20,3.79
+R fork 6 round 0.65 rough 0.35 open tri 2398 edge 0.501 turn 36 min 0.190 off 1e-12 - join:unresolved join-unresolved 25.53@2.00,0.70,3.79
+R fork 6 round 0.65 level 0.35 open tri 12948 edge 0.501 turn 35 min 0.167 off 1e-12 - join:unresolved join-unresolved 13.44@2.76,-0.85,3.28
+R fork 6 round 0.65 level0 0.35 open tri 12948 edge 0.501 turn 32 min 0.114 off 9e-13 - join:unresolved join-unresolved 11.75@2.69,-0.06,3.55
+R fork 6 round 0.65 grid 0.35 CREASE tri 1248 edge 0.501 turn 179 min 0.007 off 3e-13 self-crossing+turned-triangle+folded-surface said 6.2 facets 15.8 exact 12.4 length 0.555
+R fork 6 round 0.65 long 0.35 CREASE tri 576 edge 0.501 turn 179 min 0.019 off 7e-13 self-crossing+turned-triangle+folded-surface said 6.1 facets 19.4 exact 14.6 length 1.196
+R fork 6 round 0.65 kept 0.25 open tri 2718 edge 0.358 turn 27 min 0.155 off 1e-12 - join:unresolved join-unresolved 8.70@2.81,-0.18,3.52
+R fork 6 round 0.65 zig 0.25 open tri 2704 edge 0.358 turn 27 min 0.247 off 1e-12 - join:unresolved join-unresolved 10.57@2.44,0.35,3.62
+R fork 6 round 0.65 cut 0.25 CREASE tri 2948 edge 0.358 turn 28 min 0.004 off 1e-12 - said 60.5 facets 28.0 exact 3.9 length 0.323
+R fork 6 round 0.65 rough 0.25 open tri 2908 edge 0.358 turn 23 min 0.156 off 1e-12 - join:unresolved join-unresolved 7.52@2.79,0.10,3.54
+R fork 6 round 0.65 level 0.25 open tri 25952 edge 0.358 turn 22 min 0.119 off 1e-12 - join:unresolved join-unresolved 6.96@2.48,0.45,3.55
+R fork 6 round 0.65 level0 0.25 open tri 25952 edge 0.358 turn 20 min 0.079 off 1e-12 - join:unresolved join-unresolved 1.34@2.54,-0.55,3.50
+R fork 6 round 0.65 grid 0.25 OTHER tri 1944 edge 0.358 turn 180 min 0.001 off 9e-13 self-crossing+turned-triangle+folded-surface self-crossing:fail self-crossing 419.00@4.06,2.20,0.57; fold:fail turned-triangle 179.99@3.85,2.23,0.54|folded-surface 179.09@3.86,-1.98,0.39; join:unresolved join-unresolved 3.73@2.14,-0.74,3.69
+R fork 6 round 0.65 long 0.25 OTHER tri 648 edge 0.358 turn 179 min 0.028 off 7e-13 self-crossing+turned-triangle+folded-surface self-crossing:fail self-crossing 97.00@4.07,2.18,0.55; fold:fail turned-triangle 179.48@3.99,2.18,0.49|folded-surface 178.46@3.88,-1.94,0.30; join:unresolved join-unresolved 6.68@0.28,-2.73,1.37
+R fork 6 round 0.65 kept 0.18 open tri 3290 edge 0.257 turn 19 min 0.130 off 1e-12 - join:unresolved join-unresolved 8.43@2.51,0.32,-3.16
+R fork 6 round 0.65 zig 0.18 open tri 3206 edge 0.257 turn 21 min 0.171 off 1e-12 - join:unresolved join-unresolved 7.81@2.00,0.37,4.10
+R fork 6 round 0.65 cut 0.18 open tri 3520 edge 0.257 turn 30 min 0.000 off 1e-12 - join:unresolved join-unresolved 7.81@2.00,0.37,4.10
+R fork 6 round 0.65 rough 0.18 open tri 3456 edge 0.257 turn 20 min 0.110 off 1e-12 - join:unresolved join-unresolved 8.56@3.02,-1.26,2.97
+R fork 6 round 0.65 grid 0.18 OTHER tri 2700 edge 0.257 turn 180 min 0.003 off 9e-13 self-crossing+turned-triangle+folded-surface self-crossing:fail self-crossing 85.00@3.02,2.24,0.13; fold:fail turned-triangle 179.68@3.41,-2.04,0.17|folded-surface 178.75@3.41,-2.04,0.17; join:unresolved join-unresolved 0.00@3.12,-2.10,0.07
+R fork 6 round 0.65 long 0.18 OTHER tri 900 edge 0.257 turn 179 min 0.006 off 9e-13 self-crossing+turned-triangle+folded-surface self-crossing:fail self-crossing 31.00@2.99,2.24,0.11; fold:fail turned-triangle 179.60@3.10,2.24,0.16|folded-surface 177.49@3.18,2.22,0.14; join:unresolved join-unresolved 3.18@3.06,0.30,3.58
+R fork 6 round 0.65 kept 0.12 open tri 4270 edge 0.172 turn 18 min 0.083 off 1e-12 - join:unresolved join-unresolved 9.81@1.60,1.35,3.64
+R fork 6 round 0.65 zig 0.12 open tri 4232 edge 0.172 turn 17 min 0.116 off 1e-12 - join:unresolved join-unresolved 7.79@2.01,0.36,4.09
+R fork 6 round 0.65 cut 0.12 open tri 4722 edge 0.172 turn 17 min 0.002 off 1e-12 - join:unresolved join-unresolved 7.79@2.01,0.36,4.09
+R fork 6 round 0.65 rough 0.12 open tri 4666 edge 0.172 turn 18 min 0.048 off 1e-12 - join:unresolved join-unresolved 7.76@3.17,-0.05,3.60
+R fork 6 round 0.65 grid 0.12 valid tri 4032 edge 0.172 turn 13 min 0.046 off 1e-12 - 
+R fork 6 round 0.65 long 0.12 open tri 1332 edge 0.172 turn 22 min 0.146 off 1e-12 - join:unresolved join-unresolved 7.35@1.93,-1.69,-3.35

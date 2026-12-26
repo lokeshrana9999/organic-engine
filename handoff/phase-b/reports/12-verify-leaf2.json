@@ -1,0 +1,92 @@
+{
+ "pass": false,
+ "marks": [
+  {
+   "mark": "Penetration of a leaf on a flattened stem at aspect 1.0, 1.4 and 2.4",
+   "limit": "at most 0.02 mm",
+   "measured": "Met on every leaf that was made. 72 cases of my own (girth radius 14, 16.5, 21, 30; stem turns 20, 70, 115 degrees; both faces; 220 x 30 mm blade): 68 ok, 4 refused as bend-too-tight (all radius 14, aspect 2.4). Deepest exact skin 0.0070 mm against my own analytic ellipse; the solver's own reading 0.0143 mm at most. The checker called all 68 resting and valid. A further 12 front-face leaves at aspect 2.4 were at most 0.0046 mm deep on the exact skin, but the checker left 7 of them unresolved, so those do not count as valid (see findings).",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/marks.ts (node marks.ts, marks.log) and two.ts (node two.ts, two.log)"
+  },
+  {
+   "mark": "Warm build",
+   "limit": "under 30 ms",
+   "measured": "Not met in either of my two runs, but the machine was busy with other sessions' jobs (about 80 to 97% CPU when sampled around the second run). The study's own build took a median of 21.4 to 21.9 ms, against the 8.8 ms the research file gives for a quiet machine. Second run, 50 builds each, 36 leaves: back-face medians 31 to 44 ms, front-face medians 42 to 62 ms, p95 37 to 70 ms. The slowest group, front face with a 160 mm blade, took 2.4 to 2.9 times the study's build; its fastest single build was 31.4 to 47.6 ms, so never under 30. At the study's quiet speed the ratios would put most rows under 30 ms and leave the 160 mm front-face rows around the limit. That is an estimate, not a measurement. It agrees with the builder's own 'not met'.",
+   "met": false,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/time.ts (node time.ts, time.log and time2.log)"
+  },
+  {
+   "mark": "Round branches give the vendored answers",
+   "limit": "1e-6 mm",
+   "measured": "Own generator, seeds 20000 to 22499. Straight cylinders: 2402 of 2404 within 1e-6 mm; seed 21837 is off by 2.5e-5 mm and seed 22051 by 1.65e-2 mm. Tapered and bent, with axis(): 2375 of 2376; seed 22395 is off by 4.0e-6 mm. Engine tubes through carrierObstacle: 2402 of 2404, the same two misses. An earlier batch (seeds 5000 to 5399) matched on all 1141. No status differences. Rare, but not zero, as the builder says.",
+   "met": false,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/round.ts and round-b.ts (node round.ts 400, round.log; node round-b.ts 2500, round-b.log)"
+  },
+  {
+   "mark": "Control: stem moved 1 mm into the leaf reads as a fault",
+   "limit": "must be a fault",
+   "measured": "All 68 controls read 'fault' and not valid, with a checker depth of 0.997 to 1.005 mm. My own distance gave about 1.000 mm.",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/marks.ts (node marks.ts, marks.log)"
+  },
+  {
+   "mark": "Stop condition: seeded cases that fail to converge",
+   "limit": "stop when more than 10% of 200",
+   "measured": "Not reached. 200 cases of my own at the default sampling: 4 (2%) ended without an answer, all 'lattice-too-coarse'; 110 ok, deepest exact skin 0.0132 mm, none over 0.02. The same 200 with 120 to 500 stations: 20 without an answer, exactly 10% (19 lattice-too-coarse, 1 clip-between-stations); 93 ok, deepest 0.0160 mm. The checker judged 48 ok leaves from the default set: 46 valid, 2 unresolved (seeds 91019 and 92014).",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/seeds2.ts (node seeds2.ts 50 12 <0|1000|2000|3000> default, sd-0..3.log; node seeds2.ts 50 0 <same> mine, sm-0..3.log)"
+  }
+ ],
+ "findings": [
+  {
+   "severity": "major",
+   "title": "carrierObstacle gives distances that are too large beside a raised node on a stem, without saying so",
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/node2.ts (node2.log). Plain round 16 mm stems with one raised ring, as on a grass or bamboo stem. Of 9862 points just outside the surface, 1102 got a finite distance more than 0.001 mm larger than the distance to a real surface point, by up to 0.80 mm. Example: ring 2 mm high and 3 mm wide, answer 1.967 mm, a surface point is 1.163 mm away. A 3 mm high, 8 mm wide ring is still wrong by up to 0.127 mm. Likely cause, from reading the code: find() starts only at places spaced by length and thickness, which miss a narrow ring, and skips any start whose descend() fails, so another start's farther answer is returned. The header of find() says 'never a made-up answer'. I found no false 'ok' leaf from this: 0 of 223 ok leaves in ridge3.ts and 0 of 31 in ridge2.ts were deeper than 0.02 mm. So it is a wrong answer from the obstacle, not a proven bad leaf.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/obstacle.ts",
+   "fix": "Place starts by how fast the radius and section change as well as by length and axis turning, for example at least one per table cell where the profile bends. When descend() fails for a start that could hold the closest point, return NaN instead of ignoring it. Add a noded stem to obstacle.test.ts."
+  },
+  {
+   "severity": "major",
+   "title": "A noded stem gets no distance at many points, and the leaf is then refused with a false reason: 'The root sits inside the stem'",
+   "evidence": "node2.ts (node2.log): with a 16 mm stem whose axis is 62.2 mm from the root and a ring 1 to 2 mm high and 1.5 to 6 mm wide, clearance at the root is NaN and makeLeaf returns infeasible, root-inside-support, 'The root of leaf sits inside stem', in 5 of 10 cases. The test is `!(clearance >= d0)`, so NaN counts as inside. An obstacle that answers only NaN gets the same message (misc2.log). In node.ts, 24 of 60 random noded stems gave no answer at some points on the ring (3282 of 18000 points). In ridge3.ts, 68 of 935 leaves got root-inside-support and 232 ended as unverified check-incomplete, about a third without a true answer. 'Infeasible' claims that the request cannot be met, which is not known here.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/spine.ts",
+   "fix": "In solveRoute, line 160, test for a distance that is not finite first and return numerical-failure with its own code, such as 'no-distance'. Fix the missing answers in obstacle.ts as in the finding above."
+  },
+  {
+   "severity": "major",
+   "title": "Warm build is over 30 ms on front-face leaves; no quiet-machine figure exists yet",
+   "evidence": "time.ts, time2.log: front face, 160 x 24 mm blade, medians 51 to 62 ms while the study's build took 21.4 ms, so 2.4 to 2.9 times the study; fastest single builds 31.4 to 47.6 ms. The builder's own medians there are 30.7 to 31.4 ms and its p95 is up to 46 ms. Girth radius 25 is slower than 18 on the front face.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/skin.ts",
+   "fix": "Make front-face builds faster, or have the owner decide whether the mark means the median or p95 and for which blades. Then time it on an idle machine. Leave the mark as not met until then."
+  },
+  {
+   "severity": "major",
+   "title": "Study match to 1e-6 mm is not met, and a bent branch also misses with a clean skin",
+   "evidence": "round-b.ts 2500 (round-b.log): straight seed 21837 is off by 2.53e-5 mm and seed 22051 by 1.65e-2 mm; bent, tapered seed 22395 is off by 4.04e-6 mm. Our own skin in the last case is only 0.0049 mm deep. In the builder's set, all five bent misses were deliberate departures; seed 22395 is a miss of the size it puts down to a halving step, on a bent branch. I did not check whether the study's own shape is over 0.02 mm deep in case 22051.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/measure.ts",
+   "fix": "Leave the mark as not met. The owner decides whether a halving step and deliberate departures are acceptable. Correct the research file: halving-step misses also occur on tapered, bent branches."
+  },
+  {
+   "severity": "minor",
+   "title": "More front-face leaves at aspect 2.4 stay unresolved in the checker than the two reported, and wide blades are worse",
+   "evidence": "two.ts (two.log): 7 of 12 front-face leaves at aspect 2.4 are unresolved. Radius 18, turns 0 and 5, widths 24 and 60; radius 25, turn 0, widths 24 and 60; radius 25, turn 5, width 60. The checker's upper bounds reach 0.052 mm; my exact skin is at most 0.0033 mm deep on these seven. A back-face leaf at aspect 1.8 is also unresolved at width 60 with cup -60 or 0 (misc.log). The checker files were being changed by another task during these runs.",
+   "file": "E:/projects/personal/engine/src/check/contact.ts",
+   "fix": "For the checker task: tighten the depth bound for a flat blade on a tight oval. Do not loosen the 0.02 mm mark."
+  },
+  {
+   "severity": "minor",
+   "title": "An 'ok' leaf with wrap 0 cannot be meshed at a 0.5 mm edge",
+   "evidence": "misc2.ts (misc2.log), 'wrap 0': 330 x 26 mm blade, status ok, but tessellate(0.5) throws mesh-folds: 'No mesh of leaf at an edge of 0.5 mm lies along its surface'. The error is honest, but nothing in the leaf result warns of it. I did not look for the cause.",
+   "file": "E:/projects/personal/engine/src/solvers/leaf/carrier.ts",
+   "fix": "Find out why this nearly straight leaf cannot be meshed at 0.5 mm. If it is a true limit, report it in the leaf result."
+  },
+  {
+   "severity": "minor",
+   "title": "No picture of a leaf on a flattened stem exists",
+   "evidence": "The builder names no picture, and captures/plant holds only the bud and joint-test pictures, so there was nothing from this experiment to look at.",
+   "file": "E:/projects/personal/engine/research/06-experiment-obstacle.md",
+   "fix": "Render one leaf at each aspect into captures/plant and look at it before Phase C."
+  }
+ ],
+ "testRuns": []
+}

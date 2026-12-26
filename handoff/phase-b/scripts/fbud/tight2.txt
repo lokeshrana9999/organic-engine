@@ -1,0 +1,98 @@
+study 0 ok 9 5526 - | - | -
+study 0.15 ok 8 5307 - | - | -
+study 0.3 ok 8 3908 - | - | -
+study 0.55 ok 5 2660 - | - | -
+study 0.8 ok 6 2834 - | - | -
+study 0.9 ok 6 2796 - | - | -
+study 1 ok 6 2754 - | - | -
+tiny 0 ok 4 1483 - | - | -
+tiny 0.15 ok 4 1440 - | - | -
+tiny 0.3 ok 3 1183 - | - | -
+tiny 0.55 ok 3 1290 - | - | -
+tiny 0.8 ok 5 1340 - | - | -
+tiny 0.9 ok 5 1217 - | - | -
+tiny 1 ok 5 1213 - | - | -
+own 0 ok 10 4764 - | - | -
+own 0.05 ok 10 3853 - | - | -
+plateau 0 infeasible 45 13312 R0P0/R2P8 short 1.0003 gap -0.9403 at 0.09 | R2P0/R1P0 short 1.0092 gap -0.9492 at 0.47 | R2P4/R2P5 short 0.9758 gap -0.9158 at 0.19
+random0 0 ok 7 2481 - | - | -
+random0 0.3 ok 8 2935 - | - | -
+random0 0.9 ok 5 3226 - | - | -
+random0 tiny 0 ok 5 1752 - | - | -
+random0 tiny 0.9 ok 5 2168 - | - | -
+random1 0 ok 8 6102 - | - | -
+random1 0.3 ok 7 9145 - | - | -
+random1 0.9 ok 6 5455 - | - | -
+random1 tiny 0 ok 5 2908 - | - | -
+random1 tiny 0.9 ok 3 3400 - | - | -
+random2 0 ok 8 7446 - | - | -
+random2 0.3 ok 7 4772 - | - | -
+random2 0.9 ok 7 7387 - | - | -
+random2 tiny 0 ok 7 7383 - | - | -
+random2 tiny 0.9 ok 5 6927 - | - | -
+random3 0 ok 7 21780 - | - | -
+random3 0.3 ok 7 7883 - | - | -
+random3 0.9 ok 7 9405 - | - | -
+random3 tiny 0 ok 4 11223 - | - | -
+random3 tiny 0.9 ok 5 7395 - | - | -
+random4 0 ok 9 79707 - | - | -
+random4 0.3 ok 7 26096 - | - | -
+random4 0.9 ok 7 2840 - | - | -
+random4 tiny 0 ok 5 5076 - | - | -
+random4 tiny 0.9 ok 4 2154 - | - | -
+random5 0 ok 9 12615 - | - | -
+random5 0.3 ok 6 12260 - | - | -
+random5 0.9 ok 8 5705 - | - | -
+random5 tiny 0 ok 5 2079 - | - | -
+random5 tiny 0.9 ok 6 1619 - | - | -
+random6 0 ok 9 3434 - | - | -
+random6 0.3 ok 8 1866 - | - | -
+random6 0.9 ok 6 1862 - | - | -
+random6 tiny 0 ok 6 1106 - | - | -
+random6 tiny 0.9 ok 5 875 - | - | -
+random7 0 ok 10 2243 - | - | -
+random7 0.3 ok 9 2006 - | - | -
+random7 0.9 ok 7 1581 - | - | -
+random7 tiny 0 ok 5 783 - | - | -
+random7 tiny 0.9 ok 5 644 - | - | -
+random8 0 ok 8 2662 - | - | -
+random8 0.3 ok 9 3072 - | - | -
+random8 0.9 ok 7 1741 - | - | -
+random8 tiny 0 ok 4 1062 - | - | -
+random8 tiny 0.9 ok 5 861 - | - | -
+random9 0 ok 7 5686 - | - | -
+random9 0.3 ok 6 3347 - | - | -
+random9 0.9 ok 7 3164 - | - | -
+random9 tiny 0 ok 5 1439 - | - | -
+random9 tiny 0.9 ok 6 1394 - | - | -
+random10 0 ok 8 1385 - | - | -
+random10 0.3 ok 6 1643 - | - | -
+random10 0.9 ok 5 1121 - | - | -
+random10 tiny 0 ok 5 695 - | - | -
+random10 tiny 0.9 ok 4 578 - | - | -
+random11 0 ok 8 2518 - | - | -
+random11 0.3 ok 7 1655 - | - | -
+random11 0.9 ok 5 1510 - | - | -
+random11 tiny 0 ok 4 845 - | - | -
+random11 tiny 0.9 ok 3 823 - | - | -
+random12 0 ok 9 7969 - | - | -
+random12 0.3 ok 6 4985 - | - | -
+random12 0.9 ok 4 2714 - | - | -
+random12 tiny 0 ok 4 1941 - | - | -
+random12 tiny 0.9 ok 5 1765 - | - | -
+random13 0 ok 9 2690 - | - | -
+random13 0.3 ok 7 2270 - | - | -
+random13 0.9 ok 9 1879 - | - | -
+random13 tiny 0 ok 6 1024 - | - | -
+random13 tiny 0.9 ok 6 1131 - | - | -
+random14 0 ok 10 3355 - | - | -
+random14 0.3 ok 8 2721 - | - | -
+random14 0.9 ok 6 2104 - | - | -
+random14 tiny 0 ok 6 1108 - | - | -
+random14 tiny 0.9 ok 4 859 - | - | -
+random15 0 ok 10 4870 - | - | -
+random15 0.3 ok 9 4228 - | - | -
+random15 0.9 ok 6 2866 - | - | -
+random15 tiny 0 ok 4 1523 - | - | -
+random15 tiny 0.9 ok 4 1286 - | - | -
+random16 0 ok 10 39452 - | - | -

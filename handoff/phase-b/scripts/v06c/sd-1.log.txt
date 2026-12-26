@@ -1,0 +1,12 @@
+checker 91019 unresolved false 0.005606908431774145 self-crossing:unresolved parts meet, and it is not settled whether they rest on each other or cross | penetration:unresolved depth lies between 0.005606908431774145 and 0.020142946820993667 mm, not settled within the work limit
+{
+  'infeasible:overstretched': 7,
+  'infeasible:bend-too-tight': 18,
+  ok: 25
+} {
+  cases: 50,
+  deepestOk: 0.01318158937430338,
+  over: 0,
+  judged: 12,
+  valid: 11
+}

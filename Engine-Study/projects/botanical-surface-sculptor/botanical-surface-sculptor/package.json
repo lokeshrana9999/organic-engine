@@ -1,0 +1,29 @@
+{
+  "name": "botanical-surface-sculptor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D surface sculpting tool for botanical illustrators, with a renderer-independent geometry core",
+  "type": "module",
+  "exports": {
+    ".": "./src/core/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "bundle": "node scripts/bundle.mjs",
+    "test": "node --test",
+    "verify": "node verify/verify.mjs",
+    "transfer": "node verify/transfer.mjs",
+    "bench": "node verify/bench.mjs",
+    "check:browser": "node verify/browser.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}

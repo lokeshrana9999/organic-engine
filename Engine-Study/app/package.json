@@ -1,0 +1,13 @@
+{
+  "name": "tide-cradle-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tide Cradle V2, The Returning Tide: one connected, posable botanical sculpture with an independent checker.",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test test/",
+    "verify": "node verify/run.mjs",
+    "e2e": "node e2e/run.mjs"
+  }
+}

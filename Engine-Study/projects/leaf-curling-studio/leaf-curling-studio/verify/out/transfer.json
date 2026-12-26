@@ -1,0 +1,1873 @@
+{
+ "version": 1,
+ "name": "Transfer: curved, tapered, oval branch",
+ "coreFiles": {
+  "blade.js": "a7a89c73c11bbc78cff09a6241be40c086394b4db0e62bfa3402369278b55e4f",
+  "branch.js": "3df20f56780ba62d6890ac22d3277bb2f24679cbbd90676b198ee990a9f9fc6c",
+  "index.js": "a10dc36343dcdf123ba4a960aec97d44e1470504d6ea11b9c98bc27c01670c37",
+  "measure.js": "759887193bcfb9fb04f7396ba1c7fc6f4ab125f09ae292fb1e61cda754c8c5c8",
+  "schema.js": "410c8a2514d4d7e7d76122d37b348ade70099274217f72049edc6bb266dff9ac",
+  "session.js": "699ae187fadc283b76314b087b17853dfdd2ebda82c6a8c34d915e444df71a19",
+  "snapshot.js": "6653d3acabba3ee0bfda76803b68c0c727e20eeacea6d5aa4f4600f1dd208a9c",
+  "spine.js": "22e352ff37375257f2d8b53e2591b7019e23dec9bdaf2007f81dd571f2851ac1",
+  "vec.js": "18be42fbe1ba2fac4ff7d85a0212999c95a836ab008ced49d95131f6e6d9f1bd"
+ },
+ "coreSha256": "27f56b6b178d0784428a051bfcaa4949c2b434004be2713a01553da8d8356cb2",
+ "viewerGlobals": [],
+ "seconds": 26.430754528999998,
+ "status": "ok",
+ "baseline": {
+  "clearance": {
+   "front": {
+    "d": 0.5884802718979494,
+    "p": [
+     72.08371249069309,
+     -12.900891267223722,
+     -1.1361906230463086
+    ],
+    "s": 74,
+    "w": 0,
+    "ids": [
+     14825,
+     14929,
+     14829
+    ]
+   },
+   "back": {
+    "d": -0.010260617393310854,
+    "p": [
+     71.54673566598338,
+     -13.153946016016855,
+     -1.0580117198665329
+    ],
+    "s": 74,
+    "w": 0,
+    "ids": [
+     14826,
+     14930,
+     14926
+    ]
+   }
+  },
+  "stretch": {
+   "front": {
+    "max": 0.12941275684917075,
+    "min": -0.040176200956611896,
+    "at": {
+     "s": 71.66666666666667,
+     "w": 11.314608546447019,
+     "ids": [
+      14345,
+      14449,
+      14349
+     ]
+    }
+   },
+   "back": {
+    "max": 0.06637902299279963,
+    "min": -0.05334053884298984,
+    "at": {
+     "s": 66.33333333333333,
+     "w": -11.33164617581668,
+     "ids": [
+      13202,
+      13306,
+      13302
+     ]
+    }
+   },
+   "mid": {
+    "max": 0.08654045117262132,
+    "min": -0.0007803519603003517,
+    "at": {
+     "s": 77.33333333333333,
+     "w": -11.229699917606895,
+     "ids": [
+      15401,
+      15501,
+      15505
+     ]
+    }
+   }
+  },
+  "contact": {
+   "spine": {
+    "nearest": {
+     "s": 96.5,
+     "d": -0.0004398854379362796
+    },
+    "withinGap": [
+     [
+      65,
+      98
+     ]
+    ],
+    "tangentToTangent": {
+     "start": 65.97590015059377,
+     "end": 96.83585102300036
+    }
+   },
+   "left": {
+    "nearest": {
+     "s": 75.5,
+     "d": 0.12646849727366982
+    },
+    "withinGap": [],
+    "tangentToTangent": null
+   },
+   "right": {
+    "nearest": {
+     "s": 76,
+     "d": 0.1953393350896051
+    },
+    "withinGap": [],
+    "tangentToTangent": null
+   }
+  }
+ },
+ "doubleSampling": {
+  "clearance": {
+   "front": {
+    "d": 0.5969081869124405,
+    "p": [
+     72.19899255876338,
+     -12.968554279694615,
+     -0.6418161121970417
+    ],
+    "s": 74.25,
+    "w": 0,
+    "ids": [
+     14875,
+     14927,
+     14877
+    ]
+   },
+   "back": {
+    "d": -0.00277768115981962,
+    "p": [
+     71.76058766380172,
+     -13.439226285500652,
+     -0.5509318020528287
+    ],
+    "s": 74.5,
+    "w": 0,
+    "ids": [
+     14926,
+     14978,
+     14976
+    ]
+   }
+  },
+  "stretch": {
+   "front": {
+    "max": 0.15747251532980022,
+    "min": -0.08287046744307192,
+    "at": {
+     "s": 65.83333333333333,
+     "w": 11.662720150905946,
+     "ids": [
+      13197,
+      13249,
+      13199
+     ]
+    }
+   },
+   "back": {
+    "max": 0.1256018937414516,
+    "min": -0.0936668770590946,
+    "at": {
+     "s": 65.91666666666667,
+     "w": -11.66315830687283,
+     "ids": [
+      13152,
+      13204,
+      13202
+     ]
+    }
+   },
+   "mid": {
+    "max": 0.08879417705339598,
+    "min": -0.0007709575641589028,
+    "at": {
+     "s": 76.91666666666667,
+     "w": -11.568886608613278,
+     "ids": [
+      15351,
+      15401,
+      15403
+     ]
+    }
+   }
+  },
+  "contact": {
+   "spine": {
+    "nearest": {
+     "s": 96.75,
+     "d": -0.00044480799378071443
+    },
+    "withinGap": [
+     [
+      64.75,
+      98.25
+     ]
+    ],
+    "tangentToTangent": {
+     "start": 65.98782771833775,
+     "end": 96.83628053445364
+    }
+   },
+   "left": {
+    "nearest": {
+     "s": 75,
+     "d": 0.12834531195334142
+    },
+    "withinGap": [],
+    "tangentToTangent": null
+   },
+   "right": {
+    "nearest": {
+     "s": 75.75,
+     "d": 0.20173262643490156
+    },
+    "withinGap": [],
+    "tangentToTangent": null
+   }
+  }
+ },
+ "coreContact": {
+  "start": 65.85839734188517,
+  "end": 96.79420226862587,
+  "length": 30.9358049267407
+ },
+ "sections": [
+  {
+   "title": "As given",
+   "statuses": [
+    "infeasible",
+    "ok",
+    "ok"
+   ],
+   "codes": [
+    [
+     "unsupported-bend"
+    ],
+    [],
+    []
+   ],
+   "rows": [
+    {
+     "s": 50,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": 5.523598183208337,
+      "openedDeg": 5.523598183208337,
+      "finalDeg": 5.523598183208337,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.523598183208323,
+      "openedDeg": 5.523598183208323,
+      "finalDeg": 5.523598183208323,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 55,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": 5.6771091249740975,
+      "openedDeg": 5.6771091249740975,
+      "finalDeg": 5.6771091249740975,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.6771091249741135,
+      "openedDeg": 5.6771091249741135,
+      "finalDeg": 5.6771091249741135,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 60,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": 5.77883245998202,
+      "openedDeg": 5.77883245998202,
+      "finalDeg": 5.77883245998202,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.778832459982025,
+      "openedDeg": 5.778832459982025,
+      "finalDeg": 5.778832459982025,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 65,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": 5.828240913424903,
+      "openedDeg": 3.924895007244144,
+      "finalDeg": 3.924895007244144,
+      "ownKept": 0.6734270366558547,
+      "coreKept": 0.673427036655847,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.82824091342509,
+      "openedDeg": 3.9248950072441082,
+      "finalDeg": 3.9248950072441082,
+      "ownKept": 0.6734270366558269,
+      "coreKept": 0.673427036655847,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 70,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": 5.829747298497767,
+      "openedDeg": 1.5370560977732637,
+      "finalDeg": 1.5370560977732637,
+      "ownKept": 0.2636574141334288,
+      "coreKept": 0.26365741413346466,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.829747298498022,
+      "openedDeg": 1.5370560977733903,
+      "finalDeg": 1.5370560977733903,
+      "ownKept": 0.263657414133439,
+      "coreKept": 0.26365741413346466,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 75,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": 5.802502781097907,
+      "openedDeg": 0.14531490615015488,
+      "finalDeg": 0.14531490615015488,
+      "ownKept": 0.025043487548774508,
+      "coreKept": 0.025043487548828125,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.80250278109793,
+      "openedDeg": 0.14531490615048995,
+      "finalDeg": 0.14531490615048995,
+      "ownKept": 0.025043487548832153,
+      "coreKept": 0.025043487548828125,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 80,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": 5.746091742857928,
+      "openedDeg": 2.0394256838069893,
+      "finalDeg": 2.0394256838069893,
+      "ownKept": 0.3549239683375891,
+      "coreKept": 0.35492396833764817,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.746091742857216,
+      "openedDeg": 2.0394256838079237,
+      "finalDeg": 2.0394256838079237,
+      "ownKept": 0.3549239683377957,
+      "coreKept": 0.35492396833764817,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 85,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": 5.6589661938049485,
+      "openedDeg": 4.327375179296312,
+      "finalDeg": 4.327375179296312,
+      "ownKept": 0.7646935908600458,
+      "coreKept": 0.7646935908600305,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.6589661938046625,
+      "openedDeg": 4.327375179295796,
+      "finalDeg": 4.327375179295796,
+      "ownKept": 0.7646935908599932,
+      "coreKept": 0.7646935908600305,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 90,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": 5.540078069083781,
+      "openedDeg": 5.540078069083781,
+      "finalDeg": 5.540078069083781,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.5400780690838785,
+      "openedDeg": 5.5400780690838785,
+      "finalDeg": 5.5400780690838785,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 95,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": 5.3886235234955775,
+      "openedDeg": 5.3886235234955775,
+      "finalDeg": 5.3886235234955775,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.388623523495752,
+      "openedDeg": 5.388623523495752,
+      "finalDeg": 5.388623523495752,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 100,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": 5.203946417825491,
+      "openedDeg": 5.203946417825491,
+      "finalDeg": 5.203946417825491,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 5.203946417825585,
+      "openedDeg": 5.203946417825585,
+      "finalDeg": 5.203946417825585,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 105,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": 4.985490374340845,
+      "openedDeg": 4.985490374340845,
+      "finalDeg": 4.985490374340845,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 4.985490374341123,
+      "openedDeg": 4.985490374341123,
+      "finalDeg": 4.985490374341123,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 110,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": 4.732771232865328,
+      "openedDeg": 4.732771232865328,
+      "finalDeg": 4.732771232865328,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 4.73277123286554,
+      "openedDeg": 4.73277123286554,
+      "finalDeg": 4.73277123286554,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 115,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": 4.445359684070287,
+      "openedDeg": 4.445359684070287,
+      "finalDeg": 4.445359684070287,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": 4.445359684070494,
+      "openedDeg": 4.445359684070494,
+      "finalDeg": 4.445359684070494,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    }
+   ]
+  },
+  {
+   "title": "Margins curled toward the branch",
+   "statuses": [
+    "infeasible",
+    "infeasible",
+    "ok"
+   ],
+   "codes": [
+    [
+     "unsupported-bend",
+     "margin-clip"
+    ],
+    [
+     "margin-clip"
+    ],
+    []
+   ],
+   "rows": [
+    {
+     "s": 50,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": -28.48299653276073,
+      "openedDeg": -28.056778057126586,
+      "finalDeg": -28.056778057126586,
+      "ownKept": 0.985036038074719,
+      "coreKept": 0.9850374203055389,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": -16.275480564972533,
+      "openedDeg": -16.275480564972533,
+      "finalDeg": -16.275480564972533,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 55,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": -29.27466928949384,
+      "openedDeg": -22.614243629415952,
+      "finalDeg": -22.614243629415952,
+      "ownKept": 0.7724850247080948,
+      "coreKept": 0.7725005655541466,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": -16.727820592204605,
+      "openedDeg": -16.727820592204605,
+      "finalDeg": -16.727820592204605,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 60,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": -29.799271207288754,
+      "openedDeg": -16.68591855686084,
+      "finalDeg": -13.721526961502759,
+      "ownKept": 0.5599438469750075,
+      "coreKept": 0.5599637108027544,
+      "ownLiftDeg": 2.964391595358082,
+      "coreLiftDeg": 2.9643500726713112
+     },
+     "right": {
+      "nominalDeg": -17.027562332587017,
+      "openedDeg": -16.301574462874363,
+      "finalDeg": -16.301574462874363,
+      "ownKept": 0.9573639575922578,
+      "coreKept": 0.9573653045267496,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 65,
+     "zone": "approach",
+     "left": {
+      "nominalDeg": -30.05407876425729,
+      "openedDeg": -10.441111600919246,
+      "finalDeg": -6.230989668712031,
+      "ownKept": 0.3474108018022715,
+      "coreKept": 0.3474268560513625,
+      "ownLiftDeg": 4.210121932207215,
+      "coreLiftDeg": 4.210100086575479
+     },
+     "right": {
+      "nominalDeg": -17.17315130059582,
+      "openedDeg": -10.215003921050618,
+      "finalDeg": -9.235653993200593,
+      "ownKept": 0.5948240798819615,
+      "coreKept": 0.5948306696348258,
+      "ownLiftDeg": 0.9793499278500253,
+      "coreLiftDeg": 0.9793446892832447
+     }
+    },
+    {
+     "s": 70,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": -30.06184745164543,
+      "openedDeg": -4.0548333385168975,
+      "finalDeg": -3.3422212030416003,
+      "ownKept": 0.13488303887640668,
+      "coreKept": 0.13489000129997075,
+      "ownLiftDeg": 0.7126121354752972,
+      "coreLiftDeg": 0.7126115461574887
+     },
+     "right": {
+      "nominalDeg": -17.17759007840216,
+      "openedDeg": -3.990221317071862,
+      "finalDeg": -3.990221317071862,
+      "ownKept": 0.23229226561232666,
+      "coreKept": 0.23229603474290217,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 75,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": -29.921342878884687,
+      "openedDeg": -0.3746193455821758,
+      "finalDeg": -0.3746193455821758,
+      "ownKept": 0.012520138120088935,
+      "coreKept": 0.012520790100097656,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": -17.097310252294342,
+      "openedDeg": -0.37462342182910424,
+      "finalDeg": -0.37462342182910424,
+      "ownKept": 0.021911248980162383,
+      "coreKept": 0.02191162109375,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 80,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": -29.63042229358642,
+      "openedDeg": -5.394103639181536,
+      "finalDeg": -3.730456410553388,
+      "ownKept": 0.1820461276499965,
+      "coreKept": 0.18205511761157722,
+      "ownLiftDeg": 1.6636472286281476,
+      "coreLiftDeg": 1.663644870384481
+     },
+     "right": {
+      "nominalDeg": -16.93108726701857,
+      "openedDeg": -5.298555969131507,
+      "finalDeg": -3.601150175928342,
+      "ownKept": 0.3129483585766516,
+      "coreKept": 0.31295306242929466,
+      "ownLiftDeg": 1.6974057932031648,
+      "coreLiftDeg": 1.6974034783765464
+     }
+    },
+    {
+     "s": 85,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": -29.181103873128787,
+      "openedDeg": -11.514147696603073,
+      "finalDeg": -7.369982901368834,
+      "ownKept": 0.39457546728401166,
+      "coreKept": 0.39459197236296895,
+      "ownLiftDeg": 4.144164795234239,
+      "coreLiftDeg": 4.144138359624545
+     },
+     "right": {
+      "nominalDeg": -16.67436001574474,
+      "openedDeg": -11.263226066878262,
+      "finalDeg": -6.681254771712416,
+      "ownKept": 0.675481760993704,
+      "coreKept": 0.6754876973212183,
+      "ownLiftDeg": 4.581971295165847,
+      "coreLiftDeg": 4.581943652334256
+     }
+    },
+    {
+     "s": 90,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": -28.567984808571506,
+      "openedDeg": -17.343927015775854,
+      "finalDeg": -11.2935150267891,
+      "ownKept": 0.6071106216274661,
+      "coreKept": 0.607128827114361,
+      "ownLiftDeg": 6.050411988986754,
+      "coreLiftDeg": 6.050324140376295
+     },
+     "right": {
+      "nominalDeg": -16.324040643508443,
+      "openedDeg": -16.324040643508443,
+      "finalDeg": -9.936860302011922,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 6.387180341496521,
+      "coreLiftDeg": 6.387099058219057
+     }
+    },
+    {
+     "s": 95,
+     "zone": "contact",
+     "left": {
+      "nominalDeg": -27.78692258151354,
+      "openedDeg": -22.77565094613164,
+      "finalDeg": -15.328617723993442,
+      "ownKept": 0.8196535934959611,
+      "coreKept": 0.8196656818657533,
+      "ownLiftDeg": 7.447033222138199,
+      "coreLiftDeg": 7.446845655869008
+     },
+     "right": {
+      "nominalDeg": -15.87776107366269,
+      "openedDeg": -15.87776107366269,
+      "finalDeg": -10.17933021162031,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 5.698430862042379,
+      "coreLiftDeg": 5.69836170166152
+     }
+    },
+    {
+     "s": 100,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": -26.83453717778721,
+      "openedDeg": -26.83453717778721,
+      "finalDeg": -22.863864533465467,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 3.970672644321745,
+      "coreLiftDeg": 3.97052761384616
+     },
+     "right": {
+      "nominalDeg": -15.333588607644655,
+      "openedDeg": -15.333588607644655,
+      "finalDeg": -8.386469756231117,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 6.9471188514135385,
+      "coreLiftDeg": 6.947042055820227
+     }
+    },
+    {
+     "s": 105,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": -25.707963740913257,
+      "openedDeg": -25.707963740913257,
+      "finalDeg": -25.707963740913257,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": -14.689884633310733,
+      "openedDeg": -14.689884633310733,
+      "finalDeg": -12.578663641211294,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 2.1112209920994385,
+      "coreLiftDeg": 2.11119789094989
+     }
+    },
+    {
+     "s": 110,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": -24.404710395658082,
+      "openedDeg": -24.404710395658082,
+      "finalDeg": -24.404710395658082,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": -13.945223439178609,
+      "openedDeg": -13.945223439178609,
+      "finalDeg": -13.945223439178609,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    },
+    {
+     "s": 115,
+     "zone": "exit",
+     "left": {
+      "nominalDeg": -22.922568517969772,
+      "openedDeg": -22.922568517969772,
+      "finalDeg": -22.922568517969772,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     },
+     "right": {
+      "nominalDeg": -13.098341009947042,
+      "openedDeg": -13.098341009947042,
+      "finalDeg": -13.098341009947042,
+      "ownKept": 1,
+      "coreKept": 1,
+      "ownLiftDeg": 0,
+      "coreLiftDeg": 0
+     }
+    }
+   ]
+  }
+ ],
+ "firstFailures": [
+  {
+   "how": "fixture as given, hold",
+   "status": "infeasible",
+   "codes": [
+    "unsupported-bend"
+   ],
+   "message": "The mid-surface would have to stretch 15.9% at 74.0 mm; the limit is 12.0%.",
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.7,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0.005
+    }
+   },
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 150,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "hold"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "witness": {
+    "s": 74,
+    "w": -11.952453800644241,
+    "materialId": 14801,
+    "stretch": 0.15924630510085303,
+    "limit": 0.12,
+    "nearestMaterialId": 14801,
+    "ownWorstTriangleIds": [
+     14801,
+     14901,
+     14905
+    ],
+    "ownWorstAt": {
+     "s": 74.33333333333333,
+     "w": -11.283760119079313
+    }
+   },
+   "expected": "stretch <= 0.12",
+   "observed": {
+    "coreStretch": 0.15924630510085303,
+    "ownStretch": 0.15913069141433467
+   },
+   "independent": [],
+   "reproduce": "node verify/repro.mjs verify/out/transfer/1-fixture-as-given-hold.json"
+  },
+  {
+   "how": "hold, wrap 24",
+   "status": "infeasible",
+   "codes": [
+    "unsupported-bend"
+   ],
+   "message": "The mid-surface would have to stretch 12.2% at 70.0 mm; the limit is 12.0%.",
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.7,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0.005
+    }
+   },
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 24,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "hold"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "witness": {
+    "s": 70,
+    "w": -11.992623014053422,
+    "materialId": 14001,
+    "stretch": 0.12188043098527102,
+    "limit": 0.12,
+    "nearestMaterialId": 14001,
+    "ownWorstTriangleIds": [
+     13901,
+     14001,
+     14005
+    ],
+    "ownWorstAt": {
+     "s": 69.83333333333333,
+     "w": -11.327198299858699
+    }
+   },
+   "expected": "stretch <= 0.12",
+   "observed": {
+    "coreStretch": 0.12188043098527102,
+    "ownStretch": 0.11757221155172348
+   },
+   "independent": [],
+   "reproduce": "node verify/repro.mjs verify/out/transfer/2-hold-wrap-24.json"
+  },
+  {
+   "how": "hold, branch bend 0",
+   "status": "infeasible",
+   "codes": [
+    "unsupported-bend"
+   ],
+   "message": "The mid-surface would have to stretch 16.2% at 73.5 mm; the limit is 12.0%.",
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.7,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0
+    }
+   },
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 150,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "hold"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "witness": {
+    "s": 73.5,
+    "w": -11.959499326608595,
+    "materialId": 14701,
+    "stretch": 0.16180606207118498,
+    "limit": 0.12,
+    "nearestMaterialId": 14701,
+    "ownWorstTriangleIds": [
+     14701,
+     14801,
+     14805
+    ],
+    "ownWorstAt": {
+     "s": 73.83333333333333,
+     "w": -11.290777098152125
+    }
+   },
+   "expected": "stretch <= 0.12",
+   "observed": {
+    "coreStretch": 0.16180606207118498,
+    "ownStretch": 0.16153378819005693
+   },
+   "independent": [],
+   "reproduce": "node verify/repro.mjs verify/out/transfer/3-hold-branch-bend-0.json"
+  },
+  {
+   "how": "hold, branch oval 0.78",
+   "status": "infeasible",
+   "codes": [
+    "unsupported-bend"
+   ],
+   "message": "The mid-surface would have to stretch 12.2% at 74.0 mm; the limit is 12.0%.",
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.78,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0.005
+    }
+   },
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 150,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "hold"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "witness": {
+    "s": 74,
+    "w": -11.952453800644241,
+    "materialId": 14801,
+    "stretch": 0.12167554562672822,
+    "limit": 0.12,
+    "nearestMaterialId": 14801,
+    "ownWorstTriangleIds": [
+     14801,
+     14901,
+     14905
+    ],
+    "ownWorstAt": {
+     "s": 74.33333333333333,
+     "w": -11.283760119079313
+    }
+   },
+   "expected": "stretch <= 0.12",
+   "observed": {
+    "coreStretch": 0.12167554562672822,
+    "ownStretch": 0.12154046969953258
+   },
+   "independent": [],
+   "reproduce": "node verify/repro.mjs verify/out/transfer/4-hold-branch-oval-0.78.json"
+  },
+  {
+   "how": "relax, wrap 34",
+   "status": "infeasible",
+   "codes": [
+    "unsupported-bend"
+   ],
+   "message": "The mid-surface would have to stretch 12.1% at 72.0 mm; the limit is 12.0%.",
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.7,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0.005
+    }
+   },
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 34,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "witness": {
+    "s": 72,
+    "w": -11.977120122821905,
+    "materialId": 14401,
+    "stretch": 0.12093284205212673,
+    "limit": 0.12,
+    "nearestMaterialId": 14401,
+    "ownWorstTriangleIds": [
+     14145,
+     14249,
+     14149
+    ],
+    "ownWorstAt": {
+     "s": 70.66666666666667,
+     "w": 11.322298116967907
+    }
+   },
+   "expected": "stretch <= 0.12",
+   "observed": {
+    "coreStretch": 0.12093284205212673,
+    "ownStretch": 0.08527324730538322
+   },
+   "independent": [],
+   "reproduce": "node verify/repro.mjs verify/out/transfer/5-relax-wrap-34.json"
+  },
+  {
+   "how": "relax, branch bend 0.0105",
+   "status": "infeasible",
+   "codes": [
+    "unsupported-bend"
+   ],
+   "message": "The mid-surface would have to stretch 12.0% at 76.0 mm; the limit is 12.0%.",
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.7,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0.0105
+    }
+   },
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 150,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "witness": {
+    "s": 76,
+    "w": -11.91829272968058,
+    "materialId": 15201,
+    "stretch": 0.12031645486898346,
+    "limit": 0.12,
+    "nearestMaterialId": 15201,
+    "ownWorstTriangleIds": [
+     15101,
+     15201,
+     15205
+    ],
+    "ownWorstAt": {
+     "s": 75.83333333333333,
+     "w": -11.259313717857617
+    }
+   },
+   "expected": "stretch <= 0.12",
+   "observed": {
+    "coreStretch": 0.12031645486898346,
+    "ownStretch": 0.11853280176018854
+   },
+   "independent": [],
+   "reproduce": "node verify/repro.mjs verify/out/transfer/6-relax-branch-bend-0.0105.json"
+  },
+  {
+   "how": "relax, branch oval 0.59",
+   "status": "infeasible",
+   "codes": [
+    "unsupported-bend"
+   ],
+   "message": "The mid-surface would have to stretch 12.3% at 73.5 mm; the limit is 12.0%.",
+   "fixture": {
+    "version": 1,
+    "name": "transfer-curved-tapered-oval",
+    "blade": {
+     "profile": "leaf",
+     "length": 160,
+     "maxWidth": 24,
+     "rootWidth": 7,
+     "tipWidth": 1,
+     "widestAt": 0.42,
+     "thickness": 0.6,
+     "pinned": 6
+    },
+    "branch": {
+     "center": [
+      60,
+      -20,
+      4
+     ],
+     "yaw": 10,
+     "tilt": 8,
+     "roll": 0,
+     "length": 140,
+     "radius": 14,
+     "oval": 0.59,
+     "ovalAngle": 30,
+     "taper": 0.05,
+     "bend": 0.005
+    }
+   },
+   "request": {
+    "version": 1,
+    "mode": "follow",
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 0,
+     "lockDirection": true
+    },
+    "controls": {
+     "rootBend": 0,
+     "middleBend": 0,
+     "tipBend": 0,
+     "roll": 0,
+     "curlLeft": 0,
+     "curlRight": 0,
+     "cup": 14,
+     "looseTip": 30
+    },
+    "route": {
+     "face": "back",
+     "wrap": 150,
+     "minExit": 0,
+     "approachWindow": 14
+    },
+    "response": {
+     "margins": "lift",
+     "maxLift": 150,
+     "strain": "relax"
+    },
+    "limits": {
+     "maxStretch": 0.12,
+     "minBendRadius": 4,
+     "penetration": 0.02,
+     "contactGap": 0.05
+    },
+    "sampling": {
+     "stations": 320,
+     "across": 12,
+     "refine": 1
+    },
+    "basePose": null
+   },
+   "witness": {
+    "s": 73.5,
+    "w": -11.959499326608595,
+    "materialId": 14701,
+    "stretch": 0.12298929005218917,
+    "limit": 0.12,
+    "nearestMaterialId": 14701,
+    "ownWorstTriangleIds": [
+     14701,
+     14801,
+     14805
+    ],
+    "ownWorstAt": {
+     "s": 73.83333333333333,
+     "w": -11.290777098152125
+    }
+   },
+   "expected": "stretch <= 0.12",
+   "observed": {
+    "coreStretch": 0.12298929005218917,
+    "ownStretch": 0.12237251543021355
+   },
+   "independent": [],
+   "reproduce": "node verify/repro.mjs verify/out/transfer/7-relax-branch-oval-0.59.json"
+  }
+ ],
+ "sweeps": [
+  {
+   "strain": "hold",
+   "name": "wrap",
+   "values": 136,
+   "ok": 12,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 0,
+     "to": 22
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 24,
+     "to": 270
+    }
+   ],
+   "flips": []
+  },
+  {
+   "strain": "hold",
+   "name": "branch bend",
+   "values": 61,
+   "ok": 0,
+   "runs": [
+    {
+     "tag": "unsupported-bend",
+     "from": 0,
+     "to": 0.015
+    }
+   ],
+   "flips": []
+  },
+  {
+   "strain": "hold",
+   "name": "branch oval",
+   "values": 51,
+   "ok": 22,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 1,
+     "to": 0.79
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 0.78,
+     "to": 0.51
+    },
+    {
+     "tag": "bend-too-tight+unsupported-bend",
+     "from": 0.5,
+     "to": 0.5
+    }
+   ],
+   "flips": []
+  },
+  {
+   "strain": "relax",
+   "name": "wrap",
+   "values": 136,
+   "ok": 106,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 0,
+     "to": 32
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 34,
+     "to": 34
+    },
+    {
+     "tag": "ok",
+     "from": 36,
+     "to": 36
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 38,
+     "to": 94
+    },
+    {
+     "tag": "ok",
+     "from": 96,
+     "to": 270
+    }
+   ],
+   "flips": []
+  },
+  {
+   "strain": "relax",
+   "name": "branch bend",
+   "values": 61,
+   "ok": 42,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 0,
+     "to": 0.01025
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 0.0105,
+     "to": 0.015
+    }
+   ],
+   "flips": []
+  },
+  {
+   "strain": "relax",
+   "name": "branch oval",
+   "values": 51,
+   "ok": 41,
+   "runs": [
+    {
+     "tag": "ok",
+     "from": 1,
+     "to": 0.6
+    },
+    {
+     "tag": "unsupported-bend",
+     "from": 0.59,
+     "to": 0.51
+    },
+    {
+     "tag": "bend-too-tight+unsupported-bend",
+     "from": 0.5,
+     "to": 0.5
+    }
+   ],
+   "flips": []
+  }
+ ],
+ "contradictions": [],
+ "checks": [
+  {
+   "name": "no viewer globals",
+   "pass": true,
+   "note": "none"
+  },
+  {
+   "name": "core accepts the fixture",
+   "pass": true,
+   "note": "ok "
+  },
+  {
+   "name": "faces stay out of the branch, baseline",
+   "pass": true,
+   "note": "-0.0103 mm, tolerance 0.02"
+  },
+  {
+   "name": "faces stay out of the branch, double sampling",
+   "pass": true,
+   "note": "-0.0028 mm"
+  },
+  {
+   "name": "own stretch agrees with the core, and closes in at double sampling",
+   "pass": true,
+   "note": "8.654% against 8.912%; double sampling 8.879% against 8.956%, ok"
+  },
+  {
+   "name": "own contact interval agrees with the core",
+   "pass": true,
+   "note": "65.98 to 96.84 against 65.86 to 96.79 mm"
+  },
+  {
+   "name": "As given: sections open by the share the core reports",
+   "pass": true,
+   "note": "largest difference 0.0000; flattest section keeps 2.5%"
+  },
+  {
+   "name": "As given: sections lift by the angle the core reports",
+   "pass": true,
+   "note": "largest difference 0.000 deg; largest lift 0.0 deg"
+  },
+  {
+   "name": "Margins curled toward the branch: sections open by the share the core reports",
+   "pass": true,
+   "note": "largest difference 0.0000; flattest section keeps 1.3%"
+  },
+  {
+   "name": "Margins curled toward the branch: sections lift by the angle the core reports",
+   "pass": true,
+   "note": "largest difference 0.000 deg; largest lift 7.4 deg"
+  },
+  {
+   "name": "first unsupported bend is confirmed by own stretch",
+   "pass": true,
+   "note": "4 of 7 are over the limit in my triangles too; the rest sit within 5% above it in the core's peak measure"
+  },
+  {
+   "name": "no accepted pose is contradicted at baseline",
+   "pass": true,
+   "note": "none"
+  },
+  {
+   "name": "accepted poses stay accepted at double sampling",
+   "pass": true,
+   "note": "every 4th accepted value rebuilt"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+  "schema": "socket-designer/preset@1",
+  "name": "Round, offset and tilted",
+  "fixture": "round",
+  "request": { "sideBias": 4, "tiltDeg": 6, "flex": { "amplitude": 0.5, "rockDeg": 0 } }
+}

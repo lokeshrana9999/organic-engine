@@ -1,0 +1,7 @@
+{"field":"own","o":0.1,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":11.5502,"r1":12.3518,"growth":6.94,"withRelief":7.77}
+{"field":"own","o":0.25,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":18.6589,"r1":18.6589,"growth":0,"withRelief":0}
+{"field":"own","o":0.4,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":32.4601,"r1":32.4597,"growth":0,"withRelief":0}
+{"field":"own","o":0.55,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":41.8965,"r1":41.8919,"growth":-0.01,"withRelief":-0.01}
+{"field":"own","o":0.7,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":43.9145,"r1":43.909,"growth":-0.01,"withRelief":-0.01}
+{"field":"own","o":0.85,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":43.9538,"r1":43.9483,"growth":-0.01,"withRelief":-0.01}
+{"field":"own","o":1,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":43.9538,"r1":43.9483,"growth":-0.01,"withRelief":-0.01}

@@ -1,0 +1,591 @@
+{
+  "format": "flower-bud-browser-test",
+  "date": "2026-12-25T06:01:46.906Z",
+  "sources": {
+    "src/core": "c74d869da5513a7c",
+    "src/editor": "256f7910dab4151e"
+  },
+  "passed": 86,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "the default flower is solved and shown",
+      "pass": true,
+      "hash": "d32c5087aef06f93"
+    },
+    {
+      "name": "the screen holds the solver positions bit for bit",
+      "pass": true
+    },
+    {
+      "0": "50d1dd6a4780bc02",
+      "1": "1b78155237cde188",
+      "name": "every opening gives a different pose",
+      "pass": true,
+      "0.3": "4bf6d25358c89e53",
+      "0.1": "5b5fb95d9c2ea227",
+      "0.02": "968fa95719810a0b"
+    },
+    {
+      "name": "typing 60% returns to the first pose",
+      "pass": true
+    },
+    {
+      "name": "the magnified lane covers 0 to 10%",
+      "pass": true,
+      "middle": 0.05
+    },
+    {
+      "name": "arrow keys scrub",
+      "pass": true
+    },
+    {
+      "name": "clicking a petal selects it",
+      "pass": true,
+      "id": "R1P2"
+    },
+    {
+      "name": "clicking the plan map selects a petal",
+      "pass": true
+    },
+    {
+      "name": "selecting does not move the mesh",
+      "pass": true
+    },
+    {
+      "name": "length changes the mesh and undo restores it",
+      "pass": true,
+      "value": 112,
+      "status": "ok"
+    },
+    {
+      "name": "width changes the mesh and undo restores it",
+      "pass": true,
+      "value": 88,
+      "status": "ok"
+    },
+    {
+      "name": "thickness changes the mesh and undo restores it",
+      "pass": true,
+      "value": 0.3,
+      "status": "ok"
+    },
+    {
+      "name": "tip curl changes the mesh and undo restores it",
+      "pass": true,
+      "value": 25,
+      "status": "ok"
+    },
+    {
+      "name": "cup changes the mesh and undo restores it",
+      "pass": true,
+      "value": 12,
+      "status": "ok"
+    },
+    {
+      "name": "edge roll changes the mesh and undo restores it",
+      "pass": true,
+      "value": 15,
+      "status": "ok"
+    },
+    {
+      "name": "side bias changes the mesh and undo restores it",
+      "pass": true,
+      "value": 0.3,
+      "status": "ok"
+    },
+    {
+      "name": "azimuth shift changes the mesh and undo restores it",
+      "pass": true,
+      "value": 4,
+      "status": "ok"
+    },
+    {
+      "name": "ring radius changes the mesh and undo restores it",
+      "pass": true,
+      "value": 4.9,
+      "status": "ok"
+    },
+    {
+      "name": "angular offset changes the mesh and undo restores it",
+      "pass": true,
+      "value": 30,
+      "status": "ok"
+    },
+    {
+      "name": "attachment angle changes the mesh and undo restores it",
+      "pass": true,
+      "value": 24,
+      "status": "ok"
+    },
+    {
+      "name": "ring scale changes the mesh and undo restores it",
+      "pass": true,
+      "value": 104,
+      "status": "ok"
+    },
+    {
+      "name": "petal length of a ring changes the mesh and undo restores it",
+      "pass": true,
+      "value": 33,
+      "status": "ok"
+    },
+    {
+      "name": "petal width of a ring changes the mesh and undo restores it",
+      "pass": true,
+      "value": 15,
+      "status": "ok"
+    },
+    {
+      "name": "belly radius changes the mesh and undo restores it",
+      "pass": true,
+      "value": 8.6,
+      "status": "ok"
+    },
+    {
+      "name": "opening angle changes the mesh and undo restores it",
+      "pass": true,
+      "value": 44,
+      "status": "ok"
+    },
+    {
+      "name": "recurve changes the mesh and undo restores it",
+      "pass": true,
+      "value": 30,
+      "status": "ok"
+    },
+    {
+      "name": "overlap direction changes the mesh",
+      "pass": true,
+      "status": "ok"
+    },
+    {
+      "name": "base radius x changes the mesh and undo restores it",
+      "pass": true,
+      "value": 7.6,
+      "status": "ok"
+    },
+    {
+      "name": "base height changes the mesh and undo restores it",
+      "pass": true,
+      "value": 4.6,
+      "status": "ok"
+    },
+    {
+      "name": "clearance changes the mesh and undo restores it",
+      "pass": true,
+      "value": 0.1,
+      "status": "ok"
+    },
+    {
+      "name": "apex lean changes the mesh and undo restores it",
+      "pass": true,
+      "value": 1,
+      "status": "ok"
+    },
+    {
+      "name": "lean direction changes the mesh and undo restores it",
+      "pass": true,
+      "value": 60,
+      "status": "ok"
+    },
+    {
+      "name": "a slider drag is one undo step",
+      "pass": true
+    },
+    {
+      "name": "requests are merged while dragging",
+      "pass": true,
+      "requested": 14,
+      "solved": 7
+    },
+    {
+      "name": "undo after the drag restores the mesh",
+      "pass": true
+    },
+    {
+      "name": "redo applies the drag again",
+      "pass": true
+    },
+    {
+      "name": "reset petal restores the mesh",
+      "pass": true
+    },
+    {
+      "name": "reset everything restores the mesh",
+      "pass": true
+    },
+    {
+      "name": "dragging a ring bar changes its start and the mesh",
+      "pass": true,
+      "start": 0.055
+    },
+    {
+      "name": "dragging a bar end changes its duration and the mesh",
+      "pass": true
+    },
+    {
+      "name": "easing changes the mesh",
+      "pass": true
+    },
+    {
+      "name": "undo restores the schedule",
+      "pass": true
+    },
+    {
+      "name": "looks and views leave the pose alone",
+      "pass": true
+    },
+    {
+      "name": "front, side and top are orthographic",
+      "pass": true
+    },
+    {
+      "name": "the held camera does not move",
+      "pass": true
+    },
+    {
+      "name": "orbit works again after release",
+      "pass": true
+    },
+    {
+      "name": "zoom moves the camera",
+      "pass": true
+    },
+    {
+      "name": "the cut closes every petal it meets",
+      "pass": true,
+      "sections": 20,
+      "open": 0,
+      "positiveArea": true,
+      "capTriangles": 2133
+    },
+    {
+      "name": "cut surfaces fill the section outlines",
+      "pass": true,
+      "worstRelativeError": 7.734240479881997e-7
+    },
+    {
+      "name": "moving the cut changes the section",
+      "pass": true
+    },
+    {
+      "name": "the exploded view moves the display only",
+      "pass": true
+    },
+    {
+      "name": "leaving inspection returns the exact pose",
+      "pass": true,
+      "note": "Back on the exact solved pose. Every displayed vertex matches bit for bit."
+    },
+    {
+      "name": "all diagnostics draw",
+      "pass": true
+    },
+    {
+      "name": "all diagnostics switch off",
+      "pass": true
+    },
+    {
+      "name": "coverage is measured from above and six oblique directions",
+      "pass": true,
+      "coverage": [
+        [
+          "above",
+          1
+        ],
+        [
+          "oblique-0",
+          1
+        ],
+        [
+          "oblique-60",
+          1
+        ],
+        [
+          "oblique-120",
+          1
+        ],
+        [
+          "oblique-180",
+          1
+        ],
+        [
+          "oblique-240",
+          1
+        ],
+        [
+          "oblique-300",
+          1
+        ]
+      ]
+    },
+    {
+      "name": "petal measurements over the opening are charted",
+      "pass": true
+    },
+    {
+      "name": "the petal report lists every petal with asked and achieved values",
+      "pass": true
+    },
+    {
+      "name": "a staged count does not change the flower",
+      "pass": true
+    },
+    {
+      "name": "Rebuild makes the new petals",
+      "pass": true,
+      "status": "ok",
+      "count": 6,
+      "petals": 22,
+      "conn": "32e34a49c2d0f847"
+    },
+    {
+      "name": "undo of the rebuild restores the mesh",
+      "pass": true
+    },
+    {
+      "name": "the core refuses a count change without a rebuild",
+      "pass": true,
+      "code": "REBUILD_REQUIRED"
+    },
+    {
+      "name": "a ring that is too large is reported as infeasible with blockers",
+      "pass": true,
+      "status": "infeasible",
+      "text": {
+        "title": "R2P3 has no room next to R1P5 at 2% open",
+        "text": "R2P3 and R1P5 need 7.63 mm of displacement at 67% of the length; the budget is 5 mm. Closing stops at 23.83% open. The view keeps the last valid pose from before this change, 2% open."
+      },
+      "scan": "Closing stops at 23.8% open, blocked by R2P8 and R1P2",
+      "stop": 0.23834635416666672,
+      "blockers": [
+        "R2P3",
+        "R1P5"
+      ],
+      "ghost": true
+    },
+    {
+      "name": "the last valid mesh stays on screen",
+      "pass": true
+    },
+    {
+      "name": "the strip shows where closing stops",
+      "pass": true
+    },
+    {
+      "name": "undo leaves the failure",
+      "pass": true
+    },
+    {
+      "name": "an out-of-range value is refused, not clamped",
+      "pass": true,
+      "text": {
+        "title": "A value is outside its allowed range",
+        "text": "Thickness of R1P2 is 4 mm. Allowed: 0.2 to 1 mm. The view keeps the last valid pose from before this change, 60% open."
+      }
+    },
+    {
+      "name": "undo clears the invalid value",
+      "pass": true
+    },
+    {
+      "name": "swapping two neighbours adds a local exception",
+      "pass": true,
+      "status": "ok",
+      "ex": [
+        {
+          "above": "R0P1",
+          "below": "R0P0",
+          "sMin": 0,
+          "sMax": 1
+        }
+      ],
+      "hash": "dccb43eebeddb916"
+    },
+    {
+      "name": "a contradictory order is flagged",
+      "pass": true
+    },
+    {
+      "name": "return to the starting pose is bitwise exact",
+      "pass": true,
+      "text": "Exact match, all 21,692 vertices",
+      "kind": "good"
+    },
+    {
+      "name": "a fresh page shows the default flower again",
+      "pass": true
+    },
+    {
+      "name": "a preset survives a reload and gives the same mesh",
+      "pass": true
+    },
+    {
+      "name": "a preset file gives the same mesh",
+      "pass": true
+    },
+    {
+      "name": "a snapshot loads and the solver reproduces it bit for bit",
+      "pass": true,
+      "match": true,
+      "hash": "71b7f95107351b3b"
+    },
+    {
+      "name": "a broken snapshot is refused with a reason",
+      "pass": true
+    },
+    {
+      "name": "the two-petal example loads",
+      "pass": true,
+      "status": "ok",
+      "petals": 2
+    },
+    {
+      "name": "undo of a load brings the earlier flower back",
+      "pass": true
+    },
+    {
+      "name": "space plays the last 10% and stops closed",
+      "pass": true
+    },
+    {
+      "name": "playback ends on the same pose as scrubbing",
+      "pass": true
+    },
+    {
+      "name": "pause stops, reverse opens",
+      "pass": true,
+      "paused": 0.020833
+    },
+    {
+      "name": "the layout fits 1100 x 700",
+      "pass": true,
+      "page": 0,
+      "panel": 0,
+      "view": 443
+    },
+    {
+      "name": "the layout fits 820 x 1100",
+      "pass": true,
+      "page": 0,
+      "panel": 0,
+      "view": 459
+    },
+    {
+      "name": "every visible control has a name",
+      "pass": true,
+      "unnamed": []
+    },
+    {
+      "name": "the standalone file opens from disk without a network and gives the same mesh",
+      "pass": true
+    },
+    {
+      "name": "the console is clean",
+      "pass": true,
+      "lines": []
+    },
+    {
+      "name": "no request leaves this computer",
+      "pass": true,
+      "outside": []
+    }
+  ],
+  "timings": {
+    "note": "Software rendering (SwiftShader) without a graphics card, so drawing times are far above those of a normal computer. Presentation is taken from the requestAnimationFrame callback after the frame that drew the result; the display itself is not observed.",
+    "hardware": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical processors",
+    "browser": "159.0.8154.112",
+    "canvas": [
+      1096,
+      633
+    ],
+    "vertices": 21692,
+    "triangles": 43296,
+    "pageLoadToFirstPoseMs": 1903,
+    "inputToSolvedMs": {
+      "p50": 109.5,
+      "p95": 122,
+      "worst": 133.4,
+      "count": 40
+    },
+    "inputToPresentedMs": {
+      "p50": 269,
+      "p95": 281.9,
+      "worst": 285.8,
+      "count": 40
+    },
+    "drawSubmitMs": {
+      "p50": 1.5,
+      "p95": 1.9,
+      "worst": 2.1,
+      "count": 40
+    },
+    "drawAndFinishMs": {
+      "p50": 145.8,
+      "p95": 157,
+      "worst": 157,
+      "count": 12
+    },
+    "coreMs": {
+      "generateMs": {
+        "p50": 5.7,
+        "p95": 6.8,
+        "worst": 7.8,
+        "count": 40
+      },
+      "fitMs": {
+        "p50": 30.6,
+        "p95": 42.3,
+        "worst": 48.8,
+        "count": 40
+      },
+      "validateMs": {
+        "p50": 55.5,
+        "p95": 60.6,
+        "worst": 64,
+        "count": 40
+      },
+      "measureMs": {
+        "p50": 9.3,
+        "p95": 10.6,
+        "worst": 11.6,
+        "count": 40
+      }
+    }
+  },
+  "screens": [
+    "01-natural-60.png",
+    "02-opening-100.png",
+    "02-opening-030.png",
+    "02-opening-010.png",
+    "02-opening-002.png",
+    "02-opening-000.png",
+    "03-look-matte.png",
+    "03-look-wire.png",
+    "03-look-inspection.png",
+    "03-look-natural.png",
+    "04-view-overhead.png",
+    "04-view-front.png",
+    "04-view-side.png",
+    "04-view-top.png",
+    "04-view-exterior.png",
+    "05-cut-vertical.png",
+    "06-cut-horizontal.png",
+    "07-exploded.png",
+    "08-isolated.png",
+    "09-diagnostics.png",
+    "10-bud-overhead.png",
+    "11-report.png",
+    "12-staged-count.png",
+    "13-rebuilt.png",
+    "14-infeasible.png",
+    "15-invalid.png",
+    "16-order-conflict.png",
+    "17-presets.png",
+    "18-two-petals.png",
+    "19-layout-1100x700.png",
+    "19-layout-820x1100.png",
+    "20-standalone.png"
+  ]
+}

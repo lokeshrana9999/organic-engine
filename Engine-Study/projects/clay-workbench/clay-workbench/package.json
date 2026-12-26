@@ -1,0 +1,35 @@
+{
+  "name": "adaptive-clay-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./src/core/index.js",
+    "./metrics": "./src/metrics/index.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.63.0"
+  },
+  "description": "Digital clay workbench: local detail on a coarse ceramic relief with stable identity across edits and display levels",
+  "scripts": {
+    "start": "node serve.mjs",
+    "build": "node scripts/build-app.mjs",
+    "test": "node --test test/core/*.test.mjs test/metrics/*.test.mjs test/app/*.test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "verify:quick": "node scripts/verify.mjs --quick",
+    "reach": "node scripts/verify/reach.mjs",
+    "budget": "node scripts/budget.mjs",
+    "sweep": "node scripts/sweep.mjs",
+    "transfer": "node scripts/transfer.mjs",
+    "bench": "node scripts/bench.mjs",
+    "examples": "node scripts/make-examples.mjs",
+    "browser": "node scripts/browser/smoke.mjs"
+  }
+}

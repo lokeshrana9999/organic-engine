@@ -1,0 +1,16 @@
+import {serve,browser,open,shot} from './h.mjs';
+const s=await serve('E:/Organic-3D-Research/experiments/work/leaf');const b=await browser();const p=await open(b,s.url+'/app/index.html');
+const set=async(id,v)=>{const t=p.locator('#c-'+id);await t.fill(String(v));await t.press('Enter');await p.waitForTimeout(2500)};
+const state=async t=>console.log(t,'|',(await p.evaluate(()=>{let e=document.elementFromPoint(1250,72);while(e&&e.innerText.length<60&&e.parentElement)e=e.parentElement;return e.innerText})).replace(/\s+/g,' ').slice(0,330));
+await p.waitForTimeout(4000);await state('open');
+await set('request-route-wrap',200);await state('wrap200');await shot(p,'leaf/01-wrap200');
+await set('request-route-wrap',270);await state('wrap270');await shot(p,'leaf/02-wrap270');
+await set('request-route-wrap',150);await state('wrap150');
+await set('fixture-branch-yaw',20);await state('yaw20');await set('fixture-branch-yaw',40);await state('yaw40');await shot(p,'leaf/03-yaw40');await set('fixture-branch-yaw',0);
+await set('request-controls-cup',90);await state('cup90');await shot(p,'leaf/04-cup90');await set('request-controls-cup',14);
+await set('request-controls-curlLeft',150);await set('request-controls-curlRight',150);await state('curl150both');await shot(p,'leaf/05-curl150');
+await p.getByRole('button',{name:'Reset',exact:true}).click();await p.waitForTimeout(2000);
+await p.getByRole('button',{name:'Free posing'}).click();await p.waitForTimeout(2000);await state('free');
+await set('request-controls-tipBend',270);await state('free tip270');await set('request-controls-middleBend',-200);await state('free mid-200');await shot(p,'leaf/06-free-extreme');
+await set('request-controls-rootBend',180);await set('request-controls-middleBend',270);await state('free all+ (spiral)');await shot(p,'leaf/07-free-spiral');
+console.log('errs',p.errs);await b.close();s.close();

@@ -1,0 +1,8 @@
+seed 39 tube R 24.3 k 1.40: checker unresolved 0.0032 self-crossing:unresolved:parts meet, and it is not settled whether they rest on each other or cross ; penetration:unresolved:depth lies between 0.0032301767974124707 and 0.024720753000470733 mm, not settled within the work limit
+163 x ok 
+20 x infeasible overstretched
+14 x infeasible bend-too-tight
+3 x infeasible length-shortage
+cases 200, supports refused 0, not converged 0 (0.0%), deepest exact skin of an ok leaf -0.01807, solver's least incl. facets -0.01997, checker not valid 1 of 45
+time of 163 ok cases (median of 7 each): median 54.2 p95 202.9 max 395.4, over 30 ms: 154
+exit 0

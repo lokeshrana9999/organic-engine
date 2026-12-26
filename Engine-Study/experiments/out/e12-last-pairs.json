@@ -1,0 +1,43 @@
+{
+ "clay-leaf": {
+  "triangles": 16688,
+  "import": "ok",
+  "moved": 0.3607,
+  "clearanceAfter": 0,
+  "thicknessMinMed": [
+   0.273,
+   0.6
+  ],
+  "defaultEvalTriangles": 17088512,
+  "allowed": 4000000
+ },
+ "clay-soft": {
+  "status": "invalid-input",
+  "code": "mesh-closed"
+ },
+ "leaf-socket near the joint": {
+  "station": 14,
+  "tubeEnd": 70,
+  "leaf": "ok",
+  "edit": "ok",
+  "crossBefore": 0,
+  "crossAfter": 346
+ },
+ "leaf-socket beyond the held ring": {
+  "station": 57,
+  "tubeEnd": 70,
+  "leaf": "ok",
+  "edit": "ok",
+  "crossBefore": 0,
+  "crossAfter": 0
+ },
+ "bot-socket": {
+  "status": "ok",
+  "amplitudeError": 1.7763568394002505e-15,
+  "crossings": 0,
+  "reliefMaxOnMesh": 0.592,
+  "requested": 0.6,
+  "vertexSpacingMm": 2.09,
+  "vertsWithRelief": 263
+ }
+}

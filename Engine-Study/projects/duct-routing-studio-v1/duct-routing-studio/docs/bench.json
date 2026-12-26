@@ -1,0 +1,146 @@
+{
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logicalCores": 4,
+  "memoryGiB": 15.7,
+  "node": "v22.24.0",
+  "platform": "linux x64",
+  "note": "shared cloud container, no GPU"
+ },
+ "coldBuildMs": {
+  "processes": 7,
+  "importAndRead": {
+   "p50": 11.79,
+   "p95": 14.19,
+   "worst": 14.19
+  },
+  "build": {
+   "p50": 82.8,
+   "p95": 89.76,
+   "worst": 89.76
+  }
+ },
+ "warm": [
+  {
+   "example": "02-beam-bypass",
+   "sampling": {
+    "stations": 80,
+    "around": 64
+   },
+   "vertices": 5184,
+   "triangles": 10240,
+   "edits": 300,
+   "status": {
+    "ok": 300
+   },
+   "ms": {
+    "routeSolve": {
+     "p50": 1.05,
+     "p95": 1.97,
+     "worst": 3.31
+    },
+    "meshGeneration": {
+     "p50": 0.72,
+     "p95": 1.38,
+     "worst": 4.77
+    },
+    "validation": {
+     "p50": 10.03,
+     "p95": 12.66,
+     "worst": 15.35
+    },
+    "measurement": {
+     "p50": 0.29,
+     "p95": 0.41,
+     "worst": 1.36
+    },
+    "total": {
+     "p50": 12.38,
+     "p95": 15.44,
+     "worst": 18.25
+    }
+   }
+  },
+  {
+   "example": "06-inspection-cover",
+   "sampling": {
+    "stations": 80,
+    "around": 64
+   },
+   "vertices": 6497,
+   "triangles": 12800,
+   "edits": 300,
+   "status": {
+    "ok": 300
+   },
+   "ms": {
+    "routeSolve": {
+     "p50": 1.19,
+     "p95": 2.17,
+     "worst": 3.11
+    },
+    "meshGeneration": {
+     "p50": 1.36,
+     "p95": 2.03,
+     "worst": 3.33
+    },
+    "validation": {
+     "p50": 30.62,
+     "p95": 40.58,
+     "worst": 49.35
+    },
+    "measurement": {
+     "p50": 0.33,
+     "p95": 0.5,
+     "worst": 1.27
+    },
+    "total": {
+     "p50": 33.67,
+     "p95": 43.79,
+     "worst": 52.73
+    }
+   }
+  },
+  {
+   "example": "02-beam-bypass",
+   "sampling": {
+    "stations": 160,
+    "around": 128
+   },
+   "vertices": 20608,
+   "triangles": 40960,
+   "edits": 300,
+   "status": {
+    "ok": 300
+   },
+   "ms": {
+    "routeSolve": {
+     "p50": 1.17,
+     "p95": 1.85,
+     "worst": 2.51
+    },
+    "meshGeneration": {
+     "p50": 1.7,
+     "p95": 2.7,
+     "worst": 3.87
+    },
+    "validation": {
+     "p50": 59.51,
+     "p95": 72.82,
+     "worst": 81.13
+    },
+    "measurement": {
+     "p50": 0.36,
+     "p95": 0.54,
+     "worst": 1.29
+    },
+    "total": {
+     "p50": 62.95,
+     "p95": 77.02,
+     "worst": 85.34
+    }
+   }
+  }
+ ],
+ "drawingAndPresentation": "Not available in Node. See docs/browser-report.json."
+}

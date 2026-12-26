@@ -1,0 +1,61 @@
+{
+ "date": "2026-12-25T12:46:03.084Z",
+ "browser": "161.0.8219.4",
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "viewport": "1440 x 1000",
+ "mmPerPixelFront": 0.3647,
+ "passed": 2,
+ "total": 2,
+ "tests": [
+  {
+   "name": "opens on a checked pose",
+   "ok": true,
+   "value": {
+    "firstShape": 2256,
+    "verdict": "Valid\nthis pose has no crossings"
+   },
+   "ms": 9602
+  },
+  {
+   "name": "60 warm edits through the page",
+   "ok": true,
+   "value": {
+    "deployment": {
+     "roundTrip": {
+      "p50": 116.1,
+      "p95": 1043,
+      "worst": 1242.4
+     },
+     "solve": {
+      "p50": 95.2,
+      "p95": 671.5,
+      "worst": 1236.2
+     },
+     "draw": {
+      "p50": 3.2,
+      "p95": 3.8,
+      "worst": 6.3
+     }
+    },
+    "pose": {
+     "roundTrip": {
+      "p50": 349,
+      "p95": 695.6,
+      "worst": 763.9
+     },
+     "solve": {
+      "p50": 345.8,
+      "p95": 693.3,
+      "worst": 748.5
+     },
+     "draw": {
+      "p50": 3.1,
+      "p95": 4.4,
+      "worst": 10.2
+     }
+    }
+   },
+   "ms": 21313
+  }
+ ]
+}

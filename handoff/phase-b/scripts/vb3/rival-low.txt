@@ -1,0 +1,4 @@
+{"kind":"low","a":0.1,"local":"infeasible [gap-too-small] growth 3.3% crossings 0 gap 0.048 checker true ","constant":"ok [] growth 4.4% crossings 0 gap 0.069 checker true "}
+{"kind":"low","a":0.2,"local":"infeasible [tip-trapped,relief-at-root,gap-too-small,crossing,too-thick-for-bend] growth 311.6% crossings 59380 gap 0.000 checker no mesh ","constant":"ok [] growth 9.7% crossings 0 gap 0.070 checker true "}
+{"kind":"low","a":0.3,"local":"infeasible [tip-trapped,relief-at-root,crossing,too-thick-for-bend] growth 310.9% crossings 56227 gap 0.000 checker no mesh ","constant":"ok [] growth 16.3% crossings 0 gap 0.071 checker true "}
+{"kind":"low","a":0.44,"local":"infeasible [tip-trapped,relief-at-root,gap-too-small,crossing,too-thick-for-bend] growth 310.1% crossings 59865 gap 0.000 checker false relief-folds","constant":"ok [] growth 27.5% crossings 0 gap 0.021 checker true "}

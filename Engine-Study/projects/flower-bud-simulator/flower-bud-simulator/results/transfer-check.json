@@ -1,0 +1,202 @@
+{
+  "generatedBy": "node scripts/transfer-check.mjs",
+  "coreFingerprint": "c74d869da5513a7c",
+  "kind": "sampled observations",
+  "results": [
+    {
+      "fixture": "examples/transfer-oval-first.request.json",
+      "base": {
+        "radiusX": 9.5,
+        "radiusY": 6.8,
+        "height": 4
+      },
+      "rings": [
+        "A: 6 petals, 36 x 27 x 0.45 mm",
+        "B: 5 petals, 27 x 20 x 0.4 mm"
+      ],
+      "samples": 101,
+      "firstFailure": null,
+      "statuses": {
+        "ok": 101
+      },
+      "maxSpineDriftPercent": 0.00052,
+      "forwardVersusReverseMismatches": 0,
+      "reach": {
+        "closingStopsAt": null,
+        "openingStopsAt": null
+      },
+      "returnToSavedPose": {
+        "saved": "edf291047547822f",
+        "afterTravel": "edf291047547822f",
+        "identical": true
+      },
+      "independent": [
+        {
+          "opening": 0,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 53 overlapping-in-projection, 2 separate; 1 in contact. Closest pair that does not cross: BP1-BP2 at 0.0061 mm (requested clearance 0.080 mm)",
+          "coverage": "above 14.2%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.05,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 55 overlapping-in-projection, 0 separate; 1 in contact. Closest pair that does not cross: BP1-BP2 at 0.0057 mm (requested clearance 0.080 mm)",
+          "coverage": "above 3.5%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.1,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 54 overlapping-in-projection, 1 separate; 2 in contact. Closest pair that does not cross: BP1-BP2 at 0.0044 mm (requested clearance 0.080 mm)",
+          "coverage": "above 16.7%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.35,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 34 overlapping-in-projection, 21 separate; 0 in contact. Closest pair that does not cross: BP0-BP1 at 0.0750 mm (requested clearance 0.080 mm)",
+          "coverage": "above 100.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 1,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 28 overlapping-in-projection, 27 separate; 0 in contact. Closest pair that does not cross: BP0-BP1 at 0.0753 mm (requested clearance 0.080 mm)",
+          "coverage": "above 100.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        }
+      ]
+    },
+    {
+      "fixture": "examples/transfer-oval-unseen.request.json",
+      "base": {
+        "radiusX": 10.5,
+        "radiusY": 8,
+        "height": 3.5
+      },
+      "rings": [
+        "A: 5 petals, 40 x 26 x 0.55 mm",
+        "B: 6 petals, 27 x 15 x 0.5 mm"
+      ],
+      "samples": 101,
+      "firstFailure": null,
+      "statuses": {
+        "ok": 101
+      },
+      "maxSpineDriftPercent": 0.0002,
+      "forwardVersusReverseMismatches": 0,
+      "reach": {
+        "closingStopsAt": null,
+        "openingStopsAt": null
+      },
+      "returnToSavedPose": {
+        "saved": "ce66a29f4ce97c1d",
+        "afterTravel": "ce66a29f4ce97c1d",
+        "identical": true
+      },
+      "independent": [
+        {
+          "opening": 0,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 52 overlapping-in-projection, 3 separate; 0 in contact. Closest pair that does not cross: BP0-BP1 at 0.0330 mm (requested clearance 0.060 mm)",
+          "coverage": "above 1.2%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.05,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 52 overlapping-in-projection, 3 separate; 0 in contact. Closest pair that does not cross: BP0-BP1 at 0.0330 mm (requested clearance 0.060 mm)",
+          "coverage": "above 4.7%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.1,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 50 overlapping-in-projection, 5 separate; 0 in contact. Closest pair that does not cross: BP0-BP1 at 0.0330 mm (requested clearance 0.060 mm)",
+          "coverage": "above 38.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.35,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 28 overlapping-in-projection, 27 separate; 0 in contact. Closest pair that does not cross: BP1-BP2 at 0.0626 mm (requested clearance 0.060 mm)",
+          "coverage": "above 100.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 1,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 23 overlapping-in-projection, 32 separate; 0 in contact. Closest pair that does not cross: BP4-BP5 at 0.0662 mm (requested clearance 0.060 mm)",
+          "coverage": "above 100.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        }
+      ]
+    },
+    {
+      "fixture": "examples/transfer-oval.request.json",
+      "base": {
+        "radiusX": 9.5,
+        "radiusY": 6.8,
+        "height": 4
+      },
+      "rings": [
+        "A: 6 petals, 38 x 22 x 0.45 mm",
+        "B: 5 petals, 24 x 14 x 0.4 mm"
+      ],
+      "samples": 101,
+      "firstFailure": null,
+      "statuses": {
+        "ok": 101
+      },
+      "maxSpineDriftPercent": 0.00035,
+      "forwardVersusReverseMismatches": 0,
+      "reach": {
+        "closingStopsAt": null,
+        "openingStopsAt": null
+      },
+      "returnToSavedPose": {
+        "saved": "4d97efe88ef047ff",
+        "afterTravel": "4d97efe88ef047ff",
+        "identical": true
+      },
+      "independent": [
+        {
+          "opening": 0,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 52 overlapping-in-projection, 3 separate; 0 in contact. Closest pair that does not cross: BP0-BP4 at 0.0717 mm (requested clearance 0.080 mm)",
+          "coverage": "above 0.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.05,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 53 overlapping-in-projection, 2 separate; 0 in contact. Closest pair that does not cross: AP1-AP2 at 0.0471 mm (requested clearance 0.080 mm)",
+          "coverage": "above 0.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.1,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 49 overlapping-in-projection, 6 separate; 0 in contact. Closest pair that does not cross: BP0-BP4 at 0.0717 mm (requested clearance 0.080 mm)",
+          "coverage": "above 16.7%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 0.35,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 25 overlapping-in-projection, 30 separate; 0 in contact. Closest pair that does not cross: BP0-BP1 at 0.0802 mm (requested clearance 0.080 mm)",
+          "coverage": "above 100.0%, oblique 0deg 0.0%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 0.0%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        },
+        {
+          "opening": 1,
+          "exitCode": 0,
+          "verdict": "claimed ok; claims ok; no petals cross",
+          "closest": "Pairs: 0 crossing, 0 edge-touching, 24 overlapping-in-projection, 31 separate; 0 in contact. Closest pair that does not cross: BP0-BP1 at 0.0939 mm (requested clearance 0.080 mm)",
+          "coverage": "above 100.0%, oblique 0deg 47.8%, oblique 60deg 0.0%, oblique 120deg 0.0%, oblique 180deg 16.5%, oblique 240deg 0.0%, oblique 300deg 0.0%"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+--- must fail
+stem over the root: infeasible The root of 'leaf' sits inside 'stem'.
+stem behind the leaf: infeasible The blade would bend to a radius of 2.3 mm at 13.0 mm.
+stem along the leaf: infeasible The route needs 142.5 mm more blade: 352.5 mm for 210.0 mm.
+sheet as the support: THROWS 'leaf' is a thin sheet. Only a tube or a bulk body can be rested on.
+rigid margins, front face, deep cup: infeasible The right margin cuts 1.339 mm into 'stem' near 87.9 mm. The left margin cuts 1.339 mm into 'stem' near 87.9 mm. The spine cuts 0.149 mm into 'stem' near 90.6 mm.
+--- a thin side shoot of the same stem that runs through the blade
+tip radius 2 through the blade at x 30, z 3: infeasible The right margin cuts 1.841 mm into 'stem' near 30.1 mm. The spine cuts 0.469 mm into 'stem' near 30.1 mm. The right margin cannot lift clear at 28.4 mm within 150 degrees.
+tip radius 2 through the blade at x 30, z 4.1: infeasible The middle surface would have to stretch by 16.1% at 120.3 mm.
+tip radius 2 through the blade at x 31.3, z 5.2: ok, solver least -0.0179, dense look -0.0197 at back v 0.121, checker resting valid=true
+tip radius 1 through the blade at x 30, z 3: infeasible The middle surface would have to stretch by 19.6% at 120.3 mm.
+tip radius 1 through the blade at x 30, z 4.1: ok, solver least -0.0106, dense look -0.0247 at back v 0.116, checker resting valid=true
+tip radius 1 through the blade at x 31.3, z 5.2: ok, solver least -0.0056, dense look -0.0243 at back v 0.121, checker fault valid=false
+tip radius 0.6 through the blade at x 30, z 3: ok, solver least -0.0167, dense look -0.0384 at back v 0.116, checker fault valid=false
+tip radius 0.6 through the blade at x 30, z 4.1: ok, solver least -0.0056, dense look -0.0214 at back v 0.116, checker resting valid=true
+tip radius 0.6 through the blade at x 31.3, z 5.2: ok, solver least -0.0056, dense look -0.0246 at back v 0.121, checker fault valid=false
+tip radius 0.4 through the blade at x 30, z 3: ok, solver least -0.0056, dense look -0.0203 at back v 0.116, checker resting valid=true
+tip radius 0.4 through the blade at x 30, z 4.1: ok, solver least -0.0056, dense look -0.0145 at back v 0.116, checker resting valid=true
+tip radius 0.4 through the blade at x 31.3, z 5.2: ok, solver least -0.0056, dense look -0.0263 at back v 0.121, checker fault valid=false
+tip radius 0.3 through the blade at x 30, z 3: ok, solver least -0.0056, dense look -0.0139 at back v 0.116, checker resting valid=true
+tip radius 0.3 through the blade at x 30, z 4.1: ok, solver least -0.0056, dense look -0.0074 at back v 0.116, checker resting valid=true
+tip radius 0.3 through the blade at x 31.3, z 5.2: ok, solver least -0.0056, dense look -0.0287 at back v 0.121, checker fault valid=false
+--- nearest point on long or curled supports, against brute force
+tendril, 6 turns, radius 1 on 10, pitch 4: too large at 0 of 150, by up to 0.0000 mm; no answer 0. 
+tendril, 20 turns, radius 0.8 on 10, pitch 3: too large at 0 of 150, by up to 0.0000 mm; no answer 0. 
+tendril, 40 turns, radius 0.8 on 10, pitch 3: too large at 28 of 150, by up to 2.4901 mm; no answer 0. -10.28,1.05,106.30: says 2.062, true -0.428
+U-bend, aspect 5: too large at 0 of 150, by up to 0.0000 mm; no answer 0. 
+file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/break.ts:5
+const tube = (o     ) => { const m = L.makeTube({ part: 'stem', ...o })       ; if (m.status !== 'ok') throw new Error('support refused: ' + m.issues[0].message); return m.carrier; };
+                                                                                                             ^
+
+Error: support refused: 'stem' bends too tightly for its thickness 109.22 mm along: it fills 0.99 of the bend radius.
+    at tube (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/break.ts:5:110)
+    at file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/verify06/break.ts:35:40
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0

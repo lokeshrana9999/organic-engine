@@ -1,0 +1,3 @@
+{"field":"own","o":0,"status":"ok","cross":0,"gap":0.0571,"base":0,"checker":true,"pairs":0,"failed":[],"r0":11.0679,"r1":12.3211,"growth":11.32,"withRelief":11.99}
+{"field":"own","o":0.5,"status":"ok","cross":0,"gap":0.0603,"base":0,"checker":true,"pairs":0,"failed":[],"r0":39.7437,"r1":39.7402,"growth":-0.01,"withRelief":-0.01}
+{"field":"own","o":1,"status":"ok","cross":0,"gap":0.0571,"base":0,"checker":true,"pairs":0,"failed":[],"r0":43.9538,"r1":43.9483,"growth":-0.01,"withRelief":-0.01}

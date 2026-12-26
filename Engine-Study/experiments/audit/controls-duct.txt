@@ -1,0 +1,138 @@
+button|Compare options
+button|Undo
+button|Redo
+button|Reset
+button|Presets
+button|Export snapshot
+button|Load snapshot
+button|1 Straight coupon
+button|2 Clear the beam
+button|3 Flatten at .60
+button|4 Fit the cover
+button|5 Ask for the impossible
+button|6 Self-crossing
+button|7 Three options
+button|Perspective
+button|Side
+button|Top
+button|End
+button|Fit
+input:checkbox|Hold camera
+button|Surface
+button|Wire
+input:checkbox|Seam
+input:checkbox|Flanges
+input:checkbox|Beam
+input:checkbox|Envelope
+input:checkbox|Stations
+input:checkbox|Frames
+input:checkbox|Diagnostics
+input:checkbox|Section cut
+input:range|Section cut position along the duct|0.005..0.995=0.6
+button|Keep inlet
+button|Keep outlet
+button|Show control
+button|Slide the handles
+button|Side x, z
+button|Plan x, y
+button|Fit
+button|Plot
+button|Table
+button|Route
+button|Section
+button|Twist
+button|Outlet
+button|Beam
+button|Flanges
+button|Hold
+input:range|H1 x slider|-2..12=3.33
+input:text#f8|H1 x
+input:range|H1 y slider|-4..4=0
+input:text#f9|H1 y
+input:range|H1 z slider|-4..4=0
+input:text#f10|H1 z
+input:range|H2 x slider|-2..12=6.67
+input:text#f11|H2 x
+input:range|H2 y slider|-4..4=0
+input:text#f12|H2 y
+input:range|H2 z slider|-4..4=0
+input:text#f13|H2 z
+input:range|Inlet length slider|0.05..6=1.11
+input:text#f14|Inlet length
+input:range|Outlet length slider|0.05..6=1.11
+input:text#f15|Outlet length
+input:checkbox|Hold the route length
+input:range|Target slider|8..16=10
+input:text#f16|Target
+button|Down
+button|Up
+button|+y
+button|−y
+button|0
+button|.35
+button|.60
+button|.85
+button|1
+input:checkbox|Radial comparison
+button|Load one that folds
+input:range|Perimeter slider|2..6=4
+input:text#f1|Perimeter
+input:range|Aspect slider|0.2..12=1
+input:text#f2|Aspect
+input:range|Roundness slider|0.25..1=1
+input:text#f3|Roundness
+input:range|Crown offset slider|-0.6..0.6=0
+input:text#f4|Crown offset
+input:range|Right offset slider|-0.6..0.6=0
+input:text#f5|Right offset
+input:range|Floor offset slider|-0.6..0.6=0
+input:text#f6|Floor offset
+input:range|Left offset slider|-0.6..0.6=0
+input:text#f7|Left offset
+input:range|Station .35 slider|-180..180=0
+input:text#f17|Station .35
+input:range|Station .60 slider|-180..180=0
+input:text#f18|Station .60
+input:range|Station .85 slider|-180..180=0
+input:text#f19|Station .85
+input:range|Outlet twist slider|-180..180=0
+input:text#f20|Outlet twist
+button|Open
+button|Covered
+input:range|Centre x slider|0..10=5
+input:text#f28|Centre x
+input:range|Centre y slider|-4..4=0
+input:text#f29|Centre y
+input:range|Centre z slider|-4..4=0.5
+input:text#f30|Centre z
+input:range|Size x slider|0.1..4=0.8
+input:text#f31|Size x
+input:range|Size y slider|0.1..10=5
+input:text#f32|Size y
+input:range|Size z slider|0.1..4=0.9
+input:text#f33|Size z
+input:range|Yaw slider|-90..90=0
+input:text#f34|Yaw
+button|Remove the beam
+input:range|Clearance slider|0..1=0.1
+input:text#f35|Clearance
+input:range|Outlet x slider|4..16=10
+input:text#f36|Outlet x
+input:range|Outlet y slider|-4..4=0
+input:text#f37|Outlet y
+input:range|Outlet z slider|-4..4=0
+input:text#f38|Outlet z
+button|Fixed loop
+button|Recut
+button|From loop
+button|Fixed loop
+button|Recut
+button|From loop
+button|Must match
+button|Turn duct
+button|Move seam
+button|Perimeter
+button|Area
+input:checkbox|Set a minimum area goal
+select|Along the duct|20,40,80,160
+select|Around the wall|32,64,128

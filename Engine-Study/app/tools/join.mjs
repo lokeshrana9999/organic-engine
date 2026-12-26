@@ -1,0 +1,3 @@
+// Join angle around the entrance at both densities and several stances.
+import { solve } from '../src/core/model.js'; import { defaultRecipe, STANCES } from '../src/core/recipe.js'; import { passage } from '../src/check/measure.js';
+for (const f of [1, 2]) for (const s of ['rest', 'narrow', 'wide', 'right-lift', 'left-lift', 'stride']) for (const plain of [false, true]) { const r = defaultRecipe(); Object.assign(r.pose, STANCES[s]); r.fidelity = f; r.active.opening = 0; const m = solve(r, { plain }), p = passage(m.X, m.T, m.W.specs); console.log(f, s, plain ? 'plain' : 'relief', p.joinAngle.toFixed(2), 'col', p.joinColumn, 'fillet', m.base.join.fillet.toFixed(2)); }

@@ -1,0 +1,167 @@
+{
+  "format": "flower-bud-preset",
+  "version": 1,
+  "name": "windswept",
+  "opening": 0.82,
+  "request": {
+    "version": 1,
+    "units": "mm",
+    "name": "windswept",
+    "base": {
+      "radiusX": 7,
+      "radiusY": 7,
+      "height": 4
+    },
+    "clearance": 0.06,
+    "resolution": {
+      "along": 28,
+      "across": 12,
+      "rim": 4,
+      "strip": 2
+    },
+    "apexLean": {
+      "amount": 2.7,
+      "direction": 0
+    },
+    "rings": [
+      {
+        "id": "R0",
+        "count": 5,
+        "radius": 6.4,
+        "angularOffset": 0,
+        "attachAngle": 35,
+        "overlapDirection": 1,
+        "petal": {
+          "length": 42,
+          "width": 21,
+          "thickness": 0.5,
+          "baseWidth": 8.6,
+          "attachLength": 2.5,
+          "taper": 1.2
+        },
+        "closed": {
+          "bellyRadius": 10.4,
+          "bellyPosition": 0.34,
+          "tipRadius": 0.6,
+          "cup": 0,
+          "edgeRoll": 0
+        },
+        "open": {
+          "angle": 74,
+          "recurve": 42,
+          "recurveStart": 0.42,
+          "cup": 20,
+          "edgeRoll": 8
+        },
+        "schedule": {
+          "start": 0,
+          "duration": 0.75,
+          "easing": "smooth"
+        }
+      },
+      {
+        "id": "R1",
+        "count": 7,
+        "radius": 4.7,
+        "angularOffset": 26,
+        "attachAngle": 20,
+        "overlapDirection": 1,
+        "petal": {
+          "length": 29,
+          "width": 16.5,
+          "thickness": 0.5,
+          "baseWidth": 5.2,
+          "attachLength": 2.5,
+          "taper": 1.2
+        },
+        "closed": {
+          "bellyRadius": 8.1,
+          "bellyPosition": 0.36,
+          "tipRadius": 0.6,
+          "cup": 0,
+          "edgeRoll": 0
+        },
+        "open": {
+          "angle": 50,
+          "recurve": 38,
+          "recurveStart": 0.45,
+          "cup": 20,
+          "edgeRoll": 6
+        },
+        "schedule": {
+          "start": 0.1,
+          "duration": 0.8,
+          "easing": "smooth"
+        }
+      },
+      {
+        "id": "R2",
+        "count": 9,
+        "radius": 2.8,
+        "angularOffset": 10,
+        "attachAngle": 8,
+        "overlapDirection": 1,
+        "petal": {
+          "length": 22.5,
+          "width": 12,
+          "thickness": 0.5,
+          "baseWidth": 3,
+          "attachLength": 2.5,
+          "taper": 1.2
+        },
+        "closed": {
+          "bellyRadius": 5.7,
+          "bellyPosition": 0.38,
+          "tipRadius": 0.7,
+          "cup": 0,
+          "edgeRoll": 0
+        },
+        "open": {
+          "angle": 24,
+          "recurve": 30,
+          "recurveStart": 0.5,
+          "cup": 16,
+          "edgeRoll": 4
+        },
+        "schedule": {
+          "start": 0.2,
+          "duration": 0.8,
+          "easing": "smooth"
+        }
+      }
+    ],
+    "petals": {
+      "R0P0": {
+        "lengthScale": 1.12,
+        "tipCurl": -25,
+        "edgeRoll": 14
+      },
+      "R0P1": {
+        "lengthScale": 1.05,
+        "sideBias": 0.4
+      },
+      "R0P3": {
+        "lengthScale": 0.88,
+        "tipCurl": 20
+      },
+      "R1P2": {
+        "widthScale": 1.12,
+        "cup": 10
+      },
+      "R1P5": {
+        "lengthScale": 0.92,
+        "tipCurl": 25
+      },
+      "R2P4": {
+        "tipCurl": 20
+      }
+    },
+    "orderExceptions": [],
+    "fit": {
+      "enabled": true,
+      "maxOffset": 5,
+      "iterations": 12
+    },
+    "opening": 0.82
+  }
+}

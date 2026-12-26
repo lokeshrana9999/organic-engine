@@ -1,0 +1,98 @@
+{"tag":"radius fwd 2 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"b0c8771cceb3"}
+{"tag":"radius fwd 10 =","n":2,"status":"ok","valid":true,"tris":11998,"parts":2,"states":"apart","bad":[],"own":0,"hash":"8820605c72ac"}
+{"tag":"radius fwd 18 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f357f504730b"}
+{"tag":"radius fwd 26 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"8051e7bd8246"}
+{"tag":"radius fwd 34 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f361c0179e91"}
+{"tag":"radius fwd 42 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"0f7961d95cb8"}
+{"tag":"radius fwd 50 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"516b5b3cbc07"}
+{"tag":"radius fwd 58 =","n":2,"status":"ok","valid":true,"tris":11998,"parts":2,"states":"apart","bad":[],"own":0,"hash":"475f95e3c326"}
+{"tag":"radius fwd 66 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"90b108b20088"}
+{"tag":"radius fwd 74 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f4df3dbab470"}
+{"tag":"radius fwd 82 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"6c305da90cb4"}
+{"tag":"radius fwd 90 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"20869bb6ae41"}
+{"tag":"radius fwd 98 =","n":2,"status":"ok","valid":true,"tris":11999,"parts":2,"states":"apart","bad":[],"own":0,"hash":"4a0458971271"}
+{"tag":"strength fwd 5 =","n":2,"status":"ok","valid":true,"tris":11998,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f304b45a2552"}
+{"tag":"strength fwd 13 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f1f3876a11bb"}
+{"tag":"strength fwd 21 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"b92184a97f3a"}
+{"tag":"strength fwd 29 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"a8ad2d04f738"}
+{"tag":"strength fwd 37 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"01c0f82a3f56"}
+{"tag":"strength fwd 45 =","n":2,"status":"infeasible"}
+{"tag":"strength fwd 53 =","n":2,"status":"infeasible"}
+{"tag":"strength fwd 61 =","n":2,"status":"infeasible"}
+{"tag":"strength fwd 69 =","n":2,"status":"infeasible"}
+{"tag":"strength fwd 77 =","n":2,"status":"infeasible"}
+{"tag":"strength fwd 85 =","n":2,"status":"infeasible"}
+{"tag":"strength fwd 93 =","n":2,"status":"infeasible"}
+{"tag":"falloff fwd 0 =","n":2,"status":"infeasible"}
+{"tag":"falloff fwd 8 =","n":2,"status":"infeasible"}
+{"tag":"falloff fwd 16 =","n":2,"status":"infeasible"}
+{"tag":"falloff fwd 24 =","n":2,"status":"infeasible"}
+{"tag":"falloff fwd 32 =","n":2,"status":"ok","valid":true,"tris":11999,"parts":2,"states":"apart","bad":[],"own":0,"hash":"03a0b63d48bb"}
+{"tag":"falloff fwd 40 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f98ea39f12ee"}
+{"tag":"falloff fwd 48 =","n":2,"status":"ok","valid":true,"tris":11999,"parts":2,"states":"apart","bad":[],"own":0,"hash":"37ea50248497"}
+{"tag":"falloff fwd 56 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"3bb8b92e7721"}
+{"tag":"falloff fwd 64 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"1278238d0215"}
+{"tag":"falloff fwd 72 =","n":2,"status":"ok","valid":true,"tris":11998,"parts":2,"states":"apart","bad":[],"own":0,"hash":"e607e7b98878"}
+{"tag":"falloff fwd 80 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"249a38076b0a"}
+{"tag":"falloff fwd 88 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"ab0082da2fa1"}
+{"tag":"falloff fwd 96 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"1692ffe3f216"}
+{"tag":"spacing fwd 3 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"130b99c6d3ac"}
+{"tag":"spacing fwd 11 =","n":2,"status":"ok","valid":true,"tris":11994,"parts":2,"states":"apart","bad":[],"own":0,"hash":"538b02a501f7"}
+{"tag":"spacing fwd 19 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"a1f39c3fdf7a"}
+{"tag":"spacing fwd 27 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"e956cd6fd029"}
+{"tag":"spacing fwd 35 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"be43afcaa607"}
+{"tag":"spacing fwd 43 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"448afe4ebe31"}
+{"tag":"spacing fwd 51 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"e49d005a80c0"}
+{"tag":"spacing fwd 59 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"5cd4e7febe7d"}
+{"tag":"spacing fwd 67 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"7605ef32ae2d"}
+{"tag":"spacing fwd 75 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"13f0fae9b8da"}
+{"tag":"spacing fwd 83 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"c7930bc78128"}
+{"tag":"spacing fwd 91 =","n":2,"status":"ok","valid":true,"tris":11998,"parts":2,"states":"apart","bad":[],"own":0,"hash":"db1414bdd0a9"}
+{"tag":"spacing fwd 99 =","n":2,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"a161404a2deb"}
+{"tag":"budget fwd 6 =","n":2,"status":"infeasible"}
+{"tag":"budget fwd 14 =","n":2,"status":"ok","valid":true,"tris":5772,"parts":2,"states":"apart","bad":[],"own":0,"hash":"eb49ddb9b921"}
+{"tag":"budget fwd 22 =","n":2,"status":"ok","valid":true,"tris":8956,"parts":2,"states":"apart","bad":[],"own":0,"hash":"202f0df64be5"}
+{"tag":"budget fwd 30 =","n":2,"status":"ok","valid":true,"tris":12140,"parts":2,"states":"apart","bad":[],"own":0,"hash":"99166eb703c2"}
+{"tag":"budget fwd 38 =","n":2,"status":"ok","valid":true,"tris":15324,"parts":2,"states":"apart","bad":[],"own":0,"hash":"8669aa092c3d"}
+{"tag":"budget fwd 46 =","n":2,"status":"ok","valid":true,"tris":18506,"parts":2,"states":"apart","bad":[],"own":0,"hash":"b42c6e547d1b"}
+{"tag":"budget fwd 54 =","n":2,"status":"ok","valid":true,"tris":21692,"parts":2,"states":"apart","bad":[],"own":0,"hash":"b33cedd83f1a"}
+{"tag":"budget fwd 62 =","n":2,"status":"ok","valid":true,"tris":24876,"parts":2,"states":"apart","bad":[],"own":0,"hash":"57223cd21f47"}
+{"tag":"budget fwd 70 =","n":2,"status":"ok","valid":true,"tris":28060,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f68aab6a95df"}
+{"tag":"budget fwd 78 =","n":2,"status":"ok","valid":true,"tris":31244,"parts":2,"states":"apart","bad":[],"own":0,"hash":"ded55345f425"}
+{"tag":"budget fwd 86 =","n":2,"status":"ok","valid":true,"tris":34428,"parts":2,"states":"apart","bad":[],"own":0,"hash":"0da15acfddb9"}
+{"tag":"budget fwd 94 =","n":2,"status":"ok","valid":true,"tris":37612,"parts":2,"states":"apart","bad":[],"own":0,"hash":"7e8fbd060a2d"}
+{"tag":"extremes stamp radius=0.02 strength=0","n":1,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"ab0f74189b92"}
+{"tag":"extremes stamp radius=0.02 falloff=0.05","n":1,"status":"infeasible"}
+{"tag":"extremes stamp radius=0.02 spacing=0.005","n":1,"status":"ok","valid":true,"tris":12000,"parts":2,"states":"apart","bad":[],"own":0,"hash":"c0b17a51f85f"}
+{"tag":"extremes stamp radius=0.02 budget=200","n":1,"status":"infeasible"}
+{"tag":"extremes stamp strength=0 falloff=0.05","n":1,"status":"infeasible"}
+{"tag":"extremes stamp strength=0 spacing=0.005","n":1,"status":"ok","valid":true,"tris":11254,"parts":2,"states":"apart","bad":[],"own":0,"hash":"4ea37c82787d"}
+{"tag":"extremes stamp strength=0 budget=200","n":1,"status":"infeasible"}
+{"tag":"extremes stamp falloff=0.05 spacing=0.005","n":1,"status":"infeasible"}
+{"tag":"extremes stamp falloff=0.05 budget=200","n":1,"status":"infeasible"}
+{"tag":"extremes stamp spacing=0.005 budget=200","n":1,"status":"infeasible"}
+{"tag":"mixed 1 ","n":1,"status":"ok","valid":true,"tris":37356,"parts":2,"states":"apart","bad":[],"own":0,"hash":"0d2123a7481d"}
+{"tag":"mixed 9 ","n":1,"status":"ok","valid":true,"tris":19186,"parts":2,"states":"apart","bad":[],"own":0,"hash":"cd3a530cae35"}
+{"tag":"mixed 17 ","n":1,"status":"ok","valid":true,"tris":37002,"parts":2,"states":"apart","bad":[],"own":0,"hash":"d661b18e0736"}
+{"tag":"mixed 25 ","n":1,"status":"infeasible"}
+{"tag":"mixed 33 ","n":1,"status":"infeasible"}
+{"tag":"mixed 41 ","n":1,"status":"infeasible"}
+{"tag":"mixed 49 ","n":1,"status":"infeasible"}
+{"tag":"mixed 57 ","n":1,"status":"infeasible"}
+{"tag":"mixed 65 ","n":1,"status":"infeasible"}
+{"tag":"mixed 73 ","n":1,"status":"infeasible"}
+{"tag":"mixed 81 ","n":1,"status":"infeasible"}
+{"tag":"mixed 89 ","n":1,"status":"ok","valid":true,"tris":35350,"parts":2,"states":"apart","bad":[],"own":0,"hash":"68955829f650"}
+{"tag":"mixed 97 ","n":1,"status":"ok","valid":true,"tris":13744,"parts":2,"states":"apart","bad":[],"own":0,"hash":"80927c2b5c07"}
+{"tag":"mixed 105 ","n":1,"status":"ok","valid":true,"tris":8317,"parts":2,"states":"apart","bad":[],"own":0,"hash":"796160cc5cd5"}
+{"tag":"mixed 113 ","n":1,"status":"infeasible"}
+{"tag":"mixed 121 ","n":1,"status":"infeasible"}
+{"tag":"mixed 129 ","n":1,"status":"ok","valid":true,"tris":29310,"parts":2,"states":"apart","bad":[],"own":0,"hash":"35eb47f1ae6b"}
+{"tag":"mixed 137 ","n":1,"status":"ok","valid":true,"tris":16028,"parts":2,"states":"apart","bad":[],"own":0,"hash":"eae35ece9255"}
+{"tag":"mixed 145 ","n":1,"status":"infeasible"}
+{"tag":"mixed 153 ","n":1,"status":"ok","valid":true,"tris":29730,"parts":2,"states":"apart","bad":[],"own":0,"hash":"34c83906f2be"}
+{"tag":"mixed 161 ","n":1,"status":"ok","valid":true,"tris":36758,"parts":2,"states":"apart","bad":[],"own":0,"hash":"828866138124"}
+{"tag":"mixed 169 ","n":1,"status":"ok","valid":true,"tris":34648,"parts":2,"states":"apart","bad":[],"own":0,"hash":"fdbe149c42dd"}
+{"tag":"mixed 177 ","n":1,"status":"infeasible"}
+{"tag":"mixed 185 ","n":1,"status":"ok","valid":true,"tris":3163,"parts":2,"states":"apart","bad":[],"own":0,"hash":"f7ba846843c0"}
+{"tag":"mixed 193 ","n":1,"status":"ok","valid":true,"tris":23438,"parts":2,"states":"apart","bad":[],"own":0,"hash":"8c5abec3439d"}

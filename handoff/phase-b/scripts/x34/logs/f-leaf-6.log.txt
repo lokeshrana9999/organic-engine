@@ -1,0 +1,3 @@
+# leaf 6 round f/r 0.65 R 2.63 lean 57 roll -0.99 thick 0.51 w 1.66 declared 1.10; exact normal turns 4.973,1.668,0.167,0.017 deg over .03,.01,.001,.0001 f; least bend radius 0.34 f; smooth
+# leaf 7 round f/r 1 R 2.62 lean 35 roll 0.00 thick 0.69 w 1.84 declared 1.10; exact normal turns 7.012,2.375,0.238,0.024 deg over .03,.01,.001,.0001 f; least bend radius 0.24 f; smooth
+# leaf 8 cubic f/r 0.3 R 2.74 lean 37 roll 0.00 thick 0.60 w 1.52 declared 1.10; exact normal turns 9.158,3.077,0.309,0.031 deg over .03,.01,.001,.0001 f; least bend radius 0.19 f; smooth

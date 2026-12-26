@@ -1,0 +1,12 @@
+{"name":"random0","o":0,"status":"infeasible","codes":["too-thick-for-bend"],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":"IssueError: No mesh of 'R0P0' at an edge of 0.6 mm lies along its surface: somewhere it curls too tightly, or its outline is too pointed, for that length.","growth":0.4}
+{"name":"random0","o":0.267,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random1","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":8.22}
+{"name":"random1","o":0.865,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random2","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":9.21}
+{"name":"random2","o":0.362,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random3","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":0.0394,"base":0,"checker":true,"pairs":0,"failed":[],"growth":7.4}
+{"name":"random3","o":0.241,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":0.0394,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"random4","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":10.46}
+{"name":"random4","o":0.959,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random5","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":13.03}
+{"name":"random5","o":0.041,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":12.59}

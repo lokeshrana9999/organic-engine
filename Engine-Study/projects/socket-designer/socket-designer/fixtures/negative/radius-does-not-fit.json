@@ -1,0 +1,1 @@
+{"schema":"socket-designer/case@1","name":"radius-does-not-fit","description":"The fillet radius is larger than the whole adapter.","panel":"../round.panel.json","tube":"../round.tube.json","request":{"adapterRadius":39},"expect":{"status":"infeasible","code":"RADIUS_DOES_NOT_FIT"}}

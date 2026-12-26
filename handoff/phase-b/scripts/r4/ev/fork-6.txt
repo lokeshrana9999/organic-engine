@@ -1,0 +1,11 @@
+# fork 6 round f/r 0.65 R/r 1.23 lean 57 declared 2.20; exact normal turns 3.087,1.033,0.104,0.010 deg over .03,.01,.001,.0001 f; least bend radius 0.55 f; smooth
+R fork 6 round 0.65 kept 0.5 open tri 1928 edge 0.715 turn 42 min 0.350 off 9e-13 - join:unresolved join-unresolved 25.00@2.70,0.81,3.32
+R fork 6 round 0.65 zig 0.5 CREASE tri 1924 edge 0.715 turn 48 min 0.496 off 1e-12 - said 10.0 facets 13.5 exact 11.4 length 0.745
+R fork 6 round 0.65 kept 0.35 open tri 2410 edge 0.501 turn 36 min 0.213 off 1e-12 - join:unresolved join-unresolved 13.77@2.68,-1.08,3.10
+R fork 6 round 0.65 zig 0.35 open tri 2374 edge 0.501 turn 39 min 0.338 off 1e-12 - join:unresolved join-unresolved 14.54@2.24,-0.40,3.72
+R fork 6 round 0.65 kept 0.25 open tri 3484 edge 0.358 turn 25 min 0.180 off 1e-12 - join:unresolved join-unresolved 6.50@2.44,-0.55,3.52
+R fork 6 round 0.65 zig 0.25 open tri 3468 edge 0.358 turn 26 min 0.245 off 1e-12 - join:unresolved join-unresolved 5.43@2.25,1.03,-3.25
+R fork 6 round 0.65 kept 0.17 open tri 5626 edge 0.243 turn 19 min 0.129 off 9e-13 - join:unresolved join-unresolved 2.45@2.44,0.13,3.63
+R fork 6 round 0.65 zig 0.17 open tri 5594 edge 0.243 turn 21 min 0.170 off 1e-12 - join:unresolved join-unresolved 2.11@2.49,-0.36,3.57
+R fork 6 round 0.65 kept 0.12 valid tri 9682 edge 0.172 turn 15 min 0.078 off 1e-12 - 
+R fork 6 round 0.65 zig 0.12 valid tri 9632 edge 0.172 turn 15 min 0.111 off 1e-12 - 

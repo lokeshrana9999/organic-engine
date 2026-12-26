@@ -1,0 +1,2107 @@
+{
+ "schema": "gasket-closure-failure-log",
+ "version": "1.0.0",
+ "note": "Every failure ever recorded by `npm run verify`, oldest first. Entries are never removed.",
+ "entries": [
+  {
+   "section": "variants",
+   "id": "finite-strip-curved20/side-b-split",
+   "fixture": "finite-strip-curved20",
+   "parameters": {
+    "variant": "side-b-split",
+    "seed": 20261224
+   },
+   "expected": "closed",
+   "observed": "unresolved",
+   "outcome": "unresolved",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 1218,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      736,
+      3695
+     ],
+     "s": [
+      0.9999801683,
+      0.9999801683
+     ]
+    },
+    {
+     "event": 1219,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      735,
+      3691
+     ],
+     "s": [
+      0.9999801683,
+      0.9999801683
+     ]
+    },
+    {
+     "event": 1220,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      734,
+      3687
+     ],
+     "s": [
+      0.9999801683,
+      0.9999801683
+     ]
+    },
+    {
+     "event": 1221,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      714,
+      3607
+     ],
+     "s": [
+      -1.908195824e-17,
+      -1.908195824e-17
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case finite-strip-curved20/side-b-split",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test, not of the inspector: halving bent edges rounded the end line, so the surface was not exactly the same. The variant now halves only edges whose midpoint keeps the surface exactly in place."
+  },
+  {
+   "section": "variants",
+   "id": "finite-strip-curved20-unequal/side-b-split",
+   "fixture": "finite-strip-curved20-unequal",
+   "parameters": {
+    "variant": "side-b-split",
+    "seed": 20261224
+   },
+   "expected": "closed",
+   "observed": "unresolved",
+   "outcome": "unresolved",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 1851,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      736,
+      2815
+     ],
+     "s": [
+      0.9999801683,
+      0.9999801683
+     ]
+    },
+    {
+     "event": 1852,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      735,
+      2811
+     ],
+     "s": [
+      0.9999801683,
+      0.9999801683
+     ]
+    },
+    {
+     "event": 1853,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      734,
+      2807
+     ],
+     "s": [
+      0.9999801683,
+      0.9999801683
+     ]
+    },
+    {
+     "event": 1854,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      714,
+      2727
+     ],
+     "s": [
+      -1.908195824e-17,
+      -1.908195824e-17
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case finite-strip-curved20-unequal/side-b-split",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test, not of the inspector: halving bent edges rounded the end line, so the surface was not exactly the same. The variant now halves only edges whose midpoint keeps the surface exactly in place."
+  },
+  {
+   "section": "variants",
+   "id": "finite-strip-curved20-unequal/turned",
+   "fixture": "finite-strip-curved20-unequal",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "unresolved",
+   "observed": "fault",
+   "outcome": "false alarm",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 12,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      330,
+      946
+     ],
+     "s": [
+      0.4480437265,
+      0.4480437265
+     ]
+    },
+    {
+     "event": 26,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      449,
+      1021
+     ],
+     "s": [
+      0.6319049742,
+      0.6319049742
+     ]
+    },
+    {
+     "event": 47,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      506,
+      1078
+     ],
+     "s": [
+      0.7150215067,
+      0.7150215067
+     ]
+    },
+    {
+     "event": 57,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      506,
+      1122
+     ],
+     "s": [
+      0.7356305863,
+      0.7356305863
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case finite-strip-curved20-unequal/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:00:21.493Z",
+   "lastSource": "f8a63704c6c2",
+   "note": "Inspector defect: rounding after a turn lets faces cut each other by about 1e-17, along a segment barely longer than the floor. crossingPair() in src/inspect/pairs.js calls this a certified crossing. The false direction is the harmless one.",
+   "passedSince": "2026-12-25T00:19:58.847Z",
+   "passedSource": "bc535b96232d"
+  },
+  {
+   "section": "variants",
+   "id": "flush-penetration/cuts-perturbed",
+   "fixture": "flush-penetration",
+   "parameters": {
+    "variant": "cuts-perturbed",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.183333333333333,
+     "observed": 0.18450736063701031
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 4,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      370,
+      1074
+     ],
+     "s": [
+      0.5,
+      0.500188815
+     ]
+    },
+    {
+     "event": 8,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      321,
+      1115
+     ],
+     "s": [
+      0.4968956863,
+      0.4997263633
+     ]
+    },
+    {
+     "event": 9,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      321,
+      1114
+     ],
+     "s": [
+      0.4997263633,
+      0.5
+     ]
+    },
+    {
+     "event": 16,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      369,
+      1074
+     ],
+     "s": [
+      0.5,
+      0.500188815
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case flush-penetration/cuts-perturbed",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "flush-penetration/side-b-split",
+   "fixture": "flush-penetration",
+   "parameters": {
+    "variant": "side-b-split",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.183333333333333,
+     "observed": 0.18750000000000272
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      368,
+      2400
+     ],
+     "s": [
+      0.5625,
+      0.5625
+     ]
+    },
+    {
+     "event": 1,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      368,
+      2401
+     ],
+     "s": [
+      0.5625,
+      0.5625
+     ]
+    },
+    {
+     "event": 2,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      369,
+      2230
+     ],
+     "s": [
+      0.53125,
+      0.5625
+     ]
+    },
+    {
+     "event": 3,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      369,
+      2228
+     ],
+     "s": [
+      0.5,
+      0.53125
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case flush-penetration/side-b-split",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "detached-loop/turned",
+   "fixture": "detached-loop",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "open",
+   "observed": "open",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.7,
+     "observed": 0
+    },
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.08053328492825779,
+     "observed": 0
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      1113,
+      1643
+     ],
+     "s": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "event": 1,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      1111,
+      1628
+     ],
+     "s": [
+      0.5,
+      0.5030453123
+     ]
+    },
+    {
+     "event": 2,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      1111,
+      1629
+     ],
+     "s": [
+      0.5030453123,
+      0.5033615563
+     ]
+    },
+    {
+     "event": 3,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      1113,
+      1645
+     ],
+     "s": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case detached-loop/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage of coplanar contact between unequal faces was expected to survive a turn, although rounding destroys it. The verdict was right."
+  },
+  {
+   "section": "variants",
+   "id": "false-bridge-gap/turned",
+   "fixture": "false-bridge-gap",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "open",
+   "observed": "open",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.8,
+     "observed": 0
+    },
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.1600000000000001,
+     "observed": 0
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      329,
+      1032
+     ],
+     "s": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "event": 1,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      284,
+      1077
+     ],
+     "s": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "event": 2,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      282,
+      1075
+     ],
+     "s": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "event": 3,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      327,
+      1030
+     ],
+     "s": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case false-bridge-gap/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage of coplanar contact between unequal faces was expected to survive a turn, although rounding destroys it. The verdict was right."
+  },
+  {
+   "section": "variants",
+   "id": "endpoint-leak-thin/turned",
+   "fixture": "endpoint-leak-thin",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "open",
+   "observed": "unresolved",
+   "outcome": "unresolved",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      681,
+      1473
+     ],
+     "s": [
+      0.9375,
+      0.9375
+     ]
+    },
+    {
+     "event": 1,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      680,
+      1473
+     ],
+     "s": [
+      0.9375,
+      0.96
+     ]
+    },
+    {
+     "event": 2,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      636,
+      1473
+     ],
+     "s": [
+      0.9375,
+      0.9375
+     ]
+    },
+    {
+     "event": 3,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      725,
+      1474
+     ],
+     "s": [
+      0.96,
+      0.96
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case endpoint-leak-thin/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector is too cautious: a leak of finite size next to contact that lost its exactness is reported as unresolved instead of open.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "variants",
+   "id": "endpoint-leak-curved20/turned",
+   "fixture": "endpoint-leak-curved20",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "open",
+   "observed": "unresolved",
+   "outcome": "unresolved",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 24,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      715,
+      1462
+     ],
+     "s": [
+      0.9599812814,
+      0.9599812814
+     ]
+    },
+    {
+     "event": 25,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      677,
+      1424
+     ],
+     "s": [
+      0.9374814077,
+      0.9374814077
+     ]
+    },
+    {
+     "event": 26,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      632,
+      1469
+     ],
+     "s": [
+      0.9374814077,
+      0.9374814077
+     ]
+    },
+    {
+     "event": 27,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      673,
+      1420
+     ],
+     "s": [
+      0.9374814077,
+      0.9374814077
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case endpoint-leak-curved20/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector is too cautious: a leak of finite size next to contact that lost its exactness is reported as unresolved instead of open.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "variants",
+   "id": "endpoint-leak-hairline/turned",
+   "fixture": "endpoint-leak-hairline",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "open",
+   "observed": "unresolved",
+   "outcome": "unresolved",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      723,
+      1472
+     ],
+     "s": [
+      0.9998,
+      0.9998
+     ]
+    },
+    {
+     "event": 1,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      723,
+      1471
+     ],
+     "s": [
+      0.9998,
+      0.9998
+     ]
+    },
+    {
+     "event": 2,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      634,
+      1471
+     ],
+     "s": [
+      0.9375,
+      0.9375
+     ]
+    },
+    {
+     "event": 3,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      679,
+      1426
+     ],
+     "s": [
+      0.9375,
+      0.9375
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case endpoint-leak-hairline/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector is too cautious: a leak of finite size next to contact that lost its exactness is reported as unresolved instead of open.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "variants",
+   "id": "middle-pinhole/turned",
+   "fixture": "middle-pinhole",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "open",
+   "observed": "unresolved",
+   "outcome": "unresolved",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      247,
+      748
+     ],
+     "s": [
+      0.4375,
+      0.4375
+     ]
+    },
+    {
+     "event": 1,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      246,
+      748
+     ],
+     "s": [
+      0.4375,
+      0.4545454545
+     ]
+    },
+    {
+     "event": 2,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      243,
+      775
+     ],
+     "s": [
+      0.4553571429,
+      0.4643734644
+     ]
+    },
+    {
+     "event": 3,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      243,
+      774
+     ],
+     "s": [
+      0.4545454545,
+      0.4643734644
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case middle-pinhole/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector is too cautious: a leak of finite size next to contact that lost its exactness is reported as unresolved instead of open.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "variants",
+   "id": "staggered-patches/turned",
+   "fixture": "staggered-patches",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "open",
+   "observed": "unresolved",
+   "outcome": "unresolved",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      490,
+      1270
+     ],
+     "s": [
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "event": 1,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      491,
+      1270
+     ],
+     "s": [
+      0.5454545455,
+      0.55
+     ]
+    },
+    {
+     "event": 2,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      457,
+      1195
+     ],
+     "s": [
+      0.45,
+      0.45
+     ]
+    },
+    {
+     "event": 3,
+     "class": "unresolved",
+     "code": "below-floor",
+     "triangles": [
+      456,
+      1195
+     ],
+     "s": [
+      0.45,
+      0.4545454545
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case staggered-patches/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector is too cautious: a leak of finite size next to contact that lost its exactness is reported as unresolved instead of open.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "variants",
+   "id": "duplicate-faces/turned",
+   "fixture": "duplicate-faces",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.24999999999999942,
+     "observed": 0.20416666666666616
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "invalid-coincidence",
+     "code": "forbidden-pair",
+     "triangles": [
+      363,
+      1535
+     ],
+     "s": [
+      0.5625,
+      0.5625
+     ]
+    },
+    {
+     "event": 1,
+     "class": "invalid-coincidence",
+     "code": "forbidden-pair",
+     "triangles": [
+      1521,
+      1535
+     ],
+     "s": [
+      0.5625,
+      0.5625
+     ]
+    },
+    {
+     "event": 2,
+     "class": "invalid-coincidence",
+     "code": "forbidden-pair",
+     "triangles": [
+      409,
+      1521
+     ],
+     "s": [
+      0.5625,
+      0.5625
+     ]
+    },
+    {
+     "event": 3,
+     "class": "invalid-coincidence",
+     "code": "forbidden-pair",
+     "triangles": [
+      362,
+      1535
+     ],
+     "s": [
+      0.5625,
+      0.5625
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case duplicate-faces/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "duplicate-indexed/cuts-perturbed",
+   "fixture": "duplicate-indexed",
+   "parameters": {
+    "variant": "cuts-perturbed",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.75,
+     "observed": 0.807505358037544
+    },
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.13749999999999982,
+     "observed": 0.14213500854612518
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 296,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      308,
+      1070
+     ],
+     "s": [
+      0.5625,
+      0.625
+     ]
+    },
+    {
+     "event": 297,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      309,
+      1071
+     ],
+     "s": [
+      0.5625,
+      0.625
+     ]
+    },
+    {
+     "event": 305,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      276,
+      1058
+     ],
+     "s": [
+      0.5,
+      0.5625
+     ]
+    },
+    {
+     "event": 306,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      277,
+      1059
+     ],
+     "s": [
+      0.5,
+      0.5625
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case duplicate-indexed/cuts-perturbed",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "duplicate-indexed/side-b-split",
+   "fixture": "duplicate-indexed",
+   "parameters": {
+    "variant": "side-b-split",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.75,
+     "observed": 1
+    },
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.13749999999999982,
+     "observed": 0.16041666666666807
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 316,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      308,
+      2606
+     ],
+     "s": [
+      0.5625,
+      0.625
+     ]
+    },
+    {
+     "event": 317,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      309,
+      2607
+     ],
+     "s": [
+      0.5625,
+      0.625
+     ]
+    },
+    {
+     "event": 348,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      276,
+      2594
+     ],
+     "s": [
+      0.5,
+      0.5625
+     ]
+    },
+    {
+     "event": 349,
+     "class": "invalid-coincidence",
+     "code": "duplicate-same-orientation",
+     "triangles": [
+      277,
+      2595
+     ],
+     "s": [
+      0.5,
+      0.5625
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case duplicate-indexed/side-b-split",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "pose-curved-unequal-closed/turned",
+   "fixture": "pose-curved-unequal-closed",
+   "parameters": {
+    "variant": "turned",
+    "seed": 20261224
+   },
+   "expected": "unresolved",
+   "observed": "fault",
+   "outcome": "false alarm",
+   "mismatches": [],
+   "witnesses": [
+    {
+     "event": 1,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      2102,
+      7382
+     ],
+     "triangleIds": [
+      26646,
+      1080342
+     ],
+     "s": [
+      0.4541949327,
+      0.4541949327
+     ]
+    },
+    {
+     "event": 13,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      3302,
+      5702
+     ],
+     "triangleIds": [
+      42006,
+      1101846
+     ],
+     "s": [
+      0.848378988,
+      0.848378988
+     ]
+    },
+    {
+     "event": 25,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      3622,
+      5382
+     ],
+     "triangleIds": [
+      46102,
+      1105942
+     ],
+     "s": [
+      0.9284597879,
+      0.9284597879
+     ]
+    },
+    {
+     "event": 39,
+     "class": "crossing",
+     "code": "transversal",
+     "triangles": [
+      3613,
+      5373
+     ],
+     "triangleIds": [
+      46093,
+      1105933
+     ],
+     "s": [
+      0.9284597879,
+      0.9284597879
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case pose-curved-unequal-closed/turned",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:00:21.493Z",
+   "lastSource": "f8a63704c6c2",
+   "note": "Inspector defect: rounding after a turn lets faces cut each other by about 1e-17, along a segment barely longer than the floor. crossingPair() in src/inspect/pairs.js calls this a certified crossing. The false direction is the harmless one.",
+   "passedSince": "2026-12-25T00:19:58.847Z",
+   "passedSource": "bc535b96232d"
+  },
+  {
+   "section": "variants",
+   "id": "pose-dented/cuts-perturbed",
+   "fixture": "pose-dented",
+   "parameters": {
+    "variant": "cuts-perturbed",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.037500000000000026,
+     "observed": 0.03761548746306683
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 840,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2580,
+      7541
+     ],
+     "triangleIds": [
+      32788,
+      1082389
+     ],
+     "s": [
+      0.5208333333,
+      0.5208333333
+     ]
+    },
+    {
+     "event": 841,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2578,
+      7540
+     ],
+     "triangleIds": [
+      32786,
+      1082388
+     ],
+     "s": [
+      0.5208333333,
+      0.5208333333
+     ]
+    },
+    {
+     "event": 842,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2578,
+      7541
+     ],
+     "triangleIds": [
+      32786,
+      1082389
+     ],
+     "s": [
+      0.5208333333,
+      0.5208333333
+     ]
+    },
+    {
+     "event": 843,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2578,
+      7539
+     ],
+     "triangleIds": [
+      32786,
+      1082387
+     ],
+     "s": [
+      0.5208333333,
+      0.5208333333
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case pose-dented/cuts-perturbed",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "pose-dented/side-b-split",
+   "fixture": "pose-dented",
+   "parameters": {
+    "variant": "side-b-split",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.037500000000000026,
+     "observed": 0.03791666666666643
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 972,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2600,
+      14146
+     ],
+     "s": [
+      0.5104166667,
+      0.5208333333
+     ]
+    },
+    {
+     "event": 973,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2600,
+      14147
+     ],
+     "s": [
+      0.5,
+      0.5104166667
+     ]
+    },
+    {
+     "event": 974,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2598,
+      13822
+     ],
+     "s": [
+      0.5208333333,
+      0.5208333333
+     ]
+    },
+    {
+     "event": 975,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2598,
+      13823
+     ],
+     "s": [
+      0.5208333333,
+      0.5208333333
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case pose-dented/side-b-split",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "pose-curved-dented/cuts-perturbed",
+   "fixture": "pose-curved-dented",
+   "parameters": {
+    "variant": "cuts-perturbed",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.03749966946981961,
+     "observed": 0.03761579522993135
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 844,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2578,
+      7540
+     ],
+     "triangleIds": [
+      32786,
+      1082388
+     ],
+     "s": [
+      0.5208321857,
+      0.5208321857
+     ]
+    },
+    {
+     "event": 845,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2582,
+      7622
+     ],
+     "triangleIds": [
+      32790,
+      1081366
+     ],
+     "s": [
+      0.4999988982,
+      0.5208321857
+     ]
+    },
+    {
+     "event": 846,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2578,
+      7541
+     ],
+     "triangleIds": [
+      32786,
+      1082389
+     ],
+     "s": [
+      0.5208321857,
+      0.5208321857
+     ]
+    },
+    {
+     "event": 847,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2580,
+      7541
+     ],
+     "triangleIds": [
+      32788,
+      1082389
+     ],
+     "s": [
+      0.5208321857,
+      0.5208321857
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case pose-curved-dented/cuts-perturbed",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "variants",
+   "id": "pose-curved-dented/side-b-split",
+   "fixture": "pose-curved-dented",
+   "parameters": {
+    "variant": "side-b-split",
+    "seed": 20261224
+   },
+   "expected": "fault",
+   "observed": "fault",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.totalArea",
+     "expected": 0.03749966946981961,
+     "observed": 0.03781271212598517
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 1152,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2598,
+      13823
+     ],
+     "s": [
+      0.5208321857,
+      0.5208321857
+     ]
+    },
+    {
+     "event": 1153,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2600,
+      14146
+     ],
+     "s": [
+      0.5104155419,
+      0.5208321857
+     ]
+    },
+    {
+     "event": 1154,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2600,
+      14147
+     ],
+     "s": [
+      0.4999988982,
+      0.5104155419
+     ]
+    },
+    {
+     "event": 1155,
+     "class": "crossing",
+     "code": "coplanar-side-flip",
+     "triangles": [
+      2598,
+      13822
+     ],
+     "s": [
+      0.5208321857,
+      0.5208321857
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only variants --case pose-curved-dented/side-b-split",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "passedSince": "2026-12-25T00:00:21.493Z",
+   "passedSource": "f8a63704c6c2",
+   "note": "Defect of the test: coverage was compared for a faulty mesh. Triangles that take part in a fault do not count as contact, and which ones do depends on the cuts. The verdict was right. Coverage is no longer compared for faults."
+  },
+  {
+   "section": "measure",
+   "id": "curved-offset-skew",
+   "fixture": "generator curved20",
+   "parameters": {
+    "approach": 0.75,
+    "offset": 0.006,
+    "skewDeg": 0.4
+   },
+   "expected": "33 checks",
+   "observed": "29 hold",
+   "outcome": "mismatch",
+   "mismatches": [
+    {
+     "level": "1x",
+     "name": "contact patches drawn on the seam map, summed area",
+     "expected": 0.03399970032,
+     "observed": 0.03545816404,
+     "low": 0.00003399970131931687,
+     "high": 0.00003399970131931687,
+     "ok": false
+    },
+    {
+     "level": "2x",
+     "name": "contact patches drawn on the seam map, summed area",
+     "expected": 0.03399992508,
+     "observed": 0.03524996082,
+     "low": 0.00003399992607973002,
+     "high": 0.00003399992607973002,
+     "ok": false
+    },
+    {
+     "level": "2x",
+     "name": "smallest contact width, middle half",
+     "expected": 0.03225464239,
+     "observed": 0.03241198978,
+     "low": 5.483886285333346e-8,
+     "high": 0.000013660509624815221,
+     "ok": false
+    },
+    {
+     "level": "4x-band",
+     "name": "contact patches drawn on the seam map, summed area",
+     "expected": 0.03899991406,
+     "observed": 0.04026297604,
+     "low": 0.00003899991506210175,
+     "high": 0.00003899991506210175,
+     "ok": false
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only measure --case curved-offset-skew",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector defect: when the overlap of two coplanar faces is thinner than rounding, areaPair() in src/inspect/pairs.js takes the whole first triangle as contact patch with area 0. Coverage length, narrowest width and the drawn patch come out too large. Verdicts were not affected.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "sweeps",
+   "id": "curved/taper/60",
+   "fixture": "generator curved20",
+   "parameters": {
+    "approach": 0.7,
+    "offset": 0.004,
+    "skewDeg": 0.3,
+    "taper": 0.00621848137536626,
+    "crown": 0.002,
+    "segmentsA": 48,
+    "segmentsB": 36
+   },
+   "expected": "open",
+   "observed": "open",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.9166666666666669,
+     "observed": 0.9375
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4019,
+      6099
+     ],
+     "triangleIds": [
+      51219,
+      1088531
+     ],
+     "s": [
+      0.8749980719,
+      0.8833270657
+     ]
+    },
+    {
+     "event": 1,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4018,
+      6099
+     ],
+     "triangleIds": [
+      51218,
+      1088531
+     ],
+     "s": [
+      0.8749980719,
+      0.8888869166
+     ]
+    },
+    {
+     "event": 2,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4016,
+      6099
+     ],
+     "triangleIds": [
+      51216,
+      1088531
+     ],
+     "s": [
+      0.8749980719,
+      0.8761954325
+     ]
+    },
+    {
+     "event": 3,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4017,
+      6099
+     ],
+     "triangleIds": [
+      51217,
+      1088531
+     ],
+     "s": [
+      0.8749980719,
+      0.8778034923
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only sweeps --case curved/taper/60",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector defect: when the overlap of two coplanar faces is thinner than rounding, areaPair() in src/inspect/pairs.js takes the whole first triangle as contact patch with area 0. Coverage length, narrowest width and the drawn patch come out too large. Verdicts were not affected.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "sweeps",
+   "id": "curved/taper/79",
+   "fixture": "generator curved20",
+   "parameters": {
+    "approach": 0.7,
+    "offset": 0.004,
+    "skewDeg": 0.3,
+    "taper": 0.011888916599395316,
+    "crown": 0.002,
+    "segmentsA": 48,
+    "segmentsB": 36
+   },
+   "expected": "open",
+   "observed": "open",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.7499999999999999,
+     "observed": 0.7708333333333333
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      3299,
+      6659
+     ],
+     "triangleIds": [
+      42003,
+      1081363
+     ],
+     "s": [
+      0.6874984851,
+      0.6944429278
+     ]
+    },
+    {
+     "event": 1,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      3298,
+      6658
+     ],
+     "triangleIds": [
+      42002,
+      1081362
+     ],
+     "s": [
+      0.6874984851,
+      0.6944429278
+     ]
+    },
+    {
+     "event": 2,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      3299,
+      6658
+     ],
+     "triangleIds": [
+      42003,
+      1081362
+     ],
+     "s": [
+      0.6874984851,
+      0.6944429278
+     ]
+    },
+    {
+     "event": 3,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      3296,
+      6658
+     ],
+     "triangleIds": [
+      42000,
+      1081362
+     ],
+     "s": [
+      0.6874984851,
+      0.6944429278
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only sweeps --case curved/taper/79",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector defect: when the overlap of two coplanar faces is thinner than rounding, areaPair() in src/inspect/pairs.js takes the whole first triangle as contact patch with area 0. Coverage length, narrowest width and the drawn patch come out too large. Verdicts were not affected.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "sweeps",
+   "id": "curved/crown/49",
+   "fixture": "generator curved20",
+   "parameters": {
+    "approach": 0.7,
+    "offset": 0.004,
+    "skewDeg": 0.3,
+    "taper": 0.002,
+    "crown": 0.010148560526737627,
+    "segmentsA": 48,
+    "segmentsB": 36
+   },
+   "expected": "open",
+   "observed": "open",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.9166666666666669,
+     "observed": 0.9375
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4018,
+      6098
+     ],
+     "triangleIds": [
+      51218,
+      1088530
+     ],
+     "s": [
+      0.8778034923,
+      0.8888869166
+     ]
+    },
+    {
+     "event": 1,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4016,
+      6098
+     ],
+     "triangleIds": [
+      51216,
+      1088530
+     ],
+     "s": [
+      0.8749980719,
+      0.8875166679
+     ]
+    },
+    {
+     "event": 2,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4017,
+      6098
+     ],
+     "triangleIds": [
+      51217,
+      1088530
+     ],
+     "s": [
+      0.8761954325,
+      0.8888869166
+     ]
+    },
+    {
+     "event": 3,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4019,
+      6099
+     ],
+     "triangleIds": [
+      51219,
+      1088531
+     ],
+     "s": [
+      0.8749980719,
+      0.8833270657
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only sweeps --case curved/crown/49",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector defect: when the overlap of two coplanar faces is thinner than rounding, areaPair() in src/inspect/pairs.js takes the whole first triangle as contact patch with area 0. Coverage length, narrowest width and the drawn patch come out too large. Verdicts were not affected.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  },
+  {
+   "section": "sweeps",
+   "id": "curved/crown/50",
+   "fixture": "generator curved20",
+   "parameters": {
+    "approach": 0.7,
+    "offset": 0.004,
+    "skewDeg": 0.3,
+    "taper": 0.002,
+    "crown": 0.010733882869350614,
+    "segmentsA": 48,
+    "segmentsB": 36
+   },
+   "expected": "open",
+   "observed": "open",
+   "outcome": "detail mismatch",
+   "mismatches": [
+    {
+     "field": "coverage.fraction",
+     "expected": 0.9166666666666669,
+     "observed": 0.9375
+    }
+   ],
+   "witnesses": [
+    {
+     "event": 0,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4018,
+      6098
+     ],
+     "triangleIds": [
+      51218,
+      1088530
+     ],
+     "s": [
+      0.8778034923,
+      0.8888869166
+     ]
+    },
+    {
+     "event": 1,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4016,
+      6098
+     ],
+     "triangleIds": [
+      51216,
+      1088530
+     ],
+     "s": [
+      0.8749980719,
+      0.8875166679
+     ]
+    },
+    {
+     "event": 2,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4017,
+      6098
+     ],
+     "triangleIds": [
+      51217,
+      1088530
+     ],
+     "s": [
+      0.8761954325,
+      0.8888869166
+     ]
+    },
+    {
+     "event": 3,
+     "class": "allowed-contact",
+     "code": "contact",
+     "triangles": [
+      4019,
+      6099
+     ],
+     "triangleIds": [
+      51219,
+      1088531
+     ],
+     "s": [
+      0.8749980719,
+      0.8833270657
+     ]
+    }
+   ],
+   "reproduce": "node scripts/verify.mjs --only sweeps --case curved/crown/50",
+   "state": "no longer fails",
+   "firstSeen": "2026-12-24T23:55:29.835Z",
+   "source": "d41b4d8ac1be",
+   "lastSeen": "2026-12-25T00:35:37.011Z",
+   "lastSource": "bc535b96232d",
+   "note": "Inspector defect: when the overlap of two coplanar faces is thinner than rounding, areaPair() in src/inspect/pairs.js takes the whole first triangle as contact patch with area 0. Coverage length, narrowest width and the drawn patch come out too large. Verdicts were not affected.",
+   "passedSince": "2026-12-25T00:42:56.999Z",
+   "passedSource": "c7e74e3390da"
+  }
+ ]
+}

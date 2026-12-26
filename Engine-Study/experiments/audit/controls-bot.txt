@@ -1,0 +1,54 @@
+button#undo|Undo
+button#redo|Redo
+button#reset|Reset
+button#examples|Examples▾
+button#save|Save and open▾
+button#demo|Widen and curl
+input:radio|Turn
+input:radio|Paint
+input:radio|Base surface
+input:radio|True geometry
+input:radio|Geometry + shading detail
+input:radio|Natural
+input:radio|Matte blue
+input:radio|Wire
+input:radio|Unlit
+button|Ovate leaf 100 × 46 mm Checked
+button|Perspective
+button|Top
+button|Side
+button|Front
+button|Zoom out
+button#fit|Fit
+button|Zoom in
+button|Hold camera
+button|Landmarks
+button|Smooth leaf
+button|Section
+button|Grazing light
+button|Problem areas
+button#tab-shape-button|Leaf shape
+button#tab-layers-button|Layers
+button#tab-measure-button|Measurements
+input:text|Length, mm
+input:range#s-8|Length|40..160=100
+input:text|Left width, mm
+input:range#s-9|Left width|8..60=23
+input:text|Right width, mm
+input:range#s-10|Right width|8..60=23
+input:text|Left fullness, %
+input:range#s-11|Left fullness|-100..100=0
+input:text|Right fullness, %
+input:range#s-12|Right fullness|-100..100=0
+input:text|Cupping, °
+input:range#s-13|Cupping|-60..60=17
+input:text|Tip curl, °
+input:range#s-14|Tip curl|-180..180=12
+input:text|Edge waviness, mm
+input:range#s-15|Edge waviness|0..5=0.7
+input:text|Waves along the edge
+input:range#s-16|Waves along the edge|0..8=3
+input:text|Arch, °
+input:range#s-17|Arch|-60..60=30
+input:text|Sideways bend, °
+input:range#s-18|Sideways bend|-45..45=9

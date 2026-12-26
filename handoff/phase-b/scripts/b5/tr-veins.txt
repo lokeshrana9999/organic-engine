@@ -1,0 +1,7 @@
+R2 0 {"slope":0,"relief":0.022,"axis":0} maxE 0.02 maxD 0.19 push 1.43 S 1.12 sec 1.35
+R2 1 {"slope":0,"relief":0,"axis":0,"gap":0.022} maxE 0.06 maxD 0.19 push 1.50 S 1.10 sec 1.36
+R1 0 {"slope":0,"relief":0,"axis":0,"nest":1.302} maxE 0.00 maxD 1.44 push 2.00 S 0.85 sec 1.18
+R1 1 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.024} maxE 0.04 maxD 1.44 push 2.07 S 0.84 sec 1.06
+R0 0 {"slope":0,"relief":0,"axis":0.026,"nest":0.549} maxE 0.00 maxD 0.61 push 0.96 S 1.38 sec 1.06
+R0 1 {"slope":0,"relief":0,"axis":0,"nest":0.038} maxE 0.00 maxD 0.65 push 0.96 S 1.38 sec 1.07
+ok []

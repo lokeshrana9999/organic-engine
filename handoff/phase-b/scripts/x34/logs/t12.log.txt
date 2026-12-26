@@ -1,0 +1,374 @@
+✔ a plain cube is valid (28.3921ms)
+✔ a missing triangle opens a closed part, and is fine on an open one (10.2064ms)
+✔ one flipped triangle, and a whole body turned inside out (5.3168ms)
+✔ bodies that meet in one edge or one corner are not manifold (10.7088ms)
+✔ triangles without area, and slivers no float can orient (3.7574ms)
+✔ a hollow is fine, a body buried in its own part is not (11.3375ms)
+✔ vertices of one point must lie at one place (5.7264ms)
+✔ unreadable input fails and leaves everything else undecided (7.3843ms)
+✔ neighbours that share only a corner are still tested (1.9201ms)
+✔ neighbours folded flat onto each other overlap (1.337ms)
+✔ two layers of one part: overlapping, too close, and clear (9.3809ms)
+✔ coplanar neighbours that lie side by side are clean (53.9432ms)
+✔ a crossing between parts names both, the place and the count (160.0088ms)
+✔ a triangle turned against its surface normals (6.0101ms)
+✔ the fold is found from triangles alone when the normals were bent to match (7.0115ms)
+✔ sharp rims and sharp corners are not folds (2.6724ms)
+✔ relief as tall as the bend radius, on either side of the surface (31.5407ms)
+✔ declared contact rests up to 0.02 mm, deeper is penetration (192.5586ms)
+✔ undeclared parts must stay apart, even when they only touch (114.3797ms)
+✔ depth is found where only edges cross (39.2296ms)
+✔ a body inside another is a fault although nothing crosses (16.0648ms)
+✔ blades too thin to be deep still may not pass through each other (183.6747ms)
+✔ coincident surfaces must face each other to rest (57.646ms)
+✔ depth against an open surface cannot be measured, so it is unresolved (9.2061ms)
+✔ two parts of one joined body may rest on each other, within the same limit (698.5272ms)
+✔ contacts must name two real parts (2.3535ms)
+✔ a solved leaf rests on its branch; pressing the branch 0.05 mm further is a fault (3018.9741ms)
+✔ curvature is not a crease, however coarse (946.1678ms)
+✔ a real crease is measured on straight and on curved surfaces (668.7087ms)
+✔ joined parts must share edges, and shared edges must be declared (36.1961ms)
+✔ a blend may reach one local radius (60.5713ms)
+✔ addresses are recovered by share of area (46.2135ms)
+✔ addresses that cannot be right (42.4501ms)
+✔ a lookup that throws leaves the address undecided, never valid (6.3404ms)
+✔ caps count only when set (6.858ms)
+✔ the same subject gives the same report, and the hash follows every input (27.3065ms)
+✔ the checker does not change what it is given (2.8315ms)
+✔ a thin leaf that rests and then dives through is not resting (12508.5277ms)
+✔ open sheets that cross along a row of vertices are not resting (71.6245ms)
+✔ a thorn may stand on its tip, but not go through a leaf (334.6499ms)
+✔ random thin sheets: lying on each other rests, going through does not (11946.8637ms)
+✔ a body with practically no thickness is not a body (12.3598ms)
+✔ sharp pleats and ribs are shape, not folds, at any density (164.5215ms)
+✔ a small part whose addresses are all wrong is not hidden by a large good one (20.4101ms)
+✖ a crease inside the blend is found, not only at its borders (139.0071ms)
+✔ a crease broken into steps too small to see is still a crease (12283.3265ms)
+✖ smooth joins on saddles are smooth on coarse meshes too, and creased ones are not (117.4454ms)
+✔ a mesh too coarse to tell a crease from curvature is unresolved (103.4684ms)
+✔ the declared radius of a join is held against its seam (242.5137ms)
+✔ a sheet that something pokes through on the way is not certified (3266.0288ms)
+✔ random sliding contacts: no pass where the still check finds a fault (14646.6096ms)
+✔ the motion check answers on any input (5.6378ms)
+✔ the limits of the motion check cannot be switched off by accident (91.0878ms)
+✔ blended surface is told by its missing chart (1.9577ms)
+✔ a bare corner at a join is a crease, also when the parts change a little beside it (543.9242ms)
+✖ honest addresses do not hide a bare corner beside the seam, whoever owns the seam and however many rows lie between (621.0599ms)
+✖ the rounded rim of a leaf is no crease of its join, but a crease across it is (690.1469ms)
+✔ a body with a narrow waist does not rest in a leaf it goes through (887.2554ms)
+✔ two leaves rest rim on rim at any depth within the mark, and a still clip of them is certified (10806.7956ms)
+✔ an overhang gets one verdict however finely it is meshed (27.3969ms)
+✔ steep round bumps are no folds at any density (1603.648ms)
+✔ counts and limits that are no whole numbers are refused (27.568ms)
+✔ every chart of a part needs its own id (3.4411ms)
+✔ one vertex pulled out of a small body is no rounding matter (218.5755ms)
+✔ two parts inside a third are found there, also when they touch each other (250.4662ms)
+✔ a pointed solid rests on a table however it leans (552.7189ms)
+✔ a leaf at rest on a stem or on a leaf is certified while it lies still, is lifted off and settles (28144.1634ms)
+✔ a thin leaf cut across, with a wide blend, is no crease for its own rounded rim (3463.3059ms)
+✔ a smooth pad cut across is never called creased, and is certified when the mesh is fine enough (8487.1317ms)
+✔ a blend may not run out in triangles that are much longer than the join is wide (135.7926ms)
+✔ a blend that ends at a sharp edge of the part says how to tell the two apart (92.7778ms)
+✔ bad: loop-tube-crossing (216.1764ms)
+✔ good: loop-tube-lifted (81.7037ms)
+✔ bad: sheet-folded-through-itself (193.3906ms)
+✔ good: sheet-folded-back-clear (89.9783ms)
+✔ bad: sheet-folded-flat (134.56ms)
+✔ good: leaf-curled-tight (81.5834ms)
+✔ bad: leaf-curled-into-itself (82.8883ms)
+✔ good: clay-sleeve-0.3 (2547.9456ms)
+✔ bad: clay-sleeve-0.5 (2446.9964ms)
+✔ bad: clay-sleeve-0.8 (2523.0449ms)
+✔ bad: clay-sleeve-1.1 (2224.5403ms)
+✔ bad: clay-sleeve-1.4 (2325.226ms)
+✔ bad: relief-past-bend-radius (99.5496ms)
+✔ bad: relief-just-past-bend-radius (67.8833ms)
+✔ good: relief-below-bend-radius (65.7875ms)
+✔ good: relief-near-bend-radius (48.023ms)
+✔ bad: normals-that-lie (61.2953ms)
+✔ good: normals-from-mesh-honest (72.3821ms)
+✔ good: tall-relief-on-outside (54.9794ms)
+✔ good: pleats-40-coarse (7.7762ms)
+✔ good: pleats-40-fine (24.8278ms)
+✔ good: steep-bumps-3-edges (15.0757ms)
+✔ good: steep-bumps-4-edges (24.7611ms)
+✔ good: steep-bumps-5-edges (22.6057ms)
+✔ good: steep-bumps-7-edges (52.2746ms)
+✔ bad: vertex-dragged-over-neighbours (17.7386ms)
+✔ good: vertex-dragged-a-little (14.28ms)
+✔ bad: blocks-overlap-0.05 (159.5051ms)
+✔ good: blocks-resting-0.015 (99.7859ms)
+✔ good: blocks-resting-0 (71.1072ms)
+✔ bad: blocks-touching-undeclared (67.0434ms)
+✔ bad: blocks-flush-undeclared (65.2709ms)
+✔ good: blocks-apart-undeclared (13.3081ms)
+✔ bad: ball-sunk-0.05 (18.3044ms)
+✔ good: ball-resting-0.015 (20.3278ms)
+✔ bad: edge-sunk-0.05 (22.2131ms)
+✔ good: edge-resting-0.015 (29.4747ms)
+✔ bad: body-swallowed (33.7556ms)
+✔ good: body-beside (12.6596ms)
+✔ good: body-in-hollow (20.2298ms)
+✔ bad: body-twice-in-one-place (35.6355ms)
+✔ bad: body-twice-declared (840.3256ms)
+✔ bad: bars-crossing (36.8319ms)
+✔ good: thorn-on-its-tip (18.2946ms)
+✔ bad: thorn-sunk-0.05 (14.447ms)
+✔ good: bars-stacked (56.7987ms)
+✔ good: ridges-crossed-0.015 (9.8816ms)
+✔ bad: ridges-crossed-0.1 (20.433ms)
+✔ bad: tube-through-sheet (17.6329ms)
+✔ good: tube-beside-sheet (10.4963ms)
+✔ bad: coplanar-sheets-overlap (12.7939ms)
+✔ good: coplanar-sheets-side-by-side (5.1342ms)
+✔ good: sheets-stacked (14.9711ms)
+✔ good: leaf-wrapped-on-branch (106.9953ms)
+✔ bad: leaf-wrapped-too-tight (117.4924ms)
+✔ bad: leaf-wrapped-undeclared (64.0412ms)
+✔ good: flat-leaf-on-coarse-branch (43.8661ms)
+✔ bad: flat-leaf-in-coarse-branch (68.0042ms)
+✔ bad: one-bad-pair-among-good (140.4993ms)
+✔ good: brick (4.4974ms)
+✔ bad: hole-in-closed-part (3.8462ms)
+✔ good: open-part-with-hole (3.2329ms)
+✔ bad: triangle-inside-out (4.5224ms)
+✔ bad: part-inside-out (4.884ms)
+✔ bad: part-and-normals-inside-out (3.9941ms)
+✔ bad: edge-with-four-faces (3.7014ms)
+✔ good: two-blocks-one-part (4.2974ms)
+✔ bad: fin-on-an-edge (5.5595ms)
+✔ bad: sliver-without-area (24.5796ms)
+✔ good: edge-split-cleanly (10.7846ms)
+✔ bad: triangle-with-a-corner-twice (3.0208ms)
+✔ good: needle-triangles (1.1661ms)
+✔ bad: nan-vertex (1.237ms)
+✔ bad: infinite-vertex (1.7826ms)
+✔ bad: index-out-of-range (1.1147ms)
+✔ good: seam-with-twins (12.4918ms)
+✔ good: seam-without-twins (14.1749ms)
+✔ bad: seam-point-id-missing (11.9635ms)
+✔ bad: point-id-joins-far-places (24.7902ms)
+✔ good: join-smooth-bend-fine (169.7628ms)
+✔ bad: join-crease-fine (169.3612ms)
+✔ good: join-smooth-outline-fine (218.5665ms)
+✔ bad: join-crease-outline-fine (243.547ms)
+✔ good: join-smooth-bend-coarse (16.4639ms)
+✖ bad: join-crease-coarse (53.0645ms)
+✔ good: join-smooth-outline-coarse (8.3594ms)
+✔ bad: join-crease-outline-coarse (12.7143ms)
+✔ bad: join-crease-pinched (216.3026ms)
+✔ bad: join-crease-8 (154.6714ms)
+✔ good: join-crease-3 (128.1893ms)
+✔ good: join-straight-into-bend (12.0212ms)
+✔ good: join-straight (63.9133ms)
+✔ bad: join-only-looks-joined (34.4295ms)
+✔ bad: join-capped-end-to-end (60.8367ms)
+✔ bad: join-with-a-gap (35.9065ms)
+✔ bad: join-not-declared (47.0394ms)
+✔ good: band-within-radius (100.0526ms)
+✔ bad: band-too-wide (149.6777ms)
+✔ bad: band-too-wide-on-one-side (113.6915ms)
+✔ bad: crease-inside-band (115.1174ms)
+✔ good: bend-inside-band-3 (95.6103ms)
+✔ bad: join-radius-overstated (222.5808ms)
+✔ good: leaf-join-banded-2 (118.0069ms)
+✔ good: leaf-join-banded-4 (252.5942ms)
+✔ good: leaf-join-banded-8 (71.1826ms)
+✔ good: leaf-join-banded-16 (144.1704ms)
+✖ bad: leaf-join-banded-crease-2 (138.791ms)
+✔ bad: leaf-join-banded-crease-8 (117.3154ms)
+✔ good: oval-join-banded-1-16 (354.7996ms)
+✔ good: oval-join-banded-1-32 (265.821ms)
+✔ good: oval-join-banded-0.5-32 (257.2263ms)
+✔ bad: oval-join-banded-crease (390.2227ms)
+✔ good: join-saddle-coarse (22.395ms)
+✔ good: join-saddle-fine (47.6913ms)
+✔ bad: joined-parts-crossing-elsewhere (81.3931ms)
+✔ good: joined-parts-passing-clear (34.0331ms)
+✔ good: addresses-right (35.6742ms)
+✔ bad: addresses-shifted (31.5888ms)
+✔ good: addresses-off-by-0.04 (30.0169ms)
+✔ bad: addresses-off-by-0.08 (31.5593ms)
+✔ bad: addresses-lost-on-15-percent (36.695ms)
+✔ good: addresses-lost-on-2-percent (30.6295ms)
+✔ bad: addresses-lost-on-small-part (12.7336ms)
+✔ good: addresses-right-on-small-part (14.9872ms)
+✔ bad: addresses-missing-without-join (38.5557ms)
+✔ bad: address-out-of-range (8.9685ms)
+✔ bad: address-in-unknown-chart (10.8074ms)
+✔ good: addresses-without-lookup (8.994ms)
+✔ bad: caps-triangles-exceeded (431.9399ms)
+✔ good: caps-triangles-within (377.7671ms)
+✔ good: caps-triangles-exact (12.1272ms)
+✔ bad: caps-triangles-one-over (12.0304ms)
+✔ bad: caps-bones-exceeded (10.499ms)
+✔ good: caps-bones-exact (10.2248ms)
+✔ good: thin-leaf-0.2 (11.7131ms)
+✔ good: thin-leaf-coarse (3.3236ms)
+✔ good: far-away-resting (93.7443ms)
+✔ bad: far-away-overlap (82.7227ms)
+✔ good: far-away-bend (8.7383ms)
+✔ good: within-1km-resting (57.6488ms)
+✔ bad: within-1km-overlap (76.1463ms)
+✔ good: tiny-loop (16.2555ms)
+✔ bad: tiny-loop-crossing (18.3456ms)
+✔ bad: tiny-body-swallowed (16.1758ms)
+✔ good: tiny-body-in-gap (10.6997ms)
+ℹ tests 216
+ℹ suites 0
+ℹ pass 210
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56468.1128
+
+✖ failing tests:
+
+test at test\check\hard-cases.test.ts:195:1
+✖ a crease inside the blend is found, not only at its borders (139.0071ms)
+  AssertionError [ERR_ASSERTION]: 12 degrees, 12 sides [[["topology","pass",{"triangles":384,"points":204,"surfaces":1,"borderEdges":24,"openEdges":0,"nonManifoldEdges":0,"nonManifoldVertices":0,"flippedEdges":0,"degenerateTriangles":0,"weldErrorMm":0,"smallestVolumeMm3":0},[]],["self-crossing","pass",{"crossingPairs":0,"overlappingPairs":0,"touchingPairs":0,"testedPairs":3000},[]],["fold","pass",{"turnedTriangles":0,"largestTurnDeg":8.475757963105545,"largestReliefBendRatio":0,"tallVertices":0,"foldedPlaces":0},[]],["penetration","pass",{"deepestMm":0,"restingPairs":0,"faultPairs":0,"unresolvedPairs":0,"declaredPairs":0},[]],["join","unresolved",{"joins":1,"largestCreaseDeg":11.602383446677987,"largestReachRadii":0.875},[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 11.6 degrees, give or take 0.0; use shorter edges near the join","parts":["a","b"],"at":[-1.366025403784439,-1.3660254037844386,1],"observed":11.602383446677987,"limit":5,"unit":"deg","witnesses":[279,302,265,288,267,290,269,292,271,294,273,296,275,298,277,300,281,304,283,306,285,308,287,310]}]],["address","pass",{"addressedAreaMm2":3.251345771912331,"blendedAreaMm2":47.06871334921131},[]],["caps","skipped",{"triangles":384},[]]],[]]
+  + actual - expected
+  
+  + 'unresolved'
+  - 'fail'
+  
+      at fails (file:///E:/projects/personal/engine/test/check/hard-cases.test.ts:19:10)
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/hard-cases.test.ts:201:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unresolved',
+    expected: 'fail',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\check\hard-cases.test.ts:217:1
+✖ smooth joins on saddles are smooth on coarse meshes too, and creased ones are not (117.4454ms)
+  AssertionError [ERR_ASSERTION]: tight ring 12 8 [[["topology","pass",{"triangles":384,"points":204,"surfaces":1,"borderEdges":24,"openEdges":0,"nonManifoldEdges":0,"nonManifoldVertices":0,"flippedEdges":0,"degenerateTriangles":0,"weldErrorMm":0,"smallestVolumeMm3":0},[]],["self-crossing","pass",{"crossingPairs":0,"overlappingPairs":0,"touchingPairs":0,"testedPairs":2492},[]],["fold","pass",{"turnedTriangles":0,"largestTurnDeg":12.66943025901314,"largestReliefBendRatio":0,"tallVertices":0,"foldedPlaces":0},[]],["penetration","pass",{"deepestMm":0,"restingPairs":0,"faultPairs":0,"unresolvedPairs":0,"declaredPairs":0},[]],["join","unresolved",{"joins":1,"largestCreaseDeg":14.214152220893071,"largestReachRadii":0},[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 14.2 degrees, give or take 23.8; use shorter edges near the join","parts":["a","b"],"at":[2.475126491401306,-0.9008723689138166,1.3660254037844386],"observed":14.214152220893071,"limit":5,"unit":"deg","witnesses":[153,176,169,192,171,194,173,196,177,200,179,202,181,204,183,206,187,210,189,212,191,214,149,172,155,178,157,180,159,182,163,186]}]],["address","pass",{"addressedAreaMm2":245.48603909302548,"blendedAreaMm2":0},[]],["caps","skipped",{"triangles":384},[]]],[]]
+  + actual - expected
+  
+  + 'unresolved'
+  - 'fail'
+  
+      at fails (file:///E:/projects/personal/engine/test/check/hard-cases.test.ts:19:10)
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/hard-cases.test.ts:222:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unresolved',
+    expected: 'fail',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\check\near-misses.test.ts:50:1
+✖ honest addresses do not hide a bare corner beside the seam, whoever owns the seam and however many rows lie between (621.0599ms)
+  AssertionError [ERR_ASSERTION]: 0.05 mm in 3 rows, seam owned by 0, with lookup
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/near-misses.test.ts:54:45)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\check\near-misses.test.ts:83:1
+✖ the rounded rim of a leaf is no crease of its join, but a crease across it is (690.1469ms)
+  AssertionError [ERR_ASSERTION]: rim in 2 steps, wide faces, band 0, 8 degrees [[["topology","pass",{"triangles":272,"points":138,"surfaces":1,"borderEdges":0,"openEdges":0,"nonManifoldEdges":0,"nonManifoldVertices":0,"flippedEdges":0,"degenerateTriangles":0,"weldErrorMm":0,"smallestVolumeMm3":39.68000000000001},[]],["self-crossing","pass",{"crossingPairs":0,"overlappingPairs":0,"touchingPairs":0,"testedPairs":2321},[]],["fold","pass",{"turnedTriangles":0,"largestTurnDeg":66.07014641099508,"largestReliefBendRatio":0,"tallVertices":0,"foldedPlaces":0},[]],["penetration","pass",{"deepestMm":0,"restingPairs":0,"faultPairs":0,"unresolvedPairs":0,"declaredPairs":0},[]],["join","unresolved",{"joins":1,"largestCreaseDeg":7.999999999999994,"largestReachRadii":0},[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 8.0 degrees, give or take 0.0; use shorter edges near the join","parts":["a","b"],"at":[0,-1.5,-0.2],"observed":7.999999999999994,"limit":5,"unit":"deg","witnesses":[125,148,113,136,115,138,117,140,119,142,121,144,123,146,127,150]}]],["address","pass",{"addressedAreaMm2":216.04996381063836,"blendedAreaMm2":0},[]],["caps","skipped",{"triangles":272},[]]],[]]
+  + actual - expected
+  
+  + 'unresolved'
+  - 'fail'
+  
+      at fails (file:///E:/projects/personal/engine/test/check/near-misses.test.ts:20:10)
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/near-misses.test.ts:90:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unresolved',
+    expected: 'fail',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\library\library.test.ts:12:3
+✖ bad: join-crease-coarse (53.0645ms)
+  AssertionError [ERR_ASSERTION]: join should fail
+  Two straight tubes meeting at 12 degrees. coarse mesh.
+  topology: pass {"triangles":260,"points":132,"surfaces":1,"borderEdges":0,"openEdges":0,"nonManifoldEdges":0,"nonManifoldVertices":0,"flippedEdges":0,"degenerateTriangles":0,"weldErrorMm":0,"smallestVolumeMm3":211.60269082529} 
+  self-crossing: pass {"crossingPairs":0,"overlappingPairs":0,"touchingPairs":0,"testedPairs":1833} 
+  fold: pass {"turnedTriangles":0,"largestTurnDeg":9.963745936069465,"largestReliefBendRatio":0,"tallVertices":0,"foldedPlaces":0} 
+  penetration: pass {"deepestMm":0,"restingPairs":0,"faultPairs":0,"unresolvedPairs":0,"declaredPairs":0} 
+  join: unresolved {"joins":1,"largestCreaseDeg":11.4106785096397,"largestReachRadii":0} join-unresolved
+  address: pass {"addressedAreaMm2":246.00364604166055,"blendedAreaMm2":0,"recoveredShare":1,"leastPartShare":1,"largestErrorMm":4.898587196589413e-16} 
+  caps: skipped {"triangles":260} 
+  + actual - expected
+  
+  + 'unresolved'
+  - 'fail'
+  
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/library/library.test.ts:16:55)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unresolved',
+    expected: 'fail',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\library\library.test.ts:12:3
+✖ bad: leaf-join-banded-crease-2 (138.791ms)
+  AssertionError [ERR_ASSERTION]: join should fail
+  The same leaf, rim in 2 steps, tipped up by 12 degrees past the cut.
+  topology: pass {"triangles":560,"points":282,"surfaces":1,"borderEdges":0,"openEdges":0,"nonManifoldEdges":0,"nonManifoldVertices":0,"flippedEdges":0,"degenerateTriangles":0,"weldErrorMm":0,"smallestVolumeMm3":39.67999999999997} 
+  self-crossing: pass {"crossingPairs":0,"overlappingPairs":0,"touchingPairs":0,"testedPairs":4728} 
+  fold: pass {"turnedTriangles":0,"largestTurnDeg":20.257495716261964,"largestReliefBendRatio":0,"tallVertices":0,"foldedPlaces":0} 
+  penetration: pass {"deepestMm":0,"restingPairs":0,"faultPairs":0,"unresolvedPairs":0,"declaredPairs":0} 
+  join: unresolved {"joins":1,"largestCreaseDeg":12,"largestReachRadii":0.8519504957208578} join-unresolved
+  address: pass {"addressedAreaMm2":184.12887062523515,"blendedAreaMm2":33.17942048615442,"recoveredShare":1,"leastPartShare":1,"largestErrorMm":0} 
+  caps: skipped {"triangles":560} 
+  + actual - expected
+  
+  + 'unresolved'
+  - 'fail'
+  
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/library/library.test.ts:16:55)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unresolved',
+    expected: 'fail',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+real	0m56.656s
+user	0m0.015s
+sys	0m0.030s

@@ -1,0 +1,117 @@
+study 0 ok 9 10895 - | - | -
+study 0.15 ok 9 10911 - | - | -
+study 0.3 ok 8 6227 - | - | -
+study 0.55 ok 5 4783 - | - | -
+study 0.8 ok 6 5225 - | - | -
+study 0.9 ok 6 5100 - | - | -
+study 1 ok 6 4629 - | - | -
+tiny 0 ok 4 2938 - | - | -
+tiny 0.15 ok 5 3243 - | - | -
+tiny 0.3 ok 4 2655 - | - | -
+tiny 0.55 ok 3 1872 - | - | -
+tiny 0.8 ok 5 2640 - | - | -
+tiny 0.9 ok 5 2342 - | - | -
+tiny 1 ok 5 2574 - | - | -
+own 0 ok 9 7776 - | - | -
+own 0.05 ok 10 6917 - | - | -
+plateau 0 infeasible 45 28364 R0P0/R2P8 short 1.0010 gap -0.9410 at 0.09 | R2P0/R1P0 short 1.0092 gap -0.9492 at 0.47 | R2P4/R2P5 short 0.9758 gap -0.9158 at 0.19
+random0 0 ok 7 5225 - | - | -
+random0 0.3 ok 8 6719 - | - | -
+random0 0.9 ok 5 4267 - | - | -
+random0 tiny 0 ok 9 3663 - | - | -
+random0 tiny 0.9 ok 5 1667 - | - | -
+random1 0 ok 8 3893 - | - | -
+random1 0.3 ok 7 3252 - | - | -
+random1 0.9 ok 6 2773 - | - | -
+random1 tiny 0 ok 8 2216 - | - | -
+random1 tiny 0.9 ok 3 1009 - | - | -
+random2 0 ok 8 2301 - | - | -
+random2 0.3 ok 7 2553 - | - | -
+random2 0.9 ok 7 2353 - | - | -
+random2 tiny 0 ok 7 1404 - | - | -
+random2 tiny 0.9 ok 5 900 - | - | -
+random3 0 ok 7 5768 - | - | -
+random3 0.3 ok 7 7503 - | - | -
+random3 0.9 ok 7 7777 - | - | -
+random3 tiny 0 ok 6 4905 - | - | -
+random3 tiny 0.9 ok 5 2625 - | - | -
+random4 0 ok 9 4714 - | - | -
+random4 0.3 ok 10 5844 - | - | -
+random4 0.9 ok 7 3716 - | - | -
+random4 tiny 0 ok 5 2270 - | - | -
+random4 tiny 0.9 ok 4 1581 - | - | -
+random5 0 ok 9 7952 - | - | -
+random5 0.3 ok 6 7062 - | - | -
+random5 0.9 ok 8 6499 - | - | -
+random5 tiny 0 ok 7 5315 - | - | -
+random5 tiny 0.9 ok 6 2714 - | - | -
+random6 0 ok 9 6104 - | - | -
+random6 0.3 ok 8 3995 - | - | -
+random6 0.9 ok 7 5538 - | - | -
+random6 tiny 0 ok 8 4684 - | - | -
+random6 tiny 0.9 ok 5 2262 - | - | -
+random7 0 ok 10 4440 - | - | -
+random7 0.3 ok 9 4449 - | - | -
+random7 0.9 ok 7 3778 - | - | -
+random7 tiny 0 ok 7 2878 - | - | -
+random7 tiny 0.9 ok 5 1425 - | - | -
+random8 0 ok 8 6528 - | - | -
+random8 0.3 ok 9 6725 - | - | -
+random8 0.9 ok 7 3715 - | - | -
+random8 tiny 0 ok 4 2481 - | - | -
+random8 tiny 0.9 ok 5 1874 - | - | -
+random9 0 ok 9 16251 - | - | -
+random9 0.3 ok 6 7024 - | - | -
+random9 0.9 ok 7 7121 - | - | -
+random9 tiny 0 ok 5 3566 - | - | R2P2/R2P3 short 0.1229 gap -0.0829 at 0.07
+random9 tiny 0.9 ok 6 3108 - | - | R2P6/R2P7 short 0.1229 gap -0.0829 at 0.07
+random10 0 ok 8 4527 - | - | -
+random10 0.3 ok 6 3950 - | - | -
+random10 0.9 ok 5 2666 - | - | -
+random10 tiny 0 ok 5 1810 - | - | -
+random10 tiny 0.9 ok 4 1606 - | - | -
+random11 0 ok 8 6025 - | - | -
+random11 0.3 ok 7 3980 - | - | -
+random11 0.9 ok 5 3681 - | - | -
+random11 tiny 0 ok 4 2799 - | - | -
+random11 tiny 0.9 ok 3 2002 - | - | -
+random12 0 ok 9 13019 - | - | -
+random12 0.3 ok 6 8887 - | - | -
+random12 0.9 ok 4 5089 - | - | -
+random12 tiny 0 ok 4 2838 - | - | -
+random12 tiny 0.9 ok 5 2653 - | - | -
+random13 0 ok 13 5469 - | - | -
+random13 0.3 ok 7 3474 - | - | -
+random13 0.9 ok 9 3002 - | - | -
+random13 tiny 0 ok 6 1991 - | - | -
+random13 tiny 0.9 ok 6 1713 - | - | -
+random14 0 ok 10 4505 - | - | -
+random14 0.3 ok 8 2985 - | - | -
+random14 0.9 ok 6 1984 - | - | -
+random14 tiny 0 ok 6 1071 - | - | -
+random14 tiny 0.9 ok 4 895 - | - | -
+random15 0 ok 10 5562 - | - | -
+random15 0.3 ok 9 4697 - | - | -
+random15 0.9 ok 6 3236 - | - | -
+random15 tiny 0 ok 7 2508 - | - | -
+random15 tiny 0.9 ok 4 1329 - | - | -
+random16 0 ok 10 4453 - | - | -
+random16 0.3 ok 7 2174 - | - | -
+random16 0.9 ok 8 2324 - | - | -
+random16 tiny 0 ok 8 2386 - | - | -
+random16 tiny 0.9 ok 5 963 - | - | -
+random17 0 ok 7 8757 - | - | -
+random17 0.3 ok 6 4386 - | - | -
+random17 0.9 ok 6 3611 - | - | -
+random17 tiny 0 ok 6 2162 - | - | -
+random17 tiny 0.9 ok 6 1668 - | R1P2/R1P1 short 0.0722 gap -0.0122 at 0.07 | -
+random18 0 ok 10 4549 - | - | -
+random18 0.3 ok 6 2564 - | - | -
+random18 0.9 ok 6 2156 - | - | -
+random18 tiny 0 ok 6 1835 - | R1P0/R1P4 short 0.1312 gap -0.0312 at 0.07 | -
+random18 tiny 0.9 ok 6 1030 - | - | -
+random19 0 ok 9 4164 - | - | -
+random19 0.3 ok 6 1965 - | - | -
+random19 0.9 ok 5 1864 - | - | -
+random19 tiny 0 ok 5 1042 - | - | -
+random19 tiny 0.9 ok 4 1009 - | - | -

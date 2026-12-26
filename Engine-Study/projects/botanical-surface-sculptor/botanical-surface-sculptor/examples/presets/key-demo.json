@@ -1,0 +1,374 @@
+{
+ "schema": "bss/preset@1",
+ "name": "Key demo: right half doubled, tip curled",
+ "description": "Same layers and addresses as the starting leaf; only the form differs.",
+ "expected": {
+  "status": "valid"
+ },
+ "fixture": {
+  "schema": "bss/fixture@1",
+  "id": "leaf-ovate",
+  "name": "Ovate leaf",
+  "kind": "blade",
+  "form": {
+   "length": 100,
+   "widthLeft": 23,
+   "widthRight": 23,
+   "fullnessLeft": 0,
+   "fullnessRight": 0,
+   "cupping": 17,
+   "tipCurl": 12,
+   "waviness": 0.7,
+   "wavinessCount": 3,
+   "arch": 30,
+   "bend": 9
+  },
+  "outline": {
+   "left": {
+    "width": [
+     [0, 0],
+     [0.025, 0.2],
+     [0.05, 0.375],
+     [0.1, 0.63],
+     [0.17, 0.835],
+     [0.26, 0.965],
+     [0.35, 1],
+     [0.45, 0.968],
+     [0.57, 0.84],
+     [0.69, 0.64],
+     [0.79, 0.43],
+     [0.87, 0.253],
+     [0.93, 0.13],
+     [0.97, 0.054],
+     [1, 0]
+    ],
+    "sweep": [
+     [0, 0],
+     [1, 0]
+    ]
+   },
+   "right": {
+    "width": [
+     [0, 0],
+     [0.025, 0.185],
+     [0.05, 0.35],
+     [0.1, 0.6],
+     [0.17, 0.81],
+     [0.26, 0.95],
+     [0.37, 1],
+     [0.47, 0.972],
+     [0.58, 0.855],
+     [0.7, 0.645],
+     [0.8, 0.425],
+     [0.875, 0.252],
+     [0.93, 0.133],
+     [0.97, 0.055],
+     [1, 0]
+    ],
+    "sweep": [
+     [0, 0],
+     [1, 0]
+    ]
+   }
+  },
+  "stem": {
+   "length": 24,
+   "halfWidth": 1.2
+  },
+  "landmarks": [
+   {
+    "id": "base",
+    "name": "Base",
+    "color": "#7a4b2a",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 0,
+     "v": 0
+    }
+   },
+   {
+    "id": "tip",
+    "name": "Tip",
+    "color": "#d1495b",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 1,
+     "v": 0
+    }
+   },
+   {
+    "id": "midrib-lower",
+    "name": "Lower midrib",
+    "color": "#edae49",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 0.35,
+     "v": 0
+    }
+   },
+   {
+    "id": "midrib-upper",
+    "name": "Upper midrib",
+    "color": "#66a182",
+    "address": {
+     "region": "blade",
+     "side": "M",
+     "u": 0.7,
+     "v": 0
+    }
+   },
+   {
+    "id": "margin-left-lower",
+    "name": "Left margin, lower",
+    "color": "#2e86ab",
+    "address": {
+     "region": "blade",
+     "side": "L",
+     "u": 0.3,
+     "v": 1
+    }
+   },
+   {
+    "id": "margin-left-upper",
+    "name": "Left margin, upper",
+    "color": "#8d5a97",
+    "address": {
+     "region": "blade",
+     "side": "L",
+     "u": 0.68,
+     "v": 1
+    }
+   },
+   {
+    "id": "margin-right-lower",
+    "name": "Right margin, lower",
+    "color": "#f26419",
+    "address": {
+     "region": "blade",
+     "side": "R",
+     "u": 0.3,
+     "v": -1
+    }
+   },
+   {
+    "id": "margin-right-upper",
+    "name": "Right margin, upper",
+    "color": "#33658a",
+    "address": {
+     "region": "blade",
+     "side": "R",
+     "u": 0.68,
+     "v": -1
+    }
+   },
+   {
+    "id": "lamina-left",
+    "name": "Left blade centre",
+    "color": "#86bbd8",
+    "address": {
+     "region": "blade",
+     "side": "L",
+     "u": 0.48,
+     "v": 0.5
+    }
+   },
+   {
+    "id": "lamina-right",
+    "name": "Right blade centre",
+    "color": "#c17c74",
+    "address": {
+     "region": "blade",
+     "side": "R",
+     "u": 0.48,
+     "v": -0.5
+    }
+   }
+  ],
+  "sampling": {
+   "spacing": 1.1,
+   "refine": true,
+   "maxVertices": 120000,
+   "scale": 1,
+   "samplesAcross": 6.5
+  }
+ },
+ "request": {
+  "schema": "bss/request@1",
+  "form": {
+   "length": 100,
+   "widthLeft": 23,
+   "widthRight": 46,
+   "fullnessLeft": 0,
+   "fullnessRight": 0,
+   "cupping": 17,
+   "tipCurl": 95,
+   "waviness": 0.7,
+   "wavinessCount": 3,
+   "arch": 30,
+   "bend": 9
+  },
+  "layers": [
+   {
+    "id": "undulation",
+    "type": "undulation",
+    "name": "Broad undulations",
+    "visible": true,
+    "solo": false,
+    "seed": 1,
+    "blend": "add",
+    "carrier": "geometry",
+    "direction": 0,
+    "extent": 1,
+    "strength": 0.6,
+    "lock": "count",
+    "mask": {
+     "sides": [
+      "L",
+      "R"
+     ],
+     "uRange": [0, 1],
+     "vRange": [0, 1],
+     "feather": 0.05,
+     "marginFade": 0.25
+    },
+    "params": {
+     "wavelength": 22,
+     "anisotropy": 1.4
+    }
+   },
+   {
+    "id": "veins",
+    "type": "veins",
+    "name": "Branching veins",
+    "visible": true,
+    "solo": false,
+    "seed": 1,
+    "blend": "add",
+    "carrier": "geometry",
+    "direction": 0,
+    "extent": 0.88,
+    "strength": 0.45,
+    "lock": "count",
+    "mask": {
+     "sides": [
+      "L",
+      "R"
+     ],
+     "uRange": [0, 1],
+     "vRange": [0, 1],
+     "feather": 0.05,
+     "marginFade": 0.08
+    },
+    "params": {
+     "count": 7,
+     "angle": 40,
+     "width": 1.6,
+     "taper": 0.55,
+     "spacingVariation": 0,
+     "midrib": true,
+     "midribWidth": 1.5,
+     "midribHeight": 1.4,
+     "curvature": 0.75,
+     "overrides": {}
+    }
+   },
+   {
+    "id": "strokes",
+    "type": "strokes",
+    "name": "Painted on the left half",
+    "visible": true,
+    "solo": false,
+    "seed": 1,
+    "blend": "add",
+    "carrier": "geometry",
+    "direction": 0,
+    "extent": 1,
+    "strength": 1,
+    "lock": "count",
+    "mask": {
+     "sides": [
+      "L"
+     ],
+     "uRange": [0, 1],
+     "vRange": [0, 1],
+     "feather": 0.12,
+     "marginFade": 0.08
+    },
+    "params": {
+     "strokes": [
+      {
+       "id": "S01",
+       "points": [
+        [0.24, 0.42],
+        [0.32, 0.55],
+        [0.41, 0.62],
+        [0.5, 0.63]
+       ],
+       "radius": 3.2,
+       "height": 0.9
+      },
+      {
+       "id": "S02",
+       "points": [
+        [0.46, 0.3],
+        [0.54, 0.36],
+        [0.62, 0.38]
+       ],
+       "radius": 2.4,
+       "height": -0.7
+      },
+      {
+       "id": "S03",
+       "points": [
+        [0.66, 0.5]
+       ],
+       "radius": 2.6,
+       "height": 0.6
+      }
+     ]
+    }
+   },
+   {
+    "id": "grain",
+    "type": "grain",
+    "name": "Fine grain",
+    "visible": true,
+    "solo": false,
+    "seed": 1,
+    "blend": "add",
+    "carrier": "shading",
+    "direction": 0,
+    "extent": 1,
+    "strength": 0.04,
+    "lock": "count",
+    "mask": {
+     "sides": [
+      "L",
+      "R"
+     ],
+     "uRange": [0, 1],
+     "vRange": [0, 1],
+     "feather": 0.05,
+     "marginFade": 0.08
+    },
+    "params": {
+     "wavelength": 0.9,
+     "anisotropy": 2.5
+    }
+   }
+  ],
+  "sampling": {
+   "spacing": 1.1,
+   "refine": true,
+   "maxVertices": 120000,
+   "scale": 1,
+   "samplesAcross": 6.5
+  },
+  "checks": {
+   "selfIntersection": true
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "socket-designer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CAD workbench that fits a pipe socket into a formed sheet-metal panel",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./src/core/index.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "fixtures": "node fixtures/generate.js && node fixtures/generate-transfer.js && node fixtures/generate-negative.js",
+    "test": "node --test tests/*.test.js",
+    "verify": "node verify/verify.js",
+    "verify:transfer": "node verify/transfer.js",
+    "bench": "node verify/bench.js",
+    "vendor": "node scripts/vendor-three.js",
+    "test:browser": "node verify/browser.js",
+    "single": "node scripts/build-single.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.63.0"
+  }
+}

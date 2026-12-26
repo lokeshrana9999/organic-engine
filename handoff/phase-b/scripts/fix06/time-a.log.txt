@@ -1,0 +1,12 @@
+aspect 1 length 160 back ok: leaf min 69.0 median 109.5 p95 178.3 max 215.3 | obstacle 10.6 | vendored min 17.3 median 21.9 p95 79.9 max 160.9 | ratio 5.01, over 30: 60, asked 7079
+aspect 1 length 160 front ok: leaf min 96.2 median 143.3 p95 244.8 max 339.9 | obstacle 11.1 | vendored min 17.3 median 22.7 p95 71.3 max 285.0 | ratio 6.31, over 30: 60, asked 11871
+aspect 1 length 210 back ok: leaf min 56.3 median 71.9 p95 172.6 max 268.2 | obstacle 11.1 | vendored min 17.5 median 24.3 p95 106.1 max 162.7 | ratio 2.96, over 30: 60, asked 5528
+aspect 1 length 210 front ok: leaf min 78.5 median 126.3 p95 198.3 max 226.3 | obstacle 11.8 | vendored min 18.2 median 26.4 p95 90.5 max 132.1 | ratio 4.79, over 30: 60, asked 9146
+aspect 1.4 length 160 back ok: leaf min 68.5 median 117.5 p95 209.5 max 394.6 | obstacle 11.9 | vendored min 18.8 median 24.0 p95 68.4 max 84.5 | ratio 4.90, over 30: 60, asked 6817
+aspect 1.4 length 160 front ok: leaf min 97.9 median 151.5 p95 274.1 max 310.9 | obstacle 11.2 | vendored min 18.5 median 22.5 p95 91.9 max 137.7 | ratio 6.74, over 30: 60, asked 11309
+aspect 1.4 length 210 back ok: leaf min 53.7 median 66.1 p95 159.1 max 197.1 | obstacle 11.7 | vendored min 16.1 median 19.9 p95 90.0 max 97.2 | ratio 3.32, over 30: 60, asked 5316
+aspect 1.4 length 210 front ok: leaf min 76.4 median 118.0 p95 248.8 max 432.9 | obstacle 11.2 | vendored min 17.5 median 19.9 p95 82.0 max 250.3 | ratio 5.92, over 30: 60, asked 8698
+aspect 2.4 length 160 back ok: leaf min 69.7 median 121.6 p95 254.4 max 338.2 | obstacle 12.2 | vendored min 17.2 median 21.7 p95 111.5 max 181.3 | ratio 5.60, over 30: 60, asked 6783
+aspect 2.4 length 160 front ok: leaf min 98.0 median 157.1 p95 263.7 max 428.0 | obstacle 12.4 | vendored min 18.8 median 22.3 p95 151.3 max 169.1 | ratio 7.03, over 30: 60, asked 10800
+aspect 2.4 length 210 back ok: leaf min 58.8 median 115.2 p95 266.8 max 361.3 | obstacle 12.3 | vendored min 17.1 median 21.2 p95 103.0 max 179.9 | ratio 5.44, over 30: 60, asked 5294
+aspect 2.4 length 210 front ok: leaf min 72.4 median 122.8 p95 244.2 max 308.3 | obstacle 11.3 | vendored min 15.8 median 20.2 p95 104.2 max 145.3 | ratio 6.08, over 30: 60, asked 8295

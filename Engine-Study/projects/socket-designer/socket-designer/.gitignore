@@ -1,0 +1,5 @@
+node_modules/
+.core-ready
+*.log
+verify/out/
+dist/

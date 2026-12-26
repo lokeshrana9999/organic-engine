@@ -1,0 +1,6 @@
+default-flower 0.30 5192 ms
+default-flower 0.80 3904 ms
+y4 0.00,0.55,1.00 5681 ms
+y14 0.00,0.12,1.00 6418 ms
+y24 0.00,0.68,1.00 7232 ms
+{"poses":22,"diff":0,"status":0,"refused":0,"mismatch":0,"seen":{"ok":8,"numerical-failure":3}}

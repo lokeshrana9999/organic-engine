@@ -1,0 +1,32 @@
+branch 11 false unverified lattice-too-coarse -> infeasible margin-clip Between its stations the left margin cuts at least 0.045 mm into 'branch' near 74.2 mm.
+branch 11 true unverified lattice-too-coarse -> infeasible margin-clip Between its stations the right margin cuts at least 0.040 mm into 'branch' near 91.9 mm.
+branch 40 true throws  -> infeasible bend-too-tight The blade would bend to a radius of 3.5 mm at 165.1 mm.
+branch 43 false unverified lattice-too-coarse -> infeasible margin-clip Between its stations the right margin cuts at least 0.029 mm into 'branch' near 85.2 mm.
+branch 43 true unverified lattice-too-coarse -> infeasible margin-clip Between its stations the right margin cuts at least 0.033 mm into 'branch' near 54.7 mm.
+branch 46 true shape differs by 0.6281859868101898
+branch 65 true unverified lattice-too-coarse -> infeasible overstretched The middle surface would have to stretch by 32.3% at 99.1 mm.
+branch 101 true ok  -> infeasible margin-clip Between its stations the left margin cuts at least 0.516 mm into 'branch' near 138.4 mm.
+branch 116 false shape differs by 0.7223674354594554
+branch 116 true shape differs by 0.6203425263953672
+branch 136 true ok  -> infeasible support-clip Between its stations the spine cuts at least 0.142 mm into 'branch' near 124.4 mm.
+branch 151 false unverified lattice-too-coarse -> infeasible margin-clip Between its stations the left margin cuts at least 0.021 mm into 'branch' near 82.7 mm.
+branch 151 true unverified lattice-too-coarse -> infeasible margin-clip Between its stations the left margin cuts at least 0.021 mm into 'branch' near 82.7 mm.
+branch 164 true unverified lattice-too-coarse -> infeasible overstretched The middle surface would have to stretch by 14.4% at 87.9 mm.
+branch 205 true unverified lattice-too-coarse -> infeasible margin-clip Between its stations the right margin cuts at least 0.393 mm into 'branch' near 141.8 mm.
+branch 241 false unverified lattice-too-coarse -> infeasible overstretched The middle surface would have to stretch by 22.9% at 87.0 mm.
+branch 241 true unverified lattice-too-coarse -> infeasible overstretched The middle surface would have to stretch by 20.8% at 79.5 mm.
+{
+  'ok  -> ok ': 402,
+  'infeasible length-shortage -> infeasible length-shortage': 24,
+  'unverified lattice-too-coarse -> unverified lattice-too-coarse': 75,
+  'infeasible overstretched -> infeasible overstretched': 61,
+  'unverified lattice-too-coarse -> infeasible margin-clip': 7,
+  'infeasible unsupported-bend -> infeasible unsupported-bend': 8,
+  'infeasible self-crossing -> infeasible self-crossing': 9,
+  'infeasible bend-too-tight -> infeasible bend-too-tight': 26,
+  'throws  -> infeasible bend-too-tight': 1,
+  'unverified lattice-too-coarse -> infeasible overstretched': 4,
+  'ok  -> infeasible margin-clip': 1,
+  'ok  -> infeasible support-clip': 1,
+  'infeasible support-clip -> infeasible support-clip': 1
+} shapes compared 477, not the same bits 3, least reading differs by at most 0.014935441142100488 [ 1056093, 711840 ]

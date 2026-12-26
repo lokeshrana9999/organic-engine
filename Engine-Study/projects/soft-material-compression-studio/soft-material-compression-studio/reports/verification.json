@@ -1,0 +1,8003 @@
+{
+ "schema": "smcs.verification/1",
+ "date": "2026-12-25",
+ "mode": "full",
+ "seconds": 231.74322680199998,
+ "machine": {
+  "node": "v22.24.0",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "memoryGb": 16,
+  "threads": 4
+ },
+ "verdict": "all mandatory targets met",
+ "failedTargets": [],
+ "scope": [
+  "Sweeps, extremes and mixed requests are samples. They say nothing certain about values between the samples.",
+  "Surface checks (crossings, orientation, thickness, contact) apply to the exported triangles. The core also checks orientation inside the volume; that cannot be read from an export and is not confirmed here.",
+  "Thickness comes from vertical rays through a grid and all low vertices; the inside-out test looks at one point just off each face.",
+  "The model has no history, so a zero residual after release is by construction.",
+  "Thresholds are software test targets, not material or safety limits."
+ ],
+ "checkers": {
+  "ok": true,
+  "tests": [
+   {
+    "name": "box volume 24 by tetrahedra",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "box volume by oblique cuts",
+    "ok": true,
+    "detail": "23.999999718750015"
+   },
+   {
+    "name": "box cross-section areas 6, 8, 12",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "volume beyond a plane",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "clean box passes every surface check",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "box with a cavity: volume 23.5, no buried face",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "missing triangle: edges unpaired and cuts open",
+    "ok": true,
+    "detail": "{\"range\":0,\"collapsed\":0,\"unpaired\":3,\"repeated\":0,\"fans\":3,\"unused\":0}"
+   },
+   {
+    "name": "flipped triangle: topology and buried-face checks",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "inside-out box: negative volume, all faces buried",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two crossing boxes",
+    "ok": true,
+    "detail": "10 pairs"
+   },
+   {
+    "name": "box buried in a box: no crossing, but buried faces",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two shells on one shared wall are flagged, 0.001 mm apart they are not",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "crossing test agrees with edge piercing on 20 000 random pairs",
+    "ok": true,
+    "detail": "5610 crossing, 0 disagree"
+   },
+   {
+    "name": "undamaged pose passes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "press-vertices: 0.01 mm into the press",
+    "ok": true,
+    "detail": "press-vertices"
+   },
+   {
+    "name": "support: 0.01 mm through the support",
+    "ok": true,
+    "detail": "support, pinned-base"
+   },
+   {
+    "name": "stop-left: 0.05 mm past the stop",
+    "ok": true,
+    "detail": "stop-left"
+   },
+   {
+    "name": "pinned-base: a base point slips 0.01 mm",
+    "ok": true,
+    "detail": "pinned-base"
+   },
+   {
+    "name": "thickness: top pulled down to 0.5 mm",
+    "ok": true,
+    "detail": "thickness"
+   },
+   {
+    "name": "volume: 2% too tall",
+    "ok": true,
+    "detail": "volume"
+   },
+   {
+    "name": "self-crossing: a side point pushed through the far side",
+    "ok": true,
+    "detail": "self-crossing, stop-left"
+   },
+   {
+    "name": "inside-out-faces: the same point pushed far out of the other side",
+    "ok": true,
+    "detail": "self-crossing, inside-out-faces, volume, sections-agree, stop-left"
+   },
+   {
+    "name": "self-crossing: a point slid across its neighbours within the flat top",
+    "ok": true,
+    "detail": "self-crossing, inside-out-faces"
+   },
+   {
+    "name": "degenerate: two points merged",
+    "ok": true,
+    "detail": "degenerate, inside-out-faces"
+   },
+   {
+    "name": "finite: a NaN coordinate",
+    "ok": true,
+    "detail": "finite"
+   },
+   {
+    "name": "connectivity-frozen: two triangles swapped",
+    "ok": true,
+    "detail": "connectivity-frozen"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "1",
+   "title": "Calibration block at 25%",
+   "targets": [
+    {
+     "name": "baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rest volume of an 80 × 50 × 30 block",
+     "ok": true,
+     "measured": 120000,
+     "limit": 120000,
+     "unit": "mm³",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: height",
+     "ok": true,
+     "measured": 22.5,
+     "limit": 22.5,
+     "unit": "mm ± 1%",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: length factor",
+     "ok": true,
+     "measured": 1.1547005383792515,
+     "limit": 1.1547005383792515,
+     "unit": "± 1%",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: width factor",
+     "ok": true,
+     "measured": 1.1547005383792515,
+     "limit": 1.1547005383792515,
+     "unit": "± 1%",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: 64 sections along X against tetrahedra",
+     "ok": true,
+     "measured": 4.440892098500626e-14,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: 64 sections along X, cuts offset by a quarter step against tetrahedra",
+     "ok": true,
+     "measured": 2.220446049250313e-14,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: 64 sections along Y against tetrahedra",
+     "ok": true,
+     "measured": -2.220446049250313e-14,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: 64 sections along Z against tetrahedra",
+     "ok": true,
+     "measured": -5.551115123125783e-14,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: 64 sections oblique (1, 0.7, 0.3) against tetrahedra",
+     "ok": true,
+     "measured": 0.000673434236442283,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: 64 sections oblique, offset cuts against tetrahedra",
+     "ok": true,
+     "measured": 0.00001874615331853846,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "baseline: volume against rest",
+     "ok": true,
+     "measured": 0,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: height",
+     "ok": true,
+     "measured": 22.5,
+     "limit": 22.5,
+     "unit": "mm ± 1%",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: length factor",
+     "ok": true,
+     "measured": 1.1547005383792515,
+     "limit": 1.1547005383792515,
+     "unit": "± 1%",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: width factor",
+     "ok": true,
+     "measured": 1.1547005383792515,
+     "limit": 1.1547005383792515,
+     "unit": "± 1%",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: 128 sections along X against tetrahedra",
+     "ok": true,
+     "measured": -2.220446049250313e-14,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: 128 sections along X, cuts offset by a quarter step against tetrahedra",
+     "ok": true,
+     "measured": 2.220446049250313e-14,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: 128 sections along Y against tetrahedra",
+     "ok": true,
+     "measured": 2.6645352591003757e-13,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: 128 sections along Z against tetrahedra",
+     "ok": true,
+     "measured": 2.886579864025407e-13,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: 128 sections oblique (1, 0.7, 0.3) against tetrahedra",
+     "ok": true,
+     "measured": 0.000018746153362947382,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: 128 sections oblique, offset cuts against tetrahedra",
+     "ok": true,
+     "measured": 0.000018254845612908355,
+     "limit": 1,
+     "unit": "% (limit is the absolute value)",
+     "mandatory": true
+    },
+    {
+     "name": "doubled sampling: volume against rest",
+     "ok": true,
+     "measured": 0,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    }
+   ],
+   "observations": [
+    {
+     "text": "baseline: core helpers against this script",
+     "data": {
+      "tetraVolume": [
+       120000,
+       120000
+      ],
+      "sections64": [
+       120000.00000000009,
+       120000.00000000004
+      ],
+      "crossingPairs": [
+       0,
+       0
+      ],
+      "meshChecksFailed": [
+       0,
+       0
+      ],
+      "thinnestMm": [
+       22.5,
+       22.5
+      ],
+      "bulge": [
+       {
+        "left": 6.1880215351700585,
+        "right": 6.1880215351700585,
+        "front": 3.8675134594812874,
+        "back": 3.8675134594812874
+       },
+       {
+        "left": 6.1880215351700585,
+        "right": 6.1880215351700585,
+        "front": 3.8675134594812874,
+        "back": 3.8675134594812874
+       }
+      ]
+     }
+    },
+    {
+     "text": "doubled sampling: core helpers against this script",
+     "data": {
+      "tetraVolume": [
+       120000,
+       120000
+      ],
+      "sections64": [
+       120000.00000000028,
+       120000.0000000001
+      ],
+      "crossingPairs": [
+       0,
+       0
+      ],
+      "meshChecksFailed": [
+       0,
+       0
+      ],
+      "thinnestMm": [
+       22.5,
+       22.5
+      ],
+      "bulge": [
+       {
+        "left": 6.1880215351700585,
+        "right": 6.1880215351700585,
+        "front": 3.8675134594812874,
+        "back": 3.8675134594812874
+       },
+       {
+        "left": 6.1880215351700585,
+        "right": 6.1880215351700585,
+        "front": 3.8675134594812874,
+        "back": 3.8675134594812874
+       }
+      ]
+     }
+    }
+   ],
+   "data": {
+    "baseline": {
+     "size": [
+      92.37604307034012,
+      57.735026918962575,
+      22.5
+     ],
+     "volumeMm3": 120000,
+     "sectionsMm3": {
+      "along X": 120000.00000000004,
+      "along X, cuts offset by a quarter step": 120000.00000000001,
+      "along Y": 119999.99999999997,
+      "along Z": 119999.99999999993,
+      "oblique (1, 0.7, 0.3)": 120000.80812108374,
+      "oblique, offset cuts": 120000.02249538398
+     },
+     "vertices": 2530,
+     "triangles": 5056
+    },
+    "doubled sampling": {
+     "size": [
+      92.37604307034012,
+      57.735026918962575,
+      22.5
+     ],
+     "volumeMm3": 120000,
+     "sectionsMm3": {
+      "along X": 119999.99999999997,
+      "along X, cuts offset by a quarter step": 120000.00000000001,
+      "along Y": 120000.00000000032,
+      "along Z": 120000.00000000033,
+      "oblique (1, 0.7, 0.3)": 120000.02249538404,
+      "oblique, offset cuts": 120000.02190581473
+     },
+     "vertices": 10114,
+     "triangles": 20224
+    }
+   },
+   "refusals": {
+    "ok": 2
+   }
+  },
+  {
+   "id": "2",
+   "title": "Rounded block, centre and off-centre, 30%",
+   "targets": [
+    {
+     "name": "broad centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "broad off-centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "broad mirrored: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "broad centre: volume drift",
+     "ok": true,
+     "measured": -1.279754080485418e-10,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "broad centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "broad off-centre: volume drift",
+     "ok": true,
+     "measured": -1.709743457922741e-12,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "broad off-centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "broad: indentation centroid follows a press offset of (20, 0) mm",
+     "ok": true,
+     "measured": 0.4805305658970619,
+     "limit": 0.25,
+     "unit": "of the offset, at least",
+     "mandatory": true
+    },
+    {
+     "name": "broad: deepest zone shifts with the press",
+     "ok": true,
+     "measured": [
+      12.700049202662182,
+      -7.330840404582803e-17
+     ],
+     "limit": [
+      20,
+      0
+     ],
+     "unit": "mm, same direction",
+     "mandatory": true
+    },
+    {
+     "name": "broad: the side nearer the press bulges more",
+     "ok": true,
+     "measured": 3.054622983715447,
+     "limit": 0,
+     "unit": "mm more than the far side",
+     "mandatory": true
+    },
+    {
+     "name": "broad: press at (−20, −0) gives the mirrored shape",
+     "ok": true,
+     "measured": 2.651595647163012e-13,
+     "limit": 0.1,
+     "unit": "mm largest vertex difference",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling off-centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling mirrored: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling centre: volume drift",
+     "ok": true,
+     "measured": -1.2307932450994485e-10,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling off-centre: volume drift",
+     "ok": true,
+     "measured": -2.098321516541546e-12,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling off-centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling: indentation centroid follows a press offset of (20, 0) mm",
+     "ok": true,
+     "measured": 0.4881983119475358,
+     "limit": 0.25,
+     "unit": "of the offset, at least",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling: deepest zone shifts with the press",
+     "ok": true,
+     "measured": [
+      12.668879704984315,
+      -7.777783137226412e-17
+     ],
+     "limit": [
+      20,
+      0
+     ],
+     "unit": "mm, same direction",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling: the side nearer the press bulges more",
+     "ok": true,
+     "measured": 3.056959887553262,
+     "limit": 0,
+     "unit": "mm more than the far side",
+     "mandatory": true
+    },
+    {
+     "name": "broad, doubled sampling: press at (−20, −0) gives the mirrored shape",
+     "ok": true,
+     "measured": 2.402920084699571e-13,
+     "limit": 0.1,
+     "unit": "mm largest vertex difference",
+     "mandatory": true
+    },
+    {
+     "name": "bar centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "bar off-centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "bar mirrored: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "bar centre: volume drift",
+     "ok": true,
+     "measured": -2.575717417130363e-12,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "bar centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "bar off-centre: volume drift",
+     "ok": true,
+     "measured": -3.83026943495679e-12,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "bar off-centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "bar: indentation centroid follows a press offset of (15, 0) mm",
+     "ok": true,
+     "measured": 0.993604104852257,
+     "limit": 0.5,
+     "unit": "of the offset, at least",
+     "mandatory": true
+    },
+    {
+     "name": "bar: deepest zone shifts with the press",
+     "ok": true,
+     "measured": [
+      14.571428571428598,
+      -2.1494131711104398e-16
+     ],
+     "limit": [
+      15,
+      0
+     ],
+     "unit": "mm, same direction",
+     "mandatory": true
+    },
+    {
+     "name": "bar: the side nearer the press bulges more",
+     "ok": true,
+     "measured": 2.8027086576265106,
+     "limit": 0,
+     "unit": "mm more than the far side",
+     "mandatory": true
+    },
+    {
+     "name": "bar: press at (−15, −0) gives the mirrored shape",
+     "ok": true,
+     "measured": 1.0412637272364717e-13,
+     "limit": 0.1,
+     "unit": "mm largest vertex difference",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling off-centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling mirrored: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling centre: volume drift",
+     "ok": true,
+     "measured": -5.151434834260726e-12,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling off-centre: volume drift",
+     "ok": true,
+     "measured": -5.473399511402022e-12,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling off-centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling: indentation centroid follows a press offset of (15, 0) mm",
+     "ok": true,
+     "measured": 0.9942959351497825,
+     "limit": 0.5,
+     "unit": "of the offset, at least",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling: deepest zone shifts with the press",
+     "ok": true,
+     "measured": [
+      15.157032404037382,
+      -3.6281341419066155e-16
+     ],
+     "limit": [
+      15,
+      0
+     ],
+     "unit": "mm, same direction",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling: the side nearer the press bulges more",
+     "ok": true,
+     "measured": 2.8078839479635036,
+     "limit": 0,
+     "unit": "mm more than the far side",
+     "mandatory": true
+    },
+    {
+     "name": "bar, doubled sampling: press at (−15, −0) gives the mirrored shape",
+     "ok": true,
+     "measured": 1.0025012684538454e-13,
+     "limit": 0.1,
+     "unit": "mm largest vertex difference",
+     "mandatory": true
+    },
+    {
+     "name": "pad centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pad off-centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pad mirrored: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pad centre: volume drift",
+     "ok": true,
+     "measured": -1.610933608731102e-11,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "pad centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "pad off-centre: volume drift",
+     "ok": true,
+     "measured": -3.664846204287642e-11,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "pad off-centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "pad: indentation centroid follows a press offset of (15, 8) mm",
+     "ok": true,
+     "measured": 0.8451312409753607,
+     "limit": 0.5,
+     "unit": "of the offset, at least",
+     "mandatory": true
+    },
+    {
+     "name": "pad: deepest zone shifts with the press",
+     "ok": true,
+     "measured": [
+      14.799659349667735,
+      6.948269272631732
+     ],
+     "limit": [
+      15,
+      8
+     ],
+     "unit": "mm, same direction",
+     "mandatory": true
+    },
+    {
+     "name": "pad: the side nearer the press bulges more",
+     "ok": true,
+     "measured": 3.1669755926607266,
+     "limit": 0,
+     "unit": "mm more than the far side",
+     "mandatory": true
+    },
+    {
+     "name": "pad: press at (−15, −8) gives the mirrored shape",
+     "ok": true,
+     "measured": 1.3370035649740966e-13,
+     "limit": 0.1,
+     "unit": "mm largest vertex difference",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling off-centre: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling mirrored: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling centre: volume drift",
+     "ok": true,
+     "measured": -1.4643841694805815e-11,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling off-centre: volume drift",
+     "ok": true,
+     "measured": -3.4139358007223564e-11,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling off-centre: height under the press centre",
+     "ok": true,
+     "measured": 21,
+     "limit": 21,
+     "unit": "mm ± 0.05",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling: indentation centroid follows a press offset of (15, 8) mm",
+     "ok": true,
+     "measured": 0.8552097963020125,
+     "limit": 0.5,
+     "unit": "of the offset, at least",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling: deepest zone shifts with the press",
+     "ok": true,
+     "measured": [
+      14.827209580698948,
+      6.876529830330324
+     ],
+     "limit": [
+      15,
+      8
+     ],
+     "unit": "mm, same direction",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling: the side nearer the press bulges more",
+     "ok": true,
+     "measured": 3.177403032878466,
+     "limit": 0,
+     "unit": "mm more than the far side",
+     "mandatory": true
+    },
+    {
+     "name": "pad, doubled sampling: press at (−15, −8) gives the mirrored shape",
+     "ok": true,
+     "measured": 1.467404077577568e-13,
+     "limit": 0.1,
+     "unit": "mm largest vertex difference",
+     "mandatory": true
+    }
+   ],
+   "observations": [
+    {
+     "text": "pad centre: core helpers against this script",
+     "data": {
+      "tetraVolume": [
+       115160.14277792453,
+       115160.14277792478
+      ],
+      "sections64": [
+       115277.78158451134,
+       115277.78158451131
+      ],
+      "crossingPairs": [
+       0,
+       0
+      ],
+      "meshChecksFailed": [
+       0,
+       0
+      ],
+      "thinnestMm": [
+       21,
+       21
+      ],
+      "bulge": [
+       {
+        "left": 2.849330275202284,
+        "right": 2.849330275202284,
+        "front": 4.873505644713845,
+        "back": 4.8735056447138625
+       },
+       {
+        "left": 2.849330275202284,
+        "right": 2.849330275202284,
+        "front": 4.873505644713845,
+        "back": 4.8735056447138625
+       }
+      ]
+     }
+    },
+    {
+     "text": "pad off-centre: core helpers against this script",
+     "data": {
+      "tetraVolume": [
+       115160.14277790143,
+       115160.14277790113
+      ],
+      "sections64": [
+       115354.95374997999,
+       115354.95374997996
+      ],
+      "crossingPairs": [
+       0,
+       0
+      ],
+      "meshChecksFailed": [
+       0,
+       0
+      ],
+      "thinnestMm": [
+       21,
+       20.999528767753095
+      ],
+      "bulge": [
+       {
+        "left": 1.4433546112158453,
+        "right": 4.616891676100842,
+        "front": 3.8136303136838485,
+        "back": 4.858267415077538
+       },
+       {
+        "left": 1.4422575611341628,
+        "right": 4.609233153794889,
+        "front": 3.809586295181372,
+        "back": 4.857075800892602
+       }
+      ]
+     }
+    }
+   ],
+   "data": {
+    "broad centre": {
+     "bulgeMm": {
+      "left": 7.884578654907067,
+      "right": 7.884578654907088,
+      "front": 7.971547190325424,
+      "back": 7.971547190325396
+     },
+     "coreBulgeMm": {
+      "left": 7.884578654907067,
+      "right": 7.884578654907088,
+      "front": 7.971547190325424,
+      "back": 7.971547190325396
+     },
+     "thinnestMm": 20.999999982639988,
+     "pattern": {
+      "depthCentroid": [
+       -2.889744175921482e-15,
+       -1.1635979509261927e-15
+      ],
+      "movementCentroid": [
+       1.0508458992989428e-14,
+       -5.7865678016646615e-15
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       -1.2053758994258562e-16,
+       2.2463823580209135e-16
+      ],
+      "largestMoveMm": 10.423821099439374,
+      "largestMoveFrom": [
+       0,
+       -20.552914270615126,
+       29.79555495773441
+      ]
+     },
+     "smallestAltitudeMm": 0.7257268978800654
+    },
+    "broad off-centre": {
+     "bulgeMm": {
+      "left": 3.993115076118336,
+      "right": 7.047738059833783,
+      "front": 7.124406098330219,
+      "back": 7.124406098330226
+     },
+     "coreBulgeMm": {
+      "left": 3.993115076118336,
+      "right": 7.047738059833783,
+      "front": 7.123568072340873,
+      "back": 7.1235680723408805
+     },
+     "thinnestMm": 20.96729000416065,
+     "pattern": {
+      "depthCentroid": [
+       9.610611317941235,
+       8.360951671587488e-18
+      ],
+      "movementCentroid": [
+       6.438659281923964,
+       1.3180118732931632e-14
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       12.700049202662182,
+       1.513298317562633e-16
+      ],
+      "largestMoveMm": 10.180530555375801,
+      "largestMoveFrom": [
+       34,
+       19,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.8077761123675877
+    },
+    "broad, doubled sampling centre": {
+     "bulgeMm": {
+      "left": 7.891098155619865,
+      "right": 7.891098155619794,
+      "front": 7.97782406330235,
+      "back": 7.977824063302343
+     },
+     "coreBulgeMm": {
+      "left": 7.891098155619865,
+      "right": 7.891098155619794,
+      "front": 7.97782406330235,
+      "back": 7.977824063302343
+     },
+     "thinnestMm": 20.96274063063763,
+     "pattern": {
+      "depthCentroid": [
+       5.270673595109346e-15,
+       1.7601162913614313e-15
+      ],
+      "movementCentroid": [
+       -3.396234436424241e-14,
+       -7.381609011662788e-15
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       -2.2285830549231236e-14,
+       -3.118882137933125e-17
+      ],
+      "largestMoveMm": 10.465391133874327,
+      "largestMoveFrom": [
+       0,
+       -19.79672905657665,
+       29.946866638020943
+      ]
+     },
+     "smallestAltitudeMm": 0.3536528496806796
+    },
+    "broad, doubled sampling off-centre": {
+     "bulgeMm": {
+      "left": 3.9953052690142243,
+      "right": 7.052265156567486,
+      "front": 7.12904848779425,
+      "back": 7.129048487794236
+     },
+     "coreBulgeMm": {
+      "left": 3.9953052690142243,
+      "right": 7.052265156567486,
+      "front": 7.12855726881844,
+      "back": 7.128557268818426
+     },
+     "thinnestMm": 20.950200693575006,
+     "pattern": {
+      "depthCentroid": [
+       9.763966238950722,
+       -4.740983102990968e-16
+      ],
+      "movementCentroid": [
+       6.442530631487914,
+       -4.246481994928162e-15
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       12.668879704984292,
+       -1.0896665275159536e-16
+      ],
+      "largestMoveMm": 10.19680468547958,
+      "largestMoveFrom": [
+       34.79672905657665,
+       0,
+       29.946866638020943
+      ]
+     },
+     "smallestAltitudeMm": 0.38646119742610135
+    },
+    "bar centre": {
+     "bulgeMm": {
+      "left": 2.25795235439071,
+      "right": 2.25795235439071,
+      "front": 4.258947518530579,
+      "back": 4.258947518530558
+     },
+     "coreBulgeMm": {
+      "left": 2.25795235439071,
+      "right": 2.25795235439071,
+      "front": 4.258947518530579,
+      "back": 4.258947518530558
+     },
+     "thinnestMm": 20.954882752702677,
+     "pattern": {
+      "depthCentroid": [
+       -1.9881719031824473e-15,
+       9.48813275155703e-16
+      ],
+      "movementCentroid": [
+       -2.761196624451204e-14,
+       -6.600380627707306e-15
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       -5.618676668937379e-16,
+       2.3451867835564716e-16
+      ],
+      "largestMoveMm": 9.373702840955955,
+      "largestMoveFrom": [
+       4.857142857142855,
+       19,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.8974979809115735
+    },
+    "bar off-centre": {
+     "bulgeMm": {
+      "left": 1.2423997492964816,
+      "right": 4.045108406922992,
+      "front": 4.20709253998136,
+      "back": 4.207092539981371
+     },
+     "coreBulgeMm": {
+      "left": 1.2423997492964816,
+      "right": 4.045108406922992,
+      "front": 4.21315650031605,
+      "back": 4.213156500316057
+     },
+     "thinnestMm": 20.95312819253409,
+     "pattern": {
+      "depthCentroid": [
+       14.904061572783855,
+       2.267981245898174e-16
+      ],
+      "movementCentroid": [
+       10.754559712751917,
+       1.971354940936043e-15
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       14.571428571428598,
+       1.9577361244603183e-17
+      ],
+      "largestMoveMm": 9.370221704413972,
+      "largestMoveFrom": [
+       19.428571428571427,
+       19,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.7286718753765177
+    },
+    "bar, doubled sampling centre": {
+     "bulgeMm": {
+      "left": 2.2610032690799713,
+      "right": 2.2610032690799713,
+      "front": 4.26475475769168,
+      "back": 4.264754757691652
+     },
+     "coreBulgeMm": {
+      "left": 2.2610032690799713,
+      "right": 2.2610032690799713,
+      "front": 4.26475475769168,
+      "back": 4.264754757691652
+     },
+     "thinnestMm": 20.962740629846788,
+     "pattern": {
+      "depthCentroid": [
+       5.692793095014939e-15,
+       4.637939368942171e-16
+      ],
+      "movementCentroid": [
+       1.15780861631885e-14,
+       -1.62547934452419e-14
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       8.89783257951783e-16,
+       1.031632762842647e-16
+      ],
+      "largestMoveMm": 9.378148187035642,
+      "largestMoveFrom": [
+       6.071428571428569,
+       19,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.43100180602491395
+    },
+    "bar, doubled sampling off-centre": {
+     "bulgeMm": {
+      "left": 1.244529190008059,
+      "right": 4.052413137971563,
+      "front": 4.2222504543127,
+      "back": 4.2222504543126895
+     },
+     "coreBulgeMm": {
+      "left": 1.244529190008059,
+      "right": 4.052413137971563,
+      "front": 4.224683959265832,
+      "back": 4.224683959265825
+     },
+     "thinnestMm": 20.9627406298065,
+     "pattern": {
+      "depthCentroid": [
+       14.914439027246743,
+       4.07307049276217e-15
+      ],
+      "movementCentroid": [
+       10.757695270894375,
+       1.977615739832449e-14
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       15.157032404037384,
+       -2.5965013790639685e-16
+      ],
+      "largestMoveMm": 9.37947744195181,
+      "largestMoveFrom": [
+       20.64285714285714,
+       -19,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.3554291947197074
+    },
+    "pad centre": {
+     "bulgeMm": {
+      "left": 2.849330275202284,
+      "right": 2.849330275202284,
+      "front": 4.873505644713845,
+      "back": 4.8735056447138625
+     },
+     "coreBulgeMm": {
+      "left": 2.849330275202284,
+      "right": 2.849330275202284,
+      "front": 4.873505644713845,
+      "back": 4.8735056447138625
+     },
+     "thinnestMm": 21,
+     "pattern": {
+      "depthCentroid": [
+       7.777150436545403e-15,
+       -1.7037488306179879e-16
+      ],
+      "movementCentroid": [
+       -1.4572760439515762e-14,
+       2.7621783565474052e-14
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       5.865655713957898e-15,
+       2.5429143268603606e-17
+      ],
+      "largestMoveMm": 9.316140303200944,
+      "largestMoveFrom": [
+       0,
+       -14.25,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.9037152031608244
+    },
+    "pad off-centre": {
+     "bulgeMm": {
+      "left": 1.4422575611341628,
+      "right": 4.609233153794889,
+      "front": 3.809586295181372,
+      "back": 4.857075800892602
+     },
+     "coreBulgeMm": {
+      "left": 1.4433546112158453,
+      "right": 4.616891676100842,
+      "front": 3.8136303136838485,
+      "back": 4.858267415077538
+     },
+     "thinnestMm": 20.999528767753095,
+     "pattern": {
+      "depthCentroid": [
+       13.97371072436023,
+       4.32965847205949
+      ],
+      "movementCentroid": [
+       9.978898249033636,
+       3.1455586260355686
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       14.79965934966774,
+       6.948269272631732
+      ],
+      "largestMoveMm": 9.471815152897392,
+      "largestMoveFrom": [
+       21.857142857142854,
+       19,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.7284445907282191
+    },
+    "pad, doubled sampling centre": {
+     "bulgeMm": {
+      "left": 2.853523412652379,
+      "right": 2.853523412652379,
+      "front": 4.881061064783356,
+      "back": 4.8810610647833315
+     },
+     "coreBulgeMm": {
+      "left": 2.853523412652379,
+      "right": 2.853523412652379,
+      "front": 4.881061064783356,
+      "back": 4.8810610647833315
+     },
+     "thinnestMm": 21,
+     "pattern": {
+      "depthCentroid": [
+       1.4756056146474656e-14,
+       7.721988362284907e-15
+      ],
+      "movementCentroid": [
+       -2.4922599633991762e-14,
+       1.4139210111589374e-14
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       6.452945111154512e-15,
+       1.868613449176017e-17
+      ],
+      "largestMoveMm": 9.31605844349495,
+      "largestMoveFrom": [
+       0,
+       -14.25,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.43431561735901625
+    },
+    "pad, doubled sampling off-centre": {
+     "bulgeMm": {
+      "left": 1.445137964346337,
+      "right": 4.622540997224803,
+      "front": 3.8190836939933774,
+      "back": 4.866912880153791
+     },
+     "coreBulgeMm": {
+      "left": 1.4454359277268338,
+      "right": 4.623961892078405,
+      "front": 3.8247093852128913,
+      "back": 4.8696391141760635
+     },
+     "thinnestMm": 20.962740630029344,
+     "pattern": {
+      "depthCentroid": [
+       14.077392468452503,
+       4.499343013061798
+      ],
+      "movementCentroid": [
+       9.986455022332727,
+       3.1463130910718795
+      ],
+      "deepestMm": 9,
+      "deepestCentre": [
+       14.827209580698955,
+       6.876529830330324
+      ],
+      "largestMoveMm": 9.47170077520337,
+      "largestMoveFrom": [
+       21.857142857142854,
+       19,
+       30
+      ]
+     },
+     "smallestAltitudeMm": 0.3613904965321783
+    }
+   },
+   "refusals": {
+    "ok": 18
+   }
+  },
+  {
+   "id": "3",
+   "title": "Side stops and the closed box",
+   "targets": [
+    {
+     "name": "pinned, volume preserved, no stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, volume preserved, left stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "15 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, volume preserved: distance past the left stop at x = -45 mm",
+     "ok": true,
+     "measured": -0.0066972160051079754,
+     "limit": 0.000001,
+     "unit": "mm (negative means clear of it)",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, volume preserved: less material goes left",
+     "ok": true,
+     "measured": -1469.701850970585,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, volume preserved: more material on the other sides",
+     "ok": true,
+     "measured": 1509.598965224308,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, 90% volume, no stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, 90% volume, left stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "15 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, 90% volume: distance past the left stop at x = -45 mm",
+     "ok": true,
+     "measured": -0.17495447534552966,
+     "limit": 0.000001,
+     "unit": "mm (negative means clear of it)",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, 90% volume: less material goes left",
+     "ok": true,
+     "measured": -212.36787440335047,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "pinned, 90% volume: more material on the other sides",
+     "ok": true,
+     "measured": 216.70178367873905,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "slide, volume preserved, no stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "slide, volume preserved, left stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "slide, volume preserved: distance past the left stop at x = -45 mm",
+     "ok": true,
+     "measured": -0.03814511920035102,
+     "limit": 0.000001,
+     "unit": "mm (negative means clear of it)",
+     "mandatory": true
+    },
+    {
+     "name": "slide, volume preserved: less material goes left",
+     "ok": true,
+     "measured": -1011.8108773810181,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "slide, volume preserved: more material on the other sides",
+     "ok": true,
+     "measured": 1062.5633352276,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "slide, 90% volume, no stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "slide, 90% volume, left stop: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "slide, 90% volume: distance past the left stop at x = -45 mm",
+     "ok": true,
+     "measured": -0.6159482777463055,
+     "limit": 0.000001,
+     "unit": "mm (negative means clear of it)",
+     "mandatory": true
+    },
+    {
+     "name": "slide, 90% volume: less material goes left",
+     "ok": true,
+     "measured": -75.16556497508691,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "slide, 90% volume: more material on the other sides",
+     "ok": true,
+     "measured": 75.87904581537987,
+     "limit": 0,
+     "unit": "mm³ against the open case",
+     "mandatory": true
+    },
+    {
+     "name": "closed box: rejected as infeasible with a bound",
+     "ok": true,
+     "measured": "Four stops, support and press enclose 95256 mm³; the target volume is 115160 mm³",
+     "limit": "infeasible",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "closed box: reported bound against 84 × 54 × 21 mm",
+     "ok": true,
+     "measured": 95256,
+     "limit": 95256,
+     "unit": "mm³ ± 0.1%",
+     "mandatory": true
+    },
+    {
+     "name": "closed box: numeric integral of the enclosure against the same product",
+     "ok": true,
+     "measured": 95256,
+     "limit": 95256,
+     "unit": "mm³",
+     "mandatory": true
+    },
+    {
+     "name": "closed box: requested volume exceeds the room",
+     "ok": true,
+     "measured": 115160.14277794333,
+     "limit": 95256,
+     "unit": "mm³, more than",
+     "mandatory": true
+    },
+    {
+     "name": "tilted lid: bound against the independent integral",
+     "ok": true,
+     "measured": 92451.09592246744,
+     "limit": 92451.0959224819,
+     "unit": "mm³ ± 0.1%",
+     "mandatory": true
+    },
+    {
+     "name": "closed box just past the exact limit (compression 0.15383): infeasible",
+     "ok": true,
+     "measured": "infeasible",
+     "limit": "infeasible",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "closed box just short of it (compression 0.15363): not called infeasible",
+     "ok": true,
+     "measured": "numerical-failure",
+     "limit": "ok or numerical-failure",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "just-feasible neighbour at compression 0.1270: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "18 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "same closed box at 30% with a 75% volume target: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "18 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "70% volume at 30% compression is not called infeasible although a plain squash satisfies it",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok or numerical-failure",
+     "unit": "",
+     "mandatory": true
+    }
+   ],
+   "observations": [
+    {
+     "text": "Between compression 0.1270 and 0.1537 the box still has room, but the core does not find a shape. These poses are unresolved, not proven impossible."
+    }
+   ],
+   "data": {
+    "pinned, volume preserved": {
+     "volumeBeyondRestFaceMm3": {
+      "open": {
+       "left": 6179.1665046156995,
+       "right": 6179.16650461577,
+       "front": 10211.667671554596,
+       "back": 10211.667671554615
+      },
+      "leftStop": {
+       "left": 4709.464653645115,
+       "right": 6560.05989869323,
+       "front": 10776.020457128028,
+       "back": 10776.02045712803
+      },
+      "change": {
+       "left": -1469.701850970585,
+       "right": 380.89339407746047,
+       "front": 564.3527855734319,
+       "back": 564.3527855734155
+      }
+     },
+     "bulgeMm": {
+      "open": {
+       "left": 8.384221866329241,
+       "right": 8.384221866329298,
+       "front": 9.167134495210014,
+       "back": 9.167134495209986
+      },
+      "leftStop": {
+       "left": 5.099524760135601,
+       "right": 8.808268190977635,
+       "front": 9.644936597319955,
+       "back": 9.64493659731992
+      }
+     }
+    },
+    "pinned, 90% volume": {
+     "volumeBeyondRestFaceMm3": {
+      "open": {
+       "left": 3876.671976699408,
+       "right": 3876.671976699446,
+       "front": 6512.3533599544635,
+       "back": 6512.353359954443
+      },
+      "leftStop": {
+       "left": 3664.3041022960574,
+       "right": 3928.145579764456,
+       "front": 6594.96745026132,
+       "back": 6594.967450261315
+      },
+      "change": {
+       "left": -212.36787440335047,
+       "right": 51.47360306501014,
+       "front": 82.61409030685627,
+       "back": 82.61409030687264
+      }
+     },
+     "bulgeMm": {
+      "open": {
+       "left": 5.680301504842738,
+       "right": 5.680301504842774,
+       "front": 6.1502794044082805,
+       "back": 6.15027940440827
+      },
+      "leftStop": {
+       "left": 4.82504552465447,
+       "right": 5.743910109401,
+       "front": 6.220641603783047,
+       "back": 6.22064160378304
+      }
+     }
+    },
+    "slide, volume preserved": {
+     "volumeBeyondRestFaceMm3": {
+      "open": {
+       "left": 5964.818160901815,
+       "right": 5964.818160901875,
+       "front": 9916.13019801879,
+       "back": 9916.13019801881
+      },
+      "leftStop": {
+       "left": 4953.007283520797,
+       "right": 6223.118991361943,
+       "front": 10318.261450402575,
+       "back": 10318.261450402557
+      },
+      "change": {
+       "left": -1011.8108773810181,
+       "right": 258.300830460068,
+       "front": 402.13125238378416,
+       "back": 402.1312523837478
+      }
+     },
+     "bulgeMm": {
+      "open": {
+       "left": 6.822037505117045,
+       "right": 6.822037505117102,
+       "front": 7.4175283140555734,
+       "back": 7.417528314055559
+      },
+      "leftStop": {
+       "left": 4.961854880799649,
+       "right": 7.06148323577402,
+       "front": 7.6845831329179575,
+       "back": 7.684583132917943
+      }
+     }
+    },
+    "slide, 90% volume": {
+     "volumeBeyondRestFaceMm3": {
+      "open": {
+       "left": 3695.3842796874656,
+       "right": 3695.384279687512,
+       "front": 6243.998336287278,
+       "back": 6243.998336287267
+      },
+      "leftStop": {
+       "left": 3620.2187147123786,
+       "right": 3713.2317326364887,
+       "front": 6273.014132720476,
+       "back": 6273.014132720473
+      },
+      "change": {
+       "left": -75.16556497508691,
+       "right": 17.847452948976752,
+       "front": 29.015796433197465,
+       "back": 29.01579643320565
+      }
+     },
+     "bulgeMm": {
+      "open": {
+       "left": 4.607624154188457,
+       "right": 4.607624154188478,
+       "front": 4.968425415938764,
+       "back": 4.968425415938764
+      },
+      "leftStop": {
+       "left": 4.3840517222536945,
+       "right": 4.626006136238367,
+       "front": 4.988602067425475,
+       "back": 4.988602067425468
+      }
+     }
+    },
+    "closedBox": {
+     "message": "Four stops, support and press enclose 95256 mm³; the target volume is 115160 mm³",
+     "requestedMm3": 115160.14277794333,
+     "enclosureMm3": 95256
+    },
+    "justFeasible": {
+     "exactLimit": 0.15373204895691261,
+     "largestAccepted": 0.1270090951343243,
+     "smallestRefusedAsNumerical": 0.12730935304244326,
+     "fillAtLargestAccepted": 0.9693891956105773
+    },
+    "squashCounterexample": {
+     "failedChecks": [],
+     "volumeMm3": 80612.09994455625,
+     "targetMm3": 80612.09994456032,
+     "thinnestMm": 20.909362423025662,
+     "core": {
+      "status": "ok",
+      "code": null
+     }
+    }
+   },
+   "refusals": {
+    "ok": 17,
+    "infeasible": 3,
+    "numerical-failure": 4
+   }
+  },
+  {
+   "id": "4",
+   "title": "Hidden pinch and damaged meshes",
+   "targets": [
+    {
+     "name": "bar 6 mm, 15°: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 12 mm, 15°: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 40 mm, 15°: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 12 mm, 15°, softness 1: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 12 mm, 15°, near the right end, x = 30: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 12 mm, 15°, sliding base: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 12 mm, 15°, closed left and right stops: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 40 mm, 15°, x = 20, 10 mm must remain: 25 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "bar 12 mm, 15°, 14 mm must remain: 23 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "plate 100 mm, 15°, x = −30: the hidden far edge: 18 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "pear, bar 12 mm, 15°: 26 accepted steps pass every independent check",
+     "ok": true,
+     "measured": 0,
+     "limit": 0,
+     "unit": "bad steps",
+     "mandatory": true
+    },
+    {
+     "name": "shipped damaged block (missing triangle): refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-closed, witnesses [[545,522],[522,546]]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "shipped damaged block (missing triangle): refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-closed, witnesses [[545,522],[522,546]]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "shipped damaged block (missing triangle): also caught by this script",
+     "ok": true,
+     "measured": "3 unpaired, 3 fans, 0 crossing pairs, 1 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "missing triangle: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-closed, witnesses [[1624,1625],[1647,1624]]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "missing triangle: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-closed, witnesses [[1624,1625],[1647,1624]]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "missing triangle: also caught by this script",
+     "ok": true,
+     "measured": "3 unpaired, 3 fans, 0 crossing pairs, 0 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "flipped triangle: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-oriented, witnesses [[1624,1625],[1647,1624]]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "flipped triangle: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-oriented, witnesses [[1624,1625],[1647,1624]]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "flipped triangle: also caught by this script",
+     "ok": true,
+     "measured": "3 unpaired, 3 repeated, 3 fans, 0 crossing pairs, 1 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "repeated triangle: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-manifold, witnesses [[1624,1625],[1624,1647]]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "repeated triangle: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-manifold, witnesses [[1624,1625],[1624,1647]]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": false
+    },
+    {
+     "name": "repeated triangle: also caught by this script",
+     "ok": true,
+     "measured": "3 repeated, 1 crossing pairs, 2 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "inside-out block: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-outward, witnesses []",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "inside-out block: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-outward, witnesses []",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": false
+    },
+    {
+     "name": "inside-out block: also caught by this script",
+     "ok": true,
+     "measured": "topology clean, 0 crossing pairs, 6128 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "collapsed triangle: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-degenerate, witnesses [3063,3064]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "collapsed triangle: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-degenerate, witnesses [3063,3064]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": false
+    },
+    {
+     "name": "collapsed triangle: also caught by this script",
+     "ok": true,
+     "measured": "topology clean, 0 crossing pairs, 2 buried faces, 2 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "two crossing shells: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-connected, witnesses [6128,6129]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "two crossing shells: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-connected, witnesses [6128,6129]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": false
+    },
+    {
+     "name": "two crossing shells: also caught by this script",
+     "ok": true,
+     "measured": "topology clean, 198 crossing pairs, 4346 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "shell buried in the block: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-connected, witnesses [6128,6129]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "shell buried in the block: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-connected, witnesses [6128,6129]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": false
+    },
+    {
+     "name": "shell buried in the block: also caught by this script",
+     "ok": true,
+     "measured": "topology clean, 0 crossing pairs, 6128 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "one point pushed through the far side: refused, with no mesh or volume",
+     "ok": true,
+     "measured": "invalid-input: mesh-self-intersection, witnesses [[0,1411],[0,1412]]",
+     "limit": "any refusal",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "one point pushed through the far side: refused as a bad mesh before any press motion",
+     "ok": true,
+     "measured": "invalid-input: mesh-self-intersection, witnesses [[0,1411],[0,1412]]",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": false
+    },
+    {
+     "name": "one point pushed through the far side: also caught by this script",
+     "ok": true,
+     "measured": "topology clean, 12 crossing pairs, 1 buried faces, 0 degenerate",
+     "limit": "a finding",
+     "unit": "",
+     "mandatory": true
+    }
+   ],
+   "observations": [
+    {
+     "text": "bar 6 mm, 15°: never refused up to 50%. Smallest thickness 13.44 mm."
+    },
+    {
+     "text": "bar 12 mm, 15°: never refused up to 50%. Smallest thickness 12.63 mm."
+    },
+    {
+     "text": "bar 40 mm, 15°: never refused up to 50%. Smallest thickness 8.87 mm."
+    },
+    {
+     "text": "bar 12 mm, 15°, softness 1: never refused up to 50%. Smallest thickness 12.91 mm."
+    },
+    {
+     "text": "bar 12 mm, 15°, near the right end, x = 30: never refused up to 50%. Smallest thickness 13.80 mm."
+    },
+    {
+     "text": "bar 12 mm, 15°, sliding base: never refused up to 50%. Smallest thickness 12.63 mm."
+    },
+    {
+     "text": "bar 12 mm, 15°, closed left and right stops: never refused up to 50%. Smallest thickness 12.67 mm."
+    },
+    {
+     "text": "pear, bar 12 mm, 15°: never refused up to 50%. Smallest thickness 12.64 mm."
+    }
+   ],
+   "data": {
+    "bar 6 mm, 15°": {
+     "fixture": "rounded-block",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 13.435188160468687,
+     "smallestAltitudeMm": 0.8010771065498371,
+     "sharpestFoldDeg": 35.64602406125253,
+     "outcomes": ".........................."
+    },
+    "bar 12 mm, 15°": {
+     "fixture": "rounded-block",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 12.630514401905458,
+     "smallestAltitudeMm": 0.8041460966430682,
+     "sharpestFoldDeg": 36.66446057719863,
+     "outcomes": ".........................."
+    },
+    "bar 40 mm, 15°": {
+     "fixture": "rounded-block",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 8.867905321115007,
+     "smallestAltitudeMm": 0.6473565517303765,
+     "sharpestFoldDeg": 59.87205497252058,
+     "outcomes": ".........................."
+    },
+    "bar 12 mm, 15°, softness 1": {
+     "fixture": "rounded-block",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 12.910728364740839,
+     "smallestAltitudeMm": 0.7534748302523162,
+     "sharpestFoldDeg": 37.32262977478369,
+     "outcomes": ".........................."
+    },
+    "bar 12 mm, 15°, near the right end, x = 30": {
+     "fixture": "rounded-block",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 13.795383859827286,
+     "smallestAltitudeMm": 0.5608911274332701,
+     "sharpestFoldDeg": 32.729526588420605,
+     "outcomes": ".........................."
+    },
+    "bar 12 mm, 15°, sliding base": {
+     "fixture": "rounded-block",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 12.628389268293072,
+     "smallestAltitudeMm": 0.6778641883679675,
+     "sharpestFoldDeg": 36.75447585786319,
+     "outcomes": ".........................."
+    },
+    "bar 12 mm, 15°, closed left and right stops": {
+     "fixture": "rounded-block",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 12.674005289880295,
+     "smallestAltitudeMm": 0.6801843822613508,
+     "sharpestFoldDeg": 51.550458706891035,
+     "outcomes": ".........................."
+    },
+    "bar 40 mm, 15°, x = 20, 10 mm must remain": {
+     "fixture": "rounded-block",
+     "firstRefusal": {
+      "compression": 0.5,
+      "outcome": "infeasible",
+      "code": "thickness-bound",
+      "message": "The press comes within 9.64 mm of the support over the sample; 10 mm must remain",
+      "bound": 9.641016151377546,
+      "ownBound": 9.774990747593108
+     },
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 11.638142477852295,
+     "smallestAltitudeMm": 0.5090729883269596,
+     "sharpestFoldDeg": 33.36978090647262,
+     "outcomes": ".........................I"
+    },
+    "bar 12 mm, 15°, 14 mm must remain": {
+     "fixture": "rounded-block",
+     "firstRefusal": {
+      "compression": 0.46,
+      "outcome": "numerical-failure",
+      "code": "check-min-thickness",
+      "message": "A shape was found but failed \"min-thickness\": observed 13.85 mm, limit 14",
+      "bound": null,
+      "ownBound": null
+     },
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 14.441736758561294,
+     "smallestAltitudeMm": 0.8105523645470959,
+     "sharpestFoldDeg": 36.66446057719863,
+     "outcomes": ".......................NII"
+    },
+    "plate 100 mm, 15°, x = −30: the hidden far edge": {
+     "fixture": "rounded-block",
+     "firstRefusal": {
+      "compression": 0.36,
+      "outcome": "numerical-failure",
+      "code": "check-press-facets",
+      "message": "A shape was found but failed \"press-facets\": observed 0.2885 mm, limit 0.25. A finer mesh may resolve it",
+      "bound": null,
+      "ownBound": null
+     },
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 6.085029661498876,
+     "smallestAltitudeMm": 0.44677890594764325,
+     "sharpestFoldDeg": 63.61706273501831,
+     "outcomes": "..................NNNNNNNN"
+    },
+    "pear, bar 12 mm, 15°": {
+     "fixture": "pear",
+     "firstRefusal": null,
+     "acceptedAfterRefusal": 0,
+     "thinnestAcceptedMm": 12.643738308831896,
+     "smallestAltitudeMm": 0.5312195026992803,
+     "sharpestFoldDeg": 20.254747741647762,
+     "outcomes": ".........................."
+    },
+    "shipped damaged block (missing triangle)": {
+     "code": "mesh-closed",
+     "message": "Rest mesh is not usable: \"closed\" found 3 edges",
+     "witnesses": [
+      [
+       545,
+       522
+      ],
+      [
+       522,
+       546
+      ],
+      [
+       546,
+       545
+      ]
+     ]
+    },
+    "missing triangle": {
+     "code": "mesh-closed",
+     "message": "Rest mesh is not usable: \"closed\" found 3 edges",
+     "witnesses": [
+      [
+       1624,
+       1625
+      ],
+      [
+       1647,
+       1624
+      ],
+      [
+       1625,
+       1647
+      ]
+     ]
+    },
+    "flipped triangle": {
+     "code": "mesh-oriented",
+     "message": "Rest mesh is not usable: \"oriented\" found 3 edges",
+     "witnesses": [
+      [
+       1624,
+       1625
+      ],
+      [
+       1647,
+       1624
+      ],
+      [
+       1625,
+       1647
+      ]
+     ]
+    },
+    "repeated triangle": {
+     "code": "mesh-manifold",
+     "message": "Rest mesh is not usable: \"manifold\" found 3 edges",
+     "witnesses": [
+      [
+       1624,
+       1625
+      ],
+      [
+       1624,
+       1647
+      ],
+      [
+       1625,
+       1647
+      ]
+     ]
+    },
+    "inside-out block": {
+     "code": "mesh-outward",
+     "message": "Rest mesh is not usable: \"outward\" found -115160.14277793485 mm³",
+     "witnesses": []
+    },
+    "collapsed triangle": {
+     "code": "mesh-degenerate",
+     "message": "Rest mesh is not usable: \"degenerate\" found 2 triangles",
+     "witnesses": [
+      3063,
+      3064
+     ]
+    },
+    "two crossing shells": {
+     "code": "mesh-connected",
+     "message": "The rest sample must be one connected surface; this one has 2 separate pieces",
+     "witnesses": [
+      6128,
+      6129,
+      6130,
+      6131,
+      6132,
+      6133
+     ]
+    },
+    "shell buried in the block": {
+     "code": "mesh-connected",
+     "message": "The rest sample must be one connected surface; this one has 2 separate pieces",
+     "witnesses": [
+      6128,
+      6129,
+      6130,
+      6131,
+      6132,
+      6133
+     ]
+    },
+    "one point pushed through the far side": {
+     "code": "mesh-self-intersection",
+     "message": "The rest sample crosses itself in 12 triangle pairs",
+     "witnesses": [
+      [
+       0,
+       1411
+      ],
+      [
+       0,
+       1412
+      ],
+      [
+       0,
+       1454
+      ],
+      [
+       1,
+       1412
+      ],
+      [
+       1,
+       1413
+      ],
+      [
+       1,
+       1456
+      ]
+     ]
+    }
+   },
+   "refusals": {
+    "infeasible": 3,
+    "numerical-failure": 9
+   }
+  },
+  {
+   "id": "5",
+   "title": "Release and recovery",
+   "targets": [
+    {
+     "name": "rounded-block, pad loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, pad released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, pad: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, pad: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 2.563437407172453e-14,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, tilted bar with a left stop loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, tilted bar with a left stop released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, tilted bar with a left stop: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, tilted bar with a left stop: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 2.2469334198890888e-14,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 3.552713678800501e-15,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate, compressible 85% loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate, compressible 85% released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate, compressible 85%: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "rounded-block, plate, compressible 85%: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 4.296434007659337e-14,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, pad loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, pad released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, pad: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, pad: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 2.1610313646285627e-14,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, tilted bar with a left stop loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, tilted bar with a left stop released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, tilted bar with a left stop: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, tilted bar with a left stop: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 4.0272795049939114e-14,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 2.225768740185726e-14,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate, compressible 85% loaded: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate, compressible 85% released: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate, compressible 85%: largest residual of 144 marked points",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.1,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate, compressible 85%: load at 60% and release at 60% have the same shape",
+     "ok": true,
+     "measured": 2.8916994303251375e-14,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "residual set 20%, press lifted: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "residual set 20%: a residual above 0.1 mm is there",
+     "ok": true,
+     "measured": 1.840996266971773,
+     "limit": 0.1,
+     "unit": "mm, more than",
+     "mandatory": true
+    },
+    {
+     "name": "residual set 20%: the core reports the same residual",
+     "ok": true,
+     "measured": 1.840996266971773,
+     "limit": 1.840996266971773,
+     "unit": "mm",
+     "mandatory": true
+    },
+    {
+     "name": "residual set 20%: pose says release with the shape at 20% load",
+     "ok": true,
+     "measured": "release, press 0, shape 0.2",
+     "limit": "release, press 0, shape 0.2",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "residual set 20%: same shape as 20% of the load",
+     "ok": true,
+     "measured": 0,
+     "limit": 1e-9,
+     "unit": "mm",
+     "mandatory": true
+    }
+   ],
+   "observations": [
+    {
+     "text": "The model has no history: a pose depends only on the current press position. A zero residual on release is therefore built in. This case checks the implementation, not the behaviour of a material."
+    }
+   ],
+   "data": {
+    "rounded-block, pad": {
+     "largestLoadedMm": 9.282906363445868,
+     "dot": "T-08-05",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "rounded-block, tilted bar with a left stop": {
+     "largestLoadedMm": 10.446267709797608,
+     "dot": "T-06-02",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "rounded-block, plate": {
+     "largestLoadedMm": 10.762724184158287,
+     "dot": "T-09-03",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "rounded-block, plate, compressible 85%": {
+     "largestLoadedMm": 9.370980943725284,
+     "dot": "T-09-04",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "pear, pad": {
+     "largestLoadedMm": 5.269170958290382,
+     "dot": "T-05-04",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "pear, tilted bar with a left stop": {
+     "largestLoadedMm": 5.758521325726522,
+     "dot": "T-04-04",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "pear, plate": {
+     "largestLoadedMm": 8.999623653499299,
+     "dot": "T-02-03",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "pear, plate, compressible 85%": {
+     "largestLoadedMm": 8.816378667951678,
+     "dot": "T-02-04",
+     "residualMm": 0,
+     "residualAnyVertexMm": 0
+    },
+    "residual set 20%": {
+     "residualMm": 1.840996266971773,
+     "dot": "T-05-02"
+    }
+   },
+   "refusals": {
+    "ok": 34
+   }
+  },
+  {
+   "id": "sampling",
+   "title": "Baseline against doubled sampling",
+   "targets": [
+    {
+     "name": "calibration block 25%, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "calibration block 25%, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "calibration block 25%: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "calibration block 25%: largest change of a length (height under press)",
+     "ok": true,
+     "measured": 0,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "calibration block 25%: largest shift of 144 dots",
+     "ok": true,
+     "measured": 1.6280579355608324e-14,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, plate 30%, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.11958431424023974,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%: largest change of a length (thinnest)",
+     "ok": true,
+     "measured": -0.031771778785795846,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, plate 30%: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.08433666279290235,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, pad 30% off-centre, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, pad 30% off-centre, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, pad 30% off-centre: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.11958432693734977,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "block, pad 30% off-centre: largest change of a length (thinnest)",
+     "ok": true,
+     "measured": -0.036788137723750225,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, pad 30% off-centre: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.16407752398189793,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, bar 30%, 10°, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, bar 30%, 10°, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, bar 30%, 10°: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.11958432693766063,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "block, bar 30%, 10°: largest change of a length (largest movement)",
+     "ok": true,
+     "measured": 0.07358362678370334,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, bar 30%, 10°: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.16489437988406228,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, bar 50%, 15°, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, bar 50%, 15°, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, bar 50%, 15°: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.11958432696177468,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "block, bar 50%, 15°: largest change of a length (largest movement)",
+     "ok": true,
+     "measured": 0.03629745798031081,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, bar 50%, 15°: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.12638433985916614,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, plate 30%, left stop 5 mm, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "15 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%, left stop 5 mm, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "15 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%, left stop 5 mm: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.11958432682934728,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%, left stop 5 mm: largest change of a length (bulge left)",
+     "ok": true,
+     "measured": -0.03746274616707268,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, plate 30%, left stop 5 mm: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.08443371917127407,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, plate 30%, sliding, 90% volume, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%, sliding, 90% volume, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "13 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%, sliding, 90% volume: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.11958443536612684,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "block, plate 30%, sliding, 90% volume: largest change of a length (bulge front)",
+     "ok": true,
+     "measured": 0.006044124265230266,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "block, plate 30%, sliding, 90% volume: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.0853045659991295,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "pear, pad 30%, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, pad 30%, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, pad 30%: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.1521972649712433,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "pear, pad 30%: largest change of a length (thinnest)",
+     "ok": true,
+     "measured": -0.14794087196533923,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "pear, pad 30%: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.21529388191582877,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "pear, plate 30%, 5°, baseline: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate 30%, 5°, doubled: accepted, and every independent check passes",
+     "ok": true,
+     "measured": "14 checks",
+     "limit": "all checks",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate 30%, 5°: volume, baseline to doubled",
+     "ok": true,
+     "measured": 0.15219724237507393,
+     "limit": 1,
+     "unit": "%",
+     "mandatory": true
+    },
+    {
+     "name": "pear, plate 30%, 5°: largest change of a length (bulge right)",
+     "ok": true,
+     "measured": 0.1700112511980798,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    },
+    {
+     "name": "pear, plate 30%, 5°: largest shift of 144 dots",
+     "ok": true,
+     "measured": 0.050718714848759304,
+     "limit": 0.5,
+     "unit": "mm",
+     "mandatory": false
+    }
+   ],
+   "observations": [],
+   "data": {
+    "calibration block 25%": {
+     "volume": {
+      "baseline": 120000,
+      "doubled": 120000,
+      "difference": 0,
+      "unit": "mm³",
+      "differencePct": 0
+     },
+     "height under press": {
+      "baseline": 22.5,
+      "doubled": 22.5,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 6.1880215351700585,
+      "doubled": 6.1880215351700585,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 6.1880215351700585,
+      "doubled": 6.1880215351700585,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 3.8675134594812874,
+      "doubled": 3.8675134594812874,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 3.8675134594812874,
+      "doubled": 3.8675134594812874,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 10.46418992942107,
+      "doubled": 10.46418992942107,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 22.5,
+      "doubled": 22.5,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 3.552713678800501e-15,
+      "doubled": 3.552713678800501e-15,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 1.6280579355608324e-14
+     }
+    },
+    "block, plate 30%": {
+     "volume": {
+      "baseline": 115160.14280626191,
+      "doubled": 115297.85627331486,
+      "difference": 137.71346705294854,
+      "unit": "mm³",
+      "differencePct": 0.11958431424023974
+     },
+     "height under press": {
+      "baseline": 21,
+      "doubled": 21,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 8.384221866329241,
+      "doubled": 8.387459313674135,
+      "difference": 0.003237447344893951,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 8.384221866329298,
+      "doubled": 8.387459313674192,
+      "difference": 0.003237447344893951,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 9.167134495210014,
+      "doubled": 9.170348661954463,
+      "difference": 0.0032141667444491873,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 9.167134495209986,
+      "doubled": 9.170348661954442,
+      "difference": 0.0032141667444562927,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 10.930786425636947,
+      "doubled": 10.959410457123118,
+      "difference": 0.028624031486170765,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 20.98266085887229,
+      "doubled": 20.950889080086494,
+      "difference": -0.031771778785795846,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 3.552713678800501e-15,
+      "doubled": 3.552713678800501e-15,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.08433666279290235
+     }
+    },
+    "block, pad 30% off-centre": {
+     "volume": {
+      "baseline": 115160.14277790113,
+      "doubled": 115297.85625954217,
+      "difference": 137.71348164103983,
+      "unit": "mm³",
+      "differencePct": 0.11958432693734977
+     },
+     "height under press": {
+      "baseline": 21,
+      "doubled": 21,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 1.4422575611341628,
+      "doubled": 1.445137964346337,
+      "difference": 0.0028804032121740875,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 4.609233153794889,
+      "doubled": 4.622540997224803,
+      "difference": 0.013307843429913646,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 3.809586295181372,
+      "doubled": 3.8190836939933774,
+      "difference": 0.009497398812005287,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 4.857075800892602,
+      "doubled": 4.866912880153791,
+      "difference": 0.00983707926118882,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 9.471815152897392,
+      "doubled": 9.47170077520337,
+      "difference": -0.00011437769402178333,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 20.999528767753095,
+      "doubled": 20.962740630029344,
+      "difference": -0.036788137723750225,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 0.043279879236202135,
+      "doubled": 0.003977890974375953,
+      "difference": -0.03930198826182618,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.16407752398189793
+     }
+    },
+    "block, bar 30%, 10°": {
+     "volume": {
+      "baseline": 115160.14277793956,
+      "doubled": 115297.856259581,
+      "difference": 137.7134816414473,
+      "unit": "mm³",
+      "differencePct": 0.11958432693766063
+     },
+     "height under press": {
+      "baseline": 20.9999999823673,
+      "doubled": 20.999999982367303,
+      "difference": 3.552713678800501e-15,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 2.0214173328806737,
+      "doubled": 2.024003445803615,
+      "difference": 0.002586112922941197,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 2.784008124768313,
+      "doubled": 2.787461607945886,
+      "difference": 0.0034534831775729913,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 4.393694812665402,
+      "doubled": 4.407482782429664,
+      "difference": 0.013787969764262442,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 4.393694812665402,
+      "doubled": 4.407482782429653,
+      "difference": 0.013787969764251784,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 10.656589163645718,
+      "doubled": 10.730172790429421,
+      "difference": 0.07358362678370334,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 19.64022431556823,
+      "doubled": 19.593190541545265,
+      "difference": -0.047033774022963826,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 0.016717497766730816,
+      "doubled": 0.0009595027049158489,
+      "difference": -0.015757995061814967,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.16489437988406228
+     }
+    },
+    "block, bar 50%, 15°": {
+     "volume": {
+      "baseline": 115160.14277778183,
+      "doubled": 115297.85625945085,
+      "difference": 137.71348166902317,
+      "unit": "mm³",
+      "differencePct": 0.11958432696177468
+     },
+     "height under press": {
+      "baseline": 14.99999997320508,
+      "doubled": 14.999999973205082,
+      "difference": 1.7763568394002505e-15,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 4.9192992676604135,
+      "doubled": 4.931315325555623,
+      "difference": 0.012016057895209542,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 7.759514712647672,
+      "doubled": 7.778101010028841,
+      "difference": 0.01858629738116946,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 8.387951132810407,
+      "doubled": 8.418361792927222,
+      "difference": 0.03041066011681437,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 8.38795113281045,
+      "doubled": 8.418361792927186,
+      "difference": 0.03041066011673621,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 18.199005763833405,
+      "doubled": 18.235303221813716,
+      "difference": 0.03629745798031081,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 12.630514401905458,
+      "doubled": 12.615792163548754,
+      "difference": -0.014722238356704054,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 0.01581519583664459,
+      "doubled": 0.0019170111717308203,
+      "difference": -0.01389818466491377,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.12638433985916614
+     }
+    },
+    "block, plate 30%, left stop 5 mm": {
+     "volume": {
+      "baseline": 115160.14278338898,
+      "doubled": 115297.85626491222,
+      "difference": 137.71348152324208,
+      "unit": "mm³",
+      "differencePct": 0.11958432682934728
+     },
+     "height under press": {
+      "baseline": 21,
+      "doubled": 21,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 5.099524760135601,
+      "doubled": 5.062062013968529,
+      "difference": -0.03746274616707268,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 8.808268190977635,
+      "doubled": 8.811114030833359,
+      "difference": 0.0028458398557233977,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 9.644936597319955,
+      "doubled": 9.64769258775214,
+      "difference": 0.002755990432184774,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 9.64493659731992,
+      "doubled": 9.647692587752118,
+      "difference": 0.0027559904321989848,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 11.154513033142157,
+      "doubled": 11.178824424025294,
+      "difference": 0.024311390883136497,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 20.997202677497,
+      "doubled": 20.96274062784021,
+      "difference": -0.034462049656792004,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 3.552713678800501e-15,
+      "doubled": 3.552713678800501e-15,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.08443371917127407
+     }
+    },
+    "block, plate 30%, sliding, 90% volume": {
+     "volume": {
+      "baseline": 103644.12805569363,
+      "doubled": 103768.07030101918,
+      "difference": 123.94224532555381,
+      "unit": "mm³",
+      "differencePct": 0.11958443536612684
+     },
+     "height under press": {
+      "baseline": 21,
+      "doubled": 21,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 4.607624154188457,
+      "doubled": 4.6133293499782795,
+      "difference": 0.005705195789822426,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 4.607624154188478,
+      "doubled": 4.613329349978308,
+      "difference": 0.005705195789829531,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 4.968425415938764,
+      "doubled": 4.9744695402039945,
+      "difference": 0.006044124265230266,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 4.968425415938764,
+      "doubled": 4.974469540203987,
+      "difference": 0.006044124265223161,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 9.652052529930371,
+      "doubled": 9.656151907578307,
+      "difference": 0.004099377647936109,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 20.951548537369234,
+      "doubled": 20.951307098430465,
+      "difference": -0.00024143893876882316,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 3.552713678800501e-15,
+      "doubled": 3.552713678800501e-15,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.0853045659991295
+     }
+    },
+    "pear, pad 30%": {
+     "volume": {
+      "baseline": 62926.53251862892,
+      "doubled": 63022.30498006351,
+      "difference": 95.77246143459342,
+      "unit": "mm³",
+      "differencePct": 0.1521972649712433
+     },
+     "height under press": {
+      "baseline": 21,
+      "doubled": 21,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 1.8536431398169029,
+      "doubled": 1.859590680274387,
+      "difference": 0.005947540457484024,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 11.292417483591567,
+      "doubled": 11.42493044313477,
+      "difference": 0.1325129595432024,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 2.659974163789883,
+      "doubled": 2.665036568611267,
+      "difference": 0.005062404821384092,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 2.659974163789876,
+      "doubled": 2.6650365686112885,
+      "difference": 0.005062404821412514,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 8.890197148404265,
+      "doubled": 8.94838693972749,
+      "difference": 0.05818979132322433,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 17.124142341560564,
+      "doubled": 16.976201469595225,
+      "difference": -0.14794087196533923,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 0.049789996617874976,
+      "doubled": 0.0035374589085570562,
+      "difference": -0.04625253770931792,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.21529388191582877
+     }
+    },
+    "pear, plate 30%, 5°": {
+     "volume": {
+      "baseline": 62926.53240209262,
+      "doubled": 63022.304849130865,
+      "difference": 95.77244703824545,
+      "unit": "mm³",
+      "differencePct": 0.15219724237507393
+     },
+     "height under press": {
+      "baseline": 20.999999991251133,
+      "doubled": 20.999999991251133,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "bulge left": {
+      "baseline": 3.4235794430723203,
+      "doubled": 3.434070188019561,
+      "difference": 0.010490744947240671,
+      "unit": "mm"
+     },
+     "bulge right": {
+      "baseline": 12.771783900260012,
+      "doubled": 12.941795151458091,
+      "difference": 0.1700112511980798,
+      "unit": "mm"
+     },
+     "bulge front": {
+      "baseline": 3.277834916227725,
+      "doubled": 3.2805784880832114,
+      "difference": 0.0027435718554862376,
+      "unit": "mm"
+     },
+     "bulge back": {
+      "baseline": 3.277834916227736,
+      "doubled": 3.28057848808319,
+      "difference": 0.002743571855454263,
+      "unit": "mm"
+     },
+     "largest movement": {
+      "baseline": 7.539453389921795,
+      "doubled": 7.539461864757741,
+      "difference": 0.000008474835945904147,
+      "unit": "mm"
+     },
+     "thinnest": {
+      "baseline": 16.99096118986471,
+      "doubled": 16.834962189550772,
+      "difference": -0.15599900031393688,
+      "unit": "mm"
+     },
+     "facets inside the press edge": {
+      "baseline": 7.105427357601002e-15,
+      "doubled": 7.105427357601002e-15,
+      "difference": 0,
+      "unit": "mm"
+     },
+     "dots": {
+      "matched": 144,
+      "largestShiftMm": 0.050718714848759304
+     }
+    }
+   },
+   "refusals": {
+    "ok": 18
+   }
+  },
+  {
+   "id": "examples",
+   "title": "Shipped examples replayed",
+   "targets": [
+    {
+     "name": "1-calibration.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "2-centre-pad.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "2-offset-pad.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "3-left-stop.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "3-closed-box.json: infeasible (enclosure-bound), independent checks agree",
+     "ok": true,
+     "measured": "infeasible (enclosure-bound)",
+     "limit": "infeasible",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "4-tilted-bar.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "4-hidden-pinch.json: infeasible (thickness-bound), independent checks agree",
+     "ok": true,
+     "measured": "infeasible (thickness-bound)",
+     "limit": "infeasible",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "4-damaged-mesh.json: invalid-input (mesh-closed), independent checks agree",
+     "ok": true,
+     "measured": "invalid-input (mesh-closed)",
+     "limit": "invalid-input",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "5-release.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "5-residual.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "5-pear-transfer.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    },
+    {
+     "name": "6-compressible.json: ok, independent checks agree",
+     "ok": true,
+     "measured": "ok",
+     "limit": "ok",
+     "unit": "",
+     "mandatory": true
+    }
+   ],
+   "observations": [],
+   "data": {},
+   "refusals": {}
+  }
+ ],
+ "campaigns": {
+  "sweeps": {
+   "poses": 5050,
+   "builds": 10100,
+   "outcomes": {
+    "ok": 5050
+   },
+   "mismatches": 0,
+   "worstVolumeDriftPct": 9.985497761988427e-7,
+   "auditedPoses": 1050,
+   "skipped": {
+    "fullAuditSkippedOnAcceptedPoses": "every accepted pose has its volume and outline measured; the full audit ran on every 5th value"
+   },
+   "rows": [
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "compression",
+     "unit": "",
+     "range": [
+      0,
+      0.5
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.971417275738247e-7,
+     "largestJump": {
+      "from": 0.495,
+      "to": 0.5,
+      "mm": 0.16698439135669324
+     },
+     "medianJumpMm": 0.1563409969340787,
+     "halvedJump": {
+      "from": 0.49984375000000003,
+      "to": 0.5,
+      "mm": 0.005224225778889497,
+      "share": 0.03128571321214146
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.15000000000000213,
+       "from": 0.005,
+       "to": 0.01
+      },
+      "left": {
+       "mm": 0.11140109418503386,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "right": {
+       "mm": 0.1114010941850907,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "front": {
+       "mm": 0.1259451956949107,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "back": {
+       "mm": 0.12594519569487517,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "largestMove": {
+       "mm": 0.16248731663644733,
+       "from": 0.495,
+       "to": 0.5
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "tilt",
+     "unit": "°",
+     "range": [
+      -15,
+      15
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 5.219158438762861e-11,
+     "largestJump": {
+      "from": 14.7,
+      "to": 15,
+      "mm": 0.16537354647115213
+     },
+     "medianJumpMm": 0.14975350852388686,
+     "halvedJump": {
+      "from": 14.990625,
+      "to": 15,
+      "mm": 0.00517869256396109,
+      "share": 0.031315120673574386
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 5.604121611213486e-10,
+       "from": -15,
+       "to": -14.7
+      },
+      "left": {
+       "mm": 0.05572635262829806,
+       "from": -15,
+       "to": -14.7
+      },
+      "right": {
+       "mm": 0.05572635262827674,
+       "from": 14.7,
+       "to": 15
+      },
+      "front": {
+       "mm": 0.025487718348831123,
+       "from": -15,
+       "to": -14.7
+      },
+      "back": {
+       "mm": 0.02548771834878849,
+       "from": -15,
+       "to": -14.7
+      },
+      "largestMove": {
+       "mm": 0.09796267012547943,
+       "from": 6.300000000000001,
+       "to": 6.600000000000001
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "x",
+     "unit": "mm",
+     "range": [
+      -40,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.348877145181177e-11,
+     "largestJump": {
+      "from": 14.399999999999999,
+      "to": 15.200000000000003,
+      "mm": 0.697617923387059
+     },
+     "medianJumpMm": 0.6850745692334398,
+     "halvedJump": {
+      "from": 14.950000000000003,
+      "to": 14.975000000000001,
+      "mm": 0.021839535562980017,
+      "share": 0.03130586934599557
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.12413543359517831,
+       "from": 39.2,
+       "to": 40
+      },
+      "left": {
+       "mm": 0.12036509716768506,
+       "from": -7.200000000000003,
+       "to": -6.399999999999999
+      },
+      "right": {
+       "mm": 0.12036509716768506,
+       "from": 6.399999999999999,
+       "to": 7.200000000000003
+      },
+      "front": {
+       "mm": 0.10402527634951397,
+       "from": -36.8,
+       "to": -36
+      },
+      "back": {
+       "mm": 0.10402527634951397,
+       "from": 36,
+       "to": 36.8
+      },
+      "largestMove": {
+       "mm": 0.053269453428821834,
+       "from": -20,
+       "to": -19.2
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "y",
+     "unit": "mm",
+     "range": [
+      -25,
+      25
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.9906298831529057e-11,
+     "largestJump": {
+      "from": 10.5,
+      "to": 11,
+      "mm": 0.42463554496084305
+     },
+     "medianJumpMm": 0.4166811462299175,
+     "halvedJump": {
+      "from": 10.53125,
+      "to": 10.546875,
+      "mm": 0.013285176612280843,
+      "share": 0.03128606818231835
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.08705716464127278,
+       "from": -25,
+       "to": -24.5
+      },
+      "left": {
+       "mm": 0.03941474152444613,
+       "from": 24.5,
+       "to": 25
+      },
+      "right": {
+       "mm": 0.03941474152443902,
+       "from": 24.5,
+       "to": 25
+      },
+      "front": {
+       "mm": 0.08506792279109021,
+       "from": 9,
+       "to": 9.5
+      },
+      "back": {
+       "mm": 0.08506792279103692,
+       "from": -9.5,
+       "to": -9
+      },
+      "largestMove": {
+       "mm": 0.04902160740561712,
+       "from": -5,
+       "to": -4.5
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "width",
+     "unit": "mm",
+     "range": [
+      10,
+      50
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 7.701506099522248e-10,
+     "largestJump": {
+      "from": 47.6,
+      "to": 48,
+      "mm": 0.15679565975477
+     },
+     "medianJumpMm": 0.15459845719876025,
+     "halvedJump": {
+      "from": 47.775,
+      "to": 47.787499999999994,
+      "mm": 0.004900079694762503,
+      "share": 0.031251373299658144
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0
+      },
+      "left": {
+       "mm": 0.058844146084787496,
+       "from": 47.2,
+       "to": 47.6
+      },
+      "right": {
+       "mm": 0.05884414608484434,
+       "from": 47.2,
+       "to": 47.6
+      },
+      "front": {
+       "mm": 0.05854086781851109,
+       "from": 19.2,
+       "to": 19.6
+      },
+      "back": {
+       "mm": 0.0585408678184649,
+       "from": 19.2,
+       "to": 19.6
+      },
+      "largestMove": {
+       "mm": 0.03306294219659378,
+       "from": 40,
+       "to": 40.4
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "softness",
+     "unit": "mm",
+     "range": [
+      1,
+      12
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.983924715266767e-11,
+     "largestJump": {
+      "from": 1,
+      "to": 1.11,
+      "mm": 0.09986876554588707
+     },
+     "medianJumpMm": 0.05316654412928027,
+     "halvedJump": {
+      "from": 1,
+      "to": 1.0034375,
+      "mm": 0.0031503459976850415,
+      "share": 0.031544857698651944
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0
+      },
+      "left": {
+       "mm": 0.018878901581366847,
+       "from": 1,
+       "to": 1.11
+      },
+      "right": {
+       "mm": 0.018878901581402374,
+       "from": 1,
+       "to": 1.11
+      },
+      "front": {
+       "mm": 0.02257350212489584,
+       "from": 1,
+       "to": 1.11
+      },
+      "back": {
+       "mm": 0.02257350212491005,
+       "from": 1,
+       "to": 1.11
+      },
+      "largestMove": {
+       "mm": 0.0015901701658780354,
+       "from": 1,
+       "to": 1.11
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "spread",
+     "unit": "",
+     "range": [
+      -1,
+      1
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 3.5771385853422544e-11,
+     "largestJump": {
+      "from": -0.9,
+      "to": -0.88,
+      "mm": 0.04808432488991127
+     },
+     "medianJumpMm": 0.043868386396327216,
+     "halvedJump": null,
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0
+      },
+      "left": {
+       "mm": 0.04808337969153342,
+       "from": -0.9,
+       "to": -0.88
+      },
+      "right": {
+       "mm": 0.048083379691469474,
+       "from": -0.9,
+       "to": -0.88
+      },
+      "front": {
+       "mm": 0.04215970059309271,
+       "from": 0.1399999999999999,
+       "to": 0.15999999999999992
+      },
+      "back": {
+       "mm": 0.042159700593099814,
+       "from": 0.1399999999999999,
+       "to": 0.15999999999999992
+      },
+      "largestMove": {
+       "mm": 0.004658911334747273,
+       "from": 0.6399999999999999,
+       "to": 0.6599999999999999
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "volumeRatio",
+     "unit": "",
+     "range": [
+      0.5,
+      1.2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.647827010044296e-7,
+     "largestJump": {
+      "from": 0.843,
+      "to": 0.85,
+      "mm": 0.25326101526621947
+     },
+     "medianJumpMm": 0.19559438744387472,
+     "halvedJump": {
+      "from": 0.843,
+      "to": 0.8432187499999999,
+      "mm": 0.00792944185224497,
+      "share": 0.03130936612533835
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0
+      },
+      "left": {
+       "mm": 0.13307935616096245,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "right": {
+       "mm": 0.13307935616096245,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "front": {
+       "mm": 0.23063036288860062,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "back": {
+       "mm": 0.23063036288860062,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "largestMove": {
+       "mm": 0.0676355714363428,
+       "from": 0.5,
+       "to": 0.507
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "stopGap",
+     "unit": "mm",
+     "range": [
+      0,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 4.729550084903167e-11,
+     "largestJump": {
+      "from": 0.4,
+      "to": 0.8,
+      "mm": 0.727795036629271
+     },
+     "medianJumpMm": 1.8115636580594483e-8,
+     "halvedJump": {
+      "from": 0.7875000000000001,
+      "to": 0.8,
+      "mm": 0.023145796080579675,
+      "share": 0.03180262974556369
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0
+      },
+      "left": {
+       "mm": 0.4008775217755911,
+       "from": 0.4,
+       "to": 0.8
+      },
+      "right": {
+       "mm": 0.08323421248971385,
+       "from": 1.2,
+       "to": 1.6
+      },
+      "front": {
+       "mm": 0.1390424260844405,
+       "from": 1.2,
+       "to": 1.6
+      },
+      "back": {
+       "mm": 0.13904242608443695,
+       "from": 1.2,
+       "to": 1.6
+      },
+      "largestMove": {
+       "mm": 0.017439042098271074,
+       "from": 1.2,
+       "to": 1.6
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, pad 30%, centre",
+     "scalar": "phase",
+     "unit": "",
+     "range": [
+      0,
+      2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.97141738676055e-7,
+     "largestJump": {
+      "from": 0.98,
+      "to": 1,
+      "mm": 0.188370542187714
+     },
+     "medianJumpMm": 0.18686258444405465,
+     "halvedJump": {
+      "from": 0.999375,
+      "to": 1,
+      "mm": 0.005889502112806777,
+      "share": 0.031265515533409685
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.18000000000000327,
+       "from": 0.12,
+       "to": 0.14
+      },
+      "left": {
+       "mm": 0.09028478480637858,
+       "from": 0.98,
+       "to": 1
+      },
+      "right": {
+       "mm": 0.09028478480639279,
+       "from": 0.98,
+       "to": 1
+      },
+      "front": {
+       "mm": 0.126148977180776,
+       "from": 0.98,
+       "to": 1
+      },
+      "back": {
+       "mm": 0.12614897718081863,
+       "from": 0.98,
+       "to": 1
+      },
+      "largestMove": {
+       "mm": 0.1873904008885514,
+       "from": 0.72,
+       "to": 0.74
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "compression",
+     "unit": "",
+     "range": [
+      0,
+      0.5
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.25920884409237e-7,
+     "largestJump": {
+      "from": 0.045,
+      "to": 0.05,
+      "mm": 0.34342194234055895
+     },
+     "medianJumpMm": 0.16329321203969716,
+     "halvedJump": {
+      "from": 0.049843750000000006,
+      "to": 0.05,
+      "mm": 0.010860016383391796,
+      "share": 0.03162295428584559
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.1500000014211409,
+       "from": 0.045,
+       "to": 0.05
+      },
+      "left": {
+       "mm": 0.060629449765116306,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "right": {
+       "mm": 0.12859595860472695,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "front": {
+       "mm": 0.08820080534047747,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "back": {
+       "mm": 0.08820080534044195,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "largestMove": {
+       "mm": 0.2831021614357607,
+       "from": 0.045,
+       "to": 0.05
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "tilt",
+     "unit": "°",
+     "range": [
+      -15,
+      15
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.1612932837579137e-11,
+     "largestJump": {
+      "from": -15,
+      "to": -14.7,
+      "mm": 0.13063905305465087
+     },
+     "medianJumpMm": 0.11483644544052217,
+     "halvedJump": {
+      "from": -15,
+      "to": -14.990625,
+      "mm": 0.004094758677913351,
+      "share": 0.03134406276047003
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 5.604086084076698e-10,
+       "from": -15,
+       "to": -14.7
+      },
+      "left": {
+       "mm": 0.02196141716804334,
+       "from": -15,
+       "to": -14.7
+      },
+      "right": {
+       "mm": 0.037801789601473956,
+       "from": 14.7,
+       "to": 15
+      },
+      "front": {
+       "mm": 0.009758058870652064,
+       "from": -15,
+       "to": -14.7
+      },
+      "back": {
+       "mm": 0.009758058870644959,
+       "from": -15,
+       "to": -14.7
+      },
+      "largestMove": {
+       "mm": 0.06409997200013784,
+       "from": -12.9,
+       "to": -12.6
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "x",
+     "unit": "mm",
+     "range": [
+      -40,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.57382984001498e-7,
+     "largestJump": {
+      "from": -21.6,
+      "to": -20.8,
+      "mm": 0.8630887154750244
+     },
+     "medianJumpMm": 0.8287540018841064,
+     "halvedJump": {
+      "from": -21.075000000000003,
+      "to": -21.05,
+      "mm": 0.027012944594728503,
+      "share": 0.031297993022491546
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.12826838988111788,
+       "from": 39.2,
+       "to": 40
+      },
+      "left": {
+       "mm": 0.10148950343437235,
+       "from": -13.600000000000001,
+       "to": -12.8
+      },
+      "right": {
+       "mm": 0.1562227717893947,
+       "from": 33.599999999999994,
+       "to": 34.400000000000006
+      },
+      "front": {
+       "mm": 0.10857994988696618,
+       "from": 39.2,
+       "to": 40
+      },
+      "back": {
+       "mm": 0.10857994988696262,
+       "from": 39.2,
+       "to": 40
+      },
+      "largestMove": {
+       "mm": 0.16106029477148098,
+       "from": 31.200000000000003,
+       "to": 32
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "y",
+     "unit": "mm",
+     "range": [
+      -25,
+      25
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 7.738254481637341e-12,
+     "largestJump": {
+      "from": -25,
+      "to": -24.5,
+      "mm": 0.0072049208612128615
+     },
+     "medianJumpMm": 0.0007866593586537897,
+     "halvedJump": null,
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": -13,
+       "to": -12.5
+      },
+      "left": {
+       "mm": 0.0007052799740208116,
+       "from": 24.5,
+       "to": 25
+      },
+      "right": {
+       "mm": 0.0010543644531963992,
+       "from": 24.5,
+       "to": 25
+      },
+      "front": {
+       "mm": 0.006208629701461632,
+       "from": 24.5,
+       "to": 25
+      },
+      "back": {
+       "mm": 0.006208629701500712,
+       "from": -25,
+       "to": -24.5
+      },
+      "largestMove": {
+       "mm": 0.0009030875357680657,
+       "from": -25,
+       "to": -24.5
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "width",
+     "unit": "mm",
+     "range": [
+      6,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 7.475131624801179e-11,
+     "largestJump": {
+      "from": 20.28,
+      "to": 20.619999999999997,
+      "mm": 0.18001319660866022
+     },
+     "medianJumpMm": 0.17617082899218742,
+     "halvedJump": {
+      "from": 20.3225,
+      "to": 20.333125000000003,
+      "mm": 0.005625935974371956,
+      "share": 0.031252908566489504
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 3.552713678800501e-15,
+       "from": 7.7,
+       "to": 8.04
+      },
+      "left": {
+       "mm": 0.025199845941038745,
+       "from": 38.98,
+       "to": 39.32
+      },
+      "right": {
+       "mm": 0.06206390274115137,
+       "from": 21.98,
+       "to": 22.32
+      },
+      "front": {
+       "mm": 0.03392555562298227,
+       "from": 6,
+       "to": 6.34
+      },
+      "back": {
+       "mm": 0.03392555562296096,
+       "from": 6,
+       "to": 6.34
+      },
+      "largestMove": {
+       "mm": 0.0475146142107743,
+       "from": 28.1,
+       "to": 28.44
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "softness",
+     "unit": "mm",
+     "range": [
+      1,
+      12
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.965094753586527e-11,
+     "largestJump": {
+      "from": 1,
+      "to": 1.11,
+      "mm": 0.1546470695169213
+     },
+     "medianJumpMm": 0.08984376843157624,
+     "halvedJump": {
+      "from": 1,
+      "to": 1.0034375,
+      "mm": 0.004852080115003312,
+      "share": 0.03137518305493919
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 3.552713678800501e-15,
+       "from": 1.11,
+       "to": 1.22
+      },
+      "left": {
+       "mm": 0.008980411566035684,
+       "from": 1,
+       "to": 1.11
+      },
+      "right": {
+       "mm": 0.027729670140068663,
+       "from": 1.33,
+       "to": 1.44
+      },
+      "front": {
+       "mm": 0.01623908633157356,
+       "from": 1,
+       "to": 1.11
+      },
+      "back": {
+       "mm": 0.016239086331580666,
+       "from": 1,
+       "to": 1.11
+      },
+      "largestMove": {
+       "mm": 0.008409530870508775,
+       "from": 3.53,
+       "to": 3.64
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "spread",
+     "unit": "",
+     "range": [
+      -1,
+      1
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 7.671641100159832e-12,
+     "largestJump": {
+      "from": 0.98,
+      "to": 1,
+      "mm": 0.0547878234961496
+     },
+     "medianJumpMm": 0.0434891135331788,
+     "halvedJump": {
+      "from": 0.999375,
+      "to": 1,
+      "mm": 0.0017147762436937443,
+      "share": 0.03129849178648712
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 3.552713678800501e-15,
+       "from": -0.88,
+       "to": -0.86
+      },
+      "left": {
+       "mm": 0.029861282614191964,
+       "from": -0.72,
+       "to": -0.7
+      },
+      "right": {
+       "mm": 0.03634190445470864,
+       "from": -0.19999999999999996,
+       "to": -0.18000000000000005
+      },
+      "front": {
+       "mm": 0.05334957556510389,
+       "from": 0.98,
+       "to": 1
+      },
+      "back": {
+       "mm": 0.053349575565110996,
+       "from": 0.98,
+       "to": 1
+      },
+      "largestMove": {
+       "mm": 0.016340031618943485,
+       "from": 0.98,
+       "to": 1
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "volumeRatio",
+     "unit": "",
+     "range": [
+      0.5,
+      1.2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.995277855916584e-7,
+     "largestJump": {
+      "from": 0.836,
+      "to": 0.843,
+      "mm": 0.2519814519177547
+     },
+     "medianJumpMm": 0.167184449423652,
+     "halvedJump": {
+      "from": 0.836,
+      "to": 0.83621875,
+      "mm": 0.007893884808515534,
+      "share": 0.031327245511276976
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 3.552713678800501e-15,
+       "from": 0.514,
+       "to": 0.521
+      },
+      "left": {
+       "mm": 0.13884034739911755,
+       "from": 0.535,
+       "to": 0.542
+      },
+      "right": {
+       "mm": 0.1767675463668894,
+       "from": 0.836,
+       "to": 0.843
+      },
+      "front": {
+       "mm": 0.19828328820651464,
+       "from": 0.836,
+       "to": 0.843
+      },
+      "back": {
+       "mm": 0.19828328820651464,
+       "from": 0.836,
+       "to": 0.843
+      },
+      "largestMove": {
+       "mm": 0.04224231302073811,
+       "from": 1.193,
+       "to": 1.2
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "stopGap",
+     "unit": "mm",
+     "range": [
+      0,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.1892473672503456e-7,
+     "largestJump": {
+      "from": 0,
+      "to": 0.4,
+      "mm": 0.6662835566175981
+     },
+     "medianJumpMm": 4.705438794934303e-10,
+     "halvedJump": {
+      "from": 0.3875,
+      "to": 0.4,
+      "mm": 0.021439700034763573,
+      "share": 0.03217804164881787
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 3.552713678800501e-15,
+       "from": 3.2,
+       "to": 3.6
+      },
+      "left": {
+       "mm": 0.3785984411233443,
+       "from": 0,
+       "to": 0.4
+      },
+      "right": {
+       "mm": 0.11983327752966488,
+       "from": 0.8,
+       "to": 1.2
+      },
+      "front": {
+       "mm": 0.1298643468451317,
+       "from": 0.8,
+       "to": 1.2
+      },
+      "back": {
+       "mm": 0.12986434684512815,
+       "from": 0.8,
+       "to": 1.2
+      },
+      "largestMove": {
+       "mm": 0.023599768384693576,
+       "from": 0.8,
+       "to": 1.2
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, bar 35%, 8°, x 8, sliding, left stop 5",
+     "scalar": "phase",
+     "unit": "",
+     "range": [
+      0,
+      2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.862644367863993e-7,
+     "largestJump": {
+      "from": 0.98,
+      "to": 1,
+      "mm": 0.27672408306390184
+     },
+     "medianJumpMm": 0.25437084493815804,
+     "halvedJump": {
+      "from": 0.999375,
+      "to": 1,
+      "mm": 0.008668730193151515,
+      "share": 0.031326258622563434
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.21000000028465848,
+       "from": 0.98,
+       "to": 1
+      },
+      "left": {
+       "mm": 0.05521503846657083,
+       "from": 0.98,
+       "to": 1
+      },
+      "right": {
+       "mm": 0.14327683686153136,
+       "from": 0.98,
+       "to": 1
+      },
+      "front": {
+       "mm": 0.1090414106099793,
+       "from": 0.98,
+       "to": 1
+      },
+      "back": {
+       "mm": 0.1090414106099864,
+       "from": 0.98,
+       "to": 1
+      },
+      "largestMove": {
+       "mm": 0.25166062787856447,
+       "from": 0.98,
+       "to": 1
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "compression",
+     "unit": "",
+     "range": [
+      0,
+      0.5
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 7.554274761290003e-7,
+     "largestJump": {
+      "from": 0.495,
+      "to": 0.5,
+      "mm": 1.6977990682431492
+     },
+     "medianJumpMm": 0.45577911473265065,
+     "halvedJump": {
+      "from": 0.49984375000000003,
+      "to": 0.5,
+      "mm": 0.05402756231773635,
+      "share": 0.031822118016381684
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.15000000087869836,
+       "from": 0.045,
+       "to": 0.05
+      },
+      "left": {
+       "mm": 0.12312653923807204,
+       "from": 0.175,
+       "to": 0.18
+      },
+      "right": {
+       "mm": 0.49391958320601503,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "front": {
+       "mm": 1.0817552978038663,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "back": {
+       "mm": 0.25158725483886357,
+       "from": 0.045,
+       "to": 0.05
+      },
+      "largestMove": {
+       "mm": 1.0394860140299471,
+       "from": 0.495,
+       "to": 0.5
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "tilt",
+     "unit": "°",
+     "range": [
+      -15,
+      15
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.800147360294886e-7,
+     "largestJump": {
+      "from": 14.7,
+      "to": 15,
+      "mm": 0.44911842823701953
+     },
+     "medianJumpMm": 0.24529955286070068,
+     "halvedJump": {
+      "from": 14.990625,
+      "to": 15,
+      "mm": 0.014311357665501968,
+      "share": 0.03186544297832561
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 5.604121611213486e-10,
+       "from": -15,
+       "to": -14.7
+      },
+      "left": {
+       "mm": 0.005987055061538626,
+       "from": 14.100000000000001,
+       "to": 14.399999999999999
+      },
+      "right": {
+       "mm": 0.14909141149600913,
+       "from": 14.7,
+       "to": 15
+      },
+      "front": {
+       "mm": 0.2487213347828714,
+       "from": 14.7,
+       "to": 15
+      },
+      "back": {
+       "mm": 0.0000924861731093074,
+       "from": 6.600000000000001,
+       "to": 6.899999999999999
+      },
+      "largestMove": {
+       "mm": 0.22598017966883432,
+       "from": -9.9,
+       "to": -9.6
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "x",
+     "unit": "mm",
+     "range": [
+      -40,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.59332591143891e-7,
+     "largestJump": {
+      "from": -36.8,
+      "to": -36,
+      "mm": 1.0551920697856427
+     },
+     "medianJumpMm": 0.43127873962537244,
+     "halvedJump": {
+      "from": -36.599999999999994,
+      "to": -36.574999999999996,
+      "mm": 0.03307097428034825,
+      "share": 0.03134118917996272
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": -34.4,
+       "to": -33.6
+      },
+      "left": {
+       "mm": 0.11522313051453636,
+       "from": 27.200000000000003,
+       "to": 28
+      },
+      "right": {
+       "mm": 0.3069888619269747,
+       "from": -31.2,
+       "to": -30.4
+      },
+      "front": {
+       "mm": 0.1856512386116833,
+       "from": -2.3999999999999986,
+       "to": -1.6000000000000014
+      },
+      "back": {
+       "mm": 0.051423789224930516,
+       "from": 39.2,
+       "to": 40
+      },
+      "largestMove": {
+       "mm": 0.12332048800506534,
+       "from": -3.200000000000003,
+       "to": -2.3999999999999986
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "y",
+     "unit": "mm",
+     "range": [
+      -25,
+      25
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.95876980880439e-7,
+     "largestJump": {
+      "from": 24.5,
+      "to": 25,
+      "mm": 0.055799174201359145
+     },
+     "medianJumpMm": 0.0023128944939869904,
+     "halvedJump": {
+      "from": 24.984375,
+      "to": 25,
+      "mm": 0.0019527542157854547,
+      "share": 0.03499611318150816
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": -20,
+       "to": -19.5
+      },
+      "left": {
+       "mm": 0.00021271828622815292,
+       "from": 24.5,
+       "to": 25
+      },
+      "right": {
+       "mm": 0.011774807121383901,
+       "from": 24.5,
+       "to": 25
+      },
+      "front": {
+       "mm": 0.016636014980527136,
+       "from": 24.5,
+       "to": 25
+      },
+      "back": {
+       "mm": 0.000027016838757276673,
+       "from": -25,
+       "to": -24.5
+      },
+      "largestMove": {
+       "mm": 0.0006854064501933266,
+       "from": -20.5,
+       "to": -20
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "width",
+     "unit": "mm",
+     "range": [
+      60,
+      140
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.970504200040864e-7,
+     "largestJump": {
+      "from": 60.8,
+      "to": 61.6,
+      "mm": 0.35200914583308063
+     },
+     "medianJumpMm": 0.029110633245825263,
+     "halvedJump": {
+      "from": 61.175000000000004,
+      "to": 61.2,
+      "mm": 0.01100255542171936,
+      "share": 0.03125644760075827
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": 71.2,
+       "to": 72
+      },
+      "left": {
+       "mm": 0.007216629907070171,
+       "from": 60,
+       "to": 60.8
+      },
+      "right": {
+       "mm": 0.09473816970626814,
+       "from": 60,
+       "to": 60.8
+      },
+      "front": {
+       "mm": 0.109725403840649,
+       "from": 60,
+       "to": 60.8
+      },
+      "back": {
+       "mm": 0.0007206615184394138,
+       "from": 60,
+       "to": 60.8
+      },
+      "largestMove": {
+       "mm": 0.08775287709063662,
+       "from": 64.8,
+       "to": 65.6
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "softness",
+     "unit": "mm",
+     "range": [
+      1,
+      12
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.985497761988427e-7,
+     "largestJump": {
+      "from": 1,
+      "to": 1.11,
+      "mm": 0.006699261080943384
+     },
+     "medianJumpMm": 0.002864323356432476,
+     "halvedJump": null,
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": 4.96,
+       "to": 5.07
+      },
+      "left": {
+       "mm": 0.000003704703097184847,
+       "from": 1,
+       "to": 1.11
+      },
+      "right": {
+       "mm": 0.004899816808880075,
+       "from": 1,
+       "to": 1.11
+      },
+      "front": {
+       "mm": 0.0020320110417699766,
+       "from": 1,
+       "to": 1.11
+      },
+      "back": {
+       "mm": 0.000002348522915696094,
+       "from": 1,
+       "to": 1.11
+      },
+      "largestMove": {
+       "mm": 0.0005168418190297785,
+       "from": 1,
+       "to": 1.11
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "spread",
+     "unit": "",
+     "range": [
+      -1,
+      1
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.881419682500336e-7,
+     "largestJump": {
+      "from": -0.6599999999999999,
+      "to": -0.64,
+      "mm": 0.16944121327910416
+     },
+     "medianJumpMm": 0.12564010593101196,
+     "halvedJump": {
+      "from": -0.6599999999999999,
+      "to": -0.6593749999999999,
+      "mm": 0.0053165146863351255,
+      "share": 0.03137675057589291
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": -0.7,
+       "to": -0.6799999999999999
+      },
+      "left": {
+       "mm": 0.016017850338982953,
+       "from": 0.98,
+       "to": 1
+      },
+      "right": {
+       "mm": 0.16635953967748662,
+       "from": -0.6599999999999999,
+       "to": -0.64
+      },
+      "front": {
+       "mm": 0.09299203752579643,
+       "from": 0.98,
+       "to": 1
+      },
+      "back": {
+       "mm": 0.004715578742391813,
+       "from": -1,
+       "to": -0.98
+      },
+      "largestMove": {
+       "mm": 0.13557489224379182,
+       "from": -0.6599999999999999,
+       "to": -0.64
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "volumeRatio",
+     "unit": "",
+     "range": [
+      0.5,
+      1.2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.761035452664601e-7,
+     "largestJump": {
+      "from": 1.193,
+      "to": 1.2,
+      "mm": 0.6925183060748819
+     },
+     "medianJumpMm": 0.2732860618519391,
+     "halvedJump": {
+      "from": 1.19978125,
+      "to": 1.2,
+      "mm": 0.02182638886175694,
+      "share": 0.03151741790836769
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "left": {
+       "mm": 0.16086619600397256,
+       "from": 0.71,
+       "to": 0.717
+      },
+      "right": {
+       "mm": 0.2903060564731419,
+       "from": 1.144,
+       "to": 1.1509999999999998
+      },
+      "front": {
+       "mm": 0.47159558096413434,
+       "from": 1.13,
+       "to": 1.137
+      },
+      "back": {
+       "mm": 0.2726425247310935,
+       "from": 0.71,
+       "to": 0.717
+      },
+      "largestMove": {
+       "mm": 0.4652282740072238,
+       "from": 1.137,
+       "to": 1.144
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "stopGap",
+     "unit": "mm",
+     "range": [
+      0,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 6.615021197475812e-7,
+     "largestJump": {
+      "from": 1.6,
+      "to": 2,
+      "mm": 1.5924787489526202
+     },
+     "medianJumpMm": 0.000025902560291930328,
+     "halvedJump": {
+      "from": 1.6750000000000003,
+      "to": 1.6875000000000002,
+      "mm": 0.05029244024103198,
+      "share": 0.03158123163282996
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 7.105427357601002e-15,
+       "from": 3.6,
+       "to": 4
+      },
+      "left": {
+       "mm": 0.4017374492767942,
+       "from": 0.8,
+       "to": 1.2
+      },
+      "right": {
+       "mm": 0.18925772728107404,
+       "from": 2.8,
+       "to": 3.2
+      },
+      "front": {
+       "mm": 0.2791267860672022,
+       "from": 2.8,
+       "to": 3.2
+      },
+      "back": {
+       "mm": 0.00024103440381395558,
+       "from": 4,
+       "to": 4.4
+      },
+      "largestMove": {
+       "mm": 0.19748430329231859,
+       "from": 0,
+       "to": 0.4
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "block, plate 30%, 5°, spread 0.3, stops left 4 and back 6",
+     "scalar": "phase",
+     "unit": "",
+     "range": [
+      0,
+      2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.42251446364628e-7,
+     "largestJump": {
+      "from": 0.98,
+      "to": 1,
+      "mm": 0.553037821855529
+     },
+     "medianJumpMm": 0.28350928579702944,
+     "halvedJump": {
+      "from": 0.999375,
+      "to": 1,
+      "mm": 0.017593452690007998,
+      "share": 0.03181238605160709
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.18000000017584838,
+       "from": 0.98,
+       "to": 1
+      },
+      "left": {
+       "mm": 0.12261981517239207,
+       "from": 0.54,
+       "to": 0.56
+      },
+      "right": {
+       "mm": 0.3426261904760466,
+       "from": 0.98,
+       "to": 1
+      },
+      "front": {
+       "mm": 0.535461334013938,
+       "from": 0.98,
+       "to": 1
+      },
+      "back": {
+       "mm": 0.1981708807263587,
+       "from": 1.54,
+       "to": 1.56
+      },
+      "largestMove": {
+       "mm": 0.3956821213784423,
+       "from": 0.98,
+       "to": 1
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "compression",
+     "unit": "",
+     "range": [
+      0,
+      0.5
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.971151377323849e-7,
+     "largestJump": {
+      "from": 0.495,
+      "to": 0.5,
+      "mm": 0.16580824826025378
+     },
+     "medianJumpMm": 0.15192056989185035,
+     "halvedJump": {
+      "from": 0.49984375000000003,
+      "to": 0.5,
+      "mm": 0.005191094114461366,
+      "share": 0.03130781591946734
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.14959038541912228,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "left": {
+       "mm": 0.0794960402936411,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "right": {
+       "mm": 0.7086092386119844,
+       "from": 0.395,
+       "to": 0.4
+      },
+      "front": {
+       "mm": 0.1156400640446833,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "back": {
+       "mm": 0.10587515096858624,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "largestMove": {
+       "mm": 0.15008527028777063,
+       "from": 0.125,
+       "to": 0.13
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "tilt",
+     "unit": "°",
+     "range": [
+      -15,
+      15
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.914193355164969e-7,
+     "largestJump": {
+      "from": -15,
+      "to": -14.7,
+      "mm": 0.15591470798737783
+     },
+     "medianJumpMm": 0.12430625232092511,
+     "halvedJump": {
+      "from": -15,
+      "to": -14.990625,
+      "mm": 0.004883328680709902,
+      "share": 0.03132051327130238
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.0029251856802225973,
+       "from": -15,
+       "to": -14.7
+      },
+      "left": {
+       "mm": 0.040846794529755925,
+       "from": -15,
+       "to": -14.7
+      },
+      "right": {
+       "mm": 0.09399394722098364,
+       "from": -15,
+       "to": -14.7
+      },
+      "front": {
+       "mm": 0.04421367341272742,
+       "from": -15,
+       "to": -14.7
+      },
+      "back": {
+       "mm": 0.04418289770282158,
+       "from": -15,
+       "to": -14.7
+      },
+      "largestMove": {
+       "mm": 0.11460168108012248,
+       "from": -15,
+       "to": -14.7
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "x",
+     "unit": "mm",
+     "range": [
+      -40,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.69230529168641e-7,
+     "largestJump": {
+      "from": 3.200000000000003,
+      "to": 4,
+      "mm": 0.654216091903454
+     },
+     "medianJumpMm": 0.5618079264753717,
+     "halvedJump": {
+      "from": 3.700000000000001,
+      "to": 3.725000000000001,
+      "mm": 0.020470880673499,
+      "share": 0.03129070184430742
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 2.3874756866221603,
+       "from": 39.2,
+       "to": 40
+      },
+      "left": {
+       "mm": 0.10867665588856568,
+       "from": -6.399999999999999,
+       "to": -5.600000000000001
+      },
+      "right": {
+       "mm": 0.1988701491028566,
+       "from": 12,
+       "to": 12.799999999999997
+      },
+      "front": {
+       "mm": 0.083702423462654,
+       "from": 12,
+       "to": 12.799999999999997
+      },
+      "back": {
+       "mm": 0.0854669562605892,
+       "from": 16.799999999999997,
+       "to": 17.6
+      },
+      "largestMove": {
+       "mm": 0.31659983812329084,
+       "from": 20,
+       "to": 20.799999999999997
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "y",
+     "unit": "mm",
+     "range": [
+      -25,
+      25
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.982950466280727e-7,
+     "largestJump": {
+      "from": 21,
+      "to": 21.5,
+      "mm": 0.2816202811585916
+     },
+     "medianJumpMm": 0.2624803137964326,
+     "halvedJump": {
+      "from": 21.21875,
+      "to": 21.234375,
+      "mm": 0.008803660670827138,
+      "share": 0.031260748105955645
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 1.7820894008180055,
+       "from": 16,
+       "to": 16.5
+      },
+      "left": {
+       "mm": 0.017742661892100386,
+       "from": -22.5,
+       "to": -22
+      },
+      "right": {
+       "mm": 0.09436832337221901,
+       "from": -25,
+       "to": -24.5
+      },
+      "front": {
+       "mm": 0.0351528334622202,
+       "from": -25,
+       "to": -24.5
+      },
+      "back": {
+       "mm": 0.035152833462145594,
+       "from": 24.5,
+       "to": 25
+      },
+      "largestMove": {
+       "mm": 0.1483285534367189,
+       "from": 24.5,
+       "to": 25
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "width",
+     "unit": "mm",
+     "range": [
+      10,
+      50
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.78332637124879e-7,
+     "largestJump": {
+      "from": 43.2,
+      "to": 43.6,
+      "mm": 0.16314194136178398
+     },
+     "medianJumpMm": 0.16026904817349766,
+     "halvedJump": {
+      "from": 43.28750000000001,
+      "to": 43.300000000000004,
+      "mm": 0.0050987522501366915,
+      "share": 0.03125347294249543
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.001430367751702022,
+       "from": 16.8,
+       "to": 17.2
+      },
+      "left": {
+       "mm": 0.02901091378235776,
+       "from": 49.6,
+       "to": 50
+      },
+      "right": {
+       "mm": 0.05892186364063434,
+       "from": 22.8,
+       "to": 23.2
+      },
+      "front": {
+       "mm": 0.026345041317743068,
+       "from": 27.2,
+       "to": 27.6
+      },
+      "back": {
+       "mm": 0.023768416558432648,
+       "from": 15.6,
+       "to": 16
+      },
+      "largestMove": {
+       "mm": 0.08050969147576659,
+       "from": 14.4,
+       "to": 14.8
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "softness",
+     "unit": "mm",
+     "range": [
+      1,
+      12
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.1324274851176597e-12,
+     "largestJump": {
+      "from": 1,
+      "to": 1.11,
+      "mm": 0.10140066921877156
+     },
+     "medianJumpMm": 0.05376708399418127,
+     "halvedJump": {
+      "from": 1,
+      "to": 1.0034375,
+      "mm": 0.003200023777922413,
+      "share": 0.03155821162302562
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.0005006571295602669,
+       "from": 1,
+       "to": 1.11
+      },
+      "left": {
+       "mm": 0.006131926463645243,
+       "from": 1,
+       "to": 1.11
+      },
+      "right": {
+       "mm": 0.018726520706562333,
+       "from": 1,
+       "to": 1.11
+      },
+      "front": {
+       "mm": 0.009589896209892146,
+       "from": 1,
+       "to": 1.11
+      },
+      "back": {
+       "mm": 0.007507645587537581,
+       "from": 1,
+       "to": 1.11
+      },
+      "largestMove": {
+       "mm": 0.007928175458182807,
+       "from": 1,
+       "to": 1.11
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "spread",
+     "unit": "",
+     "range": [
+      -1,
+      1
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.880984919163893e-13,
+     "largestJump": {
+      "from": 0.98,
+      "to": 1,
+      "mm": 0.017488726328007593
+     },
+     "medianJumpMm": 0.01634179063676972,
+     "halvedJump": null,
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.0006047178036361345,
+       "from": 0.98,
+       "to": 1
+      },
+      "left": {
+       "mm": 0.01715171403290583,
+       "from": -1,
+       "to": -0.98
+      },
+      "right": {
+       "mm": 0.03023950790422525,
+       "from": -0.18000000000000005,
+       "to": -0.16000000000000003
+      },
+      "front": {
+       "mm": 0.01484862923607011,
+       "from": 0.6200000000000001,
+       "to": 0.6399999999999999
+      },
+      "back": {
+       "mm": 0.013426989216466012,
+       "from": 0.52,
+       "to": 0.54
+      },
+      "largestMove": {
+       "mm": 0.0004224057122153013,
+       "from": -0.18000000000000005,
+       "to": -0.16000000000000003
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "volumeRatio",
+     "unit": "",
+     "range": [
+      0.5,
+      1.2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.867188094896505e-7,
+     "largestJump": {
+      "from": 0.941,
+      "to": 0.948,
+      "mm": 0.23953013603368525
+     },
+     "medianJumpMm": 0.15389370725801785,
+     "halvedJump": {
+      "from": 0.941,
+      "to": 0.94121875,
+      "mm": 0.007489707285413062,
+      "share": 0.03126832977859529
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.02513660615663227,
+       "from": 0.5,
+       "to": 0.507
+      },
+      "left": {
+       "mm": 0.1409139572427236,
+       "from": 0.8779999999999999,
+       "to": 0.885
+      },
+      "right": {
+       "mm": 1.5691562531341816,
+       "from": 1.067,
+       "to": 1.0739999999999998
+      },
+      "front": {
+       "mm": 0.19021845523193548,
+       "from": 0.941,
+       "to": 0.948
+      },
+      "back": {
+       "mm": 0.21047782508713553,
+       "from": 0.941,
+       "to": 0.948
+      },
+      "largestMove": {
+       "mm": 0.20097098656163048,
+       "from": 0.5,
+       "to": 0.507
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "stopGap",
+     "unit": "mm",
+     "range": [
+      0,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.5745446058090806e-7,
+     "largestJump": {
+      "from": 0,
+      "to": 0.4,
+      "mm": 0.5401801662496676
+     },
+     "medianJumpMm": 2.1301118897261437e-12,
+     "halvedJump": {
+      "from": 0.1875,
+      "to": 0.2,
+      "mm": 0.021465975731745017,
+      "share": 0.03973854849351057
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.007457703459294862,
+       "from": 0.4,
+       "to": 0.8
+      },
+      "left": {
+       "mm": 0.18697501872367184,
+       "from": 0,
+       "to": 0.4
+      },
+      "right": {
+       "mm": 0.2735558684421546,
+       "from": 0.4,
+       "to": 0.8
+      },
+      "front": {
+       "mm": 0.09667743290716047,
+       "from": 0.4,
+       "to": 0.8
+      },
+      "back": {
+       "mm": 0.10774835828597773,
+       "from": 0.4,
+       "to": 0.8
+      },
+      "largestMove": {
+       "mm": 0.01751214836474624,
+       "from": 0,
+       "to": 0.4
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, pad 30%, x 10, y 5",
+     "scalar": "phase",
+     "unit": "",
+     "range": [
+      0,
+      2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.643537441344051e-7,
+     "largestJump": {
+      "from": 0.98,
+      "to": 1,
+      "mm": 0.18313529385196908
+     },
+     "medianJumpMm": 0.18011808291572956,
+     "halvedJump": {
+      "from": 0.999375,
+      "to": 1,
+      "mm": 0.005724550409709625,
+      "share": 0.03125858642156035
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.1501394363345554,
+       "from": 0.98,
+       "to": 1
+      },
+      "left": {
+       "mm": 0.044426368952997564,
+       "from": 0.98,
+       "to": 1
+      },
+      "right": {
+       "mm": 0.22589939126323522,
+       "from": 0.98,
+       "to": 1
+      },
+      "front": {
+       "mm": 0.08366678849304066,
+       "from": 0.98,
+       "to": 1
+      },
+      "back": {
+       "mm": 0.08683402658392936,
+       "from": 0.98,
+       "to": 1
+      },
+      "largestMove": {
+       "mm": 0.18009214216892788,
+       "from": 1.56,
+       "to": 1.58
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "compression",
+     "unit": "",
+     "range": [
+      0,
+      0.5
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 7.876493013370123e-7,
+     "largestJump": {
+      "from": 0.045,
+      "to": 0.05,
+      "mm": 0.3923029120939754
+     },
+     "medianJumpMm": 0.18210617406390311,
+     "halvedJump": {
+      "from": 0.049843750000000006,
+      "to": 0.05,
+      "mm": 0.012328989351534987,
+      "share": 0.03142721853816268
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.15000000000000568,
+       "from": 0.38,
+       "to": 0.385
+      },
+      "left": {
+       "mm": 0.17538369808108456,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "right": {
+       "mm": 0.7668047752481861,
+       "from": 0.43,
+       "to": 0.435
+      },
+      "front": {
+       "mm": 0.21195899017021702,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "back": {
+       "mm": 0.2119589901701957,
+       "from": 0.495,
+       "to": 0.5
+      },
+      "largestMove": {
+       "mm": 0.3350780342554307,
+       "from": 0.045,
+       "to": 0.05
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "tilt",
+     "unit": "°",
+     "range": [
+      -15,
+      15
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.623425722971035e-7,
+     "largestJump": {
+      "from": -12,
+      "to": -11.7,
+      "mm": 0.21228338495848836
+     },
+     "medianJumpMm": 0.19245079109502958,
+     "halvedJump": {
+      "from": -11.737499999999999,
+      "to": -11.728124999999999,
+      "mm": 0.006634109591189942,
+      "share": 0.03125119562459978
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.00019930415039937088,
+       "from": -10.8,
+       "to": -10.5
+      },
+      "left": {
+       "mm": 0.07411401526573513,
+       "from": -6.6,
+       "to": -6.300000000000001
+      },
+      "right": {
+       "mm": 0.20113729373222355,
+       "from": -15,
+       "to": -14.7
+      },
+      "front": {
+       "mm": 0.11272807136522545,
+       "from": -15,
+       "to": -14.7
+      },
+      "back": {
+       "mm": 0.11272807136521479,
+       "from": -15,
+       "to": -14.7
+      },
+      "largestMove": {
+       "mm": 0.1634472827664446,
+       "from": -9.6,
+       "to": -9.3
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "x",
+     "unit": "mm",
+     "range": [
+      -40,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 9.584970483977884e-7,
+     "largestJump": {
+      "from": 35.2,
+      "to": 36,
+      "mm": 0.7719883082513018
+     },
+     "medianJumpMm": 0.06665956899477765,
+     "halvedJump": {
+      "from": 35.55,
+      "to": 35.575,
+      "mm": 0.024159346561179507,
+      "share": 0.031294964318701865
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 1.694330341888211,
+       "from": 39.2,
+       "to": 40
+      },
+      "left": {
+       "mm": 0.1018318973627288,
+       "from": 31.200000000000003,
+       "to": 32
+      },
+      "right": {
+       "mm": 0.21975208077384423,
+       "from": 39.2,
+       "to": 40
+      },
+      "front": {
+       "mm": 0.08819351628043037,
+       "from": 38.400000000000006,
+       "to": 39.2
+      },
+      "back": {
+       "mm": 0.08819351628043037,
+       "from": 38.400000000000006,
+       "to": 39.2
+      },
+      "largestMove": {
+       "mm": 0.14331172941951564,
+       "from": 38.400000000000006,
+       "to": 39.2
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "y",
+     "unit": "mm",
+     "range": [
+      -25,
+      25
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.0436096431476471e-12,
+     "largestJump": {
+      "from": 24.5,
+      "to": 25,
+      "mm": 0.0018748388953515988
+     },
+     "medianJumpMm": 0.00020646016056579184,
+     "halvedJump": null,
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 1.7032083543094299,
+       "from": 19.5,
+       "to": 20
+      },
+      "left": {
+       "mm": 0.00007703813026438411,
+       "from": -21.5,
+       "to": -21
+      },
+      "right": {
+       "mm": 0.0020042191154958644,
+       "from": 24.5,
+       "to": 25
+      },
+      "front": {
+       "mm": 0.0014868002904258049,
+       "from": 24.5,
+       "to": 25
+      },
+      "back": {
+       "mm": 0.001486800290361856,
+       "from": -25,
+       "to": -24.5
+      },
+      "largestMove": {
+       "mm": 0.000028847434942136374,
+       "from": -25,
+       "to": -24.5
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "width",
+     "unit": "mm",
+     "range": [
+      60,
+      140
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.1657341758564144e-12,
+     "largestJump": {
+      "from": 60,
+      "to": 60.8,
+      "mm": 0.22960370891735207
+     },
+     "medianJumpMm": 0.0026211619584843083,
+     "halvedJump": {
+      "from": 60,
+      "to": 60.025,
+      "mm": 0.007257361732380564,
+      "share": 0.031608207753268114
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.0000046860195332953936,
+       "from": 60,
+       "to": 60.8
+      },
+      "left": {
+       "mm": 0.022313085746162642,
+       "from": 60,
+       "to": 60.8
+      },
+      "right": {
+       "mm": 0.028547854858074206,
+       "from": 60,
+       "to": 60.8
+      },
+      "front": {
+       "mm": 0.014590586912760273,
+       "from": 60,
+       "to": 60.8
+      },
+      "back": {
+       "mm": 0.014590586912770931,
+       "from": 60,
+       "to": 60.8
+      },
+      "largestMove": {
+       "mm": 0.0006373153829848377,
+       "from": 60,
+       "to": 60.8
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "softness",
+     "unit": "mm",
+     "range": [
+      1,
+      12
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.27675647831893e-12,
+     "largestJump": {
+      "from": 1,
+      "to": 1.11,
+      "mm": 0.0005570840818396221
+     },
+     "medianJumpMm": 0.00026971055275051256,
+     "halvedJump": null,
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 6.99283582150656e-8,
+       "from": 1,
+       "to": 1.11
+      },
+      "left": {
+       "mm": 0.0002125318423153999,
+       "from": 1,
+       "to": 1.11
+      },
+      "right": {
+       "mm": 0.0003222520835057807,
+       "from": 1,
+       "to": 1.11
+      },
+      "front": {
+       "mm": 0.00016027411908581257,
+       "from": 1,
+       "to": 1.11
+      },
+      "back": {
+       "mm": 0.000160274119068049,
+       "from": 1,
+       "to": 1.11
+      },
+      "largestMove": {
+       "mm": 0.000041260618761640444,
+       "from": 1,
+       "to": 1.11
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "spread",
+     "unit": "",
+     "range": [
+      -1,
+      1
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 1.176836406102666e-12,
+     "largestJump": {
+      "from": -0.76,
+      "to": -0.74,
+      "mm": 0.01375013589100638
+     },
+     "medianJumpMm": 0.012875044384625648,
+     "halvedJump": null,
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.0000031324827922674103,
+       "from": -0.040000000000000036,
+       "to": -0.020000000000000018
+      },
+      "left": {
+       "mm": 0.013741054592692592,
+       "from": -0.76,
+       "to": -0.74
+      },
+      "right": {
+       "mm": 0.011888883512539916,
+       "from": -1,
+       "to": -0.98
+      },
+      "front": {
+       "mm": 0.012201309165998708,
+       "from": 0.5,
+       "to": 0.52
+      },
+      "back": {
+       "mm": 0.012201309165995156,
+       "from": 0.5,
+       "to": 0.52
+      },
+      "largestMove": {
+       "mm": 0.001190326550204901,
+       "from": -1,
+       "to": -0.98
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "volumeRatio",
+     "unit": "",
+     "range": [
+      0.5,
+      1.2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.837902187863733e-7,
+     "largestJump": {
+      "from": 0.843,
+      "to": 0.85,
+      "mm": 0.17859839685503173
+     },
+     "medianJumpMm": 0.1464073282552293,
+     "halvedJump": {
+      "from": 0.843,
+      "to": 0.8432187499999999,
+      "mm": 0.0055911888114314285,
+      "share": 0.03130592944778667
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.00026243005383363993,
+       "from": 0.5,
+       "to": 0.507
+      },
+      "left": {
+       "mm": 0.18620834378980788,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "right": {
+       "mm": 1.2681437379168834,
+       "from": 1.081,
+       "to": 1.088
+      },
+      "front": {
+       "mm": 0.15751542290780662,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "back": {
+       "mm": 0.15751542290779952,
+       "from": 0.843,
+       "to": 0.85
+      },
+      "largestMove": {
+       "mm": 0.032310828956607196,
+       "from": 1.193,
+       "to": 1.2
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "stopGap",
+     "unit": "mm",
+     "range": [
+      0,
+      40
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 2.5419052418484966e-7,
+     "largestJump": {
+      "from": 0,
+      "to": 0.4,
+      "mm": 0.7199185407947849
+     },
+     "medianJumpMm": 3.403614294066117e-11,
+     "halvedJump": {
+      "from": 0.375,
+      "to": 0.3875,
+      "mm": 0.02610869473095877,
+      "share": 0.03626617909039398
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.00008074781689515476,
+       "from": 0,
+       "to": 0.4
+      },
+      "left": {
+       "mm": 0.22496777502049525,
+       "from": 0.4,
+       "to": 0.8
+      },
+      "right": {
+       "mm": 0.2665265896742848,
+       "from": 0.4,
+       "to": 0.8
+      },
+      "front": {
+       "mm": 0.22424604179374086,
+       "from": 0,
+       "to": 0.4
+      },
+      "back": {
+       "mm": 0.22424604179371244,
+       "from": 0,
+       "to": 0.4
+      },
+      "largestMove": {
+       "mm": 0.047926890702667535,
+       "from": 0,
+       "to": 0.4
+      }
+     },
+     "failures": 0
+    },
+    {
+     "setup": "pear, plate 25%, −4°, sliding, 90% volume",
+     "scalar": "phase",
+     "unit": "",
+     "range": [
+      0,
+      2
+     ],
+     "values": 101,
+     "builds": 202,
+     "audited": 21,
+     "outcomes": {
+      "ok": 101
+     },
+     "boundKinds": {},
+     "codes": {},
+     "pattern": ".....................................................................................................",
+     "mismatches": 0,
+     "volumeDriftPct": 8.206885837580558e-7,
+     "largestJump": {
+      "from": 0.98,
+      "to": 1,
+      "mm": 0.2083946320391297
+     },
+     "medianJumpMm": 0.20057842989513705,
+     "halvedJump": {
+      "from": 0.999375,
+      "to": 1,
+      "mm": 0.0065182596860920905,
+      "share": 0.03127844331838727
+     },
+     "outputJumps": {
+      "heightAtPress": {
+       "mm": 0.1495427836812695,
+       "from": 0.98,
+       "to": 1
+      },
+      "left": {
+       "mm": 0.08403399865174777,
+       "from": 0.98,
+       "to": 1
+      },
+      "right": {
+       "mm": 0.1672379694274695,
+       "from": 0.98,
+       "to": 1
+      },
+      "front": {
+       "mm": 0.07364737751297312,
+       "from": 0.98,
+       "to": 1
+      },
+      "back": {
+       "mm": 0.0736473775129518,
+       "from": 0.98,
+       "to": 1
+      },
+      "largestMove": {
+       "mm": 0.19362442575281058,
+       "from": 0.98,
+       "to": 1
+      }
+     },
+     "failures": 0
+    }
+   ]
+  },
+  "extremes": {
+   "requests": 360,
+   "outcomes": {
+    "ok": 360
+   },
+   "codes": {},
+   "boundKinds": {},
+   "skipped": 0,
+   "auditedPoses": 360,
+   "worstVolumeDriftPct": 9.760208863340836e-7,
+   "deepestFacetMm": 0.07524422606621783,
+   "deepestFacetByCoreMm": 0.08183955243631758,
+   "largestBulgeDifferenceToCoreMm": {
+    "mm": 0.9021981594600028,
+    "source": "extremes tilt × volumeRatio"
+   },
+   "byPress": {
+    "bar": {
+     "ok": 120
+    },
+    "broad": {
+     "ok": 120
+    },
+    "pad": {
+     "ok": 120
+    }
+   },
+   "byBase": {
+    "pinned": {
+     "ok": 360
+    }
+   },
+   "byStops": {
+    "0": {
+     "ok": 288
+    },
+    "1": {
+     "ok": 72
+    }
+   },
+   "byFixture": {
+    "pear level 0": {
+     "ok": 180
+    },
+    "rounded-block level 0": {
+     "ok": 180
+    }
+   }
+  },
+  "mixed": {
+   "requests": 480,
+   "seed": 20240611,
+   "outcomes": {
+    "ok": 479,
+    "numerical-failure": 1
+   },
+   "codes": {
+    "check-inverted-faces": 1
+   },
+   "boundKinds": {},
+   "skipped": 0,
+   "auditedPoses": 479,
+   "worstVolumeDriftPct": 0.000010980987008579746,
+   "deepestFacetMm": 0.08648611841908149,
+   "deepestFacetByCoreMm": 0.09251361580152206,
+   "largestBulgeDifferenceToCoreMm": {
+    "mm": 7.235219431703882,
+    "source": "mixed #126, seed 20240611"
+   },
+   "byPress": {
+    "bar": {
+     "ok": 160
+    },
+    "broad": {
+     "ok": 159,
+     "numerical-failure": 1
+    },
+    "pad": {
+     "ok": 160
+    }
+   },
+   "byBase": {
+    "pinned": {
+     "ok": 234,
+     "numerical-failure": 1
+    },
+    "slide": {
+     "ok": 245
+    }
+   },
+   "byStops": {
+    "0": {
+     "ok": 114
+    },
+    "1": {
+     "ok": 209
+    },
+    "2": {
+     "ok": 112,
+     "numerical-failure": 1
+    },
+    "3": {
+     "ok": 40
+    },
+    "4": {
+     "ok": 4
+    }
+   },
+   "byFixture": {
+    "pear level 0": {
+     "ok": 199,
+     "numerical-failure": 1
+    },
+    "pear level 1": {
+     "ok": 40
+    },
+    "rounded-block level 0": {
+     "ok": 200
+    },
+    "rounded-block level 1": {
+     "ok": 40
+    }
+   }
+  }
+ },
+ "crashes": [],
+ "suspicious": {
+  "outline reaches more than 20 mm past the rest sample": {
+   "count": 20,
+   "worst": [
+    {
+     "kind": "outline reaches more than 20 mm past the rest sample",
+     "value": 40.16593275471979,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.5,
+      "press": {
+       "type": "broad",
+       "tiltDeg": 5
+      },
+      "spread": 0.3,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 4
+       },
+       "back": {
+        "enabled": true,
+        "gap": 6
+       }
+      }
+     },
+     "source": "sweep of compression"
+    },
+    {
+     "kind": "outline reaches more than 20 mm past the rest sample",
+     "value": 37.97485621518659,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.25772626500111073,
+      "press": {
+       "type": "broad",
+       "x": -26.19844015687704,
+       "y": -7.501664920710027,
+       "tiltDeg": 13.331212524790317,
+       "width": 101.85097925364971,
+       "softness": 2.2915694024413824
+      },
+      "spread": 0.46156490221619606,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 8.755414192564785
+       },
+       "right": {
+        "enabled": true,
+        "gap": 0.13524687383323908
+       },
+       "front": {
+        "enabled": true,
+        "gap": 17.27995936293155
+       }
+      }
+     },
+     "source": "mixed #126, seed 20240611"
+    },
+    {
+     "kind": "outline reaches more than 20 mm past the rest sample",
+     "value": 35.185081807491834,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.475,
+      "press": {
+       "type": "broad",
+       "tiltDeg": 5
+      },
+      "spread": 0.3,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 4
+       },
+       "back": {
+        "enabled": true,
+        "gap": 6
+       }
+      }
+     },
+     "source": "sweep of compression"
+    },
+    {
+     "kind": "outline reaches more than 20 mm past the rest sample",
+     "value": 30.94052000762882,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.45,
+      "press": {
+       "type": "broad",
+       "tiltDeg": 5
+      },
+      "spread": 0.3,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 4
+       },
+       "back": {
+        "enabled": true,
+        "gap": 6
+       }
+      }
+     },
+     "source": "sweep of compression"
+    },
+    {
+     "kind": "outline reaches more than 20 mm past the rest sample",
+     "value": 29.897871610124653,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.5,
+      "press": {
+       "type": "broad"
+      },
+      "spread": -1
+     },
+     "source": "extremes compression × spread"
+    }
+   ]
+  },
+  "a point moves more than 30 mm": {
+   "count": 5,
+   "worst": [
+    {
+     "kind": "a point moves more than 30 mm",
+     "value": 41.45600981678045,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.25772626500111073,
+      "press": {
+       "type": "broad",
+       "x": -26.19844015687704,
+       "y": -7.501664920710027,
+       "tiltDeg": 13.331212524790317,
+       "width": 101.85097925364971,
+       "softness": 2.2915694024413824
+      },
+      "spread": 0.46156490221619606,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 8.755414192564785
+       },
+       "right": {
+        "enabled": true,
+        "gap": 0.13524687383323908
+       },
+       "front": {
+        "enabled": true,
+        "gap": 17.27995936293155
+       }
+      }
+     },
+     "source": "mixed #126, seed 20240611"
+    },
+    {
+     "kind": "a point moves more than 30 mm",
+     "value": 41.14970290153345,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.5,
+      "press": {
+       "type": "broad",
+       "tiltDeg": 5
+      },
+      "spread": 0.3,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 4
+       },
+       "back": {
+        "enabled": true,
+        "gap": 6
+       }
+      }
+     },
+     "source": "sweep of compression"
+    },
+    {
+     "kind": "a point moves more than 30 mm",
+     "value": 36.173910735049034,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.475,
+      "press": {
+       "type": "broad",
+       "tiltDeg": 5
+      },
+      "spread": 0.3,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 4
+       },
+       "back": {
+        "enabled": true,
+        "gap": 6
+       }
+      }
+     },
+     "source": "sweep of compression"
+    },
+    {
+     "kind": "a point moves more than 30 mm",
+     "value": 31.970453760114562,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.45,
+      "press": {
+       "type": "broad",
+       "tiltDeg": 5
+      },
+      "spread": 0.3,
+      "stops": {
+       "left": {
+        "enabled": true,
+        "gap": 4
+       },
+       "back": {
+        "enabled": true,
+        "gap": 6
+       }
+      }
+     },
+     "source": "sweep of compression"
+    },
+    {
+     "kind": "a point moves more than 30 mm",
+     "value": 30.549336166725315,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.5,
+      "press": {
+       "type": "broad",
+       "tiltDeg": 15
+      }
+     },
+     "source": "extremes compression × tilt"
+    }
+   ]
+  },
+  "surface under the press centre hangs clear of the press that indents it": {
+   "count": 155,
+   "worst": [
+    {
+     "kind": "surface under the press centre hangs clear of the press that indents it",
+     "value": -0.9482091821334429,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "pad",
+       "x": 10,
+       "y": 5
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.5
+      }
+     },
+     "source": "sweep of volumeRatio"
+    },
+    {
+     "kind": "surface under the press centre hangs clear of the press that indents it",
+     "value": -0.8286112682069415,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "pad",
+       "x": 10,
+       "y": 5
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.535
+      }
+     },
+     "source": "sweep of volumeRatio"
+    },
+    {
+     "kind": "surface under the press centre hangs clear of the press that indents it",
+     "value": -0.7587285453043187,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "pad",
+       "x": 10,
+       "y": 5
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.5700000000000001
+      }
+     },
+     "source": "sweep of volumeRatio"
+    },
+    {
+     "kind": "surface under the press centre hangs clear of the press that indents it",
+     "value": -0.7059248962105684,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "pad",
+       "x": 10,
+       "y": 5
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.605
+      }
+     },
+     "source": "sweep of volumeRatio"
+    },
+    {
+     "kind": "surface under the press centre hangs clear of the press that indents it",
+     "value": -0.6539601751141788,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "pad",
+       "x": 10,
+       "y": 5
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.64
+      }
+     },
+     "source": "sweep of volumeRatio"
+    }
+   ]
+  },
+  "no material left under the press centre": {
+   "count": 9,
+   "worst": [
+    {
+     "kind": "no material left under the press centre",
+     "value": 0,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.25,
+      "press": {
+       "type": "broad",
+       "x": -40,
+       "tiltDeg": -4
+      },
+      "base": "slide",
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.9
+      }
+     },
+     "source": "sweep of x"
+    },
+    {
+     "kind": "no material left under the press centre",
+     "value": 0,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "broad",
+       "x": -40
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.5
+      }
+     },
+     "source": "extremes x × volumeRatio"
+    },
+    {
+     "kind": "no material left under the press centre",
+     "value": 0,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "broad",
+       "x": -40
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.5
+      }
+     },
+     "source": "extremes x × volumeRatio"
+    },
+    {
+     "kind": "no material left under the press centre",
+     "value": 0,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "broad",
+       "y": -25
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.5
+      }
+     },
+     "source": "extremes y × volumeRatio"
+    },
+    {
+     "kind": "no material left under the press centre",
+     "value": 0,
+     "unit": "mm",
+     "fixture": {
+      "kind": "pear",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.20517390070017427,
+      "press": {
+       "type": "pad",
+       "x": -30.795964784920216,
+       "y": -23.489149753004313,
+       "width": 48.28523440286517,
+       "softness": 9.331593260867521
+      },
+      "spread": -0.8271905756555498,
+      "base": "slide",
+      "stops": {
+       "front": {
+        "enabled": true,
+        "gap": 4.777139304205775
+       }
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.7081728540011681
+      }
+     },
+     "source": "mixed #5, seed 20240611"
+    }
+   ]
+  },
+  "thinner than 2 mm inside the outline": {
+   "count": 2,
+   "worst": [
+    {
+     "kind": "thinner than 2 mm inside the outline",
+     "value": 0.009566279772311503,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0,
+      "press": {
+       "type": "broad"
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.5
+      }
+     },
+     "source": "extremes compression × volumeRatio"
+    },
+    {
+     "kind": "thinner than 2 mm inside the outline",
+     "value": 0.31477623778342334,
+     "unit": "mm",
+     "fixture": {
+      "kind": "rounded-block",
+      "level": 0
+     },
+     "request": {
+      "compression": 0.3,
+      "press": {
+       "type": "bar",
+       "x": 40
+      },
+      "volume": {
+       "mode": "compressible",
+       "targetRatio": 0.5
+      }
+     },
+     "source": "extremes x × volumeRatio"
+    }
+   ]
+  }
+ },
+ "failures": {
+  "total": 14,
+  "byKind": {
+   "numerical-failure": 14
+  },
+  "byCode": {
+   "volume-not-reached": 4,
+   "check-min-thickness": 1,
+   "check-press-facets": 4,
+   "check-inverted-faces": 5
+  },
+  "stored": "reports/failures.json",
+  "first": {
+   "id": "nf-694798567a",
+   "source": "case 3",
+   "kind": "numerical-failure",
+   "code": "volume-not-reached",
+   "fixture": {
+    "kind": "rounded-block",
+    "level": 0
+   },
+   "parameters": {
+    "compression": 0.15363204895691263,
+    "press": {
+     "type": "broad"
+    },
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    }
+   },
+   "request": {
+    "schema": "smcs.request/1",
+    "model": "localized",
+    "compression": 0.15363204895691263,
+    "press": {
+     "type": "broad",
+     "x": 0,
+     "y": 0,
+     "tiltDeg": 0,
+     "width": 100,
+     "softness": 4
+    },
+    "spread": 0,
+    "base": "pinned",
+    "stops": {
+     "left": {
+      "enabled": true,
+      "gap": 2
+     },
+     "right": {
+      "enabled": true,
+      "gap": 2
+     },
+     "front": {
+      "enabled": true,
+      "gap": 2
+     },
+     "back": {
+      "enabled": true,
+      "gap": 2
+     }
+    },
+    "volume": {
+     "mode": "preserve",
+     "targetRatio": 1
+    },
+    "recovery": {
+     "mode": "reversible",
+     "set": 0
+    },
+    "phase": 1,
+    "minThickness": 1
+   },
+   "witnesses": [],
+   "expected": "a verified shape, or an infeasible result with a bound",
+   "observed": "The flow model reached at most 111745 mm³ for the target of 115160 mm³; this is a limit of the model, not a proof",
+   "reproduce": "node scripts/verify.mjs --repro nf-694798567a"
+  },
+  "violations": []
+ },
+ "knownFailures": {
+  "total": 7,
+  "states": {
+   "open": 6,
+   "no longer accepted, still a numerical failure": 1
+  },
+  "file": "reports/known-failures.json"
+ }
+}

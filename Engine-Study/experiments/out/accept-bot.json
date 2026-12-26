@@ -1,0 +1,15 @@
+{
+ "product": "bot",
+ "n": 40,
+ "status": {
+  "unverified": 7,
+  "valid": 33
+ },
+ "accepted": 40,
+ "contradicted": [],
+ "worst": {
+  "crossings": 0,
+  "nonmanifold": 0,
+  "inconsistent": 0
+ }
+}

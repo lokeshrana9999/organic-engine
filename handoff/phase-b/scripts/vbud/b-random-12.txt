@@ -1,0 +1,12 @@
+{"name":"random12","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":0.0402,"base":0,"checker":true,"pairs":0,"failed":[],"growth":2.42}
+{"name":"random12","o":0.88,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":0.0369,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"random13","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":false,"pairs":40,"failed":["self-crossing:fail:self-crossing:R1P0+R1P5","penetration:fail:undeclared-contact:R1P0+R1P5"],"growth":10.71}
+{"name":"random13","o":0.468,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random14","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":44,"who":["9-10:4","9-19:4","10-11:4","11-12:4","12-13:4"],"gap":0,"base":0,"checker":true,"pairs":0,"failed":[],"growth":6.98}
+{"name":"random14","o":0.648,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random15","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":3.15}
+{"name":"random15","o":0.142,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":1.89}
+{"name":"random16","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":9.42}
+{"name":"random16","o":0.605,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.02}
+{"name":"random17","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":2.47}
+{"name":"random17","o":0.844,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.08}

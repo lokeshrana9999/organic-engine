@@ -1,0 +1,16 @@
+{
+ "product": "duct",
+ "n": 300,
+ "status": {
+  "ok": 145,
+  "infeasible": 143,
+  "numerical-failure": 2,
+  "unverified": 10
+ },
+ "accepted": 145,
+ "contradicted": [],
+ "worst": {
+  "crossings": 0,
+  "nonmanifold": 0
+ }
+}

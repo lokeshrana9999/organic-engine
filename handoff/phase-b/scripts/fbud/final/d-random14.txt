@@ -1,0 +1,9 @@
+random14 opening 0 solver ok bare: own mesh 0 gap 0.0406 checker true
+random14 project mesh, edge 0.9 true 0 
+random14 project mesh, edge 0.6 true 0 
+random14 project mesh, edge 0.45 true 0 
+random14 project mesh, edge 0.3 true 0 
+random14 project mesh, edge 0.22 true 0 
+random14 own mesh 60 110 crossings 0 gap 0.0406  
+random14 own mesh 120 220 crossings 0 gap 0.0404  
+random14 own mesh 200 400 crossings 0 gap 0.0396  

@@ -1,0 +1,43 @@
+# leaf 18 round f/r 0.65 R 2.68 lean 63 roll -0.43 thick 0.58 w 1.90 declared 1.10; exact normal turns 4.235,1.414,0.141,0.014 deg over .03,.01,.001,.0001 f; least bend radius 0.41 f; smooth
+R leaf 18 round 0.65 kept 1 CREASE tri 1720 edge 0.715 turn 99 min 0.439 off 1e-12 - said 55.0 facets 68.7 exact 44.3 length 0.819
+R leaf 18 round 0.65 zig 1 CREASE tri 1716 edge 0.715 turn 80 min 0.446 off 1e-12 blend-too-wide said 74.1 facets 74.1 exact 46.1 length 0.663
+R leaf 18 round 0.65 cut 1 CREASE tri 1800 edge 0.715 turn 80 min 0.021 off 1e-12 blend-too-wide said 46.6 facets 71.0 exact 48.9 length 0.235
+R leaf 18 round 0.65 rough 1 CREASE tri 3222 edge 0.715 turn 84 min 0.229 off 1e-12 blend-too-wide said 55.3 facets 68.4 exact 43.2 length 0.791
+R leaf 18 round 0.65 grid 1 CREASE tri 340 edge 0.715 turn 176 min 0.135 off 1e-12 self-touching+self-crossing+turned-triangle+folded-surface+blend-too-wide said 56.9 facets 56.9 exact 41.0 length 0.731
+R leaf 18 round 0.65 long 1 CREASE tri 460 edge 0.715 turn 180 min 0.039 off 1e-12 self-touching+self-crossing+turned-triangle+folded-surface said 58.7 facets 86.3 exact 131.4 length 0.650
+R leaf 18 round 0.65 kept 0.7 CREASE tri 2650 edge 0.501 turn 106 min 0.317 off 1e-12 blend-too-wide said 66.3 facets 72.0 exact 47.8 length 0.452
+R leaf 18 round 0.65 zig 0.7 CREASE tri 2666 edge 0.501 turn 102 min 0.375 off 1e-12 blend-too-wide said 14.5 facets 15.7 exact 12.3 length 0.475
+R leaf 18 round 0.65 cut 0.7 CREASE tri 2780 edge 0.501 turn 102 min 0.013 off 1e-12 blend-too-wide said 19.8 facets 35.5 exact 25.3 length 0.057
+R leaf 18 round 0.65 rough 0.7 OTHER tri 3678 edge 0.501 turn 87 min 0.216 off 1e-12 blend-too-wide join:fail join-unresolved 56.08@2.21,-2.11,0.45|blend-too-wide 1.32@0.59,2.59,1.09
+R leaf 18 round 0.65 grid 0.7 CREASE tri 600 edge 0.501 turn 180 min 0.031 off 1e-12 self-touching+self-crossing+turned-triangle+folded-surface said 28.6 facets 32.6 exact 22.7 length 0.500
+R leaf 18 round 0.65 long 0.7 CREASE tri 552 edge 0.501 turn 180 min 0.045 off 1e-12 self-touching+self-crossing+turned-triangle+folded-surface said 18.5 facets 26.9 exact 18.6 length 0.541
+R leaf 18 round 0.65 kept 0.5 CREASE tri 3084 edge 0.358 turn 93 min 0.194 off 1e-12 blend-too-wide said 29.2 facets 52.0 exact 28.3 length 0.405
+R leaf 18 round 0.65 zig 0.5 CREASE tri 3066 edge 0.358 turn 69 min 0.269 off 1e-12 blend-too-wide said 14.8 facets 25.0 exact 10.0 length 0.408
+R leaf 18 round 0.65 cut 0.5 CREASE tri 3228 edge 0.358 turn 69 min 0.001 off 1e-12 blend-too-wide said 29.7 facets 5.3 exact 2.0 length 0.001
+R leaf 18 round 0.65 rough 0.5 CREASE tri 4108 edge 0.358 turn 59 min 0.179 off 1e-12 blend-too-wide said 10.9 facets 20.9 exact 14.3 length 0.179
+R leaf 18 round 0.65 grid 0.5 CREASE tri 980 edge 0.358 turn 180 min 0.019 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface said 36.7 facets 21.3 exact 19.5 length 0.357
+R leaf 18 round 0.65 long 0.5 CREASE tri 644 edge 0.358 turn 178 min 0.039 off 9e-13 self-crossing+self-touching+turned-triangle+folded-surface said 18.9 facets 35.6 exact 24.7 length 0.541
+R leaf 18 round 0.65 kept 0.35 OTHER tri 3530 edge 0.250 turn 75 min 0.101 off 1e-12 blend-too-wide join:fail join-unresolved 46.22@2.75,-2.09,0.63|blend-too-wide 1.32@0.47,2.60,1.32
+R leaf 18 round 0.65 zig 0.35 CREASE tri 3514 edge 0.250 turn 93 min 0.175 off 1e-12 blend-too-wide said 9.8 facets 9.8 exact 8.8 length 0.274
+R leaf 18 round 0.65 cut 0.35 CREASE tri 3738 edge 0.250 turn 93 min 0.004 off 1e-12 blend-too-wide said 9.8 facets 9.8 exact 8.8 length 0.274
+R leaf 18 round 0.65 rough 0.35 OTHER tri 4564 edge 0.250 turn 70 min 0.110 off 1e-12 blend-too-wide join:fail join-unresolved 32.32@2.70,2.15,2.60|blend-too-wide 1.35@0.46,2.61,1.27
+R leaf 18 round 0.65 grid 0.35 CREASE tri 1600 edge 0.250 turn 180 min 0.007 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface said 21.3 facets 21.3 exact 16.8 length 0.386
+R leaf 18 round 0.65 long 0.35 CREASE tri 736 edge 0.250 turn 179 min 0.041 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface said 25.4 facets 34.0 exact 23.9 length 0.250
+R leaf 18 round 0.65 kept 0.25 OTHER tri 4016 edge 0.179 turn 83 min 0.089 off 1e-12 blend-too-wide join:fail join-unresolved 21.69@2.30,1.41,2.69|blend-too-wide 1.36@0.55,2.59,1.04
+R leaf 18 round 0.65 zig 0.25 OTHER tri 3960 edge 0.179 turn 88 min 0.113 off 1e-12 self-crossing+blend-too-wide self-crossing:fail self-crossing 3.00@7.81,-2.39,2.98; join:fail join-unresolved 27.49@2.49,2.16,2.11|blend-too-wide 1.25@0.55,2.59,1.03
+R leaf 18 round 0.65 cut 0.25 OTHER tri 4256 edge 0.179 turn 88 min 0.002 off 1e-12 self-crossing+blend-too-wide self-crossing:fail self-crossing 3.00@7.81,-2.39,2.98; join:fail join-unresolved 27.49@2.49,2.16,2.11|blend-too-wide 1.35@0.55,2.59,1.03
+R leaf 18 round 0.65 rough 0.25 OTHER tri 5040 edge 0.179 turn 70 min 0.079 off 1e-12 blend-too-wide join:fail join-unresolved 27.13@2.44,2.19,2.21|blend-too-wide 1.34@0.57,2.59,1.03
+R leaf 18 round 0.65 grid 0.25 OTHER tri 2520 edge 0.179 turn 180 min 0.003 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface+blend-too-wide self-crossing:fail self-crossing 1186.00@2.25,2.17,2.02|self-touching 62.00@2.97,1.76,2.06; fold:fail turned-triangle 179.93@2.91,-1.89,0.87|folded-surface 179.34@2.68,1.70,1.86; join:fail join-unresolved 41.48@2.70,2.19,2.23|blend-too-wide 1.25@0.79,2.53,0.83
+R leaf 18 round 0.65 long 0.25 CREASE tri 828 edge 0.179 turn 180 min 0.038 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface said 27.9 facets 33.8 exact 23.4 length 0.179
+R leaf 18 round 0.65 kept 0.18 OTHER tri 4658 edge 0.129 turn 73 min 0.056 off 1e-12 blend-too-wide join:fail join-unresolved 46.63@2.56,2.20,2.38|blend-too-wide 1.31@0.61,2.58,1.01
+R leaf 18 round 0.65 zig 0.18 OTHER tri 4590 edge 0.129 turn 77 min 0.090 off 1e-12 blend-too-wide join:fail join-unresolved 40.00@2.69,-2.11,0.41|blend-too-wide 1.31@0.61,2.58,1.01
+R leaf 18 round 0.65 cut 0.18 CREASE tri 5016 edge 0.129 turn 77 min 0.002 off 1e-12 blend-too-wide said 21.5 facets 9.8 exact 7.9 length 0.083
+R leaf 18 round 0.65 rough 0.18 OTHER tri 5760 edge 0.129 turn 60 min 0.052 off 1e-12 blend-too-wide join:fail join-unresolved 36.75@2.48,2.18,2.39|blend-too-wide 1.35@0.57,2.59,1.00
+R leaf 18 round 0.65 grid 0.18 CREASE tri 3492 edge 0.129 turn 180 min 0.001 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface+blend-too-wide said 14.3 facets 8.3 exact 7.6 length 0.128
+R leaf 18 round 0.65 long 0.18 CREASE tri 1152 edge 0.129 turn 179 min 0.020 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface said 35.1 facets 57.1 exact 36.8 length 0.129
+R leaf 18 round 0.65 kept 0.12 OTHER tri 5690 edge 0.086 turn 70 min 0.041 off 1e-12 blend-too-wide join:fail join-unresolved 48.10@2.65,2.11,2.61|blend-too-wide 1.33@0.59,2.59,1.00
+R leaf 18 round 0.65 zig 0.12 OTHER tri 5626 edge 0.086 turn 72 min 0.057 off 1e-12 blend-too-wide join:fail join-unresolved 22.58@2.67,2.21,2.47|blend-too-wide 1.30@0.59,2.59,1.00
+R leaf 18 round 0.65 cut 0.12 OTHER tri 6250 edge 0.086 turn 72 min 0.001 off 1e-12 blend-too-wide join:fail join-unresolved 22.58@2.67,2.21,2.47|blend-too-wide 1.33@0.59,2.59,1.00
+R leaf 18 round 0.65 rough 0.12 OTHER tri 6918 edge 0.086 turn 63 min 0.027 off 1e-12 blend-too-wide join:fail join-unresolved 46.20@2.70,2.15,2.61|blend-too-wide 1.34@0.58,2.59,1.00
+R leaf 18 round 0.65 grid 0.12 OTHER tri 5220 edge 0.086 turn 180 min 0.000 off 1e-12 self-crossing+self-touching+turned-triangle+folded-surface self-crossing:fail self-crossing 886.00@2.23,2.19,2.12|self-touching 3.00@2.17,2.14,1.84; fold:fail turned-triangle 179.66@2.05,2.18,1.83|folded-surface 180.00@2.22,-2.09,0.09; join:unresolved join-unresolved 16.96@2.79,2.15,2.66
+R leaf 18 round 0.65 long 0.12 CREASE tri 1728 edge 0.086 turn 179 min 0.005 off 1e-12 self-crossing+turned-triangle+folded-surface said 19.4 facets 27.6 exact 25.4 length 0.086

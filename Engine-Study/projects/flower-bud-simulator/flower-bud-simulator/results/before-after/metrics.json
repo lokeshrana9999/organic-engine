@@ -1,0 +1,95 @@
+{
+  "generatedBy": "node scripts/tip-metrics.mjs <snapshot> --label <name> --out <this file>",
+  "before": {
+    "opening": 0,
+    "petals": 21,
+    "triangles": 30864,
+    "apexHeightMm": 40.916,
+    "raySpacingMm": 0.02,
+    "outerRingHole": {
+      "areaMm2": 5.419,
+      "equivalentDiameterMm": 2.627,
+      "widestMm": 3.053,
+      "largestCircleMm": 2.271,
+      "centre": [
+        3.146,
+        0.467
+      ]
+    },
+    "pitBelowApex": {
+      "depthMm": 3,
+      "areaMm2": 0.248,
+      "equivalentDiameterMm": 0.562,
+      "widestMm": 1.76,
+      "largestCircleMm": 0.24,
+      "centre": [
+        4.508,
+        -1.766
+      ]
+    },
+    "sharpestFold": {
+      "degrees": 83.4,
+      "petal": "R0P0",
+      "at": [
+        4.55,
+        -1.731,
+        38.826
+      ]
+    },
+    "thinnest": {
+      "mm": 0.3572,
+      "petal": "R0P0",
+      "at": [
+        3.815,
+        -1.08,
+        38.397
+      ]
+    }
+  },
+  "after": {
+    "opening": 0,
+    "petals": 21,
+    "triangles": 43296,
+    "apexHeightMm": 40.032,
+    "raySpacingMm": 0.02,
+    "outerRingHole": {
+      "areaMm2": 0.117,
+      "equivalentDiameterMm": 0.386,
+      "widestMm": 0.784,
+      "largestCircleMm": 0.266,
+      "centre": [
+        1.768,
+        -0.376
+      ]
+    },
+    "pitBelowApex": {
+      "depthMm": 3,
+      "areaMm2": 2.677,
+      "equivalentDiameterMm": 1.846,
+      "widestMm": 2.092,
+      "largestCircleMm": 1.679,
+      "centre": [
+        2.212,
+        0.197
+      ]
+    },
+    "sharpestFold": {
+      "degrees": 46,
+      "petal": "R0P0",
+      "at": [
+        3.699,
+        -0.503,
+        39.763
+      ]
+    },
+    "thinnest": {
+      "mm": 0.4659,
+      "petal": "R0P3",
+      "at": [
+        0.661,
+        0.967,
+        35.094
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+✔ tube: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (32866.9494ms)
+✔ tube: creases of 8 and 12 degrees on the same meshes are found, and never pass (66593.4851ms)
+✔ ball: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (22483.1735ms)
+✖ ball: creases of 8 and 12 degrees on the same meshes are found, and never pass (48303.857ms)
+✔ torus: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (55407.0771ms)
+✔ torus: creases of 8 and 12 degrees on the same meshes are found, and never pass (112579.7501ms)
+✔ fork: smooth on an irregular mesh is never called creased, and is certified when the mesh is fine enough (29273.8659ms)
+✔ fork: creases of 8 and 12 degrees on the same meshes are found, and never pass (48935.5875ms)
+✔ narrow triangles beside a seam that goes straight through the mesh make no crease, and hide none (66442.4728ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 484005.0795
+
+✖ failing tests:
+
+test at test\check\irregular.test.ts:122:3
+✖ ball: creases of 8 and 12 degrees on the same meshes are found, and never pass (48303.857ms)
+  AssertionError [ERR_ASSERTION]: 8 degrees, edge 0.6, band 0, 10 rounds: {"name":"join","outcome":"unresolved","measured":{"joins":1,"largestCreaseDeg":11.381438650880025,"largestReachRadii":0},"issues":[{"code":"join-unresolved","message":"the mesh is too coarse here to tell a crease from curvature: 11.4 degrees, give or take 6.4; use shorter edges near the join","parts":["a","b"],"at":[-1.653996799408224,4.730412170328199,-0.21162432240707096],"observed":11.381438650880025,"limit":5,"unit":"deg","witnesses":[1844,1845,30,29,61,60,612,34,626,35,651,66,662,67,686,115,795,311,1006,513,1497,1496,1552,1551,1561,1560,1585,1584,1905,1421,2122,1504]}]}
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/check/irregular.test.ts:127:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,148 @@
+{
+ "pass": true,
+ "marks": [
+  {
+   "mark": "0 crossings at 21 openings with relief present",
+   "limit": "0",
+   "measured": "0 petal-petal and 0 petal-receptacle crossings at all 21 openings on my mesh (80x150 per face). The solver says ok and the checker says valid at all 21, on the project mesh at edge 0.6 mm. Smallest gap 0.0524 mm (opening 0.75), clearance 0.06. At opening 0 and at 0.067 (between samples), a finer mesh (160x300, checker edge 0.3) also gives 0 crossings. Caveat: the triangle test, mesher and vein field come from the first verifier's vbud/lib.ts, not the builder's code. I proved the triangle test on planted pairs: a 0.05 mm gap reads 0.05, tilted sheets give 58 crossings, and a petal moved 0.7 mm gives 1519.",
+   "met": true,
+   "evidence": "C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vb3/marks.ts: node marks.ts <0..5> 6; planted.ts: node planted.ts; node attack.ts study2"
+  },
+  {
+   "mark": "Radius growth at 0.45 mm relief over the same flower without relief",
+   "limit": "at most 10%",
+   "measured": "Closed default flower with the study's veins: 11.0679 to 11.8893 mm, 7.42% on the solved surface and 8.41% with relief counted. That is the largest of the 21 openings. Met for this flower and vein field only. Same flower on a finer solver grid (48x20): 8.92% / 9.80%. Other relief or flowers go over 10%: my mild8 (veins) 10.52% closed and 10.99% at opening 0.084; mild19 (cones) 16.22%.",
+   "met": true,
+   "evidence": "vb3/marks.ts: node marks.ts 0 6; vb3/attack.ts: node attack.ts res; vb3/more.ts: node more.ts mild-3 and mild-4"
+  },
+  {
+   "mark": "Zero relief reproduces the vendored positions exactly",
+   "limit": "identical bytes",
+   "measured": "228 poses, 0 byte differences, 0 status differences, 0 refusal mismatches. Covers the default flower at 21 openings, the two-petal flower, and 30 new random flowers with other grids, counts, directions, clearances and edits. Each was run with no layers and with zero-height layers. vendor-study --check: 158 of 158 match.",
+   "met": true,
+   "evidence": "vb3/zero2.ts: node zero2.ts <0..9> 10; node tools/vendor-study.mjs --check"
+  },
+  {
+   "mark": "Stop when growth stays above 20% after two designs",
+   "limit": "not above 20% after two designs",
+   "measured": "Not reached on the reference flower and veins (7.42%). Dense relief of the same height does not solve at all; see the first finding.",
+   "met": true,
+   "evidence": "vb3/marks.ts: node marks.ts 0 6; vb3/rival.ts"
+  }
+ ],
+ "findings": [
+  {
+   "severity": "major",
+   "title": "Dense or low-starting relief makes the local fit run away and refuse flowers that a plain larger clearance solves",
+   "evidence": "Closed default flower. 'Local' is the new solver told about the relief. 'Constant' is no layers, clearance 0.06 + height, and the same relief put on afterwards. All constant cases below solve with 0 crossings and a checker verdict of valid.\n- Ridges from 10% of the length, 0.2 mm: local infeasible, radius +311.6%, 59380 crossings; constant ok, +9.7%, gap 0.070 mm.\n- Same ridges, 0.1 mm: local infeasible (gap-too-small), constant +4.4%.\n- Ridges on the front face, 0.3 mm: local infeasible, +310.6%; constant +16.3%.\n- Lengthwise ridges from 20%, 0.44 mm: local infeasible, +310.7%; constant +27.5%.\n- Slanted ridges, 0.44 mm: local infeasible (relief-at-root), +42.0%; constant +27.5%.\nThe solver never calls these ok, so nothing false gets through. But it tells the caller the flower cannot be built when it can, and blames 'tip-trapped' with about 38 mm of displacement. The research note mentions only the plateau as refused and gives a different reason. Run: node rival.ts lengthwise|slanted|front|low in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vb3.",
+   "file": "E:/projects/personal/engine/src/solvers/bud/fit.ts",
+   "fix": "Stop the fit when the displacement passes the budget instead of letting it grow to 38 mm. Then fall back to a constant clearance of the relief's largest bound when the local fit fails, or at least when that is smaller. Add these ridge cases as tests, and state the limit in the research note."
+  },
+  {
+   "severity": "minor",
+   "title": "The 10% growth is a result for one flower and one vein field, not for relief in general",
+   "evidence": "Confirmed with new inputs. In 20 mild random flowers of my own, the solver accepted 19 when closed. Two exceed 10%: mild8 with veins (10.52% closed, 10.99% at opening 0.084, 11.72% with relief counted) and mild19 with cones (16.22%). On the default flower, 0.6 mm veins give 13.07% and 0.8 mm veins 33.52%. The builder states this limit openly. Run: node more.ts mild-3, node more.ts mild-4, node attack.ts amp.",
+   "file": "E:/projects/personal/engine/research/05-experiment-bud.md",
+   "fix": "Carry the limit into the plan's deviations or the report to the owner, so that later steps do not budget 10% for relief that was not measured."
+  },
+  {
+   "severity": "minor",
+   "title": "The solver says 'ok' for poses that cannot be meshed or raised",
+   "evidence": "- Cones, seed 1, 0.45 mm, opening 0.22: status ok. The checker fails it at edge 0.6 (fold: turned-triangle on R2P0), and applyRelief refuses it at 0.45, 0.3 and 0.2 mm (relief-folds).\n- Outer whorl raised 0.45 mm from 8% of the length, closed: status ok, then relief-folds.\n- My random flower f23: status ok, but R2P0 has no mesh at edge 0.6 mm at either opening tried.\nThe note documents this only for bumps, seed 2. Run: node more.ts cones, node more.ts base, node attack.ts f22,f23.",
+   "file": "E:/projects/personal/engine/src/solvers/bud/index.ts",
+   "fix": "In pose(), compare the relief's bound with the local bend radius as well as the thickness, and report it as an issue so that status is not 'ok'. Until then, state in the BudPose comment that callers must handle this refusal."
+  },
+  {
+   "severity": "minor",
+   "title": "A pose with relief is slow",
+   "evidence": "Solve times for the 21 openings were 4.6 to 12.4 s a pose, with about nine jobs running side by side. Cases that run away took up to 83 s before being refused (2 mm wall). Not timed on a quiet machine. Run: node marks.ts <0..5> 6, node attack.ts mustfail; field 'ms'.",
+   "file": "E:/projects/personal/engine/src/solvers/bud/clearance.ts",
+   "fix": "Time it on a quiet machine. If poses must follow a slider, measure only what moved, and give up early once the displacement budget is passed."
+  },
+  {
+   "severity": "minor",
+   "title": "The pictures still show visible faults",
+   "evidence": "Looked at all three.\n- bud-relief-0.png: many side veins have a beaded, saw-tooth edge, plainest on the lower right of the front petal and on the right silhouette. The builder calls these 'faint steps'; they are easy to see. A bright slit shows between two petals at the lower left of the base, and the lower rim of the front petal ends in a square step on the receptacle.\n- bud-relief-35.png: the same beading, the same slit at the base, and petals that end in a hard edge on the receptacle instead of growing out of it.\n- bud-relief-100.png: petal tips are cut off square instead of pointed, and the beading is still there on the side veins.\nIn all three the midrib starts abruptly partway up the petal. I saw no petal passing through another. No script: this is from reading the images.",
+   "file": "E:/projects/personal/engine/captures/plant/bud-relief-0.png",
+   "fix": "Align or refine the mesh along the veins before raising them, or smooth the vein table, which is sampled coarsely. Describe the beading as clearly visible in the note. The base joint belongs to the later join step."
+  }
+ ],
+ "testRuns": [
+  {
+   "command": "npm run -s typecheck (HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: plan and models.md, src/check/{contact,crease,interval-contact,interval,join,through}.ts, src/join/, src/solvers/, test/join/, test/joint/, test/solvers/, tools/render.ts, research/04 to 06)",
+   "exitCode": 0,
+   "run": 1,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node tools/vendor-study.mjs --check (same HEAD)",
+   "exitCode": 0,
+   "run": 1,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node marks.ts <0..5> 6 in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/vb3 (21 openings; same HEAD; another task edited src/check/crossings.ts, crease.ts and join.ts during this session, so the checker verdicts may mix versions; my own crossing count does not use src/check)",
+   "exitCode": 0,
+   "run": 21,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node zero2.ts <0..9> 10 in vb3 (228 poses; per-shard exit codes not captured, all ten printed their summary line). It replaces zero.ts, a larger set that I stopped unfinished after about 50 minutes of CPU with no difference printed.",
+   "exitCode": 0,
+   "run": 228,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node planted.ts and node det.ts in vb3 (triangle test on planted pairs; same bytes in both pose orders at 3 openings, 0 heights asked)",
+   "exitCode": 0,
+   "run": 2,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node attack.ts <16 sets and f0 to f23> in vb3 (other relief, sizes, grids, clearances, directions and flowers; failed counts poses the solver called ok that the checker rejects or that cannot be meshed). Cases that must fail did: 2 mm wall, fit off and relief on the strip were refused; relief the solver was not told about gave 54137 crossings.",
+   "exitCode": 0,
+   "run": 87,
+   "failed": 3,
+   "failing": [
+    "cones 1 at 0.22: ok, checker fold turned-triangle R2P0",
+    "f23 cones at 0: ok, no mesh at edge 0.6",
+    "f23 cones at 0.262: ok, no mesh at edge 0.6"
+   ]
+  },
+  {
+   "command": "node more.ts mild-<0..4> in vb3 (20 new flowers, 40 poses: 0 crossings and checker valid in all; one pose honestly refused; exit codes not captured, output complete)",
+   "exitCode": 0,
+   "run": 40,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node rival.ts lengthwise|slanted|front|frontveins|low in vb3 (20 relief cases, local fit against constant clearance; failed counts cases the local fit refuses and the constant clearance solves; exit codes not captured, output complete)",
+   "exitCode": 0,
+   "run": 20,
+   "failed": 8,
+   "failing": [
+    "front 0.3",
+    "front 0.44",
+    "lengthwise 0.44",
+    "slanted 0.44",
+    "low 0.1",
+    "low 0.2",
+    "low 0.3",
+    "low 0.44"
+   ]
+  },
+  {
+   "command": "node more.ts big in vb3 (flower scaled 1.8 and 2.1; I stopped it before the finest mesh and before size 2.1, so exit code 1 stands for 'stopped'; the two finished meshes gave 0 crossings, gap 0.0476 and 0.0491 mm for a clearance of 0.06)",
+   "exitCode": 1,
+   "run": 2,
+   "failed": 0,
+   "failing": []
+  }
+ ]
+}

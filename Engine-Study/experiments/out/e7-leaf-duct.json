@@ -1,0 +1,122 @@
+[
+ {
+  "duct": "straight",
+  "station": 0.5,
+  "radiusMm": 14.01,
+  "bend": 0,
+  "status": "ok",
+  "crossTris": 162,
+  "minSigned": 0,
+  "maxGapInContact": 1.346
+ },
+ {
+  "duct": "straight",
+  "station": 0.6,
+  "radiusMm": 14.01,
+  "bend": 0,
+  "status": "ok",
+  "crossTris": 162,
+  "minSigned": 0,
+  "maxGapInContact": 1.346
+ },
+ {
+  "duct": "straight",
+  "station": 0.3,
+  "radiusMm": 14.01,
+  "bend": 0,
+  "status": "ok",
+  "crossTris": 165,
+  "minSigned": 0.001,
+  "maxGapInContact": 1.346
+ },
+ {
+  "duct": "gentle",
+  "station": 0.5,
+  "radiusMm": 14.01,
+  "bend": 0.00403,
+  "status": "ok",
+  "crossTris": 166,
+  "minSigned": 0,
+  "maxGapInContact": 1.329
+ },
+ {
+  "duct": "gentle",
+  "station": 0.6,
+  "radiusMm": 14.01,
+  "bend": 0.00399,
+  "status": "ok",
+  "crossTris": 166,
+  "minSigned": 0,
+  "maxGapInContact": 1.328
+ },
+ {
+  "duct": "gentle",
+  "station": 0.3,
+  "radiusMm": 14.01,
+  "bend": 0.00254,
+  "status": "ok",
+  "crossTris": 166,
+  "minSigned": 0.001,
+  "maxGapInContact": 1.308
+ },
+ {
+  "duct": "medium",
+  "station": 0.5,
+  "radiusMm": 14.01,
+  "bend": 0.0083,
+  "status": "ok",
+  "crossTris": 378,
+  "minSigned": -0.001,
+  "maxGapInContact": 1.343
+ },
+ {
+  "duct": "medium",
+  "station": 0.6,
+  "radiusMm": 14.01,
+  "bend": 0.00815,
+  "status": "ok",
+  "crossTris": 352,
+  "minSigned": 0,
+  "maxGapInContact": 1.343
+ },
+ {
+  "duct": "medium",
+  "station": 0.3,
+  "radiusMm": 14.01,
+  "bend": 0.005,
+  "status": "ok",
+  "crossTris": 180,
+  "minSigned": 0.001,
+  "maxGapInContact": 1.301
+ },
+ {
+  "duct": "gentle, flat 1.4 at .6",
+  "station": 0.5,
+  "radiusMm": 14.01,
+  "bend": 0.00403,
+  "status": "ok",
+  "crossTris": 556,
+  "minSigned": -1.157,
+  "maxGapInContact": 3.58
+ },
+ {
+  "duct": "gentle, flat 1.4 at .6",
+  "station": 0.6,
+  "radiusMm": 14.01,
+  "bend": 0.00399,
+  "status": "ok",
+  "crossTris": 610,
+  "minSigned": -1.621,
+  "maxGapInContact": 3.448
+ },
+ {
+  "duct": "gentle, flat 1.4 at .6",
+  "station": 0.3,
+  "radiusMm": 14.01,
+  "bend": 0.00254,
+  "status": "ok",
+  "crossTris": 166,
+  "minSigned": 0.001,
+  "maxGapInContact": 1.308
+ }
+]

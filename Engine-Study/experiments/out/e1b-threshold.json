@@ -1,0 +1,155 @@
+[
+ {
+  "opening": 0,
+  "amp": 0.12,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 504,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.14,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 1188,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.16,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 3786,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.18,
+  "mode": "after",
+  "clearance": 0.06,
+  "status": "ok",
+  "crossings": 7131,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.45,
+  "mode": "budgeted",
+  "clearance": 0.5,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.3,
+  "amp": 0.45,
+  "mode": "budgeted",
+  "clearance": 0.5,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 1,
+  "amp": 0.45,
+  "mode": "budgeted",
+  "clearance": 0.5,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0,
+  "amp": 0.45,
+  "mode": "half",
+  "clearance": 0.28,
+  "status": "ok",
+  "crossings": 2286,
+  "tris": 451584
+ },
+ {
+  "opening": 0.05,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.1,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.2,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.4,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.5,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.6,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.7,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.8,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ },
+ {
+  "opening": 0.9,
+  "amp": 0.2,
+  "mode": "budgeted",
+  "clearance": 0.26,
+  "status": "ok",
+  "crossings": 0,
+  "tris": 451584
+ }
+]

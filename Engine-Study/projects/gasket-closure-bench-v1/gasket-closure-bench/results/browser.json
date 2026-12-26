@@ -1,0 +1,973 @@
+{
+ "schema": "gasket-closure-browser-check",
+ "version": "1.0.0",
+ "date": "2026-12-25T00:51:34.957Z",
+ "passed": true,
+ "browser": {
+  "version": "159.0.8154.112",
+  "headless": true,
+  "webgl": {
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+ },
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "memoryGB": 15.7,
+  "os": "linux 6.18.44-fc-v5705",
+  "node": "v22.24.0"
+ },
+ "viewport": [
+  1440,
+  900
+ ],
+ "mesh": {
+  "vertices": 5120,
+  "triangles": 10240
+ },
+ "checks": {
+  "total": 82,
+  "failed": 0
+ },
+ "requests": 153,
+ "timing": {
+  "edits": 300,
+  "refused": 0,
+  "inspections": 300,
+  "loadAverageBefore": 0.97,
+  "rendering": "software rendering, no GPU: draw and presentation times do not stand for a desktop graphics card",
+  "generation": {
+   "samples": 300,
+   "p50": 1.2,
+   "p95": 3.2,
+   "worst": 6.3,
+   "unit": "ms"
+  },
+  "validation": {
+   "samples": 300,
+   "p50": 82.5,
+   "p95": 129.2,
+   "worst": 160.9,
+   "unit": "ms"
+  },
+  "drawSubmission": {
+   "samples": 300,
+   "p50": 0.7,
+   "p95": 1.1,
+   "worst": 2.1,
+   "unit": "ms"
+  },
+  "presentation": {
+   "samples": 300,
+   "p50": 33.2,
+   "p95": 42.9,
+   "worst": 51.4,
+   "unit": "ms"
+  },
+  "editHandler": {
+   "samples": 300,
+   "p50": 8.7,
+   "p95": 12.9,
+   "worst": 16.9,
+   "unit": "ms"
+  },
+  "editToVerdict": {
+   "samples": 300,
+   "p50": 164.3,
+   "p95": 221,
+   "worst": 251.9,
+   "unit": "ms"
+  },
+  "idleFrameInterval": {
+   "samples": 60,
+   "p50": 16.7,
+   "p95": 16.8,
+   "worst": 17,
+   "unit": "ms"
+  },
+  "notes": {
+   "generation": "build() inside the slider event",
+   "validation": "inspect() in the worker",
+   "drawSubmission": "CPU time of the WebGL draw call sequence, not GPU time",
+   "presentation": "slider event until the animation frame after the drawn one starts; includes generation and up to two frame intervals",
+   "editHandler": "whole slider event: generation, buffers, panels",
+   "editToVerdict": "slider event until the new verdict is on screen"
+  }
+ },
+ "problems": [],
+ "ignoredDriverNotes": {
+  "count": 4,
+  "reason": "performance note of the software renderer about reading the canvas back for compositing",
+  "first": "[.WebGL-0x200c00393200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+ },
+ "outside": [],
+ "list": [
+  {
+   "group": "start",
+   "name": "the studio starts with a built and inspected mesh",
+   "ok": true,
+   "observed": {
+    "source": "generator",
+    "name": "Split gasket, flat",
+    "fixture": null,
+    "preview": false,
+    "mode": "exact",
+    "request": {
+     "approach": 0.7,
+     "skewDeg": 0,
+     "taper": 0,
+     "crown": 0,
+     "offset": 0,
+     "segmentsA": 48,
+     "segmentsB": 48,
+     "bandSegments": 8,
+     "sampling": 1
+    },
+    "fixtureKind": "flat",
+    "attempt": {
+     "ok": true,
+     "status": "ok",
+     "code": "ok",
+     "message": "built"
+    },
+    "banner": null,
+    "verdict": "closed",
+    "inspection": "done",
+    "coverage": 1,
+    "path": "sealed",
+    "interval": null,
+    "meshHash": "cf845667",
+    "vertices": 5120,
+    "triangles": 10240,
+    "camera": {
+     "projection": "perspective",
+     "position": [
+      -1.0973219145986706,
+      1.4963480653618237,
+      1.9951307538157648
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "zoom": 1,
+     "up": [
+      0,
+      1,
+      0
+     ]
+    },
+    "view": {
+     "mode": "clean",
+     "half": "both",
+     "overlays": {
+      "events": true,
+      "witnesses": true,
+      "contact": false,
+      "route": true,
+      "loops": false,
+      "stations": true
+     },
+     "section": {
+      "on": false,
+      "axis": "s",
+      "value": 0.5000000000000001,
+      "flip": false,
+      "cap": true
+     },
+     "focus": {
+      "s": 0.5000000000000001,
+      "t": 0,
+      "pinned": false
+     },
+     "lensZoom": 12,
+     "reading": {
+      "s": 0.5000000000000001,
+      "t": 0,
+      "gap": 0,
+      "touching": true,
+      "tolerance": 0.000005
+     }
+    },
+    "selection": null,
+    "timings": {
+     "buildMs": 15.399999999441206,
+     "inspectMs": 211.29999999981374,
+     "drawMs": 1.599999999627471,
+     "presentMs": 126.6000000005588
+    },
+    "frames": 2,
+    "staleDropped": 0,
+    "busy": false,
+    "outcomes": {}
+   }
+  },
+  {
+   "group": "start",
+   "name": "the default pose reads closed",
+   "ok": true,
+   "observed": "closed"
+  },
+  {
+   "group": "start",
+   "name": "the 3D view is not blank",
+   "ok": true,
+   "observed": {
+    "colours": 1405,
+    "hash": 1238533596
+   }
+  },
+  {
+   "group": "start",
+   "name": "the seam map is not blank",
+   "ok": true
+  },
+  {
+   "group": "start",
+   "name": "WebGL is available",
+   "ok": true,
+   "observed": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "dragging Approach changes the mesh on screen",
+   "ok": true,
+   "observed": {
+    "approach": 0.3,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "the open pose reads open",
+   "ok": true,
+   "observed": "open"
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "one Undo takes back the whole drag, bit for bit",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "Redo brings it back",
+   "ok": true
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "Reset restores the first mesh",
+   "ok": true
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "skewDeg: arrow keys on the slider change request and mesh",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0.3,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "skewDeg: Reset restores the first mesh",
+   "ok": true
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "taper: arrow keys on the slider change request and mesh",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0.004,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "taper: Reset restores the first mesh",
+   "ok": true
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "crown: arrow keys on the slider change request and mesh",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0.004,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "crown: Reset restores the first mesh",
+   "ok": true
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "offset: arrow keys on the slider change request and mesh",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0.004,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "offset: Reset restores the first mesh",
+   "ok": true
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "a typed value with decimal comma is taken as it is",
+   "ok": true,
+   "observed": {
+    "source": "generator",
+    "name": "Split gasket, flat",
+    "fixture": null,
+    "preview": false,
+    "mode": "exact",
+    "request": {
+     "approach": 0.49995,
+     "skewDeg": 0,
+     "taper": 0,
+     "crown": 0,
+     "offset": 0,
+     "segmentsA": 48,
+     "segmentsB": 48,
+     "bandSegments": 8,
+     "sampling": 1
+    },
+    "fixtureKind": "flat",
+    "attempt": {
+     "ok": true,
+     "status": "ok",
+     "code": "ok",
+     "message": "built"
+    },
+    "banner": null,
+    "verdict": "open",
+    "inspection": "done",
+    "coverage": 0,
+    "path": "leak",
+    "interval": null,
+    "meshHash": "7905b267",
+    "vertices": 5120,
+    "triangles": 10240,
+    "camera": {
+     "projection": "perspective",
+     "position": [
+      -1.0973219145986706,
+      1.4963480653618237,
+      1.9951307538157648
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "zoom": 1,
+     "up": [
+      0,
+      1,
+      0
+     ]
+    },
+    "view": {
+     "mode": "clean",
+     "half": "both",
+     "overlays": {
+      "events": true,
+      "witnesses": true,
+      "contact": false,
+      "route": true,
+      "loops": false,
+      "stations": true
+     },
+     "section": {
+      "on": false,
+      "axis": "s",
+      "value": 0.5000000000000001,
+      "flip": false,
+      "cap": true
+     },
+     "focus": {
+      "s": 0.5000000000000001,
+      "t": 0,
+      "pinned": false
+     },
+     "lensZoom": 12,
+     "reading": {
+      "s": 0.5000000000000001,
+      "t": 0,
+      "gap": 0.0000019999999999985307,
+      "touching": false,
+      "tolerance": 0.000005
+     }
+    },
+    "selection": null,
+    "timings": {
+     "buildMs": 0.8000000007450581,
+     "inspectMs": 130.29999999981374,
+     "drawMs": 9.300000000745058,
+     "presentMs": 17.699999999254942
+    },
+    "frames": 58,
+    "staleDropped": 33,
+    "busy": false,
+    "outcomes": {}
+   }
+  },
+  {
+   "group": "controls change the mesh",
+   "name": "Ctrl+Z undoes as well",
+   "ok": true
+  },
+  {
+   "group": "fixture, sampling and cell counts",
+   "name": "the curved fixture is another mesh and closed",
+   "ok": true,
+   "observed": "closed"
+  },
+  {
+   "group": "fixture, sampling and cell counts",
+   "name": "double sampling gives four times the triangles and the same verdict",
+   "ok": true,
+   "observed": [
+    40960,
+    "closed"
+   ]
+  },
+  {
+   "group": "fixture, sampling and cell counts",
+   "name": "unequal cell counts still read closed",
+   "ok": true,
+   "observed": [
+    9280,
+    "closed"
+   ]
+  },
+  {
+   "group": "fixture, sampling and cell counts",
+   "name": "Reset restores flat fixture and first mesh",
+   "ok": true
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "approach = 1.4 is named \"Infeasible\"",
+   "ok": true,
+   "observed": [
+    {
+     "ok": false,
+     "status": "infeasible",
+     "code": "out-of-range",
+     "message": "approach = 1.4 is outside [0, 1]"
+    },
+    "Infeasibleapproach = 1.4 is outside [0, 1]. The last valid mesh stays on screen."
+   ]
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "approach = 1.4: mesh, request and verdict stay",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "approach = 1.4 stays visible in its field",
+   "ok": true
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "offset = 0.09 is named \"Infeasible\"",
+   "ok": true,
+   "observed": [
+    {
+     "ok": false,
+     "status": "infeasible",
+     "code": "bands-miss",
+     "message": "lateral shift 0.09000 du at s = -0.500 is at or above the band width 0.08000 du: the bands cannot meet at any approach"
+    },
+    "Infeasiblelateral shift 0.09000 du at s = -0.500 is at or above the band width 0.08000 du: the bands cannot meet at any approach. The last valid mesh stays on screen."
+   ]
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "offset = 0.09: mesh, request and verdict stay",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "offset = 0.09 stays visible in its field",
+   "ok": true
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "taper = abc is named \"Numerical failure\"",
+   "ok": true,
+   "observed": [
+    {
+     "ok": false,
+     "status": "numerical-failure",
+     "code": "non-finite-input",
+     "message": "taper must be a finite number, got NaN"
+    },
+    "Numerical failuretaper must be a finite number, got NaN. The last valid mesh stays on screen."
+   ]
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "taper = abc: mesh, request and verdict stay",
+   "ok": true,
+   "observed": {
+    "approach": 0.7,
+    "skewDeg": 0,
+    "taper": 0,
+    "crown": 0,
+    "offset": 0,
+    "segmentsA": 48,
+    "segmentsB": 48,
+    "bandSegments": 8,
+    "sampling": 1
+   }
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "taper = abc stays visible in its field",
+   "ok": true
+  },
+  {
+   "group": "refused requests keep the last mesh",
+   "name": "a valid value afterwards clears the message",
+   "ok": true,
+   "observed": null
+  },
+  {
+   "group": "presets",
+   "name": "the tapered pose reads open",
+   "ok": true,
+   "observed": "open"
+  },
+  {
+   "group": "presets",
+   "name": "the preset is listed",
+   "ok": true
+  },
+  {
+   "group": "presets",
+   "name": "loading it restores the mesh",
+   "ok": true
+  },
+  {
+   "group": "presets",
+   "name": "the exported preset is versioned JSON",
+   "ok": true
+  },
+  {
+   "group": "presets",
+   "name": "it survives a page reload",
+   "ok": true
+  },
+  {
+   "group": "presets",
+   "name": "it can be deleted",
+   "ok": true
+  },
+  {
+   "group": "presets",
+   "name": "the exported file can be imported again",
+   "ok": true
+  },
+  {
+   "group": "presets",
+   "name": "a supplied example preset loads and reads closed",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "dragging in the view orbits the camera",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "the wheel zooms",
+   "ok": true,
+   "observed": [
+    2.7246503705598686,
+    2.336047111458767
+   ]
+  },
+  {
+   "group": "camera and view",
+   "name": "edits, a fixture change and undo leave the camera alone",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "Reset leaves the camera alone",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "orthographic projection can be chosen",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "top is an orthographic view along one axis",
+   "ok": true,
+   "observed": [
+    0,
+    2.724650370423636,
+    0.000027246474582739697
+   ]
+  },
+  {
+   "group": "camera and view",
+   "name": "front is an orthographic view along one axis",
+   "ok": true,
+   "observed": [
+    0,
+    1.6683671775508963e-16,
+    2.724650370559868
+   ]
+  },
+  {
+   "group": "camera and view",
+   "name": "side is an orthographic view along one axis",
+   "ok": true,
+   "observed": [
+    -2.724650370559868,
+    1.6683671775508963e-16,
+    1.6683671775508963e-16
+   ]
+  },
+  {
+   "group": "camera and view",
+   "name": "wire view draws something else than clean view",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "the section cuts the drawn mesh",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "the section plane moves with its slider",
+   "ok": true,
+   "observed": [
+    0.5000000000000001,
+    0.125
+   ]
+  },
+  {
+   "group": "camera and view",
+   "name": "cutting never changes the mesh",
+   "ok": true
+  },
+  {
+   "group": "camera and view",
+   "name": "the view is as before without the section",
+   "ok": true
+  },
+  {
+   "group": "fault library",
+   "name": "\"True closed strip\" shows its expected and observed verdict",
+   "ok": true,
+   "observed": [
+    "closed",
+    "contact closed\n\nthe contact strip is unbroken over the declared span and no route crosses it in this mesh. geometry only, not a statement about fluid tightness."
+   ]
+  },
+  {
+   "group": "fault library",
+   "name": "\"Thin leak at one end\" shows its expected and observed verdict",
+   "ok": true,
+   "observed": [
+    "open",
+    "open\n\nthe contact strip has a break, or a route crosses from inside to outside.\n\nexpected open, observed open matches\nside a rises from y = 0 at 0.96 to y = 0.0"
+   ]
+  },
+  {
+   "group": "fault library",
+   "name": "\"Foreign patch bridges a notch\" shows its expected and observed verdict",
+   "ok": true,
+   "observed": [
+    "fault",
+    "fault\n\nsurfaces cross or coincide where they must not. contact here cannot be trusted.\n\nexpected fault, observed fault matches\nside a stands off between 0.6 and"
+   ]
+  },
+  {
+   "group": "fault library",
+   "name": "an event selects its triangle witnesses",
+   "ok": true,
+   "observed": {
+    "triangles": [
+     153,
+     850
+    ],
+    "event": 66
+   }
+  },
+  {
+   "group": "fault library",
+   "name": "a click on the seam map pins the cursor and selects a triangle",
+   "ok": true,
+   "observed": {
+    "s": 0.47893125,
+    "t": 0.01114,
+    "pinned": true
+   }
+  },
+  {
+   "group": "fault library",
+   "name": "the magnifier zoom follows its slider",
+   "ok": true
+  },
+  {
+   "group": "fault library",
+   "name": "\"Check all\" finds every expected outcome (41 fixtures)",
+   "ok": true,
+   "observed": []
+  },
+  {
+   "group": "interval check",
+   "name": "a collision between two clear poses is found",
+   "ok": true,
+   "observed": {
+    "verdict": "fault",
+    "segments": [
+     {
+      "t0": 0,
+      "t1": 0.3399991989135742,
+      "state": "clear"
+     },
+     {
+      "t0": 0.3399991989135742,
+      "t1": 0.6600008010864258,
+      "state": "crossing"
+     },
+     {
+      "t0": 0.6600008010864258,
+      "t1": 1,
+      "state": "clear"
+     }
+    ]
+   }
+  },
+  {
+   "group": "interval check",
+   "name": "a segment can be previewed",
+   "ok": true,
+   "observed": [
+    true,
+    "fault"
+   ]
+  },
+  {
+   "group": "interval check",
+   "name": "leaving the preview restores the mesh",
+   "ok": true
+  },
+  {
+   "group": "mesh files",
+   "name": "an outside mesh loads and reads open",
+   "ok": true,
+   "observed": [
+    "file",
+    "open"
+   ]
+  },
+  {
+   "group": "mesh files",
+   "name": "browser and Node agree on it",
+   "ok": true,
+   "observed": [
+    0.9911519922220602,
+    0.9911519922220602
+   ]
+  },
+  {
+   "group": "mesh files",
+   "name": "the exported snapshot holds the same positions bit for bit",
+   "ok": true
+  },
+  {
+   "group": "mesh files",
+   "name": "the exported report carries the verdict on screen",
+   "ok": true
+  },
+  {
+   "group": "mesh files",
+   "name": "the export loads again as the same mesh",
+   "ok": true
+  },
+  {
+   "group": "mesh files",
+   "name": "a broken file is refused with a reason and the last mesh stays",
+   "ok": true,
+   "observed": "File refusedbroken.json: indices[0] = 1000000 but there are 1355 vertices (index-range). The last valid mesh stays on screen."
+  },
+  {
+   "group": "mesh files",
+   "name": "the generator still holds its own mesh",
+   "ok": true
+  },
+  {
+   "group": "reading mode, tour and small window",
+   "name": "with measured coordinates exact contact is only unresolved",
+   "ok": true
+  },
+  {
+   "group": "reading mode, tour and small window",
+   "name": "back to exact it reads closed",
+   "ok": true
+  },
+  {
+   "group": "reading mode, tour and small window",
+   "name": "the review sequence runs to its end with the expected verdicts",
+   "ok": true,
+   "observed": [
+    "closed",
+    "open",
+    "open",
+    "fault",
+    "fault",
+    "open"
+   ]
+  },
+  {
+   "group": "reading mode, tour and small window",
+   "name": "1280 x 720 needs no page scrolling",
+   "ok": true,
+   "observed": {
+    "width": 1280,
+    "height": 720,
+    "window": [
+     1280,
+     720
+    ]
+   }
+  },
+  {
+   "group": "reading mode, tour and small window",
+   "name": "the 3D view keeps a useful size there",
+   "ok": true,
+   "observed": {
+    "x": 257,
+    "y": 111.1875,
+    "width": 511.40625,
+    "height": 327.015625
+   }
+  },
+  {
+   "group": "reading mode, tour and small window",
+   "name": "1440 x 900 needs no page scrolling",
+   "ok": true,
+   "observed": {
+    "width": 1440,
+    "height": 900,
+    "window": [
+     1440,
+     900
+    ]
+   }
+  },
+  {
+   "group": "300 warm edits",
+   "name": "all 300 edits were built and inspected",
+   "ok": true,
+   "observed": [
+    300,
+    300
+   ]
+  },
+  {
+   "group": "300 warm edits",
+   "name": "Reset restores the first mesh after all edits",
+   "ok": true
+  },
+  {
+   "group": "whole run",
+   "name": "no console errors, warnings, page errors or failed requests",
+   "ok": true,
+   "observed": []
+  },
+  {
+   "group": "whole run",
+   "name": "no request left this machine",
+   "ok": true,
+   "observed": []
+  }
+ ]
+}

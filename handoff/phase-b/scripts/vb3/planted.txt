@@ -1,0 +1,5 @@
+sheets 0.05 0 crossings 0 gap 0.05
+sheets 0.05 0.02 crossings 58 gap 0
+sheets 0.03 0.001 crossings 0 gap 0.024999999999999998
+bare bud 0
+one petal moved 0.7 mm 1519

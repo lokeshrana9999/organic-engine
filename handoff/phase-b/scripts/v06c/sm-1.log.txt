@@ -1,0 +1,16 @@
+91013 unverified Straight lines between stations sag 0.073 mm into 'sup'.
+91014 numerical-failure Between its stations the right margin cuts at least 0.029 mm into 'sup' near 56.0 mm.
+91039 unverified Straight lines between stations sag 0.023 mm into 'sup'.
+{
+  'infeasible:overstretched': 7,
+  'infeasible:bend-too-tight': 18,
+  ok: 22,
+  'unverified:lattice-too-coarse': 2,
+  'numerical-failure:clip-between-stations': 1
+} {
+  cases: 50,
+  deepestOk: 0.007778429520147153,
+  over: 0,
+  judged: 0,
+  valid: 0
+}
