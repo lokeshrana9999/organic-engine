@@ -40,6 +40,8 @@ const editing = {
 };
 
 export interface Shared { studio: Studio; viewer: Promise<Viewer>; camera: Camera; jobs: Map<string, { work: Promise<CallToolResult>; at: { now?: string } }> }
+/** Jobs whose answers can still be collected. */
+const JOBS = 20;
 export const share = (port = 0): Shared => { const studio = new Studio(); return { studio, viewer: new Viewer(studio).start(port), camera: new Camera(), jobs: new Map() }; };
 export async function closeAll({ studio, viewer, camera }: Shared): Promise<void> { await Promise.all([studio.close(), camera.close(), viewer.then((v) => v.stop())]); }
 
@@ -65,8 +67,10 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     let timer: NodeJS.Timeout | undefined;
     const late = new Promise<'late'>((go) => { timer = setTimeout(go, wait, 'late'); }), first = await Promise.race([work, late]);
     clearTimeout(timer);
-    if (first !== 'late') { jobs.delete(id); return first; }
+    // A finished answer stays readable for a while, in case it got lost on the way.
+    if (first !== 'late') return first;
     jobs.set(id, { work, at });
+    if (jobs.size > JOBS) jobs.delete(jobs.keys().next().value!);
     return say({ status: 'working', job: id, ...(at.now ? { progress: at.now } : {}), next: `This takes longer. Call history with job '${id}' for the result; it waits up to ${Math.round(wait / 1000)} s each time.` });
   };
 
@@ -173,7 +177,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20);
   server.registerTool('sliders', {
-    description: "Controls for the person in the viewer, the only shape controls they get. Each slider drives any number of recipe values. publish tests every new slider at 9 positions and all of them in 50 mixes, narrows a range that fails, and then makes a revision; expect some minutes. test does the same and keeps nothing. variations lists what the person saved; open puts one on a branch of its own. See describe 'sliders'.",
+    description: "Controls for the person in the viewer, the only shape controls they get. Each slider drives any number of recipe values. publish tries the design, both ends of every new slider and six mixes of all, narrows only what fails, and then makes a revision. With n sliders that is about 7 + 2n builds with a check each, a few at a time, so an asset that takes a minute to build and check needs some ten minutes. test does the same and keeps nothing. variations lists what the person saved; open puts one on a branch of its own. See describe 'sliders'.",
     inputSchema: z.object({
       asset, action: z.enum(['publish', 'test', 'remove', 'list', 'save', 'variations', 'open']), baseRevision: z.string().optional().describe('For publish, test and remove: the current head.'),
       sliders: z.array(z.object({

@@ -1,7 +1,6 @@
 // What the agent tools and the viewer have in common: an asset's history, the jobs on it, and the checker's verdicts.
 import type { CheckReport, Issue, Vec3 } from '../contract/types.ts';
-import { availableParallelism } from 'node:os';
-import { JobStopped, Pool, FIVE_MINUTES } from '../jobs/pool.ts';
+import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
 import type { Question, Tasks } from '../jobs/tasks.ts';
 import type { Recipe, SliderSpec } from '../recipe/index.ts';
 import { sliderIssues, testSliders, vary, type TestResult, type Values } from '../sliders/index.ts';
@@ -33,7 +32,7 @@ const isRefused = <T extends object>(x: T): x is Extract<T, { issues: Issue[] }>
 export class Studio {
   readonly pool: Pool;
   /** For what the person moves in the viewer, so that it never waits behind an agent's work. */
-  readonly live = new Pool();
+  readonly live = new Pool(1, true);
   constructor(pool = new Pool()) { this.pool = pool; }
 
   /** Builds a recipe and leaves its mesh in the asset's cache. */
@@ -121,14 +120,14 @@ export class Studio {
   section(r: Revision, cut: { point?: Vec3; normal?: Vec3; part?: string; at?: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut }); }
   // ---------------------------------------------------------------- sliders
 
-  /** Tries sliders as D37 asks and, when they hold, publishes them as a new revision with the ranges that passed. */
+  /** Tries the ends of the sliders and a few mixes and, when they hold, publishes them as a new revision with the ranges that passed. */
   async publish(p: Project, base: string, given: readonly SliderSpec[], { dryRun = false, seconds = 300, progress }: { dryRun?: boolean; seconds?: number; progress?: (done: number, of: number) => void } = {}): Promise<{ revision?: string; validity?: Verdict } & Omit<TestResult, 'ok'> & { status: 'published' | 'dry-run' | 'rejected' }> {
     const design = p.revision(base).recipe, fresh = new Set(given.map((s) => s.id)), all = [...(design.sliders ?? []).filter((s) => !fresh.has(s.id)), ...given], ops = [{ op: 'sliders', publish: [...fresh] }];
-    const refuse = (issues: Issue[], rest: Partial<TestResult> = {}): ReturnType<Studio['publish']> => { if (!dryRun) p.reject(base, ops, issues); return Promise.resolve({ sliders: [...given], tried: 0, narrowed: [], ...rest, issues, status: 'rejected' }); };
+    const refuse = (issues: Issue[], rest: Partial<TestResult> = {}): ReturnType<Studio['publish']> => { if (!dryRun) p.reject(base, ops, issues); return Promise.resolve({ sliders: [...given], tried: 0, untested: '', narrowed: [], ...rest, issues, status: 'rejected' }); };
     if (p.state().head !== base) return refuse([{ code: 'stale-base', message: `The asset has moved on: its head is ${p.state().head}, not ${base}.`, parts: [] }]);
     const wrong = sliderIssues(design, all);
     if (wrong.length) return refuse(wrong);
-    const crew = new Pool(Math.max(1, availableParallelism() - 1));
+    const crew = new Pool(CREW);
     try {
       const got = await testSliders(design, all, (recipe) => this.trial(recipe, crew, seconds * 1000), fresh, progress);
       if (!got.ok) return refuse(got.issues, got);

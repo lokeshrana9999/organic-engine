@@ -132,7 +132,7 @@ test('sliders: tested before they are published, moved by the person, saved, and
   while (got.status === 'working') got = await call('history', { job: got.job });
   assert.equal(got.status, 'published', JSON.stringify(got).slice(0, 800));
   assert.equal(got.validity, 'valid');
-  assert.ok(got.tried >= 68);
+  assert.ok(got.tried >= 11);
   assert.ok(got.narrowed.some((n: { id: string }) => n.id === 'curl') && got.sliders.find((s: { id: string }) => s.id === 'curl').max < 300);
 
   const design = await call('inspect', { asset }), page = await browser.newPage(), wrong: string[] = [];

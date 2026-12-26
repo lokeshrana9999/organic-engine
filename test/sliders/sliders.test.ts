@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { emptyRecipe, type Recipe, type SliderSpec } from '../../src/recipe/index.ts';
-import { COMBINATIONS, sliderIssues, testSliders, vary } from '../../src/sliders/index.ts';
+import { MIXES, sliderIssues, testSliders, vary } from '../../src/sliders/index.ts';
 
 const design = { ...emptyRecipe(), parts: { stem: { type: 'stem', length: 60, radius: [[0, 3], [1, 2]] }, a: { type: 'leaf', on: { part: 'stem', at: 0.4 }, length: 30 }, b: { type: 'leaf', on: { part: 'stem', at: 0.7 }, length: 20 }, f: { type: 'flower', on: { part: 'stem', at: 1 } } } } as unknown as Recipe;
 const slider = (more: Partial<SliderSpec>): SliderSpec => ({ id: 's', label: 'Leaves', unit: '%', group: 'Shape', min: 50, max: 150, start: 100, step: 0, drives: [{ path: 'parts.a.length', times: [[50, 0.5], [150, 1.5]] }, { path: 'parts.b.length', times: [[50, 0.5], [150, 1.5]] }], ...more });
@@ -26,21 +26,26 @@ test('sliders that do not fit the design are refused', () => {
   assert.deepEqual(code(slider({ drives: to }), slider({ id: 't', drives: to })), ['two-hands']);
 });
 
-test('a range that fails is narrowed, and mixes narrow it further', async () => {
-  const long = async (r: Recipe): Promise<string | undefined> => ((r.parts.a.length as number) > 38 ? 'too long' : undefined);
-  const one = await testSliders(design, [slider({})], long);
+test('the ends and a few mixes are tried, and only what fails is narrowed', async () => {
+  const fine = await testSliders(design, [slider({}), slider({ id: 't' })], async () => undefined);
+  assert.deepEqual([fine.ok, fine.tried, fine.narrowed], [true, 1 + 4 + 2 + MIXES, []]);
+
+  const long = async (r: Recipe): Promise<string | undefined> => ((r.parts.a.length as number) > 38 ? 'too long' : undefined), one = await testSliders(design, [slider({})], long);
   assert.ok(one.ok);
-  assert.deepEqual([one.sliders[0].min, one.sliders[0].max], [50, 125]);
-  assert.equal(one.tried, 9 + COMBINATIONS);
-  assert.equal(one.narrowed[0].why, 'too long');
+  assert.deepEqual([one.sliders[0].min, one.sliders[0].max, one.narrowed[0].why], [50, 125, 'too long']);
 
   const both = async (r: Recipe): Promise<string | undefined> => ((r.parts.a.length as number) + (r.parts.b.length as number) > 63 ? 'too long together' : undefined);
-  const pair = [slider({ id: 'x', drives: [{ path: 'parts.a.length', times: [[50, 0.5], [150, 1.5]] }] }), slider({ id: 'y', drives: [{ path: 'parts.b.length', times: [[50, 0.5], [150, 1.5]] }] })];
-  const two = await testSliders(design, pair, both);
-  assert.ok(two.ok);
-  assert.ok(two.sliders.every((s) => s.max < 150 && s.max > 100));
-  assert.deepEqual(two, await testSliders(design, pair, both));
+  const set = [slider({ id: 'x', drives: [{ path: 'parts.a.length', times: [[50, 0.5], [150, 1.5]] }] }), slider({ id: 'y', drives: [{ path: 'parts.b.length', times: [[50, 0.5], [150, 1.5]] }] }), slider({ id: 'z', drives: [{ path: 'parts.stem.length', times: [[50, 0.5], [150, 1.5]] }] })];
+  const three = await testSliders(design, set, both);
+  assert.ok(three.ok);
+  assert.ok(three.sliders.slice(0, 2).every((s) => s.min === 50 && s.max < 150 && s.max > 100));
+  assert.deepEqual(three.sliders[2], set[2], 'the one that has nothing to do with it keeps its range');
+  assert.deepEqual(three, await testSliders(design, set, both));
+});
 
+test('a design that fails is said at once, and a slider that cannot move is refused', async () => {
+  const broken = await testSliders(design, [slider({})], async () => 'broken');
+  assert.deepEqual([broken.ok, broken.tried, broken.issues[0].code], [false, 1, 'design-fails']);
   const never = await testSliders(design, [slider({})], async (r) => (r.parts.a.length === 30 ? undefined : 'no'));
   assert.deepEqual([never.ok, never.issues[0].code], [false, 'no-range']);
 });

@@ -81,3 +81,11 @@ test('look runs from smooth to detailed', () => {
   assert.equal(with_(0), 0);
   assert.ok(with_(0.5) > 0.15 && with_(1) > 1.8 * with_(0.5));
 });
+
+test('petals that crowd each other give way, so the flower closes and stays clear', () => {
+  // Refused before petals could give way: the outer rings needed more room than allowed, the inner petals were too thick for their curl.
+  const flower = { type: 'flower', on: { part: 'stem', at: 1 }, size: 32, opening: 0, rings: [{ count: 5, length: 0.9, width: 0.26, spread: 92, recurve: 40, cup: 12 }, { count: 6, length: 1, width: 0.5, spread: 74, recurve: 24, cup: 16 }, { count: 5, length: 0.85, width: 0.45, spread: 50, recurve: 20, cup: 20 }] };
+  const { ok, issues } = buildRecipe({ ...emptyRecipe(), detail: { vertices: 45000 }, parts: { stem: { type: 'stem', length: 30, radius: 2 }, flower } });
+  assert.ok(ok, JSON.stringify(issues));
+  assert.equal(check(ok.subject).valid, true);
+});

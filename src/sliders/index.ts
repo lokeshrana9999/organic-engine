@@ -70,50 +70,77 @@ export function sliderIssues(design: Recipe, sliders: readonly SliderSpec[]): Is
 
 // ---------------------------------------------------------------- testing (D37)
 
-export const POSITIONS = 9;
-export const COMBINATIONS = 50;
-/** Share of the way from the start that is kept when a mix of sliders fails, and how often that is done. */
-const SHRINK = 0.8, ROUNDS = 5;
+/** Seeded random mixes of all sliders, on top of every slider at its least and every slider at its greatest. */
+export const MIXES = 4;
+/** Times the range is halved in on the last good position when an end fails. */
+const CLOSER = 3;
+/** Share of the way from the start that is kept when a mix fails, and how often that is done. */
+const SHRINK = 0.75, ROUNDS = 6;
+/** What stays open after a pass, for the agent and the log. */
+const OPEN = 'Positions between the ends and other mixes were not tried. The viewer checks each one the person picks, and keeps the last good shape where one fails.';
 
 /** Why a variation is no good, or undefined when the checker passes it. */
 export type Try = (recipe: Recipe) => Promise<string | undefined>;
-export interface TestResult { ok: boolean; sliders: SliderSpec[]; tried: number; narrowed: { id: string; from: [number, number]; to: [number, number]; why: string }[]; issues: Issue[] }
+export interface TestResult { ok: boolean; sliders: SliderSpec[]; tried: number; untested: string; narrowed: { id: string; from: [number, number]; to: [number, number]; why: string }[]; issues: Issue[] }
 
 const random = (seed: number) => (): number => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** Onto the slider's own steps, counted from its start, never beyond the ends. */
 export const snap = (s: SliderSpec, x: number): number => Math.min(s.max, Math.max(s.min, s.step ? Number((s.start + Math.round((x - s.start) / s.step) * s.step).toPrecision(12)) : x));
 
-/** Nine positions along every slider with the others at their start, then seeded random mixes. A range that fails is narrowed. */
+/** The design, both ends of every new slider, then a few mixes of all. Only what fails is narrowed. */
 export async function testSliders(design: Recipe, wanted: readonly SliderSpec[], attempt: Try, only: ReadonlySet<string> = new Set(wanted.map((s) => s.id)), progress: (done: number, of: number) => void = () => {}): Promise<TestResult> {
-  let tried = 0, sliders = wanted.map((s) => ({ ...s }));
-  const total = only.size * POSITIONS + COMBINATIONS, narrowed: TestResult['narrowed'] = [], issues: Issue[] = [];
-  const run = async (set: SliderSpec[], values: Values): Promise<string | undefined> => { const why = await attempt(vary({ ...design, sliders: set }, values)); progress(++tried, Math.max(tried, total)); return why; };
-  const note = (id: string, from: [number, number], to: [number, number], why: string): void => { const old = narrowed.find((n) => n.id === id); if (old) old.to = to; else narrowed.push({ id, from, to, why }); };
+  let tried = 0;
+  const sliders = wanted.map((s) => ({ ...s })), narrowed: TestResult['narrowed'] = [], total = 1 + 2 * only.size + (wanted.length > 1 ? 2 + MIXES : 0);
+  const run = async (values: Values): Promise<string | undefined> => { const why = await attempt(vary({ ...design, sliders }, values)); progress(++tried, Math.max(tried, total)); return why; };
+  const end = (issues: Issue[]): TestResult => ({ ok: !issues.length, sliders, tried, untested: OPEN, narrowed, issues });
+  const narrow = (s: SliderSpec, side: 'min' | 'max', x: number, why: string): void => {
+    const from: [number, number] = [s.min, s.max], old = narrowed.find((n) => n.id === s.id);
+    s[side] = x;
+    if (old) Object.assign(old, { to: [s.min, s.max], why }); else narrowed.push({ id: s.id, from, to: [s.min, s.max], why });
+  };
 
+  const broken = await run({});
+  if (broken) return end([{ code: 'design-fails', message: `The design itself does not pass, so no slider was tried. ${broken}`, parts: [], hint: 'Repair the design first, then publish.' }]);
+
+  const issues: Issue[] = [];
   await Promise.all(sliders.filter((s) => only.has(s.id)).map(async (s) => {
-    // The start is always one of the nine, so there is a known good place to grow the range from.
-    const spots = [...new Set([...Array.from({ length: POSITIONS }, (_, i) => snap(s, s.min + ((s.max - s.min) * i) / (POSITIONS - 1)))])];
-    const nearest = spots.reduce((a, b) => (Math.abs(b - s.start) < Math.abs(a - s.start) ? b : a)), places = spots.map((x) => (x === nearest && x !== s.min && x !== s.max ? s.start : x)).concat(nearest === s.min || nearest === s.max ? (nearest === s.start ? [] : [s.start]) : []).sort((a, b) => a - b);
-    const why = await Promise.all(places.map((x) => run(sliders, { [s.id]: x }))), home = places.indexOf(s.start);
-    if (why[home]) { issues.push({ code: 'design-fails', message: `Slider '${s.id}': the design itself does not pass. ${why[home]}`, parts: [] }); return; }
-    let lo = home, hi = home;
-    while (lo > 0 && !why[lo - 1]) lo--;
-    while (hi < places.length - 1 && !why[hi + 1]) hi++;
-    if (lo === hi) { issues.push({ code: 'no-range', message: `Slider '${s.id}' fails right beside its start. ${why[lo - 1] ?? why[hi + 1]}`, parts: [], hint: 'Give it a smaller range or let it change less.' }); return; }
-    if (lo > 0 || hi < places.length - 1) { note(s.id, [s.min, s.max], [places[lo], places[hi]], (why[lo - 1] ?? why[hi + 1])!); s.min = places[lo]; s.max = places[hi]; }
+    const whys: string[] = [];
+    const reach = async (side: 'min' | 'max'): Promise<{ x: number; why: string } | undefined> => {
+      const far = s[side], first = far === s.start ? undefined : await run({ [s.id]: far });
+      if (!first) return undefined;
+      let good = s.start, bad = far, why = first;
+      for (let i = 0; i < CLOSER; i++) {
+        const x = snap(s, (good + bad) / 2);
+        if (x === good || x === bad) break;
+        const no = await run({ [s.id]: x });
+        if (no) { bad = x; why = no; } else good = x;
+      }
+      whys.push(why);
+      return { x: good, why };
+    };
+    const ends = await Promise.all([reach('min'), reach('max')]);
+    ends.forEach((e, i) => { if (e) narrow(s, i ? 'max' : 'min', e.x, e.why); });
+    if (!(s.min < s.max)) issues.push({ code: 'no-range', message: `Slider '${s.id}' fails right beside its start. ${whys[0]}`, parts: [], hint: 'Give it a smaller range or let it change less.' });
   }));
-  if (issues.length) return { ok: false, sliders, tried, narrowed, issues };
+  if (issues.length || sliders.length < 2) return end(issues);
 
-  const next = random(design.seed), draws = Array.from({ length: COMBINATIONS }, () => sliders.map(() => next()));
+  // Shares of the range, so a mix keeps its character when a range gets narrower.
+  const next = random(design.seed);
+  let open = [sliders.map(() => 0), sliders.map(() => 1), ...Array.from({ length: MIXES }, () => sliders.map(() => next()))];
+  const mix = (d: readonly number[]): Values => Object.fromEntries(sliders.map((s, i) => [s.id, snap(s, s.min + d[i] * (s.max - s.min))]));
   for (let round = 0; ; round++) {
-    const mixes = draws.map((d) => Object.fromEntries(sliders.map((s, i) => [s.id, snap(s, s.min + d[i] * (s.max - s.min))]))), why = await Promise.all(mixes.map((m) => run(sliders, m))), bad = why.findIndex(Boolean);
-    if (bad < 0) return { ok: true, sliders, tried, narrowed, issues };
-    if (round === ROUNDS) return { ok: false, sliders, tried, narrowed, issues: [{ code: 'mixes-fail', message: `Together the sliders still fail, for example at ${JSON.stringify(mixes[bad])}. ${why[bad]}`, parts: [], hint: 'Give them smaller ranges or let them drive other values.' }] };
-    sliders = sliders.map((s) => {
-      const min = snap(s, s.start + SHRINK * (s.min - s.start)), max = snap(s, s.start + SHRINK * (s.max - s.start));
-      note(s.id, [s.min, s.max], [min, max], `A mix failed: ${JSON.stringify(mixes[bad])}. ${why[bad]}`);
-      return { ...s, min, max };
-    });
-    if (sliders.some((s) => !(s.min < s.max))) return { ok: false, sliders, tried, narrowed, issues: [{ code: 'mixes-fail', message: `No range is left in which the sliders work together. ${why[bad]}`, parts: [] }] };
+    const why = await Promise.all(open.map((d) => run(mix(d)))), at = why.findIndex(Boolean);
+    if (at < 0) return end([]);
+    const values = mix(open[at]), reason = `A mix failed: ${JSON.stringify(values)}. ${why[at]}`;
+    if (round === ROUNDS) return end([{ code: 'mixes-fail', message: `Together the sliders still fail. ${reason}`, parts: [], hint: 'Give them smaller ranges or let them drive other values.' }]);
+    open = open.filter((_, i) => why[i]);
+    // Those without which the mix would have passed are to blame. When no single one is, all that moved are.
+    const moved = sliders.filter((s) => values[s.id] !== s.start), saved = await Promise.all(moved.map(async (s) => !(await run({ ...values, [s.id]: s.start }))));
+    for (const s of saved.some(Boolean) ? moved.filter((_, i) => saved[i]) : moved) {
+      const side = values[s.id] > s.start ? 'max' : 'min', x = snap(s, s.start + SHRINK * (s[side] - s.start));
+      narrow(s, side, x === s[side] ? s.start : x, reason);
+    }
+    const none = sliders.find((s) => !(s.min < s.max));
+    if (none) return end([{ code: 'mixes-fail', message: `No range is left for '${none.id}' in which the sliders work together. ${reason}`, parts: [] }]);
   }
 }
