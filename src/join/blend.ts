@@ -181,7 +181,8 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
       if (!a || !b) return undefined;
       const apart = wrapped(ta - tb, seam.length);
       // What comes off the sum is the foot of the leg that stands still, changing over in between.
-      const foot = (q: number): Vec3 => (Math.abs(apart) < 1e-12 ? a.p[0] : seam.at(tb + apart * q * q * q * (10 - 15 * q + 6 * q * q))?.p ?? a.p[0]);
+      const between = Math.abs(apart) < 1e-12 ? undefined : arcOf(seam, tb, apart);
+      const foot = (q: number): Vec3 => between?.(q * q * q * (10 - 15 * q + 6 * q * q)) ?? a.p[0];
       return { a, b, reach, foot, handle: handle(tb + apart / 2)[0] };
     });
     if (made.includes(undefined)) return undefined;
@@ -239,6 +240,30 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
   });
   if (!outerA || !outerB) return undefined;
   return { rows: [...outerA.reverse(), nodes(edgeA), ...inner, nodes(edgeB), ...outerB], middle: beyond.length + Math.round(count / 2), blend: [beyond.length, beyond.length + count] };
+}
+
+/** Where the places on the seam lie that stand for a short piece of it, in shares of the piece: dense at the ends, as such places have to. */
+const KNOTS = Array.from({ length: 7 }, (_, i) => (1 - Math.cos((Math.PI * i) / 6)) / 2);
+const WEIGHTS = KNOTS.map((x, i) => 1 / KNOTS.reduce((w, y, j) => (j === i ? w : w * (x - y)), 1));
+
+/**
+ * The piece of the seam from `from` over `wide` mm, by shares of it. It is asked for hundreds of times a column, and finding a
+ * place on both surfaces is slow, so it is a polynomial through a few of them.
+ */
+function arcOf(seam: Seam, from: number, wide: number): ((share: number) => Vec3) | undefined {
+  const places = KNOTS.map((k) => seam.at(from + k * wide)?.p);
+  if (places.includes(undefined)) return undefined;
+  return (share) => {
+    let sum: Vec3 = [0, 0, 0], all = 0;
+    for (let i = 0; i < KNOTS.length; i++) {
+      const d = share - KNOTS[i], p = places[i] as Vec3;
+      if (Math.abs(d) < 1e-15) return p;
+      const w = WEIGHTS[i] / d;
+      sum = mad(sum, p, w);
+      all += w;
+    }
+    return mul(sum, 1 / all);
+  };
 }
 
 /** Distance x along a closed curve as the shortest way there, forwards or backwards. */
