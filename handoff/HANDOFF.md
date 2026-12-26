@@ -1,6 +1,18 @@
-# Handoff: the organic engine, paused in the middle of Phase B
+# Handoff: the organic engine, in Phase E
 
-Steps 1 to 3 of 15 are done, steps 4 to 6 are built but not closed, and steps 7 to 15 are not started. The owner stopped the Phase B agents on 2026-12-26 at about 14:15 IST to move the work to a Claude Project. The code is on branch `phase-b`. `main` holds only the plan, the research and the project rules.
+Phases A to D are built. Phase E (steps 13 to 15) is under way on branch `claude/project-thread-lune0i`. `main` holds Phases A and B (PR 1). The section "history" below describes the pause in Phase B; its open work is done or listed in `.claude/shipyard/plans/organic-engine-deferred.md`.
+
+## open work now, in order
+
+1. **Step 13, clips** (current piece). `src/motion/`, `src/check/bones.ts`, the `clips` tool, the viewer's play controls, and their tests in `test/motion` and `test/mcp`. Finish the tests and commit.
+2. **Speed change, right after step 13 and before step 14.** The owner said yes to it on 2026-12-26.
+   - Patch: `handoff/speed/reviewed-not-merged.patch` (the same file is in the project's shared folder as `speed-study/reviewed-not-merged.patch`). It is not applied yet.
+   - What it does: stops repeating identical calculations while a plant is built, and gives every slider position the mesh spacing of the design instead of searching for it each time.
+   - To do: fit it to the code as it is then (`git apply --3way`); in `src/jobs/tasks.ts` and `src/engine/studio.ts` clips and spacing meet, so pass the spacing to clips on variations too. Type-check and run the whole test suite. Keep it only if everything passes. Then time one full slider test on the finished plant and report the result to the coordinator, failures included.
+   - Known so far: three test plants came out bit-identical with the first half. The second half has had no test run. The 13 minutes for 19 tries on the finished plant are without the patch.
+   - Not wanted now: Rust, CUDA, redoing only the touched joins.
+3. **Steps 14 and 15**: the four-legged creature with a walk clip and sliders, built by an agent, passed by the checker and by two review subagents (D24). Never show the owner a picture of it.
+4. Fill in deviations and deferred rows, run the whole suite, have the branch reviewed, merge to `main`.
 
 ## read first
 
@@ -21,7 +33,11 @@ These come from the owner's messages in the first chat.
 - Merge to `main` only after tests and review pass (D27). Phase A isn't merged for that reason.
 - Start commit messages with what changed, and end them with the co-author line the session gives.
 
-## where each part stands
+# History: the pause in Phase B
+
+Everything from here on is as it was on 2026-12-26 in the first chat.
+
+## where each part stood
 
 | Part | Code | State |
 |---|---|---|
