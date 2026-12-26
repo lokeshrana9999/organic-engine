@@ -38,5 +38,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P5 | Leaf | Front-face leaves on stems of aspect 2.4 often undecided | Undecided is never valid |
 | P6 | Bud | Relief other than the study's veins grows the bud by 11 to 20%, not 10; dense relief can be refused or slow | Refusal |
 | P7 | Join | Steep, broad-based and shifted leaves, shallow forks undecided; notch on the leaf's rim at the strip's end | Undecided is never valid |
+| P8 | Flower | Petals stand 0.1 mm (at 42 mm petal length) off the seat that carries them instead of being joined to it. Tilt is limited to 45 degrees | Too narrow to see; the checker calls them apart, not joined |
+| P9 | Recipe | A joined part needs a fine mesh round the join, so a plant with eight leaves cannot go below about 39,000 vertices and exceeds D16's 30,000 triangles. The agent has to choose a higher count for it | The result names the count it reached; the finished check fails at the default |
+| P10 | Join | A branch wider than the flat side of an oval stem, a leaf under about 35 degrees and a leaf on a tip of 1.2 mm radius are refused or undecided | Refusal, or undecided, which is never valid |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

@@ -69,7 +69,8 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
   leaf: {
     help: 'Thin leaf with a short stalk, grown into a stem or body.',
     fields: {
-      on: on('What it grows out of. Required.'), angle,
+      on: on('What it grows out of. Required.'),
+      angle: n('Angle away from the direction the parent grows in, 90 sticks straight out. Below about 35 the join is often too shallow to be judged; bend the leaf instead.', 0, 180, 50, 'deg'),
       length: n('Visible length from the stem to the tip, mm.', 4, 600, 40, 'mm'),
       width: n('Width at the widest place, mm.', 1, 300, 14, 'mm'),
       widest: n('Where it is widest.', 0.25, 0.8, 0.45, 'ratio'),
@@ -100,7 +101,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
     help: 'Flower or bud: rings of petals that overlap without crossing at any opening. Its petals are parts called <flower>/R0P0, ring then petal.',
     fields: {
       on: on('The stem it sits on, usually at 1. Required.'),
-      angle: n('Tilt away from the direction the stem grows in.', 0, 120, 0, 'deg'),
+      angle: n('Tilt away from the direction the stem grows in. Bend the stem to tilt it further.', 0, 45, 0, 'deg'),
       size: n('Length of the outermost petals, mm.', 4, 400, 30, 'mm'),
       opening: n('0 closed bud, 1 open flower.', 0, 1, 1, 'ratio'),
       rings: {
@@ -143,7 +144,7 @@ export const RECIPE: Fields = {
   look: n('0 stylised (smooth, thick, regular) to 1 realistic (full relief, thin, irregular).', 0, 1, 0.5, 'ratio'),
   detail: {
     is: 'group', help: 'How fine the mesh is. More vertices look smoother and take longer. Give one of the two.', fields: {
-      vertices: { is: 'number', help: 'Vertex count to aim for; the result lands near it. 0 uses the default, 15,000 for a plant and 25,000 for a creature.', min: 0, max: 2_000_000, unit: 'count', fallback: 0, whole: true },
+      vertices: { is: 'number', help: 'Vertex count to aim for; the result lands near it. 0 aims for 15,000 for a plant and 25,000 for a creature, or as many as the parts need.', min: 0, max: 2_000_000, unit: 'count', fallback: 0, whole: true },
       edge: { is: 'number', help: 'Or the edge length in mm directly. 0 leaves it to `vertices`.', min: 0, max: 1000, unit: 'mm', fallback: 0 },
     },
   },

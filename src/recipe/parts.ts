@@ -1,5 +1,5 @@
 // One part of a recipe turned into exact shapes. Nothing here makes a mesh.
-import type { Carrier, DetailLayer, Issue, Vec3 } from '../contract/types.ts';
+import type { Carrier, DetailLayer, FineZone, Issue, Vec3 } from '../contract/types.ts';
 import { makeBulk, makeSheet, makeTube, type Made } from '../carriers/index.ts';
 import { DEG, add, combine, cross, dot, mad, mul, sub, unit } from '../math/vec.ts';
 import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
@@ -22,8 +22,10 @@ export interface Shape {
   /** Share of a leaf's length that is stalk, for its relief. */
   stalk: number;
   frame: Frame;
-  /** Longest edge the loose parts may get: they lie so close together that longer ones would cut through a neighbour. */
+  /** Longest edge the loose or resting parts may get: they lie so close together that longer ones would cut through a neighbour. */
   tight?: number;
+  /** Where a resting part needs a fine mesh on the parent. */
+  touch?: FineZone;
   /** Rough radius of the part where it leaves its parent, mm. */
   root: number;
 }
@@ -31,11 +33,17 @@ export type ShapeResult = { shape: Shape; issues: Issue[] } | { shape?: undefine
 
 const route = (points: readonly Vec3[], f: Frame): Vec3[] => points.map(([out, side, along]) => add(f.origin, combine(out, f.out, side, f.side, along, f.along)));
 
+/** The shape's own hints name fields that a leaf in a recipe does not have. */
+const LEAF_HINTS: Record<string, string> = {
+  'outline-pinch': 'Make the stalk shorter or wider, or the leaf narrower.',
+  'too-thick-for-bend': 'Make the leaf thinner or wider, or give it less droop, cup and twist.',
+};
+
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe): ShapeResult {
   const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around) : frameAt(p.base!.position, p.base!.direction);
   const plain = (made: Made, root: number, stalk = 0): ShapeResult => (made.status === 'ok'
     ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk, frame, root: Math.min(root, frame.girth) }, issues: [] }
-    : { issues: made.issues });
+    : { issues: made.issues.map((i) => ({ ...i, hint: (p.type === 'leaf' && LEAF_HINTS[i.code]) || i.hint })) });
   switch (p.type) {
     case 'stem': return plain(stem(p, frame, recipe), Array.isArray(p.f.radius) ? p.f.radius[0][1] : p.f.radius);
     case 'body': return plain(body(p, frame), Math.min(p.f.sections[0].width, p.f.sections[0].height) / 2);
@@ -45,17 +53,21 @@ export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRe
   }
 }
 
-/** Angle and visible length count from the parent's surface; this is how much further in the part starts. */
-const hidden = (f: Frame, angle: number): number => f.depth / Math.max(0.35, Math.sin(angle * DEG));
+/** Where a stem or leaf really starts, inside its parent, and how much of it that hides. Angle and length count from the surface. */
+function rootOf(f: Frame, angle: number): { start: Vec3; under: number } {
+  if (f.depth) return { start: f.origin, under: f.depth / Math.max(0.35, Math.sin(angle * DEG)) };
+  // At a tip it starts further back, where the parent is as thick as it gets, so it comes out of the rounded end.
+  return f.girth < Infinity ? { start: mad(f.origin, f.along, -1.5 * f.girth), under: 1.5 * f.girth } : { start: f.origin, under: 0 };
+}
 
 function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: FilledRecipe): Made {
-  const angle = on ? f.angle : 0, under = hidden(frame, angle), length = f.length + under;
+  const angle = on ? f.angle : 0, { start, under } = rootOf(frame, angle), length = f.length + under;
   let points: Vec3[];
   if (f.points) points = route(f.points, frame);
   else {
     const { ahead, above } = heading(frame, angle), side = cross(ahead, above), n = 6, shake = f.wander * 2 * look * length;
-    points = [frame.origin];
-    for (let i = 0, at = frame.origin; i < n; i++) {
+    points = [start];
+    for (let i = 0, at = start; i < n; i++) {
       // The hidden start goes straight, so the way out of the parent is what was asked for.
       const t = Math.max(0, ((i + 0.5) / n) * length - under) / f.length, a = f.bend * DEG * t, b = f.sway * DEG * t;
       at = mad(at, combine(Math.cos(a) * Math.cos(b), ahead, Math.sin(a) * Math.cos(b), above, Math.sin(b), side), length / n);
@@ -67,7 +79,7 @@ function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: FilledRecip
 }
 
 function body({ name, on, f }: Filled, frame: Frame): Made {
-  const { ahead } = heading(frame, on ? f.angle : 0), under = on ? hidden(frame, f.angle) : 0;
+  const { ahead } = heading(frame, on ? f.angle : 0), under = on && frame.depth ? rootOf(frame, f.angle).under : 0;
   // On a tip the body has to swallow that tip: it starts far enough back to be wider than the tip where the two cross.
   const { at, width, height } = f.sections[0], slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth;
   const back = tip ? at * f.length * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, slim) ** 2))) + frame.girth : 0;
@@ -78,20 +90,31 @@ function body({ name, on, f }: Filled, frame: Frame): Made {
 }
 
 function leaf({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): { made: Made; stalk: number; root: number } {
-  const { ahead, above } = heading(frame, f.angle), under = hidden(frame, f.angle), length = f.length + under;
+  const { ahead, above } = heading(frame, f.angle), { start, under } = rootOf(frame, f.angle), length = f.length + under;
   const side = cross(ahead, above), r = f.roll * DEG, at = (t: number): number => (under + t * f.length) / length;
   const narrow = f.stalkWidth || Math.min(f.width, Math.max(Math.min(0.16 * f.width, 0.8 * frame.girth), 1.5 * f.thickness)), stalk = at(f.stalk);
   // Thinner towards realistic, thicker towards stylised.
-  const thickness = f.thickness * (1.4 - 0.8 * look), wide = Math.max(f.widest, f.stalk + 0.15);
-  const width: [number, number][] = [[0.5 * at(0.5 * f.stalk), narrow], [stalk, narrow], [at(wide), f.width], [at(1 - 0.45 * (1 - wide)), f.width * (0.62 + 0.2 * f.tip)]];
+  const thickness = f.thickness * (1.4 - 0.8 * look), wide = Math.max(f.widest, f.stalk + 0.2);
+  // The outline: an even stalk, a smooth widening, and a taper that ends as round as the last width asks for.
+  const taper = 1.6 + 1.8 * f.tip, last = 0.88, fall = (x: number): number => f.width * (1 - x ** taper);
+  const rise = (x: number): number => narrow + (f.width - narrow) * x * x * (3 - 2 * x);
+  // The closer to the rounded end, the closer together, or the curve through these widths swings in between.
+  const even: number[] = [];
+  for (let x = narrow / length; x < 0.75 * stalk; x *= 1.7) even.push(x);
+  const width: [number, number][] = [
+    ...even.map((x): [number, number] => [x, narrow]), [stalk, narrow],
+    ...[0.2, 0.4, 0.6, 0.8, 1].map((x): [number, number] => [at(f.stalk + x * (wide - f.stalk)), rise(x)]),
+    ...[0.3, 0.55, 0.75, last].map((x): [number, number] => [at(wide + x * (1 - wide)), fall(x)]),
+  ];
+  const tipRadius = Math.max(0.6 * thickness, (0.8 * fall(last) ** 2) / (8 * (1 - last) * (1 - wide) * f.length));
+  // The stalk leaves the stem straight; every turn is in the blade, and adds up to what was asked for.
+  const inBlade = (total: number): [number, number][] => { const from = 0.6 * stalk, full = Math.min(0.9, from + 0.15), y = total / (1 - (from + full) / 2); return [[0, 0], [from, 0], [full, y], [1, y]]; };
   return {
     stalk, root: narrow / 3,
     made: makeSheet({
-      part: name, length, width, thickness, baseRadius: narrow / 2, tipRadius: Math.max(0.6 * thickness, f.width * (0.02 + 0.3 * f.tip)),
-      base: { position: frame.origin, direction: ahead, facing: combine(Math.cos(r), above, Math.sin(r), side, 0, ahead) },
-      // The stalk leaves the stem straight; the turn is in the blade.
-      bend: [[0, 0], [Math.min(0.9, at(0.5 * f.stalk)), 0], [1, 0]].map(([x], i) => [x, i === 2 ? -1.3 * f.droop : i === 1 ? -0.4 * f.droop : 0]) as [number, number][],
-      sway: f.sway, twist: [[0, 0], [stalk, 0], [1, 2 * f.twist]], cup: [[0, 0], [stalk, 0.2 * f.cup], [at(wide), f.cup], [1, f.cup]],
+      part: name, length, width, thickness, baseRadius: narrow / 2, tipRadius,
+      base: { position: start, direction: ahead, facing: combine(Math.cos(r), above, Math.sin(r), side, 0, ahead) },
+      bend: inBlade(-f.droop), sway: inBlade(f.sway), twist: inBlade(f.twist), cup: [[0, 0], [stalk, 0.2 * f.cup], [at(wide), f.cup], [1, f.cup]],
     }),
   };
 }
@@ -100,12 +123,13 @@ function restingLeaf({ name, f }: Filled, frame: Frame, parent: Carrier): ShapeR
   const h = f.heading * DEG, across = combine(Math.cos(h), frame.side, Math.sin(h), frame.along, 0, frame.out);
   // Its root line passes just above the surface, and it bends round from there.
   const top = mad(frame.origin, frame.out, frame.depth + 0.3 + f.thickness / 2), position = mad(top, across, -f.approach);
+  const tight = Math.min(f.width / 8, frame.girth / 4);
   const got = makeLeaf({
     part: name, blade: { length: f.length, maxWidth: f.width, thickness: f.thickness, rootWidth: Math.max(1, 0.3 * f.width) }, base: { position, direction: across, facing: frame.out },
     controls: { cup: f.cup, tipBend: f.tipBend, looseTip: Math.min(30, 0.2 * f.length) }, route: { wrap: f.wrap },
-  }, carrierObstacle(parent));
+  }, carrierObstacle(parent, { edge: tight }));
   if (got.status !== 'ok' || !got.carrier) return { issues: got.issues };
-  return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [{ a: parent.part, b: name }], stalk: 0.1, frame, root: 0 }, issues: [] };
+  return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [{ a: parent.part, b: name }], stalk: 0.1, frame, root: 0, tight, touch: { at: top, reach: 2 * frame.girth + f.width, edge: tight } }, issues: [] };
 }
 
 // ---------------------------------------------------------------- flowers

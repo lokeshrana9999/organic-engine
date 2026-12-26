@@ -108,7 +108,7 @@ function meshPlan(plan: Plan): Built {
     extra = built.vertices - bare(hi);
   }
   const { vertices } = best!;
-  if (Math.abs(vertices - aim) > 0.15 * aim) {
+  if (detail.vertices && Math.abs(vertices - aim) > 0.15 * aim) {
     best!.notes.push({
       code: 'vertices-missed', parts: [], observed: vertices, limit: aim, unit: 'count', message: `${aim} vertices were asked for and the mesh has ${vertices}.`,
       hint: vertices > aim ? 'Joins and tight bends need this many whatever the edge length. Ask for more, or use fewer parts.' : 'Give detail.edge for full control.',
@@ -219,7 +219,8 @@ function jointsOf({ recipe, shapes }: Plan): Map<string, Joint> {
 function bareMesh(plan: Plan, joints: ReadonlyMap<string, Joint>, name: string, edge: number): Mesh {
   const shape = plan.shapes.get(name)!, own = joints.get(name);
   const zones = plan.recipe.parts.filter((p) => p.on?.part === name && joints.has(p.name)).map((p) => joints.get(p.name)!.zone);
-  return shape.main.tessellate(edge, own ? [own.zone, ...zones] : zones);
+  const touched = plan.recipe.parts.filter((p) => p.on?.part === name).flatMap((p) => plan.shapes.get(p.name)!.touch ?? []);
+  return shape.main.tessellate(shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own ? [own.zone] : []), ...zones, ...touched]);
 }
 
 function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): Built {
