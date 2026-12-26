@@ -51,5 +51,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P15 | Refusals | A graze between a stem and one leaf did not name the other leaf that caused it | The place is given |
 | P16 | Missing | Stamens, a ground, and a way for an agent to see a slider position without saving it | Not in the plan |
 | P17 | Join | A limb near the rounded end of a body (at 0.78 of a body whose last section is at 0.8) was refused after 48 s; at 0.72 it is valid | Refusal |
+| P18 | Clips | A clip's kept film does not carry the engine's version, so after an engine update that changes meshes an old film may play on a new mesh | Delete the asset's `cache` folder after an update |
+| P19 | Compiled library | It hands over to TypeScript when a strip folds, but not if it stops with an internal fault. None was seen | The build ends with an error and nothing is marked valid |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

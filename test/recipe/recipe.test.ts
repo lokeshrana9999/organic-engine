@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { check } from '../../src/check/index.ts';
 import { MARKS, type Mesh, type Vec3 } from '../../src/contract/types.ts';
-import { buildRecipe, emptyRecipe, planRecipe, type Built, type PartSpec, type Recipe } from '../../src/recipe/index.ts';
+import { buildRecipe, emptyRecipe, planRecipe, shapeOnly, type Built, type PartSpec, type Recipe } from '../../src/recipe/index.ts';
 import { len, sub } from '../support.ts';
 
 const recipe = (parts: Record<string, unknown>, more: Partial<Recipe> = {}): Recipe => ({ ...emptyRecipe(), ...more, parts: parts as Recipe['parts'] });
@@ -89,6 +89,12 @@ test('petals that crowd each other give way, so the flower closes and stays clea
   const { ok, issues } = buildRecipe({ ...emptyRecipe(), detail: { vertices: 45000 }, parts: { stem: { type: 'stem', length: 30, radius: 2 }, flower } });
   assert.ok(ok, JSON.stringify(issues));
   assert.equal(check(ok.subject).valid, true);
+});
+
+test('a part called like a field still counts as a part', () => {
+  const part = { type: 'stem', colour: '#112233' } as PartSpec, recipe: Recipe = { ...emptyRecipe(), parts: { stem: part, clips: part, sliders: part, colour: part }, sliders: [], clips: [] }, bare = shapeOnly(recipe);
+  assert.deepEqual(Object.keys(bare.parts), ['stem', 'clips', 'sliders', 'colour']);
+  assert.ok(Object.values(bare.parts).every((p) => !('colour' in p)) && !('sliders' in bare) && !('clips' in bare));
 });
 
 test('what was built before never changes a mesh, and a small edit leaves the joins of other parts as they were', () => {

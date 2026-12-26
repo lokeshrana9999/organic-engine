@@ -22,6 +22,13 @@ test('a script gives back edits, the same ones every time', async () => {
   assert.deepEqual(readdirSync(join(project.folder, 'files')), []);
 });
 
+test('a script gets a recipe of any size', async () => {
+  const parts = Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`leaf${i}`, { type: 'leaf', on: { part: 'stem', at: 0.5, around: i } }]));
+  const { ops, error } = await runScript(project.folder, "set('parts.stem.length', Object.keys(recipe.parts).length);", { ...recipe, parts } as typeof recipe);
+  assert.equal(error, undefined);
+  assert.deepEqual(ops, [{ op: 'set', path: 'parts.stem.length', value: 3000 }]);
+});
+
 test('a script may write in the project files and nowhere else', async () => {
   const outside = join(root, 'outside.txt'), write = (path: string) => `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(path)}, 'x');`;
   assert.equal((await run(write('note.txt'))).error, undefined);

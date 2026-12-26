@@ -1,7 +1,7 @@
 // Runs one custom script. Node's permission flags, set by `run.ts`, keep it to the project's files and away from other
 // processes, threads and native code. They have no switch for the network, so that is taken away here before the script loads:
 // every way out of Node ends in one of the modules below, and no script can get at a copy from before.
-import { writeSync } from 'node:fs';
+import { readFileSync, writeSync } from 'node:fs';
 import module, { registerHooks, syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 import dgram from 'node:dgram';
@@ -14,9 +14,8 @@ for (const where of [dns, dns.promises]) for (const name of Object.keys(where)) 
 for (const name of ['fetch', 'WebSocket', 'EventSource', 'XMLHttpRequest']) delete globalThis[name];
 module.createRequire = refuse;
 syncBuiltinESMExports();
-const stop = process.exit.bind(process), input = JSON.parse(process.env.ORGANIC_SCRIPT_INPUT);
+const stop = process.exit.bind(process), input = JSON.parse(readFileSync(0, 'utf8'));
 for (const name of ['binding', '_linkedBinding', 'dlopen', 'getBuiltinModule', '_debugProcess', 'kill']) Object.defineProperty(process, name, { value: refuse, writable: false, configurable: false });
-delete process.env.ORGANIC_SCRIPT_INPUT;
 registerHooks({ resolve(name, context, next) { if (BLOCKED.test(name)) throw new Error(`Custom scripts cannot use '${name}'.`); return next(name, context); } });
 
 const ops = [];

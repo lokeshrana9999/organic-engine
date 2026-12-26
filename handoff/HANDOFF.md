@@ -1,27 +1,21 @@
-# Handoff: the organic engine, in Phase E
+# Handoff: the organic engine
 
-Phases A to D are built. Phase E (steps 13 to 15) is under way on branch `claude/project-thread-lune0i`. `main` holds Phases A and B (PR 1). The section "history" below describes the pause in Phase B; its open work is done or listed in `.claude/shipyard/plans/organic-engine-deferred.md`.
+Phases A to D and the clips of Phase E are built and in `main`. On 2026-12-26 the owner dropped the animal test and asked for the final test, push and merge. The section "history" below describes the pause in Phase B; its open work is done or listed in `.claude/shipyard/plans/organic-engine-deferred.md`.
 
-## open work now, in order
+## open work
 
-1. Step 13, clips: done (`src/motion/`, `src/check/bones.ts`, the `clips` tool, play controls in the viewer).
-2. The first speed change: done. One full slider test on the finished plant takes 11.6 minutes (`research/09-motion.md`).
-3. **The five speedups from the speed study, in its order** (the owner, 2026-12-26: before more creature work). Report: https://claude.ai/artifact/RBLsTpBfughpvMbDFWYD77. Trials: `speed-study/trials/` in the project files, made on a separate copy.
-   1. Keep finished work, build each join on its own, start from the last join setting that worked (`1-keep-results.patch`). When the checker refuses, go back to the full trials.
-   2. Exact shortcuts in the leaf and stem formulas (`2-faster-formulas.patch`).
-   3. Petals: skip poses that cannot work, closing levels on threads, the answer stored on disk outside the app.
-   4. The checker's joins on threads, with every verdict collected.
-   5. Formulas and the join strip compiled from Rust (`3-call-compiled.patch`, `compiled/`).
-   Stop there: step 6 (the rest of joining in Rust) is not wanted now. Then time the slider test on the finished plant again.
-4. **Steps 14 and 15**, the creature: body and walk clip pass the checker; sliders, `finished`, a save named `final` and the two reviews (D24) are left. The owner asked on 2026-12-26 for screenshots of the finished creature with frames of the walk. Until it is finished, the rule against creature pictures stands.
-5. The finished plant's opening clip, with pictures; its look is the owner's to approve.
-6. Fill in deviations and deferred rows, run the whole suite, have the branch reviewed, merge to `main`.
+1. The animal test (steps 14 and 15) is **unfinished and dropped by the owner**. A deer with a walk clip reached a valid revision, but has no sliders, was never marked finished and had neither of the two reviews of D24. Everything the engine offers for creatures stays in. The trial asset is not in the repo. Don't take it up again unless the owner asks.
+2. The finished plant's opening clip is not made; its look, and the plant's, are the owner's to approve (rows 1 and 3 of the deferred file).
+3. The slider test on the finished plant takes 2.8 minutes, 11.6 before the five speedups (`research/10-speed.md`). The speed study's step 6, the rest of joining in Rust, was not wanted.
+4. Rows of the deferred file, postponed faults P1 to P19 among them.
+
+After changing `native/`, run `npm run compiled` (needs Rust with its WebAssembly target).
 
 ## read first
 
 1. `CLAUDE.md`: the project's rules, including the one on creature images.
 2. `.claude/shipyard/plans/organic-engine.md`: the approved plan. Its decisions bind; new deviations go under `## deviations`.
-3. `.claude/shipyard/plans/organic-engine-deferred.md`: 15 decisions waiting for the owner. None is approved.
+3. `.claude/shipyard/plans/organic-engine-deferred.md`: decisions waiting for the owner. None is approved.
 4. `research/04` to `research/07`: what Phase B measured.
 
 ## how the owner wants the work done
@@ -33,7 +27,7 @@ These come from the owner's messages in the first chat.
 - Never show the owner an image, viewer page or screen of a creature. Written descriptions are fine. Two review subagents approve the creature (D24); the owner approves the plant.
 - Everything stays private. Deleting the repo or making it public needs the owner's yes.
 - Report missed marks as missed.
-- Merge to `main` only after tests and review pass (D27). Phase A isn't merged for that reason.
+- Merge to `main` only after tests and review pass (D27).
 - Start commit messages with what changed, and end them with the co-author line the session gives.
 
 # History: the pause in Phase B

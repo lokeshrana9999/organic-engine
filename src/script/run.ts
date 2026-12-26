@@ -21,7 +21,9 @@ export function runScript(folder: string, code: string, recipe: Recipe, limit = 
     const done = (result: ScriptResult): void => { rmSync(script, { force: true }); finished(result); };
     const child = spawn(process.execPath, [
       '--permission', `--allow-fs-read=${RUNNER}`, `--allow-fs-read=${join(realpathSync(folder), '*')}`, `--allow-fs-write=${join(files, '*')}`, '--max-old-space-size=1024', '--no-warnings', RUNNER,
-    ], { cwd: files, env: { ORGANIC_SCRIPT_INPUT: JSON.stringify({ recipe, script: pathToFileURL(script).href }), ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot } : {}) }, stdio: ['ignore', 'pipe', 'pipe', 'pipe'] });
+    ], { cwd: files, env: { ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot } : {}) }, stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
+    // Through a pipe: a big recipe is more than a system lets an environment variable hold.
+    child.stdin!.on('error', () => { /* ended before it read this; `close` says so */ }).end(JSON.stringify({ recipe, script: pathToFileURL(script).href }));
     let output = '', answer = '', stopped = false;
     const stop = (): void => { stopped = true; child.kill('SIGKILL'); }, timer = setTimeout(stop, limit);
     for (const stream of [child.stdout!, child.stderr!]) stream.on('data', (d: Buffer) => { if (output.length < OUTPUT) output = (output + d.toString()).slice(0, OUTPUT); });

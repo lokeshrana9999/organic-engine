@@ -171,7 +171,11 @@ export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readon
 }
 
 /** The recipe without what cannot change its mesh. */
-export const shapeOnly = (recipe: Recipe): Recipe => JSON.parse(JSON.stringify(recipe, (key, value) => (key === 'colour' || key === 'sliders' || key === 'clips' ? undefined : value))) as Recipe;
+export function shapeOnly({ sliders, clips, parts, ...rest }: Recipe): Recipe {
+  // Colours go by part, as a part may itself be called 'colour'.
+  const bare = Object.entries(parts).map(([name, part]) => [name, JSON.parse(JSON.stringify(part, (key, value) => (key === 'colour' ? undefined : value)))]);
+  return { ...rest, parts: Object.fromEntries(bare) } as Recipe;
+}
 
 export const DEFAULT_VERTICES = { plant: 15_000, creature: 25_000 } as const;
 export const RECIPE: Fields = {

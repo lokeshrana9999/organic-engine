@@ -178,3 +178,7 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-26 step 11: publishing tests the design, both ends of each new slider and 6 mixes instead of D37's 9 positions and 50 mixes, because the full set took about two hours on the finished plant; provisional, row 16 of `organic-engine-deferred.md`
 - 2026-12-26 step 11: variations keep the mesh spacing of their design (speed change approved by the owner), so the spacing is not searched for again; one that would exceed its triangle limit finds its own
 - 2026-12-26 step 13: "the plant" in the check of step 13 is judged by its flower opening; which vertices D33 covers is provisional, row 17 of `organic-engine-deferred.md`
+- 2026-12-26 speed: petal poses are not searched on threads as the speed study proposed; keeping where a flower's seat fits on disk saved more
+- 2026-12-26 speed: the checker runs its joins on one thread, not four; the shape lookup cannot be sent to threads and slider tests already use every core
+- 2026-12-26 speed: round tubes, flat sheets and the strip between them are also compiled from Rust to one WebAssembly file; the TypeScript formulas stay the reference and a test holds the two together
+- 2026-12-26 steps 14 and 15: the owner said "lets drop the animal test. do final test and push and merge the code", so the creature test, its reviews and its pictures are dropped, unfinished

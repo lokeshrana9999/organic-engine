@@ -58,7 +58,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   const answer = async (work: (at: { now?: string }) => Promise<CallToolResult>): Promise<CallToolResult> => {
     const at: { now?: string } = {}, safe = work(at).catch((error: unknown) => {
       if (error instanceof StoreError) return say({ error: error.code, message: error.message }, undefined, true);
-      if (error instanceof JobStopped) return say({ error: 'stopped', message: `${error.message} It counts as failed; nothing was changed. Ask for fewer vertices or give more seconds.` }, undefined, true);
+      if (error instanceof JobStopped) return say({ error: 'stopped', message: `${error.message} It counts as failed. Look at the history: a revision saved before the stop is there as unchecked. Ask for fewer vertices or give more seconds.` }, undefined, true);
       return say({ error: 'internal', message: error instanceof Error ? error.message : String(error) }, undefined, true);
     });
     return collect(safe, randomUUID().slice(0, 8), at);
