@@ -3,7 +3,7 @@
 // converts the result to the contract mesh. The vendored code only makes the shape; it judges nothing.
 
 import { readFileSync } from 'node:fs';
-import type { CheckSubject, Mesh } from '../../src/contract/types.ts';
+import type { CheckSubject, Mesh, PartInfo } from '../../src/contract/types.ts';
 import * as clay from '../../vendor/study/clay/core/index.js';
 
 // The vendored files carry no types.
@@ -13,7 +13,9 @@ const file = new URL('../../vendor/study/clay/fixtures/transfer-sleeve.json', im
 /** The fixture has no unit of its own; 10 mm per design unit makes the sleeve about 12 mm across. */
 const MM = 10;
 
-export function clayStroke(strength: number): { positions: Float64Array; rest: Float64Array; restNormals: Float64Array; height: Float64Array; indices: Uint32Array; status: string } {
+export interface ClayMesh { positions: Float64Array; rest: Float64Array; restNormals: Float64Array; height: Float64Array; indices: Uint32Array; faceComponent: ArrayLike<number> }
+
+export function clayStroke(strength: number): ClayMesh & { status: string } {
   const fixture = JSON.parse(readFileSync(file, 'utf8'));
   const ys: number[] = fixture.vertices.map((v: number[]) => v[1]), middle = (Math.min(...ys) + Math.max(...ys)) / 2;
   // The probe aims at the face nearest half height; ties keep file order.
@@ -29,7 +31,7 @@ export function clayStroke(strength: number): { positions: Float64Array; rest: F
 }
 
 /** Largest curvature at each vertex bending towards the side its relief goes to, from the rest surface. */
-function bendTowardsRelief(w: ReturnType<typeof clayStroke>): Float64Array {
+function bendTowardsRelief(w: ClayMesh): Float64Array {
   const out = new Float64Array(w.height.length), { rest: P, restNormals: N, indices: I } = w;
   for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) for (const [a, b] of [[I[t + k], I[t + ((k + 1) % 3)]], [I[t + ((k + 1) % 3)], I[t + k]]]) {
     let turn = 0, step = 0;
@@ -51,14 +53,20 @@ export function claySubject(strength: number): CheckSubject {
     uv[2 * i] = Math.min(1, Math.max(0, Math.atan2(w.rest[3 * i + 2], w.rest[3 * i]) / (2 * Math.PI) + 0.5));
     uv[2 * i + 1] = (w.rest[3 * i + 1] - lo) / (hi - lo);
   }
-  const bend = bendTowardsRelief(w);
+  return clayParts(w, uv, [{ name: 'sleeve', kind: 'tube', closed: false, charts: [{ id: 'side', periodic: [true, false], restSize: [2 * Math.PI * 0.6 * MM, (hi - lo) * MM] }] }]);
+}
+
+/** A clay mesh with an address for every vertex, one part per connected piece of the scene. */
+export function clayParts(w: ClayMesh, uv: Float64Array, parts: PartInfo[]): CheckSubject {
+  const n = w.height.length, bend = bendTowardsRelief(w), trianglePart = Uint16Array.from(w.faceComponent), vertexPart = new Uint16Array(n);
+  w.indices.forEach((v, i) => { vertexPart[v] = trianglePart[Math.floor(i / 3)]; });
   const mesh: Mesh = {
     units: 'mm',
-    parts: [{ name: 'sleeve', kind: 'tube', closed: false, charts: [{ id: 'side', periodic: [true, false], restSize: [2 * Math.PI * 0.6 * MM, (hi - lo) * MM] }] }],
+    parts,
     positions: w.positions.map((x) => x * MM),
     indices: Uint32Array.from(w.indices),
-    trianglePart: new Uint16Array(w.indices.length / 3),
-    vertexPart: new Uint16Array(n),
+    trianglePart,
+    vertexPart,
     vertexChart: new Uint16Array(n),
     uv,
     pointId: Uint32Array.from({ length: n }, (_, i) => i),

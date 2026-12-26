@@ -1,0 +1,23 @@
+straight {
+  studyOk: 2404,
+  within1e6: 2402,
+  worstOfThose: 1.19771539123204e-9,
+  statusDiff: 0
+}
+21837 ok differs 2.53e-5 mm; our skin depth -0.0035
+22051 ok differs 1.65e-2 mm; our skin depth -0.0130
+tapered-bent {
+  studyOk: 2376,
+  within1e6: 2375,
+  worstOfThose: 2.4910527101815156e-8,
+  statusDiff: 0
+}
+22395 ok differs 4.04e-6 mm; our skin depth -0.0049
+tube {
+  studyOk: 2404,
+  within1e6: 2402,
+  worstOfThose: 1.233089970569076e-9,
+  statusDiff: 0
+}
+21837 ok differs 2.53e-5 mm; our skin depth -0.0035
+22051 ok differs 1.65e-2 mm; our skin depth -0.0130

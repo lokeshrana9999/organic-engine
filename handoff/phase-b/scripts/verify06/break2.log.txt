@@ -1,0 +1,26 @@
+--- must fail
+stem over the root: infeasible The root of 'leaf' sits inside 'stem'.
+stem behind the leaf: infeasible The blade would bend to a radius of 2.3 mm at 13.0 mm.
+stem along the leaf: infeasible The route needs 142.5 mm more blade: 352.5 mm for 210.0 mm.
+sheet as the support: THROWS 'leaf' is a thin sheet. Only a tube or a bulk body can be rested on.
+rigid margins, front face, deep cup: infeasible The right margin cuts 1.339 mm into 'stem' near 87.9 mm. The left margin cuts 1.339 mm into 'stem' near 87.9 mm. The spine cuts 0.149 mm into 'stem' near 90.6 mm.
+--- a thin side shoot of the same stem that runs through the blade
+--- nearest point on long or curled supports, against brute force
+tendril, 40 turns, radius 0.8 on 10, pitch 3: too large at 28 of 150, by up to 2.4901 mm; no answer 0. -10.28,1.05,106.30: says 2.062, true -0.428
+U-bend, aspect 5: too large at 0 of 150, by up to 0.0000 mm; no answer 0. 
+U-bend, aspect 5 the other way: too large at 0 of 150, by up to 0.0000 mm; no answer 0. 
+flat pad, 80 x 8: too large at 0 of 150, by up to 0.0000 mm; no answer 0. 
+steep neck, radius 20 to 3 to 20: too large at 0 of 150, by up to 0.0000 mm; no answer 0. 
+--- higher aspects and tight limits
+aspect 3, back, bend limit 0.5 mm: ok , analytic skin -0.0033
+aspect 3, front, bend limit 0.5 mm: ok , analytic skin -0.0033
+aspect 4, back, bend limit 0.5 mm: unverified Straight lines between stations sag 0.025 mm into 'stem'., analytic skin -0.0056
+aspect 4, front, bend limit 0.5 mm: unverified Straight lines between stations sag 0.025 mm into 'stem'., analytic skin -0.0056
+aspect 6, back, bend limit 0.5 mm: unverified Straight lines between stations sag 0.040 mm into 'stem'., analytic skin -0.0114
+aspect 6, front, bend limit 0.5 mm: unverified Straight lines between stations sag 0.040 mm into 'stem'., analytic skin -0.0114
+--- coarse stations at aspect 2.4
+stations 20: infeasible The middle surface would have to stretch by 64.1% at 84.0 mm. analytic -1.2260
+stations 60: infeasible The middle surface would have to stretch by 32.2% at 91.0 mm. analytic -0.0606
+stations 120: unverified Straight lines between stations sag 0.083 mm into 'stem'. analytic -0.0084
+stations 320: ok  analytic -0.0009
+stations 1000: ok  analytic -0.0002

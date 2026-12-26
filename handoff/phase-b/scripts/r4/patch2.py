@@ -1,0 +1,8 @@
+p='lib.ts'; t=open(p,encoding='utf8').read()
+t=t.replace("if (x >= f || y >= f || Math.min(x, y) < -f) return undefined;","if (x >= 2 * f || y >= 2 * f || Math.min(x, y) < -f) return undefined;")
+open(p,'w',encoding='utf8').write(t)
+q='sweep.ts'; t=open(q,encoding='utf8').read()
+t=t.replace("const t = [1e-2, 1e-3, 1e-4].map((h) => truth(s, base.P, h * s.radius));","const H = [3e-2, 1e-2, 1e-3, 1e-4], t = H.map((h) => truth(s, base.P, h * s.radius));\n    // Turn over a step may not exceed what the tightest bend explains; a jump would.\n    const tight = Math.max(...t.map((x, i) => (x * Math.PI) / 180 / H[i]));")
+t=t.replace("const ok = t[2] < 0.1;","const ok = tight < 12 && t[3] < .1;")
+t=t.replace("1e-2,1e-3,1e-4 r:","3e-2,1e-2,1e-3,1e-4 r:").replace("${ok ? 'smooth'","least bend radius ${(1 / tight).toFixed(2)} r ${ok ? 'smooth'")
+open(q,'w',encoding='utf8').write(t)

@@ -1,0 +1,15 @@
+{"name":"dense side veins 12 full height","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":10,"who":["1-2:10"],"gap":0,"base":0,"checker":false,"pairs":6,"failed":["self-crossing:fail:self-crossing:R0P1+R0P2","penetration:fail:undeclared-contact:R0P1+R0P2"],"growth":16.88}
+{"name":"dense side veins 12 full height","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"dense side veins 12 full height","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"thin ridge","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":6.2}
+{"name":"thin ridge","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"thin ridge","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"0.8 mm veins","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":29.02}
+{"name":"0.8 mm veins","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.12}
+{"name":"0.8 mm veins","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"one petal only .45","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.95}
+{"name":"one petal only .45","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"one petal only .45","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"coarse solver grid","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":9}
+{"name":"coarse solver grid","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"coarse solver grid","o":0.9,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.03}

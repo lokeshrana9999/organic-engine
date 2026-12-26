@@ -1,0 +1,4 @@
+{"name":"cones 1","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":33128,"cross":0,"who":[],"gap":0.1334,"base":0,"baseBare":0,"r0":11.0679,"r1":14.2348,"growth":28.61,"withRelief":28.61,"checker":true,"pairs":0,"failed":[]}
+{"name":"cones 1","o":0.22,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":9302,"cross":0,"who":[],"gap":0.1328,"base":0,"baseBare":0,"r0":15.7726,"r1":16.2348,"growth":2.93,"withRelief":2.91,"checker":true,"pairs":0,"failed":[]}
+{"name":"cones 2","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":21600,"cross":0,"who":[],"gap":0.1152,"base":0,"baseBare":0,"r0":11.0679,"r1":14.2348,"growth":28.61,"withRelief":29.45,"checker":true,"pairs":0,"failed":[]}
+{"name":"cones 2","o":0.22,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":4913,"cross":0,"who":[],"gap":0.1153,"base":0,"baseBare":0,"r0":15.7726,"r1":16.2348,"growth":2.93,"withRelief":2.91,"checker":true,"pairs":0,"failed":[]}

@@ -1,0 +1,11 @@
+# easy 3 ball f/r 1 R/r 1.83 lean 83 declared 2.20; exact normal turns 2.958,0.985,0.098,0.010 deg over .03,.01,.001,.0001 f; least bend radius 0.58 f; smooth
+R easy 3 ball 1 kept 0.5 CREASE tri 1428 edge 1.100 turn 42 min 0.545 off 3e-13 - said 17.5 facets 24.2 exact 15.3 length 1.116
+R easy 3 ball 1 zig 0.5 CREASE tri 1414 edge 1.100 turn 40 min 0.781 off 5e-14 - said 20.5 facets 21.8 exact 17.8 length 1.096
+R easy 3 ball 1 kept 0.35 open tri 2444 edge 0.770 turn 29 min 0.369 off 7e-13 - join:unresolved join-unresolved 13.38@3.60,1.78,2.06
+R easy 3 ball 1 zig 0.35 open tri 2434 edge 0.770 turn 31 min 0.537 off 5e-13 - join:unresolved join-unresolved 22.99@4.37,-0.35,3.77
+R easy 3 ball 1 kept 0.25 open tri 3222 edge 0.550 turn 22 min 0.297 off 5e-13 - join:unresolved join-unresolved 8.98@2.71,2.51,0.35
+R easy 3 ball 1 zig 0.25 open tri 3202 edge 0.550 turn 24 min 0.412 off 5e-14 - join:unresolved join-unresolved 11.98@3.24,2.27,0.56
+R easy 3 ball 1 kept 0.17 open tri 5130 edge 0.374 turn 17 min 0.186 off 1e-12 - join:unresolved join-unresolved 5.12@2.87,2.29,1.61
+R easy 3 ball 1 zig 0.17 open tri 5106 edge 0.374 turn 19 min 0.253 off 3e-13 - join:unresolved join-unresolved 5.26@3.34,-2.73,-0.47
+R easy 3 ball 1 kept 0.12 open tri 8322 edge 0.264 turn 13 min 0.107 off 9e-13 - join:unresolved join-unresolved 3.06@3.43,1.46,3.42
+R easy 3 ball 1 zig 0.12 open tri 8266 edge 0.264 turn 12 min 0.180 off 1e-12 - join:unresolved join-unresolved 2.78@3.16,1.87,2.83

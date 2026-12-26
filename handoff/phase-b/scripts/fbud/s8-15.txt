@@ -1,0 +1,8 @@
+{"name":"flower8","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0365,"growth":9.58,"withRelief":9.67,"passes":8,"issues":[]}
+{"name":"flower9","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0392,"growth":5.82,"withRelief":6.48,"passes":8,"issues":[]}
+{"name":"flower10","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0397,"growth":6.73,"withRelief":7.41,"passes":8,"issues":[]}
+{"name":"flower11","opening":0,"solver":"infeasible","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0417,"growth":0,"withRelief":1.28,"passes":8,"issues":["too-thick-for-bend R0P1: 'R0P1' is too thick for its tightest curve: half its thickness fills 1.10 of the radi","too-thick-for-bend R0P2: 'R0P2' is too thick for its tightest curve: half its thickness fills 1.03 of the radi"]}
+{"name":"flower12","opening":0,"solver":"ok","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0405,"growth":2.56,"withRelief":3.16,"passes":10,"issues":[]}
+{"name":"flower13","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0291,"growth":13.32,"withRelief":13.74,"passes":9,"issues":[]}
+{"name":"flower14","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0375,"growth":8.76,"withRelief":9.39,"passes":10,"issues":[]}
+{"name":"flower15","opening":0,"solver":"ok","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0382,"growth":4.44,"withRelief":5.27,"passes":11,"issues":[]}

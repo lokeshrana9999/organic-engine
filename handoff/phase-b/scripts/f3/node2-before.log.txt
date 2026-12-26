@@ -1,0 +1,27 @@
+node 1 high 1.5 wide at z 0: clearance at the root NaN (axis is 62.2 mm away) -> infeasible:root-inside-support: The root of 'leaf' sits inside 'stem'.
+node 1 high 3 wide at z 0: clearance at the root NaN (axis is 62.2 mm away) -> infeasible:root-inside-support: The root of 'leaf' sits inside 'stem'.
+node 2 high 3 wide at z 0: clearance at the root NaN (axis is 62.2 mm away) -> infeasible:root-inside-support: The root of 'leaf' sits inside 'stem'.
+node 2 high 6 wide at z 0: clearance at the root NaN (axis is 62.2 mm away) -> infeasible:root-inside-support: The root of 'leaf' sits inside 'stem'.
+node 2 high 6 wide at z 3: clearance at the root NaN (axis is 62.2 mm away) -> infeasible:root-inside-support: The root of 'leaf' sits inside 'stem'.
+node 1 high 6 wide at z 0: clearance at the root 45.17467330030774 (axis is 62.2 mm away) -> infeasible:overstretched: The middle surface would have to stretch by 39.9% at 90.0 mm.
+node 1 high 6 wide at z 3: clearance at the root 45.27091324255506 (axis is 62.2 mm away) -> infeasible:no-tangent-route: 'stem' is too close to the root of 'leaf' for a straight approach.
+node 1.5 high 8 wide at z 0: clearance at the root 44.67467330030774 (axis is 62.2 mm away) -> infeasible:overstretched: The middle surface would have to stretch by 43.1% at 90.6 mm.
+node 2 high 10 wide at z 0: clearance at the root 44.17467330030773 (axis is 62.2 mm away) -> infeasible:overstretched: The middle surface would have to stretch by 41.1% at 91.3 mm.
+node 3 high 12 wide at z 0: clearance at the root 43.17467330030773 (axis is 62.2 mm away) -> infeasible:overstretched: The middle surface would have to stretch by 27.3% at 74.4 mm.
+node 0.5 high 2 wide: too far 171, by up to 0.233; no answer 55; of 2000
+node 1 high 1.5 wide: too far 534, by up to 0.747; no answer 355; of 2000
+node 1 high 3 wide: too far 129, by up to 0.348; no answer 25; of 2000
+node 2 high 3 wide: too far 229, by up to 0.804; no answer 181; of 2000
+node 2 high 6 wide: too far 25, by up to 0.174; no answer 5; of 2000
+node 3 high 8 wide: too far 14, by up to 0.127; no answer 1; of 2000
+{
+  asked: 9862,
+  none: 622,
+  too: 1102,
+  most: 0.8037382150131247,
+  eg: 'node 2x3, r 17.967123722638934, z 1.560785177280195: says 1.9671237226389398, a surface point is 1.163385507625815 away'
+}
+
+real	0m7.895s
+user	0m0.015s
+sys	0m0.015s

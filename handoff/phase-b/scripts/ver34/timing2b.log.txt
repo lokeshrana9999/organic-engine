@@ -1,0 +1,6 @@
+leaf resting on a branch, coarse branch: 39704 tris, median 230.9 worst 264.8 ms, pairs tested 434888, hits 12650
+leaf resting on a branch, even: 39676 tris, median 298.9 worst 329.2 ms, pairs tested 433186, hits 17106
+same leaf 1 mm clear of the branch: 39676 tris, median 346.0 worst 360.0 ms, pairs tested 366092, hits 0
+round stem 200x99: 40000 tris, median 146.6 worst 163.8 ms, pairs tested 338824, hits 0
+round stem 400x49 (edge ratio 1:30): 40000 tris, median 159.8 worst 186.3 ms, pairs tested 471939, hits 0
+round stem 1000x19: 40000 tris, median 323.7 worst 355.7 ms, pairs tested 1439690, hits 0

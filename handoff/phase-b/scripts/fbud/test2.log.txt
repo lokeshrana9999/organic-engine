@@ -1,0 +1,29 @@
+✖ narrow relief and other flowers keep their clearance, whatever the mesh (111122.4564ms)
+✔ a gap the solver cannot keep is reported, with its size (40591.7066ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152816.8501
+
+✖ failing tests:
+
+test at test\solvers\bud\bud.test.ts:75:1
+✖ narrow relief and other flowers keep their clearance, whatever the mesh (111122.4564ms)
+  AssertionError [ERR_ASSERTION]: flower13 at edge 0.9: gap 0.0186, asked for 0.04
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/solvers/bud/bud.test.ts:82:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

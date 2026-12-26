@@ -1,0 +1,12 @@
+{"name":"random6","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":9.22}
+{"name":"random6","o":0.04,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":9.05}
+{"name":"random7","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":4.55}
+{"name":"random7","o":0.867,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random8","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":8.32}
+{"name":"random8","o":0.649,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random9","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":5.28}
+{"name":"random9","o":0.174,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":3.33}
+{"name":"random10","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":6.47}
+{"name":"random10","o":0.086,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":6.76}
+{"name":"random11","o":0,"status":"infeasible","codes":["too-thick-for-bend","too-thick-for-bend"],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}
+{"name":"random11","o":0.455,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0}

@@ -1,0 +1,6 @@
+veins 0 ok   bound*k out 0.29 in 0.14 height*k 0.26 R0P0 back 0.25 0.82 | 0.6: true  | 0.3: true 
+veins 0.1 ok   bound*k out 0.13 in 0.14 height*k 0.11 R0P0 back 0.33 0.81 | 0.6: true  | 0.3: true 
+veins 0.3 ok   bound*k out 0.10 in 0.14 height*k 0.09 R0P0 back 0.33 0.81 | 0.6: true  | 0.3: true 
+veins 1 ok   bound*k out 0.15 in 0.22 height*k 0.15 R1P1 back 0.50 0.34 | 0.6: true  | 0.3: true 
+engraved 0 ok   bound*k out 0.29 in 0.14 height*k 0.14 R2P8 back 0.50 0.32 | 0.6: true  | 0.3: true 
+engraved 0.3 ok   bound*k out 0.10 in 0.14 height*k 0.14 R2P4 back 0.68 0.28 | 0.6: true  | 0.3: true 

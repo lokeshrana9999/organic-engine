@@ -1,0 +1,7 @@
+case 67: off 2.624e-5; with the margins held rigid 4.76e-10
+  the study against itself, smallest move that makes it jump: root x -3e-10: 2.624e-5; root y 3e-8: 2.624e-5; root z -1e-9: 2.624e-5; branch x 3e-10: 2.624e-5; branch y -3e-8: 2.624e-5; radius -3e-9: 2.624e-5
+case 577: off 7.754e-6; with the margins held rigid 4.82e-10
+  the study against itself, smallest move that makes it jump: none up to 1e-7
+case 591: off 1.580e-5; with the margins held rigid 3.20e-10
+  the study against itself, smallest move that makes it jump: root x -1e-9: 1.580e-5; root y -1e-10: 1.580e-5; root z 1e-8: 1.580e-5; branch x 1e-9: 1.580e-5; branch y 3e-9: 1.580e-5; radius 1e-11: 1.580e-5
+{"request":{"base":{"position":[-3.274876056239009,1.4011089666746557,-3.583444422110915],"yaw":-10.520338558126241,"pitch":10.046215362846851,"roll":-2.441344258841127,"lockDirection":true},"route":{"wrap":140.3568732831627,"face":"back","approachWindow":9.994119387120008},"controls":{"cup":0.09220908861607313,"tipBend":51.79224852472544,"curlLeft":30.432907175272703,"curlRight":-15.250200144946575,"rootBend":0,"roll":-11.420002821832895,"looseTip":24.035102700581774},"sampling":{"stations":220,"across":12}},"fixture":{"blade":{"length":168.88754276325926,"maxWidth":33.10897823376581,"thickness":1.1090021564625203},"branch":{"length":400,"radius":12.782650168053806,"center":[72.94575678068213,-10.679038356989622,4.366948497481644],"yaw":-21.994032070506364,"tilt":-12.928267205134034,"taper":0,"bend":0}}}

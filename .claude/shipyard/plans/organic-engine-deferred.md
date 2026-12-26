@@ -17,3 +17,10 @@ Two rules while the owner is away:
 | 6 | 4 | Whether a sharp edge close to a join is the join's fault | Provisional: yes, within 0.45 local radii of the seam. A blend's last triangles may reach 2 local radii | open |
 | 7 | 4 | Whether a surface may overhang itself without touching | Provisional: allowed when its normals agree with it | open |
 | 8 | 4 | Whether a thorn resting on its tip counts as resting (D31 asks for opposing normals) | Provisional: yes, up to 0.02 mm deep, if it goes in and out on the same side | open |
+| 9 | 5 | Whether the 5 degree crease mark (D31) is read with natural curvature taken out | Provisional: yes, as `src/contract/types.ts` says. Raw angles between neighbouring facets reach 12.4 degrees in the blend and 9.4 where the parts meet | open |
+| 10 | 6 | Whether a leaf may differ from the prototype by one halving step (up to 0.0165 mm seen), and on purpose where the prototype cuts over 0.02 mm into the branch | The 1e-6 mm mark is recorded as not met | open |
+| 11 | 6 | Whether 30 ms for a leaf means the median or the 95th percentile, and for which blades | The mark is recorded as not met: about 31 ms median on the front face of a 160 mm blade | open |
+| 12 | 6 | Whether at most 10% growth is needed for all relief on a bud | Shown only for the default flower with the study's veins (7.4 to 7.6%). Other relief of the same height gives 11 to 20% | open |
+| 13 | 6 | Whether obstacles in the contract get `axis` and `elsewhere` | Both are optional questions the leaf solver asks; not in `src/contract/types.ts` | open |
+| 14 | 6 | Whether the contract gets a word for a hinge folded flat | Without it the fixture `hairpin-hinge` is refused, and the 41 of 41 mark is not met | open |
+| 15 | 6 | Whether the contract gets a bound on motion that is not straight between frames | Without it two gasket motions are accepted where the study says unresolved | open |

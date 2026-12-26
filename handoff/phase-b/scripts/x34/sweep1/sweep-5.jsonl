@@ -1,0 +1,56 @@
+{"tag":"radius 5","times":2,"status":"ok","ms":1705,"triangles":11998,"valid":true,"hash":"7e994329a64e931c","contacts":["apart"],"refused":[]}
+{"tag":"radius 19","times":2,"status":"ok","ms":610,"triangles":12000,"valid":true,"hash":"5dad06b0501b149f","contacts":["apart"],"refused":[]}
+{"tag":"radius 33","times":2,"status":"ok","ms":501,"triangles":12000,"valid":true,"hash":"73bdda3d1adc3430","contacts":["apart"],"refused":[]}
+{"tag":"radius 47","times":2,"status":"ok","ms":701,"triangles":12000,"valid":true,"hash":"c2fd0d0ab8070f5e","contacts":["apart"],"refused":[]}
+{"tag":"radius 61","times":2,"status":"ok","ms":527,"triangles":12000,"valid":true,"hash":"57d7da5bf2dbda35","contacts":["apart"],"refused":[]}
+{"tag":"radius 75","times":2,"status":"ok","ms":940,"triangles":12000,"valid":true,"hash":"0e0341633ecd4443","contacts":["apart"],"refused":[]}
+{"tag":"radius 89","times":2,"status":"ok","ms":570,"triangles":12000,"valid":true,"hash":"ce048e0b05474efb","contacts":["apart"],"refused":[]}
+{"tag":"strength 2","times":2,"status":"ok","ms":761,"triangles":12000,"valid":true,"hash":"03f269248c6c63de","contacts":["apart"],"refused":[]}
+{"tag":"strength 16","times":2,"status":"ok","ms":404,"triangles":12000,"valid":true,"hash":"73b987db98adbb84","contacts":["apart"],"refused":[]}
+{"tag":"strength 30","times":2,"status":"ok","ms":532,"triangles":12000,"valid":true,"hash":"7f9afcc83d87b070","contacts":["apart"],"refused":[]}
+{"tag":"strength 44","times":2,"status":"infeasible"}
+{"tag":"strength 58","times":2,"status":"infeasible"}
+{"tag":"strength 72","times":2,"status":"infeasible"}
+{"tag":"strength 86","times":2,"status":"infeasible"}
+{"tag":"strength 100","times":2,"status":"infeasible"}
+{"tag":"falloff 13","times":2,"status":"infeasible"}
+{"tag":"falloff 27","times":2,"status":"infeasible"}
+{"tag":"falloff 41","times":2,"status":"ok","ms":431,"triangles":12000,"valid":true,"hash":"d417ce75c112255e","contacts":["apart"],"refused":[]}
+{"tag":"falloff 55","times":2,"status":"ok","ms":205,"triangles":12000,"valid":true,"hash":"f0581f8f7ac8c48a","contacts":["apart"],"refused":[]}
+{"tag":"falloff 69","times":2,"status":"ok","ms":517,"triangles":12000,"valid":true,"hash":"fc13cb2833fcdfc3","contacts":["apart"],"refused":[]}
+{"tag":"falloff 83","times":2,"status":"ok","ms":279,"triangles":12000,"valid":true,"hash":"2d9af8c7f4aff520","contacts":["apart"],"refused":[]}
+{"tag":"falloff 97","times":2,"status":"ok","ms":411,"triangles":12000,"valid":true,"hash":"0491c52e9b3cec40","contacts":["apart"],"refused":[]}
+{"tag":"spacing 10","times":2,"status":"ok","ms":294,"triangles":12000,"valid":true,"hash":"d0290853b5e918dc","contacts":["apart"],"refused":[]}
+{"tag":"spacing 24","times":2,"status":"ok","ms":207,"triangles":12000,"valid":true,"hash":"6708b319d2bb2be8","contacts":["apart"],"refused":[]}
+{"tag":"spacing 38","times":2,"status":"ok","ms":124,"triangles":12000,"valid":true,"hash":"099736db449bd38b","contacts":["apart"],"refused":[]}
+{"tag":"spacing 52","times":2,"status":"ok","ms":207,"triangles":12000,"valid":true,"hash":"4d222bcc47ac3baf","contacts":["apart"],"refused":[]}
+{"tag":"spacing 66","times":2,"status":"ok","ms":686,"triangles":12000,"valid":true,"hash":"b0f54dca6a7017ea","contacts":["apart"],"refused":[]}
+{"tag":"spacing 80","times":2,"status":"ok","ms":286,"triangles":12000,"valid":true,"hash":"637c9893a05d1f43","contacts":["apart"],"refused":[]}
+{"tag":"spacing 94","times":2,"status":"ok","ms":487,"triangles":12000,"valid":true,"hash":"b44cdd35d3310305","contacts":["apart"],"refused":[]}
+{"tag":"budget 7","times":2,"status":"infeasible"}
+{"tag":"budget 21","times":2,"status":"ok","ms":394,"triangles":8558,"valid":true,"hash":"4ac0b8e3359159f5","contacts":["apart"],"refused":[]}
+{"tag":"budget 35","times":2,"status":"ok","ms":224,"triangles":14130,"valid":true,"hash":"0f0e6e8be475c86f","contacts":["apart"],"refused":[]}
+{"tag":"budget 49","times":2,"status":"ok","ms":569,"triangles":19702,"valid":true,"hash":"6f717cbfe113b8d5","contacts":["apart"],"refused":[]}
+{"tag":"budget 63","times":2,"status":"ok","ms":816,"triangles":25274,"valid":true,"hash":"7bcec96b79a83116","contacts":["apart"],"refused":[]}
+{"tag":"budget 77","times":2,"status":"ok","ms":920,"triangles":30846,"valid":true,"hash":"1da41bafd98feb3e","contacts":["apart"],"refused":[]}
+{"tag":"budget 91","times":2,"status":"ok","ms":832,"triangles":36418,"valid":true,"hash":"6ee2f628a1f633f6","contacts":["apart"],"refused":[]}
+{"tag":"groove radius 1 strength 0","times":1,"status":"ok","ms":275,"triangles":9718,"valid":true,"hash":"e94423c6690a6f25","contacts":["apart"],"refused":[]}
+{"tag":"groove radius 0 spacing 1","times":1,"status":"ok","ms":248,"triangles":12000,"valid":true,"hash":"143d4f4f49637329","contacts":["apart"],"refused":[]}
+{"tag":"groove strength 0 falloff 0","times":1,"status":"infeasible"}
+{"tag":"groove strength 1 spacing 1","times":1,"status":"infeasible"}
+{"tag":"groove falloff 1 spacing 0","times":1,"status":"ok","ms":411,"triangles":11994,"valid":true,"hash":"63df18f68970c970","contacts":["apart"],"refused":[]}
+{"tag":"groove spacing 0 budget 1","times":1,"status":"ok","ms":1087,"triangles":40000,"valid":true,"hash":"639c2f52ecae69e5","contacts":["apart"],"refused":[]}
+{"tag":"mixed 8","times":1,"status":"ok","ms":909,"triangles":32742,"valid":true,"hash":"2dc86e38e4965ba5","contacts":["apart"],"refused":[]}
+{"tag":"mixed 22","times":1,"status":"ok","ms":1183,"triangles":33358,"valid":true,"hash":"4c8ed136c66c3676","contacts":["apart"],"refused":[]}
+{"tag":"mixed 36","times":1,"status":"ok","ms":761,"triangles":27598,"valid":true,"hash":"e52b6f3c4452b1eb","contacts":["apart"],"refused":[]}
+{"tag":"mixed 50","times":1,"status":"infeasible"}
+{"tag":"mixed 64","times":1,"status":"ok","ms":442,"triangles":23071,"valid":true,"hash":"c370831b3e69f630","contacts":["apart"],"refused":[]}
+{"tag":"mixed 78","times":1,"status":"infeasible"}
+{"tag":"mixed 92","times":1,"status":"infeasible"}
+{"tag":"mixed 106","times":1,"status":"infeasible"}
+{"tag":"mixed 120","times":1,"status":"ok","ms":1853,"triangles":36512,"valid":true,"hash":"87fbcf0225e35c39","contacts":["apart"],"refused":[]}
+{"tag":"mixed 134","times":1,"status":"infeasible"}
+{"tag":"mixed 148","times":1,"status":"ok","ms":685,"triangles":25141,"valid":true,"hash":"3bf806dd947576da","contacts":["apart"],"refused":[]}
+{"tag":"mixed 162","times":1,"status":"ok","ms":525,"triangles":28672,"valid":true,"hash":"3981e9658946b367","contacts":["apart"],"refused":[]}
+{"tag":"mixed 176","times":1,"status":"ok","ms":612,"triangles":31830,"valid":true,"hash":"f1141dd74cd1314f","contacts":["apart"],"refused":[]}
+{"tag":"mixed 190","times":1,"status":"infeasible"}

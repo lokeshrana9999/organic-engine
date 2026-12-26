@@ -134,12 +134,15 @@ export interface Through {
   at: Vec3;
   /** Both only run between each other's sides, as crossed blades do, and so do two ridges that rest on each other. */
   crossed: boolean;
+  /** Straight distance through the pierced part, from where the other surface goes in to where it comes out, mm. */
+  length: number;
 }
 
 /**
  * Looks for a place where the parts go through each other. `hits` holds triangle of side A, triangle of
  * side B, kind. `suspects` are the triangles that may lie in the other body, and `depth` says how deep a
- * point of a triangle lies in it. `settled` counts the crossings whose way through was found;
+ * point of a triangle lies in it. A place only counts when it `stands`; one that is excused does not end the search,
+ * so an honest place cannot hide a bad one. `settled` counts the crossings whose way through was found;
  * `complete` is false when the work limit was reached first.
  */
 export function goesThrough(
@@ -149,7 +152,8 @@ export function goesThrough(
   suspects: ReadonlySet<number>,
   group: Uint8Array,
   depth: (t: number, p: Vec3) => number,
-): { through: Through | null; settled: number; complete: boolean } {
+  stands: (found: Through) => boolean,
+): { through: Through | null; settled: number; complete: boolean; pieceOf(side: 0 | 1): ReadonlyMap<number, number> } {
   let crossed: Through | null = null;
   let steps = 0, settled = 0;
   const hit = { tri: -1, distance: null as number | null };
@@ -251,7 +255,7 @@ export function goesThrough(
     if (kind !== HIT.cross && kind !== HIT.touch) continue;
     const facing = dot(normalOf(m, a), normalOf(m, b));
     if (Math.abs(facing) > 1 - 1e-9) continue;
-    if (steps >= STEPS) return { through: crossed, settled, complete: false };
+    if (steps >= STEPS) return { through: crossed, settled, complete: false, pieceOf };
     const line = commonLine(m, a, b);
     if (!line) continue;
     const follow = (side: 0 | 1, t: number, u: number): Walk | null => {
@@ -268,15 +272,22 @@ export function goesThrough(
     // Following A leads from one side of B to the opposite one, and the other way round.
     const acrossB = alongA !== null && dot(normalOf(m, b), normalOf(m, alongA.exit)) < OPPOSITE;
     const acrossA = alongB !== null && dot(normalOf(m, a), normalOf(m, alongB.exit)) < OPPOSITE;
-    const found = (blades: boolean): Through => ({
-      triangles: [a, b, ...(alongA ? [alongA.exit] : []), ...(alongB ? [alongB.exit] : [])], at: line.start, crossed: blades,
+    const found = (blades: boolean, length: number): Through => ({
+      triangles: [a, b, ...(alongA ? [alongA.exit] : []), ...(alongB ? [alongB.exit] : [])], at: line.start, crossed: blades, length,
     });
-    if (
-      (acrossA && alongA && !together(0, alongA.on, alongB.exit, alongB.end))
-      || (acrossB && alongB && !together(1, alongB.on, alongA.exit, alongA.end))
-    ) return { through: found(false), settled, complete: true };
+    for (const length of [
+      acrossA && alongA && !together(0, alongA.on, alongB.exit, alongB.end) ? distance(line.start, alongB.end) : -1,
+      acrossB && alongB && !together(1, alongB.on, alongA.exit, alongA.end) ? distance(line.start, alongA.end) : -1,
+    ]) {
+      if (length < 0) continue;
+      const passage = found(false, length);
+      if (stands(passage)) return { through: passage, settled, complete: true, pieceOf };
+    }
     if (!crossed && acrossA && acrossB && alongA && facing > CROSSED
-        && reach(alongA.on, alongA.seen, line.along, sides[0].mask) + reach(alongA.on, alongA.seen, scale(line.along, -1), sides[0].mask) > OVERLAP) crossed = found(true);
+        && reach(alongA.on, alongA.seen, line.along, sides[0].mask) + reach(alongA.on, alongA.seen, scale(line.along, -1), sides[0].mask) > OVERLAP) {
+      const blades = found(true, 0);
+      if (stands(blades)) crossed = blades;
+    }
   }
-  return { through: crossed, settled, complete: steps < STEPS };
+  return { through: crossed, settled, complete: steps < STEPS, pieceOf };
 }

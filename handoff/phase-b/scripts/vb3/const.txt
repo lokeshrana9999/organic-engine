@@ -1,0 +1,5 @@
+{"name":"ridges 9 turn 0","a":0.42,"local":"infeasible","localCodes":["tip-trapped","relief-at-root","relief-at-root"],"localGrowth":310.3,"constant":"ok","constantGrowth":25.5,"crossings":0,"gap":0.0728,"checker":true,"failed":[]}
+{"name":"ridges 20 turn 1.2","a":0.42,"local":"infeasible","localCodes":["tip-trapped","relief-at-root","relief-at-root"],"localGrowth":310.5,"constant":"ok","constantGrowth":25.5,"crossings":0,"gap":0.0733,"checker":true,"failed":[]}
+{"name":"ridges 12 front","a":0.3,"local":"infeasible","localCodes":["tip-trapped","relief-at-root","relief-at-root"],"localGrowth":310.6,"constant":"ok","constantGrowth":16.3,"crossings":0,"gap":0.071,"checker":true,"failed":[]}
+{"name":"low ridges from .1","a":0.2,"local":"infeasible","localCodes":["tip-trapped","relief-at-root","relief-at-root"],"localGrowth":311.6,"constant":"ok","constantGrowth":9.7,"crossings":0,"gap":0.0703,"checker":true,"failed":[]}
+{"name":"veins","a":0.42,"local":"ok","localCodes":[],"localGrowth":6.4,"constant":"ok","constantGrowth":25.5,"crossings":0,"gap":0.104,"checker":true,"failed":[]}

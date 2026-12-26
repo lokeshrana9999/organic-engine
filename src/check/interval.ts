@@ -216,7 +216,10 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
   // Once a crossing is certain only what comes before it still matters.
   let end = 1, exhausted: OutOfWork | undefined;
   const groups = new Map<number, ContactGroup>();
-  /** Parts with a declared contact, and for their triangles the others of the same part close to them at any time. */
+  /**
+   * Parts with a declared contact, and for their triangles the others of the same body close to them at any time.
+   * The body counts, not the part: the two skins of a leaf may be two parts, and neither is thin by itself.
+   */
   const resting = new Set([...contact].flatMap((key) => [Math.floor(key / np), key % np])), partners = new Map<number, number[]>();
   const moved = new Map<number, MovedContact>();
   try {
@@ -231,7 +234,8 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
     const reach = (contact.size ? MARKS.restingDepth : 0) + 1.25 * floorOf(m.p0, m.p1);
     const bvh = new MovingBvh(m.p0, m.p1, m.indices, directions);
     if (contact.size) bvh.forEachPair(PARTNER_REACH + 1.25 * floorOf(m.p0, m.p1), (i, j) => {
-      if (m.part[i] !== m.part[j] || !resting.has(m.part[i])) return;
+      if (m.part[i] !== m.part[j] && m.bodyOf[i] !== m.bodyOf[j]) return;
+      if (!resting.has(m.part[i]) && !resting.has(m.part[j])) return;
       for (const [t, x] of [[i, j], [j, i]]) {
         const near = partners.get(t);
         if (near) near.push(x); else partners.set(t, [x]);

@@ -1,0 +1,47 @@
+edge 261 THROWS u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+edge 265 THROWS u = -2.220446049250313e-16 on chart 'front' of 'leaf' is outside 0..1.
+edge 394 THROWS u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+edge 40 THROWS u = -1.1102230246251565e-16 on chart 'front' of 'leaf' is outside 0..1.
+across 2 ok  
+across 4 ok  
+across 6 ok  
+across 8 ok  
+across 10 unverified check-incomplete 'stem' gave no distance for 2048 points of the leaf.
+across 12 ok  
+coil: wrong 28 of 150, by up to 2.490134249367528 obstacle ms 3768
+wide 1 9.8 ok  127 ms skin -1.0000
+wide 1 10.1 ok  228 ms skin -1.0000
+wide 1 10.4 infeasible The middle surface would have to stretch by 97.7% at 130.0 mm. 152 ms 
+wide 1 10.7 infeasible The middle surface would have to stretch by 95.5% at 130.0 mm. 97 ms 
+wide 0.8 9.8 ok  102 ms skin -0.8000
+wide 0.8 10.1 ok  110 ms skin -0.8000
+wide 0.8 10.4 ok  110 ms skin -0.8000
+wide 0.8 10.7 infeasible The middle surface would have to stretch by 93.9% at 130.0 mm. 78 ms 
+wide 0.6 9.8 ok  109 ms skin -0.6000
+wide 0.6 10.1 ok  99 ms skin -0.6000
+wide 0.6 10.4 ok  93 ms skin -0.6000
+wide 0.6 10.7 infeasible The middle surface would have to stretch by 92.2% at 130.0 mm. 72 ms 
+wide 0.4 9.8 ok  70 ms skin -0.4000
+wide 0.4 10.1 ok  87 ms skin -0.4000
+wide 0.4 10.4 ok  90 ms skin -0.4000
+wide 0.4 10.7 ok  79 ms skin -0.4000
+slim 2 30 infeasible The right margin cuts 1.841 mm into 'stem' near 30.1 mm. 64 ms 
+slim 2 30 infeasible The middle surface would have to stretch by 16.1% at 120.3 mm. 54 ms 
+slim 2 31.3 ok  55 ms skin -0.0197
+slim 1 30 infeasible The middle surface would have to stretch by 19.6% at 120.3 mm. 59 ms 
+slim 1 30 ok  46 ms skin -0.0247
+slim 1 31.3 ok  63 ms skin -0.0243
+slim 0.6 30 ok  51 ms skin -0.0384
+slim 0.6 30 ok  45 ms skin -0.0214
+slim 0.6 31.3 ok  51 ms skin -0.0246
+slim 0.4 30 ok  46 ms skin -0.0203
+slim 0.4 30 ok  63 ms skin -0.0145
+slim 0.4 31.3 ok  47 ms skin -0.0263
+slim 0.3 30 ok  62 ms skin -0.0139
+slim 0.3 30 ok  85 ms skin -0.0074
+slim 0.3 31.3 ok  55 ms skin -0.0287
+'ok' 24, of them deeper than 0.02 mm: 20
+
+real	2m53.935s
+user	0m0.015s
+sys	0m0.046s

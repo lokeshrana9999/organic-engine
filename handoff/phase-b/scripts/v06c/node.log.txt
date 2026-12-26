@@ -1,0 +1,32 @@
+seed 1 R 9.0 ring 2.09 high 3.37 wide, length 307: too far at 0/300, by up to 0.000 mm, no answer 193
+seed 2 R 18.5 ring 1.94 high 3.06 wide, length 194: too far at 0/300, by up to 0.000 mm, no answer 184
+seed 3 R 9.9 ring 0.71 high 1.94 wide, length 237: too far at 0/300, by up to 0.000 mm, no answer 21
+seed 4 R 5.9 ring 0.72 high 1.60 wide, length 183: too far at 0/300, by up to 0.000 mm, no answer 89
+seed 10 R 18.2 ring 1.41 high 3.02 wide, length 360: too far at 0/300, by up to 0.000 mm, no answer 35
+seed 15 R 14.9 ring 1.27 high 1.93 wide, length 213: too far at 0/300, by up to 0.000 mm, no answer 244
+seed 16 R 12.7 ring 0.89 high 1.80 wide, length 360: too far at 0/300, by up to 0.000 mm, no answer 7
+seed 20 R 5.7 ring 0.80 high 2.03 wide, length 346: too far at 0/300, by up to 0.000 mm, no answer 44
+seed 23 R 15.2 ring 2.12 high 2.60 wide, length 260: too far at 0/300, by up to 0.000 mm, no answer 237
+seed 25 R 7.6 ring 1.80 high 3.68 wide, length 308: too far at 0/300, by up to 0.000 mm, no answer 6
+seed 27 R 8.1 ring 1.30 high 2.28 wide, length 268: too far at 0/300, by up to 0.000 mm, no answer 233
+seed 28 R 19.6 ring 1.90 high 2.90 wide, length 304: too far at 0/300, by up to 0.000 mm, no answer 131
+seed 29 R 18.7 ring 1.93 high 3.29 wide, length 166: too far at 0/300, by up to 0.000 mm, no answer 140
+seed 30 R 7.1 ring 1.09 high 2.60 wide, length 332: too far at 0/300, by up to 0.000 mm, no answer 31
+seed 33 R 9.9 ring 2.21 high 2.71 wide, length 358: too far at 0/300, by up to 0.000 mm, no answer 251
+seed 37 R 12.5 ring 1.68 high 3.10 wide, length 299: too far at 0/300, by up to 0.000 mm, no answer 191
+seed 40 R 19.2 ring 2.82 high 3.58 wide, length 158: too far at 0/300, by up to 0.000 mm, no answer 124
+seed 42 R 19.1 ring 3.78 high 4.53 wide, length 389: too far at 0/300, by up to 0.000 mm, no answer 210
+seed 43 R 9.1 ring 2.11 high 2.74 wide, length 155: too far at 0/300, by up to 0.000 mm, no answer 230
+seed 44 R 9.1 ring 1.14 high 1.93 wide, length 218: too far at 0/300, by up to 0.000 mm, no answer 136
+seed 47 R 18.3 ring 2.62 high 3.01 wide, length 312: too far at 0/300, by up to 0.000 mm, no answer 144
+seed 51 R 10.8 ring 1.48 high 2.77 wide, length 214: too far at 0/300, by up to 0.000 mm, no answer 156
+seed 54 R 18.9 ring 4.15 high 4.95 wide, length 394: too far at 0/300, by up to 0.000 mm, no answer 190
+seed 55 R 13.2 ring 2.39 high 4.76 wide, length 215: too far at 0/300, by up to 0.000 mm, no answer 55
+{
+  shapes: 60,
+  refusedShapes: 0,
+  points: 18000,
+  over: 0,
+  none: 3282,
+  worst: 0
+}

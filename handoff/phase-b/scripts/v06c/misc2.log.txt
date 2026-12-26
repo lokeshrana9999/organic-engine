@@ -1,0 +1,24 @@
+same bytes true 3d2a9785335bd735
+wrap 0                             ok solver 0.0000 skin 0.0000 checker NO MESH No mesh of 'leaf' at an edge of 0.5 mm lies along its surface: somewhere it curls too tightly, or its outline is too pointed, for that length. undefined undefined 
+wrap 5                             ok solver -0.0077 skin -0.0003 checker resting true 0.0001 
+wrap 200                           ok solver -0.0180 skin -0.0039 checker resting true 0.0058 
+wrap 270                           infeasible:self-crossing solver -0.0212 skin undefined 
+allowed depth raised to 0.5, rigid ok solver -0.0072 skin -0.0006 checker resting true 0.0039 
+rigid margins, cup 30              ok solver -0.0072 skin -0.0006 checker resting true 0.0035 
+locked false, tilted               ok solver -0.0124 skin -0.0005 checker resting true 0.0041 
+root inside the stem               infeasible:root-inside-support solver undefined skin undefined 
+obstacle says NaN                  infeasible:root-inside-support solver undefined skin undefined 
+obstacle NaN near 90 mm only       infeasible:overstretched solver -0.0072 skin undefined 
+obstacle that says 1 mm too much   ok solver 0.0625 skin -0.0006 checker resting true 0.0034 
+waist back 0.3                     ok solver -0.0057 skin -0.0008 checker resting true 0.0024 
+waist back 4                       ok solver -0.0058 skin -0.0004 checker resting true 0.0030 
+waist front 0.3                    ok solver -0.0062 skin -0.0021 checker resting true 0.0038 
+waist front 4                      ok solver -0.0063 skin -0.0034 checker resting true 0.0036 
+tight waist back 0.3               infeasible:overstretched solver -0.0054 skin undefined 
+tight waist back 4                 infeasible:overstretched solver -0.0055 skin undefined 
+tight waist front 0.3              infeasible:overstretched solver -0.0054 skin undefined 
+tight waist front 4                infeasible:overstretched solver -0.0055 skin undefined 
+wavy back 0.3                      ok solver -0.0045 skin -0.0003 checker resting true 0.0020 
+wavy back 4                        ok solver -0.0046 skin -0.0002 checker resting true 0.0019 
+wavy front 0.3                     ok solver -0.0045 skin -0.0003 checker resting true 0.0026 
+wavy front 4                       ok solver -0.0046 skin -0.0002 checker resting true 0.0027 

@@ -44,7 +44,7 @@ const SPLITS = [[0.5, 0.5], [0, 1], [1, 0]] as const;
 const LEVELS = [1, 0.9, 0.75, 0.5, 0.25, 0.1];
 /** How many times as thick as a move in one piece is long the parts must be where they touch. */
 const THICK = 2;
-/** Triangles of one part further apart than this, mm, never matter to a contact. */
+/** Triangles of one body further apart than this, mm, never matter to a contact. */
 export const PARTNER_REACH = THICK * MARKS.restingDepth;
 const MAX_DEPTH_POINTS = 48;
 const MAX_DEPTH_PAIRS = 2000;
@@ -161,11 +161,11 @@ function directionsAt(m: MovingMesh, group: ContactGroup, u: 0 | 1): [Map<number
 
 /**
  * Try to certify one declared part pair on [0, end]. `timeline` tests the surfaces as they are, and
- * `partners` names, for each triangle, those of its own part that may come within PARTNER_REACH of it.
+ * `partners` names, for each triangle, those of its own body that may come within PARTNER_REACH of it.
  */
 export function certifyContact(m: MovingMesh, group: ContactGroup, end: number, work: Work, timeline: PairTimeline, partners: ReadonlyMap<number, number[]>): ContactResult {
   const spend = (n: number): void => work.spend(n);
-  /** From when a triangle may lie closer than `level` to the far side of its own part. */
+  /** From when a triangle may lie closer than `level` to the far side of its own body. */
   const thinFrom = (t: number, level: number): number =>
     (partners.get(t) ?? []).reduce((least, x) => (least > 0 ? Math.min(least, firstClose(m, t, x, 'opposite', level, end, spend)) : 0), Infinity);
   /** The first instant from which a move of this length could undo more than a rest. */

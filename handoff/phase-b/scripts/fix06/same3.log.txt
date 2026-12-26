@@ -1,0 +1,31 @@
+branch 11 false unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the left margin cuts at least 0.044 mm into 'branch' near 74.2 mm.
+branch 11 true unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.040 mm into 'branch' near 91.9 mm.
+branch 36 true ok  -> unverified check-incomplete Whether 'branch' stays out of the leaf near 135.2 mm could not be settled.
+branch 40 true throws  -> infeasible bend-too-tight The blade would bend to a radius of 3.5 mm at 165.1 mm.
+branch 43 false unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.029 mm into 'branch' near 85.2 mm.
+branch 43 true unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.033 mm into 'branch' near 54.7 mm.
+branch 46 true shape differs by 0.01846099519486799
+branch 65 true unverified lattice-too-coarse -> infeasible overstretched The middle surface would have to stretch by 30.5% at 111.7 mm.
+branch 116 false unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.021 mm into 'branch' near 92.4 mm.
+branch 116 true unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.021 mm into 'branch' near 92.1 mm.
+branch 136 true ok  -> unverified check-incomplete Whether 'branch' stays out of the leaf near 115.0 mm could not be settled.
+branch 151 false unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.021 mm into 'branch' near 80.2 mm.
+branch 151 true unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the left margin cuts at least 0.024 mm into 'branch' near 82.7 mm.
+branch 164 true unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.059 mm into 'branch' near 126.4 mm.
+branch 205 true unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the right margin cuts at least 0.037 mm into 'branch' near 140.3 mm.
+branch 241 false unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the left margin cuts at least 0.036 mm into 'branch' near 95.7 mm.
+branch 241 true unverified lattice-too-coarse -> numerical-failure clip-between-stations Between its stations the left margin cuts at least 0.028 mm into 'branch' near 93.2 mm.
+{
+  'ok  -> ok ': 402,
+  'infeasible length-shortage -> infeasible length-shortage': 24,
+  'unverified lattice-too-coarse -> unverified lattice-too-coarse': 73,
+  'infeasible overstretched -> infeasible overstretched': 61,
+  'unverified lattice-too-coarse -> numerical-failure clip-between-stations': 12,
+  'infeasible unsupported-bend -> infeasible unsupported-bend': 8,
+  'infeasible self-crossing -> infeasible self-crossing': 9,
+  'infeasible bend-too-tight -> infeasible bend-too-tight': 26,
+  'ok  -> unverified check-incomplete': 2,
+  'throws  -> infeasible bend-too-tight': 1,
+  'unverified lattice-too-coarse -> infeasible overstretched': 1,
+  'infeasible support-clip -> infeasible support-clip': 1
+} shapes compared 477, not the same bits 1, least reading differs by at most 0.010794290180089504 [ 1059174, 729275 ]

@@ -1,0 +1,6 @@
+bumps2 0 ok   bound*k out 1.32 in 0.56 height*k 1.10 R2P3 back 0.85 0.80 | 0.6: false relief-folds | 0.3: false relief-folds
+bumps2 0.3 ok   bound*k out 1.04 in 0.50 height*k 0.98 R2P3 back 0.27 0.84 | 0.6: true  | 0.3: false relief-folds
+bumps3 0 infeasible  too-thick-for-bend:R2P1:1.01 bound*k out 0.69 in 0.32 height*k 0.65 R2P2 back 0.65 0.82 | 0.6: true  | 0.3: IssueError: No mesh of 'R2P1' at an edge of 0.3 mm lies along its surface: somewhere it cu
+bumps3 0.3 ok   bound*k out 0.97 in 0.33 height*k 0.80 R2P1 back 0.45 0.82 | 0.6: true  | 0.3: true 
+outer08 0 ok   bound*k out 1.47 in 0.48 height*k 1.27 R0P4 back 0.03 0.81 | 0.6: false relief-folds | 0.3: false relief-folds
+outer08 0.3 ok   bound*k out 0.14 in 0.15 height*k 0.14 R0P0 back 0.03 0.81 | 0.6: true  | 0.3: true 

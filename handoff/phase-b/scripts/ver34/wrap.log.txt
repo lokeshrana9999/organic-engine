@@ -1,0 +1,46 @@
+solved leaf wrap 150, branch of 128 sides: VALID resting(2.13e-3) 
+solved leaf wrap 150, branch of 200 sides: VALID resting(1.91e-3) 
+solved leaf wrap 170, branch of 128 sides: VALID resting(2.13e-3) 
+solved leaf wrap 170, branch of 200 sides: refused unresolved(1.92e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 180, branch of 128 sides: refused unresolved(2.13e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 180, branch of 200 sides: refused unresolved(1.96e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 190, branch of 128 sides: refused unresolved(2.13e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 190, branch of 200 sides: refused unresolved(1.96e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 200, branch of 128 sides: refused unresolved(2.13e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 200, branch of 200 sides: refused unresolved(1.96e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 210, branch of 128 sides: refused unresolved(2.13e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+solved leaf wrap 210, branch of 200 sides: refused unresolved(1.99e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+230 infeasible self-crossing
+250 infeasible self-crossing
+my leaf wrap 120 R 14 thick 0.3 overlap 0.005: VALID resting(5.00e-3) 
+my leaf wrap 120 R 6 thick 0.2 overlap 0.005: VALID resting(4.09e-3) 
+my leaf wrap 120 R 12 thick 0.05 overlap 0.005: VALID resting(4.97e-3) 
+my leaf wrap 170 R 14 thick 0.3 overlap 0.005: VALID resting(4.99e-3) 
+my leaf wrap 170 R 6 thick 0.2 overlap 0.005: VALID resting(4.99e-3) 
+my leaf wrap 170 R 12 thick 0.05 overlap 0.005: VALID resting(5.00e-3) 
+my leaf wrap 190 R 14 thick 0.3 overlap 0.005: VALID resting(4.99e-3) 
+my leaf wrap 190 R 6 thick 0.2 overlap 0.005: VALID resting(4.99e-3) 
+my leaf wrap 190 R 12 thick 0.05 overlap 0.005: VALID resting(5.00e-3) 
+my leaf wrap 220 R 14 thick 0.3 overlap 0.005: refused unresolved(4.97e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+my leaf wrap 220 R 6 thick 0.2 overlap 0.005: refused unresolved(4.97e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+my leaf wrap 220 R 12 thick 0.05 overlap 0.005: refused unresolved(4.99e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+my leaf wrap 260 R 14 thick 0.3 overlap 0.005: refused unresolved(4.97e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+my leaf wrap 260 R 6 thick 0.2 overlap 0.005: refused unresolved(4.97e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+my leaf wrap 260 R 12 thick 0.05 overlap 0.005: refused unresolved(4.99e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+accepted 12 of 27
+crossing-unresolved: parts meet, and it is not settled whether they rest on each other or cross
+contact-unresolved: depth lies between 0.0019157391961725511 and 0.02165719767804408 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.0021271769637869575 and 0.02070611678895163 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.001964354881211421 and 0.022588031668743687 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.0021271769637869575 and 0.021299001877267455 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.001964354881211421 and 0.02317152043003283 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.002128742091427162 and 0.021967104013011062 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.001964354881211421 and 0.023649933593617497 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.002128742091427162 and 0.022429378292341852 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.001991148814938368 and 0.02398609852980538 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.004973262133344733 and 0.020866207216558696 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.004973627955014693 and 0.020889601971077473 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.004992562756733548 and 0.020867506606070143 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.004973499818377959 and 0.046748346833700556 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.004974107279173462 and 0.04674558909979045 mm, not settled within the work limit
+contact-unresolved: depth lies between 0.004992479078575083 and 0.04676442748443592 mm, not settled within the work limit

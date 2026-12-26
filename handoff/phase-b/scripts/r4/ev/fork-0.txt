@@ -1,0 +1,11 @@
+# fork 0 ball f/r 0.3 R/r 1.65 lean 55 declared 2.20; exact normal turns 1.718,0.573,0.057,0.006 deg over .03,.01,.001,.0001 f; least bend radius 1.00 f; smooth
+R fork 0 ball 0.3 kept 0.5 CREASE tri 3704 edge 0.330 turn 31 min 0.150 off 7e-13 - said 18.7 facets 22.1 exact 15.8 length 0.301
+R fork 0 ball 0.3 zig 0.5 CREASE tri 3654 edge 0.330 turn 29 min 0.247 off 2e-13 - said 14.2 facets 24.3 exact 14.8 length 0.348
+R fork 0 ball 0.3 kept 0.35 CREASE tri 5014 edge 0.231 turn 22 min 0.111 off 4e-13 - said 14.9 facets 15.3 exact 10.4 length 0.225
+R fork 0 ball 0.3 zig 0.35 open tri 4972 edge 0.231 turn 23 min 0.162 off 4e-13 - join:unresolved join-unresolved 17.10@2.18,2.05,1.92
+R fork 0 ball 0.3 kept 0.25 open tri 7280 edge 0.165 turn 16 min 0.084 off 8e-13 - join:unresolved join-unresolved 6.03@2.91,-0.56,5.75
+R fork 0 ball 0.3 zig 0.25 open tri 7260 edge 0.165 turn 16 min 0.113 off 2e-13 - join:unresolved join-unresolved 9.35@2.16,2.02,2.23
+R fork 0 ball 0.3 kept 0.17 open tri 11902 edge 0.112 turn 12 min 0.050 off 8e-13 - join:unresolved join-unresolved 9.16@2.25,2.06,1.01
+R fork 0 ball 0.3 zig 0.17 open tri 11816 edge 0.112 turn 13 min 0.075 off 8e-13 - join:unresolved join-unresolved 4.76@2.87,-1.10,5.63
+R fork 0 ball 0.3 kept 0.12 open tri 20124 edge 0.079 turn 9 min 0.034 off 9e-13 - join:unresolved join-unresolved 3.81@2.88,-0.27,5.77
+R fork 0 ball 0.3 zig 0.12 open tri 20076 edge 0.079 turn 9 min 0.051 off 1e-12 - join:unresolved join-unresolved 3.42@2.89,-0.55,5.80

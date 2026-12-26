@@ -1,0 +1,12 @@
+aspect 1 length 160 back ok: leaf min 22.0 median 28.2 p95 35.6 max 41.2 | obstacle 5.7 | vendored min 9.7 median 11.9 p95 16.9 max 18.0 | ratio 2.37, over 30: 21, asked 5572
+aspect 1 length 160 front ok: leaf min 32.1 median 37.8 p95 54.2 max 75.2 | obstacle 5.6 | vendored min 9.8 median 11.1 p95 16.6 max 35.6 | ratio 3.40, over 30: 60, asked 9010
+aspect 1 length 210 back ok: leaf min 17.5 median 21.0 p95 30.2 max 32.7 | obstacle 5.4 | vendored min 8.5 median 10.5 p95 15.8 max 16.7 | ratio 2.00, over 30: 4, asked 4327
+aspect 1 length 210 front ok: leaf min 25.0 median 29.9 p95 41.4 max 43.6 | obstacle 5.4 | vendored min 8.4 median 10.2 p95 14.3 max 16.7 | ratio 2.94, over 30: 27, asked 6947
+aspect 1.4 length 160 back ok: leaf min 21.9 median 25.8 p95 34.3 max 61.3 | obstacle 5.9 | vendored min 9.5 median 11.3 p95 17.2 max 32.1 | ratio 2.28, over 30: 12, asked 5402
+aspect 1.4 length 160 front ok: leaf min 31.4 median 39.0 p95 53.1 max 58.5 | obstacle 6.0 | vendored min 9.8 median 11.3 p95 16.6 max 18.1 | ratio 3.46, over 30: 60, asked 8598
+aspect 1.4 length 210 back ok: leaf min 16.5 median 20.1 p95 25.8 max 31.5 | obstacle 5.5 | vendored min 8.2 median 9.6 p95 13.5 max 15.1 | ratio 2.09, over 30: 1, asked 4183
+aspect 1.4 length 210 front ok: leaf min 26.4 median 32.8 p95 43.9 max 47.8 | obstacle 5.9 | vendored min 8.8 median 11.1 p95 15.4 max 16.5 | ratio 2.96, over 30: 42, asked 6617
+aspect 2.4 length 160 back ok: leaf min 33.3 median 46.1 p95 70.2 max 82.0 | obstacle 10.1 | vendored min 12.0 median 18.9 p95 37.0 max 45.7 | ratio 2.44, over 30: 60, asked 5347
+aspect 2.4 length 160 front ok: leaf min 39.0 median 55.5 p95 67.0 max 74.8 | obstacle 9.2 | vendored min 10.6 median 17.0 p95 20.1 max 44.9 | ratio 3.27, over 30: 60, asked 8231
+aspect 2.4 length 210 back ok: leaf min 22.0 median 32.7 p95 38.4 max 43.8 | obstacle 9.1 | vendored min 9.9 median 15.2 p95 17.7 max 18.2 | ratio 2.15, over 30: 44, asked 4151
+aspect 2.4 length 210 front ok: leaf min 32.3 median 40.4 p95 52.1 max 67.4 | obstacle 7.9 | vendored min 9.8 median 14.1 p95 18.1 max 33.2 | ratio 2.86, over 30: 60, asked 6325

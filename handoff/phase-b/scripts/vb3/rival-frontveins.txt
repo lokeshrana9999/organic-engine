@@ -1,0 +1,4 @@
+{"kind":"frontveins","a":0.1,"local":"ok [] growth 0.6% crossings 0 gap 0.060 checker true ","constant":"ok [] growth 4.4% crossings 0 gap 0.105 checker true "}
+{"kind":"frontveins","a":0.2,"local":"ok [] growth 1.6% crossings 0 gap 0.060 checker true ","constant":"ok [] growth 9.7% crossings 0 gap 0.111 checker true "}
+{"kind":"frontveins","a":0.3,"local":"ok [] growth 3.2% crossings 0 gap 0.060 checker true ","constant":"ok [] growth 16.3% crossings 0 gap 0.105 checker true "}
+{"kind":"frontveins","a":0.44,"local":"ok [] growth 8.3% crossings 0 gap 0.060 checker true ","constant":"ok [] growth 27.5% crossings 0 gap 0.109 checker true "}

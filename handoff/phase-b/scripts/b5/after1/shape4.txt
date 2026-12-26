@@ -1,0 +1,6 @@
+bumps2 0 ok even  bound*k out 0.29 in 0.22 height*k 0.28 R0P0 back 0.57 0.88 | 0.6: true  | 0.3: true 
+bumps2 0.3 ok even  bound*k out 0.09 in 0.21 height*k 0.08 R1P5 back 0.05 0.83 | 0.6: true  | 0.3: true 
+bumps3 0 ok even  bound*k out 0.21 in 0.22 height*k 0.19 R0P4 back 0.23 0.88 | 0.6: true  | 0.3: true 
+bumps3 0.3 ok even  bound*k out 0.11 in 0.23 height*k 0.11 R0P0 back 0.75 0.81 | 0.6: true  | 0.3: true 
+outer08 0 ok even  bound*k out 0.37 in 0.16 height*k 0.35 R0P0 back 0.03 0.88 | 0.6: true  | 0.3: true 
+outer08 0.3 ok even  bound*k out 0.13 in 0.08 height*k 0.13 R0P0 back 0.03 0.81 | 0.6: true  | 0.3: true 

@@ -1,0 +1,11 @@
+
+## Against the study, round branches
+13 x infeasible unsupported-bend -> infeasible overstretched
+176 x ok  -> ok 
+8 x infeasible length-shortage -> infeasible length-shortage
+1 x infeasible route-leaves-branch -> unverified check-incomplete
+2 x infeasible unsupported-bend -> infeasible unsupported-bend
+within 1e-6 mm: 176, over: 0, worst 9.673e-9 mm
+Real tubes of this engine, straight and round, against the study:
+cylinder: ok -> ok, 1.04e-10 mm
+cone: ok -> ok, 1.80e-11 mm

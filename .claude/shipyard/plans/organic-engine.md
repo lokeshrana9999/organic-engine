@@ -165,3 +165,7 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-26 build: the owner said "continue through all phases without waiting for me", so steps that go to the owner no longer pause the build; they are collected in `organic-engine-deferred.md` and stay unapproved until the owner answers
 - 2026-12-26 step 4: the checker reads D31 more closely than the plan states it; the five readings are provisional and listed in `organic-engine-deferred.md`, rows 4 to 8
 - 2026-12-26 step 5: Phase B starts from the `phase-a` branch before Phase A is merged, because the checker's last fixes still need a clean review; that review runs inside Phase B and `main` waits for it
+- 2026-12-26 all steps: the owner said "all opus", which replaces D28; every agent role runs on Opus, set in `.claude/shipyard/models.md`
+- 2026-12-26 all steps: the owner said "lets move to projects", so work goes on in a Claude Project in the cloud, not only in the first chat (D30); see `handoff/HANDOFF.md`
+- 2026-12-26 step 1: the owner said "feel free to commit the reference study files as well", so `Engine-Study/` is in the private repo (D26); the ZIP stays out
+- 2026-12-26 steps 5 and 6: Phase B was stopped by the owner before its last checks and its integration; what is open is in `handoff/HANDOFF.md`

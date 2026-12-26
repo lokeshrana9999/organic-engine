@@ -1,0 +1,35 @@
+f/r 1 n 1 sides 16 shift 0.75 [["join","join-unresolved",35.37,[-2.9,-1.94,0.17]],["join","blend-too-wide",5.69,[6.99,0,0]]]
+f/r 1 n 1 sides 32 shift 0.75 [["join","join-unresolved",34.85,[-1.03,-3.39,0.17]],["join","blend-too-wide",5.69,[6.99,0,0]]]
+crease / open / valid / other
+f/r 0.3 steps on the arc  1, 90 deg each 2 6 0 0
+f/r 0.3 steps on the arc  2, 45 deg each 0 8 0 0
+f/r 0.3 steps on the arc  3, 30 deg each 0 8 0 0
+f/r 0.3 steps on the arc  4, 22.5 deg each 0 8 0 0
+f/r 0.3 steps on the arc  6, 15 deg each 0 5 3 0
+f/r 0.3 steps on the arc  8, 11.25 deg each 0 3 5 0
+f/r 0.3 steps on the arc 12, 7.5 deg each 0 0 8 0
+f/r 0.3 steps on the arc 16, 5.625 deg each 0 0 8 0
+f/r 0.45 steps on the arc  1, 90 deg each 2 6 0 0
+f/r 0.45 steps on the arc  2, 45 deg each 0 8 0 0
+f/r 0.45 steps on the arc  3, 30 deg each 0 8 0 0
+f/r 0.45 steps on the arc  4, 22.5 deg each 0 8 0 0
+f/r 0.45 steps on the arc  6, 15 deg each 0 6 2 0
+f/r 0.45 steps on the arc  8, 11.25 deg each 0 3 5 0
+f/r 0.45 steps on the arc 12, 7.5 deg each 0 0 8 0
+f/r 0.45 steps on the arc 16, 5.625 deg each 0 0 8 0
+f/r 0.65 steps on the arc  1, 90 deg each 2 6 0 0
+f/r 0.65 steps on the arc  2, 45 deg each 0 8 0 0
+f/r 0.65 steps on the arc  3, 30 deg each 0 8 0 0
+f/r 0.65 steps on the arc  4, 22.5 deg each 0 8 0 0
+f/r 0.65 steps on the arc  6, 15 deg each 0 5 3 0
+f/r 0.65 steps on the arc  8, 11.25 deg each 0 3 5 0
+f/r 0.65 steps on the arc 12, 7.5 deg each 0 0 8 0
+f/r 0.65 steps on the arc 16, 5.625 deg each 0 0 8 0
+f/r 1 steps on the arc  1, 90 deg each 2 4 0 2
+f/r 1 steps on the arc  2, 45 deg each 0 8 0 0
+f/r 1 steps on the arc  3, 30 deg each 0 8 0 0
+f/r 1 steps on the arc  4, 22.5 deg each 0 8 0 0
+f/r 1 steps on the arc  6, 15 deg each 0 5 3 0
+f/r 1 steps on the arc  8, 11.25 deg each 0 1 7 0
+f/r 1 steps on the arc 12, 7.5 deg each 0 0 8 0
+f/r 1 steps on the arc 16, 5.625 deg each 0 0 8 0

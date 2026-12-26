@@ -1,0 +1,11 @@
+# easy 6 round f/r 0.65 R/r 1.23 lean 83 declared 2.20; exact normal turns 1.716,0.572,0.057,0.006 deg over .03,.01,.001,.0001 f; least bend radius 1.00 f; smooth
+R easy 6 round 0.65 kept 0.5 CREASE tri 1578 edge 0.715 turn 31 min 0.320 off 9e-13 - said 7.5 facets 13.9 exact 8.2 length 0.710
+R easy 6 round 0.65 zig 0.5 open tri 1574 edge 0.715 turn 29 min 0.549 off 1e-12 - join:unresolved join-unresolved 12.41@2.74,0.99,2.23
+R easy 6 round 0.65 kept 0.35 open tri 2014 edge 0.501 turn 22 min 0.211 off 9e-13 - join:unresolved join-unresolved 8.96@1.71,-1.30,2.80
+R easy 6 round 0.65 zig 0.35 open tri 2010 edge 0.501 turn 20 min 0.344 off 1e-12 - join:unresolved join-unresolved 8.89@1.48,1.84,-3.03
+R easy 6 round 0.65 kept 0.25 open tri 2988 edge 0.358 turn 15 min 0.179 off 1e-12 - join:unresolved join-unresolved 9.06@1.69,0.87,3.06
+R easy 6 round 0.65 zig 0.25 open tri 2956 edge 0.358 turn 15 min 0.238 off 1e-12 - join:unresolved join-unresolved 5.49@2.97,1.73,-1.39
+R easy 6 round 0.65 kept 0.17 open tri 4990 edge 0.243 turn 12 min 0.098 off 1e-12 - join:unresolved join-unresolved 3.24@1.34,-1.63,3.17
+R easy 6 round 0.65 zig 0.17 open tri 4928 edge 0.243 turn 11 min 0.167 off 1e-12 - join:unresolved join-unresolved 3.41@2.95,1.07,2.20
+R easy 6 round 0.65 kept 0.12 valid tri 8620 edge 0.172 turn 8 min 0.087 off 1e-12 - 
+R easy 6 round 0.65 zig 0.12 valid tri 8636 edge 0.172 turn 8 min 0.097 off 1e-12 - 

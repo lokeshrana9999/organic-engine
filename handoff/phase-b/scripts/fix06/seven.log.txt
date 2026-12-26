@@ -1,0 +1,7 @@
+case 257 cylinder: old solver equals the study to 4.5e-10; that shape's exact skin -0.0209 mm, by brute force -0.0209; now numerical-failure
+case 312 cylinder: old solver equals the study to 3.3e-11; that shape's exact skin -0.0216 mm, by brute force -0.0216; now ok -0.0162 mm
+case 46 bent: old solver equals the study to 7.0e-12; that shape's exact skin -0.0239 mm; now ok -0.0131 mm
+case 312 bent: old solver equals the study to 2.5e-10; that shape's exact skin -0.0317 mm; now numerical-failure
+case 371 bent: old solver equals the study to 7.5e-10; that shape's exact skin -0.0209 mm; now ok -0.0125 mm
+case 426 bent: old solver equals the study to 1.3e-10; that shape's exact skin -0.0216 mm; now ok -0.0126 mm
+case 623 bent: old solver equals the study to 3.9e-10; that shape's exact skin -0.0714 mm; now numerical-failure

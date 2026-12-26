@@ -42,6 +42,11 @@ const SOLID_FACES = 24;
 /** With more of the area than this not facing the other surface, a rest must be shown, not assumed. */
 const NOT_FACING_SHARE = 0.5;
 
+/** What a contact, or a piece of one, is judged by. */
+type Tally = Pick<Pair, 'opposing' | 'sideways' | 'same' | 'buried' | 'flat' | 'through'>;
+
+const areaOf = (t: Pick<Pair, 'opposing' | 'sideways' | 'same'>): number => t.same + t.sideways + t.opposing;
+
 interface Pair {
   a: number;
   b: number;
@@ -60,11 +65,16 @@ interface Pair {
   buried: Map<number, number>;
   /** For the same key, a point of that buried area and the point of the other surface it is nearest to. */
   spots: Map<number, readonly [Vec3, Vec3]>;
-  /** Area lying flat on a face that looks the same way, by the same key. */
+  /** Area lying flat on a face that looks the same way, by the same key, and on one that looks back at it. */
   flat: Map<number, number>;
+  facing: Map<number, number>;
   swallowed: number;
-  /** A place where one part goes right through the other. */
+  /** A place where one part goes right through the other, and no short push undoes it. */
   through: Through | null;
+  /** A connected piece of one surface that lies the wrong way round inside the other part. */
+  patch: { share: number; triangles: number[] } | null;
+  /** Ways to push the parts apart. Found on first use. */
+  lifts: Lift[] | null;
   undecided: string | null;
 }
 
@@ -89,7 +99,8 @@ export function judgeContacts(m: Prepared, subject: CheckSubject, bodies: Bodies
     if (!p) {
       p = {
         a: Math.min(a, b), b: Math.max(a, b), hits: [], declared: declared.has(k), suspects: new Set(), depth: 0, at: undefined,
-        deepest: [], opposing: 0, sideways: 0, same: 0, buried: new Map(), spots: new Map(), flat: new Map(), swallowed: 0, through: null, undecided: null,
+        deepest: [], opposing: 0, sideways: 0, same: 0, buried: new Map(), spots: new Map(), flat: new Map(), facing: new Map(),
+        swallowed: 0, through: null, patch: null, lifts: null, undecided: null,
       };
       pairs.set(k, p);
     }
@@ -133,7 +144,6 @@ export function judgeContacts(m: Prepared, subject: CheckSubject, bodies: Bodies
     if (!p.hits.length && !p.swallowed && !p.undecided) continue; // apart
 
     measure(m, bodies, p);
-    tallyFlatAreas(m, p);
     finding.depth = p.depth;
     deepest = Math.max(deepest, p.depth);
     const at = p.at ?? (p.hits.length ? meetingPoint(m, p.hits[0], p.hits[1]) : undefined);
@@ -143,15 +153,20 @@ export function judgeContacts(m: Prepared, subject: CheckSubject, bodies: Bodies
     };
     const before = issues.length;
     if (p.swallowed) report('swallowed', 'surface lies wholly inside the other body', p.depth, p.declared ? MARKS.restingDepth : 0, 'mm');
-    const area = p.same + p.sideways + p.opposing;
+    const area = areaOf(p);
     if (!p.declared && (p.hits.length || p.swallowed)) {
       report('undeclared-contact', 'the parts touch or overlap, but no contact between them is declared', p.depth, 0, 'mm');
     } else if (p.depth > MARKS.restingDepth + SLACK) {
       report('penetration', 'the parts overlap deeper than resting contact allows', p.depth, MARKS.restingDepth, 'mm');
-    } else if (p.same > SAME_SIDE_SHARE * area && p.same > SAME_SIDE_AREA && !comesApart(m, bodies, p, area)) {
+    } else if (p.same > SAME_SIDE_SHARE * area && p.same > SAME_SIDE_AREA && !comesApart(m, bodies, p)) {
       report('same-side-contact', 'the touching surfaces face the same way instead of facing each other',
         p.same / area, SAME_SIDE_SHARE, 'ratio');
-    } else if (p.through && !comesApart(m, bodies, p, area)) {
+    } else if (p.patch) {
+      issues.push({
+        code: 'same-side-contact', message: 'a connected piece of the touching surfaces faces the same way as the other part instead of facing it', parts: names,
+        at: centroidOf(m, p.patch.triangles[0]), observed: p.patch.share, limit: SAME_SIDE_SHARE, unit: 'ratio', witnesses: capWitnesses([...p.patch.triangles, ...witnesses]),
+      });
+    } else if (p.through) {
       issues.push({
         code: 'same-side-contact', message: 'one part passes right through the other and comes out on its far side', parts: names,
         at: p.through.at, observed: 1, limit: 0, unit: 'count', witnesses: capWitnesses([...p.through.triangles, ...witnesses]),
@@ -193,31 +208,42 @@ export function judgeContacts(m: Prepared, subject: CheckSubject, bodies: Bodies
  * and what has come more than halfway through a sheet is nearest to one that does not. But so has a solid tip that
  * leans, on its overhanging flank. What tells them apart is that the tip has room inside right behind that flank:
  * a push that short cannot have undone the passage through a body several times as thick.
+ *
+ * `tally` may be a piece of the contact. With `only` set, just those triangles have to come free: what wraps
+ * round a stem rests on it everywhere, and still no single push takes all of it off.
  */
-function comesApart(m: Prepared, bodies: Bodies, p: Pair, area: number): boolean {
+function comesApart(m: Prepared, bodies: Bodies, p: Pair, tally: Tally = p, only?: (t: number) => boolean): boolean {
+  const lifts = only ? waysApart(m, p, only) : (p.lifts ??= waysApart(m, p, () => true));
+  return lifts.some((lift) => undoesARest(m, bodies, p, tally, lift));
+}
+
+function waysApart(m: Prepared, p: Pair, only: (t: number) => boolean): Lift[] {
   const corners = (t: number): Corners => [corner(m, t, 0), corner(m, t, 1), corner(m, t, 2)];
   const { bvh, ids } = m.partTree(p.a), pairs: [Corners, Corners][] = [];
   for (let t = 0; t < m.nt; t++) {
     if (m.part[t] !== p.b || m.degenerate[t]) continue;
     forEachNear(bvh, m.boxes.subarray(6 * t, 6 * t + 3), m.boxes.subarray(6 * t + 3, 6 * t + 6), MARKS.restingDepth, (i: number) => {
       const s = ids ? ids[i] : i;
-      if (!m.degenerate[s]) pairs.push([corners(s), corners(t)]);
+      if (!m.degenerate[s] && (only(s) || only(t))) pairs.push([corners(s), corners(t)]);
     });
   }
-  return liftsApart(pairs, MARKS.restingDepth).some((lift) => undoesARest(m, bodies, p, area, lift));
+  return liftsApart(pairs, MARKS.restingDepth);
 }
 
 /** Does this push, which frees the parts, take each of them back the way it came in? */
-function undoesARest(m: Prepared, bodies: Bodies, p: Pair, area: number, lift: Lift): boolean {
+function undoesARest(m: Prepared, bodies: Bodies, p: Pair, tally: Tally, lift: Lift): boolean {
+  // Whatever room there is beside it: a passage through less than the push is one the push may have undone.
+  if (tally.through && !tally.through.crossed && tally.through.length <= MARKS.restingDepth) return false;
+  const area = areaOf(tally);
   const away = (t: number): boolean => dot(normalOf(m, t), lift.direction) * (m.part[t] === p.a ? 1 : -1) < -0.1;
-  const astray = [...p.buried].filter(([key]) => away(Math.floor(key / m.nt)) || away(key % m.nt)).sort((x, y) => y[1] - x[1] || x[0] - y[0]);
+  const astray = [...tally.buried].filter(([key]) => away(Math.floor(key / m.nt)) || away(key % m.nt)).sort((x, y) => y[1] - x[1] || x[0] - y[0]);
   // Two walls in one plane slide past each other when that plane holds the way out.
   let wrong = astray.reduce((sum, [, size]) => sum + size, 0);
-  for (const [key, size] of p.flat) if (away(Math.floor(key / m.nt)) || away(key % m.nt)) wrong += size;
+  for (const [key, size] of tally.flat) if (away(Math.floor(key / m.nt)) || away(key % m.nt)) wrong += size;
   const tooMuch = (): boolean => wrong > SAME_SIDE_SHARE * area && wrong > SAME_SIDE_AREA;
-  const at = p.through?.at, bothSolid = !at || [p.a, p.b].every((part) => { const q = nearest(m, [part], at); return solidAt(m, bodies, q.triangle, q.point); });
+  const at = tally.through?.at, bothSolid = !at || [p.a, p.b].every((part) => { const q = nearest(m, [part], at); return solidAt(m, bodies, q.triangle, q.point); });
   // What runs between two sides of the other part has gone through it, unless both are solid there or only cross like ridges.
-  if (!bothSolid && (!p.through?.crossed || tooMuch())) return false;
+  if (!bothSolid && (!tally.through?.crossed || tooMuch())) return false;
   if (!tooMuch()) return true;
   for (const [key, size] of astray.slice(0, SOLID_FACES)) {
     const t = Math.floor(key / m.nt), u = key % m.nt, spot = p.spots.get(key);
@@ -279,22 +305,25 @@ function addBuried(m: Prepared, bodies: Bodies, pairs: Map<number, Pair>, pairOf
   /** The last search for patches each triangle was taken up in, by number. */
   const done = new Int32Array(m.nt).fill(-1);
   let searches = 0;
-  const patchesOf = (own: number, other: number): number[][] => {
-    const patches: number[][] = [], now = searches++;
-    for (const t of cuts.get(`${own}/${other}`) ?? []) done[t] = now;
+  /** `whole`: no triangle of the patch has a neighbour that meets the other body, so it is a closed surface of its own. */
+  const patchesOf = (own: number, other: number): { list: number[]; whole: boolean }[] => {
+    const patches: { list: number[]; whole: boolean }[] = [], now = searches++, cut = new Set(cuts.get(`${own}/${other}`));
+    for (const t of cut) done[t] = now;
     for (const s of lists[own]) {
       if (done[s] === now || m.degenerate[s]) continue;
       const list = [s];
+      let whole = true;
       done[s] = now;
       for (let i = 0; i < list.length; i++) {
         for (let k = 0; k < 3; k++) {
           const u = m.neighbour[3 * list[i] + k];
+          if (cut.has(u)) whole = false;
           if (u < 0 || done[u] === now || m.degenerate[u]) continue;
           done[u] = now;
           list.push(u);
         }
       }
-      patches.push(list);
+      patches.push({ list, whole });
     }
     return patches;
   };
@@ -325,7 +354,7 @@ function addBuried(m: Prepared, bodies: Bodies, pairs: Map<number, Pair>, pairOf
     // Within one body only a patch between meeting parts can be under its own surface;
     // whole surfaces nested in one body are the topology check's business.
     if (other === own ? !meets.has(`${own}/${own}`) : [0, 1, 2].some((k) => bodyBox[own][k] > outer[3 + k] || bodyBox[own][3 + k] < outer[k])) continue;
-    for (const list of patchesOf(own, other)) {
+    for (const { list, whole } of patchesOf(own, other)) {
       const inner = box(list);
       const sample = list.reduce((a, b) => (m.area[b] > m.area[a] ? b : a));
       const p = centroidOf(m, sample);
@@ -354,7 +383,8 @@ function addBuried(m: Prepared, bodies: Bodies, pairs: Map<number, Pair>, pairOf
         }
         // A body turned inside out (w < 0) still has something inside it.
         for (const t of list) if (m.part[t] === part) pair.suspects.add(t);
-        if (!crossing) pair.swallowed++;
+        // A surface that nowhere meets the other body is wholly under, whatever else its part touches.
+        if (!crossing || whole) pair.swallowed++;
         else if (!pair.hits.length) pair.swallowed++; // this part is wholly under, its neighbour crosses
       }
     }
@@ -421,12 +451,14 @@ class Heap {
 function measure(m: Prepared, bodies: Bodies, pair: Pair): void {
   const heap = new Heap();
   const limit = MARKS.restingDepth;
+  const own = bodies.of[pair.a] === bodies.of[pair.b];
   const targetsOf = (part: number): { parts: number[]; own: boolean; closed: boolean } => {
     const other = part === pair.a ? pair.b : pair.a;
-    const own = bodies.of[part] === bodies.of[other];
     return { parts: bodies.parts[bodies.of[other]].filter((x) => x !== part), own, closed: bodies.closed[bodies.of[other]] };
   };
-  const targets = (t: number): { parts: number[]; own: boolean } => target.get(m.part[t]) as { parts: number[]; own: boolean };
+  /** For any triangle of the two bodies: a surface followed inside the other one may lead on into a joined part. */
+  const targets = (t: number): { parts: number[] } | undefined =>
+    target.get(m.part[t]) ?? (own ? undefined : target.get(bodies.of[m.part[t]] === bodies.of[pair.a] ? pair.a : pair.b));
   const target = new Map([pair.a, pair.b].map((p) => [p, targetsOf(p)]));
   if ([...target.values()].some((t) => !t.closed) && !onlyLiesAgainst(m, pair, (part) => !target.get(part === pair.a ? pair.b : pair.a)?.closed)) {
     pair.undecided ??= 'the surfaces meet, and depth cannot be measured against a part that is not closed';
@@ -435,7 +467,13 @@ function measure(m: Prepared, bodies: Bodies, pair: Pair): void {
   let undecidedPoints = 0;
   /** Depth of p, a point inside triangle t. 0 when it is not under the other surface. */
   const depthAt = (t: number, p: Vec3): { depth: number; far: number; near: number; q: Vec3; known: boolean } => {
-    const { parts, own } = targets(t);
+    const side = targets(t);
+    if (!side) {
+      // Three parts of one body: which of the other two this one should be measured against has no answer.
+      undecidedPoints++;
+      return { depth: 0, far: 0, near: -1, q: p, known: false };
+    }
+    const { parts } = side;
     const close = nearest(m, parts, p);
     const miss = { depth: 0, far: close.distance, near: close.triangle, q: close.point, known: true };
     if (close.triangle < 0) return miss;
@@ -476,7 +514,7 @@ function measure(m: Prepared, bodies: Bodies, pair: Pair): void {
       radius = Math.max(radius, distance(x, o));
     }
     let bound = !d.known ? convex : Math.min(convex, d.depth > 0 ? d.depth + radius : Math.max(0, radius - d.far));
-    if (bound > limit) bound = Math.min(bound, heightOver(m, targets(t).parts, [a, b, c], normalOf(m, d.near), bound));
+    if (bound > limit) bound = Math.min(bound, heightOver(m, targets(t)?.parts ?? [], [a, b, c], normalOf(m, d.near), bound));
     if (bound > pair.depth) {
       // The deepest point is often a corner. Step a hair inwards so it stays inside this triangle.
       const x = add(far, scale(sub(o, far), 1e-6));
@@ -533,16 +571,58 @@ function measure(m: Prepared, bodies: Bodies, pair: Pair): void {
       if (d.depth > NEAR_MM) count(t, d.near, facingOf(m, t, d.near), chord.area, [chord.middle, d.q]);
     }
   }
+  const facingAway = pair.same + pair.sideways, all = areaOf(pair);
+  tallyFlatAreas(m, pair);
   if (pair.declared && pair.depth <= limit + SLACK && !pair.swallowed) {
     const side = (part: number, mask: number) => ({ part, mask, closed: target.get(part)?.closed === true });
-    const seen = goesThrough(m, [side(pair.a, 1), side(pair.b, 2)], pair.hits, pair.suspects, group, (t, p) => depthAt(t, p).depth);
+    const seen = goesThrough(m, [side(pair.a, 1), side(pair.b, 2)], pair.hits, pair.suspects, group, (t, p) => depthAt(t, p).depth, (through) => !comesApart(m, bodies, pair, { ...pair, through }));
     pair.through = seen.through;
+    for (const i of [0, 1] as const) pair.patch ??= wrongPatch(m, bodies, pair, seen.pieceOf(i));
     if (!seen.complete) pair.undecided ??= 'could not settle within the work limit whether one part passes through the other';
-    else if (!seen.settled && pair.same + pair.sideways > NOT_FACING_SHARE * (pair.same + pair.sideways + pair.opposing)) {
+    else if (!seen.settled && facingAway > NOT_FACING_SHARE * all) {
       pair.undecided ??= 'the surfaces meet sideways, and it could not be decided whether one passes through the other';
     }
   }
   if (undecidedPoints && pair.depth <= limit) pair.undecided ??= 'could not decide on which side some points lie';
+}
+
+/**
+ * The contact as a whole may look right because an honest rest elsewhere outweighs a sheet that is stuck in the
+ * other part. So each connected piece of buried surface is weighed alone, by the same rule. `pieces` names the
+ * piece each triangle of one side belongs to.
+ */
+function wrongPatch(m: Prepared, bodies: Bodies, pair: Pair, pieces: ReadonlyMap<number, number>): Pair['patch'] {
+  const groups = new Map<number, Tally>();
+  const groupOf = (key: number): Tally | undefined => {
+    const id = pieces.get(Math.floor(key / m.nt)) ?? pieces.get(key % m.nt);
+    if (id === undefined) return undefined; // counted with the other side's pieces
+    let g = groups.get(id);
+    if (!g) groups.set(id, g = { opposing: 0, sideways: 0, same: 0, buried: new Map(), flat: new Map(), through: null });
+    return g;
+  };
+  for (const [key, size] of pair.buried) {
+    const g = groupOf(key);
+    if (!g) continue;
+    g[facingOf(m, Math.floor(key / m.nt), key % m.nt)] += size;
+    g.buried.set(key, size);
+  }
+  for (const [key, size] of pair.facing) {
+    const g = groupOf(key);
+    if (g) g.opposing += size;
+  }
+  for (const [key, size] of pair.flat) {
+    const g = groupOf(key);
+    if (!g) continue;
+    g.same += size;
+    g.flat.set(key, size);
+  }
+  if (groups.size < 2) return null; // that is the contact as a whole
+  for (const [id, g] of groups) {
+    if (!(g.same > SAME_SIDE_SHARE * areaOf(g)) || !(g.same > SAME_SIDE_AREA)) continue;
+    if (comesApart(m, bodies, pair, g) || comesApart(m, bodies, pair, g, (t) => pieces.get(t) === id)) continue;
+    return { share: g.same / areaOf(g), triangles: [id, ...[...g.buried.keys()].flatMap((key) => [Math.floor(key / m.nt), key % m.nt])] };
+  }
+  return null;
 }
 
 /**
@@ -674,8 +754,10 @@ function tallyFlatAreas(m: Prepared, pair: Pair): void {
     const facing = dot(normalOf(m, s), normalOf(m, t));
     if (Math.abs(facing) < 0.9) continue;
     const size = sharedArea(m, s, t);
-    if (facing < 0) pair.opposing += size;
-    else {
+    if (facing < 0) {
+      pair.opposing += size;
+      pair.facing.set(s * m.nt + t, size);
+    } else {
       pair.same += size;
       pair.flat.set(s * m.nt + t, size);
     }

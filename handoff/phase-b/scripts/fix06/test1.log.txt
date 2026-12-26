@@ -1,0 +1,58 @@
+✔ rests on its front face as well (15410.5779ms)
+✔ rests on a stem of aspect 1, and the same leaf is a fault once the stem moves 1 mm up (11065.9462ms)
+✔ rests on a stem of aspect 1.4, and the same leaf is a fault once the stem moves 1 mm up (9958.8045ms)
+✔ rests on a stem of aspect 2.4, and the same leaf is a fault once the stem moves 1 mm up (10029.9847ms)
+✔ round branches give the answers of the study to 1e-6 mm (6040.4118ms)
+✔ a real round tube, and a branch that hides its axis, give the answers of the study too (550.6196ms)
+✔ at most one seeded case in ten fails to converge (75939.3255ms)
+✔ any object with a distance will do: a ball written out by hand (496.181ms)
+✔ a facet error lifts the leaf by that much (8626.982ms)
+✔ a thin shoot of the stem that runs through the blade never ends in ok (7204.2319ms)
+✔ an ok leaf is clear on its exact skin, not only where its lattice has points (15635.3241ms)
+✔ a refusal at the very edge of the blade is a refusal, not an exception (66.8735ms)
+✔ a column count that does not fit the section is refused, and the others give finite shapes (1738.1535ms)
+✔ the same input gives the same bytes, whatever was built before (1630.0082ms)
+✔ the carrier agrees with itself: tangents, normals, curvature and lattice (857.1969ms)
+✔ its mesh is valid by itself at coarse and fine edges (12951.1429ms)
+✔ refusals name the part, the place and the amount (743.9938ms)
+✔ an obstacle that gives no answer never ends in ok (406.428ms)
+✔ round: the closest point is on the carrier, and none is closer (759.0821ms)
+✔ flat: the closest point is on the carrier, and none is closer (511.7583ms)
+✔ bent: the closest point is on the carrier, and none is closer (1129.6187ms)
+✔ pad: the closest point is on the carrier, and none is closer (438.1911ms)
+✔ body: the closest point is on the carrier, and none is closer (669.3949ms)
+✔ a long tight coil: no turn is overlooked (21565.9309ms)
+✖ elsewhere finds the other stretch of a stem that hooks back, and only that (79.1269ms)
+✔ there is an answer beside a pole, where u has no direction (272.8787ms)
+✔ answers do not depend on what was asked before (85.7396ms)
+✔ the axis is the way the stem runs (34.6238ms)
+✔ facet error covers what facets of that edge cut off, and is 0 when no edge is given (76.7467ms)
+✔ a sheet and a shape without oval rings are refused (88.0489ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181438.4703
+
+✖ failing tests:
+
+test at test\solvers\leaf\obstacle.test.ts:54:1
+✖ elsewhere finds the other stretch of a stem that hooks back, and only that (79.1269ms)
+  AssertionError [ERR_ASSERTION]: 5.857686547653872 23.625971458983887
+      at TestContext.<anonymous> (file:///E:/projects/personal/engine/test/solvers/leaf/obstacle.test.ts:57:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

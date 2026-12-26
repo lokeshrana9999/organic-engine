@@ -1,0 +1,167 @@
+// The independent checker (plan step 4). `check` judges a finished still mesh from its triangles alone;
+// `checkInterval` and `checkClip` (interval.ts) judge the motion between such meshes. The checker is
+// the only code that may call a revision valid. It imports the contract, the inspection half of the
+// vendored gasket code and node built-ins; test/check/imports.test.ts walks the imports to prove it.
+import { createHash } from 'node:crypto';
+import type { CheckItem, CheckReport, CheckSubject, ContactFinding, Issue, Vec3 } from '../contract/types.ts';
+import { addressItem } from './address.ts';
+import { findBodies } from './bodies.ts';
+import { judgeContacts } from './contact.ts';
+import { findHits, selfCrossingItem } from './crossings.ts';
+import { foldItem } from './fold.ts';
+import { joinItem } from './join.ts';
+import { prepare, structuralIssues, type Prepared } from './prepare.ts';
+import { topologyItem } from './topology.ts';
+
+export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
+
+const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;
+
+/** Judges a subject. Never throws: whatever goes wrong inside comes out as 'unresolved', which is not valid. */
+export function check(subject: CheckSubject): CheckReport {
+  const start = performance.now();
+  const items: CheckItem[] = [];
+  let contacts: ContactFinding[] = [];
+  const names = partNames(subject);
+
+  /** Runs one item. An exception inside it must never read as a pass. */
+  const run = (name: string, work: () => CheckItem): void => {
+    try {
+      items.push(work());
+    } catch (error) {
+      items.push(undecided(name, names, 'internal-error', `the check broke off: ${error instanceof Error ? error.message : String(error)}`));
+    }
+  };
+
+  let structural: Issue[];
+  try {
+    structural = structuralIssues(subject);
+  } catch (error) {
+    structural = [{ code: 'bad-mesh', message: `the subject cannot be read: ${error instanceof Error ? error.message : String(error)}`, parts: names }];
+  }
+  let m: Prepared | undefined;
+  let broken = '';
+  if (!structural.length) {
+    try {
+      m = prepare(subject.mesh);
+    } catch (error) {
+      broken = error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  if (!m) {
+    if (structural.length) items.push({ name: 'topology', outcome: 'fail', measured: {}, issues: structural });
+    for (const name of NAMES) {
+      if (name === 'topology' && structural.length) continue;
+      items.push(undecided(name, names, broken ? 'internal-error' : 'not-checked', broken || 'the mesh cannot be read, see topology'));
+    }
+  } else {
+    const mesh = m;
+    // Shared results are made on first use, so a failure in one shows up in each item that needs it.
+    const bodies = once(() => findBodies(mesh, subject));
+    const hits = once(() => findHits(mesh));
+    const judged = once(() => judgeContacts(mesh, subject, bodies(), hits()));
+    run('topology', () => topologyItem(mesh, bodies()));
+    run('self-crossing', () => selfCrossingItem(mesh, hits(), judged()));
+    run('fold', () => foldItem(mesh));
+    run('penetration', () => {
+      const result = judged();
+      contacts = result.findings;
+      return result.item;
+    });
+    run('join', () => joinItem(mesh, subject));
+    run('address', () => addressItem(mesh, subject));
+    run('caps', () => capsItem(mesh, subject));
+  }
+
+  let subjectHash = '';
+  try {
+    subjectHash = hashSubject(subject);
+  } catch {
+    items.push(undecided('topology', names, 'unhashable', 'the subject could not be hashed, so no verdict can be tied to it'));
+  }
+  return {
+    valid: subjectHash !== '' && items.length >= NAMES.length && items.every((i) => i.outcome === 'pass' || i.outcome === 'skipped'),
+    items,
+    contacts,
+    subjectHash,
+    ms: performance.now() - start,
+  };
+}
+
+function capsItem(m: Prepared, subject: CheckSubject): CheckItem {
+  const { caps, bones, textureSize } = subject;
+  const measured: Record<string, number> = { triangles: m.nt, ...(typeof bones === 'number' ? { bones } : {}), ...(typeof textureSize === 'number' ? { texturePx: textureSize } : {}) };
+  const issues: Issue[] = [];
+  const at = middle(m);
+  // JavaScript compares null and '7' with a limit as if they were counts, so say first what a count is.
+  const whole = (what: string, x: unknown): void => {
+    if (Number.isInteger(x) && (x as number) >= 0) return;
+    issues.push({ code: 'bad-caps', message: `${what} must be a whole number of at least 0, got ${typeof x === 'string' ? `'${x}'` : String(x)}`, parts: [...m.names], at });
+  };
+  if (bones !== undefined) whole('bones', bones);
+  if (textureSize !== undefined) whole('textureSize', textureSize);
+  if (caps !== undefined) for (const name of ['triangles', 'bones', 'textureSize'] as const) whole(`the limit on ${name}`, caps?.[name]);
+  if (caps === undefined && !issues.length) return { name: 'caps', outcome: 'skipped', measured, issues: [] };
+  const over = (code: string, what: string, observed: number, limit: number): void => {
+    // Written so that NaN on either side fails.
+    if (observed <= limit) return;
+    issues.push({ code, message: `the asset has ${observed} ${what}, the limit is ${limit}`, parts: [...m.names], at, observed, limit, unit: 'count' });
+  };
+  if (caps) {
+    over('too-many-triangles', 'triangles', m.nt, caps.triangles);
+    over('too-many-bones', 'bones', bones ?? 0, caps.bones);
+    over('texture-too-large', 'pixels on its longest texture side', textureSize ?? 0, caps.textureSize);
+  }
+  return { name: 'caps', outcome: issues.length ? 'fail' : 'pass', measured, issues };
+}
+
+function middle(m: Prepared): Vec3 {
+  const b = m.tree().bvh.bounds;
+  return [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2];
+}
+
+function undecided(name: string, parts: string[], code: string, message: string): CheckItem {
+  return { name, outcome: 'unresolved', measured: {}, issues: [{ code, message, parts }] };
+}
+
+function partNames(subject: CheckSubject): string[] {
+  try {
+    return subject.mesh.parts.map((p) => String(p.name));
+  } catch {
+    return [];
+  }
+}
+
+function once<T>(make: () => T): () => T {
+  let done = false;
+  let value: T;
+  return () => {
+    if (!done) {
+      value = make();
+      done = true;
+    }
+    return value;
+  };
+}
+
+/** Hash of everything the verdict depends on. `resolve` is code, so only its presence is covered. */
+export function hashSubject(subject: CheckSubject): string {
+  const { mesh } = subject;
+  const hash = createHash('sha256');
+  // JSON turns NaN and infinities into null; spell them out so different bad numbers differ.
+  const text = (value: unknown): string =>
+    JSON.stringify(value, (_, x: unknown) => (typeof x === 'number' && !Number.isFinite(x) ? String(x) : x)) ?? 'undefined';
+  const field = (name: string, bytes: Uint8Array | string): void => {
+    const data = typeof bytes === 'string' ? Buffer.from(bytes, 'utf8') : bytes;
+    hash.update(`${name}:${data.byteLength};`);
+    hash.update(data);
+  };
+  field('header', text([mesh?.units, mesh?.parts, subject.contacts, subject.joins, subject.caps, subject.bones, subject.textureSize, typeof subject.resolve]));
+  for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
+    const array: unknown = mesh?.[name];
+    if (ArrayBuffer.isView(array)) field(name, new Uint8Array(array.buffer, array.byteOffset, array.byteLength));
+    else field(name, text(array));
+  }
+  return hash.digest('hex');
+}

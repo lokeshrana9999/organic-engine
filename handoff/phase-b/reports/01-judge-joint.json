@@ -1,0 +1,108 @@
+{
+ "summary": "The joint-test harness and the picture tool are built. The judge refuses a bare Manifold union in all four cases and names the crease. No join method was written.\n\n**Fixtures:** `test/joint/fixtures.ts` holds the two D12 joints, built from real carriers.\n- The Y-fork has a declared radius of 2.2 mm and is judged at 0.9 and 0.45 mm edges.\n- The leaf base has a declared radius of 1.1 mm and is judged at 0.6 and 0.3 mm edges.\n- All four parts pass the checker on their own, and each pair crosses in one closed curve.\n\n**Interface:** `src/join/types.ts` defines `JoinMethod`, `JoinInput` and `JoinResult`.\n\n**Judge:** `judge(method)` in `test/joint/judge.ts` gives 7 marks per case: the six D12 marks, plus \"the checker calls the whole mesh valid\". Crease, band and addresses are also measured a second time against the exact shapes, so relabelling the seam or blend does not change those numbers. To judge a method, run `node test/joint/run.ts <module> <export>`; it exits 0 only if every mark is met.\n\n**Evidence that the judge works:**\n- A written-down exact answer for an easy joint (two stems on one axis) meets every mark.\n- Six spoilt versions of that answer each fail the mark meant for them.\n- On the bare union, the second crease reading is within 0.2 degrees of the true angle between the shapes (135.08 and 123.40 degrees).\n- With slivers removed, the leaf base at 0.3 mm has the crease as its only fault, and it is still refused.\n\n**Judgement call to know about:** the second crease reading carries a noise allowance for coarse facets, 0.6 times the largest facet turn nearby. It counts against a method only when it exceeds 5 degrees after subtracting that. Between the two, the checker decides, and it does not pass what it cannot resolve. A met crease mark can therefore show a raw reading slightly over 5; the exact answer reads 5.17 with 0.00 certain. Both numbers are always printed.\n\n**Renderer:** `tools/render.ts` writes the same PNG bytes for the same mesh and view, with key and grazing light. I looked at the fork close up in both lights, and the leaf base whole and in grazing light. The hard line at the join shows.\n\nThe research file was written at the end from saved run output, not appended measurement by measurement.",
+ "files": [
+  "E:/projects/personal/engine/src/join/types.ts",
+  "E:/projects/personal/engine/test/joint/fixtures.ts",
+  "E:/projects/personal/engine/test/joint/bare-union.ts",
+  "E:/projects/personal/engine/test/joint/exact.ts",
+  "E:/projects/personal/engine/test/joint/crease.ts",
+  "E:/projects/personal/engine/test/joint/measure.ts",
+  "E:/projects/personal/engine/test/joint/judge.ts",
+  "E:/projects/personal/engine/test/joint/known.ts",
+  "E:/projects/personal/engine/test/joint/run.ts",
+  "E:/projects/personal/engine/test/joint/pictures.ts",
+  "E:/projects/personal/engine/test/joint/joint.test.ts",
+  "E:/projects/personal/engine/test/joint/render.test.ts",
+  "E:/projects/personal/engine/tools/render.ts",
+  "E:/projects/personal/engine/research/04-joint-test.md",
+  "E:/projects/personal/engine/captures/plant/joint-control-y-fork-key.png",
+  "E:/projects/personal/engine/captures/plant/joint-control-y-fork-grazing.png",
+  "E:/projects/personal/engine/captures/plant/joint-control-leaf-base-whole.png",
+  "E:/projects/personal/engine/captures/plant/joint-control-leaf-base-grazing.png"
+ ],
+ "marks": [
+  {
+   "mark": "Two fixed joints from real carriers, two densities each",
+   "limit": "each part valid alone; one closed crossing curve; declared radius no larger than the crossing's mean radius",
+   "measured": "all 4 parts valid at both densities; 1 loop each; declared 2.2 against 2.715 mm and 1.1 against 1.273 mm",
+   "met": true,
+   "evidence": "node --test test/joint/joint.test.ts"
+  },
+  {
+   "mark": "The judge refuses a bare Manifold union and names the crease",
+   "limit": "refused, with a crease issue giving the parts, place and angle",
+   "measured": "refused in 4 of 4 cases; join-crease and second-crease both reported. Second reading 134.93, 135.15, 123.51 and 123.45 degrees; checker 114.39, 114.58, 124.73 and 128.54",
+   "met": true,
+   "evidence": "test/joint/joint.test.ts, 'a bare Manifold union is refused, naming the crease'; to print the table: node test/joint/run.ts"
+  },
+  {
+   "mark": "The crease alone is enough to refuse",
+   "limit": "a case where only the crease and checker marks fail",
+   "measured": "leaf-base at 0.3 mm with slivers removed: unmet marks are crease and checker only, 123.42 degrees read",
+   "met": true,
+   "evidence": "node test/joint/run.ts test/joint/bare-union.ts tidyUnion (exit 1, as intended)"
+  },
+  {
+   "mark": "The judge can pass a right answer",
+   "limit": "every mark met at both densities on a joint with a known answer",
+   "measured": "all 7 marks met at 0.9 and 0.45 mm on two stems sharing one axis",
+   "met": true,
+   "evidence": "test/joint/joint.test.ts, 'a right answer meets every mark'"
+  },
+  {
+   "mark": "Each judge mark can fail",
+   "limit": "a planted fault for each mark",
+   "measured": "same-hash, address, crease, band, one-surface and checker each fail on a planted fault. Self-crossing has no planted crossing here; it is the checker's own verdict and only failed on touching slivers in the union",
+   "met": false,
+   "evidence": "test/joint/joint.test.ts, the 'refused: ...' tests"
+  },
+  {
+   "mark": "Second crease reading is accurate",
+   "limit": "within 4 degrees of a known crease, with at least 5 facets across the rounding",
+   "measured": "holds for creases of 0, 3, 12, 30 and 60 degrees on even and shaken grids. With 2 to 3 facets across a 90 degree rounding it can wrongly report up to 28.5 degrees as certain",
+   "met": true,
+   "evidence": "test/joint/joint.test.ts, 'the crease reading finds a known crease, and none on smooth surfaces'"
+  },
+  {
+   "mark": "Renderer is deterministic and shows creases",
+   "limit": "same bytes twice; a 12 degree crease gives more than twice the brightness step of a smooth rounding",
+   "measured": "both hold; four plant pictures looked at",
+   "met": true,
+   "evidence": "node --test test/joint/render.test.ts; node test/joint/pictures.ts"
+  }
+ ],
+ "stopHit": false,
+ "needs": [
+  "For the method 1 author: a raw Manifold union leaves 3 to 10 triangles thinner than 1e-6 mm along the seam. The checker then reports degenerate-triangle, self-touching and undeclared-contact. simplify(1e-3) cleared this in only 1 of 4 cases, so the method needs its own sliver removal.",
+  "For method authors: use at least 5 facets across a 90 degree rounding (under about 18 degrees per facet). With 2 to 3 facets the second crease reading calls the rounding itself a crease.",
+  "Owner or orchestrator to confirm: when the second crease reading is over 5 degrees but within its noise allowance, the checker's verdict decides. A stricter rule (raw reading at most 5) would have failed the known exact answer at 0.9 mm, which reads 5.17.",
+  "For information: the leaf base at 0.3 mm edges has 38,138 triangles as a bare union, above the 30,000 plant cap. D12 does not include the cap, so the judge does not apply it.",
+  "The joint tests add about 2 minutes to npm test, mostly from running the two union controls 10 times in each of 4 cases."
+ ],
+ "testRuns": [
+  {
+   "command": "node --test test/joint/joint.test.ts test/joint/render.test.ts (first run; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: src/join/, test/joint/, tools/render.ts; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/run1.log). Both failures were in the tests I had written: one planted fault also split a welded point; in the other the checker also left the crease unresolved, so that case now allows, but does not require, the crease mark to fail",
+   "exitCode": 1,
+   "run": 20,
+   "failed": 2,
+   "failing": [
+    "refused: another result every time",
+    "refused: the whole thin stem called blended"
+   ]
+  },
+  {
+   "command": "node --test test/joint/joint.test.ts test/joint/render.test.ts (after fixing those two tests and the grazing light; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: src/join/, test/joint/, tools/render.ts; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/run2.log). test/joint/run.ts and research/04-joint-test.md were added afterwards; no tested file changed",
+   "exitCode": 0,
+   "run": 20,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "npm run -s typecheck (final run, with test/joint/run.ts included; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: src/join/, test/joint/, tools/render.ts)",
+   "exitCode": 0,
+   "run": 0,
+   "failed": 0,
+   "failing": []
+  }
+ ]
+}

@@ -10,6 +10,11 @@
 //
 // Both allow curvature to change at the edge, as where a stem runs into a bend, and both say how
 // far off they may be, so a mesh too coarse to tell is not taken for smooth or for creased.
+//
+// A patch needs so many points that it can reach past the end of a narrow fillet, which it does not notice. So
+// each verdict is held against a third reading, from the triangles right beside the edge alone:
+//
+//   beside  How much more the surface turns at the edge than it does at the next edges on both sides of it.
 import type { Vec3 } from '../contract/types.ts';
 import { centroidOf, normalOf, type Prepared } from './prepare.ts';
 import { add, angleDeg, cross, distance, dot, length, scale, sub, unit } from './vec.ts';
@@ -23,6 +28,10 @@ export interface Crease {
   error: number;
   /** True where it was read off a line that is no smooth curve, which cannot convict by itself. */
   loose?: boolean;
+  /** True where it was read off a line of a grid, which no chance arrangement of triangles upsets. */
+  grid?: boolean;
+  /** True where a crease is certain by itself: read off a grid, or in a surface that turns little around it. */
+  alone?: boolean;
 }
 
 /** Triangles that turn more than this against the edge's own are around a corner, not on this face. */
@@ -46,6 +55,8 @@ export function creaseAt(m: Prepared, edge: Edge, mark: number, blur: number, zo
   const wide = width(edge.from) > blur && width(edge.to) > blur;
   const plain = angleDeg(nf, nt);
   if (wide && plain <= mark) return { angle: plain, error: 0 };
+  const turned = turnAcross(m, edge, blur);
+  if (turned <= mark) return { angle: turned, error: 0 };
 
   // The plane that stands on the surface along the edge parts the two sides.
   const up = unit(add(nf, nt)), square = unit(cross(along, up));
@@ -53,17 +64,24 @@ export function creaseAt(m: Prepared, edge: Edge, mark: number, blur: number, zo
   const outward = dot(sub(m.P[lone], m.P[edge.p]), square) < 0 ? scale(square, -1) : square; // from `from` to `to`
   let worst: Crease = { angle: 0, error: 0 };
   const settled = (x: Crease): boolean => x.angle + x.error <= mark || x.angle - x.error > mark;
-  let sharpest: number | undefined;
+  let sharpest: number | undefined, smoothEnd = false;
   for (const p of [edge.p, edge.q]) {
-    const side = (zone: Zone, start: number, sign: number): Vec3[] => {
+    const side = (zone: Zone, start: number, sign: number): Side => {
       const seed = normalOf(m, start), belongs = zone(start);
-      return gather(m, p, start, blur, along, scale(outward, sign), (t) => !m.degenerate[t] && belongs(t) && dot(normalOf(m, t), seed) > SAME_FACE).map((i) => m.P[i]);
+      return gather(m, p, start, blur, along, scale(outward, sign), (t) => !m.degenerate[t] && belongs(t) && dot(normalOf(m, t), seed) > SAME_FACE);
+    };
+    /** The fit, which may only convict where the surface it covers turns little against the crease it claims. */
+    const patch = (zone: Zone): Crease => {
+      const a = side(zone, edge.from, -1), b = side(zone, edge.to, 1);
+      const fit = kinkAt(m.P[p], a.points.map((i) => m.P[i]), b.points.map((i) => m.P[i]), up, along, outward);
+      if (fit.angle - fit.error <= mark || Math.max(sweep(m, a.triangles, along, blur), sweep(m, b.triangles, along, blur)) <= Math.max(ROUND, fit.angle)) return fit;
+      return { angle: fit.angle, error: fit.angle - mark };
     };
     let here: Crease = { angle: 0, error: 180 };
     const zones = zonesAt(p);
     const ways = [
       ...zones.map((zone) => () => byLines(m, edge, p, blur, up, outward, zone)),
-      ...zones.map((zone) => () => kinkAt(m.P[p], side(zone, edge.from, -1), side(zone, edge.to, 1), up, along, outward)),
+      ...zones.map((zone) => () => patch(zone)),
     ];
     // A way that leaves it open also says how small the crease may be; one that comes after it cannot
     // convict alone.
@@ -73,19 +91,161 @@ export function creaseAt(m: Prepared, edge: Edge, mark: number, blur: number, zo
       if (!found || (found.angle - found.error > mark && found.angle - found.error > (sharpest ??= ASTRAY * turnWithin(m, [edge.p, edge.q], blur)))) continue;
       least = Math.min(least, found.angle - found.error);
       const smooth = found.angle + found.error <= mark;
-      if (settled(found) || found.error < here.error) here = { angle: found.angle, error: smooth ? found.error : Math.max(found.error, found.angle - least), loose: found.loose };
+      if (settled(found) || found.error < here.error) here = { angle: found.angle, error: smooth ? found.error : Math.max(found.error, found.angle - least), loose: found.loose, grid: found.grid };
       if (settled(found) && !(found.loose && !smooth)) break;
     }
     if (here.loose) here = { angle: here.angle, error: Math.max(here.error, here.angle - mark) };
+    if (here.angle + here.error <= mark) smoothEnd = true;
     if (here.angle - here.error > worst.angle - worst.error || (worst.angle <= mark && here.angle + here.error > worst.angle + worst.error)) worst = here;
   }
-  if (wide && worst.angle > plain) worst = { angle: plain, error: worst.error };
-  const usual = wide && worst.angle - worst.error > mark && plain - usualTurn(m, edge, along, blur) <= STANDS_OUT * mark;
-  return usual ? { angle: worst.angle, error: worst.angle - mark } : worst;
+  if (wide && worst.angle > plain) worst = { ...worst, angle: plain };
+  if (worst.angle + worst.error <= mark) return worst;
+  /** Neither smooth nor creased. */
+  const open = (angle: number): Crease => ({ angle, error: Math.abs(angle - mark) + 1 });
+  const calm = (most = CALM): boolean => [edge.from, edge.to].every((t, i) => {
+    const seed = normalOf(m, t), { triangles } = gather(m, edge.p, t, blur, along, scale(outward, i ? 1 : -1), (x) => !m.degenerate[x] && dot(normalOf(m, x), seed) > SAME_FACE);
+    return sweep(m, triangles, along, blur) <= most;
+  });
+  if (!wide) {
+    // Narrow triangles tip any way at the least shift of a corner. The wide ones they lie between bound the crease.
+    if (worst.angle - worst.error <= mark) return worst;
+    const between = acrossNarrow(m, edge, along, outward, blur);
+    if (between === undefined || worst.angle <= between) return smoothEnd ? open(worst.angle) : { ...worst, alone: !!worst.grid || calm() };
+    // They also turn by plain curvature, so twice the mark is asked of them, and that the narrow ones hide no more.
+    return !smoothEnd && between > 2 * mark && between > turned / 2 ? { angle: between, error: 0, alone: calm() } : open(between);
+  }
+  const seen = beside(m, edge, along, outward, blur);
+  if (worst.angle - worst.error <= mark) return seen && seen.angle + seen.error <= mark ? seen : worst;
+  // A crease does not stop half way along an edge: where one end reads smooth the other reading is in doubt.
+  const more = plain - usualTurn(m, edge, along, blur), long = plain - more > STEP;
+  const usual = smoothEnd || more <= STANDS_OUT * mark || (long && worst.angle - worst.error > more + ROUGHLY * mark) || (seen && (seen.angle <= mark || seen.coarse) && !calm());
+  return usual ? open(worst.angle) : { ...worst, alone: (worst.grid && plain <= DRAWN) || calm() || (worst.angle - worst.error > 1.5 * mark && plain - more <= mark / 2 && calm(2 * CALM)) };
+}
+
+/**
+ * A surface that turns no more than this to each side of an edge, in degrees, as far as a patch reaches, is calm. Twice
+ * as much will do for a crease well over the mark between two flat strips.
+ */
+const CALM = 18;
+/** Steps longer than this, in degrees, draw no round surface, not even in a grid. */
+const DRAWN = 45;
+/** The patch on one side may turn this much about the direction of the edge, in degrees, or as much as the crease it finds. */
+const ROUND = 30;
+
+/** How far the surface turns over these triangles about the direction `along`, in degrees. Narrow ones do not count. */
+function sweep(m: Prepared, triangles: readonly number[], along: Vec3, blur: number): number {
+  const normals = triangles.filter((t) => slimness(m, t) > blur).map((t) => normalOf(m, t));
+  return turnAbout(normals, along, normals.length ? unit(normals.reduce(add)) : along);
+}
+
+/** Least height of a triangle. */
+function slimness(m: Prepared, t: number): number {
+  const [a, b, c] = [0, 1, 2].map((k) => m.P[m.tp[3 * t + k]]);
+  return (2 * m.area[t]) / Math.max(distance(a, b), distance(b, c), distance(c, a));
+}
+
+/** Largest turn about the edge between the nearest triangles on both sides that are wider than `blur`. */
+function acrossNarrow(m: Prepared, edge: Edge, along: Vec3, outward: Vec3, blur: number): number | undefined {
+  const o = m.P[edge.p];
+  const side = (start: number, other: number, way: number): Vec3[] => {
+    const list = [start], seen = new Set([start, other]), found: Vec3[] = [];
+    for (const t of list) {
+      if (slimness(m, t) > blur) { const n = normalOf(m, t); found.push(sub(n, scale(along, dot(n, along)))); continue; }
+      if (list.length > MOST_RINGS) break;
+      for (let k = 0; k < 3; k++) {
+        const u = m.neighbour[3 * t + k];
+        if (u < 0 || seen.has(u) || m.degenerate[u] || way * dot(sub(centroidOf(m, u), o), outward) <= 0) continue;
+        seen.add(u);
+        list.push(u);
+      }
+    }
+    return found;
+  };
+  const a = side(edge.from, edge.to, -1), b = side(edge.to, edge.from, 1);
+  return a.length && b.length ? Math.max(...a.flatMap((x) => b.map((y) => angleOf(x, y)))) * (180 / Math.PI) : undefined;
+}
+
+/** More than this from one mesh edge to the next, in degrees, may be curvature or a corner: a neighbour that turns so much proves nothing. */
+const STEP = 20;
+/** A round of fewer than six steps cannot be told from a bar with corners. */
+const SQUARED = 60 + 1e-6;
+/** A bend no tighter than this, in degrees per `blur`, may be a fillet. Tighter ones count as a crease in steps. */
+const TIGHT = 15;
+/** Share of the turn explained by the neighbours that is left as doubt, and the same where both turn alike. */
+const UNEVEN = 0.25;
+const EVEN = 0.05;
+
+/**
+ * The turn at an edge beyond what the surface bends by over its two triangles. The bend on each side is taken from the
+ * nearest edge there that runs beside this one. Half of the triangle on each side belongs to this edge, so on
+ * an even round nothing is left over, and at the end of a fillet, where one side is straight, nothing either.
+ * `coarse` where a neighbour turns so much that it could be a corner itself, and the other one does not turn alike.
+ * Undefined where a side has no neighbour. The angle is the least that explains the turn.
+ */
+function beside(m: Prepared, edge: Edge, along: Vec3, outward: Vec3, blur: number): (Crease & { coarse: boolean }) | undefined {
+  const o = m.P[edge.p], width = (t: number, p: number, q: number): number => (2 * m.area[t]) / distance(m.P[p], m.P[q]);
+  const here = turnAt(m, edge.from, edge.to, edge.p), sign = here < 0 ? -1 : 1;
+  const side = (start: number, way: number): { rate: number; turn: number } | undefined => {
+    let best: { rate: number; turn: number } | undefined, nearest = Infinity;
+    const done = new Set<number>();
+    for (let c = 0; c < 3; c++) {
+      const x = m.tp[3 * start + c];
+      for (let i = m.fanStart[x]; i < m.fanStart[x + 1]; i++) {
+        const a = m.fan[i];
+        if (done.has(a) || m.degenerate[a]) continue;
+        done.add(a);
+        for (let k = 0; k < 3; k++) {
+          const b = m.neighbour[3 * a + k], p = m.tp[3 * a + k], q = m.tp[3 * a + ((k + 1) % 3)];
+          if (b < 0 || m.degenerate[b] || Math.abs(dot(unit(sub(m.P[q], m.P[p])), along)) < PARALLEL) continue;
+          // One that starts at an end of this edge is the diagonal of the row between, not the next row.
+          if (p === edge.p || p === edge.q || q === edge.p || q === edge.q) continue;
+          const aside = way * dot(sub(scale(add(m.P[p], m.P[q]), 0.5), o), outward);
+          if (aside <= Math.max(blur, distance(m.P[p], m.P[q]) / 4) || aside >= nearest) continue;
+          nearest = aside;
+          const turn = sign * turnAt(m, a, b, p);
+          best = { turn, rate: turn / (width(a, p, q) + width(b, p, q)) };
+        }
+      }
+    }
+    return best;
+  };
+  const a = side(edge.from, -1), b = side(edge.to, 1);
+  if (!a || !b) return undefined;
+  const wa = width(edge.from, edge.p, edge.q), wb = width(edge.to, edge.p, edge.q), long = Math.max(Math.abs(a.turn), Math.abs(b.turn)) > STEP;
+  // Steps this long still show a round where both neighbours turn alike. Then the lesser of them counts for both.
+  const least = Math.min(a.rate, b.rate), usual = (long ? least : a.rate) * wa + (long ? least : b.rate) * wb;
+  const rest = Math.abs(Math.abs(here) - usual), doubt = (long ? EVEN : UNEVEN) * Math.abs(usual), angle = Math.max(0, rest - doubt);
+  const tight = Math.max(Math.abs(a.rate), Math.abs(b.rate)) * 2 * blur > TIGHT || Math.max(Math.abs(a.turn), Math.abs(b.turn)) > SQUARED;
+  return { angle, error: tight ? 180 : rest + doubt - angle, coarse: long && Math.abs(a.turn - b.turn) > STEP / 2 };
+}
+
+/** How far apart these directions lie about `along`, in degrees. All are within a right angle of `up`. */
+function turnAbout(normals: readonly Vec3[], along: Vec3, up: Vec3): number {
+  const aside = cross(along, up);
+  let low = 0, high = 0;
+  normals.forEach((n, i) => {
+    const angle = Math.atan2(dot(n, aside), dot(n, up));
+    low = i ? Math.min(low, angle) : angle;
+    high = i ? Math.max(high, angle) : angle;
+  });
+  return (high - low) * (180 / Math.PI);
 }
 
 /** Largest angle, in degrees, between two triangles at these points or at others within `blur` mm of them. */
-function turnWithin(m: Prepared, from: readonly number[], blur: number): number {
+const turnWithin = (m: Prepared, from: readonly number[], blur: number): number =>
+  widest(trianglesWithin(m, from, blur).map((t) => normalOf(m, t))) * (180 / Math.PI);
+
+/**
+ * The same for the turn about the direction of an edge alone: what many steps across it add up to. Leaves out what
+ * is around a corner from the edge, such as the underside of a leaf whose rim it crosses.
+ */
+export function turnAcross(m: Prepared, { from, to, p, q }: Edge, blur: number): number {
+  const along = unit(sub(m.P[q], m.P[p])), up = unit(add(normalOf(m, from), normalOf(m, to)));
+  const normals = trianglesWithin(m, [p, q], blur).map((t) => normalOf(m, t)).filter((n) => dot(n, up) > SAME_FACE);
+  return Math.max(angleDeg(normalOf(m, from), normalOf(m, to)), turnAbout(normals, along, up));
+}
+
+function trianglesWithin(m: Prepared, from: readonly number[], blur: number): number[] {
   const points = [...from], seen = new Set(points), triangles = new Set<number>();
   for (const x of points) for (let i = m.fanStart[x]; i < m.fanStart[x + 1]; i++) {
     const t = m.fan[i];
@@ -97,11 +257,15 @@ function turnWithin(m: Prepared, from: readonly number[], blur: number): number 
       points.push(y); // and what lies around that one
     }
   }
-  return widest([...triangles].map((t) => normalOf(m, t))) * (180 / Math.PI);
+  return [...triangles];
 }
 
-/** Share of the mark by which an edge must turn more than the surface around it. Irregular triangles make that a rough figure. */
+/**
+ * Share of the mark by which an edge must turn more than the surface around it. Irregular triangles make that a rough
+ * figure. Beside steps longer than STEP a reading that finds more than that was led astray by the end of a fillet.
+ */
 const STANDS_OUT = 0.5;
+const ROUGHLY = 0.25;
 /** A fit that finds a crease so many times as sharp as anything the triangles there show has gone astray. */
 const ASTRAY = 1.1;
 /** Edges this close to parallel, as a cosine, turn the surface the same way. */
@@ -155,6 +319,8 @@ const ONLY_TWO = 0.1;
 const CORRECTED = 0.3;
 /** A line that turns sideways by less than this at the edge, in radians, is a line of a grid. */
 const SMOOTH_LINE = (5 * Math.PI) / 180;
+/** So little in a grid made row by row, where the reading cannot be off by chance. */
+const EVEN_LINE = (1 * Math.PI) / 180;
 /** A turn from one mesh edge to the next, in radians, that can be a rim. */
 const CORNER = (40 * Math.PI) / 180;
 
@@ -172,7 +338,7 @@ function byLines(m: Prepared, edge: Edge, p: number, blur: number, up: Vec3, out
   /** Tangent at p, pointing away from it, of the line that starts towards x. `before` is how much the line turns at p. */
   const follow = (x: number, ok: (t: number) => boolean, before: number): Tangent | undefined => {
     const line: Vec3[] = [];
-    let at = x, from = p, bent = before;
+    let at = x, from = p, bent = before, grid = true;
     for (let i = 0; i < 4 * MOST_RINGS && line.length < 4; i++) {
       if (distance(m.P[at], o) >= blur) line.push(m.P[at]);
       const d = unit(sub(m.P[at], m.P[from]));
@@ -180,6 +346,7 @@ function byLines(m: Prepared, edge: Edge, p: number, blur: number, up: Vec3, out
       const n = pointNormal(m, at), over = (v: Vec3): Vec3 => unit(sub(v, scale(n, dot(v, n))));
       const allowed = next(at, ok), facing = opposite(m, at, from);
       let best = facing !== undefined && allowed.includes(facing) && dot(over(d), over(sub(m.P[facing], m.P[at]))) > BENT ? facing : -1, straight = STRAIGHT;
+      if (facing === undefined && line.length < 2) grid = false;
       if (facing === undefined) for (const y of allowed) {
         const c = dot(over(d), over(sub(m.P[y], m.P[at])));
         if (y !== from && c > straight) {
@@ -210,7 +377,7 @@ function byLines(m: Prepared, edge: Edge, p: number, blur: number, up: Vec3, out
       const error = Math.max(Math.abs(levels[k] - levels[k - 1]), CORRECTED * Math.abs(levels[k] - levels[0]));
       if (k === 1 || error < best.error) best = { lift: levels[k], error, level: k };
     }
-    return { ...best, turn, line, o };
+    return { ...best, turn, line, o, grid };
   };
   const [okA, okB] = [edge.from, edge.to].map(zone);
   const around = Math.max(spread(m, p, okA), spread(m, p, okB));
@@ -227,7 +394,7 @@ function byLines(m: Prepared, edge: Edge, p: number, blur: number, up: Vec3, out
     // On a curved surface the height of a line depends on where it runs. Through an irregular mesh there
     // is no one smooth curve from side to side, and the two halves bend differently without any crease.
     const wander = wandering(A, B, [up, pointNormal(m, p)]);
-    const found = { angle: Math.abs(A.lift + B.lift) * deg, error: (Math.hypot(A.error, B.error) + DOUBT * (A.turn + B.turn) + around * Math.sin(wander)) * deg, loose: wander > SMOOTH_LINE };
+    const found = { angle: Math.abs(A.lift + B.lift) * deg, error: (Math.hypot(A.error, B.error) + DOUBT * (A.turn + B.turn) + around * Math.sin(wander)) * deg, loose: wander > SMOOTH_LINE, grid: facing !== undefined && A.grid && B.grid && wander < EVEN_LINE };
     if (!best || found.error < best.error) best = found;
   }
   return best;
@@ -242,6 +409,8 @@ interface Tangent {
   line: readonly Vec3[];
   level: number;
   o: Vec3;
+  /** Whether it runs over points where six edges meet. */
+  grid: boolean;
 }
 
 /**
@@ -288,10 +457,17 @@ function spread(m: Prepared, p: number, ok: (t: number) => boolean): number {
   return widest(normals);
 }
 
+/** Largest angle between two of these unit vectors, in radians. */
 function widest(normals: readonly Vec3[]): number {
-  let most = 0;
-  for (let i = 0; i < normals.length; i++) for (let j = 0; j < i; j++) most = Math.max(most, angleOf(normals[i], normals[j]));
-  return most;
+  let least = 2, a = 0, b = 0;
+  for (let i = 0; i < normals.length; i++) {
+    const [x, y, z] = normals[i];
+    for (let j = 0; j < i; j++) {
+      const n = normals[j], cos = x * n[0] + y * n[1] + z * n[2];
+      if (cos < least) [least, a, b] = [cos, i, j];
+    }
+  }
+  return least > 1 ? 0 : angleOf(normals[a], normals[b]);
 }
 
 /** Where six edges meet, as inside any grid, the line that comes from `from` goes on along the opposite one. */
@@ -317,7 +493,9 @@ export function pointNormal(m: Prepared, p: number): Vec3 {
  * Points around p on one side of the edge: rings of triangles, walking only over allowed ones, until
  * there are enough beyond `blur`.
  */
-function gather(m: Prepared, p: number, start: number, blur: number, along: Vec3, outward: Vec3, ok: (t: number) => boolean): number[] {
+interface Side { points: number[]; triangles: number[] }
+
+function gather(m: Prepared, p: number, start: number, blur: number, along: Vec3, outward: Vec3, ok: (t: number) => boolean): Side {
   const o = m.P[p];
   const height = (x: number): number => dot(sub(m.P[x], o), outward);
   const seen = new Set<number>([start]), points = new Set<number>([p]);
@@ -348,7 +526,7 @@ function gather(m: Prepared, p: number, start: number, blur: number, along: Vec3
     front = ring === 0 ? [...points] : [...added];
     if ([...added].some(beyond)) good++;
   }
-  return useful();
+  return { points: useful(), triangles: [...seen] };
 }
 
 /** Height of a circle of curvature k over its tangent, at x along it. */

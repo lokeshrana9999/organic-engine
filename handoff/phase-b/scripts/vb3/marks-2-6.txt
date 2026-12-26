@@ -1,0 +1,4 @@
+{"name":"study","o":0.1,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":11355,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":11.5502,"r1":12.0229,"growth":4.09,"withRelief":4.74,"checker":true,"pairs":0,"failed":[]}
+{"name":"study","o":0.4,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":5946,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":32.4601,"r1":32.4597,"growth":0,"withRelief":0,"checker":true,"pairs":0,"failed":[]}
+{"name":"study","o":0.7,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":5014,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":43.9145,"r1":43.909,"growth":-0.01,"withRelief":-0.01,"checker":true,"pairs":0,"failed":[]}
+{"name":"study","o":1,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":4721,"cross":0,"who":[],"gap":0.0577,"base":0,"baseBare":0,"r0":43.9538,"r1":43.9483,"growth":-0.01,"withRelief":-0.01,"checker":true,"pairs":0,"failed":[]}

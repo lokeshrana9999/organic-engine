@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HIT, findHits } from '../../src/check/crossings.ts';
 import { prepare } from '../../src/check/prepare.ts';
+import { buildTree, pairsOf } from '../../src/check/tree.ts';
 import type { Vec3 } from '../../src/contract/types.ts';
+import { buildBvh, selfPairs } from '../../vendor/study/gasket/inspect/bvh.js';
 import { triangleDistance } from '../../vendor/study/gasket/inspect/distance.js';
 import { REL, createRelator } from '../../vendor/study/gasket/inspect/tritri.js';
 import { closestOnTriangle, coplanarOverlap } from '../library/truth.ts';
@@ -81,6 +83,17 @@ test('shortcuts agree with the exact test on every pair', () => {
     hits += want.length;
   }
   assert.ok(compared > 50_000 && hits > 5_000, `the test must bite: ${compared} pairs, ${hits} hits`);
+});
+
+test('the box tree and its pairs are those of the vendored code', () => {
+  const next = random(5), soup = (n: number, spread: number, size: number): Float64Array => Float64Array.from({ length: 6 * n }, () => 0).map((_, i, a) => { const k = i % 6; if (k >= 3) return a[i]; const lo = Math.round(next() * spread) / 4; a[i + 3] = lo + size * next(); return lo; });
+  // Coarse coordinates put many centres at one place, so the lopsided splits are met too.
+  for (const [n, spread, size] of [[1, 4, 1], [5, 4, 1], [300, 40, 1], [3000, 400, 3], [500, 0, 2]]) {
+    const boxes = soup(n, spread, size), mine = buildTree(boxes), theirs = buildBvh(boxes);
+    for (const key of ['order', 'bounds', 'left', 'first', 'count'] as const) assert.deepEqual(mine[key], theirs[key], `${n} boxes: ${key}`);
+    const sorted = (p: { pairs: Int32Array; count: number }): string => Array.from({ length: p.count }, (_, i) => `${p.pairs[2 * i]},${p.pairs[2 * i + 1]}`).sort().join(' ');
+    assert.equal(sorted(pairsOf(mine, 1e-3)), sorted(selfPairs(theirs, 1e-3) as { pairs: Int32Array; count: number }));
+  }
 });
 
 test('40,000 triangles within 200 ms', () => {

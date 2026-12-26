@@ -1,0 +1,21 @@
+straight {
+  studyOk: 380,
+  within1e6: 380,
+  worstOfThose: 6.222741292187062e-10,
+  statusDiff: 0
+}
+
+tapered-bent {
+  studyOk: 381,
+  within1e6: 381,
+  worstOfThose: 3.456502495976616e-9,
+  statusDiff: 0
+}
+
+tube {
+  studyOk: 380,
+  within1e6: 380,
+  worstOfThose: 6.449011847868755e-10,
+  statusDiff: 0
+}
+

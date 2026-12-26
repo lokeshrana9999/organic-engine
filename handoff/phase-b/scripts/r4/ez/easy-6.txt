@@ -1,0 +1,16 @@
+# easy 6 round f/r 0.65 R/r 1.23 lean 83 declared 2.20; exact normal turns 1.716,0.572,0.057,0.006 deg over .03,.01,.001,.0001 f; least bend radius 1.00 f; smooth
+R easy 6 round 0.65 kept 0.5 CREASE tri 1598 edge 0.715 turn 30 min 0.382 off 7e-13 - said 9.4 facets 14.9 exact 8.3 length 0.845
+R easy 6 round 0.65 zig 0.5 CREASE tri 1600 edge 0.715 turn 32 min 0.536 off 1e-12 - said 9.3 facets 15.3 exact 11.0 length 0.807
+R easy 6 round 0.65 rough 0.5 open tri 1692 edge 0.715 turn 30 min 0.277 off 1e-12 - join:unresolved join-unresolved 10.55@1.73,1.49,2.29
+R easy 6 round 0.65 kept 0.35 open tri 1932 edge 0.501 turn 22 min 0.229 off 8e-13 - join:unresolved join-unresolved 7.16@1.10,1.57,2.97
+R easy 6 round 0.65 zig 0.35 open tri 1902 edge 0.501 turn 21 min 0.340 off 1e-12 - join:unresolved join-unresolved 8.68@2.12,0.94,-3.44
+R easy 6 round 0.65 rough 0.35 open tri 2008 edge 0.501 turn 25 min 0.207 off 1e-12 - join:unresolved join-unresolved 8.36@1.59,0.66,3.50
+R easy 6 round 0.65 kept 0.25 open tri 2294 edge 0.358 turn 17 min 0.174 off 1e-12 - join:unresolved join-unresolved 8.34@1.85,-1.65,-2.97
+R easy 6 round 0.65 zig 0.25 open tri 2276 edge 0.358 turn 18 min 0.253 off 1e-12 - join:unresolved join-unresolved 8.46@1.76,-0.43,3.43
+R easy 6 round 0.65 rough 0.25 open tri 2426 edge 0.358 turn 23 min 0.154 off 1e-12 - join:unresolved join-unresolved 9.35@1.83,-1.67,-2.96
+R easy 6 round 0.65 kept 0.18 open tri 2826 edge 0.257 turn 20 min 0.127 off 1e-12 - join:unresolved join-unresolved 6.98@1.38,1.22,3.15
+R easy 6 round 0.65 zig 0.18 open tri 2784 edge 0.257 turn 19 min 0.190 off 1e-12 - join:unresolved join-unresolved 6.63@2.82,-0.08,2.48
+R easy 6 round 0.65 rough 0.18 open tri 2954 edge 0.257 turn 20 min 0.045 off 1e-12 - join:unresolved join-unresolved 6.89@3.22,-0.15,2.42
+R easy 6 round 0.65 kept 0.12 open tri 3764 edge 0.172 turn 19 min 0.082 off 1e-12 - join:unresolved join-unresolved 7.60@3.28,-0.69,-1.97
+R easy 6 round 0.65 zig 0.12 open tri 3684 edge 0.172 turn 19 min 0.119 off 9e-13 - join:unresolved join-unresolved 9.02@1.61,0.78,3.33
+R easy 6 round 0.65 rough 0.12 open tri 4144 edge 0.172 turn 30 min 0.046 off 1e-12 - join:unresolved join-unresolved 6.57@3.08,1.42,-1.66

@@ -1,0 +1,99 @@
+{
+ "summary": "The leaf solver now runs in TypeScript in src/solvers/leaf/ and rests on any contract Obstacle. carrierObstacle() turns a tube or bulk carrier into one, and makeLeaf() returns a LeafCarrier. Three of the four marks are met. I report the match with the study as not met because of one known miss.\n\n- Convergence: 0 of 200 seeded cases failed to converge, so the stop condition was not reached. 157 are ok; 43 are refused (23 bend too tight, 20 overstretched).\n- Depth: at most 0.0109 mm at aspects 1.0, 1.4 and 2.4 on stems with the girth of an 18 mm radius circle. The checker reads all nine as resting and valid. With a 14 mm girth radius at aspect 2.4 the leaf is refused, because the stem edge is tighter than the leaf's default 4 mm bend limit. I chose 18 mm for that reason.\n- Speed: median 17 to 19 ms, p95 at most 25.3 ms on the three stems, on a busy machine. Building the obstacle takes another 6 to 9 ms, once per stem. Of 49 bent stems and bulk bodies the slowest took 38.4 ms, over the limit.\n- Match with the study: 176 of 176 seeded round branches agree to 9.7e-9 mm. In an earlier scratch set, 1 of 172 was 6.1e-6 mm off. The study's own answer jumps by the same amount there when its branch moves 1e-11 mm.\n- Mesh density: on the aspect 2.4 stem, meshes at 1 mm edges still read as resting (0.018 mm deep). At 1.5 mm they are a real fault unless the obstacle is told the edge; then the leaf sits visibly free (0.078 mm lift).\n- Checker: it left 2 of 40 seeded ok leaves (seeds 2 and 44) unresolved at its work limit. Both are valid and apart once the obstacle is told the edge.\n\nThe port covers the resting pose only. Free posing, pose blending, sequences, snapshots and the transition check were left out. No pictures were made. Notes are in research/06-experiment-obstacle.md.",
+ "files": [
+  "E:/projects/personal/engine/src/solvers/leaf/index.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/spec.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/obstacle.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/spine.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/blade.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/measure.ts",
+  "E:/projects/personal/engine/src/solvers/leaf/carrier.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/setup.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/cases.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/run.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/leaf.test.ts",
+  "E:/projects/personal/engine/test/solvers/leaf/obstacle.test.ts",
+  "E:/projects/personal/engine/research/06-experiment-obstacle.md"
+ ],
+ "marks": [
+  {
+   "mark": "Penetration of a leaf on a flattened stem at aspect 1.0, 1.4 and 2.4",
+   "limit": "at most 0.02 mm",
+   "measured": "Girth radius 18 mm, three orientations each: at most 0.0026, 0.0046 and 0.0109 mm (solver, lattice facets included); at most 0.0014 mm on the exact faces by a separate search; the checker says resting and valid for all nine, depth at most 0.0054 mm. At girth radius 14 mm, aspect 2.4 is refused as bend-too-tight, so it has no depth.",
+   "met": true,
+   "evidence": "node test/solvers/leaf/run.ts depth"
+  },
+  {
+   "mark": "Warm build",
+   "limit": "under 30 ms",
+   "measured": "Median 18.6, 17.2 and 17.5 ms and p95 24.1, 23.5 and 25.3 ms at aspect 1, 1.4 and 2.4, with the obstacle already built (that takes a median of 5.6 to 8.6 ms, once per stem). 49 bent stems and bulk bodies: median 16.9, p95 24.1, slowest 38.4 ms, which is over the limit. Other jobs were running.",
+   "met": true,
+   "evidence": "node test/solvers/leaf/run.ts time"
+  },
+  {
+   "mark": "Round branches give the vendored answers",
+   "limit": "1e-6 mm",
+   "measured": "176 of 176 ok cases in run.ts agree, worst 9.7e-9 mm; real tubes agree to 1.0e-10 mm (cylinder) and 1.8e-11 mm (cone). One of 172 ok cases in an earlier scratch set was 6.1e-6 mm off; there the study differs from itself by the same amount when its branch moves 1e-11 mm. Counted as not met because of that case.",
+   "met": false,
+   "evidence": "node test/solvers/leaf/run.ts study; the miss: node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/leaf06/c82.ts"
+  },
+  {
+   "mark": "Control: stem moved 1 mm into the leaf reads as a fault",
+   "limit": "must be a fault",
+   "measured": "Checker says fault and not valid at all three aspects, depth at least 0.9996 mm; the separate search finds -0.9995 to -1.0000 mm",
+   "met": true,
+   "evidence": "node test/solvers/leaf/run.ts depth"
+  },
+  {
+   "mark": "Stop condition: seeded cases that fail to converge",
+   "limit": "stop when more than 10% of 200",
+   "measured": "0 of 200 (157 ok, 23 bend-too-tight, 20 overstretched)",
+   "met": true,
+   "evidence": "node test/solvers/leaf/run.ts seeded"
+  }
+ ],
+ "stopHit": false,
+ "needs": [
+  "Contract: Obstacle has no axis, and the wrap angle on bent or tapered stems depends on one. I added an optional axis(p) in a local type, Support, in src/solvers/leaf/obstacle.ts. Without it the wrap is counted by how far the contact normal turns, which gave a 0.070 mm different leaf on one bent, tapered branch. Decide whether axis belongs in src/contract/types.ts.",
+  "Checker (src/check): two seeded resting leaves, seeds 2 and 44 of test/solvers/leaf/cases.ts at leaf edge 0.5 and stem edge 1, come out 'unresolved' because the depth is not settled within the work limit. The bounds are 0.0042 to 0.0288 mm and 0.0038 to 0.0248 mm.",
+  "Experiment 3 and the finished plant: on the tight aspect 2.4 stem a leaf reads 'resting' at 1 mm edges but is a fault at 1.5 mm unless the obstacle is told the edge, and then it is 'apart' (0.078 mm lift at 1.5 mm). Leaf and stem at 1 mm already take 59,728 triangles against the plant cap of 30,000, so contact areas need finer triangles than the rest.",
+  "src/check/interval.ts and src/check/interval-contact.ts show as modified in git status. I did not touch them.",
+  "The scratchpad folder is shared: another agent overwrote my base.mjs there, so the script behind the baseline times (8.8 and 16.3 ms for the study's build) no longer exists. Those figures are in the research file."
+ ],
+ "testRuns": [
+  {
+   "command": "node --test test/solvers/leaf/obstacle.test.ts test/solvers/leaf/leaf.test.ts (HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: src/solvers/, test/solvers/, research/06-experiment-obstacle.md and other agents' files; the failures were a division by zero at a pole in the tests' own closest-point search, fixed in setup.ts, no limit changed; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/leaf06/test1.log)",
+   "exitCode": 1,
+   "run": 23,
+   "failed": 5,
+   "failing": [
+    "round: the closest point is on the carrier, and none is closer",
+    "flat: the closest point is on the carrier, and none is closer",
+    "bent: the closest point is on the carrier, and none is closer",
+    "pad: the closest point is on the carrier, and none is closer",
+    "body: the closest point is on the carrier, and none is closer"
+   ]
+  },
+  {
+   "command": "node --test test/solvers/leaf/obstacle.test.ts (same HEAD and uncommitted paths; piped through grep, so the exit code is inferred from 0 failures)",
+   "exitCode": 0,
+   "run": 10,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node --test test/solvers/leaf/leaf.test.ts test/solvers/leaf/obstacle.test.ts (final code; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a; uncommitted: src/check/interval-contact.ts, src/check/interval.ts, research/04-joint-test.md, research/06-experiment-obstacle.md, src/join/, src/solvers/, test/joint/, test/solvers/, tools/render.ts; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/leaf06/test2.log)",
+   "exitCode": 0,
+   "run": 23,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "npm run -s typecheck (final code, same HEAD and uncommitted paths; not a test run)",
+   "exitCode": 0,
+   "run": 0,
+   "failed": 0,
+   "failing": []
+  }
+ ]
+}

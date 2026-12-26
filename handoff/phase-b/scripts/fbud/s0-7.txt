@@ -1,0 +1,8 @@
+{"name":"flower0","opening":0,"solver":"infeasible","noMesh":"IssueError: No mesh of 'R0P0' at an edge of 0.6 mm lies along its surface: somewhere it curls too tightly, or its outline is too pointed, for that length.","issues":["too-thick-for-bend"]}
+{"name":"flower1","opening":0,"solver":"ok","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.1,"gap":0.092,"growth":8.35,"withRelief":9.43,"passes":8,"issues":[]}
+{"name":"flower2","opening":0,"solver":"ok","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0328,"growth":9.71,"withRelief":9.91,"passes":9,"issues":[]}
+{"name":"flower3","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0398,"growth":7.6,"withRelief":8.31,"passes":8,"issues":[]}
+{"name":"flower4","opening":0,"solver":"ok","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.1,"gap":0.0902,"growth":12.18,"withRelief":12.46,"passes":10,"issues":[]}
+{"name":"flower5","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.04,"gap":0.0332,"growth":13.57,"withRelief":13.55,"passes":10,"issues":[]}
+{"name":"flower6","opening":0,"solver":"ok","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0541,"growth":9.79,"withRelief":10.11,"passes":8,"issues":[]}
+{"name":"flower7","opening":0,"solver":"ok","bare":"infeasible","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0532,"growth":5.23,"withRelief":6.69,"passes":9,"issues":[]}

@@ -1,0 +1,9 @@
+11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz v24.19.0
+sleeve 0.3: 40000 tris; search median 119.3 worst 140.1; with the item median 119.4 worst 140.2; whole check once 306 ms
+sleeve 0.8: 39999 tris; search median 166.3 worst 188.6; with the item median 166.8 worst 189.2; whole check once 339 ms
+sleeve 1.4: 40000 tris; search median 142.1 worst 164.0; with the item median 143.1 worst 165.7; whole check once 356 ms
+wobbly bent stem 100x200: 40000 tris; search median 102.8 worst 117.2; with the item median 102.9 worst 117.3; whole check once 299 ms
+same, triangles in random order: 40000 tris; search median 130.2 worst 149.3; with the item median 130.2 worst 149.3; whole check once 364 ms
+stem of slivers 1000x19: 40000 tris; search median 587.1 worst 691.6; with the item median 587.2 worst 691.7; whole check once 681 ms
+leaf 100x98 in contact with a branch: 59592 tris; search median 475.8 worst 564.1; with the item median 487.3 worst 582.8; whole check once 2696 ms
+sleeve 0.3 in random order: 40000 tris; search median 127.1 worst 142.1; with the item median 127.1 worst 142.1; whole check once 318 ms

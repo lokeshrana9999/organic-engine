@@ -1,0 +1,45 @@
+same bytes true 3d2a9785335bd735
+stations 20 across 2               infeasible:support-clip solver -1.5526 skin undefined 
+stations 20 across 6               infeasible:support-clip solver -1.5526 skin undefined 
+stations 20 across 12              infeasible:support-clip solver -1.5565 skin undefined 
+stations 60 across 2               infeasible:overstretched solver -0.2002 skin undefined 
+stations 60 across 6               infeasible:overstretched solver -0.2002 skin undefined 
+stations 60 across 12              infeasible:overstretched solver -0.2002 skin undefined 
+stations 120 across 2              unverified:lattice-too-coarse solver -0.0516 skin -0.0041 
+stations 120 across 6              unverified:lattice-too-coarse solver -0.0516 skin -0.0041 
+stations 120 across 12             unverified:lattice-too-coarse solver -0.0516 skin -0.0041 
+stations 1000 across 2             ok solver -0.0007 skin -0.0001 checker resting true 0.0029 
+stations 1000 across 6             ok solver -0.0007 skin -0.0001 checker resting true 0.0029 
+stations 1000 across 12            ok solver -0.0007 skin -0.0001 checker resting true 0.0029 
+width 1 cup -60                    infeasible:overstretched solver -0.0073 skin undefined 
+width 1 cup 0                      ok solver -0.0073 skin -0.0007 checker resting true 0.0042 
+width 1 cup 60                     infeasible:overstretched solver -0.0072 skin undefined 
+width 45 cup -60                   ok solver -0.0073 skin -0.0013 checker resting true 0.0042 
+width 45 cup 0                     ok solver -0.0073 skin -0.0007 checker resting true 0.0042 
+width 45 cup 60                    ok solver -0.0072 skin -0.0006 checker resting true 0.0035 
+width 60 cup -60                   ok solver -0.0073 skin -0.0015 checker unresolved false 0.0040 self-crossing:unresolved parts meet, and it is not settled whether they rest on each other or cross | penetration:unresolved depth lies between 0.00396223239946
+width 60 cup 0                     ok solver -0.0073 skin -0.0007 checker unresolved false 0.0040 self-crossing:unresolved parts meet, and it is not settled whether they rest on each other or cross | penetration:unresolved depth lies between 0.00396216304396
+width 60 cup 60                    ok solver -0.0072 skin -0.0006 checker resting true 0.0035 
+thickness 0.05                     ok solver -0.0078 skin -0.0008 checker resting true 0.0038 
+thickness 3                        ok solver -0.0055 skin -0.0005 checker resting true 0.0022 
+file:///E:/projects/personal/engine/src/carriers/input.ts:200
+  throw new IssueError({
+        ^
+
+IssueError: No mesh of 'leaf' at an edge of 0.5 mm lies along its surface: somewhere it curls too tightly, or its outline is too pointed, for that length.
+    at noFacing (file:///E:/projects/personal/engine/src/carriers/input.ts:200:9)
+    at LeafCarrier.tessellate (file:///E:/projects/personal/engine/src/solvers/leaf/carrier.ts:137:101)
+    at judge (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/lib.ts:82:28)
+    at T (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/misc.ts:9:262)
+    at file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/v06c/misc.ts:13:38 {
+  issue: {
+    code: 'mesh-folds',
+    parts: [ 'leaf' ],
+    observed: 0.5,
+    unit: 'mm',
+    message: "No mesh of 'leaf' at an edge of 0.5 mm lies along its surface: somewhere it curls too tightly, or its outline is too pointed, for that length.",
+    hint: 'Use a shorter edge, or let the outline change over more length.'
+  }
+}
+
+Node.js v24.19.0

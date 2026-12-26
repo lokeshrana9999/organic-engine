@@ -1,0 +1,131 @@
+# Handoff: the organic engine, paused in the middle of Phase B
+
+Steps 1 to 3 of 15 are done, steps 4 to 6 are built but not closed, and steps 7 to 15 are not started. The owner stopped the Phase B agents on 2026-12-26 at about 14:15 IST to move the work to a Claude Project. The code is on branch `phase-b`. `main` holds only the plan, the research and the project rules.
+
+## read first
+
+1. `CLAUDE.md`: the project's rules, including the one on creature images.
+2. `.claude/shipyard/plans/organic-engine.md`: the approved plan. Its decisions bind; new deviations go under `## deviations`.
+3. `.claude/shipyard/plans/organic-engine-deferred.md`: 15 decisions waiting for the owner. None is approved.
+4. `research/04` to `research/07`: what Phase B measured.
+
+## how the owner wants the work done
+
+These come from the owner's messages in the first chat.
+
+- Continue through all phases without waiting. Where a step needs the owner, take the best choice that can be undone, mark it provisional in the deferred file and go on. Never record the owner's approval for them.
+- Every agent runs on Opus.
+- Never show the owner an image, viewer page or screen of a creature. Written descriptions are fine. Two review subagents approve the creature (D24); the owner approves the plant.
+- Everything stays private. Deleting the repo or making it public needs the owner's yes.
+- Report missed marks as missed.
+- Merge to `main` only after tests and review pass (D27). Phase A isn't merged for that reason.
+- Start commit messages with what changed, and end them with the co-author line the session gives.
+
+## where each part stands
+
+| Part | Code | State |
+|---|---|---|
+| Carriers (step 3) | `src/carriers`, `src/mesh`, `src/contract` | done, reviewed in Phase A |
+| Checker (step 4, experiments 3 and 4) | `src/check` | fourth review's findings repaired. **The repair was not re-checked** |
+| Joins (step 5) | `src/join` | the joint test passed and was re-measured by a second agent. Follow-up work below |
+| Flower bud (experiment 1) | `src/solvers/bud` | passed its second check. A further repair was cut off near its end and **was not re-checked** |
+| Leaf on stem (experiment 2) | `src/solvers/leaf` | two marks missed. The second repair was cut off **in the middle of its work** |
+
+## open work, in order
+
+### 1. close the checker
+
+1. Re-check the repair with two agents that didn't build it: one looks for broken meshes it accepts, the other for sound ones it refuses. `handoff/phase-b/workflow.js` holds the prompts used so far.
+2. The re-check that was cut off had found no false pass in its random contact and crossing runs. Its join run never started. Scripts: `handoff/phase-b/scripts/ver34`.
+3. Known leftovers:
+   - 37 of 41 gasket fixtures keep their verdict; the mark is 41. The four differences are explained in `research/07-experiment-checker.md`.
+   - 5 of 510 smooth, irregular fillets are still called creased, 4 of them at an edge of half the fillet radius.
+   - Irregular fillet meshes are mostly refused as unresolved.
+   - Front-face leaves on flat stems (aspect 2.4) often come back unresolved.
+4. Don't keep tuning creases. If the re-check still finds errors in both directions, set a least mesh fineness beside a join and answer "too coarse to judge" below it. That answer never counts as valid. In regular rows the checker certified 32 of 32 fillets at 12 rows per right angle, 22 at 8, 11 at 6 and 0 at 4.
+
+### 2. finish the leaf
+
+1. Raised rings on a stem (grass, bamboo) gave wrong distances or a false "root sits inside the stem". The cut-off repair changed `obstacle.ts`, `spine.ts`, `measure.ts`, `blade.ts` and `carrier.ts`, and added tests for rings.
+2. Its last own check still showed 2 of 60 distances wrong on one ringed stem (seed 1002, up to 1.2 mm). It then applied one more change (`scripts/f3/patch16.mjs`) and was stopped before it had measured that change fully. Start by running `scripts/f3/truth.ts`.
+3. In the same round, 384 leaves on ringed stems came out `ok` and none was deeper than 0.02 mm.
+4. Still missed: warm build under 30 ms on the front face of a 160 mm blade, and the match with the prototype to 1e-6 mm.
+5. `research/06-experiment-obstacle.md` doesn't cover this last repair yet. No picture of a leaf on a flattened stem exists.
+
+### 3. check the bud's last repair
+
+1. The findings it worked on are in `reports/13-verify-bud2.json`: dense relief that makes the fit run away, `ok` poses that can't be meshed, slow poses, and saw-tooth veins in the pictures.
+2. The repair was written and was being measured when it stopped. Two of its tests fail; see the tests section. `research/05-experiment-bud.md` may lack its numbers.
+3. The 10% growth mark holds only for the default flower with the study's veins. Other relief of the same height gives 11 to 20%.
+
+### 4. make joins usable for whole plants
+
+The method passed on two fixed joints. A second agent then tried 32 other plant joints: 26 valid, 1 refused, 5 undecided by the checker. Before Phase C:
+
+1. **Speed.** One leaf join took 22 to 186 s on a busy machine. An edit should take 5 s (D20). Nearly all of the time goes into evaluating the exact shapes.
+2. **Undecided shapes.** Steep, broad-based and shifted leaves, and shallow forks. The cases are in `scripts/verify05/cases.ts`.
+3. **Radius.** The method doesn't compare the declared radius with the real crossing, so a blend can be too wide.
+4. **Picture flaw.** A notch shows on the leaf's rim where the fine strip meets the coarse mesh.
+5. **Triangles.** A join adds 1,600 to 3,300. The finished plant may have 30,000 (D16), so strips need thinning.
+
+### 5. integrate and close Phase B
+
+Judge the joins, bud and leaf again with the final checker, add `test/phase-b.test.ts`, run the whole suite, then commit and merge to `main`.
+
+### 6. go on with the plan
+
+Phase C (steps 7 to 10), Phase D (11 and 12) and Phase E (13 to 15). Things already known for Phase C:
+
+- Node 24.19.0 has no network limit in its permission flags, so custom scripts (D18) need another way to be cut off from the network.
+- `research/03-agent-tools-viewer.md` section 7.1 lists the MCP tools. Leave out `export`.
+- One of its findings: Codex drops images when a tool result also has `structuredContent`.
+- A clip frame must pass `check()` as well as the motion check, and the job runner must enforce the 5 minute stop itself.
+
+## tests at the pause
+
+Run on the owner's PC on the files this commit holds, before they were committed. HEAD was 879e826 when the suite started.
+
+| Command | Exit | Run | Failed |
+|---|---|---|---|
+| `npm run typecheck` | 0 | | |
+| `npm run vendor:check` | 0 | 158 files | 0 |
+| `npm test` (10 min 25 s) | 1 | 675 | 3 |
+| `node --test --test-name-pattern="40,000 triangles" test/check/crossings.test.ts`, alone afterwards | 0 | 1 | 0 |
+
+**The suite is red.** The three failures:
+
+- `40,000 triangles within 200 ms` (`test/check/crossings.test.ts:99`): best of five just over 200 ms while the whole suite ran. It passed alone, so it measures how busy the machine is. A slower cloud machine may fail it too.
+- `relief as tall as a bend is reported before it is applied` (`test/solvers/bud/bud.test.ts:164`): the solver answers `infeasible` where the test expects `unverified`.
+- `refusals name what is wrong` (`test/solvers/bud/bud.test.ts:316`): the solver names `no-room`, where the test expects `relief-at-root`.
+
+The two bud failures belong to the bud repair that was cut off. That repair changed the solver and its tests, including a new early stop when a petal needs more room than its budget. Both cases stop at an earlier refusal than the test expects. Decide which answer is right before changing either side; don't loosen the tests to get a pass.
+
+## working in the cloud
+
+- Needs Node 24 (24.19.0 was used here), then `npm ci`, `npm run typecheck` and `npm test`.
+- Everything so far ran on Windows. Nothing has been run on Linux yet, so run the full suite first and compare it with the table above before changing code.
+- Speed marks were measured on the owner's PC (i7-11800H). A cloud timing doesn't settle them.
+- The viewer (step 10) will run on the owner's PC. Pictures made in the cloud go to `captures/`, which isn't in git.
+
+## evidence
+
+`handoff/phase-b/` holds:
+
+| Path | Content |
+|---|---|
+| `reports/` | what each of the 14 finished agents reported, in order: marks, findings, test runs |
+| `scripts/` | their check scripts and small logs, by agent folder |
+| `workflow.js` | the script that ran Phase B, with every prompt |
+
+The scripts name absolute paths on the owner's PC (`E:/projects/personal/engine` and a temp folder). Change those before running them. Large outputs, meshes and copies of source trees were left out, so a script that reads one must make it again.
+
+| Folder in `scripts/` | Who made it |
+|---|---|
+| `r4` | fourth checker review |
+| `x34` | checker repair |
+| `ver34` | re-check of the checker repair, cut off |
+| `verify05` | joint test re-check |
+| `verify06`, `v06c` | first and second leaf checks |
+| `fix06`, `f3` | first and second leaf repairs; `f3` was cut off |
+| `vbud`, `vb3` | first and second bud checks |
+| `fbud`, `b5` | first and second bud repairs; `b5` was cut off |

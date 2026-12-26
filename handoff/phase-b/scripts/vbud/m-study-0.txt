@@ -1,0 +1,7 @@
+{"field":"study","o":0,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":11.0679,"r1":11.8187,"growth":6.78,"withRelief":7.7}
+{"field":"study","o":0.15,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":12.2352,"r1":12.4895,"growth":2.08,"withRelief":2.76}
+{"field":"study","o":0.3,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":23.5167,"r1":23.5181,"growth":0.01,"withRelief":0.01}
+{"field":"study","o":0.45,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":36.5489,"r1":36.5469,"growth":-0.01,"withRelief":-0.01}
+{"field":"study","o":0.6,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":43.1416,"r1":43.1363,"growth":-0.01,"withRelief":-0.01}
+{"field":"study","o":0.75,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":43.9538,"r1":43.9483,"growth":-0.01,"withRelief":-0.01}
+{"field":"study","o":0.9,"status":"ok","cross":0,"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"r0":43.9538,"r1":43.9483,"growth":-0.01,"withRelief":-0.01}

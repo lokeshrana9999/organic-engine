@@ -1,0 +1,129 @@
+{
+ "summary": "Experiment 4 meets all its marks. Experiment 3 misses one: 37 of 41 gasket fixtures keep their verdict. Twelve of the 13 fourth-review findings are fixed or answered and have tests. Finding 10 (false creases on smooth fillets) is only partly fixed.\n\nGASKET FIXTURES THAT DIFFER (none is a fault that passes)\n- hairpin-hinge: refused. The contract has no word for a hinge, and hairpin-inverted is the same mesh.\n- middle-pinhole: unresolved. Both sides are open sheets, so depth cannot be measured.\n- motion-undeclared-nonlinear and motion-bounded-too-loose: accepted, where the study says unresolved. The contract treats motion between frames as straight, so the checker cannot be told otherwise.\n\nNEW FALSE PASS, FOUND AND FIXED\n- The first gasket run accepted hairpin-inverted, which is a fault. A declared contact excused neighbouring triangles folded flat onto each other. Fixed in crossings.ts. This comes close to the experiment 3 stop condition, \"any false pass on the fault library\". I set stopHit to false because none remains, but the parent should know it happened.\n\nSWEEP\n- The sweep gives 966 good builds, not the roadmap's 962. Five are refused (0.52%). In all of them many triangles of the two sheets really pass through each other.\n- Builds were made in memory from the vendored code. Only the results were saved to the scratchpad.\n\nFOURTH REVIEW, BEFORE AND AFTER (reviewers' scripts, now also tests)\n- One row past the crease and turned rings: 78 accepted, now 0 of 432.\n- Random creased joins: 465 of 1500 accepted, now 2. In those two the drawn triangles meet at only 2.2 degrees along the ring, so the mesh itself shows no crease.\n- Continuing step, stepped corner and zigzag: none accepted now.\n- Thorn through a two-skin leaf: 284 accepted, now 0.\n- Thorn out of a tapering rim: 22 accepted, now 0.\n- Plate hidden by a pad: 24 accepted, now 3. The same 3 pass without a pad, and their depth is under the 0.02 mm mark.\n- Smooth fillets called creased: 60 of 306 before, 0 of the same 306 now. Over all 510 meshes, including coarser ones, 5 still are, 4 of them at an edge of half the fillet radius.\n- With an 8 degree crease no mesh is certified. 94 of 510 now read unresolved instead of crease, which also refuses them.\n- Three rows over a right-angle fillet are no longer called creased.\n\nWEAK SPOTS\n- join.ts leaves out up to two connected uncertain edges that run well off the seam's direction, where a part claims its own shape. This is a judgement call, checked only by the cases above.\n- Irregular fillet meshes are still mostly refused as unresolved.\n- The full test run now takes about 9 minutes.\n\nThe speed-up (new tree.ts) gives only about 10%. On a busy machine the old gate reached 243 ms. The new one was timed on a quieter machine.\n\nI did not record the exit codes of the final test run and the timing run, because their output was piped. The 0 for the final test run is inferred from the runner's \"fail 0\". HEAD is 879e8260e38daef5804fd4725fbb898e280ca05a, with all my changes uncommitted.",
+ "files": [
+  "E:/projects/personal/engine/src/check/contact.ts",
+  "E:/projects/personal/engine/src/check/through.ts",
+  "E:/projects/personal/engine/src/check/crease.ts",
+  "E:/projects/personal/engine/src/check/join.ts",
+  "E:/projects/personal/engine/src/check/crossings.ts",
+  "E:/projects/personal/engine/src/check/prepare.ts",
+  "E:/projects/personal/engine/src/check/tree.ts",
+  "E:/projects/personal/engine/src/check/interval.ts",
+  "E:/projects/personal/engine/src/check/interval-contact.ts",
+  "E:/projects/personal/engine/test/check/fourth-review.test.ts",
+  "E:/projects/personal/engine/test/check/irregular.test.ts",
+  "E:/projects/personal/engine/test/check/crossings.test.ts",
+  "E:/projects/personal/engine/test/library/gasket.ts",
+  "E:/projects/personal/engine/test/library/sweep.ts",
+  "E:/projects/personal/engine/test/library/study.test.ts",
+  "E:/projects/personal/engine/test/library/timing.ts",
+  "E:/projects/personal/engine/test/library/clay.ts",
+  "E:/projects/personal/engine/research/07-experiment-checker.md"
+ ],
+ "marks": [
+  {
+   "mark": "Exp 3: a leaf on a branch",
+   "limit": "reads resting",
+   "measured": "resting",
+   "met": true,
+   "evidence": "test/check/check.test.ts, test 'a solved leaf rests on its branch; pressing the branch 0.05 mm further is a fault'; node --test \"test/check/*.test.ts\" \"test/library/*.test.ts\""
+  },
+  {
+   "mark": "Exp 3: planted 0.05 mm penetration",
+   "limit": "reads fault",
+   "measured": "refused as penetration; measured depth within 0.01 mm of the planted 0.05 mm",
+   "met": true,
+   "evidence": "same test in test/check/check.test.ts, same command"
+  },
+  {
+   "mark": "Exp 3: gasket fixtures keep their verdict",
+   "limit": "41 of 41",
+   "measured": "37 of 41; different: hairpin-hinge (refused), middle-pinhole (unresolved), motion-undeclared-nonlinear and motion-bounded-too-loose (accepted)",
+   "met": false,
+   "evidence": "test/library/gasket.ts and test/library/study.test.ts; node --test test/library/study.test.ts (the four are listed there with reasons)"
+  },
+  {
+   "mark": "Exp 3: false passes in the fault library",
+   "limit": "0",
+   "measured": "0 at the end; hairpin-inverted passed in the first gasket run and was then fixed",
+   "met": true,
+   "evidence": "test/library/library.test.ts and test/library/study.test.ts; node --test \"test/check/*.test.ts\" \"test/library/*.test.ts\""
+  },
+  {
+   "mark": "Exp 4: crossing sleeve cases 0.5, 0.8, 1.1, 1.4",
+   "limit": "all four refused",
+   "measured": "all four refused",
+   "met": true,
+   "evidence": "test/library/library.test.ts, cases clay-sleeve-0.5 to clay-sleeve-1.4; same full command"
+  },
+  {
+   "mark": "Exp 4: sleeve strength 0.3",
+   "limit": "kept",
+   "measured": "valid",
+   "met": true,
+   "evidence": "test/library/library.test.ts, case clay-sleeve-0.3; same full command"
+  },
+  {
+   "mark": "Exp 4: self-crossing gate at 40,000 triangles, warm, 20 runs",
+   "limit": "at most 200 ms",
+   "measured": "slowest of four meshes: median 126.6 ms, worst 156.8 ms",
+   "met": true,
+   "evidence": "node test/library/timing.ts"
+  },
+  {
+   "mark": "Exp 4: good shipped sweep builds refused",
+   "limit": "at most 1%",
+   "measured": "5 of 966 (0.52%), all with real crossings; the roadmap says 962 builds",
+   "met": true,
+   "evidence": "node test/library/sweep.ts <folder> <i>/14 for i = 0 to 13; results in C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/logs/sweep2.jsonl"
+  }
+ ],
+ "stopHit": false,
+ "needs": [
+  "Owner decision: should the contract get a word for a hinge (hairpin-hinge)? Without it a crease folded flat is always a fault.",
+  "Owner decision: should the contract get a bound on how far motion may stray from a straight line between frames? Without it, whoever makes a clip must place frames close enough, and two gasket motions stay accepted.",
+  "Join method: deliver fillets in regular rows square to the seam, at least 12 rows per right angle. In regular rows 32 of 32 were certified at 12 rows, 22 at 8, 11 at 6 and 0 at 4. Irregular fillet meshes are mostly refused as unresolved.",
+  "Finding 10 is not fully closed: 5 of 510 smooth irregular fillets are still called creased, 4 of them at an edge of half the fillet radius.",
+  "Engine-Study/reports/EXPERIMENT-ROADMAP.md says 962 good sweep builds; the sweep's own requests and its shipped results/sweep.json give 966.",
+  "Not mine: .claude/shipyard/plans/organic-engine.md shows as modified (1 line) and .claude/shipyard/models.md is new."
+ ],
+ "testRuns": [
+  {
+   "command": "node --test \"test/check/*.test.ts\" \"test/library/*.test.ts\" (before any change)",
+   "exitCode": 0,
+   "run": 399,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node --test \"test/check/*.test.ts\" \"test/library/*.test.ts\" (final, after the last edit of src/check; exit code inferred from 'fail 0', log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/logs/full1.log)",
+   "exitCode": 0,
+   "run": 453,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "npm run -s typecheck (final)",
+   "exitCode": 0,
+   "run": 0,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node --test C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts (the new tests against the checker as committed, expected to fail; exit code inferred; the stepped-corner test was rerun alone after I changed its shape)",
+   "exitCode": 1,
+   "run": 9,
+   "failed": 8,
+   "failing": [
+    "a crease beside the seam does not pass where the mesh is too coarse to measure it: one row beyond it, or turned rings",
+    "a square step at the seam is a crease, also where the part itself goes on with the same step",
+    "a corner made of many small steps beside the seam is found, however little each one turns",
+    "a crease that runs round the join in a zigzag does not count as leading away from it",
+    "a right-angled fillet in regular rows is not called creased, and is certified at 12 rows",
+    "an honest pad elsewhere does not hide what is wrong with one place of the contact",
+    "a thorn that comes out of the far side of a tapering rim does not rest on it",
+    "a thorn does not get through a leaf because its two skins are two parts"
+   ]
+  }
+ ]
+}

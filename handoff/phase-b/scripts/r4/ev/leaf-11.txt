@@ -1,0 +1,11 @@
+# leaf 11 cubic f/r 1 R 3.33 lean 77 roll 0.00 thick 0.67 w 1.59 declared 1.10; exact normal turns 5.534,1.850,0.185,0.019 deg over .03,.01,.001,.0001 f; least bend radius 0.31 f; smooth
+R leaf 11 cubic 1 kept 0.5 CREASE tri 2742 edge 0.550 turn 76 min 0.248 off 1e-12 blend-too-wide said 27.1 facets 31.8 exact 6.1 length 0.581
+R leaf 11 cubic 1 zig 0.5 CREASE tri 2726 edge 0.550 turn 87 min 0.414 off 1e-12 blend-too-wide said 47.9 facets 47.9 exact 142.0 length 0.759
+R leaf 11 cubic 1 kept 0.35 CREASE tri 3122 edge 0.385 turn 74 min 0.205 off 1e-12 blend-too-wide said 46.8 facets 46.8 exact 14.6 length 0.640
+R leaf 11 cubic 1 zig 0.35 CREASE tri 3104 edge 0.385 turn 85 min 0.289 off 1e-12 blend-too-wide said 25.3 facets 25.6 exact 19.1 length 0.376
+R leaf 11 cubic 1 kept 0.25 OTHER tri 3896 edge 0.275 turn 52 min 0.144 off 1e-12 blend-too-wide join:fail join-unresolved 52.77@4.97,-1.81,1.12|blend-too-wide 7.04@-3.38,0.11,-1.91
+R leaf 11 cubic 1 zig 0.25 OTHER tri 3868 edge 0.275 turn 68 min 0.207 off 1e-12 blend-too-wide join:fail join-unresolved 49.46@4.85,1.89,1.23|blend-too-wide 6.95@-3.38,0.11,-1.91
+R leaf 11 cubic 1 kept 0.17 OTHER tri 5560 edge 0.187 turn 45 min 0.075 off 1e-12 blend-too-wide join:fail join-unresolved 43.15@5.20,1.81,0.93|blend-too-wide 7.06@-3.38,-0.17,-2.02
+R leaf 11 cubic 1 zig 0.17 OTHER tri 5556 edge 0.187 turn 42 min 0.127 off 1e-12 blend-too-wide join:fail join-unresolved 27.74@4.94,1.67,1.46|blend-too-wide 7.04@-3.38,-0.17,-2.02
+R leaf 11 cubic 1 kept 0.12 OTHER tri 8326 edge 0.132 turn 43 min 0.064 off 1e-12 blend-too-wide join:fail join-unresolved 66.17@5.19,-1.85,1.37|blend-too-wide 6.99@-3.37,0.12,-1.78
+R leaf 11 cubic 1 zig 0.12 OTHER tri 8296 edge 0.132 turn 40 min 0.092 off 1e-12 blend-too-wide join:fail join-unresolved 66.14@5.19,-1.85,1.37|blend-too-wide 6.97@-3.37,0.12,-1.78

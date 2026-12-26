@@ -1,11 +1,11 @@
 // Finds every pair of triangles that meet where a clean surface may not.
 // Exact predicates decide; floats only skip pairs that are clearly apart.
 import type { CheckItem, Issue, Vec3 } from '../contract/types.ts';
-import { selfPairs } from '../../vendor/study/gasket/inspect/bvh.js';
 import { triangleDistance } from '../../vendor/study/gasket/inspect/distance.js';
 import { orient2d, orient3dFilter } from '../../vendor/study/gasket/inspect/predicates.js';
 import { REL, createRelator } from '../../vendor/study/gasket/inspect/tritri.js';
 import { NEAR_MM, capWitnesses, centroidOf, corner, normalOf, partsOf, type Prepared } from './prepare.ts';
+import { pairsOf } from './tree.ts';
 import { cross, dot, lerp, mid, sub } from './vec.ts';
 
 /** How two triangles meet. */
@@ -102,7 +102,7 @@ function pressedTogether(m: Prepared, a: number, b: number): boolean {
 export function findHits(m: Prepared): Hits {
   const { tp, degenerate, P } = m;
   const { relate } = createRelator({ P, idx: tp, posId: Int32Array.from(P, (_, i) => i), axis: m.axis, axisSign: m.axisSign });
-  const found = selfPairs(m.tree().bvh, NEAR_MM);
+  const found = pairsOf(m.tree().bvh, NEAR_MM);
   const data: number[] = [];
   const add = (a: number, b: number, kind: number): void => { data.push(a, b, kind); };
   for (let i = 0; i < found.count; i++) {
@@ -185,6 +185,8 @@ export function meetingPoint(m: Prepared, a: number, b: number): Vec3 {
   return mid(p, q);
 }
 
+const shareEdge = (m: Prepared, a: number, b: number): boolean => m.neighbour[3 * a] === b || m.neighbour[3 * a + 1] === b || m.neighbour[3 * a + 2] === b;
+
 const TEXT: Record<number, [string, string]> = {
   [HIT.cross]: ['self-crossing', 'triangles pass through each other'],
   [HIT.overlap]: ['coplanar-overlap', 'triangles lie on top of each other in one plane'],
@@ -195,6 +197,8 @@ const TEXT: Record<number, [string, string]> = {
 /**
  * Crossings inside a part always fail. Crossings between parts fail too, unless the penetration check
  * has shown them to be the facets of a resting contact. Where it could not decide, neither can this.
+ * Two triangles with an edge in common that lie on each other are no contact but a surface folded flat, whatever parts
+ * they belong to.
  */
 export function selfCrossingItem(
   m: Prepared,
@@ -208,8 +212,9 @@ export function selfCrossingItem(
   for (let i = 0; i < hits.data.length; i += 3) {
     const a = hits.data[i], b = hits.data[i + 1], kind = hits.data[i + 2];
     const pa = m.part[a], pb = m.part[b];
-    if (pa !== pb && contacts.allowed(pa, pb)) continue;
-    if (pa !== pb && contacts.undecided(pa, pb)) {
+    const folded = shareEdge(m, a, b);
+    if (pa !== pb && !folded && contacts.allowed(pa, pb)) continue;
+    if (pa !== pb && !folded && contacts.undecided(pa, pb)) {
       waiting ??= [a, b];
       waitingCount++;
       continue;

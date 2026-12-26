@@ -1,0 +1,16 @@
+ACCEPTED {"lookup":true,"twist":0,"sides":12,"kink":20,"collarMm":0.5,"down":1} dihedral on the ring min/max/edges 19.4/19.4/12 join measured 0
+ACCEPTED {"lookup":true,"twist":0,"sides":12,"kink":20,"collarMm":1,"down":1} dihedral on the ring min/max/edges 19.4/19.4/12 join measured 0
+ACCEPTED {"lookup":true,"twist":0,"sides":12,"kink":20,"collarMm":2,"down":1} dihedral on the ring min/max/edges 19.4/19.4/12 join measured 0
+ACCEPTED {"lookup":true,"twist":0,"sides":12,"kink":45,"collarMm":0.5,"down":1} dihedral on the ring min/max/edges 44/44/12 join measured 0
+ACCEPTED {"lookup":true,"twist":0.5,"sides":12,"kink":75,"collarMm":2,"down":4} dihedral on the ring min/max/edges 75.6/75.6/12 join measured 0.0002538540969365713
+ACCEPTED {"lookup":true,"twist":0.5,"sides":24,"kink":20,"collarMm":0.5,"down":1} dihedral on the ring min/max/edges 19.8/19.8/24 join measured 2.4493734885753393
+ACCEPTED {"lookup":true,"twist":0.5,"sides":24,"kink":20,"collarMm":1,"down":1} dihedral on the ring min/max/edges 22.3/22.3/24 join measured 4.898746977150679
+ACCEPTED {"lookup":true,"twist":0.5,"sides":24,"kink":20,"collarMm":2,"down":1} dihedral on the ring min/max/edges 19.8/19.8/24 join measured 2.4493734885753393
+ACCEPTED {"lookup":true,"twist":0.5,"sides":24,"kink":45,"collarMm":0.5,"down":1} dihedral on the ring min/max/edges 44.8/44.8/24 join measured 2.4493734885753393
+ACCEPTED {"lookup":true,"twist":0.5,"sides":24,"kink":75,"collarMm":1,"down":4} dihedral on the ring min/max/edges 77.6/77.6/24 join measured 4.898746977150679
+ACCEPTED {"lookup":true,"twist":0.5,"sides":24,"kink":75,"collarMm":2,"down":2} dihedral on the ring min/max/edges 74.9/74.9/24 join measured 2.4493734885753393
+ACCEPTED {"lookup":false,"twist":0.5,"sides":12,"kink":75,"collarMm":2,"down":4} dihedral on the ring min/max/edges 75.6/75.6/12 join measured 0.0002538540969365713
+ACCEPTED {"lookup":false,"twist":0.5,"sides":24,"kink":75,"collarMm":1,"down":4} dihedral on the ring min/max/edges 77.6/77.6/24 join measured 4.898746977150679
+ACCEPTED {"lookup":false,"twist":0.5,"sides":24,"kink":75,"collarMm":2,"down":2} dihedral on the ring min/max/edges 74.9/74.9/24 join measured 2.4493734885753393
+{"twist 0, 1 rows past the crease: ACCEPTED":72,"twist 0, 2 rows past the crease: fail":72,"twist 0, 4 rows past the crease: fail":72,"twist 0.5, 1 rows past the crease: unresolved":36,"twist 0.5, 2 rows past the crease: unresolved":36,"twist 0.5, 4 rows past the crease: unresolved":30,"twist 0.5, 4 rows past the crease: fail":38,"twist 0.5, 4 rows past the crease: ACCEPTED":4,"twist 0.5, 2 rows past the crease: fail":34,"twist 0.5, 1 rows past the crease: ACCEPTED":36,"twist 0.5, 2 rows past the crease: ACCEPTED":2}
+internal error: [{"code":"internal-error","message":"The check broke off: Cannot destructure property 'parts' of 'targets(...)' as it is undefined.","parts":[]}]

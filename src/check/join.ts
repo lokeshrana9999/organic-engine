@@ -5,9 +5,9 @@
 // shape. How a crease is told from curvature is in crease.ts.
 import { MARKS, NO_CHART } from '../contract/types.ts';
 import type { CheckItem, CheckSubject, Issue, Vec3 } from '../contract/types.ts';
-import { STRAIGHT, creaseAt, opposite, pointNormal, turnAt, type Crease, type Edge, type Zone } from './crease.ts';
-import { capWitnesses, corner, normalOf, partsOf, type Prepared } from './prepare.ts';
-import { add, cross, distance, dot, mid, scale, sub, unit } from './vec.ts';
+import { STRAIGHT, creaseAt, opposite, pointNormal, turnAcross, turnAt, type Crease, type Edge, type Zone } from './crease.ts';
+import { capWitnesses, corner, partsOf, unionFind, type Prepared } from './prepare.ts';
+import { add, cross, distance, dot, length, mid, scale, sub, unit } from './vec.ts';
 
 /** How far a vertex lies from the nearest join of its part, in mm and in local radii of that join. */
 interface Reach { ratio: number; mm: number; radius: number; triangle: number; join: string[] }
@@ -31,8 +31,21 @@ const BLUR = 0.02;
 const OFF_SURFACE = BLUR * Math.sin((MARKS.joinAngleDeg * Math.PI) / 180);
 /** Neighbours that bend less than this, in degrees, cannot hide more than the mark between them. */
 const PLAIN = MARKS.joinAngleDeg / 5;
-/** An edge within 45 degrees of the way across the seam leads away from it. */
+/** An edge within 45 degrees of the way across the seam leads away from it, as a sine. Within 15 of the seam it runs along it. */
 const AWAY = Math.SQRT1_2;
+const ALONG = Math.sin(Math.PI / 12);
+/** An edge this far off the seam's way is no crease round the join by itself. So many that hang together may be, zigzag or not. */
+const OBLIQUE = 0.5;
+const CHAIN = 3;
+/**
+ * A crease is a line. Among the many edges near a join a few always read as creased by chance, so fewer than this
+ * hanging together leave the question open.
+ */
+const COMPANY = 9;
+/** Sharper than this, in degrees, it needs no company. */
+const PLAINLY = 95;
+/** The way of the seam is taken over this many local radii to both sides, so that no zigzag of its edges counts. */
+const STRETCH = 0.25;
 /** How far a line is followed to get out of a blend, in widths of the widest one allowed, and in mesh edges at least. */
 const OUT = 3;
 const FEW = 3;
@@ -114,12 +127,19 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
     }
 
     const measure = (edge: SeamEdge, zones: (p: number) => Zone[]): Crease => creaseAt(m, edge, MARKS.joinAngleDeg, BLUR * radiusNear(m, rings, edge), zones);
-    const seamZones = (): Zone[] => [ownPart(m)];
+    const seamZones = (): Zone[] => [ownPart(m)], from = distances(m, seam);
+    const slant = (e: SeamEdge): number => slantOf(m, e, seam, STRETCH * radiusNear(m, rings, e));
+    /** Does this piece of a line get out of the part of the surface that belongs to the join? */
+    const leaves = (e: SeamEdge): boolean => Math.max(from(e.p), from(e.q)) > CLOSE * radiusNear(m, rings, e) * (1 - 1e-9);
     const claims = ownClaims(m, subject, seam), allowed = (e: SeamEdge): number => MARKS.bandRadii * radiusNear(m, rings, e);
-    /** The crease, or undefined where the part has the same edge or tight round beyond the blend: that is its own shape. */
+    /**
+     * The crease, or undefined where the part has the same edge or tight round beyond the blend: that is its own shape.
+     * Only a line that leads off from the seam can be that. What runs along the seam lies between the parts, also
+     * where one of them goes on in the same line.
+     */
     const added = (edge: SeamEdge, crease: Crease): Crease | undefined => {
-      if (!sure(crease) && !unsure(crease)) return crease;
-      const lines = furtherOut(m, edge, claims, OUT * allowed(edge), (x) => distanceTo(m, seam, x) > CLOSE * radiusNear(m, rings, edge) || runsAway(m, x, seam));
+      if ((!sure(crease) && !unsure(crease)) || slant(edge) < ALONG) return crease;
+      const lines = furtherOut(m, edge, claims, OUT * allowed(edge), leaves);
       for (const outside of lines) {
         const here = foldAngle(m, edge), there = foldAngle(m, outside);
         // A ridge is not explained by a hollow. Two that hardly bend are neither: there the sign is chance.
@@ -129,7 +149,7 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
         if (sure(known) && crease.angle - known.angle <= MARKS.joinAngleDeg) return undefined;
       }
       // A line that leads away from the join and gets lost on the way might be either.
-      return !lines.length && sure(crease) && runsAway(m, edge, seam) ? { angle: crease.angle, error: crease.angle - MARKS.joinAngleDeg } : crease;
+      return !lines.length && sure(crease) ? { angle: crease.angle, error: crease.angle - MARKS.joinAngleDeg } : crease;
     };
     const looked: { edge: SeamEdge; crease: Crease }[] = [];
     for (const edge of seam) {
@@ -138,21 +158,29 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
     }
     // Points of the seam that have a crease, or may have one.
     const creasedAt = new Set(looked.filter(({ crease: x }) => sure(x) || unsure(x)).flatMap(({ edge }) => [edge.p, edge.q]));
-    const beside = besideSeam(m, [a, b], seam, claims, allowed);
-    for (const { edge, doubtful } of [...blendEdges(m, [a, b], near).map((edge) => ({ edge, doubtful: true })), ...beside]) {
+    const beside = besideSeam(m, [a, b], claims, allowed, from, (e) => leaves(e) && slant(e) > AWAY);
+    const faint: typeof looked = [];
+    for (const edge of [...blendEdges(m, [a, b], near), ...beside]) {
       const mayCross = (p: number): boolean => (blended(m, edge.from) || blended(m, edge.to) ? !creasedAt.has(p) : !creasedAt.size);
       const crease = added(edge, measure(edge, zonesOf(m, edge, a, b, mayCross)));
       if (!crease) continue;
-      // Nothing speaks against this part's claim, only the proof is missing: smooth unless a crease is the likelier reading.
-      if (!doubtful && !sure(crease) && crease.angle <= Math.max(MARKS.joinAngleDeg, crease.error)) continue;
+      // Nothing speaks against the part's claim that this is its own shape, only the proof is missing.
+      const mine = !blended(m, edge.from) && !blended(m, edge.to) && claims(edge.from) !== 'false' && claims(edge.to) !== 'false';
+      if (mine && unsure(crease) && crease.angle <= Math.max(MARKS.joinAngleDeg, crease.error) && slant(edge) >= OBLIQUE) {
+        faint.push({ edge, crease });
+        continue;
+      }
       looked.push({ edge, crease });
     }
+    looked.push(...chained(faint, looked.filter(({ crease: x }) => sure(x) || unsure(x))));
     const top = (list: typeof looked) => list.reduce((x, y) => (y.crease.angle > x.crease.angle ? y : x));
     if (looked.length) worstAngle = Math.max(worstAngle, top(looked).crease.angle);
     /** A blend that runs up to a part's own sharp edge cannot be told from one that ends in a crease. */
     const hint = (e: SeamEdge): string => (blended(m, e.from) !== blended(m, e.to) && [e.p, e.q].every((p) => !blendedAt(m, p)) && [e.from, e.to].some((t) => claims(t) === 'own')
       ? '; if this is an edge of the part itself, end the blend at least one row of vertices before it' : '');
-    const creased = looked.filter((x) => sure(x.crease)), open = looked.filter((x) => unsure(x.crease));
+    const all = looked.filter((x) => sure(x.crease)), firm = chained(all, [], Math.min(COMPANY, seam.length));
+    const creased = all.filter((x) => x.crease.alone || x.crease.angle > PLAINLY || firm.includes(x));
+    const open = looked.filter((x) => unsure(x.crease) || (sure(x.crease) && !creased.includes(x)));
     if (creased.length) {
       const { edge, crease } = top(creased);
       issues.push({
@@ -329,30 +357,49 @@ function ownClaims(m: Prepared, subject: CheckSubject, seam: readonly SeamEdge[]
 }
 
 /**
- * Edges inside the parts, without blend, that bend and lie within reach of the seam: all of those that run along it
- * and are CLOSE, and further out those not proven to be a part's own. `doubtful` where an address there is wrong.
+ * Edges inside the parts, without blend, that bend and lie within reach of the seam: those that are CLOSE, and further
+ * out those not proven to be a part's own. What bends may also be many edges that do so by next to nothing each.
+ * An edge of a part that `leads` out of there is the side of a stem or the rim of a leaf, not a crease round the join.
  */
-function besideSeam(m: Prepared, parts: readonly number[], seam: readonly SeamEdge[], claims: Claims, reach: (e: SeamEdge) => number): { edge: SeamEdge; doubtful: boolean }[] {
-  const out: { edge: SeamEdge; doubtful: boolean }[] = [];
+function besideSeam(m: Prepared, parts: readonly number[], claims: Claims, reach: (e: SeamEdge) => number, from: (p: number) => number, leads: (e: SeamEdge) => boolean): SeamEdge[] {
+  const out: SeamEdge[] = [];
   for (let t = 0; t < m.nt; t++) {
     if (!parts.includes(m.part[t]) || blended(m, t)) continue;
     for (let k = 0; k < 3; k++) {
       const u = m.neighbour[3 * t + k];
       if (u < t || m.part[u] !== m.part[t] || blended(m, u)) continue;
       const edge = { from: t, to: u, p: m.tp[3 * t + k], q: m.tp[3 * t + ((k + 1) % 3)] };
-      if (Math.abs(foldAngle(m, edge)) <= PLAIN) continue;
-      const both = [claims(t), claims(u)];
-      const own = both.every((x) => x === 'own');
-      if (distanceTo(m, seam, edge) > (own ? CLOSE / MARKS.bandRadii : 1) * reach(edge)) continue;
-      if (own && runsAway(m, edge, seam)) continue; // the side of a stem or the rim of a leaf, not a crease round the join
-      out.push({ edge, doubtful: both.includes('false') });
+      const away = Math.min(from(edge.p), from(edge.q)), far = reach(edge);
+      if (away > far) continue;
+      const own = claims(t) === 'own' && claims(u) === 'own';
+      if (own && away > (CLOSE / MARKS.bandRadii) * far) continue;
+      if (Math.abs(foldAngle(m, edge)) <= PLAIN && !(turnAcross(m, edge, (BLUR * far) / MARKS.bandRadii) > MARKS.joinAngleDeg)) continue;
+      if (own && leads(edge)) continue;
+      out.push(edge);
     }
   }
   return out;
 }
 
-/** How near an edge comes to the seam, by its two ends. */
-const distanceTo = (m: Prepared, seam: readonly SeamEdge[], e: SeamEdge): number => Math.min(...[e.p, e.q].map((p) => nearestOf(m, seam, m.P[p]).distance));
+/** Those of the faint edges that hang together in a chain, with each other or with the plain ones. */
+function chained<T extends { edge: SeamEdge }>(faint: readonly T[], plain: readonly T[], least = CHAIN): T[] {
+  const all = [...faint, ...plain], at = new Map<number, number[]>();
+  all.forEach(({ edge }, i) => { for (const p of [edge.p, edge.q]) at.set(p, [...(at.get(p) ?? []), i]); });
+  const groups = unionFind(all.length), size = new Map<number, number>();
+  for (const list of at.values()) for (const i of list) groups.join(list[0], i);
+  all.forEach((_, i) => size.set(groups.find(i), (size.get(groups.find(i)) ?? 0) + 1));
+  return faint.filter((_, i) => (size.get(groups.find(i)) as number) >= least);
+}
+
+/** Distance of each point from the seam. */
+function distances(m: Prepared, seam: readonly SeamEdge[]): (p: number) => number {
+  const known = new Map<number, number>();
+  return (p) => {
+    let d = known.get(p);
+    if (d === undefined) known.set(p, d = nearestOf(m, seam, m.P[p]).distance);
+    return d;
+  };
+}
 
 function nearestOf(m: Prepared, seam: readonly SeamEdge[], p: Vec3): { distance: number; edge: SeamEdge } {
   let best = { distance: Infinity, edge: seam[0] };
@@ -363,11 +410,18 @@ function nearestOf(m: Prepared, seam: readonly SeamEdge[], p: Vec3): { distance:
   return best;
 }
 
-/** Does an edge lead away from the seam rather than along it? */
-function runsAway(m: Prepared, edge: SeamEdge, seam: readonly SeamEdge[]): boolean {
-  const { edge: s } = nearestOf(m, seam, mid(m.P[edge.p], m.P[edge.q]));
-  const up = unit(add(normalOf(m, edge.from), normalOf(m, edge.to))), across = unit(cross(unit(sub(m.P[s.q], m.P[s.p])), up));
-  return Math.abs(dot(unit(sub(m.P[edge.q], m.P[edge.p])), across)) > AWAY;
+/** How far an edge leads away from the seam rather than along it, as the sine of the angle between them. */
+function slantOf(m: Prepared, edge: SeamEdge, seam: readonly SeamEdge[], stretch: number): number {
+  const middle = mid(m.P[edge.p], m.P[edge.q]), { edge: s, distance: off } = nearestOf(m, seam, middle);
+  // The way of the seam there: between the two points of it furthest apart, out of those around.
+  let from = m.P[s.p], to = m.P[s.q];
+  const around = seam.flatMap((e) => [m.P[e.p], m.P[e.q]]).filter((x) => distance(x, middle) <= off + stretch);
+  const furthest = (x: Vec3): Vec3 => around.reduce((y, z) => (distance(x, z) > distance(x, y) ? z : y), x);
+  if (around.length) {
+    const a = furthest(from), b = furthest(a);
+    if (distance(a, b) > distance(from, to)) [from, to] = [a, b];
+  }
+  return length(cross(unit(sub(m.P[edge.q], m.P[edge.p])), unit(sub(to, from))));
 }
 
 /**

@@ -1,0 +1,20 @@
+✔ round: the closest point is on the carrier, and none is closer (2453.5605ms)
+✔ flat: the closest point is on the carrier, and none is closer (2447.4656ms)
+✔ bent: the closest point is on the carrier, and none is closer (4329.2921ms)
+✔ pad: the closest point is on the carrier, and none is closer (2163.1856ms)
+✔ body: the closest point is on the carrier, and none is closer (2761.737ms)
+✔ a long tight coil: no turn is overlooked (40775.6373ms)
+✔ elsewhere finds the other stretch of a stem that hooks back, and only that (9775.0831ms)
+✔ there is an answer beside a pole, where u has no direction (1867.5138ms)
+✔ answers do not depend on what was asked before (251.8845ms)
+✔ the axis is the way the stem runs (202.1416ms)
+✔ facet error covers what facets of that edge cut off, and is 0 when no edge is given (602.2232ms)
+✔ a sheet and a shape without oval rings are refused (856.9232ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75155.1384

@@ -2,8 +2,9 @@
 // Anything that would make later code read garbage is reported here as a structural fault.
 import { MAX_COORDINATE_MM } from '../contract/types.ts';
 import type { CheckSubject, Issue, Mesh, Vec3 } from '../contract/types.ts';
-import { buildBvh, triangleBoxes } from '../../vendor/study/gasket/inspect/bvh.js';
-import { isDegenerate, orient2d } from '../../vendor/study/gasket/inspect/predicates.js';
+import { triangleBoxes } from '../../vendor/study/gasket/inspect/bvh.js';
+import { orient2d } from '../../vendor/study/gasket/inspect/predicates.js';
+import { buildTree, type BoxTree } from './tree.ts';
 import { centroid, distance } from './vec.ts';
 
 /** Most triangle ids an issue may carry. */
@@ -13,18 +14,9 @@ const WELD_MM = 1e-9;
 /** Surfaces closer than this count as touching: the contract treats 1e-6 mm of movement as none. */
 export const NEAR_MM = 1e-6;
 
-export interface Bvh {
-  nt: number;
-  boxes: Float64Array;
-  order: Int32Array;
-  bounds: Float64Array;
-  left: Int32Array;
-  first: Int32Array;
-  count: Int32Array;
-}
 /** A tree over some triangles. `ids` maps the tree's own numbering back to mesh triangles. */
 export interface Tree {
-  bvh: Bvh;
+  bvh: BoxTree;
   ids: Int32Array | null;
 }
 
@@ -229,8 +221,8 @@ export function prepare(mesh: Mesh): Prepared {
     }
     axis[t] = k;
     axisSign[t] = s;
-    // No float normal is just as unusable as exactly no area.
-    if (!(l > 0) || isDegenerate(a, b, c)) degenerate[t] = 1;
+    // Exactly no area shows as 0 in all three projections. No float normal is just as unusable.
+    if (!(l > 0) || s === 0) degenerate[t] = 1;
   }
 
   const fanStart = new Int32Array(P.length + 1);
@@ -309,7 +301,7 @@ export function prepare(mesh: Mesh): Prepared {
     neighbour, edgeUse, edgeConsistent, fanStart, fan, weldError, weldVertex,
     weldLimit: Math.max(WELD_MM, 8 * Number.EPSILON * furthest), component, components,
     tree() {
-      whole ??= { bvh: buildBvh(boxes) as Bvh, ids: null };
+      whole ??= { bvh: buildTree(boxes), ids: null };
       return whole;
     },
     partTree(part: number) {
@@ -322,7 +314,7 @@ export function prepare(mesh: Mesh): Prepared {
       const ids = Int32Array.from(byPart[part]);
       const own = new Float64Array(6 * ids.length);
       ids.forEach((t, i) => own.set(boxes.subarray(6 * t, 6 * t + 6), 6 * i));
-      const built = { bvh: buildBvh(own) as Bvh, ids };
+      const built = { bvh: buildTree(own), ids };
       partTrees[part] = built;
       return built;
     },

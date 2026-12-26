@@ -1,0 +1,11 @@
+# fork 9 cubic f/r 0.45 R/r 1.96 lean 42 declared 2.20; exact normal turns 7.017,2.398,0.242,0.024 deg over .03,.01,.001,.0001 f; least bend radius 0.24 f; smooth
+R fork 9 cubic 0.45 kept 0.5 CREASE tri 4180 edge 0.495 turn 69 min 0.280 off 1e-12 blend-too-wide said 34.9 facets 53.2 exact 38.6 length 0.488
+R fork 9 cubic 0.45 zig 0.5 OTHER tri 4174 edge 0.495 turn 52 min 0.367 off 1e-12 blend-too-wide join:fail join-unresolved 48.85@4.07,-0.71,7.99|blend-too-wide 6.82@-3.02,3.06,-0.38
+R fork 9 cubic 0.45 kept 0.35 CREASE tri 5184 edge 0.347 turn 51 min 0.155 off 1e-12 blend-too-wide said 28.7 facets 39.8 exact 29.4 length 0.262
+R fork 9 cubic 0.45 zig 0.35 CREASE tri 5160 edge 0.347 turn 59 min 0.255 off 1e-12 blend-too-wide said 32.0 facets 41.1 exact 27.1 length 0.340
+R fork 9 cubic 0.45 kept 0.25 CREASE tri 6816 edge 0.248 turn 43 min 0.116 off 1e-12 blend-too-wide said 19.7 facets 27.8 exact 19.2 length 0.225
+R fork 9 cubic 0.45 zig 0.25 CREASE tri 6772 edge 0.248 turn 46 min 0.177 off 1e-12 blend-too-wide said 11.8 facets 26.3 exact 18.8 length 0.286
+R fork 9 cubic 0.45 kept 0.17 CREASE tri 10486 edge 0.168 turn 40 min 0.065 off 1e-12 blend-too-wide said 16.7 facets 20.3 exact 15.1 length 0.163
+R fork 9 cubic 0.45 zig 0.17 OTHER tri 10472 edge 0.168 turn 32 min 0.102 off 1e-12 blend-too-wide join:fail join-unresolved 20.01@4.07,-0.35,8.13|blend-too-wide 6.86@-3.08,3.00,-0.04
+R fork 9 cubic 0.45 kept 0.12 OTHER tri 16430 edge 0.119 turn 27 min 0.046 off 1e-12 blend-too-wide join:fail join-unresolved 6.50@3.98,0.74,7.94|blend-too-wide 6.86@-2.80,3.24,-0.54
+R fork 9 cubic 0.45 zig 0.12 OTHER tri 16386 edge 0.119 turn 25 min 0.069 off 1e-12 blend-too-wide join:fail join-unresolved 12.96@4.12,0.11,8.15|blend-too-wide 6.84@-2.80,3.24,-0.54

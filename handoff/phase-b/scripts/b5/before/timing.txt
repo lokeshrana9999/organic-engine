@@ -1,0 +1,7 @@
+make 901
+0 bare 267 ok 5 relief 3130 ok 9 2940 ok 9
+0.1 bare 293 ok 5 relief 2982 ok 9 2699 ok 9
+0.3 bare 268 ok 5 relief 2534 ok 8 2624 ok 8
+0.5 bare 250 ok 6 relief 1874 ok 6 1900 ok 6
+0.75 bare 245 ok 6 relief 1673 ok 5 1601 ok 5
+1 bare 226 ok 6 relief 1824 ok 6 1973 ok 6

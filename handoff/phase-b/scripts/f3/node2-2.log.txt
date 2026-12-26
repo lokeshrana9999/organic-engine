@@ -1,0 +1,17 @@
+node 1 high 1.5 wide at z 0: clearance at the root 45.17467330030774 (axis is 62.2 mm away) -> ok: undefined
+node 1 high 3 wide at z 0: clearance at the root 45.17467330030774 (axis is 62.2 mm away) -> ok: undefined
+node 2 high 3 wide at z 0: clearance at the root 44.17467330030773 (axis is 62.2 mm away) -> ok: undefined
+node 2 high 6 wide at z 0: clearance at the root 44.17467330030774 (axis is 62.2 mm away) -> ok: undefined
+node 2 high 6 wide at z 3: clearance at the root 44.27470865389086 (axis is 62.2 mm away) -> infeasible:overstretched: The middle surface would have to stretch by 102.4% at 83.8 mm.
+node 1 high 6 wide at z 0: clearance at the root 45.17467330030774 (axis is 62.2 mm away) -> ok: undefined
+node 1 high 6 wide at z 3: clearance at the root 45.27091324255506 (axis is 62.2 mm away) -> infeasible:overstretched: The middle surface would have to stretch by 61.6% at 88.8 mm.
+node 1.5 high 8 wide at z 0: clearance at the root 44.67467330030774 (axis is 62.2 mm away) -> ok: undefined
+node 2 high 10 wide at z 0: clearance at the root 44.17467330030773 (axis is 62.2 mm away) -> ok: undefined
+node 3 high 12 wide at z 0: clearance at the root 43.17467330030773 (axis is 62.2 mm away) -> ok: undefined
+node 0.5 high 2 wide: too far 0, by up to 0.000; no answer 0; of 2000
+node 1 high 1.5 wide: too far 0, by up to 0.000; no answer 0; of 2000
+node 1 high 3 wide: too far 0, by up to 0.000; no answer 0; of 2000
+node 2 high 3 wide: too far 0, by up to 0.000; no answer 0; of 2000
+node 2 high 6 wide: too far 0, by up to 0.000; no answer 0; of 2000
+node 3 high 8 wide: too far 0, by up to 0.000; no answer 0; of 2000
+{ asked: 9862, none: 0, too: 0, most: 0, eg: '' }

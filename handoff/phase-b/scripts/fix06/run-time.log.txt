@@ -1,0 +1,9 @@
+
+## Time, ms, warm
+aspect 1, back: leaf least 19.6, median 33.7, p95 44.6; obstacle, once per stem least 8.9, median 11.4, p95 14.6; the study's round build, same loop least 11.0, median 19.2, p95 23.4
+aspect 1, front: leaf least 24.5, median 40.6, p95 46.7; obstacle, once per stem least 5.2, median 9.2, p95 10.1; the study's round build, same loop least 9.7, median 15.8, p95 18.0
+aspect 1.4, back: leaf least 14.7, median 22.3, p95 32.3; obstacle, once per stem least 4.5, median 6.6, p95 8.4; the study's round build, same loop least 7.8, median 11.4, p95 15.6
+aspect 1.4, front: leaf least 19.1, median 25.6, p95 38.9; obstacle, once per stem least 4.7, median 6.2, p95 9.5; the study's round build, same loop least 7.7, median 9.9, p95 15.4
+aspect 2.4, back: leaf least 14.2, median 16.2, p95 19.8; obstacle, once per stem least 3.3, median 3.8, p95 4.2; the study's round build, same loop least 7.3, median 8.4, p95 9.8
+aspect 2.4, front: leaf least 19.1, median 22.3, p95 27.0; obstacle, once per stem least 3.2, median 3.8, p95 4.9; the study's round build, same loop least 7.5, median 8.8, p95 12.3
+49 'ok' cases of seeds 0 to 59, bent stems and bulk bodies, middle time of 12 each: least 11.2, median 16.7, p95 23.0, most 31.6

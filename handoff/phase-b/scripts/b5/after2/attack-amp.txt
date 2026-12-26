@@ -1,0 +1,4 @@
+{"name":"veins 0.1","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":19621,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":11.0679,"r1":11.1138,"growth":0.41,"withRelief":0.41,"checker":true,"pairs":0,"failed":[]}
+{"name":"veins 0.3","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":22647,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":11.0679,"r1":11.3465,"growth":2.52,"withRelief":2.7,"checker":true,"pairs":0,"failed":[]}
+{"name":"veins 0.6","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":18048,"cross":0,"who":[],"gap":0.0537,"base":0,"baseBare":0,"r0":11.0679,"r1":12.5147,"growth":13.07,"withRelief":14.65,"checker":true,"pairs":0,"failed":[]}
+{"name":"veins 0.8","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":21271,"cross":0,"who":[],"gap":0.0531,"base":0,"baseBare":0,"r0":11.0679,"r1":14.7776,"growth":33.52,"withRelief":33.66,"checker":true,"pairs":0,"failed":[]}

@@ -6,12 +6,16 @@ The plan is `.claude/shipyard/plans/organic-engine.md`. Its decisions (D1 to D39
 
 ## Rules
 
-- `Engine-Study/` is read-only evidence and is not in git. Copy code out of it into `vendor/study/`; never edit, format or run anything that writes there.
+- `Engine-Study/` is read-only evidence. Copy code out of it into `vendor/study/`; never edit, format or run anything that writes there.
 - The checker never imports solver code, and only the checker can mark a revision valid.
 - The recipe is the source of truth: float64, millimetres, right-handed, +Z up. Meshes are always derived.
 - Never write "valid", "passes" or a measured number into code comments or docs without the run that showed it.
 - No Blender, no paid APIs, no AI auto-riggers.
 - Seed all randomness. The same recipe must give the same mesh.
+
+## Where things stand
+
+Read `handoff/HANDOFF.md` first. Decisions waiting for the owner are in `.claude/shipyard/plans/organic-engine-deferred.md`; every agent runs on Opus (`.claude/shipyard/models.md`).
 
 ## Creature images
 

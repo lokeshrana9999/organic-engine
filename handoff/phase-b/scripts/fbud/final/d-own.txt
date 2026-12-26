@@ -1,0 +1,9 @@
+own opening 0 solver ok bare: own mesh 0 gap 0.0597 checker true
+own project mesh, edge 0.9 true 0 
+own project mesh, edge 0.6 true 0 
+own project mesh, edge 0.45 true 0 
+own project mesh, edge 0.3 true 0 
+own project mesh, edge 0.22 true 0 
+own own mesh 60 110 crossings 0 gap 0.0571  
+own own mesh 120 220 crossings 0 gap 0.0582  
+own own mesh 200 400 crossings 0 gap 0.0583  

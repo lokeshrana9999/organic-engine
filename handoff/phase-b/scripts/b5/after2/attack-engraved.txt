@@ -1,0 +1,2 @@
+{"name":"engraved -.45","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":25300,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":11.0679,"r1":11.8893,"growth":7.42,"withRelief":7.42,"checker":true,"pairs":0,"failed":[]}
+{"name":"engraved -.45","o":0.3,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":7164,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":23.5167,"r1":23.5181,"growth":0.01,"withRelief":0.01,"checker":true,"pairs":0,"failed":[]}

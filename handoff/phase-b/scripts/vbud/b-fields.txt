@@ -1,0 +1,17 @@
+{"name":"front veins .45","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":8.29}
+{"name":"front veins .45","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.18}
+{"name":"front veins .45","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.67}
+{"name":"both faces .3","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":11.72}
+{"name":"both faces .3","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.14}
+{"name":"both faces .3","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.47}
+{"name":"bumps 1 .45","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":18.73}
+{"name":"bumps 1 .45","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"bumps 1 .45","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"bumps 2 .45","o":0,"status":"infeasible","codes":["too-thick-for-bend"],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":"IssueError: No mesh of 'R2P4' at an edge of 0.6 mm lies along its surface: somewhere it curls too tightly, or its outline is too pointed, for that length.","growth":19.47}
+{"name":"bumps 2 .45","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"bumps 2 .45","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"bumps 3 .45","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":false,"pairs":-1,"failed":["relief-folds"],"growth":17.2}
+{"name":"bumps 3 .45","o":0.3,"status":"ok","codes":[],"bareStatus":"ok","cross":6,"who":["16-17:6"],"gap":0,"base":0,"checker":true,"pairs":0,"failed":[],"growth":0.01}
+{"name":"bumps 3 .45","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}
+{"name":"engraved -.45","o":0,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":6.78}
+{"name":"engraved -.45","o":1,"status":"ok","codes":[],"bareStatus":"ok","cross":0,"who":[],"gap":null,"base":0,"checker":true,"pairs":0,"failed":[],"growth":-0.01}

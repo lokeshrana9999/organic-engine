@@ -1,0 +1,91 @@
+{
+ "summary": "The bud solver now runs in TypeScript in src/solvers/bud with a height bound per place, and all three marks are met with one design. I made five tuning changes to that design; the steps are in the notes. \"Stop when\" was not reached.\n\n**How it works:** each layer's bound is read once, before any pose. Each petal is then lifted only by the relief stacked under it at that place. Spacing grows only where the measured room between two real petals is short. A test fails if the solver ever asks a layer for its height. Each petal or leaf comes out as a Carrier (charts front, back and rim) at any opening from 0 to 1.\n\n**Limits:**\n- **Only local relief benefits.** Veins meet the mark. A 0.45 mm plateau over whole outer faces grows the closed bud by 36.6% and is refused; a constant clearance of +0.44 mm gives 27.5%.\n- **Clearance is not guaranteed.** With relief, the smallest gap between petals falls to 0.030 mm at 85% opening and above (0.025 mm on a finer mesh), and to 0.035 mm at 30%. The request was 0.06 mm. Nothing crosses.\n- **The 21 openings are samples.** Nothing here certifies the motion between them.\n- **The closed two-petal preset is refused.** The prototype's own preset curls tighter than its thickness, so it now returns 'infeasible' and cannot be meshed.\n- **The relief differs slightly from the study's.** It is the study's vein field, but it rises smoothly from the base instead of with a step, and it is scaled so the midrib really reaches 0.45 mm (the study's reached about 0.42).\n\nThe research notes were written at the end from saved output, not appended run by run. Another task changed src/check while I worked: the 21-opening measurement finished before its edits to contact.ts and through.ts, and the final test run came after them.",
+ "files": [
+  "E:/projects/personal/engine/src/solvers/bud/index.ts",
+  "E:/projects/personal/engine/src/solvers/bud/types.ts",
+  "E:/projects/personal/engine/src/solvers/bud/params.ts",
+  "E:/projects/personal/engine/src/solvers/bud/outline.ts",
+  "E:/projects/personal/engine/src/solvers/bud/profile.ts",
+  "E:/projects/personal/engine/src/solvers/bud/pattern.ts",
+  "E:/projects/personal/engine/src/solvers/bud/pads.ts",
+  "E:/projects/personal/engine/src/solvers/bud/relief.ts",
+  "E:/projects/personal/engine/src/solvers/bud/field.ts",
+  "E:/projects/personal/engine/src/solvers/bud/fit.ts",
+  "E:/projects/personal/engine/src/solvers/bud/order.ts",
+  "E:/projects/personal/engine/src/solvers/bud/collide.ts",
+  "E:/projects/personal/engine/src/solvers/bud/solid.ts",
+  "E:/projects/personal/engine/src/solvers/bud/solve.ts",
+  "E:/projects/personal/engine/src/solvers/bud/petal.ts",
+  "E:/projects/personal/engine/test/solvers/bud/bud.test.ts",
+  "E:/projects/personal/engine/test/solvers/bud/measure.ts",
+  "E:/projects/personal/engine/test/solvers/bud/veins.ts",
+  "E:/projects/personal/engine/test/solvers/bud/pictures.ts",
+  "E:/projects/personal/engine/research/05-experiment-bud.md",
+  "E:/projects/personal/engine/captures/plant/bud-relief-0.png",
+  "E:/projects/personal/engine/captures/plant/bud-relief-35.png",
+  "E:/projects/personal/engine/captures/plant/bud-relief-100.png"
+ ],
+ "marks": [
+  {
+   "mark": "Crossings at 21 openings with 0.45 mm relief present",
+   "limit": "0",
+   "measured": "0 petal-petal and 0 petal-receptacle crossings at all 21 openings (mesh edge 0.6 mm); the checker calls all 21 petal meshes valid. Also 0 at edge 0.3 mm for openings 0 and 1. The receptacle is counted outside the checker, leaving out the attachment strips that sit in it by design. Control: the same relief on a bud not told about it gives more than 1,000 crossing pairs",
+   "met": true,
+   "evidence": "test/solvers/bud/measure.ts: node test/solvers/bud/measure.ts 0.45 0.6 21 (run as three shards 0/3, 1/3, 2/3); also in test/solvers/bud/bud.test.ts at edge 0.9 mm"
+  },
+  {
+   "mark": "Radius growth at 0.45 mm relief over the same flower without relief",
+   "limit": "at most 10%",
+   "measured": "Closed bud: 6.91% for the solved surface without the relief itself (11.068 to 11.832 mm, the study's way of measuring), 7.93% with the relief counted (11.067 to 11.945 mm). Every other opening is lower. Vein relief only; a plateau over whole faces gives 36.6%",
+   "met": true,
+   "evidence": "test/solvers/bud/measure.ts: node test/solvers/bud/measure.ts 0.45 0.6 21, against node test/solvers/bud/measure.ts 0 0.6 21"
+  },
+  {
+   "mark": "Zero relief reproduces the vendored positions exactly",
+   "limit": "identical",
+   "measured": "Byte-identical positions, with no layers and with zero-height layers: default flower at 21 openings, plus two-petal, edited and swapped-order requests (29 poses each way)",
+   "met": true,
+   "evidence": "test/solvers/bud/bud.test.ts, first test: node --test test/solvers/bud/bud.test.ts"
+  }
+ ],
+ "stopHit": false,
+ "needs": [
+  "The receptacle is only raw solver triangles (Bud.indices and solution.positions), not a Carrier, and petals sit inside it without a join. The whole flower needs the join method from step 5 before the checker can judge it as one asset.",
+  "Relief that covers whole faces is not made cheaper by a local bound. An agent asking for that needs lower relief or relief kept out of the overlaps.",
+  "If the full 0.06 mm clearance must hold with relief, the fit has to look between its grid rows near the attachment: the worst gap is 0.030 mm at 27% of the inner petals' length.",
+  "src/check was being edited by another task during this work. Once it settles, node --test test/solvers/bud/bud.test.ts should be run again on the final checker."
+ ],
+ "testRuns": [
+  {
+   "command": "node --test test/solvers/bud/bud.test.ts (first run; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a, uncommitted: src/solvers/, test/solvers/, and other tasks' files; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/t1.log)",
+   "exitCode": 1,
+   "run": 14,
+   "failed": 2,
+   "failing": [
+    "relief with an order exception keeps the new order free of crossings (the two-petal preset cannot be meshed closed; test moved to the default flower, refusal of the preset now tested)",
+    "refusals name what is wrong (solver missed relief on the attachment strip; solver fixed)"
+   ]
+  },
+  {
+   "command": "node --test --test-name-pattern \"exception|refusals|leaves\" test/solvers/bud/bud.test.ts (after the fixes; same HEAD; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/t2.log)",
+   "exitCode": 0,
+   "run": 3,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "node --test test/solvers/bud/bud.test.ts (final; HEAD 879e8260e38daef5804fd4725fbb898e280ca05a, uncommitted: src/solvers/, test/solvers/, src/join/, test/joint/, tools/render.ts, research/04-joint-test.md, research/06-experiment-obstacle.md, and another task's edits to src/check/contact.ts, interval-contact.ts, interval.ts, through.ts; log C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/t3.log)",
+   "exitCode": 0,
+   "run": 14,
+   "failed": 0,
+   "failing": []
+  },
+  {
+   "command": "npm run -s typecheck (no tests; same HEAD and uncommitted paths as the final run)",
+   "exitCode": 0,
+   "run": 0,
+   "failed": 0,
+   "failing": []
+  }
+ ]
+}

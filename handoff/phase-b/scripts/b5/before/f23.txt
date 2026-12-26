@@ -1,0 +1,27 @@
+bare infeasible undefined [
+  'too-thick-for-bend R2P0 1.649991599012416',
+  'too-thick-for-bend R2P1 1.649991599012331',
+  'too-thick-for-bend R2P2 1.6499915990124423',
+  'too-thick-for-bend R2P3 1.6499915990130083',
+  'too-thick-for-bend R2P4 1.64999159901247',
+  'too-thick-for-bend R2P5 1.6499915990122456',
+  'too-thick-for-bend R2P6 1.6499915990123173',
+  'too-thick-for-bend R2P7 1.6499915990122633'
+]
+  R2P0 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+  R2P1 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+  R2P2 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+  R2P3 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+  R2P4 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+  R2P5 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+  R2P6 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+  R2P7 max curvature of a face 255.98 at [ 0.07, 1 ] half 0.279 0.9:2112 0.6:4312 0.45:7680 0.3:none 0.2:none
+told ok undefined []
+  R2P0 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none
+  R2P1 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none
+  R2P2 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none
+  R2P3 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none
+  R2P4 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none
+  R2P5 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none
+  R2P6 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none
+  R2P7 max curvature of a face 166584.07 at [ 0.21, 0.86 ] half 0.279 0.9:none 0.6:none 0.45:none 0.3:none 0.2:none

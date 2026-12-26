@@ -1,0 +1,4 @@
+{"kind":"lengthwise","a":0.1,"local":"ok [] growth 1.6% crossings 0 gap 0.054 checker true ","constant":"ok [] growth 4.4% crossings 0 gap 0.070 checker true "}
+{"kind":"lengthwise","a":0.2,"local":"ok [] growth 8.3% crossings 0 gap 0.053 checker true ","constant":"ok [] growth 9.7% crossings 0 gap 0.071 checker true "}
+{"kind":"lengthwise","a":0.3,"local":"ok [] growth 15.2% crossings 0 gap 0.059 checker true ","constant":"ok [] growth 16.3% crossings 0 gap 0.071 checker true "}
+{"kind":"lengthwise","a":0.44,"local":"ok [] growth 27.5% crossings 0 gap 0.073 checker true ","constant":"ok [] growth 27.5% crossings 0 gap 0.073 checker true "}

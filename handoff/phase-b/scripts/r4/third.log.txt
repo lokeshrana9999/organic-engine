@@ -1,0 +1,14 @@
+down, two skins: ACCEPTED seed 1 leaf 0.0099 tip below it 0.0010 sides 7 still check at the end of dive or at the ridge: fail other end -
+down, two skins: ACCEPTED seed 2 leaf 0.0111 tip below it 0.0023 sides 7 still check at the end of dive or at the ridge: fail other end -
+down, two skins: ACCEPTED seed 3 leaf 0.0109 tip below it 0.0012 sides 6 still check at the end of dive or at the ridge: fail other end -
+down, two skins: ACCEPTED seed 4 leaf 0.0132 tip below it 0.0023 sides 4 still check at the end of dive or at the ridge: fail other end -
+motion tally {"down, one part: fail":120,"ridge, one part: unresolved":191,"down, two skins: ACCEPTED":284,"ridge, two skins: fail":280,"down, one part: unresolved":180,"ridge, one part: fail":109,"ridge, two skins: unresolved":20,"down, two skins: fail":16}
+internal errors []
+C3 flake inside leaf: still fail sliding 1 mm fail frames valid true true
+C3 pad half width 0 fault
+C3 pad half width 0.5 fault
+C3 pad half width 1 fault
+C3 pad half width 2 ACCEPTED
+C3 pad half width 3 ACCEPTED
+C3 pad half width 4 ACCEPTED
+C3 pad half width 8 ACCEPTED

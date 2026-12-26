@@ -1,0 +1,2 @@
+size 1.8 own mesh 80x150 ok 0 0.0476  bare 0 0.0538
+size 1.8 own mesh 160x300 ok 0 0.0491  bare 0 0.0550

@@ -1,0 +1,69 @@
+my analytic distance vs the carrier, worst mm 1.4876988529977098e-14
+R aspect turn face | status solverLeast analyticWholeSkin | checker depth valid | control: analytic, checker
+18 1 0 back | ok -0.00287 -0.00023 | resting 0.00143 true  | -1.0002 fault 0.9997 valid=false
+18 1 0 front | ok -0.00481 -0.00200 | resting 0.00238 true  | -1.0011 fault 1.0017 valid=false
+18 1 30 back | ok -0.00287 -0.00023 | resting 0.00147 true  | 
+18 1 30 front | ok -0.00481 -0.00200 | resting 0.00250 true  | 
+18 1 60 back | ok -0.00287 -0.00023 | resting 0.00147 true  | -1.0002 fault 1.0000 valid=false
+18 1 60 front | ok -0.00481 -0.00200 | resting 0.00246 true  | -1.0011 fault 1.0018 valid=false
+18 1 90 back | ok -0.00287 -0.00023 | resting 0.00143 true  | 
+18 1 90 front | ok -0.00481 -0.00200 | resting 0.00238 true  | 
+18 1 120 back | ok -0.00287 -0.00023 | resting 0.00131 true  | -1.0002 fault 1.0009 valid=false
+18 1 120 front | ok -0.00481 -0.00200 | resting 0.00252 true  | -1.0011 fault 1.0017 valid=false
+18 1.4 0 back | ok -0.00491 -0.00067 | resting 0.00226 true  | -1.0001 fault 0.9998 valid=false
+18 1.4 0 front | ok -0.00780 -0.00169 | resting 0.00370 true  | -1.0008 fault 1.0013 valid=false
+18 1.4 30 back | ok -0.00502 -0.00040 | resting 0.00228 true  | 
+18 1.4 30 front | ok -0.00772 -0.00217 | resting 0.00377 true  | 
+18 1.4 60 back | ok -0.00489 -0.00050 | resting 0.00223 true  | -1.0000 fault 1.0009 valid=false
+18 1.4 60 front | ok -0.00670 -0.00300 | resting 0.00327 true  | -1.0012 fault 1.0019 valid=false
+18 1.4 90 back | ok -0.00474 -0.00045 | resting 0.00218 true  | 
+18 1.4 90 front | ok -0.00751 -0.00339 | resting 0.00340 true  | 
+18 1.4 120 back | ok -0.00374 -0.00051 | resting 0.00187 true  | -1.0004 fault 0.9999 valid=false
+18 1.4 120 front | ok -0.00774 -0.00224 | resting 0.00372 true  | -1.0015 fault 1.0023 valid=false
+18 2.4 0 back | ok -0.01277 -0.00089 | resting 0.00599 true  | -1.0000 fault 1.0002 valid=false
+18 2.4 0 front | ok -0.01757 -0.00281 | unresolved 0.00841 false self-crossing:unresolved:parts meet, and it is not settled whether they rest on each other or cross;penetration:unresolved:depth lies between 0.00841452705866089 and 0.026250964307264656 mm, not settled within the work limit | -1.0006 fault 1.0009 valid=false
+18 2.4 30 back | ok -0.01290 -0.00103 | resting 0.00511 true  | 
+18 2.4 30 front | ok -0.01774 -0.00481 | resting 0.00997 true  | 
+18 2.4 60 back | ok -0.01237 -0.00402 | resting 0.00543 true  | -1.0009 fault 1.0024 valid=false
+18 2.4 60 front | ok -0.01437 -0.00500 | resting 0.00640 true  | -1.0027 fault 1.0032 valid=false
+18 2.4 90 back | ok -0.01106 -0.00136 | resting 0.00462 true  | 
+18 2.4 90 front | ok -0.01720 -0.00677 | resting 0.00929 true  | 
+18 2.4 120 back | ok -0.00686 -0.00057 | resting 0.00242 true  | -1.0005 fault 0.9996 valid=false
+18 2.4 120 front | ok -0.01745 -0.00484 | resting 0.00823 true  | -1.0027 fault 1.0037 valid=false
+14 1 0 back | ok -0.00366 -0.00032 | resting 0.00177 true  | -1.0003 fault 0.9995 valid=false
+14 1 0 front | ok -0.00610 -0.00202 | resting 0.00307 true  | -1.0014 fault 1.0020 valid=false
+14 1 60 back | ok -0.00366 -0.00032 | resting 0.00181 true  | -1.0003 fault 1.0010 valid=false
+14 1 60 front | ok -0.00610 -0.00202 | resting 0.00303 true  | -1.0014 fault 1.0019 valid=false
+14 1 120 back | ok -0.00366 -0.00032 | resting 0.00176 true  | -1.0003 fault 0.9999 valid=false
+14 1 120 front | ok -0.00610 -0.00202 | resting 0.00309 true  | -1.0014 fault 1.0020 valid=false
+14 1.4 0 back | ok -0.00634 -0.00032 | resting 0.00183 true  | -1.0002 fault 0.9997 valid=false
+14 1.4 0 front | ok -0.00980 -0.00235 | resting 0.00466 true  | -1.0010 fault 1.0014 valid=false
+14 1.4 60 back | ok -0.00624 -0.00085 | resting 0.00233 true  | -1.0000 fault 0.9997 valid=false
+14 1.4 60 front | ok -0.00845 -0.00370 | resting 0.00545 true  | -1.0018 fault 1.0017 valid=false
+14 1.4 120 back | ok -0.00483 0.00000 | resting 0.00153 true  | -0.9999 fault 0.9986 valid=false
+14 1.4 120 front | ok -0.00962 -0.00287 | resting 0.00454 true  | -1.0022 fault 1.0028 valid=false
+14 2.4 0 back infeasible The blade would bend to a radius of 3.6 mm at 84.5 mm.
+14 2.4 0 front infeasible The blade would bend to a radius of 3.6 mm at 84.5 mm.
+14 2.4 60 back infeasible The blade would bend to a radius of 3.6 mm at 71.7 mm.
+14 2.4 60 front | ok -0.01802 -0.00775 | resting 0.00912 true  | -1.0041 fault 1.0035 valid=false
+14 2.4 120 back | ok -0.00881 0.00002 | resting 0.00218 true  | -0.9996 fault 0.9966 valid=false
+14 2.4 120 front infeasible The blade would bend to a radius of 3.6 mm at 71.7 mm.
+25 1 0 back | ok -0.00209 -0.00015 | resting 0.00092 true  | -1.0001 fault 0.9998 valid=false
+25 1 0 front | ok -0.00364 -0.00105 | resting 0.00186 true  | -1.0009 fault 1.0014 valid=false
+25 1 60 back | ok -0.00209 -0.00015 | resting 0.00114 true  | -1.0001 fault 1.0009 valid=false
+25 1 60 front | ok -0.00364 -0.00105 | resting 0.00190 true  | -1.0009 fault 1.0015 valid=false
+25 1 120 back | ok -0.00209 -0.00015 | resting 0.00104 true  | -1.0001 fault 1.0004 valid=false
+25 1 120 front | ok -0.00364 -0.00105 | resting 0.00183 true  | -1.0009 fault 1.0013 valid=false
+25 1.4 0 back | ok -0.00363 -0.00019 | resting 0.00182 true  | -1.0000 fault 0.9998 valid=false
+25 1.4 0 front | ok -0.00574 -0.00160 | resting 0.00278 true  | -1.0007 fault 1.0011 valid=false
+25 1.4 60 back | ok -0.00355 -0.00032 | resting 0.00174 true  | -1.0002 fault 1.0002 valid=false
+25 1.4 60 front | ok -0.00476 -0.00203 | resting 0.00226 true  | -1.0011 fault 1.0018 valid=false
+25 1.4 120 back | ok -0.00278 -0.00024 | resting 0.00111 true  | -1.0002 fault 1.0000 valid=false
+25 1.4 120 front | ok -0.00577 -0.00120 | resting 0.00276 true  | -1.0011 fault 1.0018 valid=false
+25 2.4 0 back | ok -0.00885 -0.00119 | resting 0.00442 true  | -1.0000 fault 1.0002 valid=false
+25 2.4 0 front | ok -0.01319 -0.00258 | unresolved 0.00599 false self-crossing:unresolved:parts meet, and it is not settled whether they rest on each other or cross;penetration:unresolved:depth lies between 0.005986500313566392 and 0.026032378445931856 mm, not settled within the work limit | -1.0005 fault 1.0008 valid=false
+25 2.4 60 back | ok -0.00869 -0.00305 | resting 0.00423 true  | -1.0004 fault 0.9995 valid=false
+25 2.4 60 front | ok -0.01035 -0.00442 | resting 0.00503 true  | -1.0021 fault 1.0034 valid=false
+25 2.4 120 back | ok -0.00544 0.00001 | resting 0.00242 true  | -0.9998 fault 0.9989 valid=false
+25 2.4 120 front | ok -0.01322 -0.00512 | resting 0.00609 true  | -1.0019 fault 1.0030 valid=false
+exit 0

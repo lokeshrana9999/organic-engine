@@ -1,0 +1,4 @@
+90001 unverified Straight lines between stations sag 0.029 mm into 'sup'.
+90008 unverified Straight lines between stations sag 0.023 mm into 'sup'.
+90028 unverified Straight lines between stations sag 0.035 mm into 'sup'.
+90031 unverified Straight lines between stations sag 0.043 mm into 'sup'.

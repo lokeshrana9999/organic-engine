@@ -1,0 +1,16 @@
+# easy 1 ball f/r 0.45 R/r 1.66 lean 85 declared 2.20; exact normal turns 1.718,0.573,0.057,0.006 deg over .03,.01,.001,.0001 f; least bend radius 1.00 f; smooth
+R easy 1 ball 0.45 kept 0.5 CREASE tri 2644 edge 0.495 turn 31 min 0.262 off 8e-13 - said 15.8 facets 26.0 exact 15.7 length 0.507
+R easy 1 ball 0.45 zig 0.5 CREASE tri 2618 edge 0.495 turn 32 min 0.355 off 1e-14 - said 19.0 facets 19.0 exact 15.5 length 0.547
+R easy 1 ball 0.45 rough 0.5 CREASE tri 2742 edge 0.495 turn 30 min 0.241 off 4e-13 - said 20.0 facets 24.4 exact 14.5 length 0.530
+R easy 1 ball 0.45 kept 0.35 CREASE tri 3246 edge 0.347 turn 22 min 0.162 off 8e-13 - said 10.5 facets 18.9 exact 12.0 length 0.322
+R easy 1 ball 0.45 zig 0.35 open tri 3228 edge 0.347 turn 24 min 0.226 off 1e-13 - join:unresolved join-unresolved 17.47@3.02,-2.18,-0.71
+R easy 1 ball 0.45 rough 0.35 open tri 3432 edge 0.347 turn 23 min 0.129 off 7e-13 - join:unresolved join-unresolved 12.72@2.70,-2.23,-1.07
+R easy 1 ball 0.45 kept 0.25 open tri 3860 edge 0.248 turn 18 min 0.099 off 6e-13 - join:unresolved join-unresolved 9.27@2.60,-2.34,-0.41
+R easy 1 ball 0.45 zig 0.25 open tri 3788 edge 0.248 turn 18 min 0.154 off 5e-13 - join:unresolved join-unresolved 13.87@3.05,-2.07,-1.02
+R easy 1 ball 0.45 rough 0.25 open tri 4064 edge 0.248 turn 18 min 0.102 off 1e-12 - join:unresolved join-unresolved 8.70@3.85,0.01,3.55
+R easy 1 ball 0.45 kept 0.18 open tri 4534 edge 0.178 turn 16 min 0.089 off 8e-13 - join:unresolved join-unresolved 8.34@4.51,-0.11,-1.83
+R easy 1 ball 0.45 zig 0.18 open tri 4488 edge 0.178 turn 16 min 0.126 off 7e-13 - join:unresolved join-unresolved 7.21@3.91,0.99,3.03
+R easy 1 ball 0.45 rough 0.18 open tri 4908 edge 0.178 turn 76 min 0.078 off 9e-13 - join:unresolved join-unresolved 18.96@3.49,-1.57,-1.65
+R easy 1 ball 0.45 kept 0.12 open tri 5676 edge 0.119 turn 16 min 0.058 off 1e-12 - join:unresolved join-unresolved 8.61@4.62,-0.47,2.55
+R easy 1 ball 0.45 zig 0.12 open tri 5560 edge 0.119 turn 16 min 0.080 off 1e-14 - join:unresolved join-unresolved 8.34@3.86,-0.06,3.49
+R easy 1 ball 0.45 rough 0.12 open tri 6138 edge 0.119 turn 64 min 0.031 off 1e-12 - join:unresolved join-unresolved 7.60@4.70,0.02,2.55

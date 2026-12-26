@@ -1,0 +1,6 @@
+{"name":"bumps2","opening":0,"solver":"ok","noMesh":"Error: [{\"code\":\"relief-folds\",\"parts\":[\"R2P3\"],\"at\":[-0.20528709293643102,3.9534660058287194,18.867571470101076],\"observed\":1.3584291295428723,\"limit\":1,\"unit\":\"ratio\",\"","issues":[]}
+{"name":"bumps3","opening":0,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0485,"growth":17.79,"withRelief":19.28,"passes":13,"issues":[]}
+{"name":"plateau","opening":0,"solver":"infeasible","noMesh":"Error: [{\"code\":\"relief-folds\",\"parts\":[\"R2P0\"],\"at\":[4.135220220600016,-1.32168247648069,6.703754999754795],\"observed\":1.619608515919204,\"limit\":1,\"unit\":\"ratio\",\"messag","issues":["tip-trapped","fit-not-converged","relief-at-root","relief-at-root","crossing"]}
+{"name":"bumps3","opening":0.3,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0524,"growth":0.01,"withRelief":-0.18,"passes":9,"issues":[]}
+{"name":"dense","opening":0.3,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0575,"growth":0.01,"withRelief":-0.18,"passes":8,"issues":[]}
+{"name":"seven","opening":0.05,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0547,"growth":10.26,"withRelief":11.06,"passes":10,"issues":[]}

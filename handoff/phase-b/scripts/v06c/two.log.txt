@@ -1,0 +1,12 @@
+18 0 24 skin -0.00331 unresolved false ther or cross | penetration:unresolved depth lies between 0.006655067704861939 and 0.02595005768099713 mm, not settled within the work limit
+18 0 60 skin -0.00331 unresolved false ther or cross | penetration:unresolved depth lies between 0.006531350998362909 and 0.05147366810142056 mm, not settled within the work limit
+18 5 24 skin -0.00325 unresolved false her or cross | penetration:unresolved depth lies between 0.006607448408149586 and 0.026305946403080312 mm, not settled within the work limit
+18 5 60 skin -0.00325 unresolved false other or cross | penetration:unresolved depth lies between 0.00665184152892552 and 0.05234573072465871 mm, not settled within the work limit
+18 90 24 skin -0.00317 resting true 
+18 90 60 skin -0.00317 resting true 
+25 0 24 skin -0.00452 unresolved false her or cross | penetration:unresolved depth lies between 0.005079693871753889 and 0.022397272355117424 mm, not settled within the work limit
+25 0 60 skin -0.00286 unresolved false ther or cross | penetration:unresolved depth lies between 0.005129442142985202 and 0.04645690753601978 mm, not settled within the work limit
+25 5 24 skin -0.00146 resting true 
+25 5 60 skin -0.00190 unresolved false ther or cross | penetration:unresolved depth lies between 0.005745985019453859 and 0.03426747214752194 mm, not settled within the work limit
+25 90 24 skin -0.00457 resting true 
+25 90 60 skin -0.00391 resting true 

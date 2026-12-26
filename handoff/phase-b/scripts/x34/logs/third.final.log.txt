@@ -1,0 +1,11 @@
+motion tally {"down, one part: fail":120,"ridge, one part: unresolved":191,"down, two skins: unresolved":254,"ridge, two skins: fail":281,"down, one part: unresolved":180,"ridge, one part: fail":109,"down, two skins: fail":46,"ridge, two skins: unresolved":19}
+internal errors []
+C3 flake inside leaf: still fail sliding 1 mm fail frames valid false false
+C3 pad half width 0 fault
+C3 pad half width 0.5 fault
+C3 pad half width 1 fault
+C3 pad half width 2 fault
+C3 pad half width 3 fault
+C3 pad half width 4 fault
+C3 pad half width 8 fault
+exit 0

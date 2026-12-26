@@ -1,0 +1,70 @@
+R2 0 {"slope":0,"relief":0.078,"axis":0} maxE 0.08 maxD 0.19 push 1.97 S 0.94 sec 1.09
+R2 1 {"slope":0,"relief":0,"axis":0,"gap":0.078} maxE 0.25 maxD 0.19 push 2.18 S 0.90 sec 1.10
+R2 2 {"slope":0,"relief":0,"axis":0,"gap":0.033} maxE 0.41 maxD 0.19 push 2.23 S 0.88 sec 1.13
+R2 3 {"slope":0,"relief":0,"axis":0,"gap":0.04} maxE 0.60 maxD 0.19 push 2.26 S 0.85 sec 1.17
+R2 4 {"slope":0,"relief":0,"axis":0,"gap":0.069} maxE 0.86 maxD 0.19 push 2.32 S 0.81 sec 1.21
+R2 5 {"slope":0,"relief":0,"axis":0,"gap":0.107} maxE 1.24 maxD 0.19 push 2.65 S 0.77 sec 1.29
+R2 6 {"slope":0,"relief":0,"axis":0,"gap":0.095} maxE 1.70 maxD 0.19 push 3.15 S 0.76 sec 1.42
+R2 7 {"slope":0,"relief":0,"axis":0,"gap":0.126} maxE 2.27 maxD 0.19 push 3.83 S 0.74 sec 1.63
+R2 8 {"slope":0,"relief":0,"axis":0,"gap":0.288} maxE 3.18 maxD 0.19 push 4.85 S 0.72 sec 2.17
+R2 9 {"slope":0,"relief":0.298,"axis":0} maxE 3.66 maxD 0.19 push 5.40 S 0.70 sec 3.02
+R2 10 {"slope":0,"relief":0.513,"axis":0} maxE 4.16 maxD 0.19 push 5.98 S 0.69 sec 3.38
+R2 11 {"slope":0,"relief":0.692,"axis":0} maxE 4.69 maxD 0.19 push 6.54 S 0.68 sec 3.70
+R2 12 {"slope":0,"relief":0.847,"axis":0} maxE 5.22 maxD 0.19 push 7.12 S 0.66 sec 4.00
+R2 13 {"slope":0,"relief":0.9,"axis":0} maxE 5.78 maxD 0.19 push 7.72 S 0.65 sec 4.40
+R2 14 {"slope":0,"relief":0.9,"axis":0} maxE 6.36 maxD 0.19 push 8.30 S 0.63 sec 4.91
+R2 15 {"slope":0,"relief":0.9,"axis":0} maxE 6.95 maxD 0.19 push 8.89 S 0.63 sec 5.37
+R2 16 {"slope":0,"relief":0.9,"axis":0} maxE 7.42 maxD 0.19 push 9.36 S 0.63 sec 5.78
+R2 17 {"slope":0,"relief":0.9,"axis":0} maxE 7.91 maxD 0.19 push 9.82 S 0.63 sec 6.09
+R2 18 {"slope":0,"relief":0.9,"axis":0} maxE 8.41 maxD 0.19 push 10.29 S 0.63 sec 6.38
+R2 19 {"slope":0,"relief":0.9,"axis":0} maxE 8.92 maxD 0.19 push 10.77 S 0.63 sec 6.74
+R1 0 {"slope":0,"relief":0.03,"axis":0,"nest":10.349} maxE 0.03 maxD 28.26 push 26.13 S 0.38 sec 1.06
+R1 1 {"slope":0,"relief":0.442,"axis":0,"nest":2.338} maxE 0.98 maxD 35.73 push 26.16 S 0.38 sec 10.90
+R1 2 {"slope":0,"relief":0.158,"axis":0,"nest":0.446} maxE 1.48 maxD 36.18 push 26.16 S 0.38 sec 1.00
+R1 3 {"slope":0,"relief":0,"axis":0,"nest":0.276} maxE 1.48 maxD 36.20 push 26.16 S 0.38 sec 1.00
+R1 4 {"slope":0,"relief":0.018,"axis":0,"nest":0} maxE 1.54 maxD 36.20 push 26.16 S 0.38 sec 1.00
+R1 5 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.848} maxE 2.53 maxD 36.20 push 26.17 S 0.38 sec 1.00
+R1 6 {"slope":0,"relief":0,"axis":0,"nest":0.225} maxE 2.53 maxD 36.27 push 26.17 S 0.38 sec 1.00
+R1 7 {"slope":0,"relief":0,"axis":0,"nest":0.219} maxE 2.53 maxD 36.34 push 26.17 S 0.38 sec 1.00
+R1 8 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.846} maxE 3.52 maxD 36.34 push 26.18 S 0.38 sec 1.00
+R1 9 {"slope":0,"relief":0,"axis":0,"nest":0.244} maxE 3.52 maxD 36.47 push 26.18 S 0.38 sec 1.00
+R1 10 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.846} maxE 4.52 maxD 36.47 push 26.18 S 0.38 sec 1.00
+R1 11 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.857} maxE 5.46 maxD 36.47 push 26.19 S 0.38 sec 1.00
+R1 12 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.843} maxE 6.40 maxD 36.47 push 26.19 S 0.38 sec 1.00
+R1 13 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.854} maxE 7.34 maxD 36.47 push 26.19 S 0.38 sec 1.00
+R1 14 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.84} maxE 8.29 maxD 36.47 push 26.20 S 0.38 sec 1.00
+R1 15 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.845} maxE 9.24 maxD 36.47 push 26.20 S 0.38 sec 1.00
+R1 16 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.854} maxE 10.19 maxD 36.47 push 26.21 S 0.38 sec 1.00
+R1 17 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.856} maxE 11.15 maxD 36.47 push 26.21 S 0.38 sec 1.00
+R1 18 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.835} maxE 12.11 maxD 36.47 push 26.22 S 0.38 sec 1.00
+R1 19 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.844} maxE 13.07 maxD 36.47 push 26.22 S 0.38 sec 1.00
+R0 0 {"slope":0,"relief":0,"axis":0,"nest":23.837} maxE 0.00 maxD 50.69 push 38.12 S 0.29 sec 1.04
+R0 1 {"slope":0,"relief":0,"axis":0,"nest":0.27} maxE 0.00 maxD 51.18 push 38.13 S 0.29 sec 1.00
+R0 2 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.847} maxE 0.00 maxD 52.56 push 38.20 S 0.29 sec 1.00
+R0 3 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.848} maxE 0.00 maxD 53.68 push 38.25 S 0.29 sec 1.00
+R0 4 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.851} maxE 0.00 maxD 54.59 push 38.29 S 0.29 sec 1.00
+R0 5 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.855} maxE 0.00 maxD 55.32 push 38.32 S 0.29 sec 1.00
+R0 6 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.859} maxE 0.00 maxD 55.91 push 38.34 S 0.29 sec 1.00
+R0 7 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.858} maxE 0.00 maxD 56.40 push 38.36 S 0.29 sec 1.00
+R0 8 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.86} maxE 0.00 maxD 56.78 push 38.37 S 0.29 sec 1.00
+R0 9 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.845} maxE 0.00 maxD 57.10 push 38.38 S 0.29 sec 1.00
+R0 10 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.845} maxE 0.00 maxD 57.36 push 38.39 S 0.29 sec 1.00
+R0 11 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.845} maxE 0.00 maxD 57.56 push 38.40 S 0.29 sec 1.00
+R0 12 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.844} maxE 0.00 maxD 57.73 push 38.40 S 0.29 sec 1.00
+R0 13 {"slope":0,"relief":0,"axis":0,"nest":0,"gap":0.844} maxE 0.00 maxD 57.87 push 38.41 S 0.29 sec 1.00
+infeasible [
+  'R1P2 and R0P2 need 38.41 mm of displacement at 99% of the length; the budget is 5 mm.',
+  'R2P0 and R0P1 lack 6.586 mm of room at 56% of the length, next to their attachment, where nothing may move.',
+  'R2P0 and R1P1 lack 9.782 mm of room at 56% of the length, next to their attachment, where nothing may move.',
+  'With their relief, R2P5 and R2P4 are -0.784 mm apart at 39% of the length, where 0.06 mm is asked for. Below 0 they overlap.',
+  'R0P0 and R2P0 cross at 18% of the length (64 or more triangle pairs, after 0 repairs).',
+  "'R2P0' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P1' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P2' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P3' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P4' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P5' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P6' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P7' is too thick for its tightest curve: half its thickness fills 1.35 of the radius.",
+  "'R2P8' is too thick for its tightest curve: half its thickness fills 1.35 of the radius."
+]

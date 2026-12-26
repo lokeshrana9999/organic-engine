@@ -1,0 +1,150 @@
+✖ a crease beside the seam does not pass where the mesh is too coarse to measure it: one row beyond it, or turned rings (1147.3967ms)
+✖ a square step at the seam is a crease, also where the part itself goes on with the same step (781.4163ms)
+✔ a bar cut along its own edge is no coarse round (239.0847ms)
+✔ a corner made of many small steps beside the seam is found, however little each one turns (68534.8952ms)
+✖ a crease that runs round the join in a zigzag does not count as leading away from it (373.5569ms)
+✖ a right-angled fillet in regular rows is not called creased, and is certified at 12 rows (3016.3645ms)
+✖ an honest pad elsewhere does not hide what is wrong with one place of the contact (904.0666ms)
+✖ a thorn that comes out of the far side of a tapering rim does not rest on it (247.2812ms)
+✖ a thorn does not get through a leaf because its two skins are two parts (1081.6615ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 2
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77902.2824
+
+✖ failing tests:
+
+test at C:\Users\lokes\AppData\Local\Temp\claude\s\622419409127\scratchpad\x34\old-fourth.test.ts:44:1
+✖ a crease beside the seam does not pass where the mesh is too coarse to measure it: one row beyond it, or turned rings (1147.3967ms)
+  AssertionError [ERR_ASSERTION]: 20 degrees, 12 sides, 0.5 mm below, 1 rows, twist 0, no addresses: [[],[]]
+      at TestContext.<anonymous> (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:48:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at C:\Users\lokes\AppData\Local\Temp\claude\s\622419409127\scratchpad\x34\old-fourth.test.ts:91:1
+✖ a square step at the seam is a crease, also where the part itself goes on with the same step (781.4163ms)
+  AssertionError [ERR_ASSERTION]: goes on: true, no addresses: [[],[]]
+      at TestContext.<anonymous> (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:94:67)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at C:\Users\lokes\AppData\Local\Temp\claude\s\622419409127\scratchpad\x34\old-fourth.test.ts:151:1
+✖ a crease that runs round the join in a zigzag does not count as leading away from it (373.5569ms)
+  AssertionError [ERR_ASSERTION]: 15 degrees, 16 teeth, honest addresses: [[],[]]
+      at TestContext.<anonymous> (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:155:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at C:\Users\lokes\AppData\Local\Temp\claude\s\622419409127\scratchpad\x34\old-fourth.test.ts:178:1
+✖ a right-angled fillet in regular rows is not called creased, and is certified at 12 rows (3016.3645ms)
+  AssertionError [ERR_ASSERTION]: 0.3 radii in 3 rows, 16 sides, shift 0: [[["join","fail",[{"code":"join-crease","message":"the surface has a crease where the parts are joined","parts":["pad","branch"],"at":[2.3022196044949776,0.457939951757956,0.1933095244168786],"observed":21.36112073088017,"limit":5,"unit":"deg","witnesses":[321,368,323,370,325,372,327,374,329,376,331,378,333,380,335,382,337,384,339,386,341,388,343,390,345,392,347,394,349,396,351,398]}]]],[]]
+      at TestContext.<anonymous> (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:181:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at C:\Users\lokes\AppData\Local\Temp\claude\s\622419409127\scratchpad\x34\old-fourth.test.ts:188:1
+✖ an honest pad elsewhere does not hide what is wrong with one place of the contact (904.0666ms)
+  AssertionError [ERR_ASSERTION]: a flake of 0.3 mm in a leaf of 0.03 mm, pad 3: [[],[{"a":"leaf","b":"b","state":"resting","declared":true,"depth":0.015}]]
+  
+  true !== false
+  
+      at refused (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:193:14)
+      at TestContext.<anonymous> (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:197:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at C:\Users\lokes\AppData\Local\Temp\claude\s\622419409127\scratchpad\x34\old-fourth.test.ts:205:1
+✖ a thorn that comes out of the far side of a tapering rim does not rest on it (247.2812ms)
+  AssertionError [ERR_ASSERTION]: 16 degrees, 0.008 mm thick, tip 0.002 mm out: [[],[{"a":"leaf","b":"thorn","state":"resting","declared":true,"depth":0.004140625651041667}]]
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:212:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at C:\Users\lokes\AppData\Local\Temp\claude\s\622419409127\scratchpad\x34\old-fourth.test.ts:231:1
+✖ a thorn does not get through a leaf because its two skins are two parts (1081.6615ms)
+  AssertionError [ERR_ASSERTION]: 0.004 mm, tip 0.002 mm below, 2 part(s), down: {"name":"interval","outcome":"pass","measured":{"certifiedShare":1,"triangles":22,"trianglePairs":115,"timePieces":563},"issues":[]}
+      at TestContext.<anonymous> (file:///C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/x34/old-fourth.test.ts:236:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'pass',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,2 @@
+refused honest seed 13 case 238: blade thick 0.015 low -0.0051 depth>=0.0051 tilt 0.93 r0 0.4252 n 5 flat 0.012 pad false leaf 2x1: refused resting(5.13e-3) fold:fail:turned-triangle
+refused honest seed 13 case 446: blade thick 0.03 low -0.0044 depth>=0.0044 tilt 0.00 r0 0.4184 n 3 flat 0.019 pad true leaf 9x4: refused resting(4.40e-3) fold:fail:turned-triangle

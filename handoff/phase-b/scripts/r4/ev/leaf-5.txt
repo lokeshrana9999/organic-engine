@@ -1,0 +1,11 @@
+# leaf 5 round f/r 0.45 R 2.85 lean 48 roll -1.17 thick 0.71 w 1.58 declared 1.10; exact normal turns 5.070,1.692,0.169,0.017 deg over .03,.01,.001,.0001 f; least bend radius 0.34 f; smooth
+R leaf 5 round 0.45 kept 0.5 CREASE tri 3426 edge 0.248 turn 64 min 0.119 off 1e-12 - said 15.0 facets 27.1 exact 19.1 length 0.300
+R leaf 5 round 0.45 zig 0.5 CREASE tri 3408 edge 0.248 turn 61 min 0.162 off 1e-12 - said 10.3 facets 10.6 exact 8.7 length 0.288
+R leaf 5 round 0.45 kept 0.35 open tri 4282 edge 0.173 turn 49 min 0.079 off 1e-12 - join:unresolved join-unresolved 17.35@3.09,0.11,5.03
+R leaf 5 round 0.45 zig 0.35 open tri 4250 edge 0.173 turn 49 min 0.114 off 1e-12 - join:unresolved join-unresolved 19.88@3.25,0.50,5.07
+R leaf 5 round 0.45 kept 0.25 open tri 5760 edge 0.124 turn 30 min 0.062 off 1e-12 - join:unresolved join-unresolved 13.68@3.09,0.19,5.08
+R leaf 5 round 0.45 zig 0.25 open tri 5668 edge 0.124 turn 38 min 0.091 off 1e-12 - join:unresolved join-unresolved 20.47@3.21,0.22,4.99
+R leaf 5 round 0.45 kept 0.17 open tri 8648 edge 0.084 turn 41 min 0.043 off 1e-12 - join:unresolved join-unresolved 7.46@3.08,0.38,5.14
+R leaf 5 round 0.45 zig 0.17 open tri 8594 edge 0.084 turn 29 min 0.059 off 1e-12 - join:unresolved join-unresolved 9.23@3.18,0.33,5.07
+R leaf 5 round 0.45 kept 0.12 open tri 13766 edge 0.059 turn 20 min 0.024 off 1e-12 - join:unresolved join-unresolved 2.79@3.20,0.46,5.08
+R leaf 5 round 0.45 zig 0.12 open tri 13574 edge 0.059 turn 18 min 0.036 off 1e-12 - join:unresolved join-unresolved 3.08@3.17,0.28,5.06

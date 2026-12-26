@@ -1,0 +1,11 @@
+# easy 2 ball f/r 0.65 R/r 1.51 lean 88 declared 2.20; exact normal turns 1.718,0.573,0.057,0.006 deg over .03,.01,.001,.0001 f; least bend radius 1.00 f; smooth
+R easy 2 ball 0.65 kept 0.5 CREASE tri 1886 edge 0.715 turn 31 min 0.355 off 7e-13 - said 20.6 facets 21.3 exact 15.5 length 0.649
+R easy 2 ball 0.65 zig 0.5 CREASE tri 1872 edge 0.715 turn 32 min 0.495 off 2e-14 - said 13.1 facets 21.8 exact 14.4 length 0.816
+R easy 2 ball 0.65 kept 0.35 CREASE tri 2428 edge 0.501 turn 25 min 0.263 off 8e-13 - said 11.8 facets 12.7 exact 10.7 length 0.443
+R easy 2 ball 0.65 zig 0.35 open tri 2368 edge 0.501 turn 24 min 0.342 off 2e-14 - join:unresolved join-unresolved 11.94@4.45,-0.32,-2.05
+R easy 2 ball 0.65 kept 0.25 open tri 3540 edge 0.358 turn 17 min 0.198 off 7e-13 - join:unresolved join-unresolved 12.01@2.00,2.10,-0.85
+R easy 2 ball 0.65 zig 0.25 open tri 3510 edge 0.358 turn 17 min 0.224 off 2e-14 - join:unresolved join-unresolved 10.70@1.16,2.26,0.58
+R easy 2 ball 0.65 kept 0.17 open tri 5860 edge 0.243 turn 12 min 0.108 off 1e-12 - join:unresolved join-unresolved 4.61@2.46,-2.30,-1.62
+R easy 2 ball 0.65 zig 0.17 open tri 5800 edge 0.243 turn 12 min 0.172 off 2e-13 - join:unresolved join-unresolved 6.68@1.21,2.30,0.20
+R easy 2 ball 0.65 kept 0.12 valid tri 10220 edge 0.172 turn 9 min 0.089 off 6e-13 - 
+R easy 2 ball 0.65 zig 0.12 valid tri 10186 edge 0.172 turn 9 min 0.114 off 7e-13 - 

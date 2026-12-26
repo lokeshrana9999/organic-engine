@@ -1,0 +1,1 @@
+# leaf 15 ball f/r 1 R 3.26 lean 68 roll 0.00 thick 0.66 w 1.53 declared 1.10; exact normal turns 29.357,2.480,0.297,0.029 deg over .03,.01,.001,.0001 f; least bend radius 0.06 f; NOT SMOOTH

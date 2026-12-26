@@ -1,0 +1,2 @@
+{"name":"held petals","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":7944,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":11.6544,"r1":12.1011,"growth":3.83,"withRelief":4.07,"checker":true,"pairs":0,"failed":[]}
+{"name":"held petals","o":0.2,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":10391,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":13.3225,"r1":13.4417,"growth":0.9,"withRelief":1.46,"checker":true,"pairs":0,"failed":[]}

@@ -1,0 +1,26 @@
+✔ without relief every position is the prototype's, bit for bit (29000.7098ms)
+✔ 21 openings with 0.45 mm of relief: the checker finds nothing, and the bud grows by at most 10% (150546.5794ms)
+✔ the same relief on a bud that was not told about it crosses (6941.6862ms)
+✔ leaves around the petals, and relief on both faces (60442.095ms)
+✔ relief with an order exception keeps the new order free of crossings (29180.8646ms)
+✔ the bound is asked for once, before any pose, and the height never (10341.2902ms)
+✔ the test relief keeps its own promise (117.5367ms)
+✔ a petal is an exact surface: derivatives, normals and curvature agree with its points (7424.4898ms)
+✔ charts meet, front faces the axis, and u = 0 is the counter-clockwise margin (1208.8121ms)
+✔ what is held does not move, with relief or without (26519.8842ms)
+✔ the same input gives the same bytes, in any order of poses (29568.379ms)
+✔ a pose stays as it was when the bud is posed again (1624.6603ms)
+✔ a mesh follows the opening on its own triangles (9069.2739ms)
+✔ refusals name what is wrong (25053.0059ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 388259.7736
+
+real	6m28.859s
+user	0m0.015s
+sys	0m0.016s

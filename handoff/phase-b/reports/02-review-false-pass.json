@@ -1,0 +1,162 @@
+{
+ "pass": false,
+ "marks": [
+  {
+   "mark": "J3: sharp ring beside the seam, only one row of triangles past it",
+   "limit": "0 accepted (5 deg across a join; within 0.45 radii counts as the join's crease)",
+   "measured": "72 of 72 accepted on a plain untwisted grid. 12 to 32 sides, 20/45/75 deg kinks, 0.5/1/2 mm from a 5 mm seam, with and without address lookup. My own dihedral on the ring matches the kink (e.g. 19.4 and 44 deg); the join item reports 0. The same shapes with 2 or 4 rows past the crease are refused (144 of 144).",
+   "met": false,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/r4/fourth.ts (fourth.log, exit 0)"
+  },
+  {
+   "mark": "J3: rings of vertices turned against each other (irregular mesh), crease beside the seam",
+   "limit": "0 accepted",
+   "measured": "Regular scan: 42 of 216 accepted, 6 of them with 2 or 4 rows past the crease and a measured dihedral of 74.9 to 77.6 deg. Random scan: 465 of 1500 creased joins accepted (363 twisted, 102 untwisted), kinks 9 to 80 deg.",
+   "met": false,
+   "evidence": "node .../scratchpad/r4/fourth.ts and node .../scratchpad/r4/more.ts (fourth.log, more.log, exit 0)"
+  },
+  {
+   "mark": "J1: 90 deg inner corner on the seam itself, whose line goes on as part a's own step",
+   "limit": "0 accepted",
+   "measured": "2 of 2 accepted (with and without lookup). Dihedral on the seam measured by my code: 90 deg; the join item reports 0. Control without the continuing step: refused, 90 deg.",
+   "met": false,
+   "evidence": "node C:/Users/lokes/AppData/Local/Temp/claude/s/622419409127/scratchpad/r4/joins.ts (joins.log, exit 0)"
+  },
+  {
+   "mark": "J2: 90 deg corner turned in steps under 1 deg over 0.4 to 1.8 % of the radius, 0.1 to 0.4 radii from the seam",
+   "limit": "0 accepted (a turn within 2 % of the radius counts as one crease)",
+   "measured": "18 of 18 accepted with 95 steps. The same corner in 30 steps is refused as 88 deg (6 of 6).",
+   "met": false,
+   "evidence": "node .../scratchpad/r4/joins.ts (joins.log)"
+  },
+  {
+   "mark": "J4: crease round the join in a zigzag steeper than 45 deg to the seam, 0.08 to 0.38 radii away",
+   "limit": "0 accepted",
+   "measured": "6 of 6 accepted with honest addresses, 1 of 6 without lookup. Dihedral along the zigzag 26.9 to 80.3 deg; the join item reports 0.",
+   "met": false,
+   "evidence": "node .../scratchpad/r4/joins.ts (joins.log)"
+  },
+  {
+   "mark": "C3: a separate shell of a part lies wholly inside a leaf while another shell of that part rests honestly",
+   "limit": "0 accepted",
+   "measured": "12 of 12 accepted with a pad of half width 3 or 6 mm (0.3, 1 and 2 mm flakes in 0.03 and 0.036 mm leaves). The same flake alone is refused as swallowed (6 of 6). For a 1 mm flake the pad hides it from half width 2 mm up. checkInterval refuses the still clip and a slide of this shape.",
+   "met": false,
+   "evidence": "node .../scratchpad/r4/contacts.ts and node .../scratchpad/r4/third.ts (contacts.log, third.log, exit 0)"
+  },
+  {
+   "mark": "C6: thin plate stuck in a leaf, on the same part as an honest pad; truth is my separating-axis push for two boxes",
+   "limit": "0 accepted among 322 plates that no push of 0.02 mm frees",
+   "measured": "24 of 322 accepted with the pad, needing pushes up to 0.0518 mm. Without the pad 3 of 322 accepted, needing 0.0202 to 0.0241 mm at a reported depth of at most 0.0169 mm; those 3 are borderline and I do not count them as broken.",
+   "met": false,
+   "evidence": "node .../scratchpad/r4/more.ts (more.log, exit 0)"
+  },
+  {
+   "mark": "C4: thorn tip poked through the thin edge of a wedge-shaped rim, 0.002 to 0.005 mm out of the far side",
+   "limit": "0 accepted (a tip may only go in and out on the same side)",
+   "measured": "22 of 32 accepted: 6 of 8 at a 10 deg wedge, 8 of 8 at 16 deg, 8 of 8 at 35 deg, 0 of 8 at 6 deg. Local thickness 0.008 or 0.012 mm.",
+   "met": false,
+   "evidence": "node .../scratchpad/r4/contacts.ts (contacts.log)"
+  },
+  {
+   "mark": "I2: checkInterval, thorn dives through a thin leaf whose upper and lower skins are two joined parts",
+   "limit": "0 accepted",
+   "measured": "284 of 300 random dives pass although check() faults penetration in the end frame. Leaf 0.003 to 0.014 mm, tip 0.001 to 0.005 mm out below. The same leaf as one part: 0 of 300 pass. The end frames are refused by check(), so a caller that checks every frame still catches these.",
+   "met": false,
+   "evidence": "node .../scratchpad/r4/third.ts (third.log)"
+  },
+  {
+   "mark": "Motion with clear end frames: thorn drawn level across a ridged leaf or a flat strip, tip through it on the way",
+   "limit": "0 accepted",
+   "measured": "0 accepted of 600 ridge cases (300 one part, 300 two skins; all usable) and 0 of 12 flat strip cases. checkClip on the 12 strip cases also refused.",
+   "met": true,
+   "evidence": "node .../scratchpad/r4/third.ts and more.ts (third.log, more.log)"
+  },
+  {
+   "mark": "Wires of 3 to 6 sides, 0.008 to 0.0096 mm thick, falling through each other (checkInterval and checkClip)",
+   "limit": "0 accepted",
+   "measured": "0 of 8 accepted, all unresolved.",
+   "met": true,
+   "evidence": "node .../scratchpad/r4/contacts.ts (contacts.log)"
+  },
+  {
+   "mark": "Closed tetrahedron and box turned inside out by the motion",
+   "limit": "0 accepted",
+   "measured": "0 of 2 accepted.",
+   "met": true,
+   "evidence": "node .../scratchpad/r4/contacts.ts (contacts.log)"
+  },
+  {
+   "mark": "address.ts: broken addresses accepted",
+   "limit": "0 accepted",
+   "measured": "Not attacked with a run. I only read the code and used honest addresses in the join cases, so this file is not cleared.",
+   "met": false,
+   "evidence": "no script"
+  }
+ ],
+ "findings": [
+  {
+   "severity": "blocker",
+   "title": "A crease beside the seam passes when the mesh there is too coarse or irregular to measure it",
+   "evidence": "A tube whose wall kinks by 20, 45 or 75 deg at 0.1 to 0.4 radii from the seam, with one row of triangles past the kink, is valid in 72 of 72 cases on a plain grid. The join item reports 0 deg; my dihedral on the ring is 19.4 to 75 deg. With turned rings it also passes with 2 and 4 rows past the kink (6 cases, about 75 deg), and 465 of 1500 random ones pass. From reading: joinItem line 147 drops an edge from besideSeam when it is not 'doubtful', not sure, and its angle is at most its error. A hopeless fit has error 180, so 'cannot tell' becomes 'smooth' and nothing is recorded, not even as unresolved. Scripts: scratchpad/r4/fourth.ts, more.ts.",
+   "file": "E:/projects/personal/engine/src/check/join.ts",
+   "fix": "Never drop an unsure edge silently. When the plain angle between the two triangles is over the mark and the fit cannot bring angle + error under it, report join-unresolved. If honest coarse curvature must pass, require positive evidence, such as neighbours that turn at the same rate. Add the one-row and turned-ring cases to the tests; the existing collar tests always have several regular rows on both sides."
+  },
+  {
+   "severity": "blocker",
+   "title": "A 90 deg corner on the seam is excused when its line continues as the part's own edge",
+   "evidence": "Block b stands on floor a, flush with a step of a that continues the same line. The inner corner between b and the floor is on the seam and measures 90 deg, yet the subject is valid with largestCreaseDeg 0. Remove the continuing step and it is refused at 90 deg. From reading: added() returns undefined because furtherOut() finds an equal fold further along the line, and it does so for edges that run along the seam as well as for edges that cross it. Script: scratchpad/r4/joins.ts, J1.",
+   "file": "E:/projects/personal/engine/src/check/join.ts",
+   "fix": "Allow the 'same edge further out' excuse only for edges that lead away from the seam (runsAway). An edge of the seam, or one running along it, lies between the two parts and D31 allows it 5 deg at most. If the owner wants flush steps to pass, that is a change to D31 and goes back to the owner."
+  },
+  {
+   "severity": "major",
+   "title": "A tight corner made of steps under 1 deg is never looked at",
+   "evidence": "A 90 deg corner in 95 steps over 0.02 to 0.09 mm (0.4 to 1.8 % of a 5 mm radius), 0.5 to 2 mm from the seam, is valid in 18 of 18 cases, with and without lookup. In 30 steps the same corner is refused as 88 deg. From reading: besideSeam skips every edge that folds by PLAIN (1 deg) or less before the blur-aware measurement runs. Script: scratchpad/r4/joins.ts, J2.",
+   "file": "E:/projects/personal/engine/src/check/join.ts",
+   "fix": "Decide which edges to measure by the turn summed over the blur width (2 % of the local radius), not by the fold at a single edge. Test the stepped corner beside the seam without a blend; the existing stepped-crease test only covers creases inside a blend."
+  },
+  {
+   "severity": "major",
+   "title": "A zigzag crease round the join counts as leading away from it",
+   "evidence": "A crease that circles the join in teeth steeper than 45 deg, 0.4 to 1.9 mm from a 5 mm seam, passes in 6 of 6 cases with honest addresses and 1 of 6 without lookup. Dihedrals are 26.9 to 80.3 deg; the join item reports 0. From reading: besideSeam skips an 'own' edge when runsAway() is true, and that looks at each edge alone. Script: scratchpad/r4/joins.ts, J4.",
+   "file": "E:/projects/personal/engine/src/check/join.ts",
+   "fix": "Judge the connected crease line, not each edge. Excuse an edge only when its line really leaves the CLOSE zone; a chain of creased edges that stays inside the zone or closes round the seam is the join's crease."
+  },
+  {
+   "severity": "blocker",
+   "title": "Honest contact elsewhere hides surface that lies wholly inside a leaf, or a plate stuck in it",
+   "evidence": "A part made of a resting pad and a separate flake wholly inside the leaf is valid in 12 of 12 cases with pads of half width 3 and 6 mm (flakes up to 2 mm wide, leaf 0.03 or 0.036 mm). The flake alone is refused as swallowed. In a random scan, 24 of 322 plates that no 0.02 mm push can free are accepted once the pad is added, one needing 0.0518 mm. From reading: 'swallowed' is only counted when the part has no crossing with that body at all, and the same-side test compares with 10 % of the pair's total contact area. A flake has no crossing line, so goesThrough never sees it. Scripts: scratchpad/r4/contacts.ts (C3), more.ts (C6).",
+   "file": "E:/projects/personal/engine/src/check/contact.ts",
+   "fix": "Judge each connected patch of contact on its own. A closed surface component wholly inside another body is swallowed whatever else its part touches, and the same-side share should be taken per connected buried patch. Add a pad to every single-contact fault in the tests."
+  },
+  {
+   "severity": "major",
+   "title": "A thorn tip that comes out of the far side of a tapering rim counts as resting",
+   "evidence": "On a wedge-shaped rim, a thorn whose tip sticks 0.002 to 0.005 mm out of the underside is valid in 22 of 32 cases (wedges of 10, 16 and 35 deg, 0.008 or 0.012 mm thick at the thorn). Deferred row 8 allows a tip only if it goes in and out on the same side. From reading: solidAt() lets its ball travel up to 0.2 mm into the thicker part of the wedge, so undoesARest treats the thin edge as solid and sets p.through aside. Script: scratchpad/r4/contacts.ts, C4.",
+   "file": "E:/projects/personal/engine/src/check/contact.ts",
+   "fix": "When p.through is a real passage (not 'crossed'), do not let room elsewhere excuse it. Measure the thickness along the passage itself, from entry to exit face, and require that to be larger than the push."
+  },
+  {
+   "severity": "major",
+   "title": "checkInterval certifies a thorn diving through a thin leaf made of two joined skins",
+   "evidence": "284 of 300 random dives through a 0.003 to 0.014 mm leaf pass when its upper and lower skins are two joined parts, and check() faults the end frame of each. As one part, 0 of 300 pass. From reading: interval.ts collects 'partners' only within one part (m.part[i] !== m.part[j] returns), so neither skin is ever seen as thin, and each skin is certified separately. With clear end frames I found no accepted case (0 of 612), so a caller that also checks every frame catches these. Script: scratchpad/r4/third.ts.",
+   "file": "E:/projects/personal/engine/src/check/interval.ts",
+   "fix": "Collect thickness partners over the whole body (bodyOf), not the part, and let certifyContact use them. Alternatively leave a contact uncertified where a joined neighbour lies within PARTNER_REACH. Test a leaf split into two skins."
+  },
+  {
+   "severity": "minor",
+   "title": "The contact check can break off with an exception on joined parts",
+   "evidence": "checkInterval on a thorn drawn level through a 0.004 mm leaf of two joined skins returns internal-error: \"Cannot destructure property 'parts' of 'targets(...)' as it is undefined.\" It ends as unresolved, so nothing broken is accepted. The likely cause, from reading: goesThrough walks across the seam into the joined part, and depthAt then looks up a part that is not in the pair. Scripts: scratchpad/r4/fourth.ts, last case; also 3 cases in more.ts.",
+   "file": "E:/projects/personal/engine/src/check/contact.ts",
+   "fix": "Give depthAt a target for every part of the two bodies, or stop the walk at a seam and count that way as lost. Add a contact against a body of several joined parts to the tests."
+  },
+  {
+   "severity": "minor",
+   "title": "What reviewed.test.ts leaves out",
+   "evidence": "By reading: it has no crease test beside a seam at all. Its joins are smooth cuts and one blend ending at an edge, and the crease tests in near-misses and hard-cases use regular rows. Its contact scenes each hold one contact place per pair of parts, no tapering rim and no passage through one, and its clips use bodies of a single part. Every accepted fault above falls in one of these gaps. I did not run the repo's test files.",
+   "file": "E:/projects/personal/engine/test/check/reviewed.test.ts",
+   "fix": "Turn the scripts in scratchpad/r4 into tests, each beside its honest twin: one row past the crease, turned rings, the continuing step, the finely stepped corner, the zigzag, pad plus flake, wedge rim, two-skin leaf."
+  }
+ ],
+ "testRuns": []
+}

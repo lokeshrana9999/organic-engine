@@ -1,0 +1,7 @@
+{"name":"veins","opening":0.025,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0605,"growth":7.42,"withRelief":8.42,"passes":9,"issues":[]}
+{"name":"veins","opening":0.075,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0605,"growth":5.85,"withRelief":6.69,"passes":10,"issues":[]}
+{"name":"veins","opening":0.125,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0605,"growth":2.91,"withRelief":3.76,"passes":8,"issues":[]}
+{"name":"veins","opening":0.275,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0604,"growth":0,"withRelief":-0.03,"passes":7,"issues":[]}
+{"name":"veins","opening":0.325,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0605,"growth":0.01,"withRelief":-0.26,"passes":8,"issues":[]}
+{"name":"veins","opening":0.875,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0608,"growth":-0.01,"withRelief":-0.02,"passes":6,"issues":[]}
+{"name":"veins","opening":0.925,"solver":"ok","bare":"ok","valid":true,"crossings":0,"receptacle":0,"clearance":0.06,"gap":0.0608,"growth":-0.01,"withRelief":-0.02,"passes":6,"issues":[]}

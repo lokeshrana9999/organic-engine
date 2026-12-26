@@ -1,0 +1,12 @@
+{
+  'infeasible:overstretched': 112,
+  'infeasible:root-inside-support': 20,
+  'unverified:check-incomplete': 26,
+  'infeasible:margin-clip': 3,
+  ok: 31,
+  'infeasible:support-clip': 4,
+  'numerical-failure:support-lost': 1,
+  'infeasible:margin-blocked': 1,
+  'unverified:lattice-too-coarse': 1,
+  'infeasible:bend-too-tight': 1
+} { ok: 31, over: 0, lied: 0 }

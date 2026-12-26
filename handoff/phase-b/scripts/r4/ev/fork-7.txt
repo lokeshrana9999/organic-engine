@@ -1,0 +1,11 @@
+# fork 7 round f/r 1 R/r 1.22 lean 35 declared 2.20; exact normal turns 6.231,2.086,0.209,0.021 deg over .03,.01,.001,.0001 f; least bend radius 0.27 f; smooth
+R fork 7 round 1 kept 0.5 OTHER tri 1620 edge 1.100 turn 77 min 0.611 off 1e-12 blend-too-wide join:fail join-unresolved 44.10@3.29,-0.73,5.85|blend-too-wide 3.11@-1.25,-2.30,0.08
+R fork 7 round 1 zig 0.5 OTHER tri 1608 edge 1.100 turn 65 min 0.777 off 1e-12 blend-too-wide join:fail join-unresolved 31.48@3.86,-0.44,6.13|blend-too-wide 2.72@-1.12,-2.35,1.07
+R fork 7 round 1 kept 0.35 OTHER tri 2766 edge 0.770 turn 53 min 0.389 off 1e-12 blend-too-wide join:fail join-unresolved 30.53@3.83,-0.08,6.30|blend-too-wide 3.01@-1.02,2.58,0.28
+R fork 7 round 1 zig 0.35 CREASE tri 2750 edge 0.770 turn 62 min 0.559 off 1e-12 blend-too-wide said 11.5 facets 13.8 exact 16.5 length 0.732
+R fork 7 round 1 kept 0.25 CREASE tri 3512 edge 0.550 turn 37 min 0.276 off 1e-12 blend-too-wide said 18.6 facets 29.2 exact 23.8 length 0.433
+R fork 7 round 1 zig 0.25 OTHER tri 3480 edge 0.550 turn 46 min 0.412 off 1e-12 blend-too-wide join:fail join-unresolved 26.51@3.53,-0.85,5.81|blend-too-wide 3.00@-1.21,-2.31,0.75
+R fork 7 round 1 kept 0.17 OTHER tri 5400 edge 0.374 turn 30 min 0.187 off 1e-12 blend-too-wide join:fail join-unresolved 13.89@3.17,-0.12,6.34|blend-too-wide 3.12@-1.14,2.53,-0.18
+R fork 7 round 1 zig 0.17 OTHER tri 5324 edge 0.374 turn 34 min 0.251 off 1e-12 blend-too-wide join:fail join-unresolved 15.69@3.53,-0.25,6.12|blend-too-wide 3.09@-1.25,-2.30,0.40
+R fork 7 round 1 kept 0.12 OTHER tri 8630 edge 0.264 turn 26 min 0.097 off 1e-12 blend-too-wide join:fail join-unresolved 7.73@2.97,0.14,6.67|blend-too-wide 3.13@-1.31,-2.27,0.17
+R fork 7 round 1 zig 0.12 OTHER tri 8566 edge 0.264 turn 28 min 0.175 off 1e-12 blend-too-wide join:fail join-unresolved 7.02@3.95,-0.79,6.03|blend-too-wide 3.05@-1.31,-2.27,0.17

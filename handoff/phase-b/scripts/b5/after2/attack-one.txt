@@ -1,0 +1,4 @@
+{"name":"one petal R2P4","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":19298,"cross":0,"who":[],"gap":0.0594,"base":0,"baseBare":0,"r0":11.0679,"r1":11.0679,"growth":0,"withRelief":0,"checker":true,"pairs":0,"failed":[]}
+{"name":"one petal R2P4","o":0.4,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":5632,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":32.4601,"r1":32.4601,"growth":0,"withRelief":0,"checker":true,"pairs":0,"failed":[]}
+{"name":"one ring R1 front","o":0,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":18901,"cross":0,"who":[],"gap":0.0595,"base":0,"baseBare":0,"r0":11.0679,"r1":11.2314,"growth":1.48,"withRelief":1.48,"checker":true,"pairs":0,"failed":[]}
+{"name":"one ring R1 front","o":0.4,"status":"ok","codes":[],"bare":"ok","clearance":0.06,"ms":4395,"cross":0,"who":[],"gap":0.0603,"base":0,"baseBare":0,"r0":32.4601,"r1":32.4601,"growth":0,"withRelief":0,"checker":true,"pairs":0,"failed":[]}

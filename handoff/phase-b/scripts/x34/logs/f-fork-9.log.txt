@@ -1,0 +1,3 @@
+# fork 9 cubic f/r 0.45 R/r 1.96 lean 42 declared 2.20; exact normal turns 7.017,2.398,0.242,0.024 deg over .03,.01,.001,.0001 f; least bend radius 0.24 f; smooth
+# fork 10 cubic f/r 0.65 R/r 1.26 lean 89 declared 2.20; exact normal turns 2.347,0.781,0.078,0.008 deg over .03,.01,.001,.0001 f; least bend radius 0.73 f; smooth
+# fork 11 cubic f/r 1 R/r 1.93 lean 77 declared 2.20; exact normal turns 3.061,1.027,0.102,0.010 deg over .03,.01,.001,.0001 f; least bend radius 0.56 f; smooth

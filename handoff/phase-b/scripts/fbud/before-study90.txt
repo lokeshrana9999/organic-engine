@@ -1,0 +1,9 @@
+study90 opening 0.9 solver ok bare: own mesh 0 gap 0.0603 checker true
+study90 project mesh, edge 0.9 true 0 
+study90 project mesh, edge 0.6 true 0 
+study90 project mesh, edge 0.45 true 0 
+study90 project mesh, edge 0.3 true 0 
+study90 project mesh, edge 0.22 true 0 
+study90 own mesh 60 110 crossings 0 gap 0.0255  
+study90 own mesh 120 220 crossings 0 gap 0.0254  
+study90 own mesh 200 400 crossings 0 gap 0.0251  

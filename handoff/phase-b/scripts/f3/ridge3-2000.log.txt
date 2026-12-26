@@ -1,0 +1,10 @@
+{
+  'numerical-failure:clip-between-stations': 32,
+  'infeasible:overstretched': 80,
+  ok: 87,
+  'infeasible:support-clip': 11,
+  'unverified:check-incomplete': 13,
+  'infeasible:margin-clip': 24,
+  'infeasible:bend-too-tight': 2,
+  'infeasible:margin-blocked': 1
+} { ok: 87, over: 0, worst: 0 }

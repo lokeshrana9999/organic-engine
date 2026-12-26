@@ -1,0 +1,27 @@
+ring 0.3 high 1.5 wide at 0.5: obstacle wrong 10/400 by up to NaN | leaf ok solver -0.0029 skin -0.0000 back,0.5,0.3234 checker 
+ring 0.3 high 1.5 wide at 0.515: obstacle wrong 6/400 by up to NaN | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 0.3 high 1.5 wide at 0.53: obstacle wrong 5/400 by up to NaN | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 0.3 high 3 wide at 0.5: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 0.3 high 3 wide at 0.515: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:overstretched solver -0.1300 skin undefined  checker 
+ring 0.3 high 3 wide at 0.53: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 0.3 high 6 wide at 0.5: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:margin-blocked solver -0.0029 skin undefined  checker 
+ring 0.3 high 6 wide at 0.515: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 0.3 high 6 wide at 0.53: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 1 high 1.5 wide at 0.5: obstacle wrong 76/400 by up to NaN | leaf infeasible:root-inside-support solver undefined skin undefined  checker 
+ring 1 high 1.5 wide at 0.515: obstacle wrong 77/400 by up to NaN | leaf infeasible:overstretched solver -0.0218 skin undefined  checker 
+ring 1 high 1.5 wide at 0.53: obstacle wrong 73/400 by up to NaN | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 1 high 3 wide at 0.5: obstacle wrong 13/400 by up to 0.167 | leaf infeasible:root-inside-support solver undefined skin undefined  checker 
+ring 1 high 3 wide at 0.515: obstacle wrong 13/400 by up to 0.167 | leaf infeasible:overstretched solver -0.2677 skin undefined  checker 
+ring 1 high 3 wide at 0.53: obstacle wrong 9/400 by up to 0.140 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 1 high 6 wide at 0.5: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:overstretched solver -0.0028 skin undefined  checker 
+ring 1 high 6 wide at 0.515: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:no-tangent-route solver undefined skin undefined  checker 
+ring 1 high 6 wide at 0.53: obstacle wrong 0/400 by up to 0.000 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 2 high 1.5 wide at 0.5: obstacle wrong 176/400 by up to 1.437 | leaf infeasible:root-inside-support solver undefined skin undefined  checker 
+ring 2 high 1.5 wide at 0.515: obstacle wrong 182/400 by up to 1.437 | leaf infeasible:overstretched solver -1.0431 skin undefined  checker 
+ring 2 high 1.5 wide at 0.53: obstacle wrong 139/400 by up to 2.521 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 2 high 3 wide at 0.5: obstacle wrong 55/400 by up to NaN | leaf infeasible:root-inside-support solver undefined skin undefined  checker 
+ring 2 high 3 wide at 0.515: obstacle wrong 60/400 by up to 0.722 | leaf infeasible:overstretched solver -0.5850 skin undefined  checker 
+ring 2 high 3 wide at 0.53: obstacle wrong 55/400 by up to 0.722 | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 
+ring 2 high 6 wide at 0.5: obstacle wrong 6/400 by up to NaN | leaf infeasible:root-inside-support solver undefined skin undefined  checker 
+ring 2 high 6 wide at 0.515: obstacle wrong 6/400 by up to NaN | leaf infeasible:root-inside-support solver undefined skin undefined  checker 
+ring 2 high 6 wide at 0.53: obstacle wrong 6/400 by up to NaN | leaf infeasible:overstretched solver -0.0029 skin undefined  checker 

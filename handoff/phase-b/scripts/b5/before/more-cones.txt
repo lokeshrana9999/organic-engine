@@ -1,0 +1,8 @@
+cones1 @0.22 told edge 0.6 ok false 0 fold:fail:turned-triangle:R2P0
+cones1 @0.22 bare shape edge 0.6 ok false 4998 self-crossing:fail:self-crossing:R1P0+R1P1 penetration:fail:undeclared-contact:R0P0+R0P1
+cones1 @0.22 told edge 0.45 ok false -1 relief-folds
+cones1 @0.22 bare shape edge 0.45 ok false 7584 self-crossing:fail:self-crossing:R1P0+R1P1 penetration:fail:undeclared-contact:R0P0+R0P1
+cones1 @0.22 told edge 0.3 ok false -1 relief-folds
+cones1 @0.22 bare shape edge 0.3 ok false 12278 self-crossing:fail:self-crossing:R1P0+R1P1 penetration:fail:undeclared-contact:R0P0+R0P1
+cones1 @0.22 told edge 0.2 ok false -1 relief-folds
+cones1 @0.22 bare shape edge 0.2 ok false 18428 self-crossing:fail:self-crossing:R1P0+R1P1 penetration:fail:undeclared-contact:R0P0+R0P1

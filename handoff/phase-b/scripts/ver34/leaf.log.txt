@@ -1,0 +1,47 @@
+study leaf (ok) wrap 120 radius 14 thick 0.6 sides 128 pressed 0: VALID resting(2.13e-3) 
+study leaf (ok) wrap 120 radius 14 thick 0.6 sides 128 pressed 0.01: VALID resting(1.21e-2) 
+study leaf (ok) wrap 120 radius 14 thick 0.6 sides 128 pressed 0.03: refused fault(3.21e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 120 radius 14 thick 0.6 sides 128 pressed 0.05: refused fault(5.21e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 120 radius 14 thick 0.6 sides 128 pressed 0.1: refused fault(1.02e-1) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 60 radius 14 thick 0.6 sides 128 pressed 0: VALID resting(1.73e-3) 
+study leaf (ok) wrap 60 radius 14 thick 0.6 sides 128 pressed 0.01: VALID resting(1.21e-2) 
+study leaf (ok) wrap 60 radius 14 thick 0.6 sides 128 pressed 0.03: refused fault(3.21e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 60 radius 14 thick 0.6 sides 128 pressed 0.05: refused fault(5.21e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 60 radius 14 thick 0.6 sides 128 pressed 0.1: refused fault(1.02e-1) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 200 radius 14 thick 0.6 sides 200 pressed 0: refused unresolved(1.96e-3) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+study leaf (ok) wrap 200 radius 14 thick 0.6 sides 200 pressed 0.01: VALID resting(1.21e-2) 
+study leaf (ok) wrap 200 radius 14 thick 0.6 sides 200 pressed 0.03: refused fault(3.21e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 200 radius 14 thick 0.6 sides 200 pressed 0.05: refused fault(5.21e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 200 radius 14 thick 0.6 sides 200 pressed 0.1: refused fault(1.02e-1) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 120 radius 10 thick 0.4 sides 128 pressed 0: VALID resting(2.76e-3) 
+study leaf (ok) wrap 120 radius 10 thick 0.4 sides 128 pressed 0.01: VALID resting(1.29e-2) 
+study leaf (ok) wrap 120 radius 10 thick 0.4 sides 128 pressed 0.03: refused fault(3.29e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 120 radius 10 thick 0.4 sides 128 pressed 0.05: refused fault(5.29e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 120 radius 10 thick 0.4 sides 128 pressed 0.1: refused fault(1.03e-1) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 90 radius 25 thick 0.8 sides 256 pressed 0: VALID resting(1.07e-3) 
+study leaf (ok) wrap 90 radius 25 thick 0.8 sides 256 pressed 0.01: VALID resting(1.12e-2) 
+study leaf (ok) wrap 90 radius 25 thick 0.8 sides 256 pressed 0.03: refused fault(3.12e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 90 radius 25 thick 0.8 sides 256 pressed 0.05: refused fault(5.12e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 90 radius 25 thick 0.8 sides 256 pressed 0.1: refused fault(1.01e-1) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 150 radius 14 thick 0.3 sides 200 pressed 0: VALID resting(1.98e-3) 
+study leaf (ok) wrap 150 radius 14 thick 0.3 sides 200 pressed 0.01: VALID resting(1.22e-2) 
+study leaf (ok) wrap 150 radius 14 thick 0.3 sides 200 pressed 0.03: refused fault(3.22e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 150 radius 14 thick 0.3 sides 200 pressed 0.05: refused fault(5.22e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+study leaf (ok) wrap 150 radius 14 thick 0.3 sides 200 pressed 0.1: refused fault(1.02e-1) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+my leaf R 8 wrap 90 thick 0.3, planted overlap at most -0.005: VALID apart(0.00e+0) 
+my leaf R 8 wrap 90 thick 0.3, planted overlap at most 0.01: VALID resting(9.83e-3) 
+my leaf R 8 wrap 90 thick 0.3, planted overlap at most 0.05: refused fault(4.98e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+my leaf R 8 wrap 90 thick 0.3, planted overlap at most 0.12: refused fault(1.20e-1) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+my leaf R 20 wrap 140 thick 0.5, planted overlap at most -0.005: VALID apart(0.00e+0) 
+my leaf R 20 wrap 140 thick 0.5, planted overlap at most 0.01: VALID resting(1.00e-2) 
+my leaf R 20 wrap 140 thick 0.5, planted overlap at most 0.05: refused fault(5.00e-2) self-crossing:fail:self-crossing+self-touching penetration:fail:penetration
+my leaf R 20 wrap 140 thick 0.5, planted overlap at most 0.12: refused fault(1.20e-1) self-crossing:fail:self-crossing+self-touching penetration:fail:penetration
+my leaf R 3 wrap 60 thick 0.1, planted overlap at most -0.005: VALID apart(0.00e+0) 
+my leaf R 3 wrap 60 thick 0.1, planted overlap at most 0.01: VALID resting(1.00e-2) 
+my leaf R 3 wrap 60 thick 0.1, planted overlap at most 0.05: refused fault(5.00e-2) self-crossing:fail:self-crossing+self-touching penetration:fail:penetration
+my leaf R 3 wrap 60 thick 0.1, planted overlap at most 0.12: refused fault(1.20e-1) penetration:fail:swallowed+penetration
+my leaf R 12 wrap 200 thick 0.05, planted overlap at most -0.005: VALID apart(0.00e+0) 
+my leaf R 12 wrap 200 thick 0.05, planted overlap at most 0.01: refused unresolved(1.00e-2) self-crossing:unresolved:crossing-unresolved penetration:unresolved:contact-unresolved
+my leaf R 12 wrap 200 thick 0.05, planted overlap at most 0.05: refused fault(4.99e-2) self-crossing:fail:self-touching+self-crossing penetration:fail:penetration
+my leaf R 12 wrap 200 thick 0.05, planted overlap at most 0.12: refused fault(1.20e-1) penetration:fail:swallowed+penetration
+study leaves resting 5/6; 0.05 mm planted refused 10/10

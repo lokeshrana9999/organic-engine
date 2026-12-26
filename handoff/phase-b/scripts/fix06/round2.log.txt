@@ -1,0 +1,52 @@
+  case 67: ok/ -> ok/ off 2.624e-5; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  engine tube, case 67: ok  off 2.624e-5
+  case 257: ok/ -> numerical-failure/clip-between-stations off Infinity; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  engine tube, case 257: numerical-failure Between its stations the left margin cuts at least 0.021 mm into 'branch' near 55.5 mm. off Infinity
+  case 312: ok/ -> ok/ off 1.291e-2; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  engine tube, case 312: ok  off 1.291e-2
+  case 577: ok/ -> ok/ off 7.754e-6; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  engine tube, case 577: ok  off 7.754e-6
+  case 591: ok/ -> ok/ off 1.580e-5; the study's own answer jumps by over 1e-6 when its branch moves 1e-9 mm
+  engine tube, case 591: ok  off 1.580e-5
+
+plain cylinders: 700 drawn, study ok 462; over 1e-6: 5 (1 without a shape), worst 1.291e-2
+  contract-only obstacle, no axis: over 1e-6 5 of 462 (1 without a shape), worst 1.291e-2 mm
+  engine tube through carrierObstacle: over 5 of 462 (1 without a shape), worst 1.291e-2
+  461 x ok/ -> ok/
+  90 x unverified/mesh-too-coarse -> unverified/lattice-too-coarse
+  74 x infeasible/unsupported-bend -> infeasible/overstretched
+  33 x infeasible/length-shortage -> infeasible/length-shortage
+  19 x infeasible/bend-too-tight -> infeasible/bend-too-tight
+  10 x unverified/mesh-too-coarse -> numerical-failure/clip-between-stations
+  7 x infeasible/self-crossing -> infeasible/self-crossing
+  5 x infeasible/branch-clip -> infeasible/support-clip
+  1 x ok/ -> numerical-failure/clip-between-stations
+  case 46: ok/ -> ok/ off 1.846e-2; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  case 312: ok/ -> numerical-failure/clip-between-stations off Infinity; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  case 371: ok/ -> ok/ off 1.612e-2; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  case 426: ok/ -> ok/ off 1.733e-2; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+  case 623: ok/ -> numerical-failure/clip-between-stations off Infinity; the study's own answer jumps by over 1e-6 when its branch moves more than 1e-7 mm
+
+tapered and bent: 700 drawn, study ok 408; over 1e-6: 5 (2 without a shape), worst 1.846e-2
+  contract-only obstacle, no axis: over 1e-6 408 of 408 (4 without a shape), worst 2.101e+0 mm
+  402 x ok/ -> ok/
+  98 x infeasible/unsupported-bend -> infeasible/overstretched
+  86 x unverified/mesh-too-coarse -> unverified/lattice-too-coarse
+  32 x infeasible/length-shortage -> infeasible/length-shortage
+  21 x infeasible/unsupported-bend -> infeasible/unsupported-bend
+  18 x infeasible/bend-too-tight -> infeasible/bend-too-tight
+  12 x unverified/mesh-too-coarse -> numerical-failure/clip-between-stations
+  7 x infeasible/route-leaves-branch -> unverified/check-incomplete
+  4 x ok/ -> unverified/check-incomplete
+  3 x infeasible/self-crossing -> infeasible/self-crossing
+  3 x infeasible/route-leaves-branch -> ok/
+  3 x infeasible/branch-clip -> infeasible/support-clip
+  2 x infeasible/route-leaves-branch -> numerical-failure/clip-between-stations
+  2 x ok/ -> numerical-failure/clip-between-stations
+  2 x infeasible/route-leaves-branch -> infeasible/overstretched
+  1 x unverified/mesh-too-coarse -> infeasible/overstretched
+  1 x numerical-failure/approach-not-converged -> infeasible/length-shortage
+  1 x infeasible/route-leaves-branch -> infeasible/support-clip
+  1 x numerical-failure/approach-not-converged -> infeasible/unsupported-bend
+  1 x infeasible/unsupported-bend -> unverified/lattice-too-coarse
+exit 0
