@@ -141,6 +141,15 @@ export class Project {
     return sum;
   }
 
+  /** The versions of the current branch, newest first: what can be redone, the head, and everything behind it. */
+  versions(limit = 200): { id: string; step: number; at: string; by: string; ops: unknown[]; verdict: Verdict; place: 'ahead' | 'head' | 'behind'; saves: string[] }[] {
+    const refs = this.refs(), b = refs.branches[refs.current], ahead = b.redo.filter((id) => this.has(id)).map((id) => this.revision(id));
+    return [...ahead, ...this.line(b.head, limit)].map((r) => ({
+      id: r.id, step: r.step, at: r.at, by: r.by, ops: r.ops, verdict: this.verdict(r.id), place: r.id === b.head ? 'head' as const : ahead.includes(r) ? 'ahead' as const : 'behind' as const,
+      saves: Object.entries(refs.saves).filter(([, id]) => id === r.id).map(([name]) => name),
+    }));
+  }
+
   // ---- changing
 
   private log(entry: Omit<LogEntry, 'at'>): void { appendLine(join(this.folder, 'log.jsonl'), { at: new Date().toISOString(), ...entry }); }

@@ -1,0 +1,124 @@
+// The engine as an agent meets it: a real client, over standard input and output.
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { chromium, type Browser } from 'playwright-core';
+
+const out = mkdtempSync(join(tmpdir(), 'organic-mcp-')), app = join(import.meta.dirname, '../..'), client = new Client({ name: 'test', version: '1' });
+let browser: Browser;
+type Answer = Record<string, any> & { isError: boolean; picture?: Buffer };
+const call = async (name: string, args: object = {}): Promise<Answer> => {
+  const { content, isError, structuredContent } = await client.callTool({ name, arguments: args as Record<string, unknown> }, { timeout: 120_000 }), [text, image] = content as { type: string; text?: string; data?: string }[];
+  assert.equal(structuredContent, undefined);
+  assert.ok(text.text!.length <= 11_000);
+  return { ...JSON.parse(text.text!), isError: !!isError, ...(image ? { picture: Buffer.from(image.data!, 'base64') } : {}) };
+};
+const start = async (name: string): Promise<Answer> => call('open_project', { outputFolder: out, name });
+const files = (): string[] => readdirSync(app, { recursive: true, encoding: 'utf8' }).filter((f) => !/^(node_modules|\.git|Engine-Study|captures)/.test(f)).sort();
+const inApp = files();
+
+before(async () => {
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(app, 'src/mcp/main.ts')], cwd: out }));
+  browser = await chromium.launch({ executablePath: process.env.ORGANIC_BROWSER ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+});
+after(async () => { await browser.close(); await client.close(); rmSync(out, { recursive: true, force: true }); });
+
+const STEM = { op: 'add', part: 'stem', spec: { type: 'stem', length: 60, radius: 3 } }, LEAF = { op: 'add', part: 'leaf', spec: { type: 'leaf', on: { part: 'stem', at: 0.5 }, length: 30, width: 10 } };
+
+test('the tools explain themselves', async () => {
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'describe', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'validate']);
+  for (const topic of (await call('describe')).topics) assert.ok(!(await call('describe', { topic })).isError, topic);
+});
+
+test('without a folder outside the engine nothing is stored', async () => {
+  assert.equal((await call('open_project', { name: 'rose' })).error, 'no-folder');
+  assert.equal((await call('open_project', { name: 'rose', outputFolder: join(app, 'out') })).error, 'inside-the-engine');
+  assert.ok(!existsSync(join(app, 'out')));
+});
+
+test('an agent builds, changes one leaf, is refused, undoes and measures', async () => {
+  const { asset, head } = await start('first');
+  const made = await call('apply_edit', { asset, baseRevision: head, ops: [STEM, LEAF, { op: 'copy', part: 'leaf', to: 'leaf2', set: { 'on.at': 0.75, 'on.around': 180 } }], key: 'a' });
+  assert.equal(made.validity, 'valid', JSON.stringify(made.failing));
+  assert.equal((await call('apply_edit', { asset, baseRevision: head, ops: [STEM], key: 'a' })).status, 'already-done');
+
+  const longer = await call('apply_edit', { asset, baseRevision: made.revision, ops: [{ op: 'set', path: 'parts.leaf.length', value: 40 }] });
+  assert.equal(longer.validity, 'valid');
+  assert.deepEqual(Object.keys(longer.movedMm), ['leaf']);
+  assert.deepEqual(longer.unmoved.sort(), ['leaf2', 'stem']);
+
+  const no = await call('apply_edit', { asset, baseRevision: longer.revision, ops: [{ op: 'set', path: 'look', value: 0.4 }, { op: 'set', path: 'parts.leaf2.thickness', value: 9 }] });
+  assert.ok(no.isError);
+  assert.equal(no.status, 'rejected');
+  assert.equal(no.issues[0].operation, 1);
+  assert.ok(no.issues[0].parts.includes('leaf2') && no.issues[0].message && typeof no.issues[0].limit === 'number', JSON.stringify(no.issues));
+  assert.equal(no.lastValid, longer.revision);
+  assert.equal((await call('apply_edit', { asset, baseRevision: made.revision, ops: [STEM] })).issues[0].code, 'stale-base');
+
+  const { answers } = await call('measure', { asset, questions: [{ ask: 'distance', a: 'leaf', b: 'leaf2' }, { ask: 'thickness', part: 'leaf' }, { ask: 'place', part: 'stem', at: 0.5 }, { ask: 'distance', a: 'leaf', b: 'nothing' }] });
+  assert.ok(answers[0].mm > 1 && !answers[0].joined);
+  assert.ok(answers[1].middleMm > 0.3 && answers[1].middleMm < 0.8, JSON.stringify(answers[1]));
+  assert.ok(Math.abs(answers[2].acrossMm - 6) < 0.3, JSON.stringify(answers[2]));
+  assert.match(answers[3].error, /no part 'nothing'/);
+  const { cuts } = await call('section', { asset, part: 'stem', at: 0.2 });
+  assert.equal(cuts.length, 1);
+  assert.ok(cuts[0].closed && Math.abs(cuts[0].areaMm2 - Math.PI * 9) < 0.5, JSON.stringify(cuts));
+
+  assert.equal((await call('checkout', { asset, action: 'undo' })).head, made.revision);
+  assert.deepEqual((await call('history', { asset, from: made.revision, to: longer.revision })).changed, { leaf: { length: { from: 30, to: 40 } } });
+});
+
+test('a script goes through the same checker, and cannot call its own work valid', async () => {
+  const { asset, head } = await start('script');
+  const made = await call('run_script', { asset, baseRevision: head, code: "add('stem', { type: 'stem', length: 80, radius: 3 }); for (let i = 0; i < 2; i++) add(`leaf${i}`, { type: 'leaf', on: { part: 'stem', at: 0.4 + 0.3 * i, around: 137 * i }, length: 25, width: 9 });", check: false });
+  assert.equal(made.validity, 'unchecked');
+  assert.equal(made.lastValid, null);
+  assert.equal((await call('validate', { asset })).validity, 'valid');
+  const crossed = await call('run_script', { asset, baseRevision: made.revision, code: "add('rod', { type: 'stem', base: { position: [-20, 0, 20], direction: [1, 0, 0] }, length: 40 });" });
+  assert.equal(crossed.validity, 'invalid');
+  assert.equal(crossed.lastValid, made.revision);
+  assert.ok(crossed.failing[0].issues[0].parts.includes('rod'));
+});
+
+test('the viewer follows new revisions without a reload, and pictures come from its scene', async () => {
+  const { asset, head, viewer } = await start('seen'), page = await browser.newPage(), wrong: string[] = [];
+  page.on('pageerror', (e) => wrong.push(String(e)));
+  await page.goto(viewer);
+  await page.evaluate(() => { (window as any).sameLoad = true; });
+  const facts = (text: RegExp): Promise<unknown> => page.waitForFunction((t) => new RegExp(t).test(document.body.innerText), text.source, { timeout: 30_000 });
+  const a = await call('apply_edit', { asset, baseRevision: head, ops: [STEM] });
+  await facts(/Checked and valid[^]*Version 1,/);
+  const bad = await call('apply_edit', { asset, baseRevision: a.revision, ops: [{ op: 'add', part: 'rod', spec: { type: 'stem', base: { position: [-20, 0, 20], direction: [1, 0, 0] }, length: 40 } }] });
+  assert.equal(bad.validity, 'invalid');
+  await facts(/last valid one is shown/);
+  assert.match(await page.locator('#facts').innerText(), /^Version 1,/);
+  await page.click('#undo');
+  await page.waitForFunction(() => (document.getElementById('message') as HTMLElement).hidden);
+  assert.equal((await call('history', { asset })).head, a.revision);
+
+  await page.click('#pin');
+  await page.locator('#canvas').click();
+  await page.fill('#ask-text', 'Thicker here, please');
+  await page.click('dialog .main');
+  await facts(/Thicker here/);
+  const [note] = (await call('human_notes', { asset })).notes;
+  assert.equal(note.part, 'stem');
+  assert.equal((await call('human_notes', { asset, resolve: note.id, answer: 'made it 4 mm' })).notes.length, 0);
+  assert.equal(await page.evaluate(() => (window as any).sameLoad), true);
+  assert.deepEqual(wrong, []);
+
+  const shot = await call('render', { asset, compare: head, views: [{ name: 'front' }], width: 600, height: 400 });
+  assert.equal(shot.picture!.subarray(1, 4).toString(), 'PNG');
+  assert.equal(shot.picture!.readUInt32BE(16), 600);
+  assert.ok(existsSync(shot.file) && shot.file.startsWith(asset));
+  // Another page of the same browser gets nothing.
+  assert.equal((await fetch(`${viewer.replace('/a/', '/api/')}/state`, { headers: { origin: 'http://elsewhere.example' } })).status, 403);
+  await page.close();
+});
+
+test('nothing was written into the engine', () => { assert.deepEqual(files(), inApp); });

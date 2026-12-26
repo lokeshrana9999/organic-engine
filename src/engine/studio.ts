@@ -1,0 +1,119 @@
+// What the agent tools and the viewer have in common: an asset's history, the jobs on it, and the checker's verdicts.
+import type { CheckReport, Issue, Vec3 } from '../contract/types.ts';
+import { Pool, FIVE_MINUTES } from '../jobs/pool.ts';
+import type { Question, Tasks } from '../jobs/tasks.ts';
+import type { Recipe } from '../recipe/index.ts';
+import { runScript } from '../script/run.ts';
+import { compareRecipes, Project, type Revision, type Verdict } from '../store/index.ts';
+import { applyOps, blame, EditError, type Op } from './edits.ts';
+import { movement, type Summary } from './numbers.ts';
+
+/** Failed tries in a row after which an agent should stop and report (D20): the first one and five repairs. */
+const TRIES = 6;
+/** Below this a part counts as not moved (D31). */
+const UNMOVED = 1e-6;
+
+export interface EditRequest { base: string; ops?: Op[]; script?: string; dryRun?: boolean; key?: string; check?: boolean; by?: string; seconds?: number }
+export interface Failure { status: 'rejected'; base: string; lastValid: string | null; issues: (Issue & { operation?: number })[]; advice?: string; output?: string }
+export interface Success {
+  status: 'committed' | 'dry-run' | 'already-done'; revision?: string; base: string; validity: Verdict; lastValid: string | null;
+  changed: ReturnType<typeof compareRecipes>; movedMm: Record<string, number>; unmoved: string[]; summary: Summary; failing: Verdictless[]; advice?: string; output?: string;
+}
+export type Verdictless = { check: string; outcome: string; issues: Issue[] };
+
+/** What did not pass, short enough to read. */
+export const failing = (report: Pick<CheckReport, 'items'> | undefined, most = 5): Verdictless[] =>
+  (report?.items ?? []).filter((i) => i.outcome === 'fail' || i.outcome === 'unresolved').map((i) => ({ check: i.name, outcome: i.outcome, issues: i.issues.slice(0, most).map(({ witnesses: _, ...issue }) => issue) }));
+
+const isRefused = <T extends object>(x: T): x is Extract<T, { issues: Issue[] }> => 'issues' in x;
+
+export class Studio {
+  readonly pool: Pool;
+  constructor(pool = new Pool()) { this.pool = pool; }
+
+  /** Builds a recipe and leaves its mesh in the asset's cache. */
+  build(p: Project, recipe: Recipe, limit = FIVE_MINUTES): Promise<ReturnType<Tasks['build']>> { return this.pool.run('build', { recipe, file: p.cached(recipe, 'mesh') }, { limit }); }
+
+  async apply(p: Project, request: EditRequest): Promise<Success | Failure> {
+    const { base, dryRun, key, check = true, by = 'agent' } = request, limit = (request.seconds ?? 300) * 1000;
+    if (key) {
+      const before = p.answered(key);
+      if (before?.revision) return { ...(await this.describe(p, p.revision(before.revision), p.revision(before.base!), limit)), status: 'already-done' };
+    }
+    const from = p.revision(base);
+    if (!dryRun && p.state().head !== base) return this.refuse(p, request, [{ code: 'stale-base', message: `The asset has moved on: its head is ${p.state().head}, not ${base}.`, parts: [], hint: 'Inspect it again and redo the edit on that revision.' }], false);
+    let ops = request.ops ?? [], output: string | undefined;
+    if (request.script !== undefined) {
+      const ran = await runScript(p.folder, request.script, from.recipe, limit);
+      output = ran.output || undefined;
+      if (!ran.ops) return { ...this.refuse(p, request, [{ code: ran.stopped ? 'script-stopped' : 'script-failed', message: ran.error!, parts: [] }]), output };
+      ops = ran.ops;
+    }
+    let recipe: Recipe;
+    try { recipe = applyOps(from.recipe, ops); } catch (error) {
+      if (!(error instanceof EditError)) throw error;
+      return { ...this.refuse(p, request, [{ ...error.issue, operation: error.index } as Issue]), output };
+    }
+    const empty = !Object.keys(recipe.parts).length, made = empty ? undefined : await this.build(p, recipe, limit);
+    if (made && isRefused(made)) return { ...this.refuse(p, request, made.issues.map((i) => ({ ...i, operation: blame(ops, i) }))), output };
+    if (dryRun) {
+      const report = check && !empty ? await this.pool.run('check', { recipe }, { limit }) : undefined, items = report && !isRefused(report) ? report : undefined;
+      return { status: 'dry-run', base, validity: items ? (items.valid ? 'valid' : items.items.some((i) => i.outcome === 'fail') ? 'invalid' : 'unresolved') : 'unchecked', lastValid: p.state().lastValid, ...(await this.difference(from.recipe, recipe)), summary: made ? made.summary : EMPTY, failing: failing(items), output };
+    }
+    const made2 = p.commit(base, recipe, request.script === undefined ? ops : [{ op: 'script', code: request.script }, ...ops], by, key);
+    if (check && !empty) await this.check(p, made2, limit);
+    return { ...(await this.describe(p, made2, from, limit)), output };
+  }
+
+  private refuse(p: Project, { base, ops, script, dryRun, by }: EditRequest, issues: Issue[], count = true): Failure {
+    if (count && !dryRun) p.reject(base, script === undefined ? ops ?? [] : [{ op: 'script', code: script }], issues, by);
+    return { status: 'rejected', base, lastValid: p.state().lastValid, issues: issues.slice(0, 10).map(({ witnesses: _, ...i }) => i), advice: this.advice(p) };
+  }
+
+  /** After too many failures in a row the agent is told to stop. */
+  private advice(p: Project): string | undefined {
+    let failures = 0;
+    for (const e of p.history(200).reverse()) {
+      if (e.what === 'valid') break;
+      if (e.what === 'rejected' || e.what === 'invalid' || e.what === 'unresolved') failures++;
+    }
+    return failures >= TRIES ? `${failures} tries in a row have failed. Stop here, go back to the last valid revision with checkout, and tell the person what does not work and why.` : undefined;
+  }
+
+  /** Has the separate checker judge a revision and records what it says. Nothing else can make a revision valid. */
+  async check(p: Project, revision: Revision, limit = FIVE_MINUTES): Promise<Verdict> {
+    const known = p.verdict(revision.id);
+    if (known !== 'unchecked') return known;
+    const report = await this.pool.run('check', { recipe: revision.recipe }, { limit });
+    if (isRefused(report)) throw new Error(`The recipe no longer builds: ${report.issues[0]?.message}`);
+    return p.attest(revision.id, report).verdict;
+  }
+
+  private async difference(a: Recipe, b: Recipe): Promise<Pick<Success, 'changed' | 'movedMm' | 'unmoved'>> {
+    const [x, y] = await Promise.all([a, b].map((recipe) => this.pool.run('shapes', { recipe }))), changed = compareRecipes(a, b);
+    if (isRefused(x) || isRefused(y)) return { changed, movedMm: {}, unmoved: [] };
+    const all = movement(x.places, y.places), moved = Object.entries(all).filter(([, d]) => d > UNMOVED);
+    return { changed, movedMm: Object.fromEntries(moved.map(([n, d]) => [n, Number(d.toPrecision(3))])), unmoved: Object.keys(all).filter((n) => all[n] <= UNMOVED) };
+  }
+
+  private async describe(p: Project, r: Revision, from: Revision, limit: number): Promise<Success> {
+    const { lastValid } = p.state(), report = p.report(r.id), made = Object.keys(r.recipe.parts).length ? await this.build(p, r.recipe, limit) : undefined;
+    return {
+      status: 'committed', revision: r.id, base: from.id, validity: p.verdict(r.id), lastValid, ...(await this.difference(from.recipe, r.recipe)),
+      summary: made && !isRefused(made) ? made.summary : EMPTY, failing: failing(report?.report as CheckReport | undefined), advice: this.advice(p),
+    };
+  }
+
+  async summary(p: Project, r: Revision): Promise<Summary> {
+    if (!Object.keys(r.recipe.parts).length) return EMPTY;
+    const made = await this.build(p, r.recipe);
+    if (isRefused(made)) throw new Error(made.issues[0].message);
+    return made.summary;
+  }
+
+  measure(r: Revision, questions: Question[]): Promise<ReturnType<Tasks['measure']>> { return this.pool.run('measure', { recipe: r.recipe, questions }); }
+  section(r: Revision, cut: { point?: Vec3; normal?: Vec3; part?: string; at?: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut }); }
+  close(): Promise<void> { return this.pool.close(); }
+}
+
+const EMPTY: Summary = { vertices: 0, triangles: 0, edgeMm: 0, min: [0, 0, 0], max: [0, 0, 0], parts: {}, volumesMm3: {}, notes: [] };

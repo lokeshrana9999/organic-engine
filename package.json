@@ -11,6 +11,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
+    "view": "node src/view/main.ts",
+    "mcp": "node src/mcp/main.ts",
     "vendor": "node tools/vendor-study.mjs",
     "vendor:check": "node tools/vendor-study.mjs --check"
   },

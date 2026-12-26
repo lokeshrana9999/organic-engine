@@ -30,7 +30,7 @@ export class Pool {
     this.busy++;
     const end = (keep: boolean): void => {
       clearTimeout(timer);
-      mine.removeAllListeners();
+      mine.off('message', answered).off('error', broken).off('exit', left);
       job.signal?.removeEventListener('abort', dropped);
       this.busy--;
       if (keep) this.idle.push(mine); else { this.all.delete(mine); mine.on('error', () => {}); void mine.terminate(); }
@@ -39,11 +39,12 @@ export class Pool {
     const dropped = (): void => { end(false); job.failed(new JobStopped('No longer needed.')); };
     const timer = setTimeout(() => { end(false); job.failed(new JobStopped(`The job was stopped after ${Math.round(job.limit / 1000)} s.`)); }, job.limit);
     job.signal?.addEventListener('abort', dropped, { once: true });
-    mine.once('message', ({ value, error }: { value?: unknown; error?: string }) => { end(true); if (error) job.failed(new Error(error)); else job.done(value); });
-    mine.once('error', (error: Error) => { end(false); job.failed(error); });
-    mine.once('exit', (code) => { end(false); job.failed(new Error(`The worker ended with code ${code}.`)); });
+    const answered = ({ value, error }: { value?: unknown; error?: string }): void => { end(true); if (error) job.failed(new Error(error)); else job.done(value); };
+    const broken = (error: Error): void => { end(false); job.failed(error); };
+    const left = (code: number): void => { end(false); job.failed(new Error(`The worker ended with code ${code}.`)); };
+    mine.on('message', answered).on('error', broken).on('exit', left);
     mine.postMessage({ kind: job.kind, input: job.input });
   }
 
-  async close(): Promise<void> { await Promise.all([...this.all].map((w) => { w.removeAllListeners(); return w.terminate(); })); this.all.clear(); this.idle.length = 0; }
+  async close(): Promise<void> { await Promise.all([...this.all].map((w) => w.terminate())); this.all.clear(); this.idle.length = 0; }
 }
