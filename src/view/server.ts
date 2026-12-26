@@ -197,7 +197,7 @@ export class Viewer {
         if (bad) return { why: bad.issues[0]?.message ?? 'The check did not pass.' };
         return got.film ? { key: this.offer(got.film) } : {};
       }
-      case 'judge': return { why: await this.studio.trial(vary(p.resolve(String(given.revision)).recipe, numbers(given.values))) ?? null };
+      case 'judge': return { why: await this.studio.tryVariation(p.resolve(String(given.revision)).recipe, numbers(given.values)) ?? null };
       case 'keep': return { name: this.studio.keepVariation(p, String(given.name ?? '').trim(), p.resolve(String(given.revision)), numbers(given.values), by).name };
       case 'section': return this.studio.section(p.resolve(String(given.revision)), { point: given.point as Vec3, normal: given.normal as Vec3 });
       case 'note': {

@@ -4,13 +4,8 @@ Phases A to D are built. Phase E (steps 13 to 15) is under way on branch `claude
 
 ## open work now, in order
 
-1. **Step 13, clips** (current piece). `src/motion/`, `src/check/bones.ts`, the `clips` tool, the viewer's play controls, and their tests in `test/motion` and `test/mcp`. Finish the tests and commit.
-2. **Speed change, right after step 13 and before step 14.** The owner said yes to it on 2026-12-26.
-   - Patch: `handoff/speed/reviewed-not-merged.patch` (the same file is in the project's shared folder as `speed-study/reviewed-not-merged.patch`). It is not applied yet.
-   - What it does: stops repeating identical calculations while a plant is built, and gives every slider position the mesh spacing of the design instead of searching for it each time.
-   - To do: fit it to the code as it is then (`git apply --3way`); in `src/jobs/tasks.ts` and `src/engine/studio.ts` clips and spacing meet, so pass the spacing to clips on variations too. Type-check and run the whole test suite. Keep it only if everything passes. Then time one full slider test on the finished plant and report the result to the coordinator, failures included.
-   - Known so far: three test plants came out bit-identical with the first half. The second half has had no test run. The 13 minutes for 19 tries on the finished plant are without the patch.
-   - Not wanted now: Rust, CUDA, redoing only the touched joins.
+1. Step 13, clips: done (`src/motion/`, `src/check/bones.ts`, the `clips` tool, play controls in the viewer).
+2. The speed change the owner approved on 2026-12-26: in the engine. Its patch stays in `handoff/speed/` for reference. One full slider test on the finished plant has to be timed and reported.
 3. **Steps 14 and 15**: the four-legged creature with a walk clip and sliders, built by an agent, passed by the checker and by two review subagents (D24). Never show the owner a picture of it.
 4. Fill in deviations and deferred rows, run the whole suite, have the branch reviewed, merge to `main`.
 

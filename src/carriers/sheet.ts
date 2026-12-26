@@ -105,6 +105,8 @@ interface SheetShape {
   stations: readonly number[];
 }
 
+const KEPT = 20000;
+
 class SheetCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
@@ -174,7 +176,21 @@ class SheetCarrier implements Carrier {
     };
   }
 
+  /** Points already worked out: each is asked for several times while a mesh is made. */
+  private readonly seen = new Map<number, Map<number, Middle>>();
+  private kept = 0;
   private middle(s: number, w: number): Middle {
+    let row = this.seen.get(s);
+    const old = row?.get(w);
+    if (old) return old;
+    if (++this.kept > KEPT) { this.seen.clear(); this.kept = 0; row = undefined; }
+    if (!row) this.seen.set(s, row = new Map());
+    const made = this.middleOf(s, w);
+    row.set(w, made);
+    return made;
+  }
+
+  private middleOf(s: number, w: number): Middle {
     const { length: L, spine, curl } = this.shape;
     const { P, T, B, N } = spine.at(s), turn = this.turning(w, w >= 0 ? curl.left : curl.right, s / L);
     const [k, k1] = spine.rates.bend(s), [g, g1] = spine.rates.sway(s), [z, z1] = spine.rates.twist(s);

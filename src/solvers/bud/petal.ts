@@ -27,6 +27,8 @@ const THICKNESS_FILL = 1;
 /** Middle surface at (f, s): f is the share of the half width, + counter-clockwise; n faces the axis. */
 interface Middle { point: Vec3; f: Vec3; s: Vec3; ff: Vec3; fs: Vec3; ss: Vec3; n: Vec3; nf: Vec3; ns: Vec3 }
 
+const KEPT = 20000;
+
 export class PetalCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
@@ -93,7 +95,21 @@ export class PetalCarrier implements Carrier {
     return falloff(c === 2 ? this.edgePlace(u).s : this.pattern.length * v, this.strip, this.fade);
   }
 
+  /** Points already worked out: each is asked for several times while a mesh is made. */
+  private readonly seen = new Map<number, Map<number, Middle>>();
+  private kept = 0;
   private middle(f: number, s: number): Middle {
+    let row = this.seen.get(s);
+    const old = row?.get(f);
+    if (old) return old;
+    if (++this.kept > KEPT) { this.seen.clear(); this.kept = 0; row = undefined; }
+    if (!row) this.seen.set(s, row = new Map());
+    const made = this.middleOf(f, s);
+    row.set(f, made);
+    return made;
+  }
+
+  private middleOf(f: number, s: number): Middle {
     const { share, nodes, across, columns: NC } = this, { w, d, dd } = this.along.at(s);
     const r = new Float64Array(18);
     let m = 0;

@@ -194,11 +194,11 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
     });
     if (corner || passes()) drop(t);
   }
-  const across = new Map<string, number>(), id = (i: number): number => mesh.pointId[mesh.indices[i]], after = (i: number): number => (i % 3 === 2 ? i - 2 : i + 1);
-  for (let i = 0; i < mesh.indices.length; i++) across.set(`${id(i)},${id(after(i))}`, Math.floor(i / 3));
+  const across = new Map<number, number>(), id = (i: number): number => mesh.pointId[mesh.indices[i]], after = (i: number): number => (i % 3 === 2 ? i - 2 : i + 1);
+  for (let i = 0; i < mesh.indices.length; i++) across.set(id(i) * PAIR + id(after(i)), Math.floor(i / 3));
   const open = Array.from(whole.keys()).filter((t) => !whole[t]);
   for (let t = open.pop(); t !== undefined; t = open.pop()) for (let k = 0; k < 3; k++) {
-    const u = across.get(`${id(after(3 * t + k))},${id(3 * t + k)}`);
+    const u = across.get(id(after(3 * t + k)) * PAIR + id(3 * t + k));
     if (u === undefined || !keep[u]) continue;
     drop(u);
     open.push(u);
@@ -215,14 +215,17 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
   }
 }
 
+/** Two point numbers as one: a * PAIR + b. Exact for up to 67 million points. */
+const PAIR = 2 ** 26;
+
 /** Edges of the kept triangles with nothing kept on their other side, as two vertices each. */
 function borderOf(mesh: Mesh, keep: Uint8Array): [number, number][] {
-  const edges = new Map<string, [number, number]>();
+  const edges = new Map<number, [number, number]>();
   for (let i = 0; i < mesh.indices.length; i++) if (keep[Math.floor(i / 3)]) {
     const x = mesh.indices[i], y = mesh.indices[i % 3 === 2 ? i - 2 : i + 1];
-    edges.set(`${mesh.pointId[x]},${mesh.pointId[y]}`, [x, y]);
+    edges.set(mesh.pointId[x] * PAIR + mesh.pointId[y], [x, y]);
   }
-  return [...edges.values()].filter(([x, y]) => !edges.has(`${mesh.pointId[y]},${mesh.pointId[x]}`));
+  return [...edges.values()].filter(([x, y]) => !edges.has(mesh.pointId[y] * PAIR + mesh.pointId[x]));
 }
 
 function holesOf(mesh: Mesh, keep: Uint8Array): number[][] {
@@ -375,12 +378,12 @@ function oneSheet(spots: readonly Spot[][], shape: Shape): number[] {
 
 /** Every edge must have exactly one triangle on each side. */
 function closed(mesh: Mesh): Mesh {
-  const edges = new Set<string>(), at = (i: number): number => mesh.pointId[mesh.indices[i]];
+  const edges = new Set<number>(), at = (i: number): number => mesh.pointId[mesh.indices[i]];
   for (let i = 0; i < mesh.indices.length; i++) {
-    const key = `${at(i)},${at(i % 3 === 2 ? i - 2 : i + 1)}`;
+    const key = at(i) * PAIR + at(i % 3 === 2 ? i - 2 : i + 1);
     if (edges.has(key)) throw new Misfit('the surface would branch');
     edges.add(key);
   }
-  for (const key of edges) if (!edges.has(key.split(',').reverse().join(','))) throw new Misfit('the surface would have a hole');
+  for (const key of edges) if (!edges.has((key % PAIR) * PAIR + Math.floor(key / PAIR))) throw new Misfit('the surface would have a hole');
   return mesh;
 }

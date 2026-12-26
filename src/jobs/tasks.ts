@@ -20,10 +20,10 @@ const KEPT = 3;
 const kept = new Map<string, Built>();
 
 /** The last few plants stay in memory: the check follows the build and needs the same shapes. */
-function built(recipe: Recipe): Built | Refused {
-  const key = recipeHash(shapeOnly(recipe)), known = kept.get(key);
+function built(recipe: Recipe, spacing?: number): Built | Refused {
+  const key = `${recipeHash(shapeOnly(recipe))} ${spacing ?? ''}`, known = kept.get(key);
   if (known) { kept.delete(key); kept.set(key, known); return known; }
-  const got = buildRecipe(recipe);
+  const got = buildRecipe(recipe, spacing);
   if (!got.ok) return { issues: got.issues };
   kept.set(key, got.ok);
   if (kept.size > KEPT) kept.delete(kept.keys().next().value!);
@@ -33,24 +33,24 @@ const refused = (x: object): x is Refused => 'issues' in x;
 
 export const TASKS = {
   /** Builds the mesh and writes it for the viewer. */
-  build({ recipe, file, bytes }: { recipe: Recipe; file?: string; bytes?: boolean }): { summary: Summary; owns: [string, string[]][]; mesh?: Uint8Array } | Refused {
-    const b = built(recipe);
+  build({ recipe, spacing, file, bytes }: { recipe: Recipe; spacing?: number; file?: string; bytes?: boolean }): { summary: Summary; edge: number; owns: [string, string[]][]; mesh?: Uint8Array } | Refused {
+    const b = built(recipe, spacing);
     if (refused(b)) return b;
     if (file) writeWhole(file, packMesh(b.mesh, b.owns));
-    return { summary: summarise(b), owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
+    return { summary: summarise(b), edge: b.edge, owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
   },
   check({ recipe }: { recipe: Recipe }): CheckReport | Refused {
     const b = built(recipe);
     return refused(b) ? b : check(b.subject);
   },
   /** Builds and has the checker judge, in one go: for trying many variations at once. */
-  trial({ recipe }: { recipe: Recipe }): CheckReport | Refused {
-    const b = built(recipe);
+  trial({ recipe, spacing }: { recipe: Recipe; spacing?: number }): CheckReport | Refused {
+    const b = built(recipe, spacing);
     return refused(b) ? b : check(b.subject);
   },
   /** Works out the frames of a clip and has the checker judge every one, and the way from each to the next. */
-  film({ recipe, clip, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
-    const b = built(recipe);
+  film({ recipe, clip, spacing, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; spacing?: number; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
+    const b = built(recipe, spacing);
     if (refused(b)) return b;
     const plan = planRecipe(recipe);
     if (!plan.ok) return { issues: plan.issues };

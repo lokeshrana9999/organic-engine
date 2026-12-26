@@ -12,7 +12,7 @@ const START = {
     '6. sliders publishes controls with which the person can try variations, clips publishes movements they can play. Do both last: a later change of shape has every clip checked again.',
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it a plant gets about 15,000 and a creature 25,000, or more when its joins need them.",
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'example'],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'creature', 'checks', 'example'],
 };
 
 const OPERATIONS = {
@@ -54,6 +54,19 @@ const CLIPS = {
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
 };
 
+const ANIMAL = {
+  what: 'How to build a four-legged creature as one closed surface. Set the kind to creature in open_project.',
+  order: [
+    "Torso: a 'body' lying along +X, such as { type: 'body', base: { position: [-60, 0, 80], direction: [1, 0, 0] }, length: 120, sections: [{ at: 0.12, width: 52, height: 40 }, { at: 0.8, width: 48, height: 46 }] }. Sections shape chest, waist and hips.",
+    "Legs: 'stem' parts on the torso with around: -90 (straight down) and `aside` plus or minus 13 to stand them side by side, angle 90, blend about 0.4, a radius profile such as [[0, 7.5], [0.55, 5], [1, 4.2]], wander 0, and joints for hip, knee and ankle: [{ at: 0.18, soft: 0.3 }, { at: 0.5, soft: 0.22 }, { at: 0.84, soft: 0.14 }]. Joints may bend in the still pose too.",
+    "Neck: a stem on top (around: 90) near the front, with a bend; tail: a stem near the back. Head: a 'body' on the end of the neck (on: { part: 'neck', at: 1 }). Feet: a 'body' on the end of each leg.",
+    'Ears, a muzzle or horns are more bodies, stems or leaves on the head.',
+  ],
+  joins: 'Give every joined limb room: hips about 26 mm apart for a leg of 7.5 mm radius, and nothing joined where a body starts to close at its ends. If two joins are too close, the refusal says how far apart they have to be.',
+  directions: "On a leg that hangs from the torso, a joint's `bend` swings it forward (above 0) or back, `sway` moves it sideways.",
+  walk: "A loop in which each leg runs through the same rows a quarter of the time after the one before, in the order left hind, left front, right hind, right front: hip bend between 16 and -16, knee bend back to about -26 while that leg swings forward and near 0 while it stands. See 'clips'.",
+};
+
 const CHECKS = {
   verdicts: { valid: 'every check passed', invalid: 'a check failed', unresolved: 'a check could not decide; this never counts as valid', unchecked: 'not looked at yet: use validate' },
   checks: {
@@ -88,6 +101,7 @@ export function describe(topic = 'start'): unknown {
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;
     case 'clips': return CLIPS;
+    case 'creature': return ANIMAL;
     case 'checks': return CHECKS;
     case 'example': return EXAMPLE;
     default: return { error: `There is no topic '${topic}'.`, topics: START.topics };

@@ -63,16 +63,20 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
   return issues.length ? { issues } : { ok: { recipe, shapes, carriers }, issues: [] };
 }
 
-export function buildRecipe(raw: unknown): BuildResult {
+/**
+ * `spacing` is the edge length of a design this one is a variation of. Variations keep it, so their meshes look alike and
+ * nothing has to be searched for. Only one that would get too many triangles with it finds its own.
+ */
+export function buildRecipe(raw: unknown, spacing?: number): BuildResult {
   const { ok: plan, issues } = planRecipe(raw);
   if (!plan) return { issues };
   try {
-    return { ok: meshPlan(plan), issues: [] };
+    return { ok: meshPlan(plan, spacing), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
     throw error;
-  }
+  } finally { meshes.clear(); }
 }
 
 // ---------------------------------------------------------------- density
@@ -84,14 +88,18 @@ const NEAR = 0.08;
 /** Vertices a join adds, before one has been made. */
 const PER_JOIN = 1200;
 
-function meshPlan(plan: Plan): Built {
+function meshPlan(plan: Plan, spacing?: number): Built {
   const { recipe, carriers } = plan, { detail } = recipe;
   if (!carriers.size) throw new Refused([{ code: 'no-parts', message: 'The recipe has no parts yet.', parts: [], hint: 'Add a stem first.' }]);
   const joints = jointsOf(plan);
   if (detail.edge) return meshAt(plan, joints, detail.edge);
+  if (spacing) {
+    const made = meshAt(plan, joints, spacing);
+    if (made.triangles <= mostTriangles(recipe)) return made;
+  }
   const aim = detail.vertices || DEFAULT_VERTICES[recipe.kind], counts = new Map<number, number>();
   const bare = (rung: number): number => {
-    if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + bareMesh(plan, joints, name, RUNG ** rung).pointId.length + s.loose.reduce((m, c) => m + c.tessellate(Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
+    if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + bareMesh(plan, joints, name, RUNG ** rung).pointId.length + s.loose.reduce((m, c) => m + meshOf(c, Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
     return counts.get(rung)!;
   };
   let extra = [...plan.shapes.values()].filter((s) => s.joined).length * PER_JOIN, best: Built | undefined;
@@ -120,6 +128,12 @@ function meshPlan(plan: Plan): Built {
   return best!;
 }
 
+/** An agent that sets its own vertex count sets the limit too; a closed surface has about two triangles a vertex. */
+function mostTriangles({ kind, detail }: FilledRecipe): number {
+  if (detail.edge) return Infinity;
+  return detail.vertices ? Math.round(2.3 * detail.vertices) : (kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS).triangles;
+}
+
 /** Vertices from areas alone, to keep the search away from edge lengths that would take minutes to try. */
 function roughly({ carriers }: Plan, edge: number): number {
   let area = 0;
@@ -139,7 +153,7 @@ const digest = (mesh: Mesh): string => {
 };
 
 /** Where a part grows out, how wide the crossing is, and how fine both meshes have to be there. */
-interface Joint { join: JoinDeclaration; zone: FineZone }
+interface Joint { join: JoinDeclaration; zone: FineZone; /** Its place in TRIALS. */ trial: number }
 
 /**
  * What is tried in turn for a join: width of the rounding as a share of the one asked for, and edge length beside it in shares
@@ -147,8 +161,8 @@ interface Joint { join: JoinDeclaration; zone: FineZone }
  */
 const TRIALS = [[1, 0.45], [0.7, 0.45], [1, 0.28], [0.5, 0.45], [0.7, 0.28]] as const;
 
-/** Measured on the two bare parts, so it does not depend on the vertex count or on other parts. */
-function jointOf(parent: Shape, child: Shape, blend: number): Joint {
+/** Measured on the two bare parts, so it does not depend on the vertex count or on other parts. `from`: the first trial to make. */
+function jointOf(parent: Shape, child: Shape, blend: number, from = 0): Joint {
   const a = parent.main, b = child.main, names = [a.part, b.part], { frame, root } = child;
   const spot = { at: mad(frame.origin, frame.out, frame.depth), reach: 3 * root + frame.girth / 2, edge: 0.5 * root }, coarse = Math.max(spot.edge, frame.girth / 2);
   let loops;
@@ -160,8 +174,8 @@ function jointOf(parent: Shape, child: Shape, blend: number): Joint {
   if (!loops.length) throw new Refused([{ code: 'parts-do-not-cross', message: `'${b.part}' does not reach the surface of '${a.part}', or never leaves it.`, parts: names, at: spot.at, hint: 'Make it longer, or thinner than the part it grows on.' }]);
   const widest = blend * Math.min(...loops.map(meanRadius)), ring = loops.flat(), at = mul(ring.reduce(add), 1 / ring.length), far = Math.max(...ring.map((p) => dist(p, at)));
   let first: Joint | undefined, why: Issue[] = [];
-  for (const [share, edge] of TRIALS) {
-    const radius = share * widest, joint = { join: { a: a.part, b: b.part, radius }, zone: { at, reach: far + 1.5 * radius, edge: edge * radius } };
+  for (let trial = from; trial < TRIALS.length; trial++) {
+    const [share, edge] = TRIALS[trial], radius = share * widest, joint = { join: { a: a.part, b: b.part, radius }, zone: { at, reach: far + 1.5 * radius, edge: edge * radius }, trial };
     const outcome = tryJoint(a, b, joint);
     if (outcome === 'pass') return joint;
     if (typeof outcome === 'string') first ??= joint; else why = why.length ? why : outcome;
@@ -175,7 +189,7 @@ const trialCache = new Map<string, CheckItem['outcome'] | Issue[]>();
 
 /** What the checker makes of a join when there is nothing else in the way, or why there is none. */
 function tryJoint(a: Carrier, b: Carrier, joint: Joint): CheckItem['outcome'] | Issue[] {
-  const { join: declared, zone } = joint, coarse = 6 * zone.edge, meshes = [a, b].map((c) => c.tessellate(coarse, [zone]));
+  const { join: declared, zone } = joint, coarse = 6 * zone.edge, meshes = [a, b].map((c) => meshOf(c, coarse, [zone]));
   const key = [...meshes.map(digest), JSON.stringify(joint)].join(':'), known = trialCache.get(key);
   if (known) return known;
   let out: CheckItem['outcome'] | Issue[];
@@ -218,24 +232,45 @@ function jointsOf({ recipe, shapes }: Plan): Map<string, Joint> {
   return out;
 }
 
+/** Bare meshes of the plant being built: the search for the edge length and the mesh itself ask for the same ones. */
+const meshes = new Map<Carrier, Map<string, Mesh>>();
+function meshOf(c: Carrier, edge: number, fine: readonly FineZone[] = []): Mesh {
+  let own = meshes.get(c);
+  if (!own) meshes.set(c, own = new Map());
+  const key = JSON.stringify([edge, fine]);
+  let m = own.get(key);
+  if (!m) own.set(key, m = c.tessellate(edge, fine));
+  return m;
+}
+
 /** The mesh of one part by itself, fine wherever something is joined to it. */
 function bareMesh(plan: Plan, joints: ReadonlyMap<string, Joint>, name: string, edge: number): Mesh {
   const shape = plan.shapes.get(name)!, own = joints.get(name);
   const zones = plan.recipe.parts.filter((p) => p.on?.part === name && joints.has(p.name)).map((p) => joints.get(p.name)!.zone);
   const touched = plan.recipe.parts.filter((p) => p.on?.part === name).flatMap((p) => plan.shapes.get(p.name)!.touch ?? []);
-  return shape.main.tessellate(shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own ? [own.zone] : []), ...zones, ...touched]);
+  return meshOf(shape.main, shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own ? [own.zone] : []), ...zones, ...touched]);
 }
 
-function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): Built {
+/** What fits the two bare parts may miss by a hair in the plant's own mesh. Then the next trial of that join is taken, for good. */
+function nextTrial(plan: Plan, joints: Map<string, Joint>, name: string): boolean {
+  const p = plan.recipe.parts.find((q) => q.name === name)!, from = joints.get(name)!.trial + 1;
+  if (from >= TRIALS.length) return false;
+  try { joints.set(name, jointOf(plan.shapes.get(p.on!.part)!, plan.shapes.get(name)!, p.on!.blend, from)); return true; } catch (error) {
+    if (error instanceof Refused) return false;
+    throw error;
+  }
+}
+
+function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
   const { recipe, shapes, carriers } = plan, joins: JoinDeclaration[] = [], contacts = [...recipe.contacts], owns = new Map<string, string[]>();
   /** The mesh each part ended up in, by the part at its root. */
-  const root = new Map<string, string>(), bodies = new Map<string, Mesh>(), quiet = new Map<string, Quiet[]>(), loose: Mesh[] = [], issues: Issue[] = [];
+  const root = new Map<string, string>(), bodies = new Map<string, Mesh>(), quiet = new Map<string, Quiet[]>(), loose: Mesh[] = [], issues: Issue[] = [], tight: string[] = [];
   for (const p of recipe.parts) {
     const s = shapes.get(p.name)!, home = s.joined ? root.get(p.on!.part)! : p.name;
     root.set(p.name, home);
     owns.set(p.name, [s.main, ...s.loose].map((c) => c.part));
     contacts.push(...s.contacts);
-    loose.push(...s.loose.map((c) => c.tessellate(Math.min(edge, s.tight ?? Infinity))));
+    loose.push(...s.loose.map((c) => meshOf(c, Math.min(edge, s.tight ?? Infinity))));
     if (!s.joined) { bodies.set(p.name, bareMesh(plan, joints, p.name, edge)); continue; }
     const parent = shapes.get(p.on!.part)!.main;
     try {
@@ -246,10 +281,15 @@ function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): B
       for (const name of [parent.part, s.main.part]) quiet.set(name, [...(quiet.get(name) ?? []), near]);
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
-      issues.push(...error.issues.map((i) => (i.code === 'no-room-for-blend' ? crowded(recipe, joints, p.name, i) : i)));
+      const found = error.issues.map((i) => (i.code === 'no-room-for-blend' ? crowded(recipe, joints, p.name, i) : i));
+      issues.push(...found);
+      if (found.every((i) => i.code === 'no-room-for-blend')) tight.push(p.name);
     }
   }
-  if (issues.length) throw new Refused(issues);
+  if (issues.length) {
+    if (issues.length === tight.length && tight.every((name) => nextTrial(plan, joints, name))) return meshAt(plan, joints, edge);
+    throw new Refused(issues);
+  }
   const whole = assemble([...bodies.values(), ...loose]);
   if (whole.status !== 'ok') throw new Refused(whole.issues);
 
@@ -265,11 +305,10 @@ function meshAt(plan: Plan, joints: ReadonlyMap<string, Joint>, edge: number): B
     mesh = raised.mesh;
   }
 
-  const vertices = mesh.pointId.length, caps = recipe.kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS, asked = recipe.detail.vertices;
+  const vertices = mesh.pointId.length, caps = recipe.kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS;
   const subject: CheckSubject = {
     mesh, contacts, joins, resolve: surfaceLookup([...carriers.values()], layers),
-    // An agent that sets its own vertex count sets the limit too; a closed surface has about two triangles a vertex.
-    ...(recipe.finished ? { caps: recipe.detail.edge ? { ...caps, triangles: Infinity } : asked ? { ...caps, triangles: Math.round(2.3 * asked) } : caps } : {}),
+    ...(recipe.finished ? { caps: { ...caps, triangles: mostTriangles(recipe) } } : {}),
   };
   return { recipe, mesh, carriers, layers, subject, owns, edge, vertices, triangles: mesh.indices.length / 3, notes: apart(recipe, contacts) };
 }
