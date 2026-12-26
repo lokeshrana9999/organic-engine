@@ -47,7 +47,8 @@ export class ArcTable {
   readonly nodes: readonly number[];
   readonly total: number;
   private readonly speed: (t: number) => number;
-  private readonly sums: Float64Array;
+  /** Running length at each node. */
+  readonly sums: Float64Array;
 
   constructor(nodes: readonly number[], speed: (t: number) => number) {
     this.nodes = nodes;

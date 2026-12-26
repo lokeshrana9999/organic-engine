@@ -17,6 +17,8 @@ export interface RoutePoint {
 }
 
 const CELLS = 48;
+/** Terms of the row that gives parameter and side by arc length within a cell. The speed is smooth there, so they fall off to rounding. */
+const TERMS = 9;
 const ZERO: Vec3 = [0, 0, 0];
 
 /**
@@ -92,11 +94,34 @@ export class Route {
     return unit(reject(next, p2.tangent));
   }
 
+  /** For each cell, parameter and side by arc length as rows of Chebyshev terms, four numbers a term. Made when first asked for. */
+  private readonly rows: (Float64Array | undefined)[] = [];
+  private row(cell: number): Float64Array {
+    const { sums, nodes } = this.arc, lo = sums[cell], hi = sums[cell + 1], out = new Float64Array(4 * TERMS);
+    for (let i = 0; i < TERMS; i++) {
+      const angle = (Math.PI * (i + 0.5)) / TERMS, t = this.arc.invert((lo + hi) / 2 + ((hi - lo) / 2) * Math.cos(angle)), side = this.transport(this.sides[cell], nodes[cell], t);
+      for (let k = 0; k < TERMS; k++) {
+        const w = (Math.cos(k * angle) * (k ? 2 : 1)) / TERMS;
+        out[4 * k] += w * t;
+        for (let d = 0; d < 3; d++) out[4 * k + 1 + d] += w * side[d];
+      }
+    }
+    return (this.rows[cell] = out);
+  }
+
   /** Point and frame at an arc length. Beyond either end the route goes on straight. */
   at(s: number): RoutePoint {
-    const inside = Math.min(Math.max(s, 0), this.length);
-    const t = this.arc.invert(inside), p = this.local(t), cell = cellOf(this.arc.nodes, t);
-    const side = this.transport(this.sides[cell], this.arc.nodes[cell], t), other = cross(p.tangent, side);
+    const { sums } = this.arc, inside = Math.min(Math.max(s, 0), this.length), cell = cellOf(sums, inside), row = this.rows[cell] ?? this.row(cell);
+    // Clenshaw's sum of all four rows at once.
+    const x = (2 * inside - sums[cell] - sums[cell + 1]) / (sums[cell + 1] - sums[cell]);
+    let a0 = 0, a1 = 0, a2 = 0, a3 = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0;
+    for (let k = 4 * (TERMS - 1); k > 0; k -= 4) {
+      const c0 = 2 * x * a0 - b0 + row[k], c1 = 2 * x * a1 - b1 + row[k + 1], c2 = 2 * x * a2 - b2 + row[k + 2], c3 = 2 * x * a3 - b3 + row[k + 3];
+      b0 = a0; b1 = a1; b2 = a2; b3 = a3;
+      a0 = c0; a1 = c1; a2 = c2; a3 = c3;
+    }
+    const p = this.local(x * a0 - b0 + row[0]);
+    const side = unit(reject([x * a1 - b1 + row[1], x * a2 - b2 + row[2], x * a3 - b3 + row[3]], p.tangent)), other = cross(p.tangent, side);
     if (s !== inside) {
       return { point: mad(p.point, p.tangent, s - inside), tangent: p.tangent, bend: ZERO, bendRate: ZERO, side, other };
     }
