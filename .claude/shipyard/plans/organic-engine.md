@@ -162,4 +162,6 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 
 ## deviations
 
-none
+- 2026-12-26 build: the owner said "continue through all phases without waiting for me", so steps that go to the owner no longer pause the build; they are collected in `organic-engine-deferred.md` and stay unapproved until the owner answers
+- 2026-12-26 step 4: the checker reads D31 more closely than the plan states it; the five readings are provisional and listed in `organic-engine-deferred.md`, rows 4 to 8
+- 2026-12-26 step 5: Phase B starts from the `phase-a` branch before Phase A is merged, because the checker's last fixes still need a clean review; that review runs inside Phase B and `main` waits for it

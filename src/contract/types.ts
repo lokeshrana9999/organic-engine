@@ -28,6 +28,12 @@ export interface Issue {
   hint?: string;
 }
 
+/** What a builder returns instead of a result: every reason there is none. */
+export interface Refusal {
+  status: Exclude<Status, 'ok' | 'unverified'>;
+  issues: Issue[];
+}
+
 // ---------------------------------------------------------------- addresses
 
 /** A named place on a part's surface. Survives edits, poses and changes of mesh density. */
@@ -52,10 +58,13 @@ export interface SurfacePoint {
   point: Vec3;
   /** Unit, pointing out of the part. */
   normal: Vec3;
-  /** Derivatives of the point by u and v (not normalised). */
+  /**
+   * Derivatives of the point by u and v (not normalised). They may vanish or line up at single
+   * places, such as the pole of a tube, and du x dv may point into the part. Use `normal` for facing.
+   */
   du: Vec3;
   dv: Vec3;
-  /** Principal curvatures in 1/mm. Positive bends towards the normal (concave seen from outside). */
+  /** Principal curvatures in 1/mm, the larger number first. Positive bends towards the normal (concave seen from outside). */
   curvature: Vec2;
 }
 
@@ -67,11 +76,14 @@ export interface Carrier {
   part: string;
   kind: CarrierKind;
   charts: readonly Chart[];
-  /** Undefined only for an address the part does not have. */
+  /** Throws an error with an `issue: Issue` for an address the part does not have. So does `held`. */
   evaluate(chart: string, u: number, v: number): SurfacePoint;
   /** 1 = may not move, falling smoothly to 0. */
   held(chart: string, u: number, v: number): number;
-  /** Mesh with edges of about `edge` mm. The same input gives the same bytes. */
+  /**
+   * Mesh with edges of about `edge` mm. The same input gives the same bytes. Another pose may get
+   * other triangles; to move a mesh without changing its triangles, look its addresses up again.
+   */
   tessellate(edge: number): Mesh;
 }
 
@@ -107,7 +119,10 @@ export interface Obstacle {
   facetError: number;
 }
 
-/** Two parts that are meant to touch. Anything undeclared must stay apart. */
+/**
+ * Two different parts that are allowed to touch. Anything undeclared must stay apart. A declared
+ * pair that does not touch is fine.
+ */
 export interface ContactDeclaration {
   a: string;
   b: string;
@@ -123,8 +138,11 @@ export interface JoinDeclaration {
 
 // ---------------------------------------------------------------- mesh
 
-/** Chart index meaning "blended surface, belongs to no chart". */
+/** Chart index meaning "blended surface, belongs to no chart". Only a part named in a join may use it. */
 export const NO_CHART = 0xffff;
+
+/** No coordinate may exceed this, 10 km. Past it, rounding nears the smallest distances the checker judges. */
+export const MAX_COORDINATE_MM = 1e7;
 
 export interface PartInfo {
   name: string;
@@ -156,7 +174,10 @@ export interface Mesh {
   surfaceNormals: Float64Array;
   /** Relief height applied at each vertex, mm along the surface normal. */
   relief: Float64Array;
-  /** Largest curvature bending towards the relief side, 1/mm, at least 0. relief * bend < 1 or it folds. */
+  /**
+   * Largest curvature bending towards the side the relief goes to, 1/mm, at least 0. Outwards where
+   * relief is 0. |relief| * bend < 1 or it folds.
+   */
   bend: Float64Array;
 }
 
@@ -166,6 +187,7 @@ export interface Mesh {
 export interface Caps {
   triangles: number;
   bones: number;
+  /** Longest side of any texture, pixels. */
   textureSize: number;
 }
 
@@ -180,9 +202,9 @@ export const MARKS = {
   joinAngleDeg: 5,
   /** Reach of a blend band on each side of a join, in local radii. */
   bandRadii: 1,
-  /** Largest distance between a vertex and the point its address names, mm. */
+  /** Largest distance between a vertex and the point its address names for it to count as recovered, mm. */
   addressError: 0.05,
-  /** Share of the surface outside blend bands whose address must be recovered. */
+  /** Share of the surface outside blend bands, by area, whose address must be recovered. */
   addressShare: 0.95,
   /** Movement below which a part counts as unmoved, mm. */
   unmoved: 1e-6,
@@ -197,7 +219,9 @@ export interface CheckSubject {
   joins: readonly JoinDeclaration[];
   /** Set when the asset is marked finished. */
   caps?: Caps;
+  /** What the finished asset has of each. Left out means it has none. */
   bones?: number;
+  textureSize?: number;
   /** The surface point an address names, relief included. Without it, addresses are only range-checked. */
   resolve?: (part: string, chart: string, u: number, v: number) => Vec3 | undefined;
 }
@@ -207,7 +231,10 @@ export interface CheckItem {
   name: string;
   /** 'unresolved' = could not decide. It never counts as a pass. */
   outcome: 'pass' | 'fail' | 'unresolved' | 'skipped';
-  /** Named numbers with units in the key, e.g. { deepestMm: 0.004 }. */
+  /**
+   * Named numbers with units in the key, e.g. { deepestMm: 0.004 }. For 'interval', certifiedShare is
+   * the share of the time from the start up to the first instant that is not certified.
+   */
   measured: Record<string, number>;
   issues: Issue[];
 }
@@ -215,9 +242,13 @@ export interface CheckItem {
 export interface ContactFinding {
   a: string;
   b: string;
-  state: 'apart' | 'resting' | 'fault';
+  /** 'apart' = more than 1e-6 mm between them. 'unresolved' = could not decide; never counts as resting. */
+  state: 'apart' | 'resting' | 'fault' | 'unresolved';
   declared: boolean;
-  /** Overlap in mm; 0 when apart. */
+  /**
+   * Overlap in mm: the largest distance from a point of one part that lies inside the other to that
+   * other's surface. 0 when apart. Only a lower bound when the state is 'fault' or 'unresolved'.
+   */
   depth: number;
 }
 
