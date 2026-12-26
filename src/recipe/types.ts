@@ -49,6 +49,7 @@ const relief = (values: readonly string[]): Field => ({
     },
   },
 });
+const colour = (fallback: string, help = 'Colour in the viewer.'): Field => ({ is: 'colour', fallback, help });
 const angle = n('Angle away from the direction the parent grows in. 0 goes on along it, 90 sticks straight out.', 0, 180, 45, 'deg');
 
 export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
@@ -63,7 +64,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       wander: n('Seeded irregularity of the route, as a share of the length.', 0, 0.2, 0.01, 'ratio'),
       points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free route instead of length, angle, bend and sway: [out, sideways, along the parent] in mm from the start.', of: { is: 'vector', help: 'A point.' } },
       oval: { is: 'profile', min: 0.2, max: 5, unit: 'ratio', fallback: 1, help: 'Thickness across the other direction, as a multiple of the radius.' },
-      relief: relief(['ribs', 'rings', 'bumps']),
+      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#6f9a4a'),
     },
   },
   leaf: {
@@ -83,7 +84,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       cup: n('Edges turned up towards the upper face.', -120, 120, 20, 'deg'),
       twist: n('Twist along the length.', -360, 360, 0, 'deg'),
       roll: n('Turn of the whole leaf about its stalk.', -180, 180, 0, 'deg'),
-      relief: relief(['veins', 'bumps']),
+      relief: relief(['veins', 'bumps']), colour: colour('#4f8f3e'),
     },
   },
   'resting-leaf': {
@@ -94,7 +95,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       approach: n('Length of leaf before it reaches the stem, mm.', 15, 150, 30, 'mm'),
       wrap: n('How far it goes round.', 0, 250, 90, 'deg'),
       length: n('Length, mm.', 40, 400, 120, 'mm'), width: n('Width, mm.', 1, 60, 12, 'mm'), thickness: n('Thickness, mm.', 0.05, 3, 0.6, 'mm'),
-      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'),
+      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'), colour: colour('#4f8f3e'),
     },
   },
   flower: {
@@ -110,11 +111,12 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
             count: n('Petals.', 1, 12, 5, 'count', true),
             length: n('Length.', 0.3, 1.2, 1, 'ratio'), width: n('Width.', 0.1, 1, 0.5, 'ratio'),
             spread: n('How far the petals lean out when open.', -10, 110, 70, 'deg'), recurve: n('Extra lean gained towards the tip.', -60, 90, 40, 'deg'),
-            cup: n('Edges turned in when open.', -60, 60, 20, 'deg'),
+            cup: n('Edges turned in when open.', -60, 60, 20, 'deg'), colour: colour('#e58aa6'),
           },
         },
       },
       veins: n('Height of the veins on the outside of the petals, mm. 0 for none.', 0, 2, 0, 'mm'),
+      colour: colour('#c9b458', 'Colour of the seat the petals stand on. Petals take the colour of their ring.'),
     },
   },
   body: {
@@ -132,10 +134,23 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       up: { is: 'vector', help: 'Direction the sections\' width runs in; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
-      relief: relief(['ribs', 'rings', 'bumps']),
+      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
     },
   },
 };
+
+/** Colour of each mesh part, given which mesh parts each part of the recipe came to. */
+export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readonly string[]>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const p of recipe.parts) for (const mesh of owns.get(p.name) ?? []) {
+    const ring = /\/R(\d+)P\d+$/.exec(mesh);
+    out[mesh] = ring ? (p.f.rings as { colour: string }[] | undefined)?.[Number(ring[1])]?.colour ?? ['#e58aa6', '#f0b3c4'][Number(ring[1])] : p.f.colour;
+  }
+  return out;
+}
+
+/** The recipe without what cannot change its mesh. */
+export const shapeOnly = (recipe: Recipe): Recipe => JSON.parse(JSON.stringify(recipe, (key, value) => (key === 'colour' ? undefined : value))) as Recipe;
 
 export const DEFAULT_VERTICES = { plant: 15_000, creature: 25_000 } as const;
 export const RECIPE: Fields = {

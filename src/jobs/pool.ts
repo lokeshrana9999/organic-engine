@@ -1,0 +1,49 @@
+// Runs jobs one after another in threads that can be stopped. A job that takes longer than its limit is ended with its
+// thread and counts as failed (D20); the next one starts in a fresh thread.
+import { Worker } from 'node:worker_threads';
+import type { Tasks } from './tasks.ts';
+
+export const FIVE_MINUTES = 300_000;
+export class JobStopped extends Error {}
+
+interface Job { kind: string; input: unknown; limit: number; done(value: unknown): void; failed(error: Error): void; signal?: AbortSignal }
+
+export class Pool {
+  private readonly idle: Worker[] = [];
+  private readonly queue: Job[] = [];
+  private readonly all = new Set<Worker>();
+  private busy = 0;
+  private readonly size: number;
+  constructor(size = 1) { this.size = size; }
+
+  run<K extends keyof Tasks>(kind: K, input: Parameters<Tasks[K]>[0], { limit = FIVE_MINUTES, signal }: { limit?: number; signal?: AbortSignal } = {}): Promise<ReturnType<Tasks[K]>> {
+    return new Promise((done, failed) => { this.queue.push({ kind, input, limit, done: done as Job['done'], failed, signal }); this.next(); });
+  }
+
+  private next(): void {
+    if (this.busy >= this.size || !this.queue.length) return;
+    const job = this.queue.shift()!;
+    if (job.signal?.aborted) { job.failed(new JobStopped('No longer needed.')); this.next(); return; }
+    let worker = this.idle.pop();
+    if (!worker) { worker = new Worker(new URL('./worker.ts', import.meta.url)); this.all.add(worker); }
+    const mine = worker;
+    this.busy++;
+    const end = (keep: boolean): void => {
+      clearTimeout(timer);
+      mine.removeAllListeners();
+      job.signal?.removeEventListener('abort', dropped);
+      this.busy--;
+      if (keep) this.idle.push(mine); else { this.all.delete(mine); mine.on('error', () => {}); void mine.terminate(); }
+      this.next();
+    };
+    const dropped = (): void => { end(false); job.failed(new JobStopped('No longer needed.')); };
+    const timer = setTimeout(() => { end(false); job.failed(new JobStopped(`The job was stopped after ${Math.round(job.limit / 1000)} s.`)); }, job.limit);
+    job.signal?.addEventListener('abort', dropped, { once: true });
+    mine.once('message', ({ value, error }: { value?: unknown; error?: string }) => { end(true); if (error) job.failed(new Error(error)); else job.done(value); });
+    mine.once('error', (error: Error) => { end(false); job.failed(error); });
+    mine.once('exit', (code) => { end(false); job.failed(new Error(`The worker ended with code ${code}.`)); });
+    mine.postMessage({ kind: job.kind, input: job.input });
+  }
+
+  async close(): Promise<void> { await Promise.all([...this.all].map((w) => { w.removeAllListeners(); return w.terminate(); })); this.all.clear(); this.idle.length = 0; }
+}

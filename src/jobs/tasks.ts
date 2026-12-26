@@ -1,0 +1,73 @@
+// The slow work, one function per kind of job. They run in a thread of their own (`worker.ts`), so a job that never ends can
+// be stopped.
+import { check } from '../check/index.ts';
+import type { CheckReport, Issue, Vec3 } from '../contract/types.ts';
+import { AskError, distanceBetween, fingerprint, placeOn, sectionOf, summarise, thicknessOf, type Cut, type Summary } from '../engine/numbers.ts';
+import { buildRecipe, planRecipe, shapeOnly, type Built, type Recipe } from '../recipe/index.ts';
+import { recipeHash } from '../store/index.ts';
+import { writeWhole } from '../store/files.ts';
+import { packMesh } from './packet.ts';
+
+export type Question =
+  | { ask: 'distance'; a: string; b: string }
+  | { ask: 'thickness'; part: string }
+  | { ask: 'place'; part: string; at: number; around?: number }
+  | { ask: 'near'; within: number };
+export type Refused = { issues: Issue[] };
+
+const KEPT = 3;
+const kept = new Map<string, Built>();
+
+/** The last few plants stay in memory: the check follows the build and needs the same shapes. */
+function built(recipe: Recipe): Built | Refused {
+  const key = recipeHash(shapeOnly(recipe)), known = kept.get(key);
+  if (known) { kept.delete(key); kept.set(key, known); return known; }
+  const got = buildRecipe(recipe);
+  if (!got.ok) return { issues: got.issues };
+  kept.set(key, got.ok);
+  if (kept.size > KEPT) kept.delete(kept.keys().next().value!);
+  return got.ok;
+}
+const refused = (x: object): x is Refused => 'issues' in x;
+
+export const TASKS = {
+  /** Builds the mesh and writes it for the viewer. */
+  build({ recipe, file }: { recipe: Recipe; file?: string }): { summary: Summary; owns: [string, string[]][] } | Refused {
+    const b = built(recipe);
+    if (refused(b)) return b;
+    if (file) writeWhole(file, packMesh(b.mesh, b.owns));
+    return { summary: summarise(b), owns: [...b.owns] };
+  },
+  check({ recipe }: { recipe: Recipe }): CheckReport | Refused {
+    const b = built(recipe);
+    return refused(b) ? b : check(b.subject);
+  },
+  /** Where the exact shapes lie, without making a mesh. */
+  shapes({ recipe }: { recipe: Recipe }): { places: Record<string, number[]> } | Refused {
+    const got = planRecipe(recipe);
+    return got.ok ? { places: fingerprint(got.ok) } : { issues: got.issues };
+  },
+  measure({ recipe, questions }: { recipe: Recipe; questions: Question[] }): { answers: unknown[] } | Refused {
+    const b = built(recipe);
+    if (refused(b)) return b;
+    return { answers: questions.map((q) => {
+      try {
+        if (q.ask === 'distance') return distanceBetween(b, q.a, q.b);
+        if (q.ask === 'thickness') return thicknessOf(b, q.part);
+        if (q.ask === 'place') return placeOn(b, q.part, q.at, q.around);
+        const names = [...b.owns.keys()], out: object[] = [];
+        for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) { const d = distanceBetween(b, names[i], names[j]); if (!d.joined && d.mm <= q.within) out.push({ a: names[i], b: names[j], ...d }); }
+        return { pairs: out };
+      } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }
+    }) };
+  },
+  section({ recipe, point, normal, part, at }: { recipe: Recipe; point?: Vec3; normal?: Vec3; part?: string; at?: number }): { point: Vec3; normal: Vec3; cuts: Cut[] } | Refused | { error: string } {
+    const b = built(recipe);
+    if (refused(b)) return b;
+    try {
+      const on = part === undefined ? undefined : placeOn(b, part, at ?? 0.5), p = on?.middle ?? point!, n = on?.along ?? normal!;
+      return { point: p, normal: n, cuts: sectionOf(b, p, n) };
+    } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }
+  },
+};
+export type Tasks = typeof TASKS;

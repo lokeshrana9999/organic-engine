@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { appendFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import type { CheckReport } from '../../src/contract/types.ts';
-import { compareRecipes, Project, recipeHash, StoreError, UNDO_STEPS } from '../../src/store/index.ts';
+import { compareRecipes, outputFolder, Project, recipeHash, StoreError, UNDO_STEPS } from '../../src/store/index.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'organic-store-'));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -113,4 +113,17 @@ test('recipes are compared by part and field, and hashed by meaning', () => {
   assert.deepEqual(compareRecipes(a, b), { added: ['leaf'], removed: [], changed: { stem: { length: { from: 10, to: 12 } } }, settings: { look: { from: 0.5, to: 1 } } });
   assert.equal(recipeHash(a), recipeHash({ ...a, parts: { stem: { length: 10, type: 'stem' } as never } }));
   assert.notEqual(recipeHash(a), recipeHash(b));
+});
+
+test('work is kept only where the agent says, and never inside the engine', () => {
+  const app = join(import.meta.dirname, '../..');
+  for (const [folder, why] of [[undefined, 'no-folder'], ['', 'no-folder'], ['plants', 'relative-folder'], [app, 'inside-the-engine'], [join(app, 'projects/new/rose'), 'inside-the-engine'], [join(root, '..', '..', app, 'src'), 'inside-the-engine']] as const) {
+    assert.equal(code(() => outputFolder(folder)), why);
+    if (folder) assert.equal(code(() => Project.create(folder, 'x')), why);
+  }
+  const link = join(root, 'link');
+  symlinkSync(app, link, 'junction');
+  assert.equal(code(() => Project.create(join(link, 'rose'), 'x')), 'inside-the-engine');
+  mkdirSync(join(root, 'organic-engine-plants'));
+  assert.ok(Project.exists(Project.create(join(root, 'organic-engine-plants', 'rose'), 'rose').folder));
 });

@@ -1,21 +1,26 @@
 // The history of one project: every accepted recipe as an unchangeable snapshot, a log of everything
 // that was tried, and a small file of references that says where each branch stands (D19, D21).
 //
-//   project/
+// Every asset has a folder of its own, inside an output folder the agent names. That folder lies outside the engine's
+// own, which holds only code; without a folder nothing is stored.
+//
+//   OUTPUT/ASSET/
 //     refs.json        where branches, saves and undo stand; swapped in whole
 //     log.jsonl        every attempt, also the refused ones
 //     objects/ID.json  a revision: recipe, parent, what was done
 //     reports/ID.json  the checker's verdict on it; only `attest` writes one
 //     cache/           meshes, worked out again when missing
 //     files/           the only place custom scripts may write
+//     pictures/        what was rendered
 //
 // Order of writing: the snapshot first, then refs.json. A crash in between leaves a snapshot nobody refers to
 // and the old references, so the last valid revision stays readable.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { CheckReport, Issue } from '../contract/types.ts';
-import { emptyRecipe, type Recipe } from '../recipe/types.ts';
+import { emptyRecipe, shapeOnly, type Recipe } from '../recipe/types.ts';
 import { appendLine, locked, readLines, writeWhole } from './files.ts';
 
 export interface Revision {
@@ -33,7 +38,7 @@ export type Verdict = 'unchecked' | 'valid' | 'invalid' | 'unresolved';
 export interface Attestation { revision: string; verdict: Exclude<Verdict, 'unchecked'>; report: Pick<CheckReport, 'items' | 'contacts' | 'subjectHash' | 'ms'>; at: string }
 interface Branch { head: string; lastValid: string | null; redo: string[]; undone: number }
 interface Refs { format: 1; name: string; mode: 'full' | 'save-only'; current: string; branches: Record<string, Branch>; saves: Record<string, string> }
-export interface LogEntry { at: string; by: string; what: string; branch: string; revision?: string; base?: string; ops?: unknown[]; issues?: Issue[]; note?: string }
+export interface LogEntry { at: string; by: string; what: string; branch: string; revision?: string; base?: string; ops?: unknown[]; issues?: Issue[]; note?: string; /** Given by the caller, so a repeated request is answered and not carried out twice. */ key?: string }
 
 /** Undo steps kept in save-only mode. */
 export const UNDO_STEPS = 20;
@@ -44,6 +49,20 @@ const BRANCH = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,59}$/;
 export class StoreError extends Error {
   readonly code: string;
   constructor(code: string, message: string) { super(message); this.name = 'StoreError'; this.code = code; }
+}
+
+/** The engine's own folder. Nothing is ever stored in it. */
+const APP = realpathSync(fileURLToPath(new URL('../..', import.meta.url)));
+
+/** The real place of a folder that may not exist yet, or an error if nothing may be stored there. */
+export function outputFolder(folder: unknown): string {
+  if (typeof folder !== 'string' || !folder.trim()) throw new StoreError('no-folder', 'Say which folder to keep the work in: the full path of a folder outside the engine. There is no default. Ask the person if you do not know.');
+  if (!isAbsolute(folder)) throw new StoreError('relative-folder', `'${folder}' is not a full path. Give the output folder from the root on.`);
+  let there = resolve(folder), rest = '';
+  while (!existsSync(there)) { rest = join(basename(there), rest); const up = dirname(there); if (up === there) break; there = up; }
+  const real = join(realpathSync(there), rest), inside = relative(APP, real);
+  if (!inside || (inside.split(sep)[0] !== '..' && !isAbsolute(inside))) throw new StoreError('inside-the-engine', `${real} lies inside the engine's own folder, which holds only code. Choose a folder outside ${APP}.`);
+  return real;
 }
 
 const sorted = (x: unknown): unknown => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, sorted(v)])) : x);
@@ -57,9 +76,10 @@ export class Project {
   static exists(folder: string): boolean { return existsSync(join(folder, 'refs.json')); }
 
   static create(folder: string, name: string, { kind = 'plant', by = 'agent' }: { kind?: Recipe['kind']; by?: string } = {}): Project {
+    folder = outputFolder(folder);
     if (Project.exists(folder)) throw new StoreError('exists', `There is already a project in ${folder}.`);
     const p = new Project(folder);
-    for (const d of ['objects', 'reports', 'cache', 'files']) mkdirSync(join(folder, d), { recursive: true });
+    for (const d of ['objects', 'reports', 'cache', 'files', 'pictures']) mkdirSync(join(folder, d), { recursive: true });
     const first = p.snapshot(null, emptyRecipe(kind), [{ op: 'create', kind }], by);
     p.put({ format: 1, name, mode: 'full', current: 'main', branches: { main: { head: first.id, lastValid: null, redo: [], undone: 0 } }, saves: {} });
     p.log({ by, what: 'create', branch: 'main', revision: first.id });
@@ -67,6 +87,7 @@ export class Project {
   }
 
   static open(folder: string): Project {
+    folder = outputFolder(folder);
     if (!Project.exists(folder)) throw new StoreError('no-project', `There is no project in ${folder}.`);
     return new Project(folder);
   }
@@ -106,11 +127,14 @@ export class Project {
     };
   }
 
-  history(limit = 50): LogEntry[] { return readLines<LogEntry>(join(this.folder, 'log.jsonl')).slice(-limit); }
+  history(limit = 50): LogEntry[] { return readLines<LogEntry>(join(this.folder, 'log.jsonl')).slice(limit === Infinity ? 0 : -limit); }
+
+  /** What an earlier request with this key came to. */
+  answered(key: string): LogEntry | undefined { return this.history(Infinity).find((e) => e.key === key); }
 
   private size(): number {
     let sum = 0;
-    for (const d of ['objects', 'reports', 'cache']) {
+    for (const d of ['objects', 'reports', 'cache', 'pictures']) {
       const at = join(this.folder, d);
       if (existsSync(at)) for (const f of readdirSync(at)) try { sum += statSync(join(at, f)).size; } catch { /* removed meanwhile */ }
     }
@@ -139,14 +163,14 @@ export class Project {
   }
 
   /** Adds a revision on top of `base`, which must still be the head: two writers cannot overwrite each other. */
-  commit(base: string, recipe: Recipe, ops: unknown[], by = 'agent'): Revision {
+  commit(base: string, recipe: Recipe, ops: unknown[], by = 'agent', key?: string): Revision {
     const made = this.change((refs, b) => {
       if (b.head !== base) throw new StoreError('stale-base', `The project has moved on: its head is ${b.head}, not ${base}. Look at it again and redo the edit on top of that.`);
       const r = this.snapshot(this.revision(base), recipe, ops, by);
       Object.assign(b, { head: r.id, redo: [], undone: 0 });
       return r;
     });
-    this.log({ by, what: 'edit', branch: this.refs().current, revision: made.id, base, ops });
+    this.log({ by, what: 'edit', branch: this.refs().current, revision: made.id, base, ops, ...(key ? { key } : {}) });
     return made;
   }
 
@@ -280,7 +304,7 @@ export class Project {
   }
 
   /** Where a derived file of a recipe lives. It may be missing at any time. */
-  cached(recipe: Recipe, kind: string): string { return join(this.folder, 'cache', `${recipeHash(recipe)}.${kind}`); }
+  cached(recipe: Recipe, kind: string): string { return join(this.folder, 'cache', `${recipeHash(shapeOnly(recipe))}.${kind}`); }
 }
 
 /** What differs between two recipes, by part and field. */
