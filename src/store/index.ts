@@ -315,7 +315,8 @@ export class Project {
   }
 
   /** Where a derived file of a recipe lives. It may be missing at any time. */
-  cached(recipe: Recipe, kind: string): string { return join(this.folder, 'cache', `${recipeHash(shapeOnly(recipe))}.${kind}`); }
+  get cache(): string { return join(this.folder, 'cache'); }
+  cached(recipe: Recipe, kind: string): string { return join(this.cache, `${recipeHash(shapeOnly(recipe))}.${kind}`); }
   /** The frames of a clip on that recipe. */
   film(recipe: Recipe, { label: _, ...clip }: ClipSpec): string { return this.cached(recipe, `${createHash('sha256').update(JSON.stringify(sorted(clip))).digest('hex').slice(0, 12)}.clip`); }
 }

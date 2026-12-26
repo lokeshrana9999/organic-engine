@@ -187,19 +187,19 @@ export class Viewer {
       case 'switch': return { head: p.switchTo(String(given.branch), by).id };
       case 'save': return { head: p.save(String(given.name), String(given.ref ?? 'head'), by).id };
       case 'vary': {
-        const { recipe } = p.resolve(String(given.revision)), values = numbers(given.values), got = await this.studio.variation(recipe, values);
+        const { recipe } = p.resolve(String(given.revision)), values = numbers(given.values), got = await this.studio.variation(p, recipe, values);
         if ('issues' in got) return { issues: got.issues };
         const key = this.offer(got.mesh!), filled = readRecipe(vary(recipe, values)).ok!;
         return { key, summary: got.summary, colours: coloursOf(filled, new Map(got.owns)) };
       }
       case 'film': {
-        const rev = p.resolve(String(given.revision)), got = await this.studio.filmVariation(rev.recipe, numbers(given.values), clipOf(rev, String(given.clip)), given.judge === true), bad = got.items.find((i) => i.outcome === 'fail' || i.outcome === 'unresolved');
+        const rev = p.resolve(String(given.revision)), got = await this.studio.filmVariation(p, rev.recipe, numbers(given.values), clipOf(rev, String(given.clip)), given.judge === true), bad = got.items.find((i) => i.outcome === 'fail' || i.outcome === 'unresolved');
         if (bad) return { why: bad.issues[0]?.message ?? 'The check did not pass.' };
         return got.film ? { key: this.offer(got.film) } : {};
       }
-      case 'judge': return { why: await this.studio.tryVariation(p.resolve(String(given.revision)).recipe, numbers(given.values)) ?? null };
+      case 'judge': return { why: await this.studio.tryVariation(p, p.resolve(String(given.revision)).recipe, numbers(given.values)) ?? null };
       case 'keep': return { name: this.studio.keepVariation(p, String(given.name ?? '').trim(), p.resolve(String(given.revision)), numbers(given.values), by).name };
-      case 'section': return this.studio.section(p.resolve(String(given.revision)), { point: given.point as Vec3, normal: given.normal as Vec3 });
+      case 'section': return this.studio.section(p, p.resolve(String(given.revision)), { point: given.point as Vec3, normal: given.normal as Vec3 });
       case 'note': {
         const text = String(given.text ?? '').trim().slice(0, 2000);
         if (!text) throw new StoreError('empty', 'Write something first.');

@@ -46,7 +46,7 @@ export class Studio {
   constructor(pool = new Pool()) { this.pool = pool; }
 
   /** Builds a recipe and leaves its mesh in the asset's cache. */
-  build(p: Project, recipe: Recipe, limit = FIVE_MINUTES, keep = true): Promise<ReturnType<Tasks['build']>> { return this.pool.run('build', { recipe, ...(keep ? { file: p.cached(recipe, 'mesh') } : {}) }, { limit }); }
+  build(p: Project, recipe: Recipe, limit = FIVE_MINUTES, keep = true): Promise<ReturnType<Tasks['build']>> { return this.pool.run('build', { recipe, ...(keep ? { file: p.cached(recipe, 'mesh') } : {}) }, { limit, cache: p.cache }); }
 
   async apply(p: Project, request: EditRequest): Promise<Success | Failure> {
     const { base, dryRun, key, check = true, by = 'agent' } = request, limit = (request.seconds ?? 300) * 1000;
@@ -72,7 +72,7 @@ export class Studio {
     if (made && isRefused(made)) return { ...this.refuse(p, request, made.issues.map((i) => ({ ...i, operation: blame(ops, i) }))), output };
     if (dryRun) {
       const report = check && !empty ? await this.judge(p, recipe, limit) : undefined, items = report && !isRefused(report) ? report : undefined;
-      return { status: 'dry-run', base, validity: items ? (items.valid ? 'valid' : items.items.some((i) => i.outcome === 'fail') ? 'invalid' : 'unresolved') : 'unchecked', lastValid: p.state().lastValid, ...(await this.difference(from.recipe, recipe)), summary: made ? made.summary : EMPTY, failing: failing(items), output };
+      return { status: 'dry-run', base, validity: items ? (items.valid ? 'valid' : items.items.some((i) => i.outcome === 'fail') ? 'invalid' : 'unresolved') : 'unchecked', lastValid: p.state().lastValid, ...(await this.difference(p, from.recipe, recipe)), summary: made ? made.summary : EMPTY, failing: failing(items), output };
     }
     const made2 = p.commit(base, recipe, request.script === undefined ? ops : [{ op: 'script', code: request.script }, ...ops], by, key);
     if (check && !empty) await this.check(p, made2, limit);
@@ -107,7 +107,7 @@ export class Studio {
   /** The checker on the still shape and on every clip. */
   private async judge(p: Project, recipe: Recipe, limit: number): Promise<CheckReport | { issues: Issue[] }> {
     const { clips = [], ...still } = recipe, wrong = clipIssues(recipe, clips);
-    const report = await this.pool.run('check', { recipe: still }, { limit });
+    const report = await this.pool.run('check', { recipe: still }, { limit, cache: p.cache });
     if (isRefused(report) || !clips.length) return report;
     if (wrong.length) return withItems(report, [{ name: 'clips', outcome: 'fail', measured: {}, issues: wrong }]);
     return withItems(report, (await Promise.all(clips.map((c) => this.film(p, still, c, limit)))).flatMap((f) => f.items));
@@ -140,8 +140,8 @@ export class Studio {
     return { status: 'published', revision: made.id, validity: await this.check(p, made, seconds * 1000), clips, issues: [] };
   }
 
-  private async difference(a: Recipe, b: Recipe): Promise<Pick<Success, 'changed' | 'movedAtMostMm' | 'unmoved'>> {
-    const [x, y] = await Promise.all([a, b].map((recipe) => this.pool.run('shapes', { recipe }))), changed = compareRecipes(a, b);
+  private async difference(p: Project, a: Recipe, b: Recipe): Promise<Pick<Success, 'changed' | 'movedAtMostMm' | 'unmoved'>> {
+    const [x, y] = await Promise.all([a, b].map((recipe) => this.pool.run('shapes', { recipe }, { cache: p.cache }))), changed = compareRecipes(a, b);
     if (isRefused(x) || isRefused(y)) return { changed, movedAtMostMm: {}, unmoved: [] };
     const all = movement(x.places, y.places), moved = Object.entries(all).filter(([, d]) => d > UNMOVED);
     return { changed, movedAtMostMm: Object.fromEntries(moved.map(([n, d]) => [n, Number(d.toPrecision(3))])), unmoved: Object.keys(all).filter((n) => all[n] <= UNMOVED) };
@@ -150,7 +150,7 @@ export class Studio {
   private async describe(p: Project, r: Revision, from: Revision, limit: number): Promise<Success> {
     const { lastValid } = p.state(), report = p.report(r.id), made = Object.keys(r.recipe.parts).length ? await this.build(p, r.recipe, limit) : undefined;
     return {
-      status: 'committed', revision: r.id, base: from.id, validity: p.verdict(r.id), lastValid, ...(await this.difference(from.recipe, r.recipe)),
+      status: 'committed', revision: r.id, base: from.id, validity: p.verdict(r.id), lastValid, ...(await this.difference(p, from.recipe, r.recipe)),
       summary: made && !isRefused(made) ? made.summary : EMPTY, failing: failing(report?.report as CheckReport | undefined), advice: this.advice(p),
     };
   }
@@ -162,8 +162,8 @@ export class Studio {
     return made.summary;
   }
 
-  measure(r: Revision, questions: Question[]): Promise<ReturnType<Tasks['measure']>> { return this.pool.run('measure', { recipe: r.recipe, questions }); }
-  section(r: Revision, cut: { point?: Vec3; normal?: Vec3; part?: string; at?: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut }); }
+  measure(p: Project, r: Revision, questions: Question[]): Promise<ReturnType<Tasks['measure']>> { return this.pool.run('measure', { recipe: r.recipe, questions }, { cache: p.cache }); }
+  section(p: Project, r: Revision, cut: { point?: Vec3; normal?: Vec3; part?: string; at?: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut }, { cache: p.cache }); }
   // ---------------------------------------------------------------- sliders
 
   /** Tries the ends of the sliders and a few mixes and, when they hold, publishes them as a new revision with the ranges that passed. */
@@ -175,8 +175,8 @@ export class Studio {
     if (wrong.length) return refuse(wrong);
     const crew = new Pool(CREW);
     try {
-      const from = await this.from(design, crew, seconds * 1000);
-      const got = await testSliders(design, all, (recipe) => this.trial(recipe, crew, seconds * 1000, from), fresh, progress);
+      const from = await this.from(p, design, crew, seconds * 1000);
+      const got = await testSliders(design, all, (recipe) => this.trial(p, recipe, crew, seconds * 1000, from), fresh, progress);
       if (!got.ok) return refuse(got.issues, got);
       const { ok: _, ...rest } = got;
       if (dryRun) return { ...rest, status: 'dry-run' };
@@ -186,20 +186,20 @@ export class Studio {
   }
 
   /** Why the checker does not pass a recipe, or undefined when it does. */
-  async trial(recipe: Recipe, pool = this.live, limit = FIVE_MINUTES, from?: From): Promise<string | undefined> {
+  async trial(p: Project, recipe: Recipe, pool = this.live, limit = FIVE_MINUTES, from?: From): Promise<string | undefined> {
     try {
-      const got = await pool.run('trial', { recipe, from }, { limit });
+      const got = await pool.run('trial', { recipe, from }, { limit, cache: p.cache });
       return 'items' in got ? (got.valid ? undefined : failing(got)[0]?.issues[0]?.message ?? 'The check did not pass.') : got.issues[0].message;
     } catch (error) { if (error instanceof JobStopped) return error.message; throw error; }
   }
 
   private readonly made = new Map<string, From>();
   /** The edge length and join trials of a design's mesh. All its variations are tested and shown with them. None when the design does not build. */
-  private async from(design: Recipe, pool: Pool, limit = FIVE_MINUTES): Promise<From | undefined> {
+  private async from(p: Project, design: Recipe, pool: Pool, limit = FIVE_MINUTES): Promise<From | undefined> {
     const key = recipeHash(shapeOnly(design)), known = this.made.get(key);
     if (known) return known;
     try {
-      const made = await pool.run('build', { recipe: design }, { limit });
+      const made = await pool.run('build', { recipe: design }, { limit, cache: p.cache });
       if (isRefused(made)) return undefined;
       if (this.made.size >= DESIGNS) this.made.clear();
       this.made.set(key, made.from);
@@ -208,12 +208,12 @@ export class Studio {
   }
 
   /** The mesh of a variation. Nothing of it is kept on disk. */
-  async variation(design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), from: await this.from(design, this.live), bytes: true }); }
+  async variation(p: Project, design: Recipe, values: Values): Promise<ReturnType<Tasks['build']>> { return this.live.run('build', { recipe: vary(design, values), from: await this.from(p, design, this.live), bytes: true }, { cache: p.cache }); }
   /** The checker on the very mesh that `variation` shows. */
-  async tryVariation(design: Recipe, values: Values): Promise<string | undefined> { return this.trial(vary(design, values), this.live, FIVE_MINUTES, await this.from(design, this.live)); }
+  async tryVariation(p: Project, design: Recipe, values: Values): Promise<string | undefined> { return this.trial(p, vary(design, values), this.live, FIVE_MINUTES, await this.from(p, design, this.live)); }
   /** A clip on a variation. Quick without the checker; nothing of it is kept on disk. */
-  async filmVariation(design: Recipe, values: Values, clip: ClipSpec, judge: boolean): Promise<Filmed & { film?: Uint8Array }> {
-    const { clips: _, ...recipe } = vary(design, values), got = await this.live.run('film', { recipe, clip, from: await this.from(design, this.live), bytes: !judge, judge });
+  async filmVariation(p: Project, design: Recipe, values: Values, clip: ClipSpec, judge: boolean): Promise<Filmed & { film?: Uint8Array }> {
+    const { clips: _, ...recipe } = vary(design, values), got = await this.live.run('film', { recipe, clip, from: await this.from(p, design, this.live), bytes: !judge, judge }, { cache: p.cache });
     return { ...filmed(clip, got), ...('film' in got ? { film: got.film } : {}) };
   }
   keepVariation(p: Project, name: string, r: Revision, values: Values, by: string): Variation { return saveVariation(p.folder, { name, revision: r.id, values, recipe: vary(r.recipe, values), by }); }

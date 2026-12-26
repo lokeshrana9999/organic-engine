@@ -14,7 +14,7 @@ export const CREW = CORES - 1;
 /** Room for short-lived objects, MB a thread. The shapes make very many; with Node's own small room clearing it up takes a quarter of the time. */
 const YOUNG = 192;
 
-interface Job { kind: string; input: unknown; limit: number; done(value: unknown): void; failed(error: Error): void; signal?: AbortSignal }
+interface Job { kind: string; input: unknown; limit: number; cache?: string; done(value: unknown): void; failed(error: Error): void; signal?: AbortSignal }
 
 export class Pool {
   private readonly idle: Worker[] = [];
@@ -28,8 +28,9 @@ export class Pool {
   private static working = 0;
   private static readonly pools: Pool[] = [];
 
-  run<K extends keyof Tasks>(kind: K, input: Parameters<Tasks[K]>[0], { limit = FIVE_MINUTES, signal }: { limit?: number; signal?: AbortSignal } = {}): Promise<ReturnType<Tasks[K]>> {
-    return new Promise((done, failed) => { this.queue.push({ kind, input, limit, done: done as Job['done'], failed, signal }); this.next(); });
+  /** `cache`: the asset's folder for work that need not be done again. */
+  run<K extends keyof Tasks>(kind: K, input: Parameters<Tasks[K]>[0], { limit = FIVE_MINUTES, cache, signal }: { limit?: number; cache?: string; signal?: AbortSignal } = {}): Promise<ReturnType<Tasks[K]>> {
+    return new Promise((done, failed) => { this.queue.push({ kind, input, limit, cache, done: done as Job['done'], failed, signal }); this.next(); });
   }
 
   private next(): void {
@@ -57,7 +58,7 @@ export class Pool {
     const broken = (error: Error): void => { end(false); job.failed(error); };
     const left = (code: number): void => { end(false); job.failed(new Error(`The worker ended with code ${code}.`)); };
     mine.on('message', answered).on('error', broken).on('exit', left);
-    mine.postMessage({ kind: job.kind, input: job.input });
+    mine.postMessage({ kind: job.kind, input: job.input, cache: job.cache });
   }
 
   async close(): Promise<void> {

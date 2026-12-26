@@ -5,6 +5,7 @@ import { DEG, add, combine, cross, dot, mad, sub, unit } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
 import { defaultRequest, makeBud, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
+import { answered } from './answers.ts';
 import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
 import { draw, veinField } from './relief.ts';
 import type { Filled, FilledRecipe } from './types.ts';
@@ -180,8 +181,7 @@ function flower({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): Shap
 
   const raised = (c: Carrier, chart: string, u: number, v: number): number => inner.find((l) => l.part === c.part)?.height(chart, u, v).h ?? 0;
   // One seat for every opening, or it would change its shape while the flower opens.
-  buds.seat ??= seatFor(request, [...pose.bud.pose(0).carriers, ...pose.bud.pose(0.5).carriers, ...pose.bud.pose(1).carriers], raised);
-  const { seat } = buds;
+  const seat = (buds.seats[pose.give] ??= { found: seatFor(request, `${buds.key} ${pose.give}`, () => [...pose.bud.pose(0).carriers, ...pose.bud.pose(0.5).carriers, ...pose.bud.pose(1).carriers], raised) }).found;
   if (!seat) return say([{ code: 'no-seat', message: 'The petals leave no room for the part of the flower that carries them.', parts: [], hint: 'Use fewer petals or another opening.' }]);
   const { ahead, above } = heading(frame, f.angle), under = frame.depth;
   const at = { origin: mad(frame.origin, ahead, under), x: above, y: cross(ahead, above), z: ahead, scale };
@@ -195,34 +195,47 @@ function flower({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): Shap
  * least that lets it close. That amount belongs to the flower and not to the opening, or petals would jump
  * while it opens. A flower that cannot close even so is still built at the openings that work.
  */
-function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Bud; issues: Issue[] } | { carriers?: undefined; issues: Issue[] } {
-  if (!buds.bud) {
-    let issues: Issue[] | undefined;
-    for (const make of buds.tries) {
-      const bud = make();
-      if (bud.status !== 'ok') { issues ??= bud.issues; continue; }
-      if (CLOSING.every((x) => bud.pose(x).status === 'ok')) { buds.bud = bud; break; }
-    }
-    buds.why = issues;
+function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Bud; give: number; issues: Issue[] } | { carriers?: undefined; issues: Issue[] } {
+  if (buds.closes === undefined) {
+    const isPlace = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= GIVE.length;
+    buds.closes = answered(['closing', buds.key], isPlace, () => leastGive(buds));
   }
-  let issues = buds.why;
-  for (const make of buds.bud ? [() => buds.bud!] : buds.tries) {
+  let issues: Issue[] | undefined;
+  for (const [give, make] of buds.tries.entries()) {
+    if (buds.closes < GIVE.length && give !== buds.closes) continue;
     const bud = make();
-    if (bud.status !== 'ok') continue;
-    const pose = buds.poses.get(`${numberOf(bud)} ${opening}`, () => bud.pose(opening));
-    if (pose.status === 'ok') return { carriers: pose.carriers, bud, issues: [] };
+    if (bud.status !== 'ok') { issues ??= bud.issues; continue; }
+    const pose = poseOf(buds, bud, opening);
+    if (pose.status === 'ok') return { carriers: pose.carriers, bud, give, issues: [] };
     issues ??= pose.issues;
   }
   return { issues: issues!.map((i) => ({ ...i, hint: FLOWER_HINTS[i.code] ?? i.hint })) };
 }
 
+const poseOf = (buds: Buds, bud: Bud, opening: number): BudPose => buds.poses.get(`${numberOf(bud)} ${opening}`, () => bud.pose(opening));
+
+/**
+ * Place in GIVE of the least that lets the flower close, or its length when nothing does. More room helps, so what fails at one
+ * amount need not be tried at a lower one: first none at all, then the middle of what is left each time.
+ */
+function leastGive(buds: Buds): number {
+  const works = (i: number, x: number): boolean => { const bud = buds.tries[i](); return bud.status === 'ok' && poseOf(buds, bud, x).status === 'ok'; };
+  let least = 0;
+  if (!works(0, CLOSING[0])) {
+    let bad = 0;
+    for (least = GIVE.length; least - bad > 1;) { const mid = Math.floor((bad + least) / 2); if (works(mid, CLOSING[0])) least = mid; else bad = mid; }
+  }
+  while (least < GIVE.length && !CLOSING.every((x) => works(least, x))) least++;
+  return least;
+}
+
 /** The last few flowers without their opening: a clip or a slider asks for the same one many times. */
-interface Buds { tries: (() => Bud | Refusal)[]; poses: Shelf<BudPose>; bud?: Bud; why?: Issue[]; seat?: ReturnType<typeof seatFor> }
+interface Buds { key: string; tries: (() => Bud | Refusal)[]; poses: Shelf<BudPose>; closes?: number; /** By place in GIVE. */ seats: { found: ReturnType<typeof seatFor> }[] }
 const budCache = new Map<string, Buds>(), BUDS = 8;
 function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailLayer[], height: number): Buds {
   const key = JSON.stringify([request, height]), known = budCache.get(key);
   if (known) return known;
-  const made: Buds = { poses: new Shelf(3), tries: GIVE.map((give) => { let bud: Bud | Refusal | undefined; return () => (bud ??= makeBud({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
+  const made: Buds = { key, seats: [], poses: new Shelf(6), tries: GIVE.map((give) => { let bud: Bud | Refusal | undefined; return () => (bud ??= makeBud({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
   budCache.set(key, made);
   if (budCache.size > BUDS) budCache.delete(budCache.keys().next().value!);
   return made;
@@ -251,12 +264,8 @@ function budRequest(f: Record<string, any>): BudRequest {
  * The rounded seat under the petals: as large as fits below their roots without touching. The bud solver
  * lets petals reach into its own seat, which the checker rightly calls a penetration.
  */
-function seatFor(request: BudRequest, petals: readonly Carrier[], raised: (c: Carrier, chart: string, u: number, v: number) => number): { carrier: Carrier; low: number } | undefined {
-  const { radiusX, height } = request.base, places: Vec3[] = [];
-  for (const c of petals) for (const { id } of c.charts) for (let i = 0; i <= 24; i++) for (let j = 0; j <= 32; j++) {
-    const u = i / 24, v = (j / 32) ** 2, s = c.evaluate(id, u, v), p = mad(s.point, s.normal, raised(c, id, u, v));
-    if (Math.hypot(p[0], p[1]) < 1.6 * radiusX && p[2] < 2 * height) places.push(p);
-  }
+function seatFor(request: BudRequest, key: string, petals: () => readonly Carrier[], raised: (c: Carrier, chart: string, u: number, v: number) => number): { carrier: Carrier; low: number } | undefined {
+  const { radiusX, height } = request.base;
   // It follows the undersides of the roots: a brim just below the outer ring, then in and up towards the inner ones.
   const low = 1.5 * height, up = 0.7 * height;
   const make = (lower: number, wide: number): Carrier | undefined => {
@@ -266,19 +275,22 @@ function seatFor(request: BudRequest, petals: readonly Carrier[], raised: (c: Ca
     const made = makeBulk({ part: 'seat', spine: [[0, 0, raise - low], [0, 0, raise], [0, 0, raise + up]], sections, up: [1, 0, 0] });
     return made.status === 'ok' ? made.carrier : undefined;
   };
-  const clear = (c: Carrier): boolean => { const o = carrierObstacle(c); return places.every((p) => o.clearance(p) >= SEAT_GAP); };
-  for (const wide of BRIMS) {
-    let carrier: Carrier | undefined, bad = 0, good = 0;
-    for (let down = 0.2; down < height; down += 0.2) {
-      const c = make(down, wide);
-      if (c && clear(c)) { carrier = c; good = down; break; }
-      bad = down;
+  const isSeat = (x: unknown): x is [number, number] | null => x === null || (Array.isArray(x) && x.length === 2 && x.every(Number.isFinite));
+  const found = answered(['seat', key], isSeat, () => {
+    const places: Vec3[] = [];
+    for (const c of petals()) for (const { id } of c.charts) for (let i = 0; i <= 24; i++) for (let j = 0; j <= 32; j++) {
+      const u = i / 24, v = (j / 32) ** 2, s = c.evaluate(id, u, v), p = mad(s.point, s.normal, raised(c, id, u, v));
+      if (Math.hypot(p[0], p[1]) < 1.6 * radiusX && p[2] < 2 * height) places.push(p);
     }
-    for (let i = 0; carrier && i < 5; i++) {
-      const mid = (bad + good) / 2, c = make(mid, wide);
-      if (c && clear(c)) { carrier = c; good = mid; } else bad = mid;
+    const clear = (c: Carrier): boolean => { const o = carrierObstacle(c); return places.every((p) => o.clearance(p) >= SEAT_GAP); };
+    const fits = (down: number, wide: number): boolean => { const c = make(down, wide); return !!c && clear(c); };
+    for (const wide of BRIMS) {
+      let bad = 0, good = 0;
+      for (let down = 0.2; down < height; down += 0.2) { if (fits(down, wide)) { good = down; break; } bad = down; }
+      for (let i = 0; good && i < 5; i++) { const mid = (bad + good) / 2; if (fits(mid, wide)) good = mid; else bad = mid; }
+      if (good) return [good, wide];
     }
-    if (carrier) return { carrier, low };
-  }
-  return undefined;
+    return null;
+  }), carrier = found && make(found[0], found[1]);
+  return carrier ? { carrier, low } : undefined;
 }

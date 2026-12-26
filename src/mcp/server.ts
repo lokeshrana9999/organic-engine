@@ -133,7 +133,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
       ])).min(1).max(20),
     }), annotations: { readOnlyHint: true },
   }, ({ asset: at, revision: ref, questions }) => answer(async () => {
-    const got = await studio.measure(Project.open(at).resolve(ref), questions);
+    const p = Project.open(at), got = await studio.measure(p, p.resolve(ref), questions);
     return 'issues' in got ? say(got, undefined, true) : say({ answers: got.answers.map((a, i) => ({ ...questions[i], ...(a as object) })) });
   }));
 
@@ -151,7 +151,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     inputSchema: z.object({ asset, revision, part: z.string().optional(), at: z.number().min(0).max(1).default(0.5), point: vector.optional(), normal: vector.optional(), picture: z.boolean().default(false), ...pixels }), annotations: { readOnlyHint: true },
   }, ({ asset: at, revision: ref, part, at: place, point, normal, picture: wanted, width, height }) => answer(async () => {
     if (!part && !(point && normal && normal.some((x) => x))) throw new StoreError('no-plane', 'Give either `part` (and `at`), or `point` and a `normal` that is not zero.');
-    const p = Project.open(at), r = p.resolve(ref), got = await studio.section(r, part ? { part, at: place } : { point: point as Vec3, normal: normal as Vec3 });
+    const p = Project.open(at), r = p.resolve(ref), got = await studio.section(p, r, part ? { part, at: place } : { point: point as Vec3, normal: normal as Vec3 });
     if (!('cuts' in got)) return say(got, undefined, true);
     const about = { point: got.point, normal: got.normal, cuts: got.cuts.slice(0, 40).map(({ points: _, ...c }) => c), ...(got.cuts.length > 40 ? { more: got.cuts.length - 40 } : {}) };
     if (!wanted) return say(about);
@@ -175,7 +175,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     if (clip && !r.recipe.clips?.some((c) => c.id === clip)) throw new StoreError('unknown-clip', `There is no clip '${clip}'. Clips: ${(r.recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
     if (clip && compare) throw new StoreError('not-both', 'Give either `clip` or `compare`.');
     if (views.length * (clip ? times.length : 1) > 16) throw new StoreError('too-many', 'At most 16 pictures on a sheet: fewer views or fewer times.');
-    const got = cut && await studio.section(r, cut);
+    const got = cut && await studio.section(p, r, cut);
     return picture(p, { revision: r.id, ...(compare ? { compare: p.resolve(compare).id } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: got && 'cuts' in got ? got.cuts : [] } } : {}), width, height }, {});
   }));
 
