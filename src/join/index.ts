@@ -8,6 +8,7 @@
 // New points on a part lie on its exact shape and carry the address found there; only the rounding has none. A strip
 // that folds or does not fit is tried again narrower. What comes out has been looked at for holes and turned
 // triangles, but only the checker can say that it is valid.
+import { compiledOf, compiledStrip } from '../compiled/index.ts';
 import { MARKS, NO_CHART } from '../contract/types.ts';
 import type { Issue, Mesh, Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, len, mul, sub } from '../math/vec.ts';
@@ -122,10 +123,15 @@ export function layOut(input: JoinInput): Made<{ layout: Layout }> {
     else refuse('no-clean-crossing', 'The surfaces only graze each other here, or cross where another part is in the way.', { at: loop[0], hint: 'Let one reach deeper into the other, or meet it at a steeper angle.' });
   }
   if (issues.length) return { status: 'infeasible', issues };
-  const known = new Map<number, Strip[] | undefined>();
+  const known = new Map<number, Strip[] | undefined>(), compiled = shapes.map((s) => compiledOf(s.carrier));
+  const lay = (seam: Seam, loop: readonly Vec3[], reach: number): Strip | undefined => {
+    const [p, q] = compiled;
+    const made = p && q && compiledStrip([{ shape: p, mesh: input.a.mesh, part: parts[0] }, { shape: q, mesh: input.b.mesh, part: parts[1] }], loop, j.radius, reach, edge);
+    return made ?? layStrip(seam, shapes, reach, edge);
+  };
   const strips = (reach: number): Strip[] | undefined => {
     if (!known.has(reach)) {
-      const made = seams.map((seam) => layStrip(seam, shapes, reach, edge));
+      const made = seams.map((seam, i) => lay(seam, got.union.loops[i], reach));
       known.set(reach, made.every((x) => x) ? made as Strip[] : undefined);
     }
     return known.get(reach);
