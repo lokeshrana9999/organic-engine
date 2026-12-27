@@ -114,7 +114,7 @@ export function makeBulk(spec: BulkSpec): Made {
     return { s: [h * (1 - c), h * n * k, h * c * k * k], f: [n, c * k, -n * k * k], ratio: h * k };
   };
   const carrier = new SweepCarrier({
-    part: read.part, kind: 'bulk', route, section, outline, breaks: [0, 1], hold, tables: turned.stations.length > 0 || !!spec.open, places: [...rows.map((q) => q.at), ...turned.stations].map((t) => t * L), ...(shares ? { shares } : {}),
+    part: read.part, kind: 'bulk', route, section, outline, breaks: [0, 1], hold, tables: effects.length > 0 || !!spec.open, places: [...rows.map((q) => q.at), ...turned.stations].map((t) => t * L), ...(shares ? { shares } : {}),
     stations: [...route.stations, ...places.map((t) => t * L), ...(turned.stations.length ? between(turned.stations, 16).map((t) => t * L) : [])].map((s) => (Math.acos(1 - 2 * Math.min(1, s / L)) - g0) / k).filter((v) => v >= 0 && v <= 1),
   });
   const faults = carrier.faults();

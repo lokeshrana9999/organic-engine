@@ -117,5 +117,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P80 | Holes | Two holes that cross inside a full part come back as `self-crossing` of that part, without the names of the holes | Move one |
 | P81 | Clips | A clip on `on.blend` is taken and moves nothing | Change it in the design |
 | P82 | Answers | How far a part has moved is not said when an edit gives it new faces, as a first hole or a hollow does | Compare the size and the picture |
+| P83 | Compiled library | A plain solid and the same solid with a `move` or `displace` on it are worked out by two formulas, so where the effect holds nothing they may differ in the last digits | None needed: about 1e-13 |
+| P84 | Compiled library | Shapes there are given back when Node collects their carriers. How much memory a long session holds with many large sections was not measured | Restart the engine |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

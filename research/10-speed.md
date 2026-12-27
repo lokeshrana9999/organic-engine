@@ -22,7 +22,7 @@ One first build each in a process of its own, nothing else running, on a cloud m
 
 | Build | Vertices | Before | After |
 |---|---|---|---|
-| Finished plant | 109,322 | 29.7 | PLANT |
+| Finished plant | 109,322 | 29.7 | 29.6 |
 | Lobed sheet with curl | 38,732 | 3.2 | 2.2 |
 | Pipe with a changing section | 37,348 | 1.8 | 1.0 |
 | Ruffled sheet | 37,268 | 9.7 | 1.9 |
