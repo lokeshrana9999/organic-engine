@@ -512,6 +512,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   const pairs = Array.isArray(contacts) ? contacts : [];
   if (contacts !== undefined && !Array.isArray(contacts)) issues.push({ code: 'not-a-list', message: 'recipe.contacts must be a list.', parts: [] });
   for (const c of pairs) if (!isRecord(c) || typeof c.a !== 'string' || typeof c.b !== 'string' || (c.a === c.b && !filled.get(c.a)?.repeat)) issues.push({ code: 'bad-contact', message: 'A contact names two different parts: { a, b }.', parts: [] });
+    else for (const q of [c.a, c.b]) if (filled.get(q.split('/')[0])?.type === 'hole') issues.push({ code: 'bad-contact', message: `A contact names '${q}', which is a hole. Its wall belongs to what it goes through: name '${filled.get(q.split('/')[0])!.on?.part}'.`, parts: [q] });
 
   for (const { a, b } of top?.distances ?? []) {
     for (const q of [a, b]) if (!filled.has(q.split('/')[0]) && !Object.hasOwn(given, q.split('/')[0])) issues.push({ code: 'unknown-part', message: `A distance names '${q}', which is not in the recipe.`, parts: [q] });

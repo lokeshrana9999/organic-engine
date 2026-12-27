@@ -6,6 +6,7 @@ import { check, checkJoins, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
 import type { JoinInput } from '../join/types.ts';
 import { onlyAt, unite } from '../join/union.ts';
+import { faced } from './faces.ts';
 import { fused, PiercedCarrier, type Hole } from '../join/fuse.ts';
 import { turnedMesh } from '../join/turned.ts';
 import { applyRelief, assemble, lostAtJoins, lostBetween, refine, sunkThrough, surfaceLookup } from '../mesh/index.ts';
@@ -143,10 +144,10 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
 
 /** The mesh with the distances the recipe asks for. */
 function measured(built: Built): Built {
-  const names = built.mesh.parts.map((p) => p.name), pieces = (name: string): string[] => names.filter((n) => n === name || n.startsWith(`${name}/`));
+  const mesh = built.recipe.distances ? faced(built.mesh) : built.mesh, names = mesh.parts.map((p) => p.name), pieces = (name: string): string[] => names.filter((n) => n === name || n.startsWith(`${name}/`));
   const distances = (built.recipe.distances ?? []).map(({ a, b, least }): Distance => {
     const [one, two] = [a, b].map((name) => { const own = pieces(name); if (!own.length) throw new Refused([{ code: 'unknown-part', message: `A distance names '${name}', which is no part or piece of one.`, parts: [name], hint: `Pieces: ${names.slice(0, 30).join(', ')}.` }]); return own; });
-    const mm = distanceBetween(built.mesh, one, two)!.mm;
+    const mm = distanceBetween(mesh, one, two)!.mm;
     return { a, b, least, measured: mm, met: mm >= least };
   });
   const short = distances.filter((d) => !d.met).map(({ a, b, least, measured: mm }): Issue => ({ code: 'too-close', message: `'${a}' and '${b}' are ${Number(mm.toPrecision(4))} mm apart, and the design asks for at least ${least} mm.`, parts: [a, b], observed: mm, limit: least, unit: 'mm' }));
@@ -519,6 +520,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     mesh = raised.mesh;
   }
 
+  const lost = tooFine(mesh, layers.filter((l) => !drawn.coarse.has(l)), owns, edge);
   // The walls of holes become faces of what they go through, which nothing raised on it reaches.
   const holes = new Map<string, Hole[]>(), into = new Map<string, string>(), finished = new Map(carriers);
   for (const p of recipe.parts) if (p.type === 'hole') {
@@ -535,7 +537,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     mesh, contacts, joins, resolve: surfaceLookup([...finished.values()], known),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
-  return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, notes: [...[...plan.shapes.values()].flatMap((s) => s.notes ?? []), ...apart(recipe, contacts), ...drawn.notes, ...tooFine(mesh, layers.filter((l) => !drawn.coarse.has(l)), owns, edge)] };
+  return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, notes: [...[...plan.shapes.values()].flatMap((s) => s.notes ?? []), ...apart(recipe, contacts), ...drawn.notes, ...lost] };
 }
 
 /** A layer that keeps off the joins on its part. */
