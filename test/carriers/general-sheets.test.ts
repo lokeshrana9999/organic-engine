@@ -98,6 +98,22 @@ test('a free outline goes through the points it was given, also behind the base'
   judged(GENERAL['lobes behind the base'](), 0.8);
 });
 
+test('halves that differ a lot and no other settings are built, without a dip on the narrow side', () => {
+  for (const [l, r] of [[20, 11], [20, 8], [12, 4]]) make({ width: { left: [[0.1, l], [0.9, l]], right: [[0.1, r], [0.9, r]] } });
+  const c = make({ width: { left: [[0.1, 20], [0.5, 20], [0.9, 20]], right: [[0.1, 8], [0.5, 8], [0.9, 8]] } });
+  for (let t = 0.1; t < 0.9; t += 0.02) assert.ok(-c.rest!.at('rim', 1 - Math.acos(1 - 2 * t) / (2 * Math.PI), 0.5).across[0] > 7);
+});
+
+test('the roundness of an end is the one asked for, also where rows slant', () => {
+  const curve = (c: Carrier, u: number): number => { const [a, b, d] = [-1e-3, 0, 1e-3].map((x) => c.rest!.at('rim', (u + x + 1) % 1, 0.5)); const p = [a, b, d].map((q) => [q.along[0] * 60, q.across[0]]); return ((p[2][1] - p[0][1]) / 2) ** 2 / Math.abs(p[0][0] - 2 * p[1][0] + p[2][0]); };
+  for (const slant of [undefined, [[0.2, 3], [0.8, 0]], [[0.2, 8], [0.8, -4]]] as SheetSpec['slant'][]) {
+    const c = make({ width: [[0.2, 20], [0.8, 20]], baseRadius: 6, tipRadius: 3, ...(slant ? { slant } : {}) });
+    near(curve(c, 0), 6, 0.01, 'base');
+    near(curve(c, 0.5), 3, 0.01, 'tip');
+  }
+  assert.equal(makeSheet({ part: 'x', length: 60, width: [[0.2, 20]], slant: [[0.2, 14]], baseRadius: 6, thickness: 0.4, base: BASE }).issues[0].code, 'hollow-end');
+});
+
 test('one edge curls along a stretch, by its amount, and the other stays flat', () => {
   // Turn of the front across a half, where the curl is at full strength.
   const c = make({ width: [[0.2, 20], [0.8, 20]], effects: [{ name: 'roll', do: 'curl', amount: 110, where: { along: [0.2, 0.8], side: 'left', soft: 0.2 } }] });
@@ -120,8 +136,12 @@ test('a refusal names the part and the effect that adds most', () => {
   };
   const even = { name: 'even', do: 'bend', amount: 40 } as const;
   refused('too-thick-for-bend', 'tight', { thickness: 3, effects: [even, { name: 'tight', do: 'bend', amount: 230, where: { along: [0.4, 0.55] } }] });
+  // A twist carries a place round the middle line, but never folds it, and a sway only folds the side it turns to.
+  refused('sheet-fold', 'side', { width: [[0.5, 60]], effects: [{ name: 'arch', do: 'bend', amount: 130 }, { name: 'side', do: 'sway', amount: 115 }] });
   refused('sheet-fold', 'tight', { width: [[0.5, 50]], effects: [{ name: 'dish', do: 'cup', amount: 90 }, even, { name: 'tight', do: 'bend', amount: 300, where: { along: [0.4, 0.6] } }] });
   refused('out-of-range', 'more', { effects: [{ name: 'dish', do: 'cup', amount: 70 }, { name: 'more', do: 'cup', amount: 100 }] });
+  // One that works against the others is not to blame, however large it is.
+  refused('out-of-range', 'more', { effects: [{ name: 'back', do: 'cup', amount: -140 }, { name: 'more', do: 'cup', amount: 135 }, { name: 'other', do: 'cup', amount: 130 }, { name: 'some', do: 'cup', amount: 60 }] });
   refused('bad-region', 'knee', { effects: [{ name: 'knee', do: 'bend', amount: 20, where: { along: [0.4, 0.5], soft: 0.2 } }] });
   refused('bad-region', 'dish', { effects: [{ name: 'dish', do: 'cup', amount: 20, where: { side: 'left' } }] });
   refused('bad-profile', 'none', { effects: [{ name: 'none', do: 'bend', amount: 20, profile: [[0, 0], [1, 0]] }] });

@@ -32,6 +32,20 @@ test('a sheet grows on another part, by angle or by a place of its own', () => {
   judged(recipe({ post, a: { type: 'sheet', on: { part: 'post', at: 0.5 }, base: { direction: [1, 0, 1], facing: [-1, 0, 1] }, width } }));
 });
 
+test('on a parent every place along counts from the surface, and all of a turn shows', () => {
+  const post = { type: 'stem', length: 120, radius: 15, wander: 0 }, on = { part: 'post', at: 0.5 }, turn = (c: Carrier, a: number, b: number): number => {
+    const way = (v: number) => c.evaluate('front', 0.5, v).normal;
+    let sum = 0;
+    for (let i = 0; i < 100; i++) { const p = way(a + ((b - a) * i) / 100), q = way(a + ((b - a) * (i + 1)) / 100); sum += Math.acos(Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2])); }
+    return (sum * 180) / Math.PI;
+  };
+  // 20 mm show and about 15 are hidden, so halfway along what shows is at 25 of 35.
+  for (const part of [{ effects: { a: { do: 'bend', amount: 60, where: { along: [0.5, 1] } } } }, { effects: { a: { do: 'bend', amount: 60 } } }, { bend: 60 }]) {
+    const c = shape(recipe({ post, a: { type: 'sheet', on, angle: 90, length: 20, width: [[0.2, 8], [0.8, 8]], thickness: 0.4, ...part } })), from = 'bend' in part || !part.effects.a.where ? 0.42 : 0.7;
+    assert.ok(turn(c, 0, from) < 0.5 && Math.abs(turn(c, 0, 1) - 60) < 0.5, `${turn(c, 0, from)} and ${turn(c, 0, 1)}`);
+  }
+});
+
 test('the order effects are written in changes neither the shape nor the key it is kept under', () => {
   const x = { do: 'bend', amount: 30.1 }, y = { do: 'bend', amount: 0.7, where: { along: [0.2, 0.9] } }, part = (effects: unknown): Recipe => recipe({ a: { type: 'sheet', width: [[0.5, 20]], effects } });
   const one = part({ x, y }), other = part({ y, x });

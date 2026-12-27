@@ -1,6 +1,6 @@
 // The general parts of a recipe. The named kinds of part are settings that fill these in.
 import type { Vec3 } from '../contract/types.ts';
-import { makeSheet, type Made } from '../carriers/index.ts';
+import { makeSheet, type Effect, type Made, type SheetSpec } from '../carriers/index.ts';
 import { DEG, combine, cross, mad } from '../math/vec.ts';
 import { effectsOf } from './effects.ts';
 import { heading, type Frame } from './place.ts';
@@ -34,15 +34,46 @@ function setting({ on, base, f }: Filled, frame: Frame): { position: Vec3; direc
   return { position, direction, facing: combine(Math.cos(r), above, Math.sin(r), cross(ahead, above), 0, ahead), under };
 }
 
-export function sheet(p: Filled, frame: Frame): Filling {
-  const { name, f } = p, { position, direction, facing, under } = setting(p, frame), length = f.length + under;
-  const first = (rows: readonly (readonly [number, number])[], full: number): number => rows[0][1] / full / Math.sqrt(4 * rows[0][0] * (1 - rows[0][0]));
-  const end = Array.isArray(f.width) ? first(f.width, 2) : (first(f.width.left, 1) + first(f.width.right, 1)) / 2;
+type Stations = readonly (readonly [number, number])[];
+const isList = (x: unknown): x is Stations => Array.isArray(x);
+
+/**
+ * Places written as shares of the length that shows, as shares of the whole, for a part whose first `under` mm lie inside its
+ * parent. That piece runs straight, so every turn comes out in the part that shows and adds up to what was asked for.
+ */
+export function shown(length: number, under: number) {
+  const whole = length + under, from = under / whole, share = length / whole, at = (x: number): number => from + x * share;
+  if (!under) return { rows: (r: Stations): Stations => r, turn: (r: number | Stations): number | Stations => r, level: (r: number | Stations): number | Stations => r, effects: (e: readonly Effect[]): readonly Effect[] => e };
+  const rows = (r: Stations): Stations => r.map(([x, y]) => [at(x), y]);
   return {
-    bare: f.bare, root: ((f.baseRadius || (2 * end * end) / length) * 2) / 3,
+    rows,
+    /** Degrees per length that shows. It sets in over the first tenth of it. */
+    turn: (r: number | Stations): number | Stations => {
+      if (!isList(r)) { if (!r) return 0; const y = r / (0.95 * share); return [[0, 0], [from, 0], [at(0.1), y], [1, y]]; }
+      return [[0, 0], [from * (1 - 1e-3), 0], ...rows(r).map(([x, y]): [number, number] => [x, y / share])];
+    },
+    /** What holds at a place holds from the start on. */
+    level: (r: number | Stations): number | Stations => (isList(r) ? [[0, r[0][1]], ...rows(r)] : r),
+    effects: (list: readonly Effect[]): readonly Effect[] => list.map((e) => ({
+      ...e, where: { ...e.where, along: (e.where?.along ?? [0, 1]).map(at), ...(e.where?.soft === undefined ? {} : { soft: e.where.soft * share }) },
+      ...(e.profile ? { profile: [[0, e.profile[0][1]], ...rows(e.profile)] as Stations } : {}),
+    })),
+  };
+}
+
+export function sheet(p: Filled, frame: Frame): Filling {
+  const { name, f } = p, { position, direction, facing, under } = setting(p, frame), length = f.length + under, by = shown(f.length, under);
+  const both = (w: any): SheetSpec['width'] => (isList(w) ? by.rows(w) : { left: by.rows(w.left), right: by.rows(w.right) }), width = both(f.width), even = isList(width);
+  const first = (rows: readonly (readonly [number, number])[], full: number): number => rows[0][1] / full / Math.sqrt(4 * rows[0][0] * (1 - rows[0][0]));
+  /** Radius of the outline at an end that names none: as round as the nearest width gives. */
+  const round = (rows: (w: Stations) => Stations): number => (2 * (even ? first(rows(width), 2) : Math.min(first(rows(width.left), 1), first(rows(width.right), 1))) ** 2) / length;
+  const natural = [round((w) => w), round((w) => w.slice(-1))], known = even && !f.slant;
+  const baseRadius = f.baseRadius || (known ? natural[0] : undefined), tipRadius = f.tipRadius || (known ? natural[1] : undefined);
+  return {
+    bare: f.bare && (under + f.bare * f.length) / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
     made: makeSheet({
-      part: name, length, width: f.width, thickness: f.thickness, ...(f.slant ? { slant: f.slant } : {}), ...(f.baseRadius ? { baseRadius: f.baseRadius } : {}), ...(f.tipRadius ? { tipRadius: f.tipRadius } : {}),
-      base: { position, direction, facing }, bend: f.bend, sway: f.sway, twist: f.twist, cup: f.cup, effects: effectsOf(f.effects),
+      part: name, length, width, thickness: f.thickness, ...(f.slant ? { slant: both(f.slant) } : {}), ...(baseRadius ? { baseRadius } : {}), ...(tipRadius ? { tipRadius } : {}),
+      base: { position, direction, facing }, bend: by.turn(f.bend), sway: by.turn(f.sway), twist: by.turn(f.twist), cup: by.level(f.cup), effects: by.effects(effectsOf(f.effects)),
     }),
   };
 }

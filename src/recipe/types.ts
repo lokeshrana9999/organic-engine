@@ -86,7 +86,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
     fields: {
       on: on('What it grows out of. Without it the sheet stands at `base`.'), base: start('Where it starts. With `on` as well it is written as [out, sideways, along the parent] from the place it grows from, and `angle` and `roll` don\'t count.'), angle,
       roll: n('Turn of the whole sheet about the direction it sets off in.', -180, 180, 0, 'deg'),
-      length: n('Length of the middle line, mm. On a parent it counts from the surface.', 1, 5000, 60, 'mm'),
+      length: n('Length of the middle line, mm. On a parent it counts from the surface, and so does every place along the sheet.', 1, 5000, 60, 'mm'),
       width: { is: 'stations', min: 0.1, max: 5000, unit: 'mm', help: 'Full width along the length.', sides: { help: 'with half widths from the middle line, `left` on the side it sways to above 0', min: 0.05, max: 2500 } },
       slant: { is: 'stations', min: -5000, max: 5000, unit: 'mm', optional: true, help: 'How far the edge of each row is set back towards the base, so that an outline can reach behind it (below 0: forward, past the tip).', sides: { help: 'for each side', min: -5000, max: 5000 } },
       baseRadius: n('Roundness of the outline at its base, mm. 0 goes by the first width.', 0, 2500, 0, 'mm'), tipRadius: n('Roundness of the outline at its tip, mm. 0 goes by the last width.', 0, 2500, 0, 'mm'),

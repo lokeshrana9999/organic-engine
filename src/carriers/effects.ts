@@ -146,14 +146,16 @@ function listOf(at: Fn, stations: readonly number[]): Row | undefined {
   return { x, y };
 }
 
-/** Runs on straight beyond both ends of 0..1, for shapes that reach past the ends of their own middle line. */
+/** Share of the length over which a value still changes past an end. */
+const PAST = 0.05;
+/** Runs on past both ends of 0..1 and soon stays what it is, for shapes that reach past the ends of their own middle line. */
 export const runOn = (fn: Fn): Fn => (t) => {
   if (t >= 0 && t <= 1) return fn(t);
-  const end = t < 0 ? 0 : 1, [y, y1] = fn(end);
-  return [y + y1 * (t - end), y1, 0];
+  const end = t < 0 ? 0 : 1, [y, y1] = fn(end), g = Math.tanh((t - end) / PAST), d = 1 - g * g;
+  return [y + y1 * PAST * g, y1 * d, (-2 * y1 * g * d) / PAST];
 };
 
-/** What an effect adds to a limit at one place. The shape's own turning goes by the name ''. */
+/** What an effect adds to a limit at one place, below 0 where it eases it. The shape's own turning goes by the name ''. */
 export interface Share { name: string; size: number }
 /** Points a refusal at the effect that adds most at the place it is about, if one does. */
 export function blame(issue: Issue, shares: readonly Share[]): Issue {
@@ -168,6 +170,6 @@ export function checkSum(read: Reader, way: Turn, { at, stations, parts, own }: 
   let worst = 0, place = 0;
   for (const t of between([0, ...stations, 1], 16)) if (Math.abs(at(t)[0]) > worst) { worst = Math.abs(at(t)[0]); place = t; }
   if (worst <= most * (1 + 1e-9)) return;
-  const size = (fn: Fn): number => Math.abs(fn(place)[0]);
+  const sign = Math.sign(at(place)[0]), size = (fn: Fn): number => sign * fn(place)[0];
   read.issues.push(blame({ code: 'out-of-range', parts: [read.part], observed: worst, limit: most, unit: 'deg', message: `'${read.part}' would ${way} by ${worst.toFixed(1)} degrees at ${place.toFixed(2)} of its length, and at most ${most} is allowed.` }, [{ name: '', size: size(own) }, ...parts.map((p) => ({ name: p.name, size: size(p.at) }))]));
 }

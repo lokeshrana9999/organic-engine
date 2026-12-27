@@ -3,7 +3,7 @@
 import type { Issue } from '../contract/types.ts';
 
 export type Field =
-  | { is: 'number'; help: string; min: number; max: number; unit?: Unit; fallback?: number; whole?: true }
+  | { is: 'number'; help: string; min: number; max: number; unit?: Unit; fallback?: number; whole?: true; /** May be left out, and then something else decides. */ optional?: true }
   | { is: 'choice'; help: string; values: readonly string[]; fallback?: string }
   | { is: 'flag'; help: string; fallback?: boolean }
   | { is: 'name'; help: string; fallback?: string }
@@ -39,6 +39,7 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
     if (field.is === 'list') return field.optional ? undefined : [];
     if (field.is === 'named') return {};
     if (field.is === 'stations') return field.optional ? undefined : refuse('missing', `${path} is missing. ${field.help}`);
+    if (field.is === 'number' && field.optional) return undefined;
     if (field.fallback === undefined) return refuse('missing', `${path} is missing. ${field.help}`);
     return field.fallback;
   }
@@ -96,7 +97,7 @@ export function explain(field: Field): unknown {
   const { help } = field;
   switch (field.is) {
     case 'number': case 'profile':
-      return `${field.is === 'profile' ? 'number or [[position 0..1, value], ...]' : field.whole ? 'whole number' : 'number'} ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
+      return `${field.is === 'profile' ? 'number or [[position 0..1, value], ...]' : field.whole ? 'whole number' : 'number'} ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}, ${field.is === 'number' && field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'choice': return `${field.values.join(' | ')}, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'flag': return `true | false, default ${field.fallback}. ${help}`;
     case 'name': return `name, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;

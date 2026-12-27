@@ -357,14 +357,26 @@ class SheetCarrier implements Carrier {
     let least = Infinity, leastAt: Vec3 = [0, 0, 0], leastOf: [number, number] = [0, 0], fill = 0, fillAt: Vec3 = [0, 0, 0], fillOf: [number, number] = [0, 0];
     // Rows follow the stations of the profiles, so a crease between two close ones cannot hide.
     const rows = [...new Set([...between([0, 1], 48), ...between([0, ...this.shape.stations, 1], 8)])].sort((a, b) => a - b);
+    const look = (s: number, w: number): void => {
+      const m = this.middle(s, w), [a, b] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)), k = h * Math.max(Math.abs(a), Math.abs(b));
+      if (m.stretch < least) { least = m.stretch; leastAt = m.point; leastOf = [s, w]; }
+      if (k > fill) { fill = k; fillAt = m.point; fillOf = [s, w]; }
+    };
     for (const t of rows) {
       const reach = 2 * Math.sqrt(t * (1 - t));
-      for (let j = -16; j <= 16; j++) {
-        const [s, w] = this.flat((reach * j) / 16, t), m = this.middle(s, w);
-        if (m.stretch < least) { least = m.stretch; leastAt = m.point; leastOf = [s, w]; }
-        const [a, b] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n));
-        const k = h * Math.max(Math.abs(a), Math.abs(b));
-        if (k > fill) { fill = k; fillAt = m.point; fillOf = [s, w]; }
+      for (let j = -16; j <= 16; j++) look(...this.flat((reach * j) / 16, t));
+    }
+    // Turns go by the place along the middle line, which slanted rows cross: look where each line across the rows passes those too.
+    if (this.shape.slants) for (let j = -16; j <= 16; j++) {
+      let next = 0, last = this.flat(0, 0);
+      for (const t of rows) {
+        const x = (2 * Math.sqrt(t * (1 - t)) * j) / 16, here = this.flat(x, t);
+        while (next < rows.length && rows[next] * this.shape.length <= here[0]) {
+          const s = rows[next++] * this.shape.length;
+          if (s > last[0]) look(s, last[1] + ((here[1] - last[1]) * (s - last[0])) / (here[0] - last[0]));
+        }
+        if (here[0] < last[0]) next = Math.max(0, rows.findIndex((r) => r * this.shape.length > here[0]));
+        last = here;
       }
     }
     const rim = rows.flatMap((t) => { const u = Math.acos(1 - 2 * t) / (2 * Math.PI); return [u, 1 - u]; });
@@ -390,15 +402,27 @@ class SheetCarrier implements Carrier {
     return found;
   }
 
-  /** How much curvature each effect brings to a place, 1/mm, and the sheet's own numbers together under ''. */
-  private sharesAt(s: number, w: number, spineOnly: boolean): Share[] {
+  /** What each effect brings to a fold, or to the curvature at a place in 1/mm, and the sheet's own numbers together under ''. */
+  private sharesAt(s: number, w: number, fold: boolean): Share[] {
     const { length: L, widest, turnings: { bend, sway, twist, cup, curl } } = this.shape, t = s / L, which = w >= 0 ? 0 : 1, shares: Share[] = [];
     const x = Math.abs(w) / (this.shape.slants ? this.shape.widths[which] : this.shape.spans[which](Math.min(1, Math.max(0, t)))[0]);
-    const take = (turning: Turning, unit: number): void => {
-      for (const { name, at } of [{ name: '', at: turning.own }, ...turning.parts]) shares.push({ name, size: Math.abs(at(t)[0]) * DEG * unit });
+    const each = (turning: Turning, size: (of: Fn) => number): void => { for (const { name, at } of [{ name: '', at: turning.own }, ...turning.parts]) shares.push({ name, size: size(at) }); };
+    if (fold) {
+      // The middle line folds a place that lies `side` and `up` off it by turning towards it. A twist only carries it round.
+      const { P, B, N } = this.spineAt(s), off = sub(this.middle(s, w).point, P);
+      each(sway, (of) => of(t)[0] * dot(off, B));
+      each(bend, (of) => of(t)[0] * dot(off, N));
+      return shares;
+    }
+    // Turning that works against the whole of its kind eases the curve.
+    const take = (turning: Turning, unit: number, along: number): void => {
+      const signs = turning.at(t).map(Math.sign);
+      each(turning, (of) => { const [y, y1, y2] = of(t); return DEG * (signs[0] * y * unit + (signs[1] * y1 * along) / L + (signs[2] * y2 * along * Math.abs(w)) / (L * L)); });
     };
-    for (const turning of [bend, sway, twist]) take(turning, 1 / L);
-    if (!spineOnly) { take(cup, 1 / widest); take(curl[which], (5 * x ** 4) / this.shape.widths[which]); }
+    for (const turning of [bend, sway, twist]) take(turning, 1 / L, 0);
+    // What turns across also bends the sheet along its length where it comes and goes.
+    take(cup, 1 / widest, Math.abs(w) / widest);
+    take(curl[which], (5 * x ** 4) / this.shape.widths[which], x ** 5);
     return shares;
   }
 
@@ -601,9 +625,19 @@ export function makeSheet(spec: SheetSpec): Made {
   // scale turns a value e into an outline of radius 2 e^2 / length.
   const uneven = width[0] !== width[1], halves = uneven ? width : [width[0]];
   const inner = halves.map(({ x, y }) => y.map((full, i) => full / 2 / (2 * Math.sqrt(x[i] * (1 - x[i])))));
-  // Both sides end alike, or the outline would have a corner in its curvature there.
-  const nearest = (i: number, of: readonly (readonly number[])[]): number => { const last = of.map((v) => v[i ? v.length - 1 : 0]); return last.length > 1 ? (last[0] + last[1]) / 2 : last[0]; };
-  const ends = [baseRadius, tipRadius].map((r, i) => (r === undefined ? nearest(i, inner) : Math.sqrt((r * L) / 2)));
+  // The slant of a row closes with the square of its width towards both ends, so it is written over that.
+  const over = slant?.map(({ x, y }) => y.map((v, i) => v / (4 * x[i] * (1 - x[i]))));
+  // Both sides end alike, or the outline would have a corner in its curvature there. The narrower one decides, so it need not swing.
+  const nearest = (i: number, of: readonly (readonly number[])[]): number => { const last = of.map((v) => v[i ? v.length - 1 : 0]); return last.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); };
+  const back = over ? [nearest(0, over), nearest(1, over)] : [0, 0];
+  const ends = [baseRadius, tipRadius].map((r, i) => {
+    if (r === undefined) return nearest(i, inner);
+    // Rows set back at an end make the outline flatter there, and in the end hollow.
+    const deep = i ? L + 4 * back[1] : L - 4 * back[0];
+    if (!(deep > 0.01 * L)) read.refuse('hollow-end', `The slant of '${read.part}' makes its outline hollow at its ${i ? 'tip' : 'base'}, so ${i ? 'tipRadius' : 'baseRadius'} cannot be met.`, { hint: `Leave out ${i ? 'tipRadius' : 'baseRadius'}, or slant the rows near that end less.` });
+    return Math.sqrt((r * (over ? deep : L)) / 2);
+  });
+  if (read.issues.length) return read.failed('infeasible');
   const spans: Fn[] = [], widths: number[] = [];
   for (const [i, { x }] of halves.entries()) {
     const values = [ends[0], ...inner[i], ends[1]], span = smooth([0, ...x, 1], values);
@@ -613,8 +647,8 @@ export function makeSheet(spec: SheetSpec): Made {
       const h = span(t)[0];
       widest = Math.max(widest, h * 2 * Math.sqrt(t * (1 - t)));
       if (!(h >= least)) {
-        read.refuse('outline-pinch', `The outline of '${read.part}' swings to almost nothing at ${t.toFixed(2)}, between the widths that were given.`,
-          { observed: 2 * h, limit: 2 * least, unit: 'mm', hint: 'Add a width there, or make neighbouring widths less different.' });
+        read.refuse('outline-pinch', `The outline of '${read.part}' swings to almost nothing at ${t.toFixed(2)}${uneven ? ` on its ${i ? 'right' : 'left'} side` : ''}, between the widths that were given.`,
+          { observed: 2 * h, limit: 2 * least, unit: 'mm', hint: 'Add a width there, make neighbouring widths less different, or set the roundness of the nearer end.' });
         return read.failed('infeasible');
       }
     }
@@ -623,9 +657,7 @@ export function makeSheet(spec: SheetSpec): Made {
   }
   if (!uneven) { spans.push(spans[0]); widths.push(widths[0]); }
   const widest = Math.max(...widths);
-  // The slant of a row closes with the square of its width towards both ends, so it is written over that.
-  const over = slant?.map(({ x, y }) => y.map((v, i) => v / (4 * x[i] * (1 - x[i]))));
-  const slants = slant?.map(({ x }, side) => smooth([0, ...x, 1], [nearest(0, over!), ...over![side], nearest(1, over!)]));
+  const slants = slant?.map(({ x }, side) => smooth([0, ...x, 1], [back[0], ...over![side], back[1]]));
 
   const T = unit(direction), N = unit(reject(facing, T)), B = cross(N, T);
   const turnings = attempt(read, (): SheetShape['turnings'] => ({
