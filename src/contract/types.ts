@@ -77,7 +77,11 @@ export interface RestPoint {
   along: Jet2;
   /** On a sheet: mm from the middle line, above 0 towards u = 0. Otherwise the share of the turn around, which is u. */
   across: Jet2;
-  /** Distance in mm from the outline of a sheet, or from the nearer end of any other shape. Exact beside it, and smooth across the middle. */
+  /**
+   * On a sheet: distance in mm from the outline, a smooth lesser of the way along the row and the way along the length, so
+   * smooth across the middle line and never more than half the width of the row. Otherwise the way along to the nearer end,
+   * which has a crease halfway and is below 0 on the end caps.
+   */
   edge: Jet2;
 }
 

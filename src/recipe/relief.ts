@@ -62,7 +62,7 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
       : (_, u, v) => bumps(u, v) * ends(v);
     wavelength = 100 / spec.count;
   }
-  const away = quiet.map((q) => awayFrom({ ...q, ease: (t) => [step(t), 0, 0] }));
+  const away = quiet.map((q) => awayFrom(carrier, { ...q, ease: (t) => [step(t), 0, 0] }));
   const h = (chart: string, u: number, v: number): number => {
     const raw = top * field(chart, u, v);
     if (!raw || !quiet.length) return raw;

@@ -30,7 +30,7 @@ const FIELDS: Record<string, [Carrier, F.Field]> = {
   'front face': [fan, F.face(S, 'front', 0.4)], 'both faces': [fan, F.face(S, 'both', 0.4)],
   turn: [pipe, F.turn(P, [-70, 80], 0.1)],
   'near the edge of a sheet': [fan, F.nearEdge(S, 0.5, 0.4)], 'near the ends of a tube': [pipe, F.nearEdge(P, 0.2, 0.15)],
-  'away from a place on a sheet': [fan, F.awayFrom({ at: POINT, clear: 5, soft: 15 })], 'away from a place on a tube': [pipe, F.awayFrom({ at: ELBOW, clear: 5, soft: 20 })],
+  'away from a place on a sheet': [fan, F.awayFrom(fan, { at: POINT, clear: 5, soft: 15 })], 'away from a place on a tube': [pipe, F.awayFrom(pipe, { at: ELBOW, clear: 5, soft: 20 })],
   added: [fan, F.sum(lumps, F.strength(ripples, -0.5))], multiplied: [pipe, F.product(spin, rings, F.stretch(P, [0.1, 0.9], 0.2))],
   'the larger': [fan, F.larger(lumps, ripples)], replaced: [fan, F.replace(ripples, lumps, F.stretch(S, [0.3, 0.7], 0.2))],
 };
@@ -72,8 +72,9 @@ test('a region is exactly 0 outside, exactly 1 beyond its soft edge, and level a
     ['band', F.band(S, [-1, 0.5], 0.3), fan, (r) => -r.across[0] / S.wide, -0.5, -0.2],
     ['side', F.side(S, 'left', 0.3), fan, (r) => r.across[0] / S.wide, 0, 0.3],
     ['near the edge', F.nearEdge(S, 0.4, 0.3), fan, (r) => -r.edge[0] / S.wide, -0.4, -0.1],
+    ['near the ends of a tube', F.nearEdge(P, 0.3, 0.2), pipe, (r) => -Math.min(r.along[0], 1 - r.along[0]), -0.3, -0.1],
     ['turn', F.turn(P, [-90, 90], 0.1), pipe, (r) => 0.25 - Math.min(r.across[0], 1 - r.across[0]), 0, 0.1],
-    ['away', F.awayFrom({ at: ELBOW, clear: 10, soft: 15 }), pipe, (_, p) => Math.hypot(p[0] - ELBOW[0], p[1] - ELBOW[1], p[2] - ELBOW[2]), 10, 25],
+    ['away', F.awayFrom(pipe, { at: ELBOW, clear: 10, soft: 15 }), pipe, (_, p) => Math.hypot(p[0] - ELBOW[0], p[1] - ELBOW[1], p[2] - ELBOW[2]), 10, 25],
   ];
   for (const [name, field, carrier, where, out, inside] of cases) {
     const seen = [0, 0, 0];
@@ -106,6 +107,32 @@ test('the distance from the edge is right beside it', () => {
     const row = end.across[0] - Math.abs(p.across[0]);
     assert.ok(Math.abs(p.edge[0] - row) < 0.03 * row, `${p.edge[0]} against ${row}`);
   }
+});
+
+test('on a fan the distance from the edge is the lesser of the ways along the row and along the length, and half the row in the middle', () => {
+  for (const v of [0.2, 0.5, 0.85, 0.95]) for (const u of [0.001, 0.999]) {
+    const { along: [t], across: [w], edge: [d] } = S.at('front', u, v), row = S.at('rim', Math.acos(1 - 2 * t) / (2 * Math.PI), 0.5).across[0];
+    const inside = 4 * t * (1 - t) * (1 - (w / row) ** 2);
+    const lengthwise = (inside * S.length) / (4 * Math.abs(2 * t - 1) || 1e-9), lesser = 1 / Math.hypot(1 / (row - Math.abs(w)), 1 / lengthwise);
+    assert.ok(Math.abs(d - lesser) < 0.02 * lesser, `${d} against ${lesser} at ${v}`);
+  }
+  const neck = makeSheet({ part: 'neck', length: 60, width: [[0.15, 30], [0.5, 4], [0.85, 30]], thickness: 0.5, base: { position: [0, 0, 0], direction: [1, 0, 0], facing: [0, 0, 1] } }).carrier!;
+  const N = F.restOf(neck), [d] = N.at('front', 0.5, 0.5).edge;
+  assert.ok(Math.abs(d - 2) < 1e-9, `${d}`);
+  assert.equal(F.nearEdge(N, 5 / N.wide, 2 / N.wide).at(F.spotOn(neck, 'front', 0.5, 0.5))[0], 1);
+});
+
+test('rounding never carries a region past 1 or a replaced field past its bound', () => {
+  for (let i = 0; i <= 200_000; i++) assert.ok(F.fade(i / 200_000)[0] <= 1);
+  const tall = F.replace(F.constant(0.6), F.constant(1.8), F.stretch(S, [0.2, 0.8], 0.2));
+  for (const { chart, u, v } of addresses(fan, 20_000, 0)) assert.ok(tall.at(F.spotOn(fan, chart, u, v))[0] <= tall.bound);
+});
+
+test('a direction of 90 degrees runs exactly around, and noise on a thin tube states the bumps it has', () => {
+  const thin = rod(100, 5), T = F.restOf(thin);
+  assert.equal(Math.abs(F.wave(T, { spacing: 10, direction: 90 }).at(F.spotOn(thin, 'side', 0.1, 0.4))[2]), 0);
+  const { feature } = F.noise(T, { seed: 1, spacing: 200 });
+  assert.ok(feature < 70, `${feature}`);
 });
 
 /** Hills of a field along lines: sign changes from below to above, for each mm. */
@@ -178,6 +205,13 @@ test('settings that no field or region can have are refused by name', () => {
   const code = (make: () => unknown): string => { try { make(); return 'none'; } catch (error) { return (error as { issue: { code: string; parts: string[] } }).issue.code; } };
   assert.equal(code(() => F.stretch(S, [0.6, 0.2], 0.1)), 'bad-region');
   assert.equal(code(() => F.stretch(S, [0.2, 0.6], 0)), 'bad-region');
+  assert.equal(code(() => F.stretch(S, [0.4, 0.6], 0.2)), 'bad-region');
+  assert.equal(code(() => F.turn(P, [0, 60], 0.15)), 'bad-region');
+  assert.equal(code(() => F.nearEdge(S, 0.1, 0.3)), 'bad-region');
+  assert.equal(code(() => F.nearEdge(P, 0.6, 0.1)), 'bad-region');
+  assert.equal(code(() => F.face(S, 'front', 1.5)), 'bad-region');
+  assert.equal(code(() => F.awayFrom(fan, { at: POINT, clear: 5, soft: -3 })), 'bad-region');
+  assert.equal(code(() => F.wave(P, { spacing: 1000, direction: 90 })), 'bad-wave');
   assert.equal(code(() => F.turn(S, [0, 90], 0.1)), 'no-turn');
   assert.equal(code(() => F.band(P, [0, 1], 0.1)), 'no-width');
   assert.equal(code(() => F.wave(P, {})), 'bad-wave');

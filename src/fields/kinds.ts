@@ -22,6 +22,12 @@ export function profile(on: RestShape, way: 'along' | 'across', stations: readon
   };
 }
 
+/** Cosine and sine of a direction, exact where it runs straight along or straight across. */
+const heading = (degrees: number): [number, number] => {
+  const quarter = degrees / 90;
+  return Number.isInteger(quarter) ? ([[1, 0], [0, 1], [-1, 0], [0, -1]] as [number, number][])[((quarter % 4) + 4) % 4] : [Math.cos(degrees * DEG), Math.sin(degrees * DEG)];
+};
+
 /** `direction` in degrees: 0 runs along the shape, 90 across or around it. Give the number of waves over the whole extent that way, or their spacing in mm. */
 export interface WaveSpec { count?: number; spacing?: number; direction?: number; /** Degrees by which the first crest lies before the start. */ phase?: number }
 
@@ -30,7 +36,7 @@ const inMm = (on: RestShape, { rest: { along, across } }: Spot): [Jet2, Jet2] =>
 
 /** Even waves between -1 and 1. Around a closed shape their number is a whole one, so they meet. */
 export function wave(on: RestShape, { count, spacing, direction = 0, phase = 0 }: WaveSpec): Field {
-  const c = Math.cos(direction * DEG), s = Math.sin(direction * DEG), extent = Math.abs(c) * on.length + Math.abs(s) * (on.sheet ? 2 : 1) * on.wide;
+  const [c, s] = heading(direction), extent = Math.abs(c) * on.length + Math.abs(s) * (on.sheet ? 2 : 1) * on.wide;
   const long = spacing ?? extent / (count ?? NaN);
   if (!(long > 0) || (spacing !== undefined && count !== undefined)) refuse(on, 'bad-wave', 'A wave needs either a count or a spacing in mm, above 0.');
   const x = c / long, y = on.sheet ? s / long : Math.round((s / long) * on.wide) / on.wide;
@@ -49,7 +55,7 @@ export interface NoiseSpec { seed: number; name?: string; spacing: number; stret
 export function noise(on: RestShape, { seed, name = 'noise', spacing, stretch = 1, direction = 0 }: NoiseSpec): Field {
   if (!(spacing > 0 && stretch > 0)) refuse(on, 'bad-noise', 'Noise needs a spacing and a stretch above 0.');
   // One bump and one hollow take two cells of the lattice.
-  const cell = spacing / 2, c = Math.cos(direction * DEG), s = Math.sin(direction * DEG), ax = c / (cell * stretch), bx = -s / cell;
+  const cell = spacing / 2, [c, s] = heading(direction), ax = c / (cell * stretch), bx = -s / cell;
   let ay = s / (cell * stretch), by = c / cell, turn: [number, number] | undefined;
   if (!on.sheet) {
     // Once around has to be a whole step of the lattice, or the two sides of the seam would differ.
@@ -57,8 +63,10 @@ export function noise(on: RestShape, { seed, name = 'noise', spacing, stretch = 
     if (!turn[0] && !turn[1]) turn[Math.abs(by) >= Math.abs(ay) ? 1 : 0] = 1;
     [ay, by] = [turn[0] / on.wide, turn[1] / on.wide];
   }
+  // Two cells over the steepest way through the lattice, which is not quite the asked one around a closed shape.
+  const size = ax * ax + ay * ay + bx * bx + by * by, area = ax * by - ay * bx, steepest = Math.sqrt((size + Math.sqrt(Math.max(0, size * size - 4 * area * area))) / 2);
   const start = seedOf(name, seed);
-  return { bound: 1, feature: spacing * Math.min(1, stretch), smooth: true, at: (spot) => {
+  return { bound: 1, feature: 2 / steepest, smooth: true, at: (spot) => {
     const [X, Y] = inMm(on, spot), [f, fa, fb, faa, fab, fbb] = gradientNoise(ax * X[0] + ay * Y[0], bx * X[0] + by * Y[0], start, turn);
     return through2([
       f, fa * ax + fb * bx, fa * ay + fb * by,

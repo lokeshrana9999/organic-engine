@@ -13,7 +13,7 @@ import type { Route } from '../math/curve.ts';
 import type { Jet } from '../math/interpolate.ts';
 import { between, falloff } from '../math/interpolate.ts';
 import { principal } from '../math/curvature.ts';
-import { plus, scaled, still, times, type Jet2 } from '../math/jet.ts';
+import { plus, scaled, still, type Jet2 } from '../math/jet.ts';
 import { add, angle, combine, cross, dist, dot, len, mad, mul, unit } from '../math/vec.ts';
 import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
@@ -101,8 +101,7 @@ export class SweepCarrier implements Carrier {
     return { part, sheet: false, length, wide: this.charts[0].restSize[0], at: (chart, u, v) => {
       checkAddress(this, chart, u, v);
       const { s } = outline(v), along: Jet2 = [s[0] / length, 0, s[1] / length, 0, 0, s[2] / length];
-      // A distance to the nearer end would have a crease in the middle; this is that distance beside either end.
-      return { along, across: [u === 1 ? 0 : u, 1, 0, 0, 0, 0], edge: scaled(times(along, plus(still(1), scaled(along, -1))), length) };
+      return { along, across: [u === 1 ? 0 : u, 1, 0, 0, 0, 0], edge: scaled(along[0] <= 0.5 ? along : plus(still(1), scaled(along, -1)), length) };
     } };
   }
 

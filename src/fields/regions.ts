@@ -10,7 +10,10 @@ import { refuse, type Field } from './field.ts';
 export type Soft = number | { mm: number };
 
 /** From 0 at t = 0 to 1 at t = 1 with level ends and no jump in the second derivative. */
-export const fade = (t: number): Jet => (t <= 0 ? [0, 0, 0] : t >= 1 ? [1, 0, 0] : [t * t * t * (t * (6 * t - 15) + 10), 30 * t * t * (1 - t) * (1 - t), 60 * t * (1 - t) * (1 - 2 * t)]);
+export const fade = (t: number): Jet => (t <= 0 ? [0, 0, 0] : t >= 1 ? [1, 0, 0]
+  // The upper half is the lower one turned over, so that rounding never carries it past 1.
+  : [t < 0.5 ? rise(t) : 1 - rise(1 - t), 30 * t * t * (1 - t) * (1 - t), 60 * t * (1 - t) * (1 - 2 * t)]);
+const rise = (t: number): number => t * t * t * (t * (6 * t - 15) + 10);
 
 const NOWHERE = still(0), EVERYWHERE = still(1);
 const region = (feature: number, at: Field['at'], smooth = true): Field => ({ at, bound: 1, feature, smooth });
@@ -20,6 +23,12 @@ const width = (on: RestShape, soft: Soft, extent: number): number => {
   const wide = typeof soft === 'number' ? soft : soft.mm / extent;
   return wide > 0 ? wide : refuse(on, 'bad-region', 'The soft edge of a region needs a width above 0.');
 };
+/** A region has to have room for its fades, or it would nowhere be at full strength. */
+const roomy = (on: RestShape, soft: number, room: number): void => {
+  if (soft > room * (1 + 1e-12)) refuse(on, 'bad-region', `The soft edge of a region on '${on.part}' is wider than the region has room for: ${+soft.toFixed(4)} of the extent, and at most ${+room.toFixed(4)} fits.`, { observed: soft, limit: room, unit: 'ratio', hint: 'Make the soft edge narrower or the region wider.' });
+};
+/** Room for each fade between two limits, of which those at the shape's own ends don't fade. */
+const room = ([from, to]: readonly [number, number], ends: readonly [number, number]): number => (Math.min(to, ends[1]) - Math.max(from, ends[0])) / Math.max(1, +(from > ends[0]) + +(to < ends[1]));
 const range = (on: RestShape, [from, to]: readonly [number, number]): void => { if (!(from < to)) refuse(on, 'bad-region', `A region must end after it starts, got ${from} to ${to}.`); };
 
 /** 1 between two places of a coordinate. A limit at or beyond `ends` is the shape's own end, and nothing fades there. */
@@ -33,6 +42,7 @@ function between(x: Jet2, [from, to]: readonly [number, number], soft: number, e
 export function stretch(on: RestShape, where: readonly [number, number], soft: Soft): Field {
   range(on, where);
   const wide = width(on, soft, on.length);
+  if (where[0] > 0 || where[1] < 1) roomy(on, wide, room(where, [0, 1]));
   return region(wide * on.length, ({ rest }) => between(rest.along, where, wide, [0, 1]));
 }
 
@@ -41,6 +51,7 @@ export function band(on: RestShape, where: readonly [number, number], soft: Soft
   if (!on.sheet) refuse(on, 'no-width', `'${on.part}' is not a sheet, so it has no band across. Use a turn around it.`);
   range(on, where);
   const wide = width(on, soft, on.wide);
+  if (where[0] > -1 || where[1] < 1) roomy(on, wide, room(where, [-1, 1]));
   return region(wide * on.wide, ({ rest }) => between(scaled(rest.across, 1 / on.wide), where, wide, [-1, 1]));
 }
 
@@ -51,6 +62,7 @@ export const side = (on: RestShape, which: 'left' | 'right', soft: Soft): Field 
 export function face(on: RestShape, which: 'front' | 'back' | 'both', soft: Soft): Field {
   if (!on.sheet) refuse(on, 'no-faces', `'${on.part}' is not a sheet, so it has only its outside.`);
   if (which === 'both') return everywhere;
+  roomy(on, width(on, soft, on.wide), 1);
   const wide = width(on, soft, on.wide) * on.wide;
   return region(wide, ({ chart, rest }) => (chart === which ? through(fade(rest.edge[0] / wide), scaled(rest.edge, 1 / wide)) : NOWHERE));
 }
@@ -61,13 +73,16 @@ export function turn(on: RestShape, [from, to]: readonly [number, number], soft:
   range(on, [from, to]);
   const long = (to - from) / 360, start = from / 360, wide = width(on, soft, on.wide);
   if (long >= 1) return everywhere;
+  roomy(on, wide, long / 2);
   return region(wide * on.wide, ({ rest: { across: u } }) => { const x = u[0] - start; return between([x - Math.floor(x), ...u.slice(1)] as unknown as Jet2, [0, long], wide, [-1, 2]); });
 }
 
 /** Within a distance of the outline of a sheet, in shares of its widest half width, or of either end of another shape, in shares of its length. */
 export function nearEdge(on: RestShape, reach: number, soft: Soft): Field {
   if (!(reach > 0)) refuse(on, 'bad-region', 'A region beside the edge needs a reach above 0.');
+  if (!on.sheet && reach > 0.5) refuse(on, 'bad-region', `Beside the ends of '${on.part}' a reach of 0.5 already covers all of it, got ${reach}.`, { observed: reach, limit: 0.5, unit: 'ratio' });
   const extent = on.sheet ? on.wide : on.length, wide = width(on, soft, extent) * extent, far = reach * extent;
+  roomy(on, wide / extent, reach);
   return region(wide, ({ rest: { edge } }) => through(fade((far - edge[0]) / wide), scaled(plus(edge, still(-far)), -1 / wide)));
 }
 
@@ -75,7 +90,8 @@ export function nearEdge(on: RestShape, reach: number, soft: Soft): Field {
  * Away from a fixed point, by the straight distance: nothing within `clear` mm, everything `soft` mm further on. For relief only,
  * as a surface point has no second derivatives to work out the field's own from: those are NaN.
  */
-export function awayFrom({ at, clear, soft = clear, ease = fade }: { at: Vec3; clear: number; soft?: number; ease?: (t: number) => Jet }): Field {
+export function awayFrom(on: { part: string }, { at, clear, soft = clear, ease = fade }: { at: Vec3; clear: number; soft?: number; ease?: (t: number) => Jet }): Field {
+  if (!(clear >= 0 && soft > 0)) refuse(on, 'bad-region', 'A region away from a place needs a clear distance of at least 0 and a soft edge above 0.');
   return region(soft, ({ surface: { point, du, dv } }) => {
     const d = dist(point, at), [f, f1] = ease(d / soft - clear / soft);
     if (!f1) return still(f);

@@ -182,12 +182,13 @@ class SheetCarrier implements Carrier {
 
   /** `place` again, with second derivatives. */
   private onPattern(u: number, v: number): RestPoint {
-    const { length: L, span, widest } = this.shape, X: Jet2 = [1 - 2 * u, -2, 0, 0, 0, 0], Y: Jet2 = [2 * v - 1, 0, 2, 0, 0, 0];
+    const { length: L, span } = this.shape, X: Jet2 = [1 - 2 * u, -2, 0, 0, 0, 0], Y: Jet2 = [2 * v - 1, 0, 2, 0, 0, 0];
     const short = (a: Jet2): Jet2 => { const x = plus(still(1), scaled(times(a, a), -0.5)); return through(root(x[0]), x); };
     const x = times(X, short(Y)), y = times(Y, short(X)), along = scaled(plus(still(1), y), 0.5), half = through(span(along[0]), along);
-    // The disc's own 1 - x^2 - y^2, written so that it is exactly 0 on the outline. Over its slope in mm it is the distance from there.
+    // The disc's own 1 - x^2 - y^2, written so that it is exactly 0 on the outline. Over its slope in mm, taken as if the width
+    // stayed as it is there, it is the distance from the outline.
     const left = (a: Jet2): Jet2 => plus(still(1), scaled(times(a, a), -1)), inside = times(left(X), left(Y));
-    const wide = times(x, through(inverse(half[0]), half)), steep = plus(plus(scaled(times(wide, wide), 4), scaled(times(y, y), 16 / (L * L))), scaled(inside, 1 / (widest * widest)));
+    const narrow = through(inverse(half[0]), half), steep = plus(times(times(narrow, narrow), plus(scaled(times(x, x), 4), inside)), scaled(times(y, y), 16 / (L * L)));
     return { along, across: times(half, x), edge: times(inside, through(inverse(Math.sqrt(steep[0])), through(root(steep[0]), steep))) };
   }
 

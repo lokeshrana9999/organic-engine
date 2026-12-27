@@ -53,7 +53,8 @@ export const larger = (a: Field, b: Field): Field => ({ ...all([a, b]), smooth: 
 
 /** `above` in place of `below` inside a region, and a soft change from one to the other at its edge. */
 export const replace = (below: Field, above: Field, where: Field): Field => ({
-  ...all([below, above, where]), bound: Math.max(below.bound, above.bound),
+  // Rounding may carry the mix a last digit past the larger of the two.
+  ...all([below, above, where]), bound: Math.max(below.bound, above.bound) + 1e-15 * (below.bound + above.bound),
   at: (s) => { const x = below.at(s); return plus(x, times(where.at(s), plus(above.at(s), scaled(x, -1)))); },
 });
 
