@@ -87,6 +87,7 @@ const PLACES = {
   round: 'On tubes and solids: at (0 to 1 along) and around (degrees). At 1 it goes on from the tip.',
   sheet: "On a sheet: face 'front' or 'back' with at and across, or face 'left' or 'right' for an edge. angle 90 stands square to the face. What grows out of an edge has to be thinner than the sheet there.",
   joined: 'join true: grown into one surface. join false: it only rests there, and the contact is allowed by itself.',
+  fields: (explain(PARTS.tube.fields.on) as { fields: unknown }).fields,
 };
 
 const SCRIPTS = {
@@ -137,7 +138,7 @@ const CHECKS = {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };

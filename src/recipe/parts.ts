@@ -78,11 +78,14 @@ function lowestOf(c: Carrier, at: Vec3, out: Vec3, reach: number): number {
   return low;
 }
 
+/** Sine of the flattest angle at which a part can leave a sheet: below it the seam gets longer than any rounding can follow. */
+const FLATTEST = 0.35;
 /** Gap between a part and the one it only rests on, mm. */
 const REST_GAP = 0.01;
 
 function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number, hidden: number): ShapeResult {
   const frame = p.on && parent ? frameOf(parent, p.on, hidden) : frameAt(p.base!.position, p.base!.direction), rests = !!parent && p.on?.join === false;
+  if (frame.from && !rests && !p.base && !p.f.points && Math.sin(p.f.angle * DEG) < FLATTEST) return { issues: [{ code: 'too-shallow', message: `At an angle of ${p.f.angle} degrees '${p.name}' would run along the surface of '${parent!.part}' instead of out of it.`, parts: [p.name, parent!.part], observed: p.f.angle, limit: 21, unit: 'deg', hint: '90 stands square to the surface. Bend the part to lay it over, or let it rest there with on.join false.' }] };
   const at = (fill: (frame: Frame) => Filling, frame: Frame): ShapeResult => {
     const filling = fill(frame), kept = keptOf(p, filling), made = changed(p, build(filling), kept, frame, recipe.seed);
     return made.status === 'ok'

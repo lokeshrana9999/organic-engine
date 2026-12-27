@@ -89,13 +89,16 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
     }
     if (issues.length > before) failed.add(p.name);
   }
+  // Copies are only known now, so a contact that names one that is not there is found here.
+  const rows = new Set(recipe.parts.filter((p) => p.repeat).map((p) => p.name));
+  if (!issues.length) for (const c of recipe.contacts) for (const q of [c.a, c.b]) if (rows.has(q.split('/')[0]) && q.includes('/') && !carriers.has(q)) issues.push({ code: 'unknown-part', message: `A contact names '${q}', and '${q.split('/')[0]}' has no such copy.`, parts: [q.split('/')[0]] });
   return issues.length ? { issues } : { ok: { recipe: { ...recipe, parts, contacts: contactsOf(recipe.contacts, parts) }, shapes, carriers, home }, issues: [] };
 }
 /** Share of a mesh part that its parent hides. Pieces that stand on a part hide nothing. */
 const hiddenOf = (home: ReadonlyMap<string, Shape>, piece = ''): number => { const s = home.get(piece); return s?.main.part === piece ? s.hidden : 0; };
 
 /** Presets of a recipe written as the general parts they come to, with a reason for each part that has no such form. */
-export function expandParts(raw: unknown, names: readonly string[]): { ok: Record<string, PartSpec | string>; issues: [] } | { ok?: undefined; issues: Issue[] } {
+export function expandParts(raw: unknown, names: readonly string[]): { ok: Record<string, PartSpec | string>; /** By part: what has to change on the parts that grow on it, whose places count over the length that shows. */ moved: Record<string, string>; issues: [] } | { ok?: undefined; moved?: undefined; issues: Issue[] } {
   const { ok: plan, issues } = planRecipe(raw);
   if (!plan) return { issues };
   return { ok: Object.fromEntries(names.map((name) => {
@@ -103,6 +106,12 @@ export function expandParts(raw: unknown, names: readonly string[]): { ok: Recor
     if (!part) return [name, 'This stands for a row of copies. Each has a place and a shape of its own; name one of them, such as ' + `'${plan.recipe.parts.find((p) => p.copyOf === name)?.name ?? `${name}/0`}'.`];
     const { type } = part;
     return [name, plan.shapes.get(name)!.general?.(part) ?? (GENERAL.includes(type) ? 'This is a general part already.' : `A ${type} has a shape of its own that no general part gives yet.`)];
+  })), moved: Object.fromEntries(names.flatMap((name) => {
+    const shape = plan.shapes.get(name), on = plan.recipe.parts.filter((p) => p.on?.part === name);
+    if (!shape?.hidden || !shape.general || shape.main.kind !== 'sheet' || !on.length) return [];
+    // The general form starts inside its parent and shows all of its length there.
+    const whole = (at: number): number => Number((shape.hidden + at * (1 - shape.hidden)).toPrecision(6));
+    return [[name, `The general form counts its length from inside its parent. To keep their places, set ${[...on.filter((p) => !p.copyOf).map((p) => `${p.name}: on.at ${whole(p.on!.at)}`), ...new Set(on.flatMap((p) => (p.copyOf ? [`${p.copyOf}: on.at, between and the places of its line to ${whole(0)} + ${whole(1) - whole(0)} times what they are`] : [])))].join(', ')}.`]];
   })), issues: [] };
 }
 
@@ -242,10 +251,11 @@ const WITHIN_EDGE = 0.88, EDGE_BLEND = 0.6;
 function findJoint(a: Carrier, child: Shape, blend: number, order: readonly number[]): Joint {
   const b = child.main, names = [a.part, b.part], { frame, root } = child;
   const place = mad(frame.origin, frame.out, frame.depth), spot = { at: place, reach: 3 * root + (frame.from ? Math.min(root, frame.girth) : frame.girth) / 2, edge: 0.5 * root }, coarse = Math.max(spot.edge, frame.girth / 2);
-  let loops;
+  let loops, more = 0;
   try {
     const pair = [rawMesh(a, coarse, [spot]), rawMesh(b, Math.max(spot.edge, 2 * root), [spot])] as const, union = unite(...pair);
     // What reaches through a sheet comes out behind as well, and only the near side is the join.
+    more = union.loops.length - 2;
     ({ loops } = frame.from === 'face' ? onlyAt(union, pair, place) : union);
   } catch (error) {
     throw new Refused([{ code: 'not-a-solid', message: `'${b.part}' and '${a.part}' could not be united: ${error instanceof Error ? error.message : String(error)}`, parts: names }]);
@@ -256,6 +266,10 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
     const thick = 2 * Math.max(...loops.flat().map((p) => Math.abs(dot(sub(p, frame.origin), frame.side)))), room = WITHIN_EDGE * 2 * frame.depth;
     if (thick > room) throw new Refused([{ code: 'thicker-than-the-edge', message: `'${b.part}' is too thick there to grow out of the edge of '${a.part}': it has to fit within ${Math.round(100 * WITHIN_EDGE)}% of the thickness, ${room.toFixed(2)} mm.`, parts: names, at: place, observed: thick, limit: room, unit: 'mm', hint: `Make its start thinner or '${a.part}' thicker, or let it grow out of a face.` }]);
   }
+  // The way from the middle of the place to its outline has to cross the seam, or the part stands out over it.
+  const beside = (far: number): Issue => ({ code: 'beside-the-part', message: `'${b.part}' reaches ${far.toFixed(2)} mm to the side where it meets '${a.part}', and there are ${frame.girth.toFixed(2)} mm up to the outline.`, parts: names, at: place, observed: far, limit: frame.girth, unit: 'mm', hint: 'Make its start thinner, move it further in with on.at and on.across, or stand it up with angle.' });
+  const reaches = loops.flat().map((p) => dist(p, place));
+  if (frame.from === 'face' && Math.min(...reaches) >= frame.girth) throw new Refused([beside(Math.max(...reaches))]);
   const widest = Math.min(blend * Math.min(...loops.map(meanRadius)), frame.from === 'edge' ? EDGE_BLEND * frame.depth : Infinity), ring = loops.flat(), at = mul(ring.reduce(add), 1 / ring.length), far = Math.max(...ring.map((p) => dist(p, at)));
   let first: Joint | undefined, why: Issue[] = [];
   for (const trial of order) {
@@ -266,6 +280,10 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   }
   // The checker will say what is wrong with it; that tells more than a refusal here would.
   if (first) return first;
+  if (frame.from === 'face' && why.every((i) => i.code === 'no-room-for-blend')) {
+    if (more > 0) throw new Refused([{ code: 'crosses-again', message: `'${b.part}' leaves '${a.part}' and then runs into it again, so there is no room for the rounding between them.`, parts: names, at: place, hint: 'Turn it away from the sheet, or make it shorter.' }]);
+    if (Math.max(...reaches) > frame.girth) throw new Refused([beside(Math.max(...reaches))]);
+  }
   throw new Refused(why);
 }
 

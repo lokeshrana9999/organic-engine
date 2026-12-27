@@ -190,7 +190,7 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
     else {
       const under = on && frame.depth ? rootOf(frame, f.angle).under + (frame.from ? SUNK_SOLID * length : 0) : 0;
       // On a tip it has to swallow that tip: it starts far enough back to be wider than the tip where the two cross.
-      const slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth;
+      const slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth && frame.girth < Infinity;
       const back = tip ? at * length * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, slim) ** 2))) + frame.girth : 0;
       // It sets off the way the parent grows and turns from there, so its rounded end sits square on the tip.
       hidden = under || back;

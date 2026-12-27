@@ -21,7 +21,7 @@ export function writeAt(recipe: Recipe, path: string, value: unknown): string | 
   if (!TOP.includes(way[0]) || way.some((k) => k === '__proto__' || k === 'constructor' || k === 'prototype')) return `'${path}' is no path. Paths start with ${TOP.join(', ')}.`;
   if (way[0] === 'parts') {
     if (way.length < 3) return `'${path}' names a whole part. Use 'add', 'remove' or 'rename' for that.`;
-    if (!Object.hasOwn(recipe.parts, way[1])) return `there is no part '${way[1]}'. Parts: ${Object.keys(recipe.parts).join(', ') || 'none'}.`;
+    if (!Object.hasOwn(recipe.parts, way[1])) return Object.hasOwn(recipe.parts, way[1].split('/')[0]) ? `'${way[1]}' is a copy. Change it with parts.${way[1].split('/')[0]}.repeat.each.${way[1].split('/')[1]}.` : `there is no part '${way[1]}'. Parts: ${Object.keys(recipe.parts).join(', ') || 'none'}.`;
     if (way[2] === 'type') return `the type of a part cannot be changed. Remove '${way[1]}' and add another.`;
   }
   let at: Record<string, unknown> = recipe as unknown as Record<string, unknown>;
@@ -64,7 +64,14 @@ export const isMovable = (f: Field): boolean => f.is === 'number' || f.is === 'p
 export const isRows = (x: unknown): x is [number, number][] => Array.isArray(x) && x.every((r) => Array.isArray(r) && r.length === 2);
 export const rowsOf = (d: Drive): [number, number][] => ('to' in d ? d.to : 'times' in d ? d.times : d.plus);
 /** The design's own value, or the default that holds there. */
-export const designed = (recipe: Recipe, path: string): unknown => { const f = fieldAt(recipe, path); return valueAt(recipe, path) ?? (f && 'fallback' in f ? f.fallback : undefined); };
+export function designed(recipe: Recipe, path: string): unknown {
+  const f = fieldAt(recipe, path), own = valueAt(recipe, path), [parts, name, , , , ...way] = steps(path);
+  if (own !== undefined || !f) return own;
+  // What a single copy does not say about itself is as on the part, unless the row gives it a value of its own: then only `each` can name it.
+  if (parts === 'parts' && /^parts\.[^.]+\.repeat\.each\.\d+\./.test(path)) return way.some((k) => /^\d+$/.test(k)) || givenByRow(recipe, name, way.join('.')) ? undefined : designed(recipe, `parts.${name}.${way.join('.')}`);
+  return 'fallback' in f ? f.fallback : undefined;
+}
+const givenByRow = (recipe: Recipe, name: string, path: string): boolean => ['on.at', 'on.around', 'on.across'].includes(path) || !!(recipe.parts[name].repeat as { change?: { path: string }[] }).change?.some((c) => c.path === path || c.path.startsWith(`${path}[`));
 
 /** Straight between the rows, and the end rows beyond them. */
 export function along(rows: readonly (readonly [number, number])[], x: number): number {

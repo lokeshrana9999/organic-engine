@@ -70,6 +70,7 @@ export function repeatIssues(name: string, r: Repeat, written: Record<string, un
     if (/^(repeat|type)\b/.test(c.path)) say('bad-path', `'${c.path}' cannot change from copy to copy.`);
   }
   for (const [key, own] of Object.entries(r.each)) for (const no of ['repeat', 'type']) if (Object.hasOwn(own, no)) say('bad-path', `copy ${key} cannot have its own ${no}.`);
+  for (const [key, own] of Object.entries(r.each)) if (own.on === null || Object.hasOwn(own.on ?? {}, 'part')) say('bad-path', `copy ${key} stands on the same part as the others.`, 'Leave it out with `without` and add a part of its own there.');
   return out;
 }
 
@@ -122,7 +123,7 @@ export function placesOf(name: string, r: Repeat, spot: Spot, c: Carrier, hidden
       return { number: i, share, spot: { ...where, at, across, around: around + turn + i * r.turn } };
     }
     const s = start + (ring * (r.gap ?? 0)) / length;
-    if (s > 1) refuse('row-too-long', `ring ${ring} would stand past the end of '${c.part}'.`, { observed: ring * r.gap!, limit: (1 - start) * length, unit: 'mm', hint: 'Use fewer rings or a smaller gap, or start further back with on.at.' });
+    if (ring && s > measured(1)) refuse('row-too-long', `ring ${ring} would stand past the end of '${c.part}'.`, { observed: ring * r.gap!, limit: Math.max(0, measured(1) - start) * length, unit: 'mm', hint: 'Use fewer rings or a smaller gap, or start further back with on.at.' });
     return { number: i, share, spot: { ...where, at: ring ? address(s) : spot.at, around: around + turn + i * r.turn } };
   });
 }

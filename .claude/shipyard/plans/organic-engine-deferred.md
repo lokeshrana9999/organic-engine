@@ -93,5 +93,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P56 | Copies | Every copy that grows in takes 1 to 4 seconds and a fine mesh of its own; twenty take most of a minute | Step 10, or `on.join: false` |
 | P57 | Placement | A solid on a round part starts on that part's middle line, so its sections are counted from there and a small one hardly shows | Use a short tube with round ends, or give `base` |
 | P58 | Placement | A part resting where the surface curves towards it is lifted off a flat plane only, and can touch further out | The checker says so; lift it with `base` |
+| P59 | Copies | Renaming a row changes its `vary` values, because the seed goes by the name of each copy | Keep the name, or write the values into `each` |
+| P60 | Copies | `measure` with the name of a row answers for its first copy, and `without` may leave out every copy without a word | Name a copy |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

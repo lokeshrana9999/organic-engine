@@ -9,7 +9,7 @@ import { applyOps, type Op } from '../../src/engine/edits.ts';
 import { summarise } from '../../src/engine/numbers.ts';
 import { dist, dot, sub, unit } from '../../src/math/vec.ts';
 import { addressOn } from '../../src/recipe/place.ts';
-import { buildRecipe, coloursOf, emptyRecipe, planRecipe, readRecipe, type Built, type Plan, type Recipe } from '../../src/recipe/index.ts';
+import { buildRecipe, coloursOf, emptyRecipe, expandParts, planRecipe, readRecipe, type Built, type Plan, type Recipe } from '../../src/recipe/index.ts';
 import { sliderIssues, vary } from '../../src/sliders/index.ts';
 
 const recipe = (parts: Record<string, unknown>, vertices = 12000): Recipe => ({ ...emptyRecipe(), detail: { vertices }, parts: parts as Recipe['parts'] });
@@ -133,4 +133,45 @@ test('edits keep up with the names of copies, and a contact with a row counts fo
   assert.throws(() => applyOps(r, [{ op: 'remove', part: 'arms' }]), /cap grows on 'arms'/);
   const less = applyOps(r, [{ op: 'remove', part: 'arms', withGrowth: true }]);
   assert.deepEqual([Object.keys(less.parts), less.contacts], [['a', 'post'], []]);
+});
+
+const FLAT = { type: 'sheet', length: 60, width: [[0.05, 40], [0.95, 40]], outline: 'smooth', thickness: 1.2 }, POLE = { type: 'tube', length: 100, radius: 8 };
+test('a solid and a sheet rest on a sheet, and a row of balls on a tube', () => {
+  const ball = { type: 'solid', length: 8, sections: [{ at: 0.5, width: 9, height: 9 }], angle: 90, on: { part: 'a', join: false } };
+  assert.equal(judged(recipe({ a: FLAT, b: ball, c: { type: 'sheet', length: 12, width: [[0.1, 8], [0.9, 8]], outline: 'smooth', thickness: 1, angle: 90, on: { part: 'a', at: 0.85, join: false } } })).subject.joins.length, 0);
+  assert.equal(judged(recipe({ a: POLE, b: { ...ball, repeat: { make: 'along', count: 3 } } })).subject.contacts.length, 3);
+});
+
+test('a place with no room, a slant too flat and a way back through the sheet are refused by what is in the way', () => {
+  refused({ a: FLAT, b: { ...PEG, on: { part: 'a', across: 0.95 } } }, 'beside-the-part', /'b' reaches .* up to the outline/);
+  refused({ a: FLAT, b: { ...PEG, angle: 5, on: { part: 'a' } } }, 'too-shallow', /'b'.*'a'/);
+  refused({ a: FLAT, b: { ...PEG, length: 40, on: { part: 'a', at: 0.2 }, effects: { c: { do: 'bend', amount: 200 } } } }, 'crosses-again', /'b'.*'a'/);
+});
+
+test('a ring close to the end of a tube stands, and one past it is refused with the length there is', () => {
+  for (const at of [0, 0.9, 1]) assert.equal(plan({ a: POLE, row: { ...PEG, on: { part: 'a', at }, repeat: { make: 'around', count: 5 } } }).shapes.size, 6);
+  const { issues } = planRecipe(recipe({ a: POLE, row: { ...PEG, on: { part: 'a', at: 0.9 }, repeat: { make: 'around', count: 5, rows: 3, gap: 12 } } }));
+  assert.ok(issues[0].code === 'row-too-long' && issues[0].limit! > 0 && issues[0].limit! < 12, JSON.stringify(issues));
+});
+
+test('one copy stays on the part of its row, and a slider moves it from where the row has it', () => {
+  for (const on of [null, { part: 'post' }, { part: 'nothing' }]) refused({ a: POLE, post: { type: 'tube', base: { position: [80, 0, 0] } }, row: { ...PEG, on: { part: 'a' }, repeat: { make: 'along', count: 3, each: { 1: { on } } } } }, 'bad-path', /copy 1/);
+  refused({ a: POLE, row: { ...PEG, on: { part: 'a' }, repeat: { make: 'along', count: 3 } }, contacts: { type: 'tube', base: { position: [80, 0, 0] }, on: { part: 'row/7' } } }, 'unknown-part', /row\/7/);
+  const row = { ...PEG, on: { part: 'a', around: 180 }, repeat: { make: 'along', count: 3, each: { 1: { colour: '#ff0000' } }, change: [{ path: 'radius', times: [[0, 1], [1, 0.5]] }] } }, base = recipe({ a: POLE, row });
+  const slider = (path: string): Parameters<typeof sliderIssues>[1] => [{ id: 's', label: 'S', unit: 'mm', group: 'g', min: 0, max: 10, start: 5, step: 1, drives: [{ path, plus: [[0, -5], [10, 5]] }] }];
+  for (const path of ['angle', 'length']) {
+    const sliders = [...slider(`parts.row.repeat.each.1.${path}`)], now = { ...base, sliders };
+    assert.deepEqual(sliderIssues(now, sliders), []);
+    assert.equal((vary(now, { s: 7 }).parts.row.repeat as any).each[1][path], (PEG as any)[path] + 2);
+  }
+  // What the row itself gives a copy has no number in the recipe to start from.
+  for (const path of ['on.around', 'radius']) assert.equal(sliderIssues(base, slider(`parts.row.repeat.each.1.${path}`))[0]?.code, 'bad-path');
+  assert.match(planRecipe({ ...base, contacts: [{ a: 'row/9', b: 'a' }] }).issues[0].message, /no such copy/);
+});
+
+test('a preset written out says how the places on it change', () => {
+  const r = recipe({ s: { type: 'stem', length: 80, radius: 4 }, l: { type: 'leaf', on: { part: 's' }, length: 40, width: 20 }, peg: { ...PEG, on: { part: 'l', at: 0.6 } } }), { ok, moved } = expandParts(r, ['l']);
+  const at = Number(/peg: on\.at (\d\.\d+)/.exec(moved!.l)![1]), general = { ...r.parts, l: ok!.l as Recipe['parts'][string] };
+  const [was, now] = [r, { ...r, parts: { ...general, peg: { ...r.parts.peg, on: { part: 'l', at } } } }].map((x) => planRecipe(x).ok!.shapes.get('peg')!.frame.origin);
+  assert.ok(dist(was, now) < 1e-3, `${dist(was, now)} mm`);
 });
