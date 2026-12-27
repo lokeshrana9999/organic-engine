@@ -18,9 +18,9 @@ import { depthsOf, pocketIssue, tooShallow, wallOf } from './pocket.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
 import { shapeOf, type Shape } from './parts.ts';
-import { budgetOf, GENERAL, LIKE, pressersOf, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
+import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom } from '../fields/index.ts';
-import { displacesOf, reliefsOf } from './effects.ts';
+import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
 import { layerOfEffects } from './surface.ts';
 import { declaredPlaces } from './touch.ts';
@@ -68,10 +68,15 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
   if (!recipe) return { issues: wrong };
   const shapes = new Map<string, Shape>(), carriers = new Map<string, Carrier>(), home = new Map<string, Shape>(), issues: Issue[] = [], parts: Filled[] = [], ofPiece = new Map<string, Filled>();
   const make = (p: Filled, parent?: Carrier): void => {
-    const by = pressersOf(p).map((name) => carriers.get(name));
-    // A sheet that failed has said why.
-    if (by.some((c) => !c)) { failed.add(p.name); return; }
-    const { shape, issues: found } = shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part), by as Carrier[]);
+    const names = leansOn(p), by = names.map((name) => carriers.get(name));
+    for (const [i, c] of by.entries()) if (!c) {
+      const [name] = names[i].split('/');
+      failed.add(p.name);
+      // One that failed has said why.
+      if (!failed.has(name)) issues.push({ code: 'unknown-part', message: `'${p.name}' names '${names[i]}', and '${name}' has no such piece.`, parts: [p.name, name], hint: `Its pieces: ${[...carriers.keys()].filter((q) => q === name || q.startsWith(`${name}/`)).slice(0, 12).join(', ')}.` });
+      return;
+    }
+    const { shape, issues: found } = shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part), by.map((shape, i) => ({ shape: shape!, raised: raisedMost(ofPiece.get(names[i])) })));
     if (!shape) { issues.push(...found.map((i) => (i.parts.includes(p.name) ? i : { ...i, parts: [p.name, ...i.parts] }))); return; }
     const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, [...raise, ...displacesOf(p.f.effects)]);
     if (unfit.length) { issues.push(...unfit); return; }
@@ -473,7 +478,7 @@ function rawMesh(c: Carrier, edge: number, fine: readonly FineZone[]): Mesh {
 function bareMesh(plan: Plan, joints: ReadonlyMap<string, Joint>, name: string, edge: number): Mesh {
   const shape = plan.home.get(name)!, main = shape.main.part === name, own = joints.get(name);
   const zones = plan.recipe.parts.filter((p) => p.on?.part === name && joints.has(p.name)).flatMap((p) => joints.get(p.name)!.zones);
-  const touched = plan.recipe.parts.filter((p) => p.on?.part === name).flatMap((p) => plan.shapes.get(p.name)!.touch ?? []);
+  const touched = plan.recipe.parts.filter((p) => p.on?.part === name).flatMap((p) => plan.shapes.get(p.name)!.touch ?? []).concat([...plan.shapes.values()].flatMap((s) => (s.touches ?? []).filter((t) => t.part === name).map((t) => t.zone)));
   return meshOf(plan.carriers.get(name)!, main && shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own?.zones ?? []), ...zones, ...touched]);
 }
 

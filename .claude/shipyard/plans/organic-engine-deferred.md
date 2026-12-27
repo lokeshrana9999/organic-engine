@@ -98,7 +98,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P61 | Packed rings | Tightly packed sheets on a coarse mesh do not pass, because the flat triangles of neighbours cross; the checker says so. Seen with 6 closed sheets at 9,000 vertices for the whole asset, and with 24 or more at 12,000 | Ask for more vertices: 15,000 and 40,000 were enough there |
 | P62 | Packed rings | Two sheets that overlap along nearly their whole length cannot trade order over a part of it only; it is refused as `order-switch-in-contact` | Trade it over the whole length, or make the sheets narrower |
 | P63 | Packed rings | Displaced sheets are refused, also in `strip`: both solvers know a sheet by its outline and thickness only | Use relief, or a general sheet |
-| P64 | Strip | Contact is one stretch. After a flat or hollow place the strip does not come to rest again, and a place on a flat sheet is answered by the next edge that curves, with a note `touches-elsewhere` | Start at the curved place |
+| P64 | Strip | Contact is one stretch. After a flat or hollow place the strip does not come to rest again, and a place on a flat sheet is answered by the next edge that curves, with a note `touches-elsewhere` | Start at the curved place, or use a `band`, which runs over several parts (issue 30) |
 | P65 | Strip | A strip let go with `release` may rest on nothing halfway; only cuts into the support, folds and crossings are refused | Look at the picture |
 | P66 | Strip | A support with sharp corners or fine displacement is refused as `support-too-rough`, or keeps the strip a little further off for its triangles | Round it, or rest on another place |
 | P67 | Distances | A row counts as one part: the distance between its own copies cannot be asked for. A part and one of its own pieces are always 0 apart | Name two copies, or two pieces |
@@ -130,5 +130,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P93 | Squash | The outline of a pressed solid has to stay inside both sheets, also where it only swells beside the flat place | Make the sheets wider |
 | P94 | Squash | The solid swells by the same share on every side and never slides or tilts. A sheet may have no relief or hole anywhere, also away from the solid | Issue 35 |
 | P95 | Squash | A copy of a row cannot be pressed, as rows grow on something | Copy the solid by hand |
+| P96 | Band | A clip keeps the triangles of the still, with spare rows for 60 degrees more turn on each support. Where the band comes to lie on much more of a support than that, the two meshes cross and the clip is refused | Take a still in which it lies on more |
+| P97 | Band | At most a full turn round a support, and one plane for all of it. It keeps 0.012 mm off every support for the flat triangles of both | Issue 34 |
+| P98 | Band | A support in the way that is not listed is found by the checker, without a word about the route | List it, or move it |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

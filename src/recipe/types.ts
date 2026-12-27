@@ -48,11 +48,11 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole' | 'band';
 /** Length of a tube that is given none, mm. */
 export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
-export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 'packed-rings', 'hole'];
+export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 'packed-rings', 'hole', 'band'];
 
 /** Kinds whose sheets lie against each other or against another part, which is worked out for them as they are. */
 export const PACKED: readonly PartType[] = ['flower', 'resting-leaf', 'strip', 'packed-rings'];
@@ -219,6 +219,19 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       depth: { is: 'number', optional: true, min: 0.05, max: 5000, unit: 'mm', help: 'Makes it a pocket: how deep it is along its axis, from the surface at its middle to the deepest place of its floor. A tenth of the thickness has to be left behind it. Left out: it goes through.' },
       floor: { is: 'number', optional: true, min: 0.02, max: 2500, unit: 'mm', help: 'With `depth`: radius of the rounding between its wall and its floor. The floor inside that is flat; as large as the least half width, the end is round. Left out: a quarter of the least half width, or half the depth if that is less.' },
       colour: colour('#8f9aa3', 'Colour of the wall and the floor of the hole.'),
+    },
+  },
+  band: {
+    help: 'General band pulled tight over several supports: a strap, a belt over rollers, a sling. It runs in one plane, in the order and on the sides that are listed, straight between supports and flat against each. It is as long as that takes, and a note says how long. For something that winds round one part use `strip`.',
+    fields: {
+      from: { is: 'vector', help: 'Where the middle of one end lies, mm. It is held there.' }, to: { is: 'vector', help: 'Where the middle of the other end lies, mm, in the plane through `from` square to `across`.' },
+      across: { is: 'vector', fallback: [0, 1, 0], help: 'The way its width runs. Every support has to run along it where the band lies on it, like a roller, and be wider than the band.' },
+      over: { is: 'list', least: 1, most: 16, help: 'What it lies on, in the order it gets there. Each has to be reached. The contacts are declared by themselves.', of: { is: 'group', help: 'One support.', fields: {
+        part: { is: 'name', of: 'part', help: "A part, or one piece of it such as 'row/3'." },
+        side: { is: 'choice', values: ['left', 'right'], fallback: 'right', help: 'On which side of the band it lies as the band runs. Left is (the way it runs) x `across`: with a band that runs to +X and across [0, 1, 0], left is up, so it runs over what lies on its right and under what lies on its left.' },
+      } } },
+      width: n('Width with its half round edges, mm.', 0.05, 5000, 6, 'mm'), thickness: n('Thickness, mm.', 0.005, 200, 0.8, 'mm'),
+      colour: colour('#8a6f4d'),
     },
   },
   strip: {
@@ -484,7 +497,7 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   issues.push(...effectIssues(name, f.effects, { packed: PACKED.includes(type), on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
   const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
   if (grows && stands && (!GENERAL.includes(type) || type === 'packed-rings')) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
-  if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
+  if (!grows && type !== 'band' && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
   if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
   if (type === 'hole' && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a hole, which is always one with what it goes through.`, parts: [name], hint: 'Leave out on.join.' });
@@ -506,6 +519,12 @@ export function merged(under: Record<string, unknown>, over: Record<string, unkn
   const out = { ...under };
   for (const [key, value] of Object.entries(over)) { if (value === null) delete out[key]; else out[key] = isRecord(value) && isRecord(out[key]) ? merged(out[key], value) : value; }
   return out;
+}
+
+/** Parts that a part names besides the one it grows on, and that are made before it: what presses it, or what it lies over. */
+export function leansOn(p: { type: string; f?: Record<string, any>; over?: unknown; press?: unknown }): string[] {
+  const over = p.f?.over ?? p.over;
+  return p.type === 'band' && Array.isArray(over) ? over.map((o) => o?.part).filter((name) => typeof name === 'string') : pressersOf(p);
 }
 
 /** The two parts that press a part, if any do. */
@@ -558,10 +577,16 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   const order: Filled[] = [], state = new Map<string, 'open' | 'done'>();
   const visit = (p: Filled): void => {
     if (state.get(p.name) === 'done') return;
-    if (state.get(p.name) === 'open') { issues.push({ code: 'grows-in-a-circle', message: `'${p.name}' grows out of itself, by way of its parents.`, parts: [p.name] }); return; }
+    if (state.get(p.name) === 'open') { issues.push({ code: 'grows-in-a-circle', message: `'${p.name}' grows out of itself or rests on itself, by way of the parts it names.`, parts: [p.name] }); return; }
     state.set(p.name, 'open');
-    // What presses it is made first.
-    for (const name of pressersOf(p)) { const by = filled.get(name); if (by) visit(by); }
+    for (const full of leansOn(p)) {
+      const [name, piece] = full.split('/'), by = filled.get(name);
+      if (by) visit(by);
+      if (p.type !== 'band') continue;
+      if (!by) { if (!Object.hasOwn(given, name)) issues.push({ code: 'unknown-part', message: `'${p.name}' lies over '${full}', which is not in the recipe.`, parts: [p.name, full], hint: `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.` }); }
+      else if (by.type === 'hole') issues.push({ code: 'cannot-rest-here', message: `'${p.name}' cannot lie over '${name}', which is a hole.`, parts: [p.name, name], hint: 'Name the part the hole is in.' });
+      else if (by.repeat && !piece) issues.push({ code: 'which-copy', message: `'${p.name}' lies over '${name}', which stands for a row of copies.`, parts: [p.name, name], hint: `Name one of them, such as '${name}/0'.` });
+    }
     if (p.on) {
       const [name, piece] = p.on.part.split('/'), parent = filled.get(name);
       if (!parent) { if (!Object.hasOwn(given, name)) issues.push({ code: 'unknown-part', message: `'${p.name}' grows on '${p.on.part}', which is not in the recipe.`, parts: [p.name, p.on.part], hint: `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.` }); }

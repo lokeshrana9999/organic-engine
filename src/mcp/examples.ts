@@ -106,6 +106,17 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip presses it and lets go: drive 'parts.plate.base.position.2' from 45 to 34 and back."],
   },
+  belt: {
+    tool: 'apply_edit', note: 'Contact: a belt pulled tight over one roller, under the next and over a rounded block. Its length comes out and is in the notes.',
+    ops: [
+      { op: 'add', part: 'first', spec: { type: 'tube', base: { position: [0, -20, 5], direction: [0, 1, 0] }, length: 40, radius: 12 } },
+      { op: 'add', part: 'second', spec: { type: 'tube', base: { position: [45, -20, 26], direction: [0, 1, 0] }, length: 40, radius: 9 } },
+      { op: 'add', part: 'block', spec: { type: 'tube', base: { position: [95, -20, 5], direction: [0, 1, 0], facing: [0, 0, 1] }, length: 40, radius: 10, oval: 1.6, section: 'rounded', roundness: 0.5 } },
+      { op: 'add', part: 'belt', spec: { type: 'band', from: [-50, 0, -5], to: [150, 0, -5], across: [0, 1, 0], width: 14, thickness: 1.5, over: [{ part: 'first', side: 'right' }, { part: 'second', side: 'left' }, { part: 'block', side: 'right' }], colour: '#a0522d' } },
+      { op: 'set', path: 'detail.vertices', value: 30000 },
+    ],
+    more: ["A clip moves a roller and the belt follows: drive 'parts.second.base.position.2'."],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [
