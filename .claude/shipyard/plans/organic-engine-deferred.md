@@ -27,6 +27,7 @@ Two rules while the owner is away:
 | 16 | 11 | Whether the shorter slider test may stand in for D37's 9 positions and 50 mixes | Provisional: the design, both ends of each new slider, all at least, all at most and 4 seeded mixes. The answer says that places between are untested; the checker judges every position the owner lets go of | open |
 | 17 | 13 | What exact motion means inside a joint (D33) | Provisional: it is not defined there. Bones are measured against the exact motion everywhere outside the blend and the spread of its weights; the checker still judges the whole surface at every frame and between frames | open |
 | 18 | 13 | Which path a vertex takes between two frames of a clip | Provisional: a straight line at even speed. That is what the viewer plays and what is certified | open |
+| 19 | general shapes, 4 | Whether a detail budget may replace "plant or creature" in D16 | Provisional: yes. A new recipe has no kind; it gets 15,000 vertices and the limits in `DEFAULT_CAPS` unless it writes its own. An older recipe with a kind keeps what it had. Read as covered by the go-ahead for the whole plan | open |
 
 ## Postponed until a whole plant builds
 
@@ -46,7 +47,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P10 | Join | A branch wider than the flat side of an oval stem, a leaf under about 35 degrees and a leaf on a tip of 1.2 mm radius are refused or undecided | Refusal, or undecided, which is never valid |
 | P11 | Jobs | A job that is running cannot be called off by an agent; it ends by itself or at its time limit | The limit in `seconds` |
 | P12 | Recipe | Joins can take the count far past the one asked for (42,000 asked, 70,798 made), and the finished check then fails on the caller's own cap | The answer says so |
-| P13 | Relief | Fine veins vanish without a word when the mesh is too coarse to carry them; veins look soft and a stem's lower end blunt | Rendering shows it |
+| P13 | Relief | Fine lines vanish when the mesh is too coarse to carry them; since step 4 of the general shapes the answer says so, with the part, the effect and a count that shows them. Veins look soft and a stem's lower end blunt | Rendering shows it |
 | P14 | Recipe | `look` also changes how a flower's petals fit, which its help does not say | The check on every edit |
 | P15 | Refusals | A graze between a stem and one leaf did not name the other leaf that caused it | The place is given |
 | P16 | Missing | Stamens, a ground, and a way for an agent to see a slider position without saving it | Not in the plan |
@@ -65,5 +66,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P29 | Sheets | A smooth outline drawn through a few points of an oval has slightly flat stretches between them | One width alone makes an exact oval |
 | P30 | Sheets | Removing an older sheet and adding back what `inspect` shows of it gives it the smooth outline, as nothing in it says `loose` | Write `outline: 'loose'` when adding it |
 | P31 | Sheets | Rows set back at a station further out than the last width, where the outline already rounds off, are refused more often with a smooth outline than with a loose one | Give width and slant at the same places |
+| P32 | Effects | On the round ends of a sheet, ribs and waves run together, because "across" is a share of the width there | Keep them off the ends with `where.along`, or use a square end |
+| P33 | Flower | A flower on a tube of 5 mm radius fails at its join, with or without relief | Give it a thinner part to grow on |
+| P34 | Effects | The hint of `pattern-too-fine` gives an estimate, so a second change may be needed | Raise the count again |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
