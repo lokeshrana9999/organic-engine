@@ -110,7 +110,7 @@ export function reliefsOf(given: Given | undefined): Relief[] {
     return {
       name, amount: e.amount, mode: e.mode ?? 'add', field: defined(e.field ?? { make: 'even' }) as Pattern,
       where: { ...whereOf({ along, soft, softEnd }), ...defined(rest), ...(side && side !== 'both' ? { side } : {}), ...(face && face !== 'both' ? { face } : {}) } as Relief['where'],
-      ...(Array.isArray(e.profile) ? { profile: e.profile } : {}),
+      ...(Array.isArray(e.profile) ? { profile: e.profile } : typeof e.profile === 'number' && e.profile !== 1 ? { profile: [[0, e.profile], [1, e.profile]] } : {}),
     };
   });
 }

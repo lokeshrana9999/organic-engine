@@ -76,6 +76,7 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
   return {
     id, part, wavelength,
     height: (chart, u, v) => { const at = h(chart, u, v); return { h: at, get slope() { return [slope((x) => h(chart, x, v), u), slope((x) => h(chart, u, x), v)] as const; } }; },
+    ...(quiet.length ? { asked: (chart: string, u: number, v: number) => ({ h: top * field(chart, u, v) }) } : {}),
     bound: () => Math.abs(top),
   };
 }

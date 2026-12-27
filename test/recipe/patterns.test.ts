@@ -63,6 +63,10 @@ test('places along count from the surface of the parent, and a preset written ou
   const effects = { rings: raise({ field: { make: 'rings', count: 5 }, where: { along: [0.4, 0.9] } }), dots: raise({ field: { make: 'bumps' }, order: 2, profile: [[0, 0], [1, 1]] }, 0.1), turn: { do: 'bend', amount: 20 } };
   const r = recipe({ post: { ...POST, radius: 12 }, a: { type: 'stem', on, angle: 90, length: 40, radius: 3, wander: 0, effects } }), one = built(r);
   const { ok } = expandParts(r, ['a']), other = built(recipe({ post: { ...POST, radius: 12 }, a: ok!.a as PartSpec }));
+  // Fine rings behind a wide hidden start: the phase has to stay one that a recipe may hold.
+  const fine = recipe({ post: { ...POST, radius: 30 }, a: { type: 'stem', on, angle: 90, length: 40, radius: 6, wander: 0, effects: { rings: raise({ field: { make: 'rings', spacing: 2 } }, 0.1), dots: raise({ field: { make: 'bumps', spacing: 4 } }, 0.1) } } });
+  const wide = built(fine), again = built({ ...fine, parts: { ...fine.parts, a: expandParts(fine, ['a']).ok!.a as PartSpec } });
+  for (const v of [0.7, 0.85, 0.95]) for (const u of [0.1, 0.6]) assert.ok(Math.abs(layer(wide).height('side', u, v).h - layer(again).height('side', u, v).h) < 1e-7, `${u}, ${v}`);
   for (const v of [0.35, 0.5, 0.6, 0.75, 0.9]) for (const u of [0, 0.3, 0.7]) assert.ok(Math.abs(layer(one).height('side', u, v).h - layer(other).height('side', u, v).h) < 1e-9, `${u}, ${v}`);
 });
 
@@ -71,7 +75,9 @@ test('what does not fit is refused by part and effect', () => {
   assert.match(refused(pipe(raise({ field: { make: 'ribs', stretch: 3 } }))), /parts\.a\.effects\.x: field\.stretch means nothing for ribs/);
   assert.match(refused(pipe({ do: 'bend', amount: 5, field: { make: 'ribs' } })), /field is for relief, and this is a bend/);
   assert.match(refused(pipe(raise({}, 80))), /at most 50 mm/);
-  assert.match(refused(recipe({ a: { ...RIBBON, effects: { deep: raise({ where: { along: [0.4, 0.6], softAcross: undefined, across: [-0.5, 0.5] } }, -0.7) } } })), /two faces of 'a' leaves nothing of its 1\.200 mm .*'deep'/);
+  assert.match(refused(recipe({ a: { ...RIBBON, effects: { deep: raise({ where: { along: [0.4, 0.6], softAcross: undefined, across: [-0.5, 0.5] } }, -0.7) } } })), /two faces of 'a' has nothing left of its 1\.200 mm .*'deep'/);
+  const one = refused(recipe({ a: { ...RIBBON, effects: { accent: raise({ where: { face: 'front', along: [0, 0.3] } }, 0.2), deep: raise({ where: { face: 'back', along: [0.5, 0.9] } }, -1.3) } } }));
+  assert.match(one, /sunk into 'a' has nothing left .*'deep'/);
   assert.match(refused(pipe(raise({ field: { make: 'rings', count: 3, spacing: 4 } }))), /both count and spacing/);
   assert.match(refused(pipe(raise({ where: { around: [0, 60], softAcross: 0.3 } }))), /Effect 'x': The soft edge/);
   assert.match(refused(recipe({ a: { ...PIPE, radius: 2, effects: { flat: raise({}, -0.1), deep: raise({ field: { make: 'waves', count: 4 } }, -2.5) } } })), /Relief of .* at side .*Effect 'deep' adds most there/);
@@ -87,6 +93,22 @@ test('a pattern finer than the mesh is reported with the part, the effect and a 
   assert.deepEqual(built(r(enough)).notes, [], note.hint);
   // The older list says so too.
   assert.match(built(recipe({ a: { ...RIBBON, relief: [{ pattern: 'veins', height: 0.2, count: 60, side: 'back' }] } }, { detail: { vertices: 2000 } })).notes[0].message, /its veins/);
+});
+
+test('relief that the fade at a join swallows whole is reported', () => {
+  const r = (vertices: number) => recipe({ post: { type: 'stem', length: 80, radius: 5 }, a: { type: 'leaf', on, length: 50, width: 20, effects: { fine: raise({ field: { make: 'ribs' } }, 0.2) } } }, { detail: { vertices } });
+  const [note] = built(r(5000)).notes;
+  assert.match(`${note?.code} ${note?.message}`, /pattern-too-fine .*'a' \(effect 'fine'\).*next to a join/);
+  assert.deepEqual(built(r(Number(/at least (\d+)/.exec(note.hint!)![1]))).notes, []);
+});
+
+test('bumps stay bumps on a slim tube', () => {
+  const h = layer(built(recipe({ a: { type: 'tube', length: 200, radius: 2.5, effects: { x: raise({ field: { make: 'bumps' } }) } } }))).height, around = (v: number) => Array.from({ length: 24 }, (_, i) => h('side', i / 24, v).h);
+  assert.ok([0.3, 0.4, 0.5, 0.6].some((v) => Math.max(...around(v)) - Math.min(...around(v)) > 0.1));
+});
+
+test('one number as the profile of relief is its strength everywhere', () => {
+  assert.ok(Math.abs(layer(built(recipe({ a: { ...RIBBON, effects: { x: raise({ profile: 0.5 }) } } }))).height('front', 0.5, 0.5).h - 0.15) < 1e-12);
 });
 
 test('an older kind keeps its count and limits, a recipe without one gets the defaults, and its own numbers win', () => {

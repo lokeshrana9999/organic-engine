@@ -16,7 +16,7 @@ export function inWhole(e: Relief, on: RestShape, hidden: Hidden): Relief {
   const { field, where } = e, seen = 1 - hidden, at = (x: number): number => (x === 1 ? 1 : hidden + x * seen), { make } = field, direction = directionOf(field), c = Math.cos((direction * Math.PI) / 180);
   if (make === 'even' && !hidden) return e;
   // Counts go by the length that shows, and crests by where that starts.
-  const spacing = field.spacing ?? reach({ ...on, length: on.length * seen }, direction) / (field.count ?? COUNT), phase = (field.phase ?? 0) - (360 * c * hidden * on.length) / spacing;
+  const spacing = field.spacing ?? reach({ ...on, length: on.length * seen }, direction) / (field.count ?? COUNT), round = 360 * (make === 'bumps' ? Math.SQRT2 : 1), phase = ((field.phase ?? 0) - (360 * c * hidden * on.length) / spacing) % round;
   const { count: _, ...rest } = field, own: Pattern = make === 'even' ? field : { ...rest, direction, spacing, ...(make === 'noise' ? {} : { phase }) };
   if (!hidden) return { ...e, field: own };
   const [a, b] = where.along ?? [0, 1], ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends), asked = where.soft ?? Math.min(SOFT, room);
@@ -31,8 +31,8 @@ function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, 
   switch (make) {
     case 'even': return constant(1);
     case 'waves': return wave(on, { spacing, direction, phase });
-    // Where two sets of lines cross.
-    case 'bumps': return product(...[-45, 45].map((turned) => ridges(on, { spacing, direction: direction! + turned, phase: phase * Math.SQRT1_2, share: share ?? 0.9 })));
+    // Where two sets of lines cross. Neither may become rings on a slim shape, or nothing would cross.
+    case 'bumps': return product(...[-45, 45].map((turned) => ridges(on, { spacing, direction: direction! + turned, phase: phase * Math.SQRT1_2, share: share ?? 0.9, least: 1 })));
     case 'noise': return noise(on, { seed, name, spacing: spacing!, stretch: long, direction });
     default: return ridges(on, { spacing, direction, phase: phase + (make === 'rings' ? 180 : 0), share });
   }
@@ -72,11 +72,12 @@ export function layerOfEffects(rest: RestShape, effects: readonly Relief[], { se
   });
   let field: Field = constant(0);
   for (const { mode, pattern, place, alone } of all) field = mode === 'add' ? sum(field, alone) : replace(field, mode === 'larger' ? larger(field, pattern) : pattern, place);
+  const height = (f: Field) => (chart: string, u: number, v: number) => { const [h, hu, hv] = f.at(spot(chart, u, v)); return { h, slope: [hu, hv] as [number, number] }; };
   const whole = off.length ? product(field, ...off) : field;
   const spot = (chart: string, u: number, v: number) => (on ? spotOn(on, chart, u, v) : { chart, rest: rest.at(chart, u, v), get surface(): never { throw new Error('A shape at rest has no surface.'); } });
   return {
     id: `${rest.part}:effects`, part: rest.part, wavelength: Math.min(...all.map((e) => e.pattern.feature)),
-    height: (chart, u, v) => { const [h, hu, hv] = whole.at(spot(chart, u, v)); return { h, slope: [hu, hv] }; },
+    height: height(whole), ...(off.length ? { asked: height(field) } : {}),
     // What lies on one face raises nothing on the other, nor on the rim. A hair more, as rounding may carry a mix past its parts.
     bound: ({ chart }) => all.reduce((most, e) => most + (e.face && e.face !== chart ? 0 : e.pattern.bound), 0) * (1 + 1e-12),
     names: all.map((e) => e.name),

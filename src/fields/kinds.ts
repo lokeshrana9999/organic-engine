@@ -30,7 +30,7 @@ const heading = (degrees: number): [number, number] => {
 };
 
 /** `direction` in degrees: 0 runs along the shape, 90 across or around it. Give the number of waves over the whole extent that way, or their spacing in mm. */
-export interface WaveSpec { count?: number; spacing?: number; direction?: number; /** Degrees by which the first crest lies before the start. */ phase?: number }
+export interface WaveSpec { count?: number; spacing?: number; direction?: number; /** Degrees by which the first crest lies before the start. */ phase?: number; /** Around a closed shape, a slanting wave runs around at least this many times. */ least?: number }
 
 /** Millimetres along and across at a place, for a rest that is laid out in mm. */
 const inMm = (on: RestShape, { rest: { along, across } }: Spot): [Jet2, Jet2] => [along.map((x) => x * on.length) as unknown as Jet2, on.sheet ? across : across.map((x) => x * on.wide) as unknown as Jet2];
@@ -42,10 +42,10 @@ export function reach(on: RestShape, direction: number): number {
 }
 
 /** Turns of a wave per mm along and across. Around a closed shape their number is a whole one, so they meet. */
-function pace(on: RestShape, { count, spacing, direction = 0 }: WaveSpec): [number, number] {
+function pace(on: RestShape, { count, spacing, direction = 0, least = 0 }: WaveSpec): [number, number] {
   const [c, s] = heading(direction), long = spacing ?? reach(on, direction) / (count ?? NaN);
   if (!(long > 0) || (spacing !== undefined && count !== undefined)) refuse(on, 'bad-wave', 'A wave needs either a count or a spacing in mm, above 0.');
-  const x = c / long, y = on.sheet ? s / long : Math.round((s / long) * on.wide) / on.wide;
+  const x = c / long, y = on.sheet ? s / long : (Math.sign(s) * Math.max(s ? least : 0, Math.round((Math.abs(s) / long) * on.wide))) / on.wide;
   if (!x && !y) refuse(on, 'bad-wave', `Waves ${long} mm long do not fit around '${on.part}', which measures ${on.wide.toFixed(1)} mm there.`, { observed: long, limit: on.wide, unit: 'mm' });
   return [x, y];
 }

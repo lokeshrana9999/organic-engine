@@ -147,6 +147,8 @@ export interface DetailLayer {
   /** For a layer made of several named effects: their names, and which of them raises or sinks most at a place. */
   names?: readonly string[];
   most?(chart: string, u: number, v: number): string;
+  /** The same height before anything keeps it off places such as joins. */
+  asked?(chart: string, u: number, v: number): { h: number };
 }
 
 // ---------------------------------------------------------------- contact

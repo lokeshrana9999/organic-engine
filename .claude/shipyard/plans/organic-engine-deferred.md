@@ -69,5 +69,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P32 | Effects | On the round ends of a sheet, ribs and waves run together, because "across" is a share of the width there | Keep them off the ends with `where.along`, or use a square end |
 | P33 | Flower | A flower on a tube of 5 mm radius fails at its join, with or without relief | Give it a thinner part to grow on |
 | P34 | Effects | The hint of `pattern-too-fine` gives an estimate, so a second change may be needed | Raise the count again |
+| P35 | Strips | A resting strip is lifted by the highest relief of what it rests on, wherever on it that is, so it can float above a smooth stretch | Look only under the strip |
+| P36 | Budget | `limits.triangles` is a mark for a finished asset and does not steer the mesh; without a vertex count of its own a finished recipe can miss it | Set `detail.vertices` too |
+| P37 | Effects | `fromEdge` on a closed shape that grows out of another counts from its hidden start, unlike `along` | Use `along` |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

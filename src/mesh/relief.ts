@@ -88,6 +88,22 @@ export function applyRelief(mesh: Mesh, layer: DetailLayer, carrier: Carrier): M
   return { status: 'ok', mesh: { ...mesh, positions, relief, bend }, issues: [] };
 }
 
+/** Whether a layer that was asked for comes out flat, because the fade next to a join covers all of the part. That fade is as wide as an edge or more. */
+export function buried(mesh: Mesh, layer: DetailLayer): boolean {
+  if (!layer.asked) return false;
+  const part = mesh.parts.findIndex((p) => p.name === layer.part), charts = mesh.parts[part].charts;
+  let asked = 0, shown = 0;
+  for (let i = 0; i < mesh.pointId.length; i++) {
+    if (mesh.vertexPart[i] !== part || mesh.vertexChart[i] === NO_CHART) continue;
+    const at = [charts[mesh.vertexChart[i]].id, mesh.uv[2 * i], mesh.uv[2 * i + 1]] as const;
+    asked = Math.max(asked, Math.abs(layer.asked(...at).h));
+    shown = Math.max(shown, Math.abs(layer.height(...at).h));
+  }
+  return asked > 0 && shown < BURIED * asked;
+}
+/** Less than this share of the height left counts as flat. */
+const BURIED = 0.1;
+
 /** Triangles looked at to see how much of a layer a mesh carries. */
 const LOOKS = 6000;
 /**
@@ -117,19 +133,20 @@ const LEFT = 0.1;
 export function sunkThrough(mesh: Mesh, layers: readonly DetailLayer[], carrier: Carrier): Issue | undefined {
   const part = mesh.parts.findIndex((p) => p.name === carrier.part), front = carrier.charts.findIndex((c) => c.id === 'front'), back = carrier.charts.findIndex((c) => c.id === 'back');
   if (carrier.kind !== 'sheet' || front < 0 || back < 0) return undefined;
+  const rise = (chart: string, u: number, v: number): number => layers.reduce((s, l) => s + l.height(chart, u, v).h, 0);
   let worst: { left: number; thick: number; u: number; v: number; at: Vec3 } | undefined;
   for (let i = 0; i < mesh.pointId.length; i++) {
     if (mesh.vertexPart[i] !== part || (mesh.vertexChart[i] !== front && mesh.vertexChart[i] !== back)) continue;
-    const [u, v] = [mesh.uv[2 * i], mesh.uv[2 * i + 1]], sunk = (['front', 'back'] as const).reduce((h, c) => h + layers.reduce((s, l) => s + l.height(c, u, v).h, 0), 0);
+    const [u, v] = [mesh.uv[2 * i], mesh.uv[2 * i + 1]], sunk = rise('front', u, v) + rise('back', u, v);
     if (!(sunk < 0)) continue;
     const at = carrier.evaluate('front', u, v).point, thick = Math.hypot(...sub(at, carrier.evaluate('back', u, v).point)), left = (thick + sunk) / thick;
     if (left < (worst?.left ?? LEFT)) worst = { left, thick, u, v, at };
   }
   if (!worst) return undefined;
-  const { u, v, at, thick, left } = worst, name = layers.find((l) => l.most)?.most!('front', u, v);
+  const { u, v, at, thick, left } = worst, low = [rise('front', u, v), rise('back', u, v)], both = low[0] < 0 && low[1] < 0, name = layers.find((l) => l.most)?.most!(low[0] <= low[1] ? 'front' : 'back', u, v);
   return {
     code: 'relief-through', parts: [carrier.part], at, observed: Math.max(0, left) * thick, limit: LEFT * thick, unit: 'mm',
-    message: `Relief sunk into the two faces of '${carrier.part}' has ${left > 0 ? `only ${(left * thick).toFixed(3)} mm` : 'nothing'} left of its ${thick.toFixed(3)} mm at (${u.toFixed(3)}, ${v.toFixed(3)}).${name ? ` Effect '${name}' is there.` : ''}`,
-    hint: `Make the sheet thicker, or lower the amount${name ? ` of '${name}'` : ''}, or keep it on one face with where.face.`,
+    message: `Relief sunk into ${both ? 'the two faces of ' : ''}'${carrier.part}' has ${left > 0 ? `only ${(left * thick).toFixed(3)} mm` : 'nothing'} left of its ${thick.toFixed(3)} mm at (${u.toFixed(3)}, ${v.toFixed(3)}).${name ? ` Effect '${name}' is there.` : ''}`,
+    hint: `Make the sheet thicker, or lower the amount${name ? ` of '${name}'` : ''}${both ? ', or keep it on one face with where.face' : ''}.`,
   };
 }

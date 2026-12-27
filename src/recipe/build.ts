@@ -5,7 +5,7 @@ import { IssueError } from '../carriers/index.ts';
 import { check } from '../check/index.ts';
 import { layOut, patchOf, putTogether, type Layout, type Patch } from '../join/index.ts';
 import { unite } from '../join/union.ts';
-import { applyRelief, assemble, lostBetween, sunkThrough, surfaceLookup } from '../mesh/index.ts';
+import { applyRelief, assemble, buried, lostBetween, sunkThrough, surfaceLookup } from '../mesh/index.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { add, dist, mad, mul } from '../math/vec.ts';
 import { meanRadius } from './place.ts';
@@ -364,15 +364,15 @@ const LOST = 0.4;
 const LEAST_EDGES = 1.5;
 /** Patterns finer than the mesh can carry. They would be missing without a word: the mesh by itself is sound. */
 function tooFine(mesh: Mesh, layers: readonly DetailLayer[], owns: ReadonlyMap<string, readonly string[]>, edge: number): Issue[] {
-  const worst = new Map<string, { layer: DetailLayer; lost: number }>();
+  const worst = new Map<string, { layer: DetailLayer; lost: number; flat: boolean }>();
   for (const layer of layers) {
-    const name = [...owns].find(([, parts]) => parts.includes(layer.part))![0], key = `${name}:${layer.id.slice(layer.part.length)}`, lost = lostBetween(mesh, layer);
-    if (lost > (worst.get(key)?.lost ?? LOST)) worst.set(key, { layer, lost });
+    const name = [...owns].find(([, parts]) => parts.includes(layer.part))![0], key = `${name}:${layer.id.slice(layer.part.length)}`, flat = buried(mesh, layer), lost = flat ? 1 : lostBetween(mesh, layer);
+    if (lost > (worst.get(key)?.lost ?? LOST)) worst.set(key, { layer, lost, flat });
   }
-  return [...worst].map(([key, { layer, lost }]) => {
-    const name = key.split(':')[0], more = Math.max(lost / LOST, layer.names ? (LEAST_EDGES * edge / layer.wavelength) ** 2 : 0), what = layer.names ? `effect${layer.names.length > 1 ? 's' : ''} ${layer.names.map((n) => `'${n}'`).join(', ')}` : `its ${layer.id.slice(layer.part.length + 1).split(':')[0]}`;
+  return [...worst].map(([key, { layer, lost, flat }]) => {
+    const name = key.split(':')[0], more = flat ? 1.5 : Math.max(lost / LOST, layer.names ? (LEAST_EDGES * edge / layer.wavelength) ** 2 : 0), what = layer.names ? `effect${layer.names.length > 1 ? 's' : ''} ${layer.names.map((n) => `'${n}'`).join(', ')}` : `its ${layer.id.slice(layer.part.length + 1).split(':')[0]}`;
     return {
-      code: 'pattern-too-fine', parts: [name], observed: lost, limit: LOST, unit: 'ratio' as const, message: `The mesh is too coarse for the relief of '${name}' (${what}): about ${Math.round(100 * Math.min(1, lost))}% of it is lost between the vertices, so lines may be broken or missing.`,
+      code: 'pattern-too-fine', parts: [name], observed: lost, limit: LOST, unit: 'ratio' as const, message: `The mesh is too coarse for the relief of '${name}' (${what}): about ${Math.round(100 * Math.min(1, lost))}% of it is lost ${flat ? 'in the fade next to a join, which covers the whole part at this mesh' : 'between the vertices, so lines may be broken or missing'}.`,
       hint: `Ask for at least ${Math.ceil((1.1 * mesh.pointId.length * more) / 500) * 500} vertices in detail.vertices, or make the pattern wider or its lines fewer.`,
     };
   });
