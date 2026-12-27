@@ -11,7 +11,7 @@ import { add, dist, mad, mul } from '../math/vec.ts';
 import { meanRadius } from './place.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { shapeOf, type Shape } from './parts.ts';
-import { DEFAULT_VERTICES, readRecipe, type FilledRecipe } from './types.ts';
+import { DEFAULT_VERTICES, GENERAL, readRecipe, type FilledRecipe, type PartSpec } from './types.ts';
 
 export interface Built {
   recipe: FilledRecipe;
@@ -66,6 +66,16 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
 }
 
 /** What a variation takes over from the design it is made from, or makes again when it does not fit. */
+/** Presets of a recipe written as the general parts they come to, with a reason for each part that has no such form. */
+export function expandParts(raw: unknown, names: readonly string[]): { ok: Record<string, PartSpec | string>; issues: [] } | { ok?: undefined; issues: Issue[] } {
+  const { ok: plan, issues } = planRecipe(raw);
+  if (!plan) return { issues };
+  return { ok: Object.fromEntries(names.map((name) => {
+    const { type } = plan.recipe.parts.find((p) => p.name === name)!;
+    return [name, plan.shapes.get(name)!.general?.() ?? (GENERAL.includes(type) ? 'This is a general part already.' : `A ${type} has a shape of its own that no general part gives yet.`)];
+  })), issues: [] };
+}
+
 export interface From { edge: number; trials: Readonly<Record<string, number>> }
 
 /**

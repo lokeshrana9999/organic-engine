@@ -182,3 +182,5 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-26 speed: the checker runs its joins on one thread, not four; the shape lookup cannot be sent to threads and slider tests already use every core
 - 2026-12-26 speed: round tubes, flat sheets and the strip between them are also compiled from Rust to one WebAssembly file; the TypeScript formulas stay the reference and a test holds the two together
 - 2026-12-26 steps 14 and 15: the owner said "lets drop the animal test. do final test and push and merge the code", so the creature test, its reviews and its pictures are dropped, unfinished
+- 2026-12-27 general shapes, step 3: on a sheet only `curl` takes a side, because a cup on one side would leave a ridge along the middle; the issue lists a side for both bends across
+- 2026-12-27 general shapes, step 3: a line held at a set length slides its middle part to the side the line already lies on; the shortest length named in a refusal is the shortest for the directions and `follow` that were given

@@ -63,6 +63,10 @@ export const GENERAL: Record<string, () => Carrier> = {
     slant: { left: [[0.06, 8], [0.15, 17], [0.4, 9], [0.7, 0], [0.9, 0]], right: [[0.06, 7], [0.15, 14], [0.4, 7], [0.7, 0], [0.9, 0]] },
     thickness: 0.4, base: FLAT, bend: [[0, 60], [0.5, 20], [1, 90]], effects: [{ name: 'dish', do: 'cup', amount: 25 }, { name: 'rim', do: 'curl', amount: 30 }],
   })),
+  'solid bent and twisted by effects': () => built(makeBulk({
+    part: 'pod', spine: [[0, 0, 0], [50, 0, 10], [100, 0, 0]], up: [0, 1, 0], facing: [0, 0, 1], sections: [{ at: 0.2, width: 24, height: 16 }, { at: 0.7, width: 18, height: 26 }],
+    effects: [{ name: 'arch', do: 'bend', amount: 70, where: { along: [0.2, 0.8] } }, { name: 'aside', do: 'sway', amount: 30 }, { name: 'spin', do: 'twist', amount: 60 }],
+  })),
   'horn': () => built(makeTube({ part: 'horn', line: { position: [0, 0, 0], direction: [0, 0, 1], length: 100 }, facing: [1, 0, 0], radius: [[0, 9], [1, 2]], effects: [{ name: 'hook', do: 'bend', amount: 200, profile: [[0, 0], [1, 1]] }, { name: 'aside', do: 'sway', amount: 40 }] })),
   'route bent further and twisted': () => built(makeTube({
     part: 'mixed', points: [[0, 0, 0], [30, 5, 5], [55, 30, 0], [60, 60, 25]], up: [0, 0, 1], radius: [[0, 5], [1, 4]], oval: [[0, 1], [0.5, 0.5], [1, 1.3]], wander: { by: 1.5, spacing: 30, seed: 4 },

@@ -1,13 +1,16 @@
 // The general parts of a recipe. The named kinds of part are settings that fill these in.
 import type { Issue, Vec3 } from '../contract/types.ts';
-import { SOFT, makeSheet, makeTube, type Effect, type Made, type Profile, type SheetSpec } from '../carriers/index.ts';
-import { DEG, combine, cross, mad, reject, sub, unit } from '../math/vec.ts';
-import { effectsOf } from './effects.ts';
+import { SOFT, makeBulk, makeSheet, makeTube, type BulkSpec, type Effect, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
+import { Route } from '../math/curve.ts';
+import { DEG, combine, cross, leastAligned, mad, reject, sub, unit } from '../math/vec.ts';
+import { effectsOf, writtenEffects } from './effects.ts';
 import { heading, type Frame } from './place.ts';
-import { LENGTH, type Filled } from './types.ts';
+import { LENGTH, type Filled, type PartSpec } from './types.ts';
 
-/** A shape that fills in a part, with what its joint needs to know. */
-export interface Filling { made: Made; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number }
+/** A general shape with all its numbers, places in the axes of the world. */
+export type General = { type: 'sheet'; spec: SheetSpec } | { type: 'tube'; spec: TubeSpec } | { type: 'solid'; spec: BulkSpec };
+/** The shape that fills in a part, with what its joint needs to know. */
+export interface Filling { shape: General; /** What is wrong with the part before its shape is tried. */ wrong: Issue[]; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number }
 
 /** Where a part really starts, inside its parent, and how much of it that hides. Angle and length count from the surface. */
 export function rootOf(f: Frame, angle: number): { start: Vec3; under: number } {
@@ -27,7 +30,7 @@ const given = (v: Vec3 | undefined): v is Vec3 => !!v && v.some((x) => x !== 0);
 function setting({ on, base, f }: Filled, frame: Frame): { position: Vec3; direction: Vec3; facing: Vec3; under: number } {
   const free = on && base, angle = on ? f.angle : 0, { start, under } = free || !on ? { start: frame.origin, under: 0 } : rootOf(frame, angle);
   const position = free ? mad(frame.origin, inFrame(frame, base.position), 1) : start;
-  const { ahead, above } = heading(frame, angle), direction = free ? inFrame(frame, base.direction) : ahead;
+  const { ahead, above } = heading(frame, angle), direction = free ? inFrame(frame, base.direction) : on || !base ? ahead : base.direction;
   const facing = (base as { facing?: Vec3 } | undefined)?.facing, r = (f.roll ?? 0) * DEG;
   // Without a parent the frame is made from `direction`, but a facing is written in the axes of the world.
   if (given(facing)) return { position, direction, facing: on ? inFrame(frame, facing) : facing, under };
@@ -66,13 +69,17 @@ export function shown(length: number, under: number) {
 }
 
 /** Refuses the fades that have no room on the part an agent wrote, in the shares it was written in. */
-function fadeIssues(name: string, effects: readonly Effect[]): Issue[] {
+export function fadeIssues(name: string, effects: readonly Effect[]): Issue[] {
   return effects.flatMap(({ name: effect, where }) => {
-    const [a, b] = where?.along ?? [0, 1], soft = where?.soft as number | undefined, ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends);
-    return a < b && ends && soft !== undefined && soft > room * (1 + 1e-12) ? [{ code: 'bad-region', parts: [name], observed: soft, limit: room, unit: 'ratio' as const, message: `Effect '${effect}': its soft edge is wider than its stretch has room for: ${soft} of the length, and at most ${+room.toFixed(4)} fits.`, hint: 'Make the soft edge narrower or the stretch longer.' }] : [];
+    const [a, b] = where?.along ?? [0, 1], ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends), soft = Array.isArray(where?.soft) ? Math.max(a > 0 ? where.soft[0] : 0, b < 1 ? where.soft[1] : 0) : where?.soft as number | undefined;
+    return a < b && ends && soft !== undefined && soft > room * (1 + 1e-12) && !Array.isArray(where?.soft) ? [{ code: 'bad-region', parts: [name], observed: soft, limit: room, unit: 'ratio' as const, message: `Effect '${effect}': its soft edge is wider than its stretch has room for: ${soft} of the length, and at most ${+room.toFixed(4)} fits.`, hint: 'Make the soft edge narrower or the stretch longer.' }] : [];
   });
 }
-const refused = (issues: Issue[]): Made => ({ status: 'invalid-input', issues });
+
+export function build({ shape, wrong }: Filling): Made {
+  if (wrong.length) return { status: 'invalid-input', issues: wrong };
+  return shape.type === 'sheet' ? makeSheet(shape.spec) : shape.type === 'tube' ? makeTube(shape.spec) : makeBulk(shape.spec);
+}
 
 /** The way a bend above 0 goes for a line that sets off in a direction: towards the way the parent grows, or, straight on along it, away from `out`. */
 export function uphill(f: Frame, ahead: Vec3): Vec3 {
@@ -80,52 +87,104 @@ export function uphill(f: Frame, ahead: Vec3): Vec3 {
   return Math.hypot(...way) > 0.2 ? unit(way) : unit(reject(combine(-1, f.out, 0, f.along, 0, f.side), ahead));
 }
 
+/** What the front of a line through points faces: what it was told to, or uphill and then rolled. */
+function frontOf({ on, base, f }: Filled, frame: Frame, points: readonly Vec3[]): Vec3 {
+  const facing = (base as { facing?: Vec3 } | undefined)?.facing, way = sub(points[1], points[0]);
+  if (given(facing)) return on ? inFrame(frame, facing) : facing;
+  if (!(Math.hypot(...way) > 0)) return frame.out;
+  const ahead = unit(way), above = uphill(frame, ahead), r = (f.roll ?? 0) * DEG;
+  return combine(Math.cos(r), above, Math.sin(r), cross(ahead, above), 0, ahead);
+}
+const both = (name: string, a: string, b: string, hint: string): Issue => ({ code: 'two-routes', parts: [name], message: `'${name}' has both ${a} and ${b}, and each says where it goes.`, hint });
+const TOO_LONG = 'Leave out length: the points decide how long it gets.';
+
 export function tube(p: Filled, frame: Frame, seed: number): Filling {
-  const { name, on, base, f } = p, { position, direction, facing, under } = setting(p, frame);
+  const { name, on, f } = p, { position, direction, facing, under } = setting(p, frame);
   // Places are written in the frame of the place it grows from, or without a parent in the axes of the world.
   const place = (v: Vec3): Vec3 => (on ? mad(frame.origin, inFrame(frame, v), 1) : v), way = (v: Vec3): Vec3 => (on ? inFrame(frame, v) : v);
   const points = f.points?.map(place) as Vec3[] | undefined, straight = !points && !f.to, by = shown(f.length ?? LENGTH, straight ? under : 0), level = by.level as (x: Profile) => Profile;
-  let front: Vec3 = facing;
-  if (points && !given((base as { facing?: Vec3 } | undefined)?.facing) && Math.hypot(...sub(points[1], points[0])) > 0) {
-    const ahead = unit(sub(points[1], points[0])), above = uphill(frame, ahead);
-    front = combine(Math.cos(f.roll * DEG), above, Math.sin(f.roll * DEG), cross(ahead, above), 0, ahead);
-  }
-  const wrong = fadeIssues(name, effectsOf(f.effects)), wander = f.wander?.by > 0, two = (a: string, b: string, hint: string): void => { wrong.push({ code: 'two-routes', parts: [name], message: `'${name}' has both ${a} and ${b}, and each says where it goes.`, hint }); };
-  if (points && f.to) two('points', 'to', 'Leave out one. The last of the points is where a tube through points ends.');
-  if (points && f.length !== undefined) two('points', 'length', 'Leave out length: the points decide how long it gets.');
-  if (wrong.length) return { bare: 0, root: 0, made: refused(wrong) };
+  const front = points ? frontOf(p, frame, points) : facing;
+  const wrong = fadeIssues(name, effectsOf(f.effects)), wander = f.wander?.by > 0;
+  if (points && f.to) wrong.push(both(name, 'points', 'to', 'Leave out one. The last of the points is where a tube through points ends.'));
+  if (points && f.length !== undefined) wrong.push(both(name, 'points', 'length', TOO_LONG));
   const route = points ? { points }
     : f.to ? { ends: { from: { position, direction, follow: f.follow }, to: { position: place(f.to.position), direction: way(f.to.direction), follow: f.to.follow }, ...(f.length === undefined ? {} : { length: f.length }) } }
       : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
   const rounded = f.section === 'rounded', bulge = rounded || Object.values(f.bulge ?? {}).some((b) => b !== 0) ? f.bulge : undefined;
-  // The shape calls the way its place 0 faces `up`.
-  const own = (made: Made): Made => (made.status === 'ok' ? made : { ...made, issues: made.issues.map((i) => ({ ...i, message: i.message.replace(/^up /, 'seam ') })) });
   return {
-    bare: 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
-    made: own(makeTube({
+    wrong, bare: 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
+    shape: { type: 'tube', spec: {
       part: name, ...route, ...(wander ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
       facing: front, up: given(f.seam) ? way(f.seam) : front, radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), effects: by.effects(effectsOf(f.effects)), section: f.section,
       // Left at what they are by default, these ask for nothing, so they are in nobody's way on an oval.
       ...(rounded || f.roundness !== 1 ? { roundness: level(f.roundness) } : {}), ...(bulge ? { bulge: Object.fromEntries(Object.entries(bulge).map(([k, v]) => [k, level(v as Profile)])) } : {}), ...(f.keep === 'none' ? {} : { keep: f.keep }),
-    })),
+    } },
   };
 }
 
 export function sheet(p: Filled, frame: Frame): Filling {
   const { name, f } = p, { position, direction, facing, under } = setting(p, frame), length = f.length + under, by = shown(f.length, under);
-  const both = (w: any): SheetSpec['width'] => (isList(w) ? by.rows(w) : { left: by.rows(w.left), right: by.rows(w.right) }), width = both(f.width), even = isList(width);
+  const sides = (w: any): SheetSpec['width'] => (isList(w) ? by.rows(w) : { left: by.rows(w.left), right: by.rows(w.right) }), width = sides(f.width), even = isList(width);
   const first = (rows: readonly (readonly [number, number])[], full: number): number => rows[0][1] / full / Math.sqrt(4 * rows[0][0] * (1 - rows[0][0]));
   /** Radius of the outline at an end that names none: as round as the nearest width gives. */
   const round = (rows: (w: Stations) => Stations): number => (2 * (even ? first(rows(width), 2) : Math.min(first(rows(width.left), 1), first(rows(width.right), 1))) ** 2) / length;
   const natural = [round((w) => w), round((w) => w.slice(-1))], known = even && !f.slant;
   const baseRadius = f.baseRadius || (known ? natural[0] : undefined), tipRadius = f.tipRadius || (known ? natural[1] : undefined);
-  const wrong = fadeIssues(name, effectsOf(f.effects));
-  if (wrong.length) return { bare: 0, root: 0, made: refused(wrong) };
   return {
-    bare: f.bare && (under + f.bare * f.length) / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
-    made: makeSheet({
-      part: name, length, width, thickness: f.thickness, ...(f.slant ? { slant: both(f.slant) } : {}), ...(baseRadius ? { baseRadius } : {}), ...(tipRadius ? { tipRadius } : {}),
+    wrong: fadeIssues(name, effectsOf(f.effects)), bare: f.bare && (under + f.bare * f.length) / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
+    shape: { type: 'sheet', spec: {
+      part: name, length, width, thickness: f.thickness, ...(f.slant ? { slant: sides(f.slant) } : {}), ...(baseRadius ? { baseRadius } : {}), ...(tipRadius ? { tipRadius } : {}),
       base: { position, direction, facing }, bend: by.turn(f.bend), sway: by.turn(f.sway), twist: by.turn(f.twist), cup: by.level(f.cup), effects: by.effects(effectsOf(f.effects)),
-    }),
+    } },
   };
+}
+
+export function solid(p: Filled, frame: Frame): Filling {
+  const filling = solidOf(p, frame, given(p.f.seam) ? (p.on ? inFrame(frame, p.f.seam) : p.f.seam) : undefined);
+  if (p.f.points && p.f.length !== undefined) filling.wrong.push(both(p.name, 'points', 'length', TOO_LONG));
+  return filling;
+}
+
+/** `up`: the way the width of its sections runs, in the axes of the world. */
+export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling {
+  const { name, on, base, f } = p, length = f.length ?? LENGTH, effects = effectsOf(f.effects), { width, height, at } = f.sections[0] ?? { at: 0.5, width: 1, height: 1 };
+  let spine: Vec3[], front: Vec3;
+  if (f.points) {
+    // The points of a preset go from the place it stands at; those of a general part are in the axes of the world.
+    spine = f.points.map((q: Vec3) => (on || p.type !== 'solid' ? mad(frame.origin, inFrame(frame, q), 1) : q));
+    front = frontOf(p, frame, spine);
+  } else {
+    const { position, direction, facing } = setting(p, frame), own = base && p.type === 'solid', { ahead } = heading(frame, on ? f.angle : 0);
+    front = facing;
+    if (own) { const way = unit(direction); spine = [0, 0.5, 1].map((t) => mad(position, way, t * length)); }
+    else {
+      const under = on && frame.depth ? rootOf(frame, f.angle).under : 0;
+      // On a tip it has to swallow that tip: it starts far enough back to be wider than the tip where the two cross.
+      const slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth;
+      const back = tip ? at * length * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, slim) ** 2))) + frame.girth : 0;
+      // It sets off the way the parent grows and turns from there, so its rounded end sits square on the tip.
+      const place = (d: number): Vec3 => (d < back ? mad(frame.origin, frame.along, d - back) : mad(frame.origin, ahead, d - back));
+      spine = [place(0), ...(tip && back < 0.3 * length ? [place(0.5 * (length + back))] : [place((length + under) / 2)]), place(length + under)];
+    }
+  }
+  return {
+    wrong: fadeIssues(name, effects), bare: 0, root: Math.min(width, height) / 2,
+    shape: { type: 'solid', spec: { part: name, spine, sections: f.sections, ...(effects.length ? { effects, facing: front } : {}), ...(up ? { up } : {}) } },
+  };
+}
+
+/**
+ * A preset written as the general part it comes to: the numbers its shape gets, in the frame of the place it grows from, or in the
+ * axes of the world where it stands alone. What came from the parent, `look` and the seed is worked out in it.
+ */
+export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare }: Filling): PartSpec {
+  const way = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, v) : v), place = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, sub(v, frame.origin)) : v);
+  const effects = spec.effects?.length ? { effects: writtenEffects(spec.effects) } : {}, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
+    points: points.map(place), seam: way(up ?? leastAligned(new Route(points).at(0).tangent)), ...(facing ? { base: { facing: way(facing) } } : {}),
+  });
+  const own = type === 'sheet' ? {
+    base: { position: place(spec.base.position), direction: way(spec.base.direction), facing: way(spec.base.facing) }, length: spec.length, width: spec.width, ...(spec.slant ? { slant: spec.slant } : {}),
+    baseRadius: spec.baseRadius ?? 0, tipRadius: spec.tipRadius ?? 0, thickness: spec.thickness, bend: spec.bend ?? 0, sway: spec.sway ?? 0, twist: spec.twist ?? 0, cup: spec.cup ?? 0, bare,
+  } : type === 'tube' ? { ...line(spec.points!, spec.up, spec.facing), radius: spec.radius, oval: spec.oval ?? 1 } : { ...line(spec.spine, spec.up, spec.facing), sections: spec.sections };
+  return { type, ...(p.on ? { on: { ...p.on } } : {}), ...own, ...effects, ...(p.relief ? { relief: p.relief } : {}), colour: p.f.colour };
 }
