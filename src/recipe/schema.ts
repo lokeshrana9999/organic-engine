@@ -9,7 +9,7 @@ export type Field =
   | { is: 'name'; help: string; fallback?: string; optional?: true }
   /** '#rrggbb'. Never changes the shape. */
   | { is: 'colour'; help: string; fallback: string }
-  | { is: 'vector'; help: string; fallback?: readonly [number, number, number] }
+  | { is: 'vector'; help: string; fallback?: readonly [number, number, number]; optional?: true }
   /** One value, or [position 0..1, value] stations. */
   | { is: 'profile'; help: string; min: number; max: number; unit?: Unit; fallback?: number }
   /** [position, value] stations between the ends of a shape, which are left out. With `sides` also one list each for left and right. */
@@ -39,7 +39,7 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
     if (field.is === 'list') return field.optional ? undefined : [];
     if (field.is === 'named') return {};
     if (field.is === 'stations') return field.optional ? undefined : refuse('missing', `${path} is missing. ${field.help}`);
-    if ((field.is === 'number' || field.is === 'choice' || field.is === 'name') && field.optional) return undefined;
+    if ((field.is === 'number' || field.is === 'choice' || field.is === 'name' || field.is === 'vector') && field.optional) return undefined;
     if (field.fallback === undefined) return refuse('missing', `${path} is missing. ${field.help}`);
     return field.fallback;
   }
@@ -102,7 +102,7 @@ export function explain(field: Field): unknown {
     case 'flag': return `true | false, default ${field.fallback}. ${help}`;
     case 'name': return `name, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'colour': return `'#rrggbb', default ${field.fallback}. ${help}`;
-    case 'vector': return `[x, y, z], ${field.fallback === undefined ? 'required' : `default ${JSON.stringify(field.fallback)}`}. ${help}`;
+    case 'vector': return `[x, y, z], ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${JSON.stringify(field.fallback)}`}. ${help}`;
     case 'group': return { help: field.optional ? `optional. ${help}` : help, fields: Object.fromEntries(Object.entries(field.fields).map(([k, f]) => [k, explain(f)])) };
     case 'stations': return `[[position between 0 and 1, value], ...] ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}${field.sides ? `, or { left: [...], right: [...] } ${field.sides.help}, ${field.sides.min}..${field.sides.max}` : ''}, ${field.optional ? 'optional' : 'required'}. ${field.help}`;
     case 'named': return { help: `optional, up to ${field.most} entries under names of your own. ${field.help}`, each: explain(field.of) };

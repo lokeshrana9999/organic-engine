@@ -13,7 +13,7 @@ import { reliefLayer, type Quiet } from './relief.ts';
 import { shapeOf, type Shape } from './parts.ts';
 import { budgetOf, GENERAL, readRecipe, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom } from '../fields/index.ts';
-import { reliefsOf } from './effects.ts';
+import { displacesOf, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
 import { layerOfEffects } from './surface.ts';
 
@@ -59,7 +59,7 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
     try {
       const { shape, issues: found } = shapeOf(p, parent?.main, recipe, p.on && recipe.parts.find((q) => q.name === p.on!.part));
       if (!shape) { issues.push(...found.map((i) => (i.parts.includes(p.name) ? i : { ...i, parts: [p.name, ...i.parts] }))); continue; }
-      const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, raise);
+      const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, [...raise, ...displacesOf(p.f.effects)]);
       if (unfit.length) { issues.push(...unfit); continue; }
       // Tried here so that an effect that fits nowhere is refused together with the shapes. It is made for good when the joins are known.
       if (raise.length) layerOfEffects(shape.main.rest!, raise, { seed: recipe.seed, hidden: shape.hidden, networks: p.f.networks }, shape.main);

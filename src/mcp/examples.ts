@@ -29,6 +29,15 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 60000 },
     ],
   },
+  pennant: {
+    tool: 'apply_edit', note: 'Surfaces moved as a whole: a ribbon whose left edge is ruffled to 1.3 times its length, a fan with a dent in the middle, and a pipe whose free end is shifted and turned while the other end is held.',
+    ops: [
+      { op: 'add', part: 'ribbon', spec: { type: 'sheet', base: { position: [0, 0, 60], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 120, width: [[0.05, 26], [0.95, 26]], effects: { bend: { do: 'bend', amount: 40 }, ruffle: { do: 'displace', longer: 1.3, field: { make: 'waves', count: 7 }, where: { side: 'left', along: [0.1, 0.9] } } } } },
+      { op: 'add', part: 'fan', spec: { type: 'sheet', base: { position: [0, 90, 0] }, length: 80, width: [[0.1, 30], [0.5, 80], [0.85, 90]], thickness: 1.6, networks: { spot: { make: 'stamps', points: [[0.55, 0]], width: 36 } }, effects: { dent: { do: 'displace', amount: -6, field: { make: 'network', of: 'spot' } } } } },
+      { op: 'add', part: 'pipe', spec: { type: 'tube', base: { position: [0, -80, 0] }, length: 120, radius: 8, effects: { bend: { do: 'bend', amount: 70 }, end: { do: 'move', shift: [6, 8, 0], turn: [25, 0, 20], where: { along: [0.5, 1], soft: 0.4 } } } } },
+      { op: 'set', path: 'detail.vertices', value: 40000 },
+    ],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [
