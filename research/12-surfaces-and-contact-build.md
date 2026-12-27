@@ -77,7 +77,10 @@ interface PlaceSpec {
   around?: [number, number];
 }
 
-/** In src/contract/types.ts: a place as the checker sees it. Outlines are closed polygons in u and v of one chart; no outline: the whole chart. */
+/** Operation of an edit, the last one: moves the number at `path` until the two places first rest on each other. */
+{ op: 'close', a: string, b: string, path: string, from: number, to: number }
+
+/** In src/contract/types.ts: a place as the checker sees it. On a row of copies its id is `row/3:name`. Outlines are closed polygons in u and v of one chart; no outline: the whole chart. */
 interface PlaceArea { id: string; part: string; areas: readonly { chart: string; outline?: readonly Vec2[] }[] }
 interface CheckSubject { /* as today, and */ places?: readonly PlaceArea[]; touches?: readonly { a: string; b: string }[] }
 

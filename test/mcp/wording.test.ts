@@ -19,7 +19,7 @@ test('general help names no objects', () => {
   };
   look('instructions', INSTRUCTIONS);
   const { topics } = describe() as { topics: string[] };
-  for (const t of ['start', 'recipe', 'effects', 'networks', 'places', 'openings', 'copies', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...GENERAL]) { assert.ok(t === 'start' || topics.includes(t), t); const { examples: _, ...d } = describe(t) as Record<string, unknown>; look(t, d); }
+  for (const t of ['start', 'recipe', 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...GENERAL]) { assert.ok(t === 'start' || topics.includes(t), t); const { examples: _, ...d } = describe(t) as Record<string, unknown>; look(t, d); }
   assert.deepEqual(found, []);
 });
 

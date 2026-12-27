@@ -14,13 +14,15 @@
 
 import { MARKS } from '../contract/types.ts';
 import type { CheckItem, CheckSubject, Issue, Vec3 } from '../contract/types.ts';
+import { findHits } from './crossings.ts';
 import { buildMovingMesh, edgeLookup, pointAt, signedVolume, winding } from './interval-body.ts';
 import type { MovingMesh } from './interval-body.ts';
-import { PARTNER_REACH, certifyContact, findBreach } from './interval-contact.ts';
-import type { ContactGroup, MovedContact } from './interval-contact.ts';
-import { MovingBvh, PairTimeline, after, commonDirections, floorOf } from './interval-pair.ts';
+import { certifyContact, findBreach } from './interval-contact.ts';
+import type { ContactGroup, MovedContact, Stop } from './interval-contact.ts';
+import { MovingBvh, PairTimeline, after, commonDirections, floorOf, onGrid } from './interval-pair.ts';
 import { faultAt } from './interval-still.ts';
-import { MAX_WITNESSES, structuralIssues } from './prepare.ts';
+import { pairIn, partnersIn, placeIssues, stillAt, touchDepth, touchesOf } from './places.ts';
+import { MAX_WITNESSES, prepare, structuralIssues } from './prepare.ts';
 
 export interface IntervalOptions {
   /**
@@ -166,6 +168,9 @@ function compare(from: CheckSubject, to: CheckSubject): Issue[] {
   }
   if (a.positions.length !== b.positions.length) fail('connectivity-changed', `The meshes have ${a.positions.length / 3} and ${b.positions.length / 3} vertices.`);
   if (declared(from.contacts) !== declared(to.contacts) || declared(from.joins) !== declared(to.joins)) fail('declarations-changed', 'The two meshes declare different contacts or joins.');
+  if (JSON.stringify([from.places, from.touches]) !== JSON.stringify([to.places, to.touches])) fail('declarations-changed', 'The two meshes declare different places or touches.');
+  if (issues.length) return issues;
+  issues.push(...placeIssues(from));
   if (issues.length) return issues;
 
   const names = new Set(a.parts.map((p) => p.name));
@@ -220,34 +225,34 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
    * Parts with a declared contact, and for their triangles the others of the same body close to them at any time.
    * The body counts, not the part: the two skins of a leaf may be two parts, and neither is thin by itself.
    */
-  const resting = new Set([...contact].flatMap((key) => [Math.floor(key / np), key % np])), partners = new Map<number, number[]>();
+  const touches = touchesOf(subject), touching: Map<number, ContactGroup> = new Map();
+  const resting = new Set([...[...contact].flatMap((key) => [Math.floor(key / np), key % np]), ...touches.map((x) => x.part)]);
   const moved = new Map<number, MovedContact>();
   try {
     work.spend(0);
     const directions = commonDirections(m.p0, m.p1, m.indices);
     const timeline = new PairTimeline(m.p0, m.p1, m.indices, directions, edgeLookup(m.indices, nv));
-    const touching = (i: number, j: number) => {
+    const connected = (i: number, j: number) => {
       for (let a = 3 * i; a < 3 * i + 3; a++) for (let b = 3 * j; b < 3 * j + 3; b++) if (m.indices[a] === m.indices[b]) return true;
       return false;
     };
     // The bounding volumes compare rounded projections; their error is far below a quarter of the floor.
-    const reach = (contact.size ? MARKS.restingDepth : 0) + 1.25 * floorOf(m.p0, m.p1);
+    const reach = (contact.size || touches.length ? MARKS.restingDepth : 0) + 1.25 * floorOf(m.p0, m.p1);
     const bvh = new MovingBvh(m.p0, m.p1, m.indices, directions);
-    if (contact.size) bvh.forEachPair(PARTNER_REACH + 1.25 * floorOf(m.p0, m.p1), (i, j) => {
-      if (m.part[i] !== m.part[j] && m.bodyOf[i] !== m.bodyOf[j]) return;
-      if (!resting.has(m.part[i]) && !resting.has(m.part[j])) return;
-      for (const [t, x] of [[i, j], [j, i]]) {
-        const near = partners.get(t);
-        if (near) near.push(x); else partners.set(t, [x]);
-      }
-    });
+    const partners = resting.size ? partnersIn(m, bvh, resting, touches) : new Map<number, number[]>();
     bvh.forEachPair(reach, (i, j) => {
       measured.trianglePairs++;
       const swap = m.part[i] > m.part[j], a = swap ? j : i, b = swap ? i : j;
       const key = m.part[a] * np + m.part[b];
-      if (contact.has(key) && !touching(i, j)) {
+      if (contact.has(key) && !connected(i, j)) {
         const g = groups.get(key);
         if (g) g.pairs.push(a, b); else groups.set(key, { partA: m.part[a], partB: m.part[b], pairs: [a, b] });
+        return;
+      }
+      const place = touches.length && m.part[i] === m.part[j] && !connected(i, j) ? pairIn(m, touches, i, j) : undefined;
+      if (place) {
+        const g = touching.get(place.touch);
+        if (g) g.pairs.push(place.a, place.b); else touching.set(place.touch, { partA: m.part[i], partB: m.part[i], pairs: [place.a, place.b] });
         return;
       }
       const before = timeline.pieces;
@@ -287,6 +292,16 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
         });
       }
     }
+    for (const [k, group] of touching) {
+      const { moved: free, stopped } = certifyContact(m, group, end, work, timeline, partners);
+      if (free) continue;
+      const { a, b } = touches[k], parts = [names[group.partA]], { u, pair } = stopped!, breach = breachOf(subject, m, touches, k, stopped!, end);
+      if (breach) {
+        record({ u: breach.u, clearUntil: u, certain: true, code: 'penetration', parts, at: breach.at, observed: breach.depth, limit: MARKS.restingDepth, unit: 'mm', triangles: breach.triangles.map((t) => m.source[t]), message: `The places '${a}' and '${b}' of ${list(parts)} overlap deeper than resting contact allows.` });
+        end = Math.min(end, after(breach.u));
+      }
+      if (!breach || breach.u - u > SAME_MOMENT) record({ u, certain: false, code: 'undecided-contact', parts, at: pointAt(m.p0, m.p1, m.indices[3 * pair[0]], u), triangles: pair.map((t) => m.source[t]), message: `Could not certify that the places '${a}' and '${b}' of ${list(parts)} stay within the resting mark.` });
+    }
     if (![...findings.values()].some((f) => f.u === 0)) checkNesting(m, names, contact, groups, moved, record, work);
   } catch (error) {
     if (!(error instanceof OutOfWork)) throw error;
@@ -306,6 +321,17 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
   if (openAt < Infinity) measured.firstUndecidedTime = openAt;
   measured.timePieces = pieces;
   return { name: 'interval', outcome: blockedAt < Infinity ? 'fail' : openAt < Infinity ? 'unresolved' : 'pass', measured, issues: all.slice(0, MAX_ISSUES).map(toIssue) };
+}
+
+/** Instants after a certificate ends at which the still check is asked how deep two places lie, as shares of the time left. */
+const INSTANTS = [0, 1 / 64, 1 / 32, 1 / 16, 1 / 8, 1 / 4, 3 / 8, 1 / 2, 5 / 8, 3 / 4, 7 / 8, 1];
+/** The first of some instants at which two places certainly overlap too deep. */
+function breachOf(subject: CheckSubject, m: MovingMesh, touches: ReturnType<typeof touchesOf>, k: number, { u: from }: Stop, end: number): { u: number; depth: number; at?: Vec3; triangles: number[] } | undefined {
+  for (const share of INSTANTS) {
+    const u = onGrid(from + share * (end - from)), still = stillAt(subject, m, [touches[k]], u), prepared = prepare(still.mesh), found = touchDepth(prepared, still.touches[0], findHits(prepared));
+    if (found.depth > MARKS.restingDepth) return { u, ...found };
+  }
+  return undefined;
 }
 
 const list = (parts: string[]) => parts.map((p) => `"${p}"`).join(' and ');
