@@ -275,6 +275,8 @@ function leaning(rows: readonly Node[][]): boolean[] {
 
 const placeOf = (mesh: Mesh, v: number): Vec3 => [mesh.positions[3 * v], mesh.positions[3 * v + 1], mesh.positions[3 * v + 2]];
 
+const BESIDE = [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => [-1, 0, 1].map((k) => [i, j, k])));
+
 /** Which triangles stay: those outside the other side that are clear of the strips and beyond them. */
 function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Strip[], side: number, room: number, /** Whether what faces the other way is another face of a thin part, and none of this. */ thin: boolean, only?: Uint8Array, bare?: ReadonlySet<number>): Uint8Array {
   const keep = whole.slice(), nt = keep.length;
@@ -282,12 +284,16 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
   const belts = strips.map(({ rows, blend }) => {
     const own = side ? rows.slice(blend[1]) : rows.slice(0, blend[0] + 1), all = own.flat().map((x) => x.p);
     const middle = mul(all.reduce(add), 1 / all.length);
-    return { own, middle, radius: Math.max(...all.map((p) => dist(p, middle))) + room };
+    // Pieces of the rows by the box their start lies in. Whatever comes within `room` of a place starts in its box or one beside it.
+    const pieces = own.flatMap((row) => row.map((x, i) => ({ a: x.p, b: row[(i + 1) % row.length].p, normal: x.normal }))), box = room + pieces.reduce((m, { a, b }) => Math.max(m, dist(a, b)), 0), boxes = new Map<string, typeof pieces>();
+    for (const x of pieces) { const key = x.a.map((c) => Math.floor(c / box)).join(), list = boxes.get(key); if (list) list.push(x); else boxes.set(key, [x]); }
+    const beside = (p: Vec3): typeof pieces => { const [x, y, z] = p.map((c) => Math.floor(c / box)); return BESIDE.flatMap(([i, j, k]) => boxes.get(`${x + i},${y + j},${z + k}`) ?? []); };
+    return { beside, middle, radius: Math.max(...all.map((p) => dist(p, middle))) + room };
   });
   const near = new Map<number, boolean>();
   const facing = (v: number): Vec3 => [mesh.surfaceNormals[3 * v], mesh.surfaceNormals[3 * v + 1], mesh.surfaceNormals[3 * v + 2]];
-  const isNear = (p: Vec3, v: number): boolean => belts.some(({ own, middle, radius }) => dist(p, middle) < radius
-    && own.some((row) => row.some((x, i) => toSegment(p, x.p, row[(i + 1) % row.length].p).distance < room && !(thin && dot(x.normal, facing(v)) < -0.5))));
+  const isNear = (p: Vec3, v: number): boolean => belts.some(({ beside, middle, radius }) => dist(p, middle) < radius
+    && beside(p).some((x) => toSegment(p, x.a, x.b).distance < room && !(thin && dot(x.normal, facing(v)) < -0.5)));
   const drop = (t: number): void => {
     const corners = [0, 1, 2].map((k) => mesh.indices[3 * t + k]);
     if (mesh.trianglePart[t] !== part || corners.some((v) => mesh.vertexChart[v] === NO_CHART)) throw new Misfit('another join is too near');

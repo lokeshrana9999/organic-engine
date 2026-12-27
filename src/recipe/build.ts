@@ -470,7 +470,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
   const carry = new Set(recipe.parts.filter((p) => joints.has(p.name)).map((p) => p.on!.part));
   for (const p of recipe.parts) {
     const s = shapes.get(p.name)!;
-    owns.set(p.copyOf ?? p.name, [...(owns.get(p.copyOf ?? p.name) ?? []), ...(s.opening === 'hole' ? [] : [s.main, ...s.loose].map((c) => c.part))]);
+    owns.set(p.copyOf ?? p.name, [...(owns.get(p.copyOf ?? p.name) ?? []), ...[s.main, ...s.loose].map((c) => c.part)]);
     contacts.push(...s.contacts);
     bodies.set(p.name, bareMesh(plan, joints, p.name, edge));
     // A piece that stands free is a body of its own once something grows out of it.

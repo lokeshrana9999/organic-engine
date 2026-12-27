@@ -6,6 +6,7 @@ import { CREATURE_CAPS, DEFAULT_CAPS, PLANT_CAPS, type Caps, type ContactDeclara
 import { FOLLOW } from '../carriers/index.ts';
 import { networkIssues, networksField } from '../networks/spec.ts';
 import { effectIssues, effectsField } from './effects.ts';
+import { insideOf } from './faces.ts';
 import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
@@ -379,6 +380,7 @@ export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readon
     // The first piece is the part itself. Any others stand in rings, one after the other.
     const rings = (f.rings ?? RINGS) as readonly { count: number; colour: string }[], colours = rings.flatMap((r) => Array<string>(r.count).fill(r.colour));
     pieces.forEach((mesh, i) => { out[mesh] = i ? colours[i - 1] : f.colour; });
+    if (f.hollow && pieces[0]) out[insideOf(pieces[0])] = f.hollow.colour ?? f.colour;
   };
   for (const p of recipe.parts) {
     const pieces = owns.get(p.name) ?? [];

@@ -1,5 +1,6 @@
 // A mesh as one block of bytes for the viewer: a JSON head, then plain arrays. Single precision is enough to look at.
 import type { Mesh } from '../contract/types.ts';
+import { faced, insideOf } from '../recipe/faces.ts';
 import type { Film } from '../motion/film.ts';
 
 export interface PacketHead { vertices: number; indices: number; triangles: number; parts: { name: string; owner: string }[]; min: number[]; max: number[] }
@@ -21,8 +22,8 @@ export function shadingNormals(m: Mesh): Float32Array {
 }
 
 /** Layout after the head: positions f32x3, normals f32x3, indices u32, part of each vertex u16, part of each triangle u16. */
-export function packMesh(m: Mesh, owns: ReadonlyMap<string, readonly string[]>): Uint8Array {
-  const owner = new Map([...owns].flatMap(([name, parts]) => parts.map((p) => [p, name] as const))), min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+export function packMesh(mesh: Mesh, owns: ReadonlyMap<string, readonly string[]>): Uint8Array {
+  const m = faced(mesh, true), owner = new Map([...owns].flatMap(([name, parts]) => parts.flatMap((p) => [[p, name], [insideOf(p), name]] as const))), min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < m.positions.length; i++) { min[i % 3] = Math.min(min[i % 3], m.positions[i]); max[i % 3] = Math.max(max[i % 3], m.positions[i]); }
   const head: PacketHead = { vertices: m.pointId.length, indices: m.indices.length, triangles: m.trianglePart.length, parts: m.parts.map((p) => ({ name: p.name, owner: owner.get(p.name) ?? p.name })), min, max };
   return Buffer.concat([...headed(head), raw(new Float32Array(m.positions)), raw(shadingNormals(m)), raw(m.indices), raw(m.vertexPart), raw(m.trianglePart)]);

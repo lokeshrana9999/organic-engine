@@ -25,6 +25,9 @@ export function fused(mesh: Mesh, into: ReadonlyMap<string, string>): Mesh {
   };
 }
 
+/** A chart that the mesh took over from a hole, and the hole it came from. */
+export const holeOf = (chart: string): string | undefined => (chart.includes(':') ? chart.slice(0, chart.indexOf(':')) : undefined);
+
 /** What a hole adds to the part it goes through: its wall, and its roundings as they were laid, on the turned sides. */
 export interface Hole { name: string; wall: Carrier; rounds: readonly ((u: number, v: number) => SurfacePoint)[] }
 
