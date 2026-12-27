@@ -151,7 +151,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
           follow: n('How far it follows that direction, as a share of the straight way between the ends.', 0.01, 3, FOLLOW, 'ratio'),
           outline: {
             is: 'group', optional: true, help: 'A flat closed outline that its section turns into on the way and meets at its end, such as the edge of an opening on something else. The outside passes through every point. Give the tube an open end with `hollow` for one that stops there; otherwise a rounded cap goes on past it.', fields: {
-              points: { is: 'list', least: 6, most: 64, help: 'Places in order around it, either way, in the axes of `position`. They lie in one plane, square to the direction, and close up where it bends.', of: { is: 'vector', help: 'A place, mm.' } },
+              points: { is: 'list', least: 6, most: 64, help: 'Places in order around it, either way, in the axes of `position`. They lie in one plane, square to the direction, and close up where it bends; a smooth line runs through them, so a straight side needs its ends given closely.', of: { is: 'vector', help: 'A place, mm.' } },
               over: n('Share of the length at the end over which the section turns into it.', 0.02, 1, 0.5, 'ratio'),
               mark: { is: 'number', optional: true, whole: true, min: 0, max: 63, unit: 'count', help: 'Number of the point, from 0, that the front leads to. Left out: the one that needs the least turning.' },
             },
