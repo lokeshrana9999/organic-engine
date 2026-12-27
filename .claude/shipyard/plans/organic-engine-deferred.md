@@ -55,5 +55,9 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P19 | Compiled library | It hands over to TypeScript when a strip folds, but not if it stops with an internal fault. None was seen | The build ends with an error and nothing is marked valid |
 | P20 | Fields | A field that depends on the turn has no single value at the pole of a rounded tube end, where all turns meet. Nothing refuses relief that doesn't fade out before the pole | Fade it out with a band along the length |
 | P21 | Fields | Around a closed tube, noise and waves are fitted to a whole number of cells, so their spacing there is near the asked one, not equal to it | None needed for look; measure if a spacing has to be exact |
+| P22 | Tubes | A bend limited to less than about one radius at an end of a tube lies in the fade there and is refused, in words about a profile | Give it a longer stretch |
+| P23 | Tubes | With fixed ends that line up exactly and a set length, the side the line bulges to is a choice. A slider that turns an end through that place can flip it | Keep the ends a little out of line |
+| P24 | Tubes | Fixed ends with a set length and wander take about 0.3 s per shape, which shows while a slider is dragged | Leave out wander while adjusting |
+| P25 | Tubes | `follow` at the start does nothing without `to`, and nothing says so | Only write it with `to` |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

@@ -46,6 +46,18 @@ test('a twist turns the section inside its stretch', () => {
 });
 
 const ENDS = { from: { position: [0, 0, 0], direction: [0, 0, 1] }, to: { position: [60, 10, 50], direction: [1, 0, 0] } } as const;
+test('turning the section leaves the way of a bend alone, and a twist takes it along', () => {
+  const end = (more: Partial<TubeSpec>): Vec3 => centre(make({ ...more, effects: [{ name: 'arch', do: 'bend', amount: 90, where: { along: [0.5, 1] } }, ...(more.effects ?? [])] }), 1);
+  near(dist(end({ oval: 0.5, twist: 90 }), end({})), 0, 1e-9, 'turned section');
+  const spun = end({ effects: [{ name: 'spin', do: 'twist', amount: 90, where: { along: [0, 0.5] } }] });
+  near(dist(spun, [0, end({})[0], end({})[2]]), 0, 1e-6, 'twisted');
+});
+
+test('a little more length never makes a wandering line jump', () => {
+  const at = (length: number): Vec3[] => { const c = make({ line: { ...LINE, length }, radius: 1, wander: { by: 3, spacing: 30, seed: 1 } }); return Array.from({ length: 21 }, (_, i) => c.evaluate('side', 0, i / 20).point); };
+  for (const L of [71.25, 75, 78.75]) { const a = at(L - 0.005), b = at(L + 0.005); near(Math.max(...a.map((p, i) => dist(p, b[i]))), 0, 0.03, `step at ${L}`); }
+});
+
 test('fixed ends keep their places and directions, with a set length and with wander', () => {
   for (const [ends, wander] of [[ENDS, undefined], [{ ...ENDS, length: 120 }, undefined], [{ ...ENDS, length: 120 }, { by: 2, spacing: 30, seed: 5 }]] as const) {
     const c = make({ line: undefined, ends, wander });
@@ -95,6 +107,7 @@ test('the outline length or the area holds while the section changes', () => {
 test('a refusal names the part and what to change', () => {
   const refused = (code: string, words: RegExp, more: Partial<TubeSpec>): void => { const { issues } = makeTube({ part: 't', line: LINE, facing: [1, 0, 0], radius: 4, ...more }); assert.equal(issues[0]?.code, code, JSON.stringify(issues)); assert.deepEqual(issues[0].parts, ['t']); assert.match(`${issues[0].message} ${issues[0].hint}`, words); };
   refused('bend-too-tight', /'knee' adds most/, { effects: [{ name: 'knee', do: 'bend', amount: 120, where: { along: [0.5, 0.56] } }, { name: 'all', do: 'bend', amount: 90 }] });
+  refused('bend-too-tight', /wander\.by/, { wander: { by: 8, spacing: 20, seed: 1 } });
   refused('fixed-ends', /'on'/, { line: undefined, ends: ENDS, effects: [{ name: 'on', do: 'bend', amount: 10 }] });
   refused('too-short', /shortest/, { line: undefined, ends: { ...ENDS, length: 80 } });
   refused('section-folds', /runs through itself/, { section: 'rounded', oval: 0.15, bulge: { left: -0.6, right: -0.6, front: -0.8, back: -0.8 } });

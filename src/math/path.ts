@@ -60,7 +60,8 @@ export function held(from: EndPoint, to: EndPoint, lead: readonly [number, numbe
   const chord = dist(from.position, to.position), way = unit(sub(to.position, from.position));
   if (length === undefined) return { route: finish(heldLine(from, to, lead, up, [0, 0, 0])) };
   const middle = mul(sub(mul(unit(from.direction), from.follow * chord), mul(unit(to.direction), to.follow * chord)), 0.5), off = reject(middle, way);
-  const slack = len(off) > 1e-3 * chord ? unit(off) : unit(reject(leastAligned(way), way));
+  const spare = up && len(cross(unit(up), way)) > 1e-3 ? up : leastAligned(way);
+  const slack = len(off) > 1e-3 * chord ? unit(off) : unit(reject(spare, way));
   const made = (x: number): Route => finish(heldLine(from, to, lead, up, mul(slack, x))), L = (x: number): number => made(x).length;
   const L0 = L(0), tol = 1e-10 * length;
   if (Math.abs(L0 - length) <= tol) return { route: made(0) };
@@ -97,10 +98,11 @@ export interface Wander { /** Farthest it strays to each side, mm, near enough. 
 /** A path that strays to both sides, seeded. Both ends stay where they are and run the same way. */
 export function wandering(path: Path, { by, spacing, seed, name }: Wander, lead: readonly [number, number], up?: Vec3): Route {
   const L = path.length, line: RestShape = { part: name, sheet: true, length: L, wide: L, at: () => { throw new Error('A line has no addresses.'); } };
-  const strays = ['side', 'other'].map((way) => noise(line, { seed, name: `${name}:${way}`, spacing })), count = Math.max(6, Math.ceil((4 * L) / spacing)), calm = Math.min(spacing, L / 3);
+  const strays = ['side', 'other'].map((way) => noise(line, { seed, name: `${name}:${way}`, spacing })), step = Math.min(spacing / 8, L / 12), calm = Math.min(spacing, L / 3);
   const points: Vec3[] = [path.at(0).point];
-  for (let i = 1; i < count; i++) {
-    const s = (L * i) / count, { point, side, other } = path.at(s), k = by * fade(s / calm)[0] * fade((L - s) / calm)[0];
+  // At fixed distances from the start, so that a little more length moves none of them. New ones come in at the far end, where it is calm.
+  for (let s = step; s < L - step / 2; s += step) {
+    const { point, side, other } = path.at(s), k = by * fade(s / calm)[0] * fade((L - s) / calm)[0];
     const [x, y] = strays.map((n) => k * n.at({ rest: { along: [s / L, 0, 0, 0, 0, 0], across: [0, 0, 0, 0, 0, 0] } } as unknown as Spot)[0]);
     points.push(mad(mad(point, side, x), other, y));
   }
@@ -137,7 +139,8 @@ export class TurnedPath implements Path {
     this.knots = [...new Set([...base.knots, ...turns.stations])].sort((a, b) => a - b);
     this.spine = new TurningSpine(base.length, { P: point, T: tangent, B: mul(other, -1), N: side }, {
       bend: (s) => [this.rates(s)[0], 0, 0], sway: (s) => [-this.rates(s)[1], 0, 0], twist: () => [0, 0, 0],
-    }, this.knots);
+      // A route turns within its pieces too, and the spine puts more cells between stations of its own.
+    }, this.straight ? this.knots : [...this.knots, ...base.stations.filter((_, i) => i % 8 === 0)]);
     this.stations = [...new Set([...base.stations, ...this.knots.flatMap((k, i) => (i ? Array.from({ length: 16 }, (_, j) => this.knots[i - 1] + ((k - this.knots[i - 1]) * (j + 1)) / 16) : [k]))])].sort((a, b) => a - b);
   }
 

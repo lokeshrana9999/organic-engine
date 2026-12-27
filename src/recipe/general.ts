@@ -1,6 +1,6 @@
 // The general parts of a recipe. The named kinds of part are settings that fill these in.
-import type { Vec3 } from '../contract/types.ts';
-import { makeSheet, makeTube, type Effect, type Made, type Profile, type SheetSpec } from '../carriers/index.ts';
+import type { Issue, Vec3 } from '../contract/types.ts';
+import { SOFT, makeSheet, makeTube, type Effect, type Made, type Profile, type SheetSpec } from '../carriers/index.ts';
 import { DEG, combine, cross, mad, reject, sub, unit } from '../math/vec.ts';
 import { effectsOf } from './effects.ts';
 import { heading, type Frame } from './place.ts';
@@ -54,12 +54,25 @@ export function shown(length: number, under: number) {
     },
     /** What holds at a place holds from the start on. */
     level: (r: number | Stations): number | Stations => (isList(r) ? [[0, r[0][1]], ...rows(r)] : r),
-    effects: (list: readonly Effect[]): readonly Effect[] => list.map((e) => ({
-      ...e, where: { ...e.where, along: (e.where?.along ?? [0, 1]).map(at), ...(e.where?.soft === undefined ? {} : { soft: e.where.soft * share }) },
-      ...(e.profile ? { profile: [[0, e.profile[0][1]], ...rows(e.profile)] as Stations } : {}),
-    })),
+    effects: (list: readonly Effect[]): readonly Effect[] => list.map((e) => {
+      const [a, b] = e.where?.along ?? [0, 1], asked = e.where?.soft as number | undefined, across = e.do === 'cup' || e.do === 'curl';
+      // What holds at a place holds from the start on. A turn along the length sets in where the part comes out, over a short stretch
+      // of its own, so that a soft edge has the room it would have on a part that stands alone.
+      const start = a > 0 || across ? undefined : Math.min(SOFT, b / 2) * share, end = asked ?? Math.min(SOFT, b);
+      const where = { ...e.where, along: [a === 0 && across ? 0 : at(a), at(b)], ...(start !== undefined ? { soft: b < 1 ? [start, end * share] as const : start } : asked === undefined ? {} : { soft: asked * share }) };
+      return { ...e, where, ...(e.profile ? { profile: [[0, e.profile[0][1]], ...rows(e.profile)] as Stations } : {}) };
+    }),
   };
 }
+
+/** Refuses the fades that have no room on the part an agent wrote, in the shares it was written in. */
+function fadeIssues(name: string, effects: readonly Effect[]): Issue[] {
+  return effects.flatMap(({ name: effect, where }) => {
+    const [a, b] = where?.along ?? [0, 1], soft = where?.soft as number | undefined, ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends);
+    return a < b && ends && soft !== undefined && soft > room * (1 + 1e-12) ? [{ code: 'bad-region', parts: [name], observed: soft, limit: room, unit: 'ratio' as const, message: `Effect '${effect}': its soft edge is wider than its stretch has room for: ${soft} of the length, and at most ${+room.toFixed(4)} fits.`, hint: 'Make the soft edge narrower or the stretch longer.' }] : [];
+  });
+}
+const refused = (issues: Issue[]): Made => ({ status: 'invalid-input', issues });
 
 /** The way a bend above 0 goes for a line that sets off in a direction: towards the way the parent grows, or, straight on along it, away from `out`. */
 export function uphill(f: Frame, ahead: Vec3): Vec3 {
@@ -77,18 +90,24 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
     const ahead = unit(sub(points[1], points[0])), above = uphill(frame, ahead);
     front = combine(Math.cos(f.roll * DEG), above, Math.sin(f.roll * DEG), cross(ahead, above), 0, ahead);
   }
-  const route = points ? { points, ...(f.length === undefined ? {} : { line: { position, direction, length: f.length } }) }
+  const wrong = fadeIssues(name, effectsOf(f.effects)), wander = f.wander?.by > 0, two = (a: string, b: string, hint: string): void => { wrong.push({ code: 'two-routes', parts: [name], message: `'${name}' has both ${a} and ${b}, and each says where it goes.`, hint }); };
+  if (points && f.to) two('points', 'to', 'Leave out one. The last of the points is where a tube through points ends.');
+  if (points && f.length !== undefined) two('points', 'length', 'Leave out length: the points decide how long it gets.');
+  if (wrong.length) return { bare: 0, root: 0, made: refused(wrong) };
+  const route = points ? { points }
     : f.to ? { ends: { from: { position, direction, follow: f.follow }, to: { position: place(f.to.position), direction: way(f.to.direction), follow: f.to.follow }, ...(f.length === undefined ? {} : { length: f.length }) } }
       : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
-  const rounded = f.section === 'rounded', { bulge } = f;
+  const rounded = f.section === 'rounded', bulge = rounded || Object.values(f.bulge ?? {}).some((b) => b !== 0) ? f.bulge : undefined;
+  // The shape calls the way its place 0 faces `up`.
+  const own = (made: Made): Made => (made.status === 'ok' ? made : { ...made, issues: made.issues.map((i) => ({ ...i, message: i.message.replace(/^up /, 'seam ') })) });
   return {
     bare: 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
-    made: makeTube({
-      part: name, ...route, ...(f.wander?.by ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
+    made: own(makeTube({
+      part: name, ...route, ...(wander ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
       facing: front, up: given(f.seam) ? way(f.seam) : front, radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), effects: by.effects(effectsOf(f.effects)), section: f.section,
       // Left at what they are by default, these ask for nothing, so they are in nobody's way on an oval.
       ...(rounded || f.roundness !== 1 ? { roundness: level(f.roundness) } : {}), ...(bulge ? { bulge: Object.fromEntries(Object.entries(bulge).map(([k, v]) => [k, level(v as Profile)])) } : {}), ...(f.keep === 'none' ? {} : { keep: f.keep }),
-    }),
+    })),
   };
 }
 
@@ -100,6 +119,8 @@ export function sheet(p: Filled, frame: Frame): Filling {
   const round = (rows: (w: Stations) => Stations): number => (2 * (even ? first(rows(width), 2) : Math.min(first(rows(width.left), 1), first(rows(width.right), 1))) ** 2) / length;
   const natural = [round((w) => w), round((w) => w.slice(-1))], known = even && !f.slant;
   const baseRadius = f.baseRadius || (known ? natural[0] : undefined), tipRadius = f.tipRadius || (known ? natural[1] : undefined);
+  const wrong = fadeIssues(name, effectsOf(f.effects));
+  if (wrong.length) return { bare: 0, root: 0, made: refused(wrong) };
   return {
     bare: f.bare && (under + f.bare * f.length) / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
     made: makeSheet({

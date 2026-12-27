@@ -57,6 +57,15 @@ test('on a parent every place along counts from the surface, and all of a turn s
   }
 });
 
+test('a soft edge has the same room on a parent as alone', () => {
+  const post = { type: 'tube', length: 120, radius: 15 }, on = { part: 'post', at: 0.5 };
+  for (const type of ['sheet', 'tube']) {
+    const part = (soft: number) => ({ type, on, angle: 90, length: 30, ...(type === 'sheet' ? { width: [[0.5, 8]] } : { radius: 2 }), effects: { a: { do: 'bend', amount: 40, where: { along: [0, 0.5], soft } } } });
+    shape(recipe({ post, a: part(0.45) }));
+    assert.match(planRecipe(recipe({ post, a: part(0.6) })).issues[0].message, /'a'.*0\.6 of the length, and at most 0\.5 fits/);
+  }
+});
+
 test('the order effects are written in changes neither the shape nor the key it is kept under', () => {
   const x = { do: 'bend', amount: 30.1 }, y = { do: 'bend', amount: 0.7, where: { along: [0.2, 0.9] } }, part = (effects: unknown): Recipe => recipe({ a: { type: 'sheet', width: [[0.5, 20]], effects } });
   const one = part({ x, y }), other = part({ y, x });
@@ -105,6 +114,8 @@ test('what cannot be built is refused by part, field and effect', () => {
   assert.match(tube({ radius: 6, effects: { knee: { do: 'bend', amount: 170, where: { along: [0.4, 0.55] } } } }).message, /'pipe'.*'knee'/);
   assert.match(tube({ to: { position: [40, 0, 40], direction: [1, 0, 0] }, effects: { knee: { do: 'bend', amount: 20 } } }).message, /'knee'.*fixed/);
   assert.equal(tube({ to: { position: [40, 0, 40], direction: [1, 0, 0] }, length: 57 }).code, 'too-short');
+  assert.match(tube({ points: [[0, 0, 0], [0, 0, 40]], length: 50 }).message, /points and length/);
+  assert.match(tube({ points: [[0, 0, 0], [0, 0, 40]], to: { position: [40, 0, 40], direction: [1, 0, 0] } }).message, /points and to/);
   assert.equal(tube({ keep: 'area' }).code, 'wrong-section');
   assert.match(issues({ effects: { knee: { do: 'bent', amount: 1 } } })[0].message, /parts\.panel\.effects\.knee\.do/);
   assert.match(issues({ width: [[0, 4], [0.5, 9]] })[0].message, /parts\.panel\.width/);

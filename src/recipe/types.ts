@@ -114,9 +114,9 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
           follow: n('How far it follows that direction, as a share of the straight way between the ends.', 0.01, 3, FOLLOW, 'ratio'),
         },
       },
-      follow: n('With `to`: how far it follows its direction at the start.', 0.01, 3, FOLLOW, 'ratio'),
+      follow: n('Only with `to`: how far it follows its direction at the start.', 0.01, 3, FOLLOW, 'ratio'),
       wander: {
-        is: 'group', optional: true, help: 'Seeded irregularity of the middle line. Ends and set lengths stay.', fields: {
+        is: 'group', optional: true, help: 'Seeded irregularity of the middle line. Fixed ends and set lengths stay.', fields: {
           by: n('About how far it strays, mm.', 0, 1000, 0, 'mm'), spacing: { is: 'number', min: 0.5, max: 5000, unit: 'mm', optional: true, help: 'From one bend to the next. Left out: a third of the length.' },
         },
       },
@@ -126,7 +126,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       roundness: { is: 'profile', min: 0.05, max: 1, unit: 'ratio', fallback: 1, help: 'Corners: 1 makes the short sides half circles, near 0 they are sharp.' },
       bulge: { is: 'group', optional: true, help: 'How far each side is pushed out, as a share of the radius; below 0 in. The left is the side it sways to above 0.', fields: Object.fromEntries(['front', 'left', 'back', 'right'].map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
       keep: { is: 'choice', values: ['none', 'outline', 'area'], fallback: 'none', help: 'Size the section so that its outline length, or its area, is that of a circle of the radius, whatever its shape.' },
-      turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place.' },
+      turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
       effects: effectsField(['bend', 'sway', 'twist']),
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),

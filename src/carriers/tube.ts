@@ -102,8 +102,8 @@ function routeOf(read: Reader, spec: TubeSpec, lead: readonly [number, number], 
   }
   const [from, to] = [ends!.from, ends!.to].map((e) => ({ ...e, follow: e.follow ?? FOLLOW })), got = held(from, to, lead, up, ends!.length, stray);
   if (got.route) return cusp(got.route);
-  read.refuse('too-short', `'${read.part}' cannot get from one end to the other in ${ends!.length} mm: ${got.least.toFixed(3)} mm is the shortest it can be with these directions.`,
-    { observed: ends!.length, limit: got.least, unit: 'mm', hint: 'Give it more length, or let its ends follow their directions for less.' });
+  read.refuse('too-short', `'${read.part}' cannot get from one end to the other in ${ends!.length} mm: ${got.least.toFixed(3)} mm is the shortest it can be while it follows these directions for ${from.follow} and ${to.follow} of the straight way between them.`,
+    { observed: ends!.length, limit: got.least, unit: 'mm', hint: `Give it more length, or let its ends follow their directions for less.${wander?.by ? ' Its wander takes length too: lower wander.by or widen wander.spacing.' : ''}` });
   return undefined;
 }
 
@@ -151,8 +151,8 @@ export function makeTube(spec: TubeSpec): Made {
   const givenHold = spec.hold === undefined ? undefined : read.hold(spec.hold, { length: 0, fade: 1 });
   if (read.issues.length) return read.failed();
   first ??= new Route(spec.points!).at(0).tangent;
-  if (up) read.notParallel('the start of the centreline', first, 'up', up);
   if (facing) read.notParallel('the start of the centreline', first, 'facing', facing);
+  if (up && !read.issues.length) read.notParallel('the start of the centreline', first, 'up', up);
   if (read.issues.length) return read.failed();
 
   const lead = [radius.y[0], radius.y[radius.y.length - 1]] as const, base = routeOf(read, spec, lead, up ?? facing);
@@ -168,9 +168,11 @@ export function makeTube(spec: TubeSpec): Made {
   const r = stretch(monotone(radius.x, radius.y, 'free'), L);
   const o = stretch(monotone(oval.x, oval.y, 'zero'), L);
   const turned = stretch(monotone(twist.x, twist.y, 'zero'), L, DEG), added = spun && stretch(spun, L, DEG);
+  /** How far effects have turned the front: bends go with it. The section may be turned on top of that. */
+  const carried: Fn = added ?? ((): Jet => [0, 0, 0]);
   const roll: Fn = added ? (s) => { const a = turned(s), b = added(s); return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } : turned;
   const bent = bend.parts.length + sway.parts.length > 0, start0 = base.at(0), front = unit(reject(facing ?? up ?? start0.side, start0.tangent));
-  const route: Path = bent ? new TurnedPath(base, front, { bend: stretch(bend.at, L, DEG / L), sway: stretch(sway.at, L, DEG / L), roll, stations: [...bend.stations, ...sway.stations, ...spin.stations, ...twist.x].map((t) => t * L) }) : base;
+  const route: Path = bent ? new TurnedPath(base, front, { bend: stretch(bend.at, L, DEG / L), sway: stretch(sway.at, L, DEG / L), roll: carried, stations: [...bend.stations, ...sway.stations, ...spin.stations].map((t) => t * L) }) : base;
 
   // A free section is known at every place where one of its settings has a station.
   const places = [...new Set([oval, roundness, ...bulge].flatMap((p) => p.x))].sort((a, b) => a - b), at = places.length === 1 ? [0] : places;
@@ -238,7 +240,7 @@ export function makeTube(spec: TubeSpec): Made {
   const round = !!spec.points && !spec.wander?.by && !effects.length && !free && oval.y.every((k) => k === 1) && twist.y.every((t) => t === 0);
   /** What bends the middle line at a station, seen along a direction. The route's own turning goes by the name ''. */
   const shares = (s: number, towards: Vec3): Share[] => {
-    const t = Math.min(1, Math.max(0, s / L)), p = route.at(s), a = (bent ? (route as TurnedPath).start : 0) + roll(t * L)[0], N = combine(Math.cos(a), p.side, Math.sin(a), p.other, 0, p.tangent), left = combine(-Math.sin(a), p.side, Math.cos(a), p.other, 0, p.tangent);
+    const t = Math.min(1, Math.max(0, s / L)), p = route.at(s), a = (bent ? (route as TurnedPath).start : 0) + carried(t * L)[0], N = combine(Math.cos(a), p.side, Math.sin(a), p.other, 0, p.tangent), left = combine(-Math.sin(a), p.side, Math.cos(a), p.other, 0, p.tangent);
     const mine = [...bend.parts.map((q) => ({ name: q.name, size: (q.at(t)[0] * DEG * dot(N, towards)) / L })), ...sway.parts.map((q) => ({ name: q.name, size: (q.at(t)[0] * DEG * dot(left, towards)) / L }))];
     return [{ name: '', size: dot(p.bend, towards) - mine.reduce((sum, q) => sum + q.size, 0) }, ...mine];
   };
@@ -250,6 +252,6 @@ export function makeTube(spec: TubeSpec): Made {
     ...(effects.length ? { shares } : {}), ...(free ? { crowding: Math.max(...keys.map(crowding)) } : {}),
     hold: givenHold ?? { length: 0.02 * L, fade: 0.1 * L },
   });
-  const faults = carrier.faults();
+  const faults = carrier.faults().map((i) => (i.hint?.startsWith('Lower the amount') || !(spec.wander?.by || spec.ends) ? i : { ...i, hint: `${i.hint} ${spec.wander?.by ? 'Lower wander.by or widen wander.spacing.' : 'Or let an end follow its direction for more or less.'}` }));
   return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };
 }
