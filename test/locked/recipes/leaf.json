@@ -1,0 +1,1 @@
+{"format":1,"kind":"plant","seed":1,"look":0.5,"detail":{},"finished":false,"parts":{"stem":{"type":"stem","length":120,"radius":[[0,4],[1,2.5]],"bend":30},"leaf":{"type":"leaf","on":{"part":"stem","at":0.5,"around":40},"length":60,"width":20,"cup":25,"twist":20,"sway":10,"droop":50,"relief":[{"pattern":"veins","height":0.3,"count":6}]}},"contacts":[]}

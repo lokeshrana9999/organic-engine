@@ -1,0 +1,1 @@
+{"format":1,"kind":"plant","seed":1,"look":0.5,"detail":{},"finished":false,"parts":{"stem":{"type":"stem","length":120,"radius":6},"strap":{"type":"resting-leaf","on":{"part":"stem","at":0.5,"around":0},"wrap":120,"length":130}},"contacts":[]}

@@ -2,6 +2,12 @@
 
 Phases A to D and the clips of Phase E are built and in `main`. On 2026-12-26 the owner dropped the animal test and asked for the final test, push and merge. The section "history" below describes the pause in Phase B; its open work is done or listed in `.claude/shipyard/plans/organic-engine-deferred.md`.
 
+## general shapes: the second plan
+
+GitHub issues 3 to 13 hold a plan in 11 steps that puts general sheets, tubes, solids and effects under the presets. Read the issue of a step before working on it.
+
+`test/locked/` holds what the engine built before that work: six recipes and four plain objects. When its test fails, a shape has changed. Only a change that is meant, with its reason in the commit and a line under `## deviations`, may be locked again with `node tools/lock.mjs`. Run it with Node 24.24.0, or the exact meshes are no longer compared on machines that have it.
+
 ## open work
 
 1. The animal test (steps 14 and 15) is **unfinished and dropped by the owner**. A deer with a walk clip reached a valid revision, but has no sliders, was never marked finished and had neither of the two reviews of D24. Everything the engine offers for creatures stays in. The trial asset is not in the repo. Don't take it up again unless the owner asks.
