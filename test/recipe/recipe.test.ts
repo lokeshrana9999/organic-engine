@@ -23,7 +23,8 @@ test('faults are all reported at once, by path, and nothing is clamped', () => {
 test('parts must hang together', () => {
   assert.deepEqual(refused(recipe({ leaf: { type: 'leaf' } })), ['missing']);
   assert.deepEqual(refused(recipe({ stem, leaf: { type: 'leaf', on: { part: 'stemm' } } })), ['unknown-part']);
-  assert.deepEqual(refused(recipe({ stem, a: { type: 'leaf', on: { part: 'stem' } }, b: { type: 'leaf', on: { part: 'a' } } })), ['wrong-parent']);
+  assert.deepEqual(refused(recipe({ stem, a: { type: 'leaf', on: { part: 'stem' } }, b: { type: 'leaf', on: { part: 'a/1' } } })), ['unknown-part']);
+  assert.ok(planRecipe(recipe({ stem, a: { type: 'leaf', on: { part: 'stem' } }, b: { type: 'leaf', on: { part: 'a' } } })).ok, 'thin parts carry others too');
   assert.deepEqual(refused(recipe({ a: { type: 'stem', on: { part: 'b' } }, b: { type: 'stem', on: { part: 'a' } } })), ['grows-in-a-circle']);
   assert.deepEqual(refused(recipe({ '1st': stem })), ['bad-name']);
   assert.deepEqual(refused(recipe({ stem: { type: 'tree' } })), ['unknown-type']);

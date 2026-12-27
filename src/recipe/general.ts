@@ -14,8 +14,22 @@ export type General = { type: 'sheet'; spec: SheetSpec } | { type: 'tube'; spec:
 /** The shape that fills in a part, with what its joint needs to know. */
 export interface Filling { shape: General; /** What is wrong with the part before its shape is tried. */ wrong: Issue[]; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number; /** Share of its length that its parent hides. */ hidden: number }
 
-/** Where a part really starts, inside its parent, and how much of it that hides. Angle and length count from the surface. */
-export function rootOf(f: Frame, angle: number): { start: Vec3; under: number } {
+/** How far a part on a thin sheet starts behind the surface beyond what its slant takes, as a share of its rough radius: a tube has to be past its round end, and a sheet past its round base. */
+export const SUNK = { tube: 0.25, sheet: 1 };
+/** Share of a solid's length that lies inside a sheet it stands on, so that it does not touch at one point only. */
+const SUNK_SOLID = 0.3;
+
+/**
+ * Where a part really starts, inside its parent, and how much of it that hides. Angle and length count from the surface. A sheet is
+ * too thin to hide the round start of a part, so there it starts further back by `root` and `sunk`, and what comes out behind is cut away.
+ */
+export function rootOf(f: Frame, angle: number, root = 0, sunk = 0): { start: Vec3; under: number } {
+  if (f.from) {
+    const tilt = angle * DEG, under = (f.depth + root * Math.abs(Math.cos(tilt))) / Math.max(0.35, Math.sin(tilt)) + sunk * root;
+    // The way out crosses the surface at the place asked for, whatever its slant.
+    const top = mad(f.origin, f.out, f.depth);
+    return { start: mad(top, heading(f, angle).ahead, -under), under };
+  }
   if (f.depth) return { start: f.origin, under: f.depth / Math.max(0.35, Math.sin(angle * DEG)) };
   // At a tip it starts further back, where the parent is as thick as it gets, so it comes out of the rounded end.
   return f.girth < Infinity ? { start: mad(f.origin, f.along, -1.5 * f.girth), under: 1.5 * f.girth } : { start: f.origin, under: 0 };
@@ -29,10 +43,10 @@ export const fromFrame = (f: Frame, v: Vec3): Vec3 => [f.out, f.side, f.along].m
 const given = (v: Vec3 | undefined): v is Vec3 => !!v && v.some((x) => x !== 0);
 
 /** Where a general part starts, which way it sets off and what its front faces; and how much of its length its parent hides. */
-function setting({ on, base, f }: Filled, frame: Frame): { position: Vec3; direction: Vec3; facing: Vec3; under: number } {
-  const free = on && base, angle = on ? f.angle : 0, { start, under } = free || !on ? { start: frame.origin, under: 0 } : rootOf(frame, angle);
+function setting({ on, base, f }: Filled, frame: Frame, root = 0, sunk = 0): { position: Vec3; direction: Vec3; facing: Vec3; under: number } {
+  const free = on && base, angle = on ? f.angle : 0, { start, under } = free || !on ? { start: frame.origin, under: 0 } : rootOf(frame, angle, root, sunk);
   const position = free ? mad(frame.origin, inFrame(frame, base.position), 1) : start;
-  const { ahead, above } = heading(frame, angle), direction = free ? inFrame(frame, base.direction) : on || !base ? ahead : base.direction;
+  const { ahead, above: uphill } = heading(frame, angle), above = frame.front ?? uphill, direction = free ? inFrame(frame, base.direction) : on || !base ? ahead : base.direction;
   const facing = (base as { facing?: Vec3 } | undefined)?.facing, r = (f.roll ?? 0) * DEG;
   // Without a parent the frame is made from `direction`, but a facing is written in the axes of the world.
   if (given(facing)) return { position, direction, facing: on ? inFrame(frame, facing) : facing, under };
@@ -113,7 +127,7 @@ const both = (name: string, a: string, b: string, hint: string): Issue => ({ cod
 const TOO_LONG = 'Leave out length: the points decide how long it gets.';
 
 export function tube(p: Filled, frame: Frame, seed: number): Filling {
-  const { name, on, f } = p, { position, direction, facing, under } = setting(p, frame);
+  const { name, on, f } = p, { position, direction, facing, under } = setting(p, frame, isList(f.radius) ? f.radius[0][1] : f.radius, SUNK.tube);
   // Places are written in the frame of the place it grows from, or without a parent in the axes of the world.
   const place = (v: Vec3): Vec3 => (on ? mad(frame.origin, inFrame(frame, v), 1) : v), way = (v: Vec3): Vec3 => (on ? inFrame(frame, v) : v);
   const points = f.points?.map(place) as Vec3[] | undefined, straight = !points && !f.to, by = shown(f.length ?? LENGTH, straight ? under : 0), level = by.level as (x: Profile) => Profile;
@@ -137,7 +151,8 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
 }
 
 export function sheet(p: Filled, frame: Frame): Filling {
-  const { name, f } = p, { position, direction, facing, under } = setting(p, frame), length = f.length + under, by = shown(f.length, under);
+  const { name, f } = p, half = (isList(f.width) ? f.width[0][1] : f.width.left[0][1] + f.width.right[0][1]) / 2;
+  const { position, direction, facing, under } = setting(p, frame, Math.min(f.baseRadius || half, half), SUNK.sheet), length = f.length + under, by = shown(f.length, under);
   const sides = (w: any): SheetSpec['width'] => (isList(w) ? by.rows(w) : { left: by.rows(w.left), right: by.rows(w.right) }), width = sides(f.width), even = isList(width);
   const first = (rows: readonly (readonly [number, number])[], full: number): number => rows[0][1] / full / Math.sqrt(4 * rows[0][0] * (1 - rows[0][0]));
   /** Radius of the outline at an end that names none: as round as the nearest width gives. */
@@ -173,13 +188,13 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
     // Sections are placed from the start, but effects like those of any part: from where it comes out.
     if (own) { const way = unit(direction); spine = [0, 0.5, 1].map((t) => mad(position, way, t * length)); }
     else {
-      const under = on && frame.depth ? rootOf(frame, f.angle).under : 0;
+      const under = on && frame.depth ? rootOf(frame, f.angle).under + (frame.from ? SUNK_SOLID * length : 0) : 0;
       // On a tip it has to swallow that tip: it starts far enough back to be wider than the tip where the two cross.
-      const slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth;
+      const slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth && frame.girth < Infinity;
       const back = tip ? at * length * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, slim) ** 2))) + frame.girth : 0;
       // It sets off the way the parent grows and turns from there, so its rounded end sits square on the tip.
       hidden = under || back;
-      const place = (d: number): Vec3 => (d < back ? mad(frame.origin, frame.along, d - back) : mad(frame.origin, ahead, d - back));
+      const from = under && frame.from ? mad(frame.origin, ahead, frame.depth / Math.max(0.35, Math.sin(f.angle * DEG)) - under) : frame.origin, place = (d: number): Vec3 => (d < back ? mad(frame.origin, frame.along, d - back) : mad(from, ahead, d - back));
       spine = [place(0), ...(tip && back < 0.3 * length ? [place(0.5 * (length + back))] : [place((length + under) / 2)]), place(length + under)];
     }
   }

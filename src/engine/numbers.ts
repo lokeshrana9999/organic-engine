@@ -24,7 +24,7 @@ export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, no
   const owner = new Map([...owns].flatMap(([name, parts]) => parts.map((p) => [p, name] as const))), byIndex = m.parts.map((p) => p.name);
   const parts: Record<string, PartNumbers> = {};
   const wide = (): [number[], number[]] => [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]], boxes = new Map<string, [number[], number[]]>(), all = wide();
-  for (const p of recipe.parts) { parts[p.name] = { type: p.type, ...(p.on ? { on: p.on.part } : {}), meshParts: owns.get(p.name)!.length, vertices: 0, triangles: 0, areaMm2: 0, min: [0, 0, 0], max: [0, 0, 0] }; boxes.set(p.name, wide()); }
+  for (const p of recipe.parts) { const name = p.copyOf ?? p.name; if (parts[name]) continue; parts[name] = { type: p.type, ...(p.on ? { on: p.on.part } : {}), meshParts: owns.get(name)!.length, vertices: 0, triangles: 0, areaMm2: 0, min: [0, 0, 0], max: [0, 0, 0] }; boxes.set(name, wide()); }
   // Which closed surface a mesh part belongs to.
   const home = new Map(byIndex.map((n) => [n, n])), find = (n: string): string => { const h = home.get(n)!; return h === n ? n : find(h); };
   for (const j of subject.joins) home.set(find(j.b), find(j.a));
@@ -67,7 +67,8 @@ export function movement(before: Record<string, number[]>, after: Record<string,
 // ---------------------------------------------------------------- measuring
 
 function geometryOf({ mesh: m, owns }: Built, part: string): { bvh: MeshBVH; geometry: BufferGeometry } {
-  const names = new Set(owns.get(part) ?? (m.parts.some((p) => p.name === part) ? [part] : []));
+  // One copy of a row counts with all its pieces.
+  const names = new Set(owns.get(part) ?? m.parts.map((p) => p.name).filter((p) => p === part || p.startsWith(`${part}/`)));
   if (!names.size) throw new AskError(`There is no part '${part}'. Parts: ${[...owns.keys()].join(', ')}.`);
   const mine = m.parts.map((p) => names.has(p.name)), index: number[] = [];
   for (let t = 0; t < m.trianglePart.length; t++) if (mine[m.trianglePart[t]]) index.push(m.indices[3 * t], m.indices[3 * t + 1], m.indices[3 * t + 2]);

@@ -1,5 +1,5 @@
 // What `describe` answers. Fields come straight from the recipe's own description, so help and behaviour cannot drift apart.
-import { explain, PARTS, RECIPE } from '../recipe/index.ts';
+import { explain, PARTS, RECIPE, REPEAT } from '../recipe/index.ts';
 import { EXAMPLES } from './examples.ts';
 
 const START = {
@@ -14,7 +14,7 @@ const START = {
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'copies', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -67,6 +67,29 @@ const NETWORKS = {
   onTubesAndSolids: '`around` in degrees says where the main line runs (0 the front, 90 the left), and points are [along, degrees around].',
 };
 
+const COPIES = {
+  what: "One part repeated on another, as one part of the recipe: { type: 'tube', length: 14, radius: 2, on: { part: 'pipe' }, repeat: { make: 'along', count: 12, turn: 137.5, change: [{ path: 'length', times: [[0, 1], [1, 0.4]] }] } }. The part itself is the pattern, and `on` says what is the same for all.",
+  kinds: {
+    along: "From end to end, inside `between`. on.around, on.across and on.face stay as they are; on.at is not used. on.face: 'left' makes a row along an edge.",
+    line: "Along points: [[0.2, -0.6], [0.8, 0.7]], or along a line of a network of the other part: network: 'ribs', line: 'L02'. On a sheet each copy leans the way the line runs, and on.around turns it from there.",
+    around: "Rings about the middle line at on.at, turned by on.around. On the face of a sheet, circles of `radius` mm about the place on.at, on.across; there each copy leans outwards, and on.around turns it from there.",
+  },
+  names: "Copies are row/0, row/1, ... with the part's own name. Contacts, measure, section and on.part take these names. A contact with the row's name counts for every copy, and one of the row with itself for every pair. A copy made of several pieces has longer names, which the summary lists.",
+  one: "One copy alone: { op: 'set', path: 'parts.row.repeat.each.3', value: { length: 20, colour: '#cc4444' } }. Take one out with without: [5]. No other copy moves.",
+  irregular: "change: [{ path: 'on.around', plus: 0, vary: 6 }, { path: 'length', times: 1, vary: 0.1 }]: up to 6 degrees and 10% either way, seeded.",
+  mesh: 'Every copy that grows into the other part has a join of its own, which needs a fine mesh: allow about 1,500 vertices for each. With on.join false they only rest on it, which takes far fewer.',
+  driving: 'Sliders and clips can move the numbers of the part and of its repeat, but not how many copies there are while a clip runs.',
+  fields: (explain(REPEAT) as { fields: unknown }).fields,
+};
+
+const PLACES = {
+  what: '`on` puts a part on any other part: a tube, a solid, either face or edge of a sheet, or one piece such as row/3. It keeps its place and its angle to the surface when that part is bent, displaced or moved.',
+  round: 'On tubes and solids: at (0 to 1 along) and around (degrees). At 1 it goes on from the tip.',
+  sheet: "On a sheet: face 'front' or 'back' with at and across, or face 'left' or 'right' for an edge. angle 90 stands square to the face. What grows out of an edge has to be thinner than the sheet there.",
+  joined: 'join true: grown into one surface. join false: it only rests there, and the contact is allowed by itself.',
+  fields: (explain(PARTS.tube.fields.on) as { fields: unknown }).fields,
+};
+
 const SCRIPTS = {
   what: 'run_script takes JavaScript (an ES module) for edits that need loops or arithmetic. It gives back edits, which are built, checked and undone like any other.',
   names: "recipe (a copy to read), add(part, spec), set(path, value), remove(part, withGrowth), rename(part, to), copy(part, to, { path: value }), contact(a, b, allow). Math.random is seeded by the recipe's seed. console.log comes back to you.",
@@ -103,6 +126,8 @@ const CHECKS = {
   },
   common: [
     'penetration between two parts on one parent: turn one with on.around, move it with on.at, or change its angle or bend.',
+    'thicker-than-the-edge: only something thinner than a sheet can grow out of its edge. Use a face, or make its start thinner.',
+    'joins-too-close: copies in a row need room for their rounding. Use fewer, make them thinner, or lower on.blend.',
     'join unresolved or failed: the angle is too shallow or the child too thick for its parent. Use an angle of 40 to 90 and a child at most about two thirds as thick as the parent.',
     'too-thick-for-bend: make it thinner or bend it less.',
     'surface-fold: a displace or move is too steep for its waves or stretch. Lower its amount, use fewer waves, or give it more room.',
@@ -113,13 +138,15 @@ const CHECKS = {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };
     case 'recipe': return { recipe: Object.fromEntries(Object.entries(RECIPE).map(([k, f]) => [k, explain(f)])), parts: "an object of named parts; see 'parts'" };
     case 'effects': return EFFECTS;
     case 'networks': return NETWORKS;
+    case 'copies': return COPIES;
+    case 'places': return PLACES;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;

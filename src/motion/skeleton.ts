@@ -6,7 +6,6 @@
 import type { Carrier, Mesh, Vec3 } from '../contract/types.ts';
 import { NO_CHART } from '../contract/types.ts';
 import { cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
-import type { Shape } from '../recipe/parts.ts';
 
 /** Most bones one vertex may follow (D15). */
 export const INFLUENCES = 8;
@@ -66,10 +65,10 @@ function finder(c: Carrier): (p: Vec3) => number {
 export interface Growth { part: string; on: string; radius: number }
 
 /** `counts`: how many bones each part gets. Parts left out get none and must not be joined to one that has some. */
-export function makeSkeleton(mesh: Mesh, shapes: ReadonlyMap<string, Shape>, growth: readonly Growth[], counts: ReadonlyMap<string, number>): Skeleton {
+export function makeSkeleton(mesh: Mesh, shapes: ReadonlyMap<string, Carrier>, growth: readonly Growth[], counts: ReadonlyMap<string, number>): Skeleton {
   const bones: Bone[] = [], first = new Map<string, number>(), find = new Map<string, (p: Vec3) => number>();
   for (const [part, count] of counts) {
-    const c = shapes.get(part)!.main, on = growth.find((g) => g.part === part)?.on;
+    const c = shapes.get(part)!, on = growth.find((g) => g.part === part)?.on;
     find.set(part, finder(c));
     first.set(part, bones.length);
     stationsOf(count).forEach((station, i) => {
@@ -86,7 +85,7 @@ export function makeSkeleton(mesh: Mesh, shapes: ReadonlyMap<string, Shape>, gro
     const id = mesh.pointId[v], part = names[mesh.vertexPart[v]];
     if (mesh.vertexChart[v] === NO_CHART) blend[id] = 1;
     if (W[id] || !counts.has(part)) continue;
-    const p: Vec3 = [mesh.positions[3 * v], mesh.positions[3 * v + 1], mesh.positions[3 * v + 2]], c = shapes.get(part)!.main, chart = mesh.vertexChart[v];
+    const p: Vec3 = [mesh.positions[3 * v], mesh.positions[3 * v + 1], mesh.positions[3 * v + 2]], c = shapes.get(part)!, chart = mesh.vertexChart[v];
     // Charts that run along the part know the station themselves.
     const along = chart !== NO_CHART && (c.kind !== 'sheet' || chart < 2) ? mesh.uv[2 * v + 1] : find.get(part)!(p), stations = stationsOf(counts.get(part)!), from = first.get(part)!;
     place[id] = p;

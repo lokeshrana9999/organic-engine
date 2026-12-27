@@ -6,6 +6,8 @@ import { CREATURE_CAPS, DEFAULT_CAPS, PLANT_CAPS, type Caps, type ContactDeclara
 import { FOLLOW } from '../carriers/index.ts';
 import { networkIssues, networksField } from '../networks/spec.ts';
 import { effectIssues, effectsField } from './effects.ts';
+import type { Spot } from './place.ts';
+import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
 
 export interface Recipe {
@@ -43,19 +45,20 @@ export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 's
 export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
 export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid'];
-/** Kinds that other parts can grow on. */
-export const CARRIES: readonly PartType[] = ['stem', 'body', 'tube', 'solid'];
 
 const n = (help: string, min: number, max: number, fallback: number | undefined, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field =>
   ({ is: 'number', help, min, max, ...(fallback === undefined ? {} : { fallback }), ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
 
 const on = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
-    part: { is: 'name', help: `The part it grows out of. These carry others: ${CARRIES.join(', ')}.` },
-    at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip.', 0, 1, 0.5, 'ratio'),
-    around: n('Which way round that part it grows. On a tube 0 is its front and 90 its left, unless `seam` says otherwise. On an upright preset 0 is towards +X and 90 towards +Y.', -3600, 3600, 0, 'deg'),
+    part: { is: 'name', of: 'part', help: "The part it grows out of, of any kind. One of several pieces goes by its full name, such as 'row/3'." },
+    at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip. On a sheet it counts over the length that shows.', 0, 1, 0.5, 'ratio'),
+    around: n('Which way round that part it grows. On a tube 0 is its front and 90 its left, unless `seam` says otherwise. On an upright preset 0 is towards +X and 90 towards +Y. On the face of a sheet it is the way the part leans: 0 towards the tip, 90 to the left.', -3600, 3600, 0, 'deg'),
     aside: n('Shift of the root to the side, mm, seen the way it grows out: two parts stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
+    face: { is: 'choice', optional: true, values: ['front', 'back', 'left', 'right'], help: 'On a sheet: the face or the edge it grows out of. Left out: front. An angle of 90 stands square to the face, or goes on in the plane of the sheet from an edge, where a sheet lies flat with its front to the same side.' },
+    across: { is: 'number', optional: true, min: -1, max: 1, unit: 'ratio', help: 'On the face of a sheet: how far beside its middle line, as a share of the widest half width, above 0 to the left. Left out: 0.' },
     blend: n('Width of the rounding where they meet, as a share of the widest allowed. Smaller is crisper.', 0.3, 1, 0.9, 'ratio'),
+    join: { is: 'flag', fallback: true, help: 'true: it grows into the other part, and the two are one surface. false: it only rests on it, and the two may touch.' },
   },
 });
 const base: Field = {
@@ -87,7 +90,7 @@ const angle = n('Angle away from the direction the parent grows in. 0 goes on al
 const turning = (help: string, most: number, stations: string): Field => ({ is: 'profile', min: -most, max: most, unit: 'deg', fallback: 0, help: `${help} One number is ${stations}` });
 const TOTAL = 'the total turn, spread evenly; stations place it, in degrees per whole length.';
 
-export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
+const KINDS: Record<PartType, { help: string; fields: Fields }> = {
   sheet: {
     help: 'General thin sheet with a rounded rim: a ribbon, a fan, a panel, a blade. Any outline, bent and turned anywhere through `effects`.',
     fields: {
@@ -256,15 +259,27 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
   },
 };
 
+export const PARTS = Object.fromEntries(Object.entries(KINDS).map(([type, { help, fields }]) => [type, { help, fields: { ...fields, repeat: REPEAT } }])) as unknown as typeof KINDS;
+
 /** Colour of each mesh part, given which mesh parts each part of the recipe came to. */
 export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readonly string[]>): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const p of recipe.parts) for (const mesh of owns.get(p.name) ?? []) {
-    const ring = /\/R(\d+)P\d+$/.exec(mesh);
-    out[mesh] = ring ? (p.f.rings as { colour: string }[] | undefined)?.[Number(ring[1])]?.colour ?? ['#e58aa6', '#f0b3c4'][Number(ring[1])] : p.f.colour;
+  const paint = ({ f }: Filled, pieces: readonly string[]): void => {
+    // The first piece is the part itself. Any others stand in rings, one after the other.
+    const rings = (f.rings ?? RINGS) as readonly { count: number; colour: string }[], colours = rings.flatMap((r) => Array<string>(r.count).fill(r.colour));
+    pieces.forEach((mesh, i) => { out[mesh] = i ? colours[i - 1] : f.colour; });
+  };
+  for (const p of recipe.parts) {
+    const pieces = owns.get(p.name) ?? [];
+    if (!p.repeat) { paint(p, pieces); continue; }
+    const copies = new Map<string, string[]>();
+    for (const mesh of pieces) { const number = mesh.split('/')[1]; copies.set(number, [...(copies.get(number) ?? []), mesh]); }
+    for (const [number, own] of copies) paint(p.own?.get(Number(number)) ?? p, own);
   }
   return out;
 }
+/** Rings of a flower that names none. */
+export const RINGS = [{ count: 5, length: 1, width: 0.5, spread: 74, recurve: 42, cup: 20, colour: '#e58aa6' }, { count: 7, length: 0.69, width: 0.39, spread: 50, recurve: 38, cup: 20, colour: '#f0b3c4' }] as const;
 
 /** The recipe without what cannot change its mesh. */
 export function shapeOnly({ sliders, clips, parts, ...rest }: Recipe): Recipe {
@@ -307,7 +322,7 @@ export const emptyRecipe = (kind?: Recipe['kind']): Recipe =>
   ({ format: 1, ...(kind ? { kind } : {}), seed: 1, look: 0.5, detail: {}, finished: false, parts: {}, contacts: [] });
 
 /** What a stem, leaf and so on look like once every field has a value. */
-export interface Attach { part: string; at: number; around: number; aside: number; blend: number }
+export interface Attach extends Spot { part: string; blend: number; join: boolean }
 export interface ReliefSpec { pattern: string; height: number; count: number; side?: string }
 export interface Filled {
   name: string;
@@ -317,12 +332,47 @@ export interface Filled {
   relief?: ReliefSpec[];
   /** The other fields of this type, all present. */
   f: Record<string, any>;
+  /** A part that stands for a row of copies. What the recipe says about it, and the copies with changes of their own. */
+  repeat?: Repeat;
+  spec?: PartSpec;
+  own?: ReadonlyMap<number, Filled>;
+  /** On a copy: the part it is a copy of. */
+  copyOf?: string;
 }
 
 export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail' | 'sliders' | 'clips'> {
   detail: { vertices: number; edge: number };
   /** Parents before children, otherwise in the recipe's order. */
   parts: Filled[];
+}
+
+/** One part with every fallback filled in, or nothing and the reasons. */
+export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled | undefined {
+  const { type, ...fields } = spec, before = issues.length;
+  const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
+  if (issues.length > before) return undefined;
+  issues.push(...effectIssues(name, f.effects, { packed: type === 'flower' || type === 'resting-leaf', on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
+  const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
+  if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
+  if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
+  if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
+  if (type === 'flower' && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
+  const part: Filled = { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others };
+  if (!repeat) return part;
+  if (!grows) issues.push({ code: 'missing', message: `'${name}' is repeated and needs 'on': the part its copies stand on.`, parts: [name] });
+  issues.push(...repeatIssues(name, repeat, fields.repeat as Record<string, unknown>));
+  if (issues.length > before) return part;
+  const { repeat: _, ...once } = spec, own = new Map<number, Filled>();
+  // Read here already, so that a fault in one of them is found before any shape is tried.
+  for (const [number, change] of Object.entries((repeat as Repeat).each)) { const copy = readPart(`${name}/${number}`, merged(once, change) as PartSpec, issues); if (copy) own.set(Number(number), copy); }
+  return { ...part, repeat, spec: once as PartSpec, own };
+}
+
+/** One object laid over another: fields by name, everything else as a whole. null takes a field out. */
+export function merged(under: Record<string, unknown>, over: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...under };
+  for (const [key, value] of Object.entries(over)) { if (value === null) delete out[key]; else out[key] = isRecord(value) && isRecord(out[key]) ? merged(out[key], value) : value; }
+  return out;
 }
 
 /** Fills in every fallback and orders the parts, or lists everything that is wrong. */
@@ -336,19 +386,12 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   for (const [name, spec] of Object.entries(given)) {
     if (!NAME.test(name)) { issues.push({ code: 'bad-name', message: `'${name}' is no name for a part: a letter, then up to 39 letters, digits, - or _.`, parts: [name] }); continue; }
     if (!isRecord(spec) || !Object.hasOwn(PARTS, String(spec.type))) { issues.push({ code: 'unknown-type', message: `'${name}' needs a type: ${Object.keys(PARTS).join(', ')}.`, parts: [name] }); continue; }
-    const type = spec.type as PartType, { type: _type, ...fields } = spec, before = issues.length;
-    const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
-    if (issues.length > before) continue;
-    issues.push(...effectIssues(name, f.effects, { packed: type === 'flower' || type === 'resting-leaf', on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
-    const { on: grows, base: stands, relief: layers, ...others } = f;
-    if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
-    if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
-    if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
-    filled.set(name, { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others });
+    const part = readPart(name, spec as PartSpec, issues);
+    if (part) filled.set(name, part);
   }
   const pairs = Array.isArray(contacts) ? contacts : [];
   if (contacts !== undefined && !Array.isArray(contacts)) issues.push({ code: 'not-a-list', message: 'recipe.contacts must be a list.', parts: [] });
-  for (const c of pairs) if (!isRecord(c) || typeof c.a !== 'string' || typeof c.b !== 'string' || c.a === c.b) issues.push({ code: 'bad-contact', message: 'A contact names two different parts: { a, b }.', parts: [] });
+  for (const c of pairs) if (!isRecord(c) || typeof c.a !== 'string' || typeof c.b !== 'string' || (c.a === c.b && !filled.get(c.a)?.repeat)) issues.push({ code: 'bad-contact', message: 'A contact names two different parts: { a, b }.', parts: [] });
 
   const order: Filled[] = [], state = new Map<string, 'open' | 'done'>();
   const visit = (p: Filled): void => {
@@ -356,9 +399,9 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     if (state.get(p.name) === 'open') { issues.push({ code: 'grows-in-a-circle', message: `'${p.name}' grows out of itself, by way of its parents.`, parts: [p.name] }); return; }
     state.set(p.name, 'open');
     if (p.on) {
-      const parent = filled.get(p.on.part);
-      if (!parent) { if (!Object.hasOwn(given, p.on.part)) issues.push({ code: 'unknown-part', message: `'${p.name}' grows on '${p.on.part}', which is not in the recipe.`, parts: [p.name, p.on.part], hint: `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.` }); }
-      else if (!CARRIES.includes(parent.type)) issues.push({ code: 'wrong-parent', message: `'${p.name}' cannot grow on '${parent.name}': only ${CARRIES.join(', ')} parts carry others, and that is a ${parent.type}.`, parts: [p.name, parent.name] });
+      const [name, piece] = p.on.part.split('/'), parent = filled.get(name);
+      if (!parent) { if (!Object.hasOwn(given, name)) issues.push({ code: 'unknown-part', message: `'${p.name}' grows on '${p.on.part}', which is not in the recipe.`, parts: [p.name, p.on.part], hint: `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.` }); }
+      else if (parent.repeat && !piece) issues.push({ code: 'which-copy', message: `'${p.name}' grows on '${name}', which stands for a row of copies.`, parts: [p.name, name], hint: `Name one of them, such as '${name}/0'. A row on every copy of another row is not made yet.` });
       else visit(parent);
     }
     state.set(p.name, 'done');

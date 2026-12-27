@@ -89,6 +89,11 @@ export function check(subject: CheckSubject): CheckReport {
   };
 }
 
+/** The verdict on the joins alone, for whoever builds a mesh and can still choose another rounding. It says nothing about the rest. */
+export function checkJoins(subject: CheckSubject): CheckItem {
+  try { return joinItem(prepare(subject.mesh), subject); } catch (error) { return undecided('join', partNames(subject), 'internal-error', `the check broke off: ${error instanceof Error ? error.message : String(error)}`); }
+}
+
 /** Adds what the checker found elsewhere, such as in the frames of a clip. More findings can only take validity away. */
 export function withItems(report: CheckReport, more: readonly CheckItem[]): CheckReport {
   return { ...report, items: [...report.items, ...more], valid: report.valid && more.every((i) => i.outcome === 'pass' || i.outcome === 'skipped') };

@@ -44,15 +44,15 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   // ---- what follows bones, and how many it needs
   const joins = built.subject.joins, together = new Map<string, string>(), root = (n: string): string => { const up = together.get(n); return up === undefined ? n : root(up); };
   for (const j of joins) together.set(root(j.b), root(j.a));
-  const grown = [...still.shapes.keys()].filter((n) => joins.some((j) => j.a === n || j.b === n));
+  const grown = [...still.carriers.keys()].filter((n) => joins.some((j) => j.a === n || j.b === n));
   const apart = (a: Carrier, b: Carrier): number => Math.max(...a.charts.flatMap(({ id }) => [0.05, 0.3, 0.55, 0.8].flatMap((u) => [0, 0.15, 0.35, 0.5, 0.65, 0.85, 1].map((v) => dist(a.evaluate(id, u, v).point, b.evaluate(id, u, v).point)))));
-  const carrierAt = (p: Plan, n: string): Carrier => p.shapes.get(n)!.main;
+  const carrierAt = (p: Plan, n: string): Carrier => p.carriers.get(n)!;
   /** Of every moment only the shapes that bones have to follow. */
   const poses: Map<string, Carrier>[] = [];
   for (const t of times) { const p = planAt(t); if (Array.isArray(p)) return { issues: p }; poses.push(new Map(grown.map((n) => [n, carrierAt(p, n)]))); }
   const moving = new Set(grown.filter((n) => poses.some((p) => apart(carrierAt(still, n), p.get(n)!) > STILL)).map(root)), chained = grown.filter((n) => moving.has(root(n)));
   const counts = new Map(chained.map((n) => [n, chainFor(carrierAt(still, n), poses.map((p) => p.get(n)!))]));
-  const skeleton = chained.length ? makeSkeleton(built.mesh, still.shapes, joins.map((j) => ({ part: j.b, on: j.a, radius: j.radius })), counts) : undefined;
+  const skeleton = chained.length ? makeSkeleton(built.mesh, still.carriers, joins.map((j) => ({ part: j.b, on: j.a, radius: j.radius })), counts) : undefined;
   const loose = [...still.carriers.keys()].filter((n) => !grown.includes(n));
 
   // ---- frames
@@ -139,7 +139,7 @@ function chainFor(rest: Carrier, posed: readonly Carrier[]): number {
   const spots = rest.charts.slice(0, rest.kind === 'sheet' ? 2 : 1).flatMap(({ id }) => [0, 0.25, 0.5, 0.75].flatMap((u) => Array.from({ length: 33 }, (_, i) => ({ id, u, v: i / 32, p: rest.evaluate(id, u, i / 32).point })))), limit = CLOSE * lengthOf(rest);
   // A mesh of nothing but these spots goes through the same skinning as the real one.
   const mesh = { positions: Float64Array.from(spots.flatMap((s) => s.p)), surfaceNormals: Float64Array.from(spots.flatMap((): Vec3 => [0, 0, 1])), pointId: Uint32Array.from(spots, (_, i) => i), indices: new Uint32Array(), vertexPart: new Uint16Array(spots.length), vertexChart: Uint16Array.from(spots, (s) => rest.charts.findIndex((c) => c.id === s.id)), uv: Float64Array.from(spots.flatMap((s) => [s.u, s.v])), trianglePart: new Uint16Array(), parts: [{ name: rest.part, kind: rest.kind, charts: rest.charts, closed: false }], relief: new Float64Array(spots.length), bend: new Float64Array(spots.length), units: 'mm' } as Mesh;
-  const shapes = new Map([[rest.part, { main: rest }]]) as unknown as Parameters<typeof makeSkeleton>[1], out = new Float64Array(3 * spots.length), normals = out.slice();
+  const shapes = new Map([[rest.part, rest]]), out = new Float64Array(3 * spots.length), normals = out.slice();
   for (const n of CHAINS) {
     const s = makeSkeleton(mesh, shapes, [], new Map([[rest.part, n]]));
     if (posed.every((c) => { skin(mesh, s, moves(s, stationsOf(n).map((v) => poseOf(c, v))), out, normals); return spots.every((q, i) => dist([out[3 * i], out[3 * i + 1], out[3 * i + 2]], c.evaluate(q.id, q.u, q.v).point) <= limit); })) return n;

@@ -17,7 +17,7 @@ import { fillRing } from './ring.ts';
 import { Seam, toSegment } from './seam.ts';
 import { Shape, type Spot } from './shape.ts';
 import type { JoinInput, JoinMethod, JoinResult } from './types.ts';
-import { unite, type Union } from './union.ts';
+import { onlyAt, unite, type Union } from './union.ts';
 
 /** How far the blend reaches on each side, in shares of the furthest it may, widest first. */
 const REACHES = [0.85, 0.65, 0.5, 0.35, 0.25];
@@ -83,11 +83,12 @@ const noRoom = ({ join: j }: JoinInput, { seams }: Layout, why: string): Issue =
 const partsOf = ({ a, b, join: j }: JoinInput): [number, number] => [a.mesh.parts.findIndex((p) => p.name === j.a), b.mesh.parts.findIndex((p) => p.name === j.b)];
 
 /** Unites the two meshes, or says why that cannot be. */
-function united({ a, b, join: j }: JoinInput): Made<{ union: Union }> {
+function united({ a, b, join: j, at }: JoinInput): Made<{ union: Union }> {
   const parts = [j.a, j.b];
   let union: Union;
   try {
     union = unite(a.mesh, b.mesh);
+    if (at) union = onlyAt(union, [a.mesh, b.mesh], at);
   } catch (error) {
     return { status: 'invalid-input', issues: [{ code: 'not-a-solid', message: `The union could not be made: ${error instanceof Error ? error.message : String(error)}`, parts }] };
   }
@@ -163,7 +164,7 @@ function build(input: JoinInput, united: Union, { shapes, seams, strips: laid }:
   const grids = strips.map((strip) => addStrip(strip, points, triangles));
 
   const kept = meshes.map((mesh, side) => {
-    const keep = clear(mesh, united.whole[side], parts[side], strips, side, ROOM * edge), old = oldPoints(mesh, parts[side]);
+    const keep = clear(mesh, united.whole[side], parts[side], strips, side, ROOM * edge, !!input.at), old = oldPoints(mesh, parts[side]);
     const known = new Map<number, number>(), holes = holesOf(mesh, keep);
     if (holes.length !== seams.length) throw new Misfit('the mesh around the seam does not open into one ring for each crossing');
     const free = new Set(grids.map((_, i) => i));
@@ -224,7 +225,7 @@ function leaning(rows: readonly Node[][]): boolean[] {
 const placeOf = (mesh: Mesh, v: number): Vec3 => [mesh.positions[3 * v], mesh.positions[3 * v + 1], mesh.positions[3 * v + 2]];
 
 /** Which triangles stay: those outside the other side that are clear of the strips and beyond them. */
-function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Strip[], side: number, room: number): Uint8Array {
+function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Strip[], side: number, room: number, /** Whether what faces the other way is another face of a thin part, and none of this. */ thin: boolean): Uint8Array {
   const keep = whole.slice(), nt = keep.length;
   // The rows on this side's own surface make a belt. What lies inside it goes too, as it hangs on to the cut.
   const belts = strips.map(({ rows, blend }) => {
@@ -233,8 +234,9 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
     return { own, middle, radius: Math.max(...all.map((p) => dist(p, middle))) + room };
   });
   const near = new Map<number, boolean>();
-  const isNear = (p: Vec3): boolean => belts.some(({ own, middle, radius }) => dist(p, middle) < radius
-    && own.some((row) => row.some((x, i) => toSegment(p, x.p, row[(i + 1) % row.length].p).distance < room)));
+  const facing = (v: number): Vec3 => [mesh.surfaceNormals[3 * v], mesh.surfaceNormals[3 * v + 1], mesh.surfaceNormals[3 * v + 2]];
+  const isNear = (p: Vec3, v: number): boolean => belts.some(({ own, middle, radius }) => dist(p, middle) < radius
+    && own.some((row) => row.some((x, i) => toSegment(p, x.p, row[(i + 1) % row.length].p).distance < room && !(thin && dot(x.normal, facing(v)) < -0.5))));
   const drop = (t: number): void => {
     const corners = [0, 1, 2].map((k) => mesh.indices[3 * t + k]);
     if (mesh.trianglePart[t] !== part || corners.some((v) => mesh.vertexChart[v] === NO_CHART)) throw new Misfit('another join is too near');
@@ -244,13 +246,13 @@ function clear(mesh: Mesh, whole: Uint8Array, part: number, strips: readonly Str
     if (!keep[t]) continue;
     const ids = [0, 1, 2].map((k) => mesh.indices[3 * t + k]), p = ids.map((v) => placeOf(mesh, v));
     const corner = ids.some((v, k) => {
-      if (!near.has(v)) near.set(v, isNear(p[k]));
+      if (!near.has(v)) near.set(v, isNear(p[k], v));
       return near.get(v);
     });
     // A long triangle may pass close by with all its corners further off.
     const passes = (): boolean => [0, 1, 2].some((k) => {
       const q = p[(k + 1) % 3], n = Math.ceil(dist(p[k], q) / (room || 1));
-      return n > 1 && Array.from({ length: n - 1 }, (_, i) => (i + 1) / n).some((s) => isNear([0, 1, 2].map((d) => p[k][d] + s * (q[d] - p[k][d])) as unknown as Vec3));
+      return n > 1 && Array.from({ length: n - 1 }, (_, i) => (i + 1) / n).some((s) => isNear([0, 1, 2].map((d) => p[k][d] + s * (q[d] - p[k][d])) as unknown as Vec3, ids[k]));
     });
     if (corner || passes()) drop(t);
   }
