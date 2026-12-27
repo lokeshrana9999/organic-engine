@@ -34,6 +34,16 @@ export const edgeOf = (change: Change): number => featureOf(change) / EDGES;
 export const without = ({ pushes, moves }: Change, name: string): Change => ({ pushes: pushes.filter((p) => p.name !== name), moves: moves.filter((m) => m.name !== name) });
 export const namesOf = ({ pushes, moves }: Change): string[] => [...pushes, ...moves].map((e) => e.name);
 
+/** The change as numbers for the compiled library, or undefined where a field in it has none. `centres`: what its movements turn about. */
+export function listOfChange(change: Change, centres: readonly Vec3[]): number[] | undefined {
+  const { pushes, moves } = change;
+  if (pushes.some((p) => !p.field.list)) return undefined;
+  return [featureOf(change), pushes.length].concat(
+    ...pushes.map((p) => [p.amount, ...p.field.list!]), [moves.length],
+    ...moves.map((m, i) => [m.amount, ...m.shift, ...m.turn, m.widen, m.held, m.free, m.fall, ...centres[i]]),
+  );
+}
+
 /** Push at a place, mm, and its slope by both coordinates. */
 export function pushAt(pushes: readonly Push[], spot: Spot): [number, number, number] {
   let h = 0, a = 0, b = 0;

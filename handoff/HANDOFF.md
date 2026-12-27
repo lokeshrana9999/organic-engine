@@ -26,7 +26,7 @@ Where the pieces are, after steps 1 to 8:
 - `distances` in a recipe: measured on the mesh by `src/check/distance.ts` with every build, given with the summary, and kept out of the verdict.
 - A recipe has `detail` and `limits` instead of a kind (`budgetOf` in `src/recipe/types.ts`); only older recipes carry `kind`.
 - `src/mcp/examples.ts`: worked examples, which a test builds.
-- Nothing but round tubes through points and even, flat-patterned sheets runs in the compiled library (step 10).
+- Every general tube, solid, sheet, hollow and turned shape, and every relief on one, runs in the compiled library (step 10). A shape with `tables` is sent as tables (`src/compiled/table.ts`), a field as its `list`; a field or shape without numbers stays in TypeScript, and so do the older shapes (oval tubes through points, solids, resting strips, packed sheets), so that their meshes keep every digit. A new kind of field needs its `list` and an arm in `native/src/field.rs`. Times are in `research/10-speed.md`, `node tools/times.ts` takes them.
 
 General code names no object: see the shared rules in any of the issues.
 

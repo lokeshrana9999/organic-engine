@@ -1,6 +1,7 @@
 // Relief that effects raise on a finished surface: each is a pattern, limited to a place, and laid over the ones before it.
 import type { Carrier, DetailLayer, RestShape, Vec3 } from '../contract/types.ts';
 import { IssueError, SOFT, type Change, type Move, type Push } from '../carriers/index.ts';
+import { CompiledField, compiledUnder } from '../compiled/index.ts';
 import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, skin, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
 import { makeNetwork, wholeNetworks, type Network } from '../networks/index.ts';
 import { COUNT, REPEATS, type Displace, type MoveEnd, type Pattern, type Relief } from './effects.ts';
@@ -129,14 +130,24 @@ export function layerOfEffects(rest: RestShape, effects: readonly Relief[], { se
   });
   let field: Field = constant(0);
   for (const { mode, pattern, place, alone } of all) field = mode === 'add' ? sum(field, alone) : replace(field, mode === 'larger' ? larger(field, pattern) : pattern, place);
-  const height = (f: Field) => (chart: string, u: number, v: number) => { const [h, hu, hv] = f.at(spot(chart, u, v)); return { h, slope: [hu, hv] as [number, number] }; };
+  // The compiled library works a field out where the shape has a twin there and every part of the field has its numbers.
+  const under = on && compiledUnder(on), index = new Map(on?.charts.map((c, i) => [c.id, i])), quick = (list?: readonly number[]) => {
+    if (!under || !list) return undefined;
+    const made = new CompiledField(list);
+    return (chart: string, u: number, v: number) => made.on(under, index.get(chart)!, u, v);
+  };
+  const height = (f: Field) => {
+    const at = quick(f.list) ?? ((chart: string, u: number, v: number) => f.at(spot(chart, u, v)));
+    return (chart: string, u: number, v: number) => { const [h, hu, hv] = at(chart, u, v); return { h, slope: [hu, hv] as [number, number] }; };
+  };
   const whole = off.length ? product(field, ...off) : field;
   const spot = (chart: string, u: number, v: number) => (on ? spotOn(on, chart, u, v) : { chart, u, v, rest: rest.at(chart, u, v), get surface(): never { throw new Error('A shape at rest has no surface.'); } });
   const drawn = all.filter((e) => e.of?.edges && e.of.strands.length), slim = drawn.map(({ of }) => ({ ...of!.narrowest!, name: `${of!.name}.${of!.narrowest!.name}`, edges: of!.edges })).sort((a, b) => a.width / a.edges - b.width / b.edges)[0];
+  const wish = drawn.length ? quick([...drawn, ...off].every((x) => ('place' in x ? x.place : x).list) ? [17, drawn.length].concat(...drawn.map((e) => [...e.of!.list, ...e.place.list!]), off.length, ...off.map((f) => [...f.list!])) : undefined) : undefined;
   return {
     ...(drawn.length ? { finer: {
       narrowest: slim, probe: slim.width,
-      edgeAt: (chart: string, u: number, v: number) => { const at = spot(chart, u, v); return drawn.reduce((least, e) => { const edge = e.of!.edgeAt(at); return edge < least && e.place.at(at)[0] > 0 && off.every((f) => f.at(at)[0] > 0) ? edge : least; }, Infinity); },
+      edgeAt: wish ? (chart: string, u: number, v: number) => wish(chart, u, v)[0] : (chart: string, u: number, v: number) => { const at = spot(chart, u, v); return drawn.reduce((least, e) => { const edge = e.of!.edgeAt(at); return edge < least && e.place.at(at)[0] > 0 && off.every((f) => f.at(at)[0] > 0) ? edge : least; }, Infinity); },
     } } : {}),
     id: `${rest.part}:effects`, part: rest.part, wavelength: Math.min(...all.map((e) => e.pattern.feature)),
     height: height(whole), ...(off.length ? { asked: height(field) } : {}),

@@ -250,9 +250,11 @@ export function makeTube(spec: TubeSpec): Made {
     return { s: [s, e * total, -r1 * r2 * e ** 4 * total * total], f: [1, 0, 0], ratio: e * total };
   };
 
-  const round = !!spec.points && !spec.wander?.by && !effects.length && !free && oval.y.every((k) => k === 1) && twist.y.every((t) => t === 0) && !spec.open?.start && !spec.open?.end;
+  const newer = !spec.points || !!spec.wander?.by || effects.length > 0 || free || !!spec.open?.start || !!spec.open?.end;
+  const round = !newer && oval.y.every((k) => k === 1) && twist.y.every((t) => t === 0);
   const carrier = new SweepCarrier({
-    part: read.part, kind: 'tube', route, section, outline, compiled: round ? compiledTube({ points: spec.points!, up: up ?? route.at(0).side, radius }) : undefined,
+    part: read.part, kind: 'tube', route, section, outline, compiled: round ? compiledTube({ points: spec.points!, up: up ?? route.at(0).side, radius }) : undefined, tables: newer,
+    places: [...radius.x, ...oval.x, ...twist.x, ...at, ...(added ? bent.stations : [])].map((t) => t * L),
     breaks: [...new Set([0, start.reach / total, 1 - end.reach / total, 1])],
     stations: [...route.stations, ...[radius, oval, twist, ...(free ? [roundness, ...bulge] : []), ...(spec.meet ? [{ x: [0, before, 1] }] : []), ...(added ? [{ x: bent.stations }] : [])].flatMap((p) => between(p.x, 16).map((t) => t * L))]
       .map((s) => Math.min(1, (start.reach + flank.upTo(Math.min(s, L))) / total)),

@@ -16,8 +16,8 @@ export const fade = (t: number): Jet => (t <= 0 ? [0, 0, 0] : t >= 1 ? [1, 0, 0]
 const rise = (t: number): number => t * t * t * (t * (6 * t - 15) + 10);
 
 const NOWHERE = still(0), EVERYWHERE = still(1);
-const region = (feature: number, at: Field['at'], smooth = true): Field => ({ at, bound: 1, feature, smooth });
-export const everywhere: Field = region(Infinity, () => EVERYWHERE);
+const region = (list: readonly number[] | undefined, feature: number, at: Field['at'], smooth = true): Field => ({ ...(list ? { list } : {}), at, bound: 1, feature, smooth });
+export const everywhere: Field = region([0, 1], Infinity, () => EVERYWHERE);
 
 const width = (on: RestShape, soft: Soft, extent: number): number => {
   const wide = typeof soft === 'number' ? soft : soft.mm / extent;
@@ -43,7 +43,7 @@ export function stretch(on: RestShape, where: readonly [number, number], soft: S
   range(on, where);
   const wide = width(on, soft, on.length);
   if (where[0] > 0 || where[1] < 1) roomy(on, wide, room(where, [0, 1]));
-  return region(wide * on.length, ({ rest }) => between(rest.along, where, wide, [0, 1]));
+  return region([10, 0, 1, 0, ...where, wide, 0, 1], wide * on.length, ({ rest }) => between(rest.along, where, wide, [0, 1]));
 }
 
 /** A band across a sheet, in shares of its widest half width: 0 is the middle line, 1 the side of u = 0, -1 the other. */
@@ -52,7 +52,7 @@ export function band(on: RestShape, where: readonly [number, number], soft: Soft
   range(on, where);
   const wide = width(on, soft, on.wide);
   if (where[0] > -1 || where[1] < 1) roomy(on, wide, room(where, [-1, 1]));
-  return region(wide * on.wide, ({ rest }) => between(scaled(rest.across, 1 / on.wide), where, wide, [-1, 1]));
+  return region([10, 1, on.wide, 0, ...where, wide, -1, 1], wide * on.wide, ({ rest }) => between(scaled(rest.across, 1 / on.wide), where, wide, [-1, 1]));
 }
 
 /** One side of a sheet's middle line; `left` is the side of u = 0. */
@@ -64,14 +64,14 @@ export function face(on: RestShape, which: 'front' | 'back' | 'both', soft: Soft
   if (which === 'both' && !on.sharp) return everywhere;
   roomy(on, width(on, soft, on.wide), 1);
   const wide = width(on, soft, on.wide) * on.wide;
-  return region(wide, ({ chart, rest }) => (chart === which || (which === 'both' && (chart === 'front' || chart === 'back')) ? through(fade(rest.edge[0] / wide), scaled(rest.edge, 1 / wide)) : NOWHERE));
+  return region([11, ['front', 'back', 'both'].indexOf(which), wide], wide, ({ chart, rest }) => (chart === which || (which === 'both' && (chart === 'front' || chart === 'back')) ? through(fade(rest.edge[0] / wide), scaled(rest.edge, 1 / wide)) : NOWHERE));
 }
 
 /** One face of a hollow shape. Its rims are left bare: what lies on either face fades out `mm` before an opening. */
 export function skin(on: RestShape, which: 'outer' | 'inner', mm: number): Field {
   if (!on.open) refuse(on, 'no-faces', `'${on.part}' is ${on.sheet ? 'a sheet, whose faces are front and back' : 'not hollow, so it has only its outside'}.`);
   const { start, end } = on.open!, k = on.length / mm, here = which === 'inner' ? 'inner' : 'side';
-  return region(mm, ({ chart, rest: { along } }) => (chart !== here ? NOWHERE : times(
+  return region([12, +(which === 'inner'), k, +start, +end], mm, ({ chart, rest: { along } }) => (chart !== here ? NOWHERE : times(
     start ? through(fade(along[0] * k), scaled(along, k)) : EVERYWHERE,
     end ? through(fade((1 - along[0]) * k), scaled(plus(still(1), scaled(along, -1)), k)) : EVERYWHERE,
   )));
@@ -84,7 +84,7 @@ export function turn(on: RestShape, [from, to]: readonly [number, number], soft:
   const long = (to - from) / 360, start = from / 360, wide = width(on, soft, on.wide);
   if (long >= 1) return everywhere;
   roomy(on, wide, long / 2);
-  return region(wide * on.wide, ({ rest: { across: u } }) => { const x = u[0] - start; return between([x - Math.floor(x), ...u.slice(1)] as unknown as Jet2, [0, long], wide, [-1, 2]); });
+  return region([10, 2, 1, start, 0, long, wide, -1, 2], wide * on.wide, ({ rest: { across: u } }) => { const x = u[0] - start; return between([x - Math.floor(x), ...u.slice(1)] as unknown as Jet2, [0, long], wide, [-1, 2]); });
 }
 
 /** Within a distance of the outline of a sheet, in shares of its widest half width, or of either end of another shape, in shares of its length. */
@@ -93,14 +93,14 @@ export function nearEdge(on: RestShape, reach: number, soft: Soft): Field {
   if (!on.sheet && reach > 0.5) refuse(on, 'bad-region', `Beside the ends of '${on.part}' a reach of 0.5 already covers all of it, got ${reach}.`, { observed: reach, limit: 0.5, unit: 'ratio' });
   const extent = on.sheet ? on.wide : on.length, wide = width(on, soft, extent) * extent, far = reach * extent;
   roomy(on, wide / extent, reach);
-  return region(wide, ({ rest: { edge } }) => through(fade((far - edge[0]) / wide), scaled(plus(edge, still(-far)), -1 / wide)));
+  return region([13, far, wide], wide, ({ rest: { edge } }) => through(fade((far - edge[0]) / wide), scaled(plus(edge, still(-far)), -1 / wide)));
 }
 
 /** All of a closed shape but its two ends, where every way around meets in one point: nothing on the end caps, everything `mm` further in. */
 export function offEnds(on: RestShape, mm: number): Field {
   if (on.sheet) return everywhere;
   if (!(mm > 0 && mm <= on.length / 2)) refuse(on, 'bad-region', `The ends of '${on.part}' need a soft edge above 0 and up to half its length.`);
-  return region(mm, ({ rest: { edge } }) => through(fade(edge[0] / mm), scaled(edge, 1 / mm)));
+  return region([14, mm], mm, ({ rest: { edge } }) => through(fade(edge[0] / mm), scaled(edge, 1 / mm)));
 }
 
 /**
@@ -109,7 +109,7 @@ export function offEnds(on: RestShape, mm: number): Field {
  */
 export function awayFrom(on: { part: string }, { at, clear, soft = clear, ease = fade }: { at: Vec3; clear: number; soft?: number; ease?: (t: number) => Jet }): Field {
   if (!(clear >= 0 && soft > 0)) refuse(on, 'bad-region', 'A region away from a place needs a clear distance of at least 0 and a soft edge above 0.');
-  return region(soft, ({ surface: { point, du, dv } }) => {
+  return region(ease === fade ? [15, ...at, clear, soft] : undefined, soft, ({ surface: { point, du, dv } }) => {
     const d = dist(point, at), [f, f1] = ease(d / soft - clear / soft);
     if (!f1) return still(f);
     const way = sub(point, at), k = f1 / (soft * d);

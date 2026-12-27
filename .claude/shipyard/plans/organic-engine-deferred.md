@@ -106,7 +106,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P69 | Strip | A wide strip wound steeply can be just past the stretch its middle surface may have at one size and just below it at another: the way its edges are lifted is a search and not exact | Narrower, or a smaller `heading` |
 | P70 | Holes | Holes that stop inside, that run out over a rim or an edge, or that cross two walls of a hollow part are refused or not offered | Place two holes for two walls |
 | P71 | Holes | Nothing grows on the wall of a hole, and a contact names what the hole goes through | Name the other part |
-| P72 | Holes | On a strongly slanted hole in a round wall the answer can take most of a minute | None needed |
+| P72 | Holes | A strongly slanted hole in a round wall takes longer than others: 8 s at 30 degrees and 40,000 vertices, 24 s before step 10 | None needed |
 | P73 | Holes | In a clip the wall of a hole follows the bones beside it; how far it strays from its exact shape is not measured | Look at the clip |
 | P74 | Passages | Only a tube leads into something. A hollow solid with an open start is refused as a branch | Use a tube |
 | P75 | Passages | A rounding tighter than about 0.15 of the opening's radius cannot be told from a crease by the checker and comes back as unresolved | A larger `on.passage` |
@@ -117,5 +117,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P80 | Holes | Two holes that cross inside a full part come back as `self-crossing` of that part, without the names of the holes | Move one |
 | P81 | Clips | A clip on `on.blend` is taken and moves nothing | Change it in the design |
 | P82 | Answers | How far a part has moved is not said when an edit gives it new faces, as a first hole or a hollow does | Compare the size and the picture |
+| P83 | Compiled library | A plain solid and the same solid with a `move` or `displace` on it are worked out by two formulas, so where the effect holds nothing they may differ in the last digits | None needed: about 1e-13 |
+| P84 | Compiled library | Shapes there are given back when Node collects their carriers. How much memory a long session holds with many large sections was not measured | Restart the engine |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

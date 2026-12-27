@@ -7,7 +7,7 @@ import { refuse, type Field, type Spot } from './field.ts';
 import { gradientNoise, seedOf } from './noise.ts';
 import { fade } from './regions.ts';
 
-export const constant = (value: number): Field => ({ at: () => still(value), bound: Math.abs(value), feature: Infinity, smooth: true });
+export const constant = (value: number): Field => ({ list: [0, value], at: () => still(value), bound: Math.abs(value), feature: Infinity, smooth: true });
 
 /** Values at places along the length (shares of it) or across a sheet (shares of its widest half width, -1 to 1), joined smoothly and never overshooting. */
 export function profile(on: RestShape, way: 'along' | 'across', stations: readonly (readonly [number, number])[]): Field {
@@ -18,6 +18,7 @@ export function profile(on: RestShape, way: 'along' | 'across', stations: readon
   const fn: Fn = x.length === 1 ? () => [y[0], 0, 0] : steady([x[0] - 1, ...x, x[end] + 1], [y[0], ...y, y[end]]);
   const read = (at: number): ReturnType<Fn> => (at <= x[0] ? [y[0], 0, 0] : at >= x[end] ? [y[end], 0, 0] : fn(at));
   return {
+    list: [1, +(way === 'across'), on.wide, x.length, ...stations.flatMap(([a, b]) => [a, b])],
     bound: Math.max(...y.map(Math.abs)), feature: Math.min(Infinity, ...x.slice(1).map((v, i) => (v - x[i]) * unit)), smooth: true,
     at: way === 'along' ? ({ rest: { along } }) => through(read(along[0]), along) : ({ rest: { across } }) => through(read(across[0] / on.wide), across.map((v) => v / on.wide) as unknown as Jet2),
   };
@@ -34,6 +35,9 @@ export interface WaveSpec { count?: number; spacing?: number; direction?: number
 
 /** Millimetres along and across at a place, for a rest that is laid out in mm. */
 const inMm = (on: RestShape, { rest: { along, across } }: Spot): [Jet2, Jet2] => [along.map((x) => x * on.length) as unknown as Jet2, on.sheet ? across : across.map((x) => x * on.wide) as unknown as Jet2];
+
+/** What the compiled library has to know for the same. */
+const mmList = (on: RestShape): number[] => [+on.sheet, on.length, on.wide];
 
 /** How far a shape reaches in a direction, mm: its length, or the whole way across or around it. */
 export function reach(on: RestShape, direction: number): number {
@@ -53,7 +57,7 @@ function pace(on: RestShape, { count, spacing, direction = 0, least = 0 }: WaveS
 /** Even waves between -1 and 1. */
 export function wave(on: RestShape, spec: WaveSpec): Field {
   const [x, y] = pace(on, spec), k = 2 * Math.PI, start = (spec.phase ?? 0) * DEG;
-  return { bound: 1, feature: 1 / Math.hypot(x, y), smooth: true, at: (spot) => {
+  return { list: [2, ...mmList(on), x, y, start], bound: 1, feature: 1 / Math.hypot(x, y), smooth: true, at: (spot) => {
     const [X, Y] = inMm(on, spot), a = k * (x * X[0] + y * Y[0]) + start, f = Math.cos(a), f1 = -k * Math.sin(a), f2 = -k * k * f;
     return through2([f, f1 * x, f1 * y, f2 * x * x, f2 * x * y, f2 * y * y], X, Y);
   } };
@@ -63,7 +67,7 @@ export function wave(on: RestShape, spec: WaveSpec): Field {
 export function ridges(on: RestShape, { share = 0.5, ...spec }: WaveSpec & { share?: number }): Field {
   if (!(share > 0 && share <= 1)) refuse(on, 'bad-wave', `Raised lines take up a share of their spacing above 0 and at most 1, got ${share}.`);
   const [x, y] = pace(on, spec), half = share / 2, start = (spec.phase ?? 0) / 360;
-  return { bound: 1, feature: share / Math.hypot(x, y), smooth: true, at: (spot) => {
+  return { list: [3, ...mmList(on), x, y, start, half], bound: 1, feature: share / Math.hypot(x, y), smooth: true, at: (spot) => {
     // Level on the crest and at the foot, so it does not matter that the distance has a crease in both places.
     const [X, Y] = inMm(on, spot), a = x * X[0] + y * Y[0] + start, off = a - Math.round(a), [f, f1, f2] = fade(1 - Math.abs(off) / half), d = -Math.sign(off) / half;
     return through2([f, f1 * d * x, f1 * d * y, f2 * d * d * x * x, f2 * d * d * x * y, f2 * d * d * y * y], X, Y);
@@ -88,7 +92,7 @@ export function noise(on: RestShape, { seed, name = 'noise', spacing, stretch = 
   // Two cells over the steepest way through the lattice, which is not quite the asked one around a closed shape.
   const size = ax * ax + ay * ay + bx * bx + by * by, area = ax * by - ay * bx, steepest = Math.sqrt((size + Math.sqrt(Math.max(0, size * size - 4 * area * area))) / 2);
   const start = seedOf(name, seed);
-  return { bound: 1, feature: 2 / steepest, smooth: true, at: (spot) => {
+  return { list: [4, ...mmList(on), ax, ay, bx, by, start, ...(turn ? [1, ...turn] : [0])], bound: 1, feature: 2 / steepest, smooth: true, at: (spot) => {
     const [X, Y] = inMm(on, spot), [f, fa, fb, faa, fab, fbb] = gradientNoise(ax * X[0] + ay * Y[0], bx * X[0] + by * Y[0], start, turn);
     return through2([
       f, fa * ax + fb * bx, fa * ay + fb * by,

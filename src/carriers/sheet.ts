@@ -13,7 +13,8 @@
 // it, and the mesh is not laid out along u and v but in rings around the midrib.
 import { Remembered } from '../math/remember.ts';
 import { attempt, blame, checkSum, readEffects, runOn, turningOf, type Effect, type Share, type Turning } from './effects.ts';
-import { compiledSheet, type Compiled } from '../compiled/index.ts';
+import { Compiled, compiledSheet, usesCompiled } from '../compiled/index.ts';
+import { tableOf } from '../compiled/table.ts';
 import { fade } from '../fields/regions.ts';
 import type { Spot } from '../fields/field.ts';
 import type { FineZone, Carrier, Chart, Issue, Mesh, RestShape, RestPoint, SurfacePoint, Vec3 } from '../contract/types.ts';
@@ -27,7 +28,7 @@ import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { bestStrip, type Flat } from '../mesh/strip.ts';
-import { edgeOf, featureOf, LEAST_LEFT, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Change, type First, type Push } from './reshape.ts';
+import { edgeOf, featureOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Change, type First, type Push } from './reshape.ts';
 import { smoothSlant, smoothSpan } from './outline.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, Reader, type Hold, type Made, type Profile, type Range } from './input.ts';
 
@@ -141,6 +142,8 @@ interface SheetShape {
   stations: readonly number[];
   /** The same surface in the compiled library, which is faster. */
   compiled?: Compiled;
+  /** Whether it may be sent to the library as tables. Sheets that were there before the library could read them keep their own formulas, and with them every digit. */
+  tables?: boolean;
   /** What was done to the finished sheet, and that sheet. */
   changed?: { change: Change; plain: SheetCarrier; centres: readonly Vec3[] };
 }
@@ -173,12 +176,15 @@ class SheetCarrier implements Carrier {
   readonly kind = 'sheet' as const;
   readonly charts: readonly Chart[];
   readonly compiled?: Compiled;
+  /** The same, where the library also knows its middle surface. */
+  private readonly quick?: Compiled;
   private readonly shape: SheetShape;
 
   constructor(shape: SheetShape) {
     this.part = shape.part;
-    this.compiled = shape.compiled;
     this.shape = shape;
+    this.compiled = shape.compiled ?? (shape.tables ? this.listed : undefined);
+    if (!shape.compiled) this.quick = this.compiled;
     // Down the middle of the bead, v = 0.5, as the contract says: half a thickness outside the middle surface.
     let around = 0;
     for (let i = 0; i < 512; i++) around += len(this.rim((i + 0.5) / 512, 0.5).du) / 512;
@@ -188,6 +194,36 @@ class SheetCarrier implements Carrier {
       { id: BACK, periodic: [false, false], restSize: face },
       { id: RIM, periodic: [true, false], restSize: [around, Math.PI * shape.half] },
     ];
+  }
+
+  private twin?: { made: Compiled | undefined };
+  /** The sheet in the compiled library as tables, whether or not it is evaluated there. */
+  get listed(): Compiled | undefined {
+    if (!usesCompiled()) return undefined;
+    if (!this.twin) { const list = this.list(); this.twin = { made: list && new Compiled(list) }; }
+    return this.twin.made;
+  }
+  private plainList?: { made: number[] | undefined };
+  private list(): number[] | undefined {
+    const { changed } = this.shape;
+    if (changed) {
+      const plain = changed.plain.list(), change = listOfChange(changed.change, changed.centres);
+      return plain && change && [...plain.slice(0, -1), 1].concat(change);
+    }
+    return (this.plainList ??= { made: this.tables() }).made;
+  }
+  private tables(): number[] | undefined {
+    const { length: L, half, widest, widths, spans, slants, cup, curls, lifts, spine: { rates }, stations } = this.shape;
+    // A slanted outline reaches past the ends of the middle line, and what is worked out by differences a little further.
+    let from = 0, to = L;
+    if (slants) { for (let i = 0; i < 720; i++) { const { s } = this.outline((i * Math.PI) / 360); from = Math.min(from, s); to = Math.max(to, s); } from -= 0.02 * L; to += 0.02 * L; }
+    const spine = tableOf((s) => {
+      const { P, T, B, N } = this.spineAt(s), [k, k1] = rates.bend(s), [g, g1] = rates.sway(s), [z, z1] = rates.twist(s);
+      return [...P, ...T, ...B, ...N, k, k1, g, g1, z, z1];
+    }, [from, 0, ...stations.map((t) => t * L), L, to], [0, L]);
+    const none: Fn = () => [0, 0, 0], all = [...spans, ...(slants ?? [none, none]), cup, ...(curls ?? [none, none]), ...(lifts ?? [none, none])];
+    const profiles = spine && tableOf((t) => all.flatMap((fn) => fn(t)), [0, ...stations, 1], [0, 1]);
+    return profiles && [3, L, half, widest, ...widths, +!!slants, +!!curls, +!!lifts, SECTION.x.length, ...SECTION.x.flatMap((x, i) => [x, SECTION.w[i]])].concat(spine, profiles, [0]);
   }
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {
@@ -361,7 +397,7 @@ class SheetCarrier implements Carrier {
       if (typeof amount !== 'number') return { status: 'infeasible', issues: [amount] };
       pushes = pushes.map((q) => (q.name === p.name ? { ...q, amount, longer: undefined } : q));
     }
-    const all = { pushes, moves: change.moves }, carrier = new SheetCarrier({ ...this.shape, compiled: undefined, changed: { change: all, plain: this, centres: pivots(change.moves, axis) } }), faults = carrier.faults();
+    const all = { pushes, moves: change.moves }, carrier = new SheetCarrier({ ...this.shape, compiled: undefined, tables: true, changed: { change: all, plain: this, centres: pivots(change.moves, axis) } }), faults = carrier.faults();
     return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };
   }
 
@@ -386,7 +422,7 @@ class SheetCarrier implements Carrier {
   }
 
   private readonly seen = new Remembered<Middle>((w, s) => (this.shape.changed ? this.changedMiddle(s, w, this.shape.changed.change) : this.middleOf(s, w)));
-  private middle(s: number, w: number): Middle { return this.seen.at(w, s); }
+  private middle(s: number, w: number): Middle { return this.quick ? this.quick.middle(s, w) : this.seen.at(w, s); }
 
   private middleOf(s: number, w: number): Middle {
     const { length: L, spine, curls, lifts } = this.shape;
@@ -646,7 +682,7 @@ class SheetCarrier implements Carrier {
     const apart = (a: SurfacePoint, b: SurfacePoint) => Math.max(dist(a.point, b.point) / Math.min(wanted(a.point), wanted(b.point)), angle(a.normal, b.normal) / maxTurn);
     // The bead's own facets already lean 45 degrees off the surface, so its frame may turn less.
     const swing = (a: number, b: number) => {
-      const p = this.edge(a / (2 * PI)), q = this.edge(b / (2 * PI));
+      const [p, q] = [a, b].map((g) => (this.quick ? { n: this.rim(g / (2 * PI), 0).normal, out: this.rim(g / (2 * PI), 0.5).normal } : this.edge(g / (2 * PI))));
       return Math.max(angle(p.n, q.n), angle(p.out, q.out)) / (EDGE_SHARE * maxTurn);
     };
     const rings = placeStations([0, 1], 2, (a, b) => {
@@ -863,13 +899,15 @@ export function makeSheet(spec: SheetSpec): Made {
   };
   const curled = left !== 0 || right !== 0 || turnings.curl.some((c) => c.parts.length > 0);
   const turns = [turnings.bend, turnings.sway, turnings.twist].flatMap((t) => t.stations);
-  // The compiled library knows even halves, straight rows, no curl, and one list of stations for each way to turn.
+  // The library has formulas of its own for even halves, straight rows, no curl, and one list of stations for each way to turn. Any
+  // other sheet it reads as tables, but for those whose loose outline and curls were there before it could.
   const listed = [turnings.bend, turnings.sway, turnings.twist, turnings.cup].map((t) => t.row);
   const carrier = new SheetCarrier({
     part: read.part, length: L, half: thickness / 2, spans: [spans[0], spans[1]], ...(slants ? { slants: [slants[0], slants[1]] as const } : {}), widest, widths: [widths[0], widths[1]], hold, turnings,
     stations: [...new Set([...width, ...(slant ?? [])])].flatMap((r) => r.x).concat(turns, [turnings.cup, ...turnings.lift, ...turnings.curl].flatMap((t) => t.stations)),
     spine: new TurningSpine(L, { P: position, T, B, N }, { bend: rate(turnings.bend), sway: rate(turnings.sway), twist: rate(turnings.twist) }, turns.map((t) => t * L)),
     cup: across(turnings.cup), ...(lifted ? { lifts: [across(turnings.lift[0]), across(turnings.lift[1])] as const } : {}), ...(curled ? { curls: [across(turnings.curl[0]), across(turnings.curl[1])] as const } : {}),
+    tables: uneven || !!slants || lifted || (even && width[0].x.length > 1) || effects.some((e) => e.amount !== 0),
     compiled: baseRadius && tipRadius && !curled && !lifted && !uneven && !slants && !(even && width[0].x.length > 1) && listed.every((r) => r)
       ? compiledSheet({ length: L, baseRadius, tipRadius, thickness, position, direction, facing, width: width[0], bend: listed[0]!, sway: listed[1]!, twist: listed[2]!, cup: listed[3]! }) : undefined,
   });

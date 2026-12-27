@@ -7,7 +7,8 @@
 // route's twist-free frame, turned by the roll. At a pole the ring shrinks to a point, so du is
 // zero there, but dP/dphi / f = dQ/dphi is not: normal and curvature are built from that, and
 // stay exact right up to and at the pole.
-import type { Compiled } from '../compiled/index.ts';
+import { Compiled, usesCompiled } from '../compiled/index.ts';
+import { tableOf } from '../compiled/table.ts';
 import type { FineZone, Carrier, CarrierKind, Chart, Issue, Mesh, RestShape, SurfacePoint, Vec3 } from '../contract/types.ts';
 import type { Path } from '../math/path.ts';
 import type { Jet } from '../math/interpolate.ts';
@@ -21,7 +22,7 @@ import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { spotOn } from '../fields/field.ts';
 import { fade } from '../fields/index.ts';
 import { blame, type Share } from './effects.ts';
-import { edgeOf, featureOf, LEAST_LEFT, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Axis, type Change, type First } from './reshape.ts';
+import { edgeOf, featureOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Axis, type Change, type First } from './reshape.ts';
 import { POINTS, curveAt, type Controls } from './section.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Hold, type Made } from './input.ts';
 
@@ -62,6 +63,10 @@ export interface SweepShape {
   crowding?: number;
   /** The same surface in the compiled library, which is faster. */
   compiled?: Compiled;
+  /** Whether it may be sent to the library as tables. Shapes that were there before the library could read them keep their own formulas, and with them every digit. */
+  tables?: boolean;
+  /** Stations at which the section changes its course. */
+  places?: readonly number[];
   /** What was done to the finished surface, and that surface. */
   changed?: { change: Change; plain: SweepCarrier; centres: readonly Vec3[] };
 }
@@ -89,7 +94,12 @@ function freeRing([c, c1, c2]: Controls, s: Jet, share: Jet = ONE) {
 const NEAR_POLE = 1e-3;
 interface Whole { point: Vec3; normal: Vec3; a: Vec3; b: Vec3; wide: number; forms: readonly [number, number, number] }
 type Ring = ReturnType<SweepCarrier['ringAt']>;
+/** How the normal turns along a direction, from how much the surface bends along it and `a`, and along it and `b`. */
+const turning = (a: Vec3, b: Vec3): ((x: number, y: number) => Vec3) => { const E = dot(a, a), F = dot(a, b), G = dot(b, b), det = E * G - F * F; return (x, y) => combine(-(G * x - F * y) / det, a, -(E * y - F * x) / det, b, 0, a); };
 const RINGS = 512;
+const tables = new WeakMap<object, number[] | undefined>();
+/** Each route, section and outline is worked out once, also where shapes share it. */
+const once = (of: object, make: () => number[] | undefined): number[] | undefined => { if (!tables.has(of)) tables.set(of, make()); return tables.get(of); };
 
 export class SweepCarrier implements Carrier {
   readonly part: string;
@@ -103,8 +113,8 @@ export class SweepCarrier implements Carrier {
   constructor(shape: SweepShape) {
     this.part = shape.part;
     this.kind = shape.kind;
-    this.compiled = shape.compiled;
     this.shape = { ...shape, stations: [...new Set([...shape.breaks, ...shape.stations])].sort((a, b) => a - b) };
+    this.compiled = shape.compiled ?? (shape.tables ? this.listed : undefined);
     // Down the middle of the chart, u = 0.5, as the contract says.
     let along = 0;
     const v = between(this.shape.stations, Math.ceil(512 / this.shape.stations.length));
@@ -136,6 +146,33 @@ export class SweepCarrier implements Carrier {
   /** What a mesh made elsewhere has to know: where to look along v, and how much closer than evenly lines lie around. */
   get lines(): Pick<SweepShape, 'stations' | 'crowding'> { return this.shape; }
 
+  private twin?: { made: Compiled | undefined };
+  /** The shape in the compiled library as tables, whether or not it is evaluated there. */
+  get listed(): Compiled | undefined {
+    if (!usesCompiled()) return undefined;
+    if (!this.twin) { const list = this.list(); this.twin = { made: list && new Compiled(list) }; }
+    return this.twin.made;
+  }
+  private list(): number[] | undefined {
+    const { changed } = this.shape;
+    if (changed) {
+      const plain = changed.plain.list(), change = listOfChange(changed.change, changed.centres);
+      return plain && change && [...plain.slice(0, -1), 1].concat(change);
+    }
+    const { route, section, outline, breaks, stations, places = [] } = this.shape, { length } = route, free = !('a' in section(0, false)), inside = (s: number): boolean => s > 0 && s < length;
+    const rows = once(outline, () => tableOf((v) => { const { s, f, ratio, share = ONE, capped } = outline(v); return [...s, ...f, ratio, ...share, +!!capped]; }, stations, breaks));
+    const way = once(route, () => tableOf((s) => { const p = route.at(s); return [...p.point, ...p.tangent, ...p.bend, ...p.bendRate, ...p.side]; }, [outline(0).s[0], ...route.knots, 0, length, outline(1).s[0]]));
+    const cuts = once(section, () => tableOf((s) => {
+      const q = section(s, false);
+      if ('a' in q) return [...q.roll, ...q.a, ...q.b];
+      const [c, c1, c2] = q.controls, out = new Float64Array(5 + 6 * POINTS);
+      out.set([...q.roll, ...freeRing(q.controls, ONE).half]);
+      [c, c1, c2].forEach((x, i) => out.set(x, 5 + 2 * i * POINTS));
+      return out;
+    }, [0, ...places.filter(inside), length], [0, length]));
+    return way && cuts && rows && [2, length, +free].concat(way, cuts, rows, [0]);
+  }
+
   /** @internal */
   ringAt(v: number) {
     const { route, section, outline } = this.shape;
@@ -154,8 +191,8 @@ export class SweepCarrier implements Carrier {
   }
 
   private evaluateAt(u: number, v: number): SurfacePoint {
-    if (this.shape.changed) return this.changedAt(u, v);
     if (this.compiled) return this.compiled.evaluate(0, u, v);
+    if (this.shape.changed) return this.changedAt(u, v);
     const { point, normal, a, b, wide, forms: [ring, mixed, along] } = this.wholeAt(u, v);
     return { point, normal, du: mul(a, wide), dv: b, curvature: principal(a, b, ring, mixed, along) };
   }
@@ -229,9 +266,7 @@ export class SweepCarrier implements Carrier {
     const [h, hu, hv] = pushes.length ? pushAt(pushes, spot) : [0, 0, 0], calm = unmoved(moves, along[0]);
     let first: First = { point: p.point, a: p.a, b: p.b, out: p.normal };
     if (calm && h === 0 && hu === 0 && hv === 0) return { first, wide: p.wide, kept: 1, same: true };
-    const area = (f: First): number => dot(cross(f.a, f.b), f.out), before = area(first);
-    // How the normal turns along both directions, from how the surface bends.
-    const E = dot(p.a, p.a), F = dot(p.a, p.b), G = dot(p.b, p.b), det = E * G - F * F, [ring, mixed, bent] = p.forms, turned = (x: number, y: number): Vec3 => combine(-(G * x - F * y) / det, p.a, -(E * y - F * x) / det, p.b, 0, p.normal);
+    const area = (f: First): number => dot(cross(f.a, f.b), f.out), before = area(first), [ring, mixed, bent] = p.forms, turned = turning(p.a, p.b);
     first = { ...first, point: mad(p.point, p.normal, h), a: mad(mad(p.a, p.normal, hu && hu / p.wide), turned(ring, mixed), h), b: mad(mad(p.b, p.normal, hv), turned(mixed, bent), h) };
     let kept = area(first) / before;
     if (!calm) {
@@ -242,21 +277,32 @@ export class SweepCarrier implements Carrier {
     return { first, wide: p.wide, kept, same: false };
   }
 
-  private changedAt(u: number, v: number, change = this.shape.changed!.change): SurfacePoint {
-    const { first: { point, a, b }, wide, same } = this.firstAt(u, v, change);
-    if (same) return this.shape.changed!.plain.evaluateAt(u, v);
-    const small = STEP * Math.min(featureOf(change), this.shape.route.length / 10, len(a) * TAU), curvature = (x: number, y: number): SurfacePoint['curvature'] => {
-      const { first: f, wide: w } = this.firstAt(x, y, change), n = unit(cross(f.a, f.b)), hu = Math.min(1e-3, small / (len(f.a) * w)), hv = Math.min(NEAR_POLE / 2, small / len(f.b)), at = (p: number, q: number) => { const g = this.firstAt(p - Math.floor(p), q, change); return { a: mul(g.first.a, g.wide), b: g.first.b }; };
-      const right = at(x + hu, y), left = at(x - hu, y), up = at(x, y + hv), down = at(x, y - hv), by = (p: Vec3, q: Vec3, h: number): number => dot(sub(p, q), n) / (2 * h);
-      return principal(f.a, f.b, by(right.a, left.a, hu) / (w * w), by(up.a, down.a, hv) / w, by(up.b, down.b, hv));
-    };
+  /** How the normal turns by u and by v. */
+  turnsAt(u: number, v: number): readonly [Vec3, Vec3] {
+    if (this.compiled && this.listed) { const { wide, turns: [a, b] } = this.listed.whole(u, v); return [mul(a, wide), b]; }
+    const { wide, forms: [ring, mixed, along], by: [a, b] } = this.shape.changed ? this.changedWhole(u, v) : this.byItself(this.wholeAt(u, v)), turned = turning(a, b);
+    return [mul(turned(ring, mixed), wide), turned(mixed, along)];
+  }
+  private byItself(w: Whole): Whole & { by: readonly [Vec3, Vec3] } { return { ...w, by: [w.a, w.b] }; }
+
+  /** `wholeAt` of the changed shape. `by`: the directions its forms are for, which beside a pole are those of a place close by. */
+  private changedWhole(u: number, v: number): Whole & { by: readonly [Vec3, Vec3] } {
+    const { change, plain } = this.shape.changed!, { first: { point, a, b }, wide, same } = this.firstAt(u, v, change);
+    if (same) return this.byItself(plain.shape.changed ? plain.changedWhole(u, v) : plain.wholeAt(u, v));
     // At a pole there is no going around it, so its curvature is that of a place close by.
-    return { point, normal: unit(cross(a, b)), du: mul(a, wide), dv: b, curvature: curvature(u, Math.min(1 - NEAR_POLE, Math.max(NEAR_POLE, v))) };
+    const small = STEP * Math.min(featureOf(change), this.shape.route.length / 10, len(a) * TAU), y = Math.min(1 - NEAR_POLE, Math.max(NEAR_POLE, v));
+    const { first: f, wide: w } = this.firstAt(u, y, change), n = unit(cross(f.a, f.b)), hu = Math.min(1e-3, small / (len(f.a) * w)), hv = Math.min(NEAR_POLE / 2, small / len(f.b)), at = (p: number, q: number) => { const g = this.firstAt(p - Math.floor(p), q, change); return { a: mul(g.first.a, g.wide), b: g.first.b }; };
+    const right = at(u + hu, y), left = at(u - hu, y), up = at(u, y + hv), down = at(u, y - hv), by = (p: Vec3, q: Vec3, h: number): number => dot(sub(p, q), n) / (2 * h);
+    return { point, normal: unit(cross(a, b)), a, b, wide, forms: [by(right.a, left.a, hu) / (w * w), by(up.a, down.a, hv) / w, by(up.b, down.b, hv)], by: [f.a, f.b] };
+  }
+  private changedAt(u: number, v: number): SurfacePoint {
+    const { point, normal, a, b, wide, forms, by } = this.changedWhole(u, v);
+    return { point, normal, du: mul(a, wide), dv: b, curvature: principal(...by, ...forms) };
   }
 
   /** The same shape with a change on top. Its addresses stay what they are. */
   changedBy(change: Change): Made {
-    const carrier = new SweepCarrier({ ...this.shape, compiled: undefined, changed: { change, plain: this, centres: pivots(change.moves, (t) => this.axisAt(t)) } }), faults = carrier.changeFaults();
+    const carrier = new SweepCarrier({ ...this.shape, compiled: undefined, tables: true, changed: { change, plain: this, centres: pivots(change.moves, (t) => this.axisAt(t)) } }), faults = carrier.changeFaults();
     return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };
   }
 
@@ -295,15 +341,16 @@ export class SweepCarrier implements Carrier {
       };
     };
     const kept = (list: readonly number[]): number[] => list.filter((v) => v > from).map(back);
-    return new SweepCarrier({ ...this.shape, compiled: undefined, outline: later, breaks: [0, end, ...kept(breaks), 1], stations: [...Array.from({ length: 9 }, (_, i) => (end * i) / 8), ...kept(stations), 1], ...(changed ? { changed: { ...changed, plain: changed.plain.startingAt(from) } } : {}) });
+    return new SweepCarrier({ ...this.shape, compiled: undefined, tables: true, outline: later, breaks: [0, end, ...kept(breaks), 1], stations: [...Array.from({ length: 9 }, (_, i) => (end * i) / 8), ...kept(stations), 1], ...(changed ? { changed: { ...changed, plain: changed.plain.startingAt(from) } } : {}) });
   }
 
   /** Places where moving the surface has folded it. The refusal names the effect without which most would be left there. */
   private changeFaults(): Issue[] {
     const { change } = this.shape.changed!, [around, along] = this.charts[0].restSize, small = featureOf(change), many = (extent: number, least: number): number => Math.min(400, Math.max(least, Math.ceil((8 * extent) / small)));
     const rows = [...new Set([...between([0, 1], many(along, 64)), ...this.shape.stations])], columns = many(around, 24);
+    const { compiled } = this, left = (x: number, y: number): number => (compiled ? compiled.whole(x, y) : this.firstAt(x, y, change)).kept;
     let least = Infinity, u = 0, v = 0;
-    for (const y of rows) for (let i = 0; i < columns; i++) { const { kept } = this.firstAt(i / columns, y, change); if (kept < least) { least = kept; u = i / columns; v = y; } }
+    for (const y of rows) for (let i = 0; i < columns; i++) { const kept = left(i / columns, y); if (kept < least) { least = kept; u = i / columns; v = y; } }
     if (least >= LEAST_LEFT) return [];
     return [blame({
       code: 'surface-fold', parts: [this.part], at: this.firstAt(u, v, change).first.point, observed: least, limit: LEAST_LEFT, unit: 'ratio',
