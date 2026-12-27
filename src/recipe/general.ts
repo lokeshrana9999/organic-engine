@@ -5,6 +5,7 @@ import { Route } from '../math/curve.ts';
 import { DEG, combine, cross, leastAligned, mad, reject, sub, unit } from '../math/vec.ts';
 import { effectsOf, reliefsOf, writtenEffects, writtenReliefs } from './effects.ts';
 import { heading, type Frame } from './place.ts';
+import { wholeNetworks, writtenNetworks } from '../networks/spec.ts';
 import { inWhole } from './surface.ts';
 import { LENGTH, type Filled, type PartSpec } from './types.ts';
 
@@ -194,7 +195,7 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
  */
 export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, hidden }: Filling, rest: RestShape): PartSpec {
   const way = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, v) : v), place = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, sub(v, frame.origin)) : v);
-  const all = { ...writtenEffects(spec.effects ?? []), ...writtenReliefs(reliefsOf(p.f.effects).map((e) => inWhole(e, rest, hidden))) }, effects = Object.keys(all).length ? { effects: all } : {}, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
+  const all = { ...writtenEffects(spec.effects ?? []), ...writtenReliefs(reliefsOf(p.f.effects).map((e) => inWhole(e, rest, hidden))) }, nets = writtenNetworks(wholeNetworks(p.f.networks, hidden)), effects = { ...(Object.keys(all).length ? { effects: all } : {}), ...(Object.keys(nets).length ? { networks: nets } : {}) }, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
     points: points.map(place), seam: way(up ?? leastAligned(new Route(points).at(0).tangent)), ...(facing ? { base: { facing: way(facing) } } : {}),
   });
   const own = type === 'sheet' ? {

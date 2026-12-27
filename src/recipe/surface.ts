@@ -2,6 +2,7 @@
 import type { Carrier, DetailLayer, RestShape } from '../contract/types.ts';
 import { IssueError, SOFT } from '../carriers/index.ts';
 import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
+import { makeNetwork, wholeNetworks, type Network } from '../networks/index.ts';
 import { COUNT, REPEATS, type Pattern, type Relief } from './effects.ts';
 
 /** How much of a part's length its parent hides, as a share of the whole length. Everything written along it counts from there. */
@@ -9,15 +10,15 @@ export type Hidden = number;
 
 const directionOf = ({ make, direction }: Pattern): number => direction ?? REPEATS[make];
 /** Whether a pattern is the same all the way around, so that it can run over the ends of a closed shape. */
-const level = ({ make, ...p }: Pattern): boolean => make === 'even' || (make !== 'bumps' && make !== 'noise' && directionOf({ make, ...p }) % 180 === 0);
+const level = ({ make, ...p }: Pattern): boolean => make === 'even' || make === 'network' || (make !== 'bumps' && make !== 'noise' && directionOf({ make, ...p }) % 180 === 0);
 
 /** An effect of a part whose start lies inside its parent, in shares of the whole length. Written like this on that length it raises the same relief. */
 export function inWhole(e: Relief, on: RestShape, hidden: Hidden): Relief {
   const { field, where } = e, seen = 1 - hidden, at = (x: number): number => (x === 1 ? 1 : hidden + x * seen), { make } = field, direction = directionOf(field), c = Math.cos((direction * Math.PI) / 180);
-  if (make === 'even' && !hidden) return e;
+  if ((make === 'even' || make === 'network') && !hidden) return e;
   // Counts go by the length that shows, and crests by where that starts.
   const spacing = field.spacing ?? reach({ ...on, length: on.length * seen }, direction) / (field.count ?? COUNT), round = 360 * (make === 'bumps' ? Math.SQRT2 : 1), phase = ((field.phase ?? 0) - (360 * c * hidden * on.length) / spacing) % round;
-  const { count: _, ...rest } = field, own: Pattern = make === 'even' ? field : { ...rest, direction, spacing, ...(make === 'noise' ? {} : { phase }) };
+  const { count: _, ...rest } = field, own: Pattern = make === 'even' || make === 'network' ? field : { ...rest, direction, spacing, ...(make === 'noise' ? {} : { phase }) };
   if (!hidden) return { ...e, field: own };
   const [a, b] = where.along ?? [0, 1], ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends), asked = where.soft ?? Math.min(SOFT, room);
   const soft = Array.isArray(asked) ? [asked[0] * seen, asked[1] * seen] as const : (asked as number) * seen;
@@ -27,9 +28,10 @@ export function inWhole(e: Relief, on: RestShape, hidden: Hidden): Relief {
   };
 }
 
-function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, stretch: long }: Pattern, seed: number, name: string): Field {
+function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, stretch: long, of }: Pattern, seed: number, name: string, networks: (name: string) => Network): Field {
   switch (make) {
     case 'even': return constant(1);
+    case 'network': return networks(of!).field;
     case 'waves': return wave(on, { spacing, direction, phase });
     // Where two sets of lines cross. Neither may become rings on a slim shape, or nothing would cross.
     case 'bumps': return product(...[-45, 45].map((turned) => ridges(on, { spacing, direction: direction! + turned, phase: phase * Math.SQRT1_2, share: share ?? 0.9, least: 1 })));
@@ -59,12 +61,16 @@ function placeOf(on: RestShape, { field, where, profile: rows }: Relief): Field 
 }
 
 /** Everything the relief effects of a part raise on it, as one layer, or nothing when it has none. `rest` is the shape it is described on. */
-export function layerOfEffects(rest: RestShape, effects: readonly Relief[], { seed, hidden = 0, off = [] }: { seed: number; hidden?: Hidden; /** Further regions that keep it off places such as joins, on a carrier. */ off?: readonly Field[] }, on?: Carrier): DetailLayer | undefined {
+export function layerOfEffects(rest: RestShape, effects: readonly Relief[], { seed, hidden = 0, off = [], networks }: { seed: number; /** The networks of the part, as its recipe has them. */ networks?: Readonly<Record<string, unknown>>; hidden?: Hidden; /** Further regions that keep it off places such as joins, on a carrier. */ off?: readonly Field[] }, on?: Carrier): DetailLayer | undefined {
   if (!effects.length) return undefined;
+  const written = wholeNetworks(networks, hidden), made = new Map<string, Network>(), network = (name: string): Network => {
+    if (!made.has(name)) made.set(name, makeNetwork(rest, name, written[name], seed, on));
+    return made.get(name)!;
+  };
   const all = effects.map((given) => {
     try {
-      const e = inWhole(given, rest, hidden), pattern = strength(patternOf(rest, e.field, seed, `${rest.part}/${e.name}`), e.amount), place = placeOf(rest, e);
-      return { name: e.name, mode: e.mode, face: e.where.face, pattern, place, alone: product(pattern, place) };
+      const e = inWhole(given, rest, hidden), pattern = strength(patternOf(rest, e.field, seed, `${rest.part}/${e.name}`, network), e.amount), place = placeOf(rest, e);
+      return { name: e.name, mode: e.mode, of: e.field.make === 'network' ? network(e.field.of!) : undefined, face: e.where.face, pattern, place, alone: product(pattern, place) };
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;
       throw new IssueError({ ...error.issue, message: `Effect '${given.name}': ${error.issue.message}` });
@@ -74,8 +80,13 @@ export function layerOfEffects(rest: RestShape, effects: readonly Relief[], { se
   for (const { mode, pattern, place, alone } of all) field = mode === 'add' ? sum(field, alone) : replace(field, mode === 'larger' ? larger(field, pattern) : pattern, place);
   const height = (f: Field) => (chart: string, u: number, v: number) => { const [h, hu, hv] = f.at(spot(chart, u, v)); return { h, slope: [hu, hv] as [number, number] }; };
   const whole = off.length ? product(field, ...off) : field;
-  const spot = (chart: string, u: number, v: number) => (on ? spotOn(on, chart, u, v) : { chart, rest: rest.at(chart, u, v), get surface(): never { throw new Error('A shape at rest has no surface.'); } });
+  const spot = (chart: string, u: number, v: number) => (on ? spotOn(on, chart, u, v) : { chart, u, v, rest: rest.at(chart, u, v), get surface(): never { throw new Error('A shape at rest has no surface.'); } });
+  const drawn = all.filter((e) => e.of?.edges && e.of.strands.length), slim = drawn.map(({ of }) => ({ ...of!.narrowest!, name: `${of!.name}.${of!.narrowest!.name}`, edges: of!.edges })).sort((a, b) => a.width / a.edges - b.width / b.edges)[0];
   return {
+    ...(drawn.length ? { finer: {
+      narrowest: slim, probe: slim.width,
+      edgeAt: (chart: string, u: number, v: number) => { const at = spot(chart, u, v); return drawn.reduce((least, e) => { const edge = e.of!.edgeAt(at); return edge < least && e.place.at(at)[0] > 0 && off.every((f) => f.at(at)[0] > 0) ? edge : least; }, Infinity); },
+    } } : {}),
     id: `${rest.part}:effects`, part: rest.part, wavelength: Math.min(...all.map((e) => e.pattern.feature)),
     height: height(whole), ...(off.length ? { asked: height(field) } : {}),
     // What lies on one face raises nothing on the other, nor on the rim. A hair more, as rounding may carry a mix past its parts.

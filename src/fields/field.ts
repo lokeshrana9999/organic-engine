@@ -9,6 +9,8 @@ import { plus, scaled, times } from '../math/jet.ts';
 /** One address, with what a field may ask about it. Each is worked out when first asked for. */
 export interface Spot {
   readonly chart: string;
+  readonly u: number;
+  readonly v: number;
   readonly rest: RestPoint;
   readonly surface: SurfacePoint;
 }
@@ -31,7 +33,7 @@ export const restOf = (carrier: Carrier): RestShape =>
 
 export function spotOn(carrier: Carrier, chart: string, u: number, v: number): Spot {
   let rest: RestPoint | undefined, surface: SurfacePoint | undefined;
-  return { chart, get rest() { return rest ??= restOf(carrier).at(chart, u, v); }, get surface() { return surface ??= carrier.evaluate(chart, u, v); } };
+  return { chart, u, v, get rest() { return rest ??= restOf(carrier).at(chart, u, v); }, get surface() { return surface ??= carrier.evaluate(chart, u, v); } };
 }
 
 /** For settings that no field or region can have. */

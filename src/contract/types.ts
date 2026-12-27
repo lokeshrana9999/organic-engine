@@ -149,6 +149,8 @@ export interface DetailLayer {
   most?(chart: string, u: number, v: number): string;
   /** The same height before anything keeps it off places such as joins. */
   asked?(chart: string, u: number, v: number): { h: number };
+  /** Lines or stamps that want a finer mesh than the rest: the edge length wanted at an address (Infinity for any), how far apart to look for them, mm, and the narrowest of them. */
+  finer?: { edgeAt(chart: string, u: number, v: number): number; probe: number; narrowest: { name: string; width: number; edges: number } };
 }
 
 // ---------------------------------------------------------------- contact
