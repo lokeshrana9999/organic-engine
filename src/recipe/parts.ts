@@ -61,7 +61,7 @@ export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRe
 /** Kinds that touch nothing but what they grow on, so relief on them changes nothing but their surface. */
 const plainTypes: readonly string[] = ['sheet', 'tube', 'solid', 'stem', 'body', 'leaf'];
 /** The highest that the relief effects of a part can stand out, mm. */
-const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'bumps' ? Math.abs(e.amount) : 0), 0);
+const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'noise' ? Math.abs(e.amount) : 0), 0);
 
 function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number): ShapeResult {
   const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);

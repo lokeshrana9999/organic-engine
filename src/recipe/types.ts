@@ -75,7 +75,7 @@ const relief = (values: readonly string[], sided = false): Field => ({
     is: 'group', help: 'One layer.', fields: {
       pattern: { is: 'choice', values, help: 'What it looks like.' },
       height: n('Height, mm; below 0 it is sunk in.', -5, 5, undefined, 'mm'),
-      count: n('How many: ribs around, rings along, side lines per side for veins, or bumps per 100 mm.', 1, 200, 8, 'count', true),
+      count: n(`How many: ${sided ? 'side lines per side for veins' : 'ribs around, rings along'}, or bumps per 100 mm.`, 1, 200, 8, 'count', true),
       ...(sided ? { side: { is: 'choice', values: ['lower', 'upper', 'both', 'back', 'front'], fallback: 'lower', help: 'Face it is on: lower is the back, upper the front.' } as Field } : {}),
     },
   },

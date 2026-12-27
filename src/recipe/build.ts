@@ -393,5 +393,5 @@ function crowded(recipe: FilledRecipe, joints: ReadonlyMap<string, Joint>, name:
 /** Parts that hang in the air: joined to nothing and declared to touch nothing. */
 function apart(recipe: FilledRecipe, contacts: readonly { a: string; b: string }[]): Issue[] {
   const free = recipe.parts.filter((p) => !p.on && !contacts.some((c) => c.a === p.name || c.b === p.name));
-  return free.slice(1).map((p) => ({ code: 'stands-alone', message: `'${p.name}' is not attached to anything.`, parts: [p.name], hint: "Give it 'on' if it should grow out of another part." }));
+  return free.slice(1).map((p) => ({ code: 'stands-alone', message: `'${p.name}' is not attached to anything.`, parts: [p.name], hint: "Separate objects are fine. Give it 'on' if it should grow out of another part." }));
 }

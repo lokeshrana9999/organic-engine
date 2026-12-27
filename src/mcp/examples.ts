@@ -15,7 +15,7 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     tool: 'apply_edit', note: 'Patterns on three general parts: a jar with rings and a band of slanting ribs, a handle with streaks on its outer side, and a strip with ribs on one half of its back.',
     ops: [
       { op: 'add', part: 'jar', spec: { type: 'solid', length: 90, sections: [{ at: 0.15, width: 40, height: 40 }, { at: 0.45, width: 62, height: 62 }, { at: 0.85, width: 30, height: 30 }], effects: { rings: { do: 'relief', amount: 0.8, field: { make: 'rings', count: 24 }, where: { along: [0.15, 0.4] } }, slant: { do: 'relief', amount: -0.7, field: { make: 'ribs', count: 28, direction: 60 }, where: { along: [0.5, 0.75] } } } } },
-      { op: 'add', part: 'handle', spec: { type: 'tube', base: { position: [55, 0, 20] }, length: 70, radius: 5, effects: { arch: { do: 'bend', amount: -120 }, bark: { do: 'relief', amount: 0.5, field: { make: 'bumps', spacing: 4, stretch: 5 }, where: { along: [0.2, 0.8], around: [90, 270] } } } } },
+      { op: 'add', part: 'handle', spec: { type: 'tube', base: { position: [55, 0, 20] }, length: 70, radius: 5, effects: { arch: { do: 'bend', amount: -120 }, bark: { do: 'relief', amount: 0.5, field: { make: 'noise', spacing: 4, stretch: 5 }, where: { along: [0.2, 0.8], around: [90, 270] } } } } },
       { op: 'add', part: 'strip', spec: { type: 'sheet', base: { position: [0, 60, 0] }, length: 90, thickness: 1.4, width: [[0.05, 22], [0.95, 22]], effects: { ribs: { do: 'relief', amount: 0.4, field: { make: 'ribs', count: 8 }, where: { face: 'back', side: 'left' } } } } },
       { op: 'set', path: 'detail.vertices', value: 40000 },
     ],

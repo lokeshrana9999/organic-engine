@@ -25,7 +25,7 @@ const PARTS: Record<string, Record<string, unknown>> = {
   sheet: { a: RIBBON }, tube: { a: PIPE }, solid: { a: CUSHION }, stem: { a: { type: 'stem', length: 80, radius: 5 } }, body: { a: { type: 'body', sections: [{ at: 0.5, width: 24, height: 20 }] } },
   leaf: { post: POST, a: { type: 'leaf', on, length: 50, width: 24 } }, 'resting-leaf': { post: POST, a: { type: 'resting-leaf', on } },
 };
-const MAKES = ['even', 'ribs', 'rings', 'waves', 'bumps'];
+const MAKES = ['even', 'ribs', 'rings', 'waves', 'bumps', 'noise'];
 for (const [type, parts] of Object.entries(PARTS)) test(`every pattern works on a ${type}`, () => {
   // On the thin ones both faces are sunk where the pattern goes below 0, so it has to be shallower there.
   for (const make of MAKES) judged(recipe({ ...parts, a: { ...parts.a as object, effects: { x: raise({ field: { make }, ...(make === 'even' ? { where: { along: [0.3, 0.7] } } : {}) }, type.includes('leaf') ? 0.15 : 0.3) } } }));
@@ -40,7 +40,7 @@ test('every pattern works on the petals of a flower, which get room for it', () 
 test('a ribbon with ribs on one half of its back, a pipe with streaks in one stretch and a cushion with rings', () => {
   const b = judged(recipe({
     a: { ...RIBBON, effects: { ribs: raise({ field: { make: 'ribs', count: 12 }, where: { face: 'back', side: 'left' } }) } },
-    pipe: { ...PIPE, base: { position: [50, 0, 0] }, effects: { bark: raise({ field: { make: 'bumps', spacing: 4, stretch: 4 }, where: { along: [0.3, 0.7] } }, 0.6) } },
+    pipe: { ...PIPE, base: { position: [50, 0, 0] }, effects: { bark: raise({ field: { make: 'noise', spacing: 4, stretch: 4 }, where: { along: [0.3, 0.7] } }, 0.6) } },
     cushion: { ...CUSHION, base: { position: [0, 60, 0] }, effects: { rings: raise({ field: { make: 'rings', count: 12 } }, 0.6) } },
   }, { detail: { vertices: 40_000 } })), h = layer(b).height, most = (chart: string, u: number): number => Math.max(...Array.from({ length: 41 }, (_, i) => Math.abs(h(chart, u + i / 100, 0.5).h)));
   assert.ok(most('back', 0.05) > 0.29);

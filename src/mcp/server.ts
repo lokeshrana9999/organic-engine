@@ -119,7 +119,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   };
 
   server.registerTool('apply_edit', {
-    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, copy, contact (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part's exact shape moved at most, and the checker's verdict. Unmoved parts keep their shape to 1e-6 mm but may get other triangles, because all parts share the vertex count; set detail.edge instead to keep them.",
+    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, copy, contact (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part's exact shape moved at most, relief left out, and the checker's verdict. Unmoved parts keep their shape to 1e-6 mm but may get other triangles, because all parts share the vertex count; set detail.edge instead to keep them.",
     inputSchema: z.object({ ...editing, ops: z.array(op).min(1).max(200) }),
   }, ({ asset: at, baseRevision: base, ops, ...rest }) => answer(() => edit(at, { base, ops: ops as Op[], ...rest })));
 

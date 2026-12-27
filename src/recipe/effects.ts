@@ -18,11 +18,12 @@ const MAKES = {
   ribs: { takes: ['count', 'spacing', 'direction', 'phase', 'share'], help: 'ribs: raised lines that run along the length' },
   rings: { takes: ['count', 'spacing', 'direction', 'phase', 'share'], help: 'rings: raised lines that run across or around' },
   waves: { takes: ['count', 'spacing', 'direction', 'phase'], help: 'waves: up and down evenly, half above and half below the surface' },
-  bumps: { takes: ['count', 'spacing', 'direction', 'stretch'], help: 'bumps: seeded, irregular, above and below the surface; with `stretch` they become streaks' },
+  bumps: { takes: ['count', 'spacing', 'direction', 'phase', 'share'], help: 'bumps: separate round bumps in staggered rows' },
+  noise: { takes: ['count', 'spacing', 'direction', 'stretch'], help: 'noise: seeded, irregular and wrinkled, above and below the surface; with `stretch` it becomes streaks, as in bark or hair' },
 } as const satisfies Record<string, { takes: readonly string[]; help: string }>;
 export type Make = keyof typeof MAKES;
 /** Which way a pattern repeats, degrees, when the recipe does not say. */
-export const REPEATS: Record<Make, number> = { even: 0, ribs: 90, rings: 0, waves: 0, bumps: 0 };
+export const REPEATS: Record<Make, number> = { even: 0, ribs: 90, rings: 0, waves: 0, bumps: 0, noise: 0 };
 export const COUNT = 8;
 
 const optional = (help: string, min: number, max: number, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field => ({ is: 'number', help, min, max, optional: true, ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
@@ -32,11 +33,11 @@ const FIELD: Field = {
   is: 'group', optional: true, help: 'Only for relief: its pattern. Left out: even.', fields: {
     make: { is: 'choice', values: Object.keys(MAKES), help: `${Object.values(MAKES).map((m) => m.help).join('; ')}.` },
     count: optional(`How many over the whole extent the way it repeats: around or across the widest place for ribs, along the length for the others. Around a closed shape it is rounded to a whole number. Left out, without \`spacing\`: ${COUNT}.`, 0.1, 2000),
-    spacing: optional('Or the distance from one to the next, mm. For bumps about that, across the way they are stretched.', 0.01, 5000, 'mm'),
-    direction: optional('The way it repeats: 0 along the length, 90 across or around it, anything between slanting. Bumps are stretched that way. Left out: 90 for ribs, 0 for the others.', -360, 360, 'deg'),
+    spacing: optional('Or the distance from one to the next, mm. For noise about that, across the way it is stretched.', 0.01, 5000, 'mm'),
+    direction: optional('The way it repeats: 0 along the length, 90 across or around it, anything between slanting. Noise is stretched that way. Left out: 90 for ribs, 0 for the others.', -360, 360, 'deg'),
     phase: optional('Shifts the pattern the way it repeats: 360 is one whole step. At 0 a crest lies on the middle line or the front, and rings start with half a step.', -3600, 3600, 'deg'),
-    share: optional('For ribs and rings: how much of the spacing each line takes up at its foot. Left out: 0.5.', 0.02, 1, 'ratio'),
-    stretch: optional('For bumps: how many times longer than wide. Left out: 1.', 0.05, 100, 'ratio'),
+    share: optional('For ribs, rings and bumps: how much of the spacing each takes up at its foot. Left out: 0.5, for bumps 0.9.', 0.02, 1, 'ratio'),
+    stretch: optional('For noise: how many times longer than wide. Left out: 1.', 0.05, 100, 'ratio'),
   },
 };
 

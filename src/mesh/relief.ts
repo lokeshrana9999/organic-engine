@@ -129,7 +129,7 @@ export function sunkThrough(mesh: Mesh, layers: readonly DetailLayer[], carrier:
   const { u, v, at, thick, left } = worst, name = layers.find((l) => l.most)?.most!('front', u, v);
   return {
     code: 'relief-through', parts: [carrier.part], at, observed: Math.max(0, left) * thick, limit: LEFT * thick, unit: 'mm',
-    message: `Relief sunk into the two faces of '${carrier.part}' leaves ${left > 0 ? `only ${(left * thick).toFixed(3)} mm` : 'nothing'} of its ${thick.toFixed(3)} mm at (${u.toFixed(3)}, ${v.toFixed(3)}).${name ? ` Effect '${name}' is there.` : ''}`,
+    message: `Relief sunk into the two faces of '${carrier.part}' has ${left > 0 ? `only ${(left * thick).toFixed(3)} mm` : 'nothing'} left of its ${thick.toFixed(3)} mm at (${u.toFixed(3)}, ${v.toFixed(3)}).${name ? ` Effect '${name}' is there.` : ''}`,
     hint: `Make the sheet thicker, or lower the amount${name ? ` of '${name}'` : ''}, or keep it on one face with where.face.`,
   };
 }

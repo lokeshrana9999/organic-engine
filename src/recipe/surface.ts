@@ -9,7 +9,7 @@ export type Hidden = number;
 
 const directionOf = ({ make, direction }: Pattern): number => direction ?? REPEATS[make];
 /** Whether a pattern is the same all the way around, so that it can run over the ends of a closed shape. */
-const level = ({ make, ...p }: Pattern): boolean => make === 'even' || (make !== 'bumps' && directionOf({ make, ...p }) % 180 === 0);
+const level = ({ make, ...p }: Pattern): boolean => make === 'even' || (make !== 'bumps' && make !== 'noise' && directionOf({ make, ...p }) % 180 === 0);
 
 /** An effect of a part whose start lies inside its parent, in shares of the whole length. Written like this on that length it raises the same relief. */
 export function inWhole(e: Relief, on: RestShape, hidden: Hidden): Relief {
@@ -17,7 +17,7 @@ export function inWhole(e: Relief, on: RestShape, hidden: Hidden): Relief {
   if (make === 'even' && !hidden) return e;
   // Counts go by the length that shows, and crests by where that starts.
   const spacing = field.spacing ?? reach({ ...on, length: on.length * seen }, direction) / (field.count ?? COUNT), phase = (field.phase ?? 0) - (360 * c * hidden * on.length) / spacing;
-  const { count: _, ...rest } = field, own: Pattern = make === 'even' ? field : { ...rest, direction, spacing, ...(make === 'bumps' ? {} : { phase }) };
+  const { count: _, ...rest } = field, own: Pattern = make === 'even' ? field : { ...rest, direction, spacing, ...(make === 'noise' ? {} : { phase }) };
   if (!hidden) return { ...e, field: own };
   const [a, b] = where.along ?? [0, 1], ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends), asked = where.soft ?? Math.min(SOFT, room);
   const soft = Array.isArray(asked) ? [asked[0] * seen, asked[1] * seen] as const : (asked as number) * seen;
@@ -31,7 +31,9 @@ function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, 
   switch (make) {
     case 'even': return constant(1);
     case 'waves': return wave(on, { spacing, direction, phase });
-    case 'bumps': return noise(on, { seed, name, spacing: spacing!, stretch: long, direction });
+    // Where two sets of lines cross.
+    case 'bumps': return product(...[-45, 45].map((turned) => ridges(on, { spacing, direction: direction! + turned, phase: phase * Math.SQRT1_2, share: share ?? 0.9 })));
+    case 'noise': return noise(on, { seed, name, spacing: spacing!, stretch: long, direction });
     default: return ridges(on, { spacing, direction, phase: phase + (make === 'rings' ? 180 : 0), share });
   }
 }
