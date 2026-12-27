@@ -53,5 +53,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P17 | Join | A limb near the rounded end of a body (at 0.78 of a body whose last section is at 0.8) was refused after 48 s; at 0.72 it is valid | Refusal |
 | P18 | Clips | A clip's kept film does not carry the engine's version, so after an engine update that changes meshes an old film may play on a new mesh | Delete the asset's `cache` folder after an update |
 | P19 | Compiled library | It hands over to TypeScript when a strip folds, but not if it stops with an internal fault. None was seen | The build ends with an error and nothing is marked valid |
+| P20 | Fields | A field that depends on the turn has no single value at the pole of a rounded tube end, where all turns meet. Nothing refuses relief that doesn't fade out before the pole | Fade it out with a band along the length |
+| P21 | Fields | Around a closed tube, noise and waves are fitted to a whole number of cells, so their spacing there is near the asked one, not equal to it | None needed for look; measure if a spacing has to be exact |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
