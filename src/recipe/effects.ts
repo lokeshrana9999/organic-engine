@@ -4,7 +4,7 @@ import type { Field, Fields } from './schema.ts';
 
 const TURN_WORDS: Record<Turn, string> = {
   bend: 'bend turns it along its length towards its front', sway: 'sway turns it along its length sideways', twist: 'twist turns it about its own middle line',
-  cup: 'cup turns up both sides evenly from the middle line', curl: 'curl gathers a turn at the edges',
+  cup: 'cup turns up the sides evenly from the middle line, or one of them', curl: 'curl gathers a turn at the edges, or at one',
 };
 /** How far one effect may turn a shape, degrees. The shapes themselves hold each kind to its own limit. */
 const MOST = 1080;
@@ -14,7 +14,7 @@ export function effectsField(ways: readonly Turn[]): Field {
   const across = ways.some((w) => w === 'cup' || w === 'curl');
   const where: Fields = {
     along: { is: 'list', optional: true, least: 2, most: 2, help: 'Stretch of the length, [from, to] in shares of the middle line. Left out: all of it.', of: { is: 'number', help: 'Place.', min: 0, max: 1 } },
-    ...(across ? { side: { is: 'choice', values: ['both', 'left', 'right'], fallback: 'both', help: 'For a curl: the edge it is on.' } as Field } : {}),
+    ...(across ? { side: { is: 'choice', values: ['both', 'left', 'right'], fallback: 'both', help: 'For a cup or a curl: the side it is on.' } as Field } : {}),
     soft: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: `Share of the length over which it fades in and out at the ends of its stretch. The ends of the part itself don't fade. Left out: ${SOFT}, or what fits.` },
     softEnd: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: 'The same for the far end alone, which otherwise fades like the near one. Give `soft` as well.' },
   };
