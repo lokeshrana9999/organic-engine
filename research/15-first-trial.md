@@ -4,7 +4,7 @@
 
 A valid revision was reached for all six. None of the six does yet what the document asks of it. The engine finds collisions well. It has no words for a seal, for contact that must be there, for soft material or for a stored length, and nine answers of its tools are wrong.
 
-- Operations as sent, with the answers: `demos/first-trial/*.json`. `node tools/replay.ts demos/first-trial/duct.json FOLDER` sends them again and compares status, verdict and codes. `lab` and `lab2` hold side experiments for the pouch and the gasket, `budgen` the bud made of general parts.
+- Operations as sent, with the answers: `demos/first-trial/*.json`. `node tools/replay.ts demos/first-trial/duct.json FOLDER` sends them again and compares status, verdict and codes. `lab` and `lab2` hold side experiments for the pouch and the gasket, `budgen` the bud made of general parts. Small projects that only narrowed a fault down (`lab3`, `probe`, `mini`, `m3` to `m5`) are not recorded; what they showed is in the notes and in `test/kit/failing/`.
 - Notes with every number, code and revision: `demos/first-trial/notes-*.md`.
 - What goes wrong, cut down to the least recipe: `test/kit/failing/`.
 
@@ -57,7 +57,7 @@ The nearest to done. Waits for #37, #50, #61 and #78 (#68).
 
 | Request | Today | Waits for |
 |---|---|---|
-| Bend, taper, flatten, turn | Valid. The outside is within 0.03 mm of the perimeter asked for, between stations too | |
+| Bend, taper, flatten, turn | Valid. The outside is within 0.03 mm of the perimeter asked for at five places; between them it runs smoothly | |
 | Passage of 40, 55, 35, 60, 40 mm | Only the outside can be asked for. With the wall added by hand and short level ends: 39.99, 54.99, 35.00, 59.99, 39.99 | #37 |
 | Change one sector, keep the perimeter | The perimeter stays, but the other three sides shrink by 13% | #37 |
 | A wall that differs from side to side | Refused (`not-a-number`). Relief on one side does it | #37 |

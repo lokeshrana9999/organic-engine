@@ -3,6 +3,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { cpus, totalmem } from 'node:os';
+import { stripVTControlCharacters } from 'node:util';
 import { checkerVersion } from '../../src/check/version.ts';
 
 export interface Run {
@@ -26,6 +27,7 @@ export const record = (given: Pick<Run, 'command' | 'exit' | 'ms'> & Partial<Run
 
 /** Counts in what Node's test runner prints, in either of its two forms. */
 export function countsIn(text: string): Run['tests'] {
+  text = stripVTControlCharacters(text);
   const last = (what: string): number | undefined => { const all = [...text.matchAll(new RegExp(`^(?:#|ℹ) ${what} (\\d+)\\r?$`, 'gm'))]; return all.length ? Number(all.at(-1)![1]) : undefined; };
   const run = last('tests');
   return run === undefined ? null : { run, failed: (last('fail') ?? 0) + (last('cancelled') ?? 0), skipped: (last('skipped') ?? 0) + (last('todo') ?? 0) };
@@ -51,17 +53,19 @@ if (import.meta.main) {
   if (split < 0 || !command.length) throw new Error('Use: node test/kit/record.ts [--to FILE] [--revision ID] -- COMMAND ...');
   // Taken before the run, which may take long.
   const before = record({ command: command.join(' '), exit: 0, ms: { whole: 0, solve: null, build: null, check: null } }), start = performance.now();
-  const child = spawn(command[0], command.slice(1), { stdio: ['inherit', 'pipe', 'pipe'], shell: process.platform === 'win32' });
-  let text = '', peak = 0;
+  // On Windows npm is a script, which only a shell can start; the shell splits at spaces that are not in quotes.
+  const script = process.platform === 'win32' && /^(npm|npx)(\.cmd)?$/.test(command[0]), rest = command.slice(1), child = spawn(command[0], script ? rest.map((a) => `"${a.replaceAll('"', '""')}"`) : rest, { stdio: ['inherit', 'pipe', 'pipe'], shell: script });
+  let missing = false, text = '', peak = 0;
   for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]] as const) from.on('data', (d: Buffer) => { text += d.toString(); to.write(d); });
   const timer = setInterval(() => { peak = Math.max(peak, peakOf(child.pid!)); }, 200);
-  child.on('error', (error) => { console.error(error.message); process.exitCode = 127; });
-  child.on('close', (code) => {
+  child.on('error', (error) => { console.error(error.message); missing = true; });
+  child.on('close', (ended) => {
+    const code = missing ? 127 : ended ?? 1;
     clearInterval(timer);
-    const line = JSON.stringify({ ...before, exit: code ?? 1, tests: countsIn(text), revision: option('--revision') ?? null, failedAbilities: abilitiesIn(text), peakMb: peak ? Math.round(peak) : null, ms: { ...before.ms, whole: Math.round(performance.now() - start) } });
+    const line = JSON.stringify({ ...before, exit: code, tests: countsIn(text), revision: option('--revision') ?? null, failedAbilities: abilitiesIn(text), peakMb: peak ? Math.round(peak) : null, ms: { ...before.ms, whole: Math.round(performance.now() - start) } });
     const file = option('--to');
     if (file) appendFileSync(file, `${line}\n`);
     console.log(line);
-    process.exitCode = code ?? 1;
+    process.exitCode = code;
   });
 }

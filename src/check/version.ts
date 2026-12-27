@@ -2,7 +2,7 @@
 // folder, all they import from the vendored inspection code, and the pass marks. A verdict of another version is out of date.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { MARKS } from '../contract/types.ts';
+import { MARKS, MAX_COORDINATE_MM, NO_CHART } from '../contract/types.ts';
 
 const HERE = new URL('./', import.meta.url), ROOT = new URL('../../', HERE);
 /** Reads a file of the checker. Tests give another one to see that a change is noticed. */
@@ -18,7 +18,7 @@ export function versionFiles(reader: Reader = read): string[] {
     seen.add(file);
     for (const [, name] of reader(new URL(file)).matchAll(/\b(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
       const to = new URL(name, file).href;
-      // The contract is mostly words about other things; what a verdict takes from it are the marks.
+      // The contract is mostly words about other things; what a verdict takes from it are its few numbers, see `marks` below.
       if (to.startsWith(new URL('vendor/', ROOT).href)) queue.push(to);
     }
   }
@@ -26,7 +26,7 @@ export function versionFiles(reader: Reader = read): string[] {
 }
 
 /** Twelve letters and digits. The same on every system: the ends of lines are not counted. */
-export function checkerVersion(reader: Reader = read, marks: object = MARKS): string {
+export function checkerVersion(reader: Reader = read, marks: object = { ...MARKS, MAX_COORDINATE_MM, NO_CHART }): string {
   const hash = createHash('sha256').update(JSON.stringify(marks));
   for (const file of versionFiles(reader)) hash.update(`\n${file}\n`).update(reader(new URL(file, ROOT)).replaceAll('\r\n', '\n'));
   return hash.digest('hex').slice(0, 12);

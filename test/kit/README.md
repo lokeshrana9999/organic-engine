@@ -20,10 +20,12 @@ A pipe is sound. The same pipe with a triangle missing has to be refused, for th
 ```ts
 const ran = runFixture(fixture({ name: 'open pipe', seed: 1, sizes: { length: 40, radius: 8, wall: 1.5 }, make: () => ({ recipe: pipe(8, 1.5) }), expect: { outcome: 'pass' } }));
 const subject = ran.subject!, d = deleteTriangle(subject.mesh, triangleAt(subject.mesh, 'pipe', [8, 0, 20]));
-expectFault({ ...subject, mesh: d.mesh }, { item: 'topology', code: 'open-edge', near: { at: d.at, within: 5 } });
+expectFault(withDamage(subject, d), { item: 'topology', code: 'open-edge', near: { at: d.at, within: 5 }, before: subject });
 ```
 
-A damaged mesh of a recipe also strays from its addresses, so `address` may fail beside the item that is meant. That is why `expectFault` names the item.
+`withDamage` leaves out the exact surface of a recipe. Moved vertices stray from their addresses, and `address` would fail beside the check that is meant.
+
+`before` makes sure that the fault wasn't there already.
 
 `damage.ts` imports only the types of the contract and `test/support.ts`. Keep it that way: a guard in `test/check/imports.test.ts` checks it.
 

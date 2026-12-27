@@ -41,11 +41,11 @@ export interface Ran {
   /** The case is known to be possible and the engine did not manage it. That is a failure to record, never a test to skip. */ failedAbility: boolean;
   subject?: CheckSubject; report?: CheckReport;
 }
-export function runFixture(f: Fixture): Ran {
+export function runFixture(f: Fixture, say = sayFailed): Ran {
   const made = f.make(), built = 'subject' in made ? { ok: made, issues: [] } : buildRecipe(made.recipe), report = built.ok && check(built.ok.subject);
   const outcome = report ? outcomeOf(report) : 'refused', codes = [...new Set((report ? report.items.flatMap((i) => i.issues) : built.issues).map((i) => i.code))];
   const met = outcome === f.expect.outcome && (!f.expect.code || codes.includes(f.expect.code));
   const failedAbility = f.expect.outcome === 'pass' && outcome !== 'pass';
-  if (failedAbility) sayFailed(f.name);
+  if (failedAbility) say(f.name);
   return { name: f.name, outcome, codes, met, failedAbility, ...(built.ok && report ? { subject: built.ok.subject, report } : {}) };
 }

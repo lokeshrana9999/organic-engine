@@ -9,21 +9,29 @@ export interface Sweep {
   /** By name: smallest, default, largest, asymmetric, mirrored, mixed and whatever else the object has. */ settings: Readonly<Record<string, Recipe>>;
   /** Vertices: coarse, middle, fine. */ densities: readonly [number, number, number];
   /** Asked of every one that builds. */ ask?: readonly Question[];
+  /** Threads at work, at most and by default 3: with this one that makes 4 cores. */ threads?: number;
+  /** Longest time for one row. */ seconds?: number;
 }
 export interface Row extends Judged { setting: string; density: number }
 
 /** Runs the lot in threads, on at most 4 cores together with this one. The rows come in the order of the settings, whichever ends first. */
-export async function sweep({ settings, densities, ask = [] }: Sweep): Promise<Row[]> {
+export async function sweep({ settings, densities, ask = [], threads = CREW, seconds = 600 }: Sweep): Promise<Row[]> {
   const jobs = Object.entries(settings).flatMap(([setting, recipe]) => densities.map((density) => ({ setting, density, recipe: { ...recipe, detail: { ...recipe.detail, vertices: density } } }))), rows: Row[] = [];
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(CREW, jobs.length) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(CREW, threads, jobs.length) }, async () => {
     const worker = new Worker(new URL('./worker.ts', import.meta.url));
     try {
       while (next < jobs.length) {
         const i = next++, { setting, density, recipe } = jobs[i];
-        const said = await new Promise<{ judged?: Judged; error?: string }>((done, failed) => { worker.once('message', done); worker.once('error', failed); worker.postMessage({ recipe, questions: ask }); });
-        worker.removeAllListeners('error');
+        let timer: NodeJS.Timeout | undefined;
+        const said = await new Promise<{ judged?: Judged; error?: string }>((done, failed) => {
+          worker.once('message', done).once('error', failed).once('exit', (code) => { failed(new Error(`${setting} at ${density}: the thread ended with code ${code}`)); });
+          timer = setTimeout(() => { failed(new Error(`${setting} at ${density}: stopped after ${seconds} s`)); }, 1000 * seconds);
+          worker.postMessage({ recipe, questions: ask });
+        }).finally(() => { clearTimeout(timer); for (const event of ['message', 'error', 'exit']) worker.removeAllListeners(event); });
         if (!said.judged) throw new Error(`${setting} at ${density}: ${said.error}`);
+        const wrong = said.judged.answers.find((a) => typeof a === 'object' && a !== null && 'error' in a);
+        if (wrong) throw new Error(`${setting} at ${density}: ${(wrong as { error: string }).error}`);
         rows[i] = { setting, density, ...said.judged };
       }
     } finally { await worker.terminate(); }

@@ -90,6 +90,13 @@ function done(mesh: Mesh, triangles: number[], place: Vec3, what: string, before
   return { mesh, triangles, at: place, measured: { what, before, after } };
 }
 
+/** The same for a hole through a wall: exactly one more, and no edge open or clashing that was not before. */
+function pierced(m: Mesh, mesh: Mesh, triangles: number[], place: Vec3): Damaged {
+  const before = euler(m), after = euler(mesh), open = openEdges(mesh) - openEdges(m), clash = clashingEdges(mesh) - clashingEdges(m);
+  if (after !== before - 2 || open || clash) throw new Error(`no clean hole came of it: points less edges plus triangles went from ${before} to ${after}, with ${open} open and ${clash} clashing edges more`);
+  return done(mesh, triangles, place, 'points less edges plus triangles', before, after);
+}
+
 /** Replaces the triangles of a mesh. `made` has three vertices for each new one, and the part it belongs to. */
 function retile(m: Mesh, keep: (t: number) => boolean, made: readonly { v: readonly [number, number, number]; part: number }[]): { mesh: Mesh; first: number } {
   const kept = Array.from({ length: count(m) }, (_, t) => t).filter(keep);
@@ -177,43 +184,41 @@ export function partEdge(m: Mesh, path: readonly number[]): Damaged {
 const fade = (d: number, radius: number): number => { const s = Math.min(1, Math.max(0, 2 - (2 * d) / radius)); return s * s * (3 - 2 * s); };
 
 interface Patch { part: string; at: Vec3; radius: number }
-/** Moves the points of a part in a round pillar along `by`. */
-function move(m: Mesh, { part, at: place, radius }: Patch, by: Vec3, takes: (v: number) => boolean): { mesh: Mesh; triangles: number[] } {
-  const p = partIndex(m, part), way = unit(by), out = copy(m), moved = new Set<number>();
-  for (let v = 0; v < m.vertexPart.length; v++) {
-    if (m.vertexPart[v] !== p || !takes(v)) continue;
-    const off = sub(at(m, v), place), share = fade(len(sub(off, mul(way, dot(off, way)))), radius);
-    if (share > 0) { out.positions.set(add(at(m, v), mul(by, share)), 3 * v); moved.add(m.pointId[v]); }
-  }
+/** Moves the points of a part in a round pillar along `by`. Only what hangs together with the triangles `from` inside the pillar goes along, so the other side of a tube or the next layer of a fold stays. */
+function move(m: Mesh, { part, at: place, radius }: Patch, by: Vec3, from: readonly number[], takes: (v: number) => boolean): { mesh: Mesh; triangles: number[] } {
+  const mine = inPart(m, part), way = unit(by), out = copy(m), share = (v: number): number => { const off = sub(at(m, v), place); return fade(len(sub(off, mul(way, dot(off, way)))), radius); };
+  const users = new Map<number, number[]>(), moved = new Set<number>(), queue: number[] = [];
+  for (let t = 0; t < count(m); t++) if (mine(t)) for (let k = 0; k < 3; k++) { const v = m.indices[3 * t + k]; if (share(v) > 0 && takes(v)) users.set(m.pointId[v], [...(users.get(m.pointId[v]) ?? []), t]); }
+  const reach = (t: number): void => { for (let k = 0; k < 3; k++) { const p = pointOf(m, t, k); if (users.has(p) && !moved.has(p)) { moved.add(p); queue.push(p); } } };
+  from.forEach(reach);
+  while (queue.length) users.get(queue.pop()!)!.forEach(reach);
+  for (let v = 0; v < m.pointId.length; v++) if (moved.has(m.pointId[v])) out.positions.set(add(at(m, v), mul(by, share(v))), 3 * v);
   return { mesh: out, triangles: touching(out, moved) };
 }
-/** Where the part `on` begins, seen from `from` along `way`, less the part `part` itself: the gap between the two. */
-function gap(m: Mesh, part: string, on: string, from: Vec3, way: Vec3): number {
-  // From far behind, so that a patch that went through reads as below 0.
-  const far = 1e3, start = sub(from, mul(way, far)), own = inPart(m, part);
-  let last = -Infinity;
-  for (let begin = 0; ;) { const hit = firstHit(m, add(start, mul(way, begin)), way, own); if (!Number.isFinite(hit.mm)) break; last = begin + hit.mm; begin = last + 1e-7; }
-  return firstHit(m, start, way, inPart(m, on)).mm - last;
+/** Moves both faces of a patch, and measures how far its face that looks along `way` is from the face of `on` across from it: below 0 once it has gone in. */
+function shift(m: Mesh, patch: Patch, on: string, by: Vec3, way: Vec3): Damaged {
+  const t = triangleAt(m, patch.part, patch.at, way), behind = firstHit(m, middleOf(m, t), mul(way, -1), (x) => x !== t && m.trianglePart[x] === m.trianglePart[t]).triangle, { mesh, triangles } = move(m, patch, by, behind < 0 ? [t] : [t, behind], () => true);
+  // Of all faces of `on` that look back along the line, the one nearest to where it has to be.
+  const other = inPart(m, on), gap = (x: Mesh, expected: number): number => {
+    const from = middleOf(x, t), faces = (i: number): boolean => other(i) && dot(facing(x, i), way) < 0, all: number[] = [];
+    for (let begin = -1e4; ;) { const hit = firstHit(x, add(from, mul(way, begin)), way, faces); if (!Number.isFinite(hit.mm)) break; begin += hit.mm; all.push(begin); begin += 1e-6; }
+    return all.reduce((a, b) => (Math.abs(b - expected) < Math.abs(a - expected) ? b : a), Infinity);
+  };
+  const before = gap(m, 0), went = dot(sub(middleOf(mesh, t), middleOf(m, t)), way);
+  return done(mesh, triangles, middleOf(mesh, t), `gap to '${on}', mm`, before, gap(mesh, before - went));
 }
-const patchMiddle = (m: Mesh, { part, at: place }: Patch, by: Vec3): Vec3 => middleOf(m, triangleAt(m, part, place, by));
 
 /** Lifts a patch of a part, both of its faces, off the part it lies on. */
-export function liftPatch(m: Mesh, patch: Patch & { off: string }, by: Vec3): Damaged {
-  const { mesh, triangles } = move(m, patch, by, () => true), towards = mul(unit(by), -1);
-  return done(mesh, triangles, add(patch.at, by), `gap to '${patch.off}', mm`, gap(m, patch.part, patch.off, patch.at, towards), gap(mesh, patch.part, patch.off, patch.at, towards));
-}
+export const liftPatch = (m: Mesh, patch: Patch & { off: string }, by: Vec3): Damaged => shift(m, patch, patch.off, by, mul(unit(by), -1));
 /** Pushes a patch of a part, both of its faces, into or through another one. */
-export function pushPatch(m: Mesh, patch: Patch & { into: string }, by: Vec3): Damaged {
-  const { mesh, triangles } = move(m, patch, by, () => true), way = unit(by);
-  return done(mesh, triangles, add(patch.at, by), `gap to '${patch.into}', mm`, gap(m, patch.part, patch.into, patch.at, way), gap(mesh, patch.part, patch.into, patch.at, way));
-}
+export const pushPatch = (m: Mesh, patch: Patch & { into: string }, by: Vec3): Damaged => shift(m, patch, patch.into, by, unit(by));
 
 /** Leaves only `share` of the wall in a patch: the face that looks along `out` sinks in. Below 0 it comes out behind. */
 export function thinWall(m: Mesh, patch: Patch & { out: Vec3 }, share: number): Damaged {
-  const t = triangleAt(m, patch.part, patch.at, patch.out), wall = wallBehind(m, t), { mesh, triangles } = move(m, patch, mul(unit(patch.out), -(1 - share) * wall), (v) => dot(normalAt(m, v), unit(patch.out)) > 0.5);
-  // From the sunken face to the other one, against `out`; seen from far outside, so that a face that came out behind counts below 0.
-  const way = mul(unit(patch.out), -1), from = sub(patchMiddle(m, patch, patch.out), mul(way, 1e3)), back = (x: Mesh): number => firstHit(x, from, way, (i) => x.trianglePart[i] === x.trianglePart[t] && dot(facing(x, i), way) > 0).mm, front = (x: Mesh): number => firstHit(x, from, way, (i) => x.trianglePart[i] === x.trianglePart[t] && dot(facing(x, i), way) < 0).mm;
-  return done(mesh, triangles, patchMiddle(mesh, patch, patch.out), 'wall, mm', back(m) - front(m), back(mesh) - front(mesh));
+  const t = triangleAt(m, patch.part, patch.at, patch.out), wall = wallBehind(m, t), way = mul(unit(patch.out), -1), { mesh, triangles } = move(m, patch, mul(way, (1 - share) * wall), [t], (v) => dot(normalAt(m, v), way) < -0.5);
+  // The other face stays, so it is as far away as before less what the triangle has moved.
+  const back = firstHit(m, middleOf(m, t), way, (x) => x !== t && m.trianglePart[x] === m.trianglePart[t] && dot(facing(m, x), way) > 0).mm, went = dot(sub(middleOf(mesh, t), middleOf(m, t)), way);
+  return done(mesh, triangles, middleOf(mesh, t), 'wall, mm', back, back - went);
 }
 
 /** A hole straight through a wall, no wider than the triangle it begins in, with walls of its own: the mesh stays closed. */
@@ -225,14 +230,19 @@ export function pinhole(m: Mesh, t: number, size: number): Damaged {
   const [a] = corners(m, u), n = facing(m, u), behind = ring.map((p) => add(p, mul(way, dot(sub(a, p), n) / dot(way, n))));
   for (const [x, list] of [[t, ring], [u, behind]] as const) for (const p of list) if (!within(p, corners(m, x), unit(facing(m, x)))) throw new Error(`a hole ${size} mm wide does not fit in one triangle here`);
   const { mesh: more, first } = withVertices(copy(m), [...ring.map((to) => ({ like: m.indices[3 * t], to })), ...behind.map((to) => ({ like: m.indices[3 * u], to }))]);
+  // At the lips the surface looks half outwards and half into the hole.
+  [...ring, ...behind].forEach((p, i) => { const x = i < 3 ? t : u, c = middle(i < 3 ? ring : behind); more.surfaceNormals.set(unit(add(unit(facing(m, x)), unit(sub(c, p)))), 3 * (first + i)); });
   const part = m.trianglePart[t], front = [0, 1, 2].map((i) => first + i), back = [3, 4, 5].map((i) => first + i), made: { v: [number, number, number]; part: number }[] = [];
   const collar = (x: number, ringOf: readonly number[]): void => {
-    const outer = [0, 1, 2].map((k) => m.indices[3 * x + k]), c = middleOf(m, x), axis = unit(facing(m, x)), e = unit(sub(at(m, outer[0]), c)), f = cross(axis, e), turn = (v: number): number => { const d = sub(at(more, v), c), r = Math.atan2(dot(d, f), dot(d, e)); return r < -1e-9 ? r + 2 * Math.PI : Math.max(0, r); };
+    const outer = [0, 1, 2].map((k) => m.indices[3 * x + k]), c = middle(ringOf.map((v) => at(more, v))), axis = unit(facing(m, x)), e = unit(sub(at(m, outer[0]), c)), f = cross(axis, e), turn = (v: number): number => { const d = sub(at(more, v), c), r = Math.atan2(dot(d, f), dot(d, e)); return r < -1e-9 ? r + 2 * Math.PI : Math.max(0, r); };
     const inner = [...ringOf].sort((p, q) => turn(p) - turn(q)), angle = outer.map(turn), inside = inner.map(turn);
     // Both rings are walked round together, always on with the one that lies behind.
     for (let i = 0, j = 0; i < 3 || j < 3;) {
       const o = (n: number): number => outer[n % 3], r = (n: number): number => inner[n % 3], next = (list: readonly number[], n: number): number => (n < 2 ? list[n + 1] : list[0] + 2 * Math.PI);
-      if (j >= 3 || (i < 3 && next(angle, i) <= next(inside, j))) { made.push({ v: [o(i), o(i + 1), r(j)], part }); i++; } else { made.push({ v: [o(i), r(j + 1), r(j)], part }); j++; }
+      const v: [number, number, number] = j >= 3 || (i < 3 && next(angle, i) <= next(inside, j)) ? [o(i), o(i + 1), r(j)] : [o(i), r(j + 1), r(j)], [p, q, w] = v.map((n) => at(more, n));
+      if (v[1] === o(i + 1)) i++; else j++;
+      if (!(dot(cross(sub(q, p), sub(w, p)), axis) > 1e-9)) throw new Error(`a hole ${size} mm wide does not fit in one triangle here`);
+      made.push({ v, part });
     }
   };
   collar(t, front);
@@ -240,19 +250,20 @@ export function pinhole(m: Mesh, t: number, size: number): Damaged {
   // The wall of the hole faces its middle.
   for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; made.push({ v: [front[j], front[i], back[i]], part }, { v: [front[j], back[i], back[j]], part }); }
   const { mesh, first: begin } = retile(more, (x) => x !== t && x !== u, made);
-  return done(mesh, made.map((_, i) => begin + i), from, 'points less edges plus triangles', euler(m), euler(mesh));
+  return pierced(m, mesh, made.map((_, i) => begin + i), from);
 }
 const within = (p: Vec3, [a, b, c]: readonly Vec3[], n: Vec3): boolean => [[a, b], [b, c], [c, a]].every(([x, y]) => dot(cross(sub(y, x), sub(p, x)), n) > 1e-9);
 
 /** A slit straight through a wall along a line of points on each face, `width` wide, with walls of its own: the mesh stays closed. */
 export function slit(m: Mesh, front: readonly number[], back: readonly number[], width: number): Damaged {
+  if (!(width > 0)) throw new Error('a slit needs a width above 0');
   if (front.length !== back.length) throw new Error('the two lines need the same number of points');
   const place = (x: Mesh, p: number): Vec3 => at(x, x.pointId.indexOf(p)), one = split(m, front), two = split(one.mesh, back), mesh = two.mesh, triangles = [...one.touched, ...two.touched];
   // Each side of the slit gives way by half its width, most in the middle.
   const open = (line: readonly number[], twin: ReadonlyMap<number, number>, side: Vec3): void => line.forEach((p, i) => {
     if (!twin.has(p)) return;
     const by = mul(side, (width / 2) * Math.sin((Math.PI * i) / (line.length - 1)));
-    for (let v = 0; v < mesh.pointId.length; v++) { const s = mesh.pointId[v] === p ? -1 : mesh.pointId[v] === twin.get(p) ? 1 : 0; if (s) mesh.positions.set(add(at(mesh, v), mul(by, s)), 3 * v); }
+    for (let v = 0; v < mesh.pointId.length; v++) { const s = mesh.pointId[v] === p ? -1 : mesh.pointId[v] === twin.get(p) ? 1 : 0; if (s) { mesh.positions.set(add(at(mesh, v), mul(by, s)), 3 * v); mesh.surfaceNormals.set(unit(add(normalAt(mesh, v), mul(side, -s))), 3 * v); } }
   });
   const along = unit(sub(place(m, front.at(-1)!), place(m, front[0]))), through = unit(sub(place(m, back[0]), place(m, front[0]))), left = unit(cross(along, through)), v = (p: number): number => mesh.pointId.indexOf(p);
   // Seen from outside, what is left of the line lies on this side on the front, and on the other on the back.
@@ -266,5 +277,5 @@ export function slit(m: Mesh, front: readonly number[], back: readonly number[],
     quad(F[1], F[0], b[0], b[1]);
   }
   const { mesh: whole, first } = retile(mesh, () => true, made);
-  return done(whole, [...triangles, ...made.map((_, i) => first + i)], place(m, front[front.length >> 1]), 'points less edges plus triangles', euler(m), euler(whole));
+  return pierced(m, whole, [...triangles, ...made.map((_, i) => first + i)], place(m, front[front.length >> 1]));
 }
