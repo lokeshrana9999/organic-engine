@@ -1,4 +1,4 @@
-> The owner chose this specification "as written" on 2026-12-27. The text below the line is unchanged. Where it is out of date or leaves something open, [12-surfaces-and-contact-build.md](12-surfaces-and-contact-build.md) decides. The work is in GitHub issues, one for each phase G0 to G8.
+> Kept as the full plan. The owner wants a lean version built first; the rest is on hold until the owner has been asked and agrees. The text below the line is unchanged. [12-surfaces-and-contact-build.md](12-surfaces-and-contact-build.md) says what is built, and decides where this text is out of date. The work is in GitHub issues labelled `lean` and `on hold`.
 
 ---
 

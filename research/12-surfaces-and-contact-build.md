@@ -1,141 +1,99 @@
-# Building the surfaces and contact spec: what every phase shares
+# Building surfaces and contact: the lean plan first
 
-The spec is [11-surfaces-and-contact-spec.md](11-surfaces-and-contact-spec.md), called "the spec" here and in the issues. Each phase G0 to G8 has a GitHub issue. Read the issue, this file, `CLAUDE.md` and `handoff/HANDOFF.md`, then the sections of the spec that the issue names. Where they disagree: `CLAUDE.md`, then this file, then the issue, then the spec.
+The full specification is [11-surfaces-and-contact-spec.md](11-surfaces-and-contact-spec.md), called "the spec" here and in the issues. This file says which part of it is built first, corrects it where it is out of date, and holds the rules that every issue shares.
 
-## what the owner decided
+Read the issue, this file, `CLAUDE.md` and `handoff/HANDOFF.md`. Where they disagree: `CLAUDE.md`, then this file, then the issue, then the spec.
 
-On 2026-12-27 the owner chose "The full spec as written: all seven capabilities, with all proofs and test fixtures". Read with that choice, both provisional until the owner says otherwise:
+## what is built, and what waits
 
-- Two named places on one part may touch. This extends D31 and D32, which know only pairs of parts.
-- A strict seat without any gap exists beside the resting mark of 0.02 mm. It is asked for by name. The mark itself does not change.
+The owner wants the lean plan built first. Everything else in the spec is **on hold**: nobody starts it until the owner has been asked again and has said yes to that issue.
 
-Proof that a seam is closed was left out of the plan of the eleven steps. The spec brings it back, as `must-seal`.
+| Order | Lean issue (label `lean`) | Replaces, for now |
+|---|---|---|
+| 1 | A surface may touch itself in named places, in stills and clips | S2 without gaps, seats and seals |
+| 2 | Holes that stop inside a part | S5 without inner profiles and adapters |
+| 3 | Squash, first version (issue 13) | S4 without a material model |
+| 4 | A strap over several supports, in the order the agent lists | S3 without a route search |
+
+The four don't need each other. The order is one of priority. None needs an issue that is on hold.
+
+On hold (label `on hold`): strict contact with no gap, measured gaps and proof that a seam is closed; surfaces made of several patches; curved motion; route search, slack and closed belts; the extras of Squash; the full compression model; passages with their own inner profile; sculpting; recipe format 2 with frozen bindings and stored evidence; the two large exercises.
+
+A lean issue that turns out to need something on hold stops there and asks. It doesn't build it on the side.
 
 ## corrections to the spec
 
-| The spec says | It is so | Build this |
+| The spec says | It is so | Do this |
 |---|---|---|
-| 5 s, 60 s and under 1 s are targets (13.1) | The owner dropped them as pass marks on 2026-12-26. The 5-minute stop stays, and a caller can raise it | Measure and report times. No test fails on one |
+| A new versioned feature set, new records and stricter readers (3, 11) | The lean plan needs none of it | Optional fields in recipe format 1. A recipe without them builds the same mesh as before |
+| Two design questions need a review before same-part contact gets a verdict (1) | The owner asked for contact in named places of one part, under the existing mark | D31 and D32 are extended for that case only. The mark stays 0.02 mm. A strict contact without a gap is on hold |
+| 5 s, 60 s and under 1 s are targets (13.1) | The owner dropped speed marks on 2026-12-26. The 5-minute stop stays, and a caller can raise it | Report times. No test fails on one |
 | P70 to P79 are open limits (2) | P79 is answered: the checker looks for creases at the rims of holes | P61 to P78 are open |
 | Controlled inner profiles, sections and perimeters are missing (2, 8) | A tube has `radius`, `oval`, `section: 'rounded'`, `roundness`, `bulge` for each side, `keep: 'outline'` or `'area'`, `turn`, `to.outline` and `hollow.wall` along its length | Extend these. Don't make a second tube |
-| Curved motion needs a certificate (10) | Today the viewer moves every vertex on a straight line between frames (`pose` in `src/view/page/scene.ts`), and `checkInterval` certifies those lines | Straight clips stay the default. Curved ones are a new, opt-in kind (G3) |
-| The mesh is refined to rules of its own (9, 4) | The agent chooses the vertex count | A rule that wants more vertices says so in `notes`, or refuses when a required feature cannot be judged. It never changes `detail` |
-| I2 exercises all seven systems (12.3) | Its text has no routing step | Add one: the clamp's strap is a band laid over the flange and one guide (G8) |
-| Volume within 2% (12.1) and issue 13 within 0.1% | Both are meant | 0.1% of the target for a press with one soft part (G5, part A), 2% for coupled parts (G5, part B) |
+| Curved motion needs a certificate (10) | The viewer moves every vertex on a straight line between frames, and `checkInterval` certifies those lines | Nothing is missing for the lean plan |
+| The mesh is refined to rules of its own (4, 9) | The agent chooses the vertex count | Never change `detail`. Say in `notes`, or in the refusal, that a place needs more vertices |
+| Triangles are cut along the border of a permitted region (5) | Not in the lean plan | A triangle that is partly outside a place has no permission. The hint says to widen the place |
+| I2 exercises all seven systems (12.3) | Its text has no routing step | Settle that when I2 is taken off hold |
+| Volume within 2% (12.1), and issue 13 within 0.1% | Both are meant | 0.1% for Squash, 2% for the coupled model on hold |
 
-## rules for every phase
+## rules for every issue
 
-1. **Old recipes give the same mesh.** `test/locked/` passes with its expected values untouched. A recipe of format 1 is read, built, checked and stored as today.
-2. **New features need format 2.** `format: 2` and `features`, an object from name to version. A reader refuses a feature it doesn't know (`unknown-feature`). Nothing upgrades a stored recipe by itself. An edit that needs a feature on a format 1 recipe is refused with the operation that turns it on.
-3. **The checker never imports solver code**, and only the checker calls something valid. New checker files stay under `test/check/imports.test.ts`. The checker resolves places from `vertexChart` and `uv` itself and takes no list of triangles from a builder.
+1. **Old recipes give the same mesh.** `test/locked/` passes with its expected values untouched. A missing new field means no effect.
+2. **Optional fields, recipe format 1.** No new format, no feature list.
+3. **The checker never imports solver code** (`test/check/imports.test.ts`), and only the checker calls something valid. Never loosen a check to get a pass.
 4. **A new field of `CheckSubject` goes into `hashSubject` only when it is present**, so that old hashes stay.
-5. **Unresolved is never valid.** Out of budget, not found and impossible are three different answers. Only a shown contradiction is `infeasible`.
-6. **Nothing is clamped or guessed.** A refusal names the part, the place, the amount and the limit.
-7. **General code names no object**: not leaf, stem, stalk, petal, flower, bud, seat, vein, plant, creature, body or limb, in new files, functions, fields or messages. "Seat" in the spec is `must-touch` or "contact" in code. Mesh bodies in the checker keep their name.
-8. **Tests**: every fixture the issue names, its positive case and its deliberate faults, built in code from the numbers in section 12.2 of the spec. A fault must be caught with the right code and with triangles that show it. Fixtures of the checker are built by hand and never by a solver. Other edge cases go to `.claude/shipyard/plans/organic-engine-deferred.md`, one line each.
-9. **Any speed is fine.** At most 4 processor cores. New formulas may stay in TypeScript.
-10. **Randomness is seeded**, by part and feature name and not by triangle.
+5. **Nothing is clamped or guessed.** A refusal names the part, the place, the amount and the limit. Unresolved is never valid.
+6. **General code names no object**: not leaf, stem, stalk, petal, flower, bud, seat, vein, plant, creature, body or limb, in new files, functions, fields or messages. Presets and worked examples may. "Body" as the checker uses it, for a closed mesh, stays.
+7. **Tests: one ordinary case that comes out valid, and one clear refusal, for each new ability.** Where the checker changes, also a hand-made mesh with the fault, which must still fail. Other edge cases go to `.claude/shipyard/plans/organic-engine-deferred.md`, one line each, for polishing later.
+8. **Any speed is fine.** At most 4 processor cores at a time. New formulas may stay in TypeScript.
+9. **The agent finds it.** Help in the field definitions and `src/mcp/words.ts`, and one worked example in `src/mcp/examples.ts`, which a test builds.
+10. **Randomness is seeded.** The same recipe gives the same mesh.
 11. **Creature images**: never show, attach or open one.
-12. Record each test run as command, exit code, tests run and failed, commit. Deviations go under `## deviations` of the plan, one line each. Nothing above `## approval` changes.
-13. `Engine-Study/` is read-only. Reuse the copies in `vendor/study/` by import or port. `npm run vendor:check` guards them.
+12. `Engine-Study/` is read-only. Reuse the copies in `vendor/study/` by import or port; `npm run vendor:check` guards them.
+13. Node 24 or later, `npm ci`. Before the pull request: `npm run typecheck`, `npm run vendor:check` and `npm test` exit 0. Record each run as command, exit code, tests run and failed, commit.
+14. Deviations go under `## deviations` of `.claude/shipyard/plans/organic-engine.md`, one line each. Nothing above `## approval` changes.
+15. One pull request for each issue, from the latest `main`.
 
-## words
+## the lean shapes
 
-| Word | Means |
-|---|---|
-| place | a named piece of a part's surface, given by its rest coordinates |
-| rule | what two places may, must or must not do to each other |
-| binding | the frozen triangles and addresses that every pose of one design shares |
-| band | a flexible strip with set length that passes over several supports |
-| patch | one sheet-like piece of a surface made of several |
-
-## shared shapes
-
-Names are fixed here so that phases fit together. A phase that has to change one changes this file in the same pull request and says so in the issues that use it.
-
-In the recipe, format 2:
+All names are drafts. Choose a better one if needed, keep the meaning, and correct it here in the same pull request.
 
 ```ts
-interface Recipe2 extends Omit<Recipe, 'format'> {
-  format: 2;
-  features: Partial<Record<Feature, 1>>;
+interface Recipe { /* as today, and */
+  /** Named places on the surface of a part. */
   places?: Record<string, PlaceSpec>;
-  rules?: Record<string, RuleSpec>;
+  /** Pairs of places on one part that may rest on each other. */
+  touches?: { a: string; b: string }[];
 }
-type Feature = 'patches' | 'places' | 'curves' | 'bands' | 'press' | 'pockets' | 'strokes';
-
-/** The limits are those of `where` in effects, without the soft ones. Borders belong to the place. */
+/** Limits as in `where` of an effect, without soft edges. Left out: all of it. */
 interface PlaceSpec {
   part: string;
+  /** Sheets: front or back. Hollow parts: outer or inner. */
   face?: 'front' | 'back' | 'outer' | 'inner';
   along?: [number, number];
-  /** Sheets: shares of the widest half width, 1 the left side, -1 the right. */
+  /** Sheets: 1 is the left edge at the widest row, -1 the right. */
   across?: [number, number];
   /** Tubes and solids: degrees. */
   around?: [number, number];
 }
 
-interface RuleSpec {
-  a: string;
-  b: string;
-  relation: 'excluded' | 'near' | 'may-touch' | 'must-touch' | 'must-seal';
-  /** mm. excluded: [least]. near: [least, most]. */
-  gap?: [number] | [number, number];
-  /** must-touch and must-seal: the least area in mm2, or the least share of the smaller place. */
-  cover?: { area: number } | { share: number };
-  /** must-seal: the box it is tested in, and a point on each side of the seal. */
-  chamber?: { min: Vec3; max: Vec3; from: Vec3; to: Vec3 };
-  /** Clip id and seconds in which the rule holds. Outside them the pair is excluded. Left out: always. */
-  during?: { clip: string; from: number; to: number };
+/** In src/contract/types.ts: a place as the checker sees it. Outlines are closed polygons in u and v of one chart; no outline: the whole chart. */
+interface PlaceArea { id: string; part: string; areas: readonly { chart: string; outline?: readonly Vec2[] }[] }
+interface CheckSubject { /* as today, and */ places?: readonly PlaceArea[]; touches?: readonly { a: string; b: string }[] }
+
+/** On `hole`: how deep it goes, and the rounding between its wall and its floor. Without `depth` it goes through, as today. */
+interface HoleFields { depth?: number; floor?: number }
+
+/** On `solid`: two flat sheet parts that press it. */
+interface SolidFields { press?: { plate: string; base: string } }
+
+/** New part `band`. */
+interface BandFields {
+  from: Vec3; to: Vec3;
+  /** Direction across the band. All of its way lies in the plane square to it. */
+  across: Vec3;
+  /** Supports in the order they are met. `side`: on which side of it the support lies, seen along `across` as it runs from `from` to `to`. */
+  over: { part: string; side: 'left' | 'right' }[];
+  width: number; thickness: number;
 }
 ```
-
-In `src/contract/types.ts`:
-
-```ts
-/** A place as the checker sees it: rectangles in the charts of one part. Rectangles may wrap on a periodic axis (from > to). */
-interface PlaceRegion { id: string; part: string; regions: readonly Region[] }
-interface PlaceRule { id: string; a: string; b: string; relation: RuleSpec['relation']; least?: number; most?: number; area?: number; share?: number; chamber?: { min: Vec3; max: Vec3; from: Vec3; to: Vec3 } }
-interface CheckSubject { /* as today, and */ places?: readonly PlaceRegion[]; rules?: readonly PlaceRule[] }
-```
-
-New items of a report, only there when the subject has what they judge: `places` (G2), `curve` (G3), `patches` (G1), `volume` (G5), `sections` (G6). Each issue of an item that belongs to a rule names the rule's id in its message.
-
-```ts
-/** Evidence that travels with a revision. `scope` says in words what was and was not shown. */
-interface Evidence {
-  recipe: string; binding: string; geometry: string; motion?: string; policy: string;
-  checker: string;
-  results: { property: string; outcome: CheckItem['outcome']; lower?: number; upper?: number; unit?: Issue['unit']; witnesses?: number[] }[];
-  scope: string;
-}
-/** One piece of a curved clip: a cubic Bezier for every vertex, 4 control points of 3 numbers. */
-interface CurvePiece { from: number; to: number; controls: Float64Array }
-```
-
-## what may touch what
-
-- Pairs with no rule stay as today: inside a part nothing may touch, and between parts only a declared contact may rest, up to 0.02 mm deep.
-- `may-touch` allows, between its two places only, what a declared contact allows between two parts.
-- A triangle has a permission only when all of it lies in the place. The build cuts triangles along the border of every place that a rule uses, so that ordinary designs have none across it. The checker refuses the permission to one that still is, and says so (`place-border`).
-- Next to a permitted contact the gap falls to nothing, so a least gap is not asked for within the triangles that share a point with the permitted ones, nor along the way on the surface between two places of one part that is shorter than three times the thickness there.
-- `must-touch` means coincidence: the two places lie in one plane or on conforming triangles and look at each other, over the area asked for. Overlap within the 0.02 mm of resting does not count.
-- Two rules on one pair, or a rule and an older contact that disagree, are refused before anything is built (`rules-disagree`).
-
-## which phase has which fixture
-
-| Phase | Issue is about | Fixtures |
-|---|---|---|
-| G0 | contracts, evidence, fixtures | the builders of F01, F04, F05, F06, F18, F19 |
-| G1 | several patches | F01, F02, F03, the identity part of F20 |
-| G2 | places that touch, in stills | F04, F05, F06 |
-| G3 | curved motion, rules in clips | F18, F19, F04 as a clip |
-| G4 | bands over several supports | F07, F08, F09 |
-| G5 | press, compression and recovery (was issue 13) | F10, F11 |
-| G6 | pockets and sections | F12, F13, F14, F15 |
-| G7 | strokes | F16, F17 |
-| G8 | the whole | F20, I1, I2 |
-
-The first proof of the spec, F01 with F04 and F18, is complete after G3.
-
-Order: G0, G1, G2, G3, G4, G5, then G6 and G7, then G8. G6 without moving walls needs only G1, so it may run beside G2 to G5. Part A of G5 needs only G2.
