@@ -95,12 +95,14 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P58 | Placement | A part resting where the surface curves towards it is lifted off a flat plane only, and can touch further out | The checker says so; lift it with `base` |
 | P59 | Copies | Renaming a row changes its `vary` values, because the seed goes by the name of each copy | Keep the name, or write the values into `each` |
 | P60 | Copies | `measure` with the name of a row answers for its first copy, and `without` may leave out every copy without a word | Name a copy |
-| P61 | Packed rings | With 24 or more sheets some openings do not pass at 12,000 vertices, because the flat triangles of neighbours cross; the checker says so | Ask for about 40,000 vertices |
+| P61 | Packed rings | Tightly packed sheets on a coarse mesh do not pass, because the flat triangles of neighbours cross; the checker says so. Seen with 6 closed sheets at 9,000 vertices for the whole asset, and with 24 or more at 12,000 | Ask for more vertices: 15,000 and 40,000 were enough there |
 | P62 | Packed rings | Two sheets that overlap along nearly their whole length cannot trade order over a part of it only; it is refused as `order-switch-in-contact` | Trade it over the whole length, or make the sheets narrower |
 | P63 | Packed rings | Displaced sheets are refused, also in `strip`: both solvers know a sheet by its outline and thickness only | Use relief, or a general sheet |
 | P64 | Strip | Contact is one stretch. After a flat or hollow place the strip does not come to rest again, and a place on a flat sheet is answered by the next edge that curves, with a note `touches-elsewhere` | Start at the curved place |
 | P65 | Strip | A strip let go with `release` may rest on nothing halfway; only cuts into the support, folds and crossings are refused | Look at the picture |
 | P66 | Strip | A support with sharp corners or fine displacement is refused as `support-too-rough`, or keeps the strip a little further off for its triangles | Round it, or rest on another place |
-| P67 | Distances | A row counts as one part: the distance between its own copies cannot be asked for | Name two copies |
+| P67 | Distances | A row counts as one part: the distance between its own copies cannot be asked for. A part and one of its own pieces are always 0 apart | Name two copies, or two pieces |
+| P68 | Packed rings | An `order` for two sheets that never overlap is taken without a word | None needed |
+| P69 | Strip | A wide strip wound steeply can be just past the stretch its middle surface may have at one size and just below it at another: the way its edges are lifted is a search and not exact | Narrower, or a smaller `heading` |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

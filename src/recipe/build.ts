@@ -12,7 +12,7 @@ import { meanRadius } from './place.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
 import { shapeOf, type Shape } from './parts.ts';
-import { budgetOf, GENERAL, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
+import { budgetOf, GENERAL, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom } from '../fields/index.ts';
 import { displacesOf, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
@@ -108,7 +108,7 @@ export function expandParts(raw: unknown, names: readonly string[]): { ok: Recor
     const part = plan.recipe.parts.find((p) => p.name === name);
     if (!part) return [name, 'This stands for a row of copies. Each has a place and a shape of its own; name one of them, such as ' + `'${plan.recipe.parts.find((p) => p.copyOf === name)?.name ?? `${name}/0`}'.`];
     const { type } = part;
-    return [name, plan.shapes.get(name)!.general?.(part) ?? (GENERAL.includes(type) ? 'This is a general part already.' : `A ${type} has a shape of its own that a recipe of the general kind does not give exactly. Close to it comes ${type === 'flower' ? 'packed-rings' : 'strip'}.`)];
+    return [name, plan.shapes.get(name)!.general?.(part) ?? (GENERAL.includes(type) ? 'This is a general part already.' : `A ${type} has a shape of its own that a recipe of the general kind does not give exactly. Close to it comes ${LIKE[type]}.`)];
   })), moved: Object.fromEntries(names.flatMap((name) => {
     const shape = plan.shapes.get(name), on = plan.recipe.parts.filter((p) => p.on?.part === name);
     if (!shape?.hidden || !shape.general || shape.main.kind !== 'sheet' || !on.length) return [];

@@ -199,3 +199,4 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-27 general shapes, step 8: contact is offered as two general parts, `strip` and `packed-rings`. `flower` and `resting-leaf` keep their own outlines, so `expand` points to the general kind and does not write them down as one
 - 2026-12-27 general shapes, step 8: a strip lies as close as the flat triangles of both meshes allow, some hundredths of a mm. The checker counts such a pair as declared and apart; the new distance shows how close it is
 - 2026-12-27 general shapes, step 8: going on from a solved pose is one field of the strip, `release`: how far on the way, how much of the solved bends stays, and what is added
+- 2026-12-27 general shapes, step 8: the outline of a packed sheet and of a strip is a list of full widths, the same on both sides. Halves of their own, `slant` and `outline` of the general sheet are not offered there

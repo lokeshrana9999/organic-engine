@@ -159,7 +159,7 @@ export function readStrip(spec: StripSpec): { strip: Strip } | Refusal {
   if (!Number.isInteger(sampling.across / 2) || SECTION_STEPS % (sampling.across / 2)) read.refuse('out-of-range', 'sampling.across must be 2, 4, 6, 8 or 12.', { observed: sampling.across, unit: 'count' });
   if (!read.issues.length) read.notParallel('base.direction', direction, 'base.facing', facing);
   if (blade.pinned + controls.looseTip > blade.length) {
-    read.refuse('out-of-range', 'Loose tip and pinned root are longer than the blade.', { observed: blade.pinned + controls.looseTip, limit: blade.length, unit: 'mm' });
+    read.refuse('out-of-range', 'The loose end and the straight part of the approach are together longer than the strip.', { observed: blade.pinned + controls.looseTip, limit: blade.length, unit: 'mm' });
   }
   if (read.issues.length) return failed();
   return { strip: { part: read.part, blade, base: { position, direction, facing, locked }, controls, route, response, limits, sampling, ...(release ? { release } : {}) } };

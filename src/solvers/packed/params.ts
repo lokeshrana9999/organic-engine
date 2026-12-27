@@ -269,7 +269,7 @@ export function validateRequest(input: unknown): { ok: true; request: PackedRequ
     if (e.sMin === undefined) e.sMin = 0;
     if (e.sMax === undefined) e.sMax = 1;
     for (const k of ['above', 'below']) if (!ids.has(e[k])) err(`${p}.${k}`, 'UNKNOWN_PETAL', `no such sheet: ${e[k]}`);
-    if (e.above === e.below) err(p, 'SAME_PETAL', 'a sheet cannot lie over itself');
+    if (e.above === e.below) err(p, 'SAME_SHEET', 'a sheet cannot lie over itself');
     const u = { min: 0, max: 1, unit: '' };
     num(e, 'sMin', u, p); num(e, 'sMax', u, p);
     if (e.sMin >= e.sMax) err(p, 'EMPTY_INTERVAL', 'sMin must be below sMax');

@@ -51,6 +51,9 @@ export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 
 /** Kinds whose sheets lie against each other or against another part, which is worked out for them as they are. */
 export const PACKED: readonly PartType[] = ['flower', 'resting-leaf', 'strip', 'packed-rings'];
 
+/** The general kind that comes closest to a preset that is no setting of one. */
+export const LIKE: Partial<Record<PartType, PartType>> = { flower: 'packed-rings', 'resting-leaf': 'strip' };
+
 const n = (help: string, min: number, max: number, fallback: number | undefined, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field =>
   ({ is: 'number', help, min, max, ...(fallback === undefined ? {} : { fallback }), ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
 

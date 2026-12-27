@@ -84,7 +84,7 @@ export function makeStrip(spec: StripSpec, on: Support): StripResult {
   } else if (!route.complete) {
     refuse('length-shortage', `This heading runs almost along '${on.part}' and does not reach a wrap of ${strip.route.wrap} degrees within ${(contactEnd - contactStart).toFixed(0)} mm.`, { at: route.end.P, observed: L, limit: required, unit: 'mm' });
   } else if (required > L + 1e-9) {
-    refuse('length-shortage', `The route needs ${shortage.toFixed(1)} mm more blade: ${required.toFixed(1)} mm for ${L.toFixed(1)} mm.`, { at: route.end.P, observed: L, limit: required, unit: 'mm', hint: 'Make the blade longer, or ask for less wrap or a shorter loose tip.' });
+    refuse('length-shortage', `The route needs ${shortage.toFixed(1)} mm more length: ${required.toFixed(1)} mm for ${L.toFixed(1)} mm.`, { at: route.end.P, observed: L, limit: required, unit: 'mm', hint: 'Make it longer, or ask for less wrap or a shorter loose end.' });
   }
 
   // Shape. A support may slip between the places where the margins looked for it: then they look closer.
@@ -152,7 +152,7 @@ function drawn(strip: Strip, on: Support, route: Route, pose: HeldPose, room: Fl
   let tight: { s: number; k: number } | undefined;
   for (const [a, b, bend] of chain) if (Math.abs(bend) > 1 / limits.minBendRadius && Math.abs(bend) > (tight?.k ?? 0)) tight = { s: (a + b) / 2, k: Math.abs(bend) };
   if (tight) {
-    refuse('bend-too-tight', `The blade would bend to a radius of ${(1 / tight.k).toFixed(1)} mm at ${tight.s.toFixed(1)} mm.`, { at: placeAt(tight.s, 0), observed: 1 / tight.k, limit: limits.minBendRadius, unit: 'mm' });
+    refuse('bend-too-tight', `It would bend to a radius of ${(1 / tight.k).toFixed(1)} mm at ${tight.s.toFixed(1)} mm.`, { at: placeAt(tight.s, 0), observed: 1 / tight.k, limit: limits.minBendRadius, unit: 'mm' });
   }
   const out = stretch.max >= -stretch.min, worst = out ? stretch.max : -stretch.min;
   if (worst > limits.maxStretch) {
@@ -161,10 +161,10 @@ function drawn(strip: Strip, on: Support, route: Route, pose: HeldPose, room: Fl
   }
   const clear = measureClearance(strip, faces, spineRoom, on);
   for (const c of findClips(strip, clear, faces)) {
-    refuse(c.part === 'spine' ? 'support-clip' : 'margin-clip', `The ${c.part} cuts ${c.depth.toFixed(3)} mm into '${on.part}' near ${c.s.toFixed(1)} mm.`, { at: c.at, observed: c.depth, limit: limits.penetration, unit: 'mm' });
+    refuse(c.part === 'spine' ? 'support-clip' : 'margin-clip', `The ${c.part === 'spine' ? 'middle line' : c.part.replace('margin', 'edge')} cuts ${c.depth.toFixed(3)} mm into '${on.part}' near ${c.s.toFixed(1)} mm.`, { at: c.at, observed: c.depth, limit: limits.penetration, unit: 'mm' });
   }
   for (const b of blocked.slice(0, 1)) {
-    refuse('margin-blocked', `The ${b.side} margin cannot lift clear at ${b.s.toFixed(1)} mm within ${strip.response.maxLift} degrees.`, { at: b.at, limit: strip.response.maxLift, unit: 'deg' });
+    refuse('margin-blocked', `The ${b.side} edge cannot lift clear at ${b.s.toFixed(1)} mm within ${strip.response.maxLift} degrees.`, { at: b.at, limit: strip.response.maxLift, unit: 'deg' });
   }
   const crossing = findSelfCrossing(strip, lattice, faces);
   if (crossing) refuse('self-crossing', `The strip crosses itself where ${crossing.s1.toFixed(1)} mm meets ${crossing.s2.toFixed(1)} mm.`, { at: crossing.at, parts: [strip.part] });
@@ -174,7 +174,7 @@ function drawn(strip: Strip, on: Support, route: Route, pose: HeldPose, room: Fl
     skin = proveSkin(strip, shape, faces, clear, spineRoom, on);
     if (skin.hit) {
       const c = skin.hit;
-      refuse('clip-between-stations', `Between its stations the ${c.part} cuts at least ${c.depth.toFixed(3)} mm into '${on.part}' near ${c.s.toFixed(1)} mm.`, { at: c.at, observed: c.depth, limit: limits.penetration, unit: 'mm', hint: 'Use more stations, or keep thin parts of the support out of the way.' });
+      refuse('clip-between-stations', `Between the places it is worked out at, it cuts at least ${c.depth.toFixed(3)} mm into '${on.part}' near ${c.s.toFixed(1)} mm.`, { at: c.at, observed: c.depth, limit: limits.penetration, unit: 'mm', hint: 'Keep thin parts of the support out of the way, or make it narrower or rest it where the support bends less.' });
     }
   }
   // A clip that only shows between the stations says nothing about whether a finer shape would do.
@@ -182,13 +182,13 @@ function drawn(strip: Strip, on: Support, route: Route, pose: HeldPose, room: Fl
   if (status === 'ok') {
     if (clear.faceMin < -limits.penetration) {
       status = 'unverified';
-      refuse('lattice-too-coarse', `Straight lines between stations sag ${(-clear.faceMin).toFixed(3)} mm into '${on.part}'.`, { at: clear.faceAt ?? undefined, observed: -clear.faceMin, limit: limits.penetration, unit: 'mm', hint: 'Use more stations.' });
+      refuse('lattice-too-coarse', `Its straight pieces sag ${(-clear.faceMin).toFixed(3)} mm into '${on.part}'.`, { at: clear.faceAt ?? undefined, observed: -clear.faceMin, limit: limits.penetration, unit: 'mm', hint: 'Make it narrower, or rest it where the support bends less.' });
     } else if (clear.unresolved) {
       status = 'unverified';
       refuse('check-incomplete', `'${on.part}' gave no distance for ${clear.unresolved} points of the strip.`, { observed: clear.unresolved, limit: 0, unit: 'count' });
     } else if (skin?.open) {
       status = 'unverified';
-      refuse('check-incomplete', `Whether '${on.part}' stays out of the strip near ${skin.open.s.toFixed(1)} mm could not be settled.`, { at: skin.open.at, hint: 'Use more stations.' });
+      refuse('check-incomplete', `Whether '${on.part}' stays out of the strip near ${skin.open.s.toFixed(1)} mm could not be settled.`, { at: skin.open.at, hint: 'Make it narrower, or rest it where the support bends less.' });
     }
   }
   return { status, issues, shape, pose, clear, stretch, skin };

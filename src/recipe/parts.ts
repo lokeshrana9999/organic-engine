@@ -51,6 +51,7 @@ const LEAF_HINTS: Record<string, string> = {
 /** Shapes by all they are made from. The same part on the same parent is the same object, so what was worked out from it still holds. */
 const shapes = new Shelf<ShapeResult>(400);
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0): ShapeResult {
+  if (p.type === 'strip' && on?.type === 'strip') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot rest on '${on.name}': a strip lies on any kind of part but another strip.`, parts: [p.name, on.name], hint: 'Rest it on the part below, or use a general sheet.' }] };
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
   const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
@@ -129,7 +130,7 @@ function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number):
 function restingLeaf(p: Filled, frame: Frame, parent: Carrier, under: number): ShapeResult {
   // It lies on its back, so relief there and on the parent keeps the two that much further apart. Its root line passes just above
   // the surface, and it bends round from there.
-  const { name, f } = p, room = roomFor(p, under, 'back'), { across, top } = comingIn(frame, f.heading, 0.3 + f.thickness / 2 + room), tight = Math.min(f.width / 8, frame.girth / 4), on = supportOf(parent, { edge: tight });
+  const { name, f } = p, room = roomFor(p, under, 'back'), { across, top } = comingIn(frame, f.heading, [0.3, f.thickness / 2, room]), tight = Math.min(f.width / 8, frame.girth / 4), on = supportOf(parent, { edge: tight });
   const got = makeStrip({
     part: name, blade: { length: f.length, maxWidth: f.width, thickness: f.thickness, rootWidth: Math.max(1, 0.3 * f.width) }, base: { position: mad(top, across, -f.approach), direction: across, facing: frame.out },
     controls: { cup: f.cup, tipBend: f.tipBend, looseTip: Math.min(30, 0.2 * f.length) }, route: { wrap: f.wrap },

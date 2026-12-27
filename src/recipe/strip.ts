@@ -20,6 +20,9 @@ const ACROSS = 8, ROUND = 4;
 /** Most that the flat triangles of the support may lie below its surface, in the solver's mm. The strip keeps that much off it. */
 const SAG = 0.02;
 
+/** How far a corner of the strip may reach into the support, in the solver's mm. */
+const CUT = 0.02;
+
 /** The same support for something that has to stay `room` further off, with all of it `scale` times smaller. */
 const seen = (o: Support, room: number, scale: number): Support => ({
   part: o.part, facetError: (o.facetError + room) / scale,
@@ -32,21 +35,22 @@ const seen = (o: Support, room: number, scale: number): Support => ({
 export const roomFor = (p: Filled, under: number, face: 'front' | 'back'): number =>
   under + raisedMost({ ...p, f: { effects: Object.fromEntries(Object.entries((p.f.effects ?? {}) as Record<string, any>).filter(([, e]) => e.where?.face !== (face === 'back' ? 'front' : 'back'))) } });
 
-/** Direction the strip sets off in, and the place above the support that it heads for. */
-export const comingIn = (frame: Frame, heading: number, above: number): { across: Vec3; top: Vec3 } =>
-  ({ across: combine(Math.cos(heading * DEG), frame.side, Math.sin(heading * DEG), frame.along, 0, frame.out), top: mad(frame.origin, frame.out, frame.depth + above) });
+/** Direction the strip sets off in, and the place above the support that it heads for. The heights are added up from the surface, one by one. */
+export const comingIn = (frame: Frame, heading: number, above: readonly number[]): { across: Vec3; top: Vec3 } =>
+  ({ across: combine(Math.cos(heading * DEG), frame.side, Math.sin(heading * DEG), frame.along, 0, frame.out), top: mad(frame.origin, frame.out, above.reduce((sum, h) => sum + h, frame.depth)) });
 
 /** The general part. */
 export function strip(p: Filled, frame: Frame, parent: Carrier, under: number): ShapeResult {
   const { name, f } = p, { widest, widths } = outlineOf(f.width), scale = f.length < LEAST ? f.length / LEAST : f.length > MOST ? f.length / MOST : 1, own = (mm: number): number => mm / scale;
   const sharp = supportOf(parent, { edge: 1 }).facetError, tight = Math.min(widest / ACROSS, frame.girth / ROUND, Math.sqrt((SAG * scale) / sharp));
-  const room = roomFor(p, under, f.face), { across, top } = comingIn(frame, f.heading, OVER * f.length + f.thickness / 2 + room), on = seen(supportOf(parent, { edge: tight }), room, scale);
+  // Cuts that pass at the solver's size grow with the strip and would show on a long one: that much further off, they stay as small as they were.
+  const room = roomFor(p, under, f.face) + CUT * Math.max(0, scale - 1), { across, top } = comingIn(frame, f.heading, [OVER * f.length, f.thickness / 2, room]), on = seen(supportOf(parent, { edge: tight }), room, scale);
   const approach = f.approach ?? Math.min(30 * scale, 0.25 * f.length), loose = f.loose ?? Math.min(30 * scale, 0.2 * f.length), { release } = f, bends = (g: Record<string, number>) => ({ rootBend: g.rootBend, middleBend: g.middleBend, tipBend: g.tipBend, roll: g.roll, curlLeft: g.curlLeft, curlRight: g.curlRight, cup: g.cup });
   const spec: StripSpec = {
     part: name, blade: { length: own(f.length), maxWidth: own(widest), thickness: own(f.thickness), widths, pinned: STRAIGHT * own(approach) },
     base: { position: mul(mad(top, across, -approach), 1 / scale), direction: across, facing: f.face === 'back' ? frame.out : mul(frame.out, -1) },
     controls: { ...bends(f), looseTip: own(loose) }, route: { wrap: f.wrap, face: f.face, minExit: own(f.freeEnd), approachWindow: TURNS * own(approach) },
-    limits: { minBendRadius: Math.max(0.03, 0.75 * own(f.thickness)), penetration: 0.02 / Math.max(1, scale) },
+    limits: { minBendRadius: Math.max(0.03, 0.75 * own(f.thickness)), penetration: CUT },
     ...(release ? { release: { by: release.by, keep: release.keep, controls: bends(release) } } : {}),
   };
   const got = makeStrip(spec, on);

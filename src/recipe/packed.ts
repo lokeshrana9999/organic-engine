@@ -49,10 +49,21 @@ export interface Packing {
   /** Raised lines of a pattern of its own on every sheet, by ring and in the solver's millimetres, and what they depend on. */
   lines?: { layer(part: string, ring: RingRequest, scale: number): DetailLayer; key: unknown };
   hints: Record<string, string>;
+  /** What the recipe calls the numbers of a closed ring that the solver may find out of reach. */
+  closed?: Record<string, string>;
 }
 
+/** What the solver says in its own millimetres, in those of the recipe. */
+const enlarged = (issue: Issue, scale: number, closed: Record<string, string>, place: (p: Vec3) => Vec3): Issue => {
+  const mm = (x: number): number => Number((x * scale).toPrecision(3));
+  return {
+    ...issue, ...(issue.at ? { at: place(issue.at) } : {}), ...(issue.unit === 'mm' ? { observed: mm(issue.observed!), limit: mm(issue.limit!) } : {}),
+    message: issue.message.replace(/(-?\d+(?:\.\d+)?)(?: to (-?\d+(?:\.\d+)?))?(?= mm)/g, (_, a, b) => (b === undefined ? `${mm(Number(a))}` : `${mm(Number(a))} to ${mm(Number(b))}`)).replace(/a closed (\w+)/, (all, what) => closed[what] ?? all),
+  };
+};
+
 /** Rings of overlapping sheets on a core, packed without crossing at any opening. */
-export function packedRings({ name, f }: Filled, frame: Frame, joined: boolean, seed: number, { request, scale, size, give, lines, hints }: Packing): ShapeResult {
+export function packedRings({ name, f }: Filled, frame: Frame, joined: boolean, seed: number, { request, scale, size, give, lines, hints, closed = {} }: Packing): ShapeResult {
   const layers: DetailLayer[] = [], inner: DetailLayer[] = [];
   if (lines) for (const ring of request.rings) for (let i = 0; i < ring.count; i++) {
     const part = `${ring.id}P${i}`;
@@ -67,7 +78,10 @@ export function packedRings({ name, f }: Filled, frame: Frame, joined: boolean, 
     inner.push({ ...layer, id: `${flat.part}:effects`, part: flat.part, wavelength: layer.wavelength / scale, bound: (r) => layer.bound(r) / scale, height: (chart, u, v) => { const { h, slope } = layer.height(chart, u, v); return { h: h / scale, slope: [slope[0] / scale, slope[1] / scale] }; } });
     layers.push(layer);
   }
-  const say = (issues: Issue[]): ShapeResult => ({ issues: issues.map((i) => ({ ...i, parts: [name, ...i.parts.map((q) => `${name}/${q}`)] })) });
+  const { ahead, above } = heading(frame, joined ? f.angle : 0), under = frame.depth;
+  const at = { origin: mad(frame.origin, ahead, under), x: above, y: cross(ahead, above), z: ahead, scale };
+  const place = ([x, y, z]: Vec3): Vec3 => mad(mad(mad(at.origin, at.x, x * scale), at.y, y * scale), at.z, z * scale);
+  const say = (issues: Issue[]): ShapeResult => ({ issues: issues.map((i) => enlarged(i, scale, closed, place)).map((i) => ({ ...i, parts: [name, ...i.parts.map((q) => `${name}/${q}`)] })) });
   const set = triesOf(request, inner, raise.length ? [lines?.key, raise, f.networks, name, seed, scale] : lines?.key, give), pose = closing(set, f.opening, hints);
   if (!pose.carriers) return say(pose.issues);
 
@@ -75,8 +89,6 @@ export function packedRings({ name, f }: Filled, frame: Frame, joined: boolean, 
   // One core for every opening, or it would change its shape while the rings open.
   const core = (set.cores[pose.give] ??= { found: coreFor(request, `${set.key} ${pose.give}`, () => [...pose.pack.pose(0).carriers, ...pose.pack.pose(0.5).carriers, ...pose.pack.pose(1).carriers], raised) }).found;
   if (!core) return say([{ code: 'no-core', message: 'The sheets leave no room for the core that carries them.', parts: [], hint: hints['no-core'] }]);
-  const { ahead, above } = heading(frame, joined ? f.angle : 0), under = frame.depth;
-  const at = { origin: mad(frame.origin, ahead, under), x: above, y: cross(ahead, above), z: ahead, scale };
   const main = new Placed(name, core.carrier, at), loose = pose.carriers.map((c) => new Placed(`${name}/${c.part}`, c, at));
   return { shape: { main, joined, loose, layers, contacts: loose.map((c) => ({ a: name, b: c.part })), stalk: 0, hidden: 0, frame, root: frame.girth, tight: size / LOOSE_EDGES }, issues: [] };
 }
@@ -150,7 +162,7 @@ function coreFor(request: PackedRequest, key: string, sheets: () => readonly Car
     return made.status === 'ok' ? made.carrier : undefined;
   };
   const isCore = (x: unknown): x is [number, number] | null => x === null || (Array.isArray(x) && x.length === 2 && x.every(Number.isFinite));
-  const found = answered(['seat', key], isCore, () => {
+  const found = answered(['core', key], isCore, () => {
     const places: Vec3[] = [];
     for (const c of sheets()) for (const { id } of c.charts) for (let i = 0; i <= 24; i++) for (let j = 0; j <= 32; j++) {
       const u = i / 24, v = (j / 32) ** 2, s = c.evaluate(id, u, v), p = mad(s.point, s.normal, raised(c, id, u, v));
@@ -202,9 +214,9 @@ export function outlineOf(width: readonly (readonly [number, number])[]): { wide
 
 /** Fields of a ring, of one sheet and of the core by what the solver calls them, whether they are lengths, and how many of its units make one of the recipe's. */
 const CALLED: [RegExp, (ring: string, sheet: string) => string, boolean, number?][] = [
-  [/petal\.length$/, (r) => `${r}.length`, true], [/petal\.(width|baseWidth)$/, (r) => `${r}.width`, true], [/petal\.thickness$/, (r) => `${r}.thickness`, true], [/petal\.attachLength$/, (r) => `${r}.foot`, true],
+  [/petal\.length$/, (r) => `${r}.length`, true], [/petal\.width$/, (r) => `${r}.width`, true], [/petal\.baseWidth$/, (r) => `${r}.width at the base`, true], [/petal\.thickness$/, (r) => `${r}.thickness`, true], [/petal\.attachLength$/, (r) => `${r}.foot`, true],
   [/\]\.radius$/, (r) => `${r}.radius`, true], [/attachAngle$/, (r) => `${r}.lean`, false], [/closed\.bellyRadius$/, (r) => `${r}.closed.belly`, true], [/closed\.bellyPosition$/, (r) => `${r}.closed.at`, false], [/closed\.tipRadius$/, (r) => `${r}.closed.tip`, true],
-  [/schedule$/, (r) => `${r}.start and duration`, false], [/petals\..*\.thickness$/, (_, s) => `single.${s}.thickness`, true], [/petals\./, (_, s) => `single.${s}`, false],
+  [/schedule$/, (r) => `${r}: start and duration`, false], [/petals\..*\.thickness$/, (_, s) => `single.${s}.thickness`, true], [/petals\./, (_, s) => `single.${s}`, false],
   [/^base\.radiusX$/, () => 'core.width', true, 2], [/^base\.radiusY$/, () => 'core.depth', true, 2], [/^base\.height$/, () => 'core.height', true], [/clearance$/, () => 'gap', true], [/^apexLean\.amount$/, () => 'lean.by', true], [/^orderExceptions/, () => 'order', false],
 ];
 
@@ -239,9 +251,12 @@ export function packingOf({ name, f }: Filled): { ok: Packing } | { ok?: undefin
     }
     const names = `The sheets are ${rings.map((r, i) => `R${i}P0 to R${i}P${r.count - 1}`).join(', ')}.`;
     if (e.code === 'UNKNOWN_PETAL') return { code: 'no-such-sheet', message: `'${name}': ${where} names a sheet that is not there.`, parts: [name], hint: names };
-    if (length && typeof e.expected === 'number') return { code: 'out-of-range', message: `'${name}': ${where} can be at most ${Number((e.expected * size).toPrecision(3))} mm here, got ${Number(((e.observed as number) * size).toPrecision(4))}.`, parts: [name] };
+    if (length && typeof e.expected === 'number') return { code: 'out-of-range', message: `'${name}': ${where} can be at most ${Number((e.expected * size).toPrecision(3))} mm here, got ${Number(((e.observed as number) * size).toPrecision(4))}.`, parts: [name], ...(where.endsWith('.radius') ? { hint: 'The rings sit on the core: give core.width a larger value.' } : {}) };
+    if (e.code === 'SCHEDULE_OVERRUN') return { code: 'schedule-overrun', message: `'${name}': ${where} together can be at most 1, got ${Number((e.observed as number).toPrecision(3))}.`, parts: [name] };
+    if (e.code === 'SAME_SHEET') return { code: 'same-sheet', message: `'${name}': in ${where}, a sheet cannot lie over itself.`, parts: [name] };
+    if (e.code === 'EMPTY_INTERVAL') return { code: 'empty-interval', message: `'${name}': in ${where}, from must be below to.`, parts: [name] };
     return { code: e.code.toLowerCase().replaceAll('_', '-'), message: `'${name}': ${where} ${e.text.slice(e.path.length + 2)}.`, parts: [name] };
   }) };
   // A closed tip that the part sets is kept. Otherwise it gets as wide as the sheets need to close.
-  return { ok: { request, scale, size: longest, give: rings.some((r) => r.closed?.tip !== undefined) ? [0] : GIVE, hints: HINTS } };
+  return { ok: { request, scale, size: longest, give: rings.some((r) => r.closed?.tip !== undefined) ? [0] : GIVE, hints: HINTS, closed: { bellyRadius: 'closed.belly', tipRadius: 'closed.tip' } } };
 }

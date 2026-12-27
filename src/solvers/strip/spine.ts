@@ -237,7 +237,7 @@ export function solveRoute(strip: Strip, on: Support): Route | Fail {
     }
     ramp = 1;
   }
-  if (!sol) return fail('numerical-failure', 'approach-not-converged', `No approach of '${strip.part}' to '${on.part}' was found from ${attempts} starts.`, { hint: 'Move or turn the root so that the support lies ahead of it, or unlock the base.' });
+  if (!sol) return fail('numerical-failure', 'approach-not-converged', `No approach of '${strip.part}' to '${on.part}' was found from ${attempts} starts.`, { hint: 'Turn its heading or move its place, so that the support lies ahead of it and curves away.' });
   const x = sol.x, sc = x[2], solver = { residual: sol.e, iterations: sol.it, attempts };
   if (sc < approachEnd) {
     return fail('infeasible', 'approach-too-short', `Contact would start at ${sc.toFixed(1)} mm, inside the ${approachEnd.toFixed(1)} mm approach bend.`, { at: sol.r.p.P, observed: sc, limit: approachEnd, unit: 'mm' });

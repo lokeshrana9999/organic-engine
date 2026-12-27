@@ -130,3 +130,20 @@ test('the distance between two meshes is the least over faces, edges and corners
   const at = (x: number, turn: number) => built({ a: pipe({ length: 20, radius: 3 }), b: pipe({ length: 20, radius: 3, base: { position: [x, 0, 10], direction: [0, Math.sin(turn), Math.cos(turn)] } }) });
   for (const [x, turn, want] of [[10, 0, 4], [10, Math.PI / 2, 4], [5, 0.3, 0]] as const) { const { mm } = distanceBetween(at(x, turn).mesh, ['a'], ['b'])!; assert.ok(Math.abs(mm - want) < 0.03, `${mm}`); }
 });
+
+test('what the solvers refuse is said in the fields and millimetres of the recipe', () => {
+  const large = (closed: object) => ({ r: { type: 'packed-rings', opening: 0.5, rings: [{ count: 6, length: 300, width: [[0.02, 60], [0.5, 120], [0.95, 50]], closed }] } });
+  const wide = refused(large({ belly: 125 }));
+  assert.match(wide.message, /closed\.belly of 125 mm/);
+  assert.ok(wide.observed === 125 && wide.limit! < 125 && wide.limit! > 100, `${wide.limit}`);
+  valid(large({ belly: Math.floor(wide.limit!) }));
+  assert.match(refused({ p: pipe(), s: strap({ wrap: 700 }) }).message, /needs .* mm more length/);
+  assert.equal(refused({ p: pipe(), s: strap(), t: strap({ on: { part: 's', at: 0.5 }, length: 40 }) }).code, 'cannot-rest-here');
+  const order = (more: object) => refused({ r: { type: 'packed-rings', rings: [ring(5, 40, 14)], order: [{ above: 'R0P0', below: 'R0P1', ...more }] } });
+  assert.match(order({ from: 0.6, to: 0.4 }).message, /from must be below to/);
+  assert.equal(order({ below: 'R0P0' }).code, 'same-sheet');
+});
+
+test('a strip that winds twice lies as well when all of it is much larger', () => {
+  for (const k of [1, 5]) valid({ p: pipe({ length: 240 * k, radius: 16 * k }), s: strap({ on: { part: 'p', at: 0.3 }, heading: 15, length: 400 * k, width: [[0.1, 16 * k], [0.9, 16 * k]], thickness: 0.8 * k, wrap: 720 }) });
+});
