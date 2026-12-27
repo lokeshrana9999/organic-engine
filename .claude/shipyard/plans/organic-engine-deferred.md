@@ -84,5 +84,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P47 | Move | A large shift over a short stretch shears a tube there, so it gets thinner across. It is refused only once it folds | Give it a longer stretch, or `widen` |
 | P48 | Move | On a preset or a part with fixed ends, a move can carry the far end away from where `to` put it. That is what it was asked to do, and nothing says so | Leave out the move, or change `to` |
 | P49 | Displace | On resting strips and flowers displace and move are refused as a whole, also on their free parts | Use relief, or a sheet that stands free |
+| P50 | Effects | On a sheet with halves of different widths, the distance to the edge that relief with `fromEdge` goes by has a step on the middle line, and the one that displace goes by a jump in curvature there | Use one effect for each side |
+| P51 | Displace | The finest feature of a displace, short fades among them, sets the mesh edge for its whole part, also at amount 0, so the vertex count can end up well above the one asked for. The note about the count does not name the effect | Use wider features, or ask for more vertices |
+| P52 | Displace | A solid pushed in by more than its radius turns inside out and passes the fold check. The checker then fails it | Push in less |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

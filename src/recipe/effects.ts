@@ -62,10 +62,10 @@ export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed')
     is: 'named', most: 24, help: 'What changes the shape or its surface in a place. Name each as you like. Those of one kind add up.', of: {
       is: 'group', help: 'One effect.', fields: {
         do: { is: 'choice', values: [...ways, 'relief', 'displace', 'move'], help: `${[...ways.map((w) => TURN_WORDS[w]), 'relief raises the finished surface, or sinks it', `displace moves the surface itself by a pattern${sheet ? ', its whole thickness with it' : ''}`, 'move shifts, turns or widens one end as a whole and falls to nothing towards the rest'].join('; ')}.` },
-        amount: { is: 'number', optional: true, min: -MOST, max: MOST, help: `${ways.length ? `For bend, sway and twist the total turn in degrees${across ? ', for cup and curl the turn where it is at full strength' : ''}. ` : ''}For relief the height in mm where it is at full strength, up to ${TALLEST}; below 0 it is sunk in. For displace the way in mm along the normal, up to ${FARTHEST}; below 0 the other way. For move how much of it is carried out, 1 when left out. It is taken as it is, whatever \`look\` says.` },
+        amount: { is: 'number', optional: true, min: -MOST, max: MOST, help: `${ways.length ? `For bend, sway and twist the total turn in degrees${across ? ', for cup and curl the turn where it is at full strength' : ''}. ` : ''}For relief the height in mm where it is at full strength, up to ${TALLEST}; below 0 it is sunk in. For displace the way in mm along the normal, up to ${FARTHEST}; below 0 the other way. For move how much of it is carried out, 1 when left out; write it down for a slider or clip to move it. It is taken as it is, whatever \`look\` says.` },
         ...(sheet ? { longer: optional('Only for displace, instead of amount: how many times longer the edge gets over the stretch it is on, such as 1.3 for a ruffle. The height of the waves is worked out from it.', 1.001, 4, 'ratio') } : {}),
         shift: { is: 'vector', optional: true, help: 'Only for move: how far the end goes, mm, in the axes of the world, or [out, sideways, along the parent] for a part that grows on another.' },
-        turn: { is: 'vector', optional: true, help: 'Only for move: how far the end turns about its own middle, degrees about each of the same three axes.' },
+        turn: { is: 'vector', optional: true, help: 'Only for move: how far the end turns about its own middle, as a vector in the same axes: its direction is the axis and its length the angle in degrees. [0, 0, 30] is 30 degrees about the third; more than one number makes one turn about a slanting axis.' },
         widen: optional('Only for move: size of the end across its middle line, 1 as it was.', 0.1, 10, 'ratio'),
         fall: optional('Only for move: how it falls off. 1 evenly, above 1 it stays closer to the end, below 1 it reaches further. Left out: 1.', 0.2, 5, 'ratio'),
         where: { is: 'group', optional: true, help: 'The place it is limited to.', fields: where },
@@ -123,8 +123,8 @@ export interface Displace extends Relief { longer?: number }
 export interface MoveEnd { name: string; amount: number; shift: Vec3; turn: Vec3; widen: number; fall: number; along: readonly [number, number]; soft: number }
 /** The effects that move the finished shape, by name. Those of 0 stay, as they may grow in a clip and the mesh has to be ready. */
 export const displacesOf = (given: Given | undefined): Displace[] => Object.entries(given ?? {}).filter(([, e]) => e.do === 'displace').map(([name, e]) => {
-  const own = patterned([name, e as Given]), { fromEdge, across, softAcross } = own.where, ruffle = e.longer !== undefined && fromEdge === undefined && !across ? RUFFLE : fromEdge;
-  return { ...own, amount: e.amount ?? 0, ...(e.longer === undefined ? {} : { longer: e.longer }), where: { ...own.where, ...(ruffle === undefined ? {} : { fromEdge: ruffle, softAcross: softAcross ?? ruffle }) } };
+  const own = patterned([name, e as Given]), { fromEdge, across } = own.where, ruffle = e.longer !== undefined && fromEdge === undefined && !across ? RUFFLE : fromEdge;
+  return { ...own, amount: e.amount ?? 0, ...(e.longer === undefined ? {} : { longer: e.longer }), where: { ...own.where, ...(ruffle === undefined ? {} : { fromEdge: ruffle }) } };
 });
 /** How far in from the edge a ruffle reaches that does not say, a share of the widest half width. */
 const RUFFLE = 0.8;
@@ -169,6 +169,7 @@ export function effectIssues(part: string, given: Given | undefined, { packed, o
       const extra = [...['mode', 'order'].filter((k) => e[k] !== undefined), ...(w.face ? ['where.face'] : [])];
       if (extra.length) say('wrong-setting', `${extra.join(', ')} ${extra.length > 1 ? 'are' : 'is'} for relief. A displace moves the whole surface${w.face ? ', both faces of a sheet with it' : ''}, and several add up.`, { hint: 'Leave it out, or set do to relief.' });
       if (e.longer !== undefined && e.amount !== undefined) say('two-sizes', 'it has both amount and longer, and each says how high its waves are. Leave one out.');
+      if (e.longer !== undefined && (e.field?.make ?? 'even') === 'even') say('missing', 'longer needs a field that goes up and down along the edge.', { hint: "Such as field: { make: 'waves', count: 6 }." });
     } else if (!isRelief(e)) {
       const own = [...['field', 'mode', 'order'].filter((k) => e[k] !== undefined), ...['across', 'around', 'face', 'fromEdge', 'softAcross'].filter((k) => w[k] !== undefined).map((k) => `where.${k}`)];
       if (own.length) say('wrong-setting', `${own.join(', ')} ${own.length > 1 ? 'are' : 'is'} for relief, and this is a ${e.do}.`, { hint: 'Leave it out, or set do to relief.' });

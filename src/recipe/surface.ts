@@ -41,7 +41,7 @@ function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, 
 }
 
 /** Where an effect holds, with a fade at every limit that is not the part's own end. */
-function placeOf(on: RestShape, { field, where, profile: rows }: Relief): Field {
+function placeOf(on: RestShape, { field, where, profile: rows }: Relief, /** Whether it grows all the way from where `fromEdge` begins to the edge. */ grows = false): Field {
   const { along: [from, to] = [0, 1], soft, side: half, across, around, face: which, fromEdge, softAcross } = where, out: Field[] = [];
   if (from > 0 || to < 1) {
     const [near, far] = Array.isArray(soft) ? soft as readonly [number, number] : [soft as number | undefined, soft as number | undefined], room = (to - from) / (+(from > 0) + +(to < 1));
@@ -49,11 +49,12 @@ function placeOf(on: RestShape, { field, where, profile: rows }: Relief): Field 
     out.push(...(first === last ? [stretch(on, [from, to], first)] : [stretch(on, [from, 1], first), stretch(on, [0, to], last)]));
   }
   const fits = (room: number): number => softAcross ?? Math.min(SOFT, room);
-  if (half) out.push(side(on, half, fits(1)));
+  // What grows towards the edge starts as gently on one side; a short fade there would only ask for a finer mesh.
+  if (half) out.push(side(on, half, softAcross ?? Math.min(1, grows && fromEdge ? fromEdge : SOFT)));
   if (across) out.push(band(on, across, fits((across[1] - across[0]) / Math.max(1, +(across[0] > -1) + +(across[1] < 1)))));
   if (around) out.push(turn(on, around, fits((around[1] - around[0]) / 720)));
   if (which || on.sharp) out.push(face(on, which ?? 'both', fits(1)));
-  if (fromEdge !== undefined) out.push(nearEdge(on, fromEdge, fits(fromEdge)));
+  if (fromEdge !== undefined) out.push(nearEdge(on, fromEdge, softAcross ?? (grows ? fromEdge : Math.min(SOFT, fromEdge))));
   // Where every way around meets in one point there is no saying what lies around it.
   if (!on.sheet && (around || !level(field))) out.push(offEnds(on, Math.min(on.wide / (2 * Math.PI), on.length / 4)));
   if (rows) out.push(profile(on, 'along', rows));
@@ -66,11 +67,24 @@ export interface Kept { hidden: Hidden; start: number; end: number }
 /** The effects that move a finished shape, in shares of the whole length. One that runs to a kept end stops before it, with its usual fade. */
 export const changesInWhole = (displaces: readonly Displace[], moves: readonly MoveEnd[], on: RestShape, { hidden, start, end }: Kept): { displaces: Displace[]; moves: MoveEnd[] } => ({
   displaces: displaces.map((d) => {
-    const e = inWhole(d, on, hidden), [a, b] = e.where.along ?? [0, 1], along = [a === 0 ? start : a, b === 1 ? 1 - end : b] as const;
-    return along[0] === a && along[1] === b ? e : { ...e, where: { ...e.where, along } };
+    const e = inWhole(d, on, hidden), [a, b] = e.where.along ?? [0, 1], from = Math.max(a, start), to = Math.min(b, 1 - end);
+    if (from === a && to === b) return e;
+    // Its own fades stay as they were asked for. What stops it before a kept place takes the usual one, or what is left.
+    const { soft } = e.where, [near, far] = Array.isArray(soft) ? soft as readonly [number, number] : [soft as number | undefined, soft as number | undefined];
+    const wide = to - from, ends = +(from > 0) + +(to < 1), usual = Math.min(SOFT, wide / ends), own = [from > a || from === 0 ? 0 : near ?? usual, to < b || to === 1 ? 0 : far ?? usual], left = wide - own[0] - own[1];
+    const kept = Math.min(SOFT, left / (+(from > a) + +(to < b))), shown = (x: number): number => +((x - hidden) / (1 - hidden)).toFixed(3);
+    if (!(kept > LEAST_FADE)) {
+      const held = [...(from > a ? [`up to ${shown(from)} at its start`] : []), ...(to < b ? [`from ${shown(to)} on at its end`] : [])].join(' and ');
+      throw new IssueError({ code: 'bad-region', parts: [on.part], message: `Effect '${d.name}': '${on.part}' is held where it is joined or fixed, ${held} (shares of its length), which leaves no room for this stretch and its soft edge.`, hint: 'Let the stretch reach further from there, or make soft smaller.' });
+    }
+    return { ...e, where: { ...e.where, along: [from, to] as const, soft: [from > a ? kept : own[0] || kept, to < b ? kept : own[1] || kept] as const } };
   }),
-  moves: moves.map(({ along: [a, b], soft, ...m }) => ({ ...m, along: [a === 0 ? 0 : hidden + a * (1 - hidden), b === 1 ? 1 : hidden + b * (1 - hidden)] as const, soft: soft * (1 - hidden) })),
+  moves: moves.map(({ along: [a, b], soft, ...m }) => {
+    const from = a === 0 ? 0 : hidden + a * (1 - hidden), to = b === 1 ? 1 : hidden + b * (1 - hidden), held = b === 1 ? Math.max(from, start) : from;
+    return { ...m, along: [held, to] as const, soft: Math.max(LEAST_FADE, soft * (1 - hidden) - (held - from)) };
+  }),
 });
+const LEAST_FADE = 0.002;
 
 /** The change that these effects, given in shares of the whole length, make to a finished shape. */
 export function changeOf(on: Carrier, { displaces, moves }: { displaces: readonly Displace[]; moves: readonly MoveEnd[] }, { seed, networks, hidden, turned }: { seed: number; networks?: Readonly<Record<string, unknown>>; hidden: Hidden; /** From the axes that a move is written in to those of the world. */ turned: (v: Vec3) => Vec3 }): Change {
@@ -87,7 +101,7 @@ export function changeOf(on: Carrier, { displaces, moves }: { displaces: readonl
         if (made.strands.some((s) => s.face)) throw new IssueError({ code: 'one-face', parts: [on.part], message: `network '${name}' runs from one face to the other, and a displace moves both at once.`, hint: 'Leave out onward, or use relief.' });
         return made;
       };
-      const pattern = patternOf(rest, e.field, seed, `${rest.part}/${e.name}`, net), place = placeOf(rest, e);
+      const pattern = patternOf(rest, e.field, seed, `${rest.part}/${e.name}`, net), place = placeOf(rest, e, true);
       return { name: e.name, amount: e.amount, field: product(pattern, place), ...(e.longer === undefined ? {} : { longer: { times: e.longer, along: [from, to], ...(half ? { side: half } : {}) } }) };
     })),
     moves: moves.map(({ along: [a, b], soft, shift, turn: angles, ...m }): Move => ({ ...m, shift: turned(shift), turn: turned(angles), ...(b === 1 ? { held: a, free: soft >= b - a ? b : a + soft } : { held: b, free: soft >= b - a ? a : b - soft }) })),

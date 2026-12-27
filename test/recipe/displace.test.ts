@@ -140,8 +140,33 @@ test('what cannot be built is refused by part and effect', () => {
   assert.match(refused({ a: { ...PIPE, effects: { end: { do: 'move', where: { along: [0.4, 1] } } } } }), /needs a shift, a turn or a widen/);
   assert.match(refused({ a: { ...RIBBON, effects: { w: { ...RUFFLE, amount: 2 } } } }), /both amount and longer/);
   assert.match(refused({ a: { ...RIBBON, effects: { w: { do: 'bend' } } } }), /amount is missing/);
+  assert.match(refused({ a: { ...RIBBON, effects: { w: { do: 'displace', longer: 1.2 } } } }), /needs a field/);
   assert.match(refused({ a: { type: 'stem', length: 60 }, f: { type: 'flower', on: { part: 'a', at: 1 }, size: 30, effects: { w: { do: 'displace', amount: 1, field: { make: 'waves', count: 3 } } } } }), /packed/);
   assert.match(refused({ a: PIPE, b: { ...PIPE, radius: 3, length: 40, on: { part: 'a', at: 0.5 }, effects: { w: { do: 'move', shift: [1, 0, 0], where: { along: [0, 0.6] } } } } }), /joined to another part/);
+});
+
+test('the near end moves too, on a part that stands alone', () => {
+  const twist = { do: 'move', turn: [0, 30, 0], where: { along: [0, 0.6] } }, before = shape(PIPE), after = shape({ ...PIPE, effects: { twist } });
+  for (const v of [0.65, 0.9]) assert.deepEqual(after.evaluate('side', 0.3, v), before.evaluate('side', 0.3, v));
+  assert.ok(dist(after.evaluate('side', 0, 0.05).point, before.evaluate('side', 0, 0.05).point) > 1);
+  judged(recipe({ a: { ...PIPE, effects: { twist } } }, 6000));
+});
+
+test('a sheet with uneven halves takes a ruffle on both edges, without a step along the middle', () => {
+  const uneven = { type: 'sheet', outline: 'smooth', length: 60, thickness: 0.6, width: { left: [[0.1, 2], [0.5, 12], [0.9, 5]], right: [[0.1, 2], [0.5, 9], [0.9, 4]] } }, tip = { ...BEND, amount: 70, where: { along: [0.75, 1], soft: 0.15 } };
+  judged(recipe({ a: { ...uneven, effects: { tip, ruffle: { do: 'displace', amount: 1.2, field: { make: 'waves', count: 5 }, where: { fromEdge: 0.3 } } } } }));
+  const c = shape({ ...uneven, width: { left: [[0.1, 8], [0.5, 25], [0.9, 10]], right: [[0.1, 6], [0.5, 14], [0.9, 7]] }, effects: { ruffle: { do: 'displace', longer: 1.1, field: { make: 'waves', count: 4 } } } });
+  for (const v of [0.2, 0.45, 0.6]) assert.ok(dist(c.evaluate('front', 0.5 - 1e-9, v).point, c.evaluate('front', 0.5 + 1e-9, v).point) < 1e-6);
+});
+
+test('a stretch that starts at a join, or ends at a fixed end, fits beside what is held there', () => {
+  const waves = (where: object) => ({ waves: { do: 'displace', amount: 0.5, field: { make: 'waves', count: 3 }, where } }), fixed = { type: 'tube', to: { position: [30, 0, 60], direction: [0, 0, 1] }, radius: 4 };
+  const wing = { type: 'sheet', outline: 'smooth', on: { part: 'a', at: 0.5 }, angle: 70, length: 50, width: [[0.05, 8], [0.9, 18]] };
+  for (const where of [{ along: [0, 0.25] }, { along: [0, 0.5], soft: 0.4 }]) shape(PIPE, 'b', { b: { ...wing, effects: waves(where) } });
+  for (const where of [{ along: [0.8, 1] }, { along: [0.5, 1], soft: 0.3 }]) shape({ ...fixed, effects: waves(where) });
+  const { ok, issues } = planRecipe(recipe({ a: PIPE, b: { ...wing, effects: waves({ along: [0, 0.05] }) } }));
+  assert.ok(!ok);
+  assert.match(issues[0].message, /'waves': 'b' is held where it is joined/);
 });
 
 test('a preset can be moved too, and written out it is the same shape', () => {

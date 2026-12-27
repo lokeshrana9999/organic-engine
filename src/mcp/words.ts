@@ -36,7 +36,7 @@ const EFFECTS = {
     cup: 'thin parts only: both sides up from the middle line, or one with where.side', curl: 'thin parts only: gathered at the edges, on one side with where.side',
     relief: 'raises the finished surface, or sinks it below 0, by a pattern: `field`. It works on every kind of part.',
     displace: 'moves the surface itself along its normal by a pattern: waves, dents (network of stamps), lumps (bumps, noise). A sheet keeps its thickness, and what grows on the part follows.',
-    move: 'takes one end as a whole: shift [x, y, z] mm, turn [x, y, z] degrees, widen. It falls to nothing at the other limit of where.along, and nothing beyond that limit moves.',
+    move: 'takes one end as a whole: shift [x, y, z] mm, turn [x, y, z], one turn about that direction by its length in degrees, widen. It falls to nothing at the other limit of where.along, and nothing beyond that limit moves.',
   },
   amount: 'Degrees for what turns: for bend, sway and twist the whole turn over the stretch; for cup and curl the turn where it is at full strength. Millimetres for relief and displace. For a ruffle on a sheet give displace `longer` instead: 1.3 makes the edge 1.3 times as long, and the height of the waves is worked out. For move the share of it that is carried out, 1 when left out. `look` changes none of them.',
   field: "The pattern of a relief or a displace: make is even, ribs, rings, waves, bumps, noise or network. network takes the lines or stamps that the part has under `networks`, by `of`: describe('networks'). Give `count` or `spacing` in mm. `direction` slants ribs, rings and waves; `stretch` makes streaks of noise, `direction` lays them. A groove around a pipe: { do: 'relief', amount: -0.8, field: { make: 'rings', count: 1, share: 0.1 } }.",
@@ -45,7 +45,7 @@ const EFFECTS = {
   ruffle: "{ do: 'displace', longer: 1.3, field: { make: 'waves', count: 7 }, where: { side: 'left', along: [0.1, 0.9] } }. With fromEdge the waves grow from nothing at that distance to their full height at the edge.",
   moving: "{ do: 'move', shift: [6, 8, 0], turn: [25, 0, 20], where: { along: [0.5, 1], soft: 0.4 } }: from 0.9 on the end goes as one piece, up to 0.5 nothing moves. Directions are those of the world, or [out, sideways, along the parent] on a part that grows on another.",
   height: 'Relief sunk into a curve must be shallower than the radius of the curve, and into a sheet clearly less deep than its thickness. It fades out by itself before joins, and where it varies around a part also before the ends.',
-  driving: "Sliders can move 'parts.a.effects.tip.amount' of any effect. Clips can move those that turn, displace and move, not relief.",
+  driving: "Sliders can move 'parts.a.effects.tip.amount' of any effect. Clips can move those that turn, displace and move, not relief. The amount has to be in the recipe, also for a move.",
   presets: 'inspect with expand: true gives a preset as the general part it stands for. That is a snapshot: it no longer follows its parent\'s size, `look` or the seed.',
 };
 

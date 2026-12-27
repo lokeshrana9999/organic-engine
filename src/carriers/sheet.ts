@@ -14,6 +14,7 @@
 import { Remembered } from '../math/remember.ts';
 import { attempt, blame, checkSum, readEffects, runOn, turningOf, type Effect, type Share, type Turning } from './effects.ts';
 import { compiledSheet, type Compiled } from '../compiled/index.ts';
+import { fade } from '../fields/regions.ts';
 import type { Spot } from '../fields/field.ts';
 import type { FineZone, Carrier, Chart, Issue, Mesh, RestShape, RestPoint, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
@@ -311,7 +312,10 @@ class SheetCarrier implements Carrier {
       }
       t = [at, inverted[0], inverted[1], NaN, NaN, NaN]; x = [a, inverted[2], inverted[3], NaN, NaN, NaN];
     }
-    const half = through((slants ? runOn(spans[side]) : spans[side])(t[0]), t), y = plus(scaled(t, 2), still(-1)), inside = plus(plus(still(1), scaled(times(x, x), -1)), scaled(times(y, y), -1));
+    // Halves of different widths would each have their own distance to the edge on the middle line, and a push that goes by it a step
+    // there. So the width runs over from one half to the other between the edges, from the mean of both on the middle line.
+    const [own, other] = [side, 1 - side].map((k) => through((slants ? runOn(spans[k]) : spans[k])(t[0]), t)), far = side ? scaled(x, -1) : x;
+    const half = plus(own, times(scaled(plus(other, scaled(own, -1)), 0.5), plus(still(1), scaled(through(fade(far[0]), far), -1)))), y = plus(scaled(t, 2), still(-1)), inside = plus(plus(still(1), scaled(times(x, x), -1)), scaled(times(y, y), -1));
     const narrow = through(inverse(half[0]), half), steep = plus(times(times(narrow, narrow), plus(scaled(times(x, x), 4), inside)), scaled(times(y, y), 16 / (L * L)));
     const rest: RestPoint = { along: scaled(S, 1 / L), across: W, edge: times(inside, through(inverse(Math.sqrt(steep[0])), through(root(steep[0]), steep))) };
     return { chart: FRONT, u: NaN, v: NaN, rest, get surface(): never { throw new Error('A sheet is changed by its flat pattern.'); } };

@@ -339,7 +339,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     const type = spec.type as PartType, { type: _type, ...fields } = spec, before = issues.length;
     const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
     if (issues.length > before) continue;
-    issues.push(...effectIssues(name, f.effects, { packed: type === 'flower' || type === 'resting-leaf', on: !!on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
+    issues.push(...effectIssues(name, f.effects, { packed: type === 'flower' || type === 'resting-leaf', on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
     const { on: grows, base: stands, relief: layers, ...others } = f;
     if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
     if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
