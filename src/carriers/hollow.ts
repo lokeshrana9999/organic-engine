@@ -27,6 +27,8 @@ export interface Hollow {
   wall: Fn;
   start: EndKind;
   end: EndKind;
+  /** Where the inside of a closed start begins, by v of the outside: what lies before it is solid. */
+  from?: number;
 }
 
 /** Least share of its size that a patch of the inner face may keep of the outer one, along the way it bends most. */
@@ -51,10 +53,13 @@ export class HollowCarrier implements Carrier {
   readonly rest: RestShape;
   /** The shape itself, without its hollow. */
   readonly outside: SweepCarrier;
+  /** What the inner face is measured from: the outside, or the same with a start that closes later. */
+  readonly core: SweepCarrier;
   readonly hollow: Hollow;
 
   constructor(outside: SweepCarrier, hollow: Hollow) {
     this.outside = outside;
+    this.core = hollow.from === undefined ? outside : outside.startingAt(hollow.from);
     this.hollow = hollow;
     this.part = outside.part;
     this.kind = outside.kind;
@@ -66,13 +71,13 @@ export class HollowCarrier implements Carrier {
       ...rims.map(([id, , v]) => ({ id, periodic, restSize: [ring((u) => this.rim(u, 0.5, v), 0), (Math.PI / 2) * this.wallAt(v)[0]] as const })),
     ];
     const own = outside.rest, [from, to] = [0, 1].map((v) => own.at(SWEEP_CHART, 0, v).along[0]), first = hollow.start === 'closed' ? 0 : from, last = hollow.end === 'closed' ? 1 : to, k = 1 / (last - first), length = own.length / k;
-    const mapped = (u: number, v: number) => {
-      const p = own.at(SWEEP_CHART, u, v), a = p.along, along = [(a[0] - first) * k, a[1] * k, a[2] * k, a[3] * k, a[4] * k, a[5] * k] as const;
+    const inside = this.core.rest, mapped = (u: number, v: number, of = own) => {
+      const p = of.at(SWEEP_CHART, u, v), a = p.along, along = [(a[0] - first) * k, a[1] * k, a[2] * k, a[3] * k, a[4] * k, a[5] * k] as const;
       return { along, across: p.across, edge: scaled(along[0] <= 0.5 ? along : ([1 - along[0], -along[1], -along[2], -along[3], -along[4], -along[5]] as const), length) };
     };
     this.rest = { ...own, part: this.part, length, open: { start: hollow.start !== 'closed', end: hollow.end !== 'closed' }, at: (chart, u, v) => {
       checkAddress(this, chart, u, v);
-      if (chart === SWEEP_CHART || chart === INNER) return mapped(u, v);
+      if (chart === SWEEP_CHART || chart === INNER) return mapped(u, v, chart === INNER ? inside : own);
       const { across } = mapped(u, 0.5);
       return { along: still(chart === RIM ? 1 : 0), across, edge: still(0) };
     } };
@@ -80,21 +85,22 @@ export class HollowCarrier implements Carrier {
 
   /** Thickness at a place along, with its slope by v. */
   private wallAt(v: number): [number, number] {
-    const own = this.outside.rest.at(SWEEP_CHART, 0, v).along, { start, end } = this.hollow, at = (x: number): number => this.outside.rest.at(SWEEP_CHART, 0, x).along[0];
+    const own = this.core.rest.at(SWEEP_CHART, 0, v).along, { start, end } = this.hollow, at = (x: number): number => this.outside.rest.at(SWEEP_CHART, 0, x).along[0];
     const first = start === 'closed' ? 0 : at(0), last = end === 'closed' ? 1 : at(1), t = (own[0] - first) / (last - first);
     const [w, w1] = this.hollow.wall(Math.min(1, Math.max(0, t)));
     return [w, t <= 0 || t >= 1 ? 0 : (w1 * own[2]) / (last - first)];
   }
 
   private readonly outer: At = (u, v) => this.outside.evaluate(SWEEP_CHART, u, v);
+  private readonly base: At = (u, v) => this.core.evaluate(SWEEP_CHART, u, v);
 
-  /** How the normal of the outer face turns with u, and with v. */
+  /** How the normal of what the inner face is measured from turns with u, and with v. */
   private round(u: number, v: number): Vec3 {
-    const n = (x: number): Vec3 => this.outer(x - Math.floor(x), v).normal;
+    const n = (x: number): Vec3 => this.base(x - Math.floor(x), v).normal;
     return mul(sub(n(u + SMALL), n(u - SMALL)), 1 / (2 * SMALL));
   }
   private along(u: number, v: number): Vec3 {
-    const n = (y: number): Vec3 => this.outer(u, y).normal;
+    const n = (y: number): Vec3 => this.base(u, y).normal;
     // At an end only one side is there; three places then keep the error as small as two do elsewhere.
     if (v < SMALL) return combine(-1.5 / SMALL, n(v), 2 / SMALL, n(v + SMALL), -0.5 / SMALL, n(v + 2 * SMALL));
     if (v > 1 - SMALL) return combine(1.5 / SMALL, n(v), -2 / SMALL, n(v - SMALL), 0.5 / SMALL, n(v - 2 * SMALL));
@@ -103,14 +109,14 @@ export class HollowCarrier implements Carrier {
 
   /** The outside is costly where effects moved it, so slopes and bends of the inner face are only worked out when something asks. */
   private readonly inner: At = (u, v) => {
-    const s = this.outer(u, v), [w, w1] = this.wallAt(v), point = mad(s.point, s.normal, -w);
+    const s = this.base(u, v), [w, w1] = this.wallAt(v), point = mad(s.point, s.normal, -w);
     let slopes: [Vec3, Vec3] | undefined, bends: readonly [number, number] | undefined;
     const both = (): [Vec3, Vec3] => { if (!slopes) { slopes = [mad(s.du, this.round(u, v), -w), mad(mad(s.dv, this.along(u, v), -w), s.normal, -w1)]; } return slopes; };
     const across = w1 === 0 ? undefined : cross(both()[1], both()[0]), normal = across && len(across) > 0 ? unit(across) : mul(s.normal, -1);
     const bent = (): readonly [number, number] => {
       if (w1 === 0) { const [p, q] = s.curvature.map((k) => -k / (1 + w * k)); return p > q ? [p, q] : [q, p]; }
       // A wall that gets thicker tilts the inner face, and then its bend is taken from how its slopes change.
-      const near = (x: number, y: number): [Vec3, Vec3] => { const q = x - Math.floor(x), o = this.outer(q, y), [t, t1] = this.wallAt(y); return [mad(o.du, this.round(q, y), -t), mad(mad(o.dv, this.along(q, y), -t), o.normal, -t1)]; };
+      const near = (x: number, y: number): [Vec3, Vec3] => { const q = x - Math.floor(x), o = this.base(q, y), [t, t1] = this.wallAt(y); return [mad(o.du, this.round(q, y), -t), mad(mad(o.dv, this.along(q, y), -t), o.normal, -t1)]; };
       const at = Math.min(1 - STEP, Math.max(STEP, v)), [r, l, f, b] = [near(u + STEP, at), near(u - STEP, at), near(u, at + STEP), near(u, at - STEP)], by = (p: Vec3, q: Vec3): number => dot(sub(p, q), normal) / (2 * STEP);
       return principal(both()[0], both()[1], by(r[0], l[0]), by(f[0], b[0]), by(f[1], b[1]));
     };
@@ -120,7 +126,7 @@ export class HollowCarrier implements Carrier {
   private hoop(u: number, end: number): Hoop {
     const key = u + 2 * end, known = this.hoops.get(key);
     if (known) return known;
-    const s = this.outer(u, end), half = this.wallAt(end)[0] / 2, way = mad(s.du, this.round(u, end), -half), across = unit(cross(way, s.normal));
+    const s = this.base(u, end), half = this.wallAt(end)[0] / 2, way = mad(s.du, this.round(u, end), -half), across = unit(cross(way, s.normal));
     const made = { middle: mad(s.point, s.normal, -half), way, out: s.normal, ahead: dot(across, s.dv) > 0 === (end === 1) ? across : mul(across, -1), half, s };
     if (this.hoops.size > 20_000) this.hoops.clear();
     this.hoops.set(key, made);
@@ -149,16 +155,16 @@ export class HollowCarrier implements Carrier {
 
   held(chart: string, u: number, v: number): number {
     checkAddress(this, chart, u, v);
-    return this.outside.held(SWEEP_CHART, u, chart === RIM ? 1 : chart === RIM_START ? 0 : v);
+    return (chart === INNER ? this.core : this.outside).held(SWEEP_CHART, u, chart === RIM ? 1 : chart === RIM_START ? 0 : v);
   }
 
   /** Where the wall is thicker than the bend of the outside allows, with the thickest that fits. */
   faults(): Issue[] {
-    const { stations } = this.outside.lines;
+    const { stations } = this.core.lines;
     let least = Infinity, at: SurfacePoint | undefined, wide = 0, fits = 0, share = 0;
     const look = (u: number, v: number): number => {
-      const s = this.outer(u - Math.floor(u), v), [w] = this.wallAt(v), kept = 1 + w * Math.min(...s.curvature);
-      if (kept < least) { least = kept; at = s; wide = w; fits = (LEAST_KEPT - 1) / Math.min(...s.curvature); share = this.rest.at(SWEEP_CHART, 0, v).along[0]; }
+      const s = this.base(u - Math.floor(u), v), [w] = this.wallAt(v), kept = 1 + w * Math.min(...s.curvature);
+      if (kept < least) { least = kept; at = s; wide = w; fits = (LEAST_KEPT - 1) / Math.min(...s.curvature); share = this.rest.at(INNER, 0, v).along[0]; }
       return kept;
     };
     for (const v of stations) for (let i = 0; i < ROUND; i++) look(i / ROUND, v);
@@ -172,7 +178,7 @@ export class HollowCarrier implements Carrier {
 
   private ways(): Way[] {
     const { start, end } = this.hollow, { stations } = this.outside.lines, even = Array.from({ length: 17 }, (_, i) => i / 16), index = (id: string): number => this.charts.findIndex((c) => c.id === id);
-    const outer: Piece = { chart: 0, from: 0, to: 1, marks: stations, at: this.outer }, inner: Piece = { chart: 1, from: 1, to: 0, marks: stations, at: this.inner };
+    const outer: Piece = { chart: 0, from: 0, to: 1, marks: stations, at: this.outer }, inner: Piece = { chart: 1, from: 1, to: 0, marks: this.core.lines.stations, at: this.inner };
     const far: Piece = { chart: index(RIM), from: 0, to: 1, marks: even, at: (u, v) => this.rim(u, v, 1) }, near: Piece = { chart: index(RIM_START), from: 1, to: 0, marks: even, at: (u, v) => this.rim(u, v, 0) };
     const low = start === 'closed', high = end === 'closed';
     if (end === 'open') return [{ pieces: [outer, far, inner, ...(start === 'open' ? [near] : [])], ends: [low, low], closed: start === 'open' }];

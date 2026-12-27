@@ -101,13 +101,15 @@ export function thicknessOf(built: Built, part: string): { leastMm: number; at: 
     const middle = mul(add(add(a, b), c), 1 / 3), way = mul(unit(n), -1), hit = bvh.raycastFirst(new Ray(new Vector3(...mad(middle, way, 1e-6)), new Vector3(...way)), 2);
     if (hit) found.push({ mm: hit.distance, at: middle });
   }
-  if (!found.length) throw new AskError(`'${part}' has no other side to measure to: joined parts are open where they meet.`);
+  if (!found.length) throw new AskError(built.recipe.parts.some((p) => p.type === 'hole' && (p.name === part || p.copyOf === part)) ? `'${part}' is a hole. Ask for the thickness of what it goes through.` : `'${part}' has no other side to measure to: joined parts are open where they meet.`);
   found.sort((x, y) => x.mm - y.mm);
   return { leastMm: round(found[0].mm), at: near(found[0].at), middleMm: round(found[found.length >> 1].mm), mostMm: round(found.at(-1)!.mm) };
 }
 
 /** Length of a part along its middle, and its width and thickness at a place. */
-export function placeOn({ carriers, owns }: Built, part: string, at: number, around = 0): { middle: Vec3; along: Vec3; surface: Vec3; normal: Vec3; acrossMm: number; lengthMm: number } {
+export function placeOn({ recipe, carriers, owns }: Built, part: string, at: number, around = 0): { middle: Vec3; along: Vec3; surface: Vec3; normal: Vec3; acrossMm: number; lengthMm: number } {
+  const hole = recipe.parts.find((p) => p.type === 'hole' && (p.name === part || p.copyOf === part));
+  if (hole) throw new AskError(`'${part}' is a hole and has no places along it. Ask about '${hole.on!.part}', which it goes through.`);
   const c = carriers.get(owns.get(part)?.[0] ?? part);
   if (!c) throw new AskError(`There is no part '${part}'. Parts: ${[...owns.keys()].join(', ')}.`);
   const id = c.charts[0].id, u = ((around / 360) % 1 + 1) % 1;

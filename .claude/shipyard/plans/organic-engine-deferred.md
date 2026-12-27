@@ -113,5 +113,9 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P76 | Hollow | On the wall of a hollow part `on.aside` and `on.across` are refused | Use `around` |
 | P77 | Hollow | No relief, parts or patterns on rims. The older `relief` list stays on the outside | Use `effects` |
 | P78 | Outline | A start that has to swing far to meet a large outline is refused as bending too tightly, though a smarter way in might fit | Move the start, or change `to.follow` |
+| P79 | Holes | The checker has no rule that would find a crease at the rim of a hole. The engine's own rims are tested to be round; the owner decides whether the checker should look there too | None needed |
+| P80 | Holes | Two holes that cross inside a full part come back as `self-crossing` of that part, without the names of the holes | Move one |
+| P81 | Clips | A clip on `on.blend` is taken and moves nothing | Change it in the design |
+| P82 | Answers | How far a part has moved is not said when an edit gives it new faces, as a first hole or a hollow does | Compare the size and the picture |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

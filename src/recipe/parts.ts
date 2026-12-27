@@ -89,11 +89,11 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
   const leads = !!p.on && !!p.f.hollow && p.f.hollow.open !== 'end' && !rests;
   if (leads) {
     const why = frame.from !== 'face' ? `opens into '${parent!.part}', which is ${frame.from ? 'met at its edge' : 'full there'}: only the faces of a sheet and the wall of a part with \`hollow\` can be led through` : p.type === 'solid' || p.type === 'body' ? 'is a solid, and only a tube can lead through a wall with its start' : undefined;
-    if (why) return { issues: [{ code: 'opens-into-nothing', message: `The open start of '${p.name}' ${why}.`, parts: [p.name, parent!.part], hint: "Set hollow.open to 'end', or make the other part hollow." }] };
+    if (why) return { issues: [{ code: 'opens-into-nothing', message: `The open start of '${p.name}' ${why}.`, parts: [p.name, parent!.part], hint: frame.from === 'face' ? "Set hollow.open to 'end', or use a tube." : "Set hollow.open to 'end', or make the other part hollow." }] };
     frame.through = true;
   }
   const at = (fill: (frame: Frame) => Filling, frame: Frame): ShapeResult => {
-    const filling = fill(frame), kept = keptOf(p, filling), made = hollowed(changed(p, build(filling), kept, frame, recipe.seed), filling.hollow);
+    const filling = fill(frame), kept = keptOf(p, filling), made = hollowed(changed(p, build(filling), kept, frame, recipe.seed), filling.hollow, rests ? undefined : frame);
     return made.status === 'ok'
       ? { shape: { main: made.carrier, joined: !!parent && !rests, loose: [], layers: [], contacts: rests ? [{ a: parent.part, b: p.name }] : [], stalk: filling.bare, hidden: filling.hidden / (filling.hollow?.end === 'open' ? 1 - (filling.hollow.cut ?? 0) : 1), frame, root: Math.min(filling.root, frame.girth), ...(leads ? { opening: 'through' as const, ...(p.on!.passage === undefined ? {} : { round: p.on!.passage }) } : {}), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };

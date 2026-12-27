@@ -19,6 +19,7 @@ import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { spotOn } from '../fields/field.ts';
+import { fade } from '../fields/index.ts';
 import { blame, type Share } from './effects.ts';
 import { edgeOf, featureOf, LEAST_LEFT, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Axis, type Change, type First } from './reshape.ts';
 import { POINTS, curveAt, type Controls } from './section.ts';
@@ -257,6 +258,44 @@ export class SweepCarrier implements Carrier {
   changedBy(change: Change): Made {
     const carrier = new SweepCarrier({ ...this.shape, compiled: undefined, changed: { change, plain: this, centres: pivots(change.moves, (t) => this.axisAt(t)) } }), faults = carrier.changeFaults();
     return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };
+  }
+
+  /** The place by v from which on every ring lies at least `gap` beyond a plane, for a shape that starts behind it. Undefined where none does. */
+  clearOf(place: Vec3, out: Vec3, gap: number): number | undefined {
+    const least = (v: number): number => { let low = Infinity; for (let i = 0; i < 32; i++) low = Math.min(low, dot(sub(this.evaluateAt(i / 32, v).point, place), out)); return low - gap; };
+    const n = 200;
+    let i = 1;
+    while (i < n && least(i / n) < 0) i++;
+    if (i === n) return undefined;
+    let [lo, hi] = [(i - 1) / n, i / n];
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (least(m) < 0) lo = m; else hi = m; }
+    return hi;
+  }
+
+  /**
+   * The same shape with its start closed later, at `from` by v, by a round end that is about as deep as the shape is thick there.
+   * From there on it is the shape itself.
+   */
+  startingAt(from: number): SweepCarrier {
+    const { outline, changed, stations, breaks } = this.shape, at = outline(from).s, radius = this.girth(from) / TAU;
+    let deep = Math.min(0.5 * (1 - from), radius / Math.max(1e-9, at[1]));
+    // The place where it is as thick as the shape lies one radius further on.
+    for (let i = 0; i < 6; i++) deep = Math.min(0.5 * (1 - from), (deep * radius) / Math.max(1e-9, outline(from + deep).s[0] - at[0]));
+    // By its own v: a quarter of a circle up to `end`, and evenly from there, at the pace the circle ends with.
+    const end = 1 / (1 + (2 * (1 - from - deep)) / (Math.PI * deep)), pace = (deep * Math.PI) / (2 * end), turn = Math.PI / (2 * end);
+    const own = (v: number): number => (v < end ? from + deep * (1 - Math.cos(turn * v)) : v === 1 ? 1 : from + deep + pace * (v - end));
+    const back = (x: number): number => (x < from + deep ? Math.acos(1 - (x - from) / deep) / turn : Math.min(1, end + (x - from - deep) / pace));
+    const later = (v: number): Outline => {
+      const o = outline(own(v)), low = v < end, c = low ? Math.cos(turn * v) : 0, n = low ? Math.sin(turn * v) : 1, [V1, V2] = [pace * n, pace * turn * c];
+      const f1 = o.f[1] * V1, f2 = o.f[2] * V1 * V1 + o.f[1] * V2, share = o.share ?? ONE, [y, y1, y2] = low ? fade(v / end) : ONE, w = [share[0], share[1] * V1, share[2] * V1 * V1 + share[1] * V2], s = [y, y1 / end, y2 / (end * end)];
+      return {
+        s: [o.s[0], o.s[1] * V1, o.s[2] * V1 * V1 + o.s[1] * V2], ratio: (o.s[1] / o.f[0]) * pace, capped: o.capped,
+        f: [o.f[0] * n, f1 * n + o.f[0] * turn * c, f2 * n + 2 * f1 * turn * c - o.f[0] * turn * turn * (low ? n : 0)],
+        share: [w[0] * s[0], w[1] * s[0] + w[0] * s[1], w[2] * s[0] + 2 * w[1] * s[1] + w[0] * s[2]],
+      };
+    };
+    const kept = (list: readonly number[]): number[] => list.filter((v) => v > from).map(back);
+    return new SweepCarrier({ ...this.shape, compiled: undefined, outline: later, breaks: [0, end, ...kept(breaks), 1], stations: [...Array.from({ length: 9 }, (_, i) => (end * i) / 8), ...kept(stations), 1], ...(changed ? { changed: { ...changed, plain: changed.plain.startingAt(from) } } : {}) });
   }
 
   /** Places where moving the surface has folded it. The refusal names the effect without which most would be left there. */

@@ -68,11 +68,12 @@ export function walled({ f }: Filled, level: (x: Profile) => Profile = (x) => x,
 const openings = (type: General['type'], { start, end, cut = 0 }: Walled): object => (type === 'solid'
   ? { open: { ...(start === 'closed' ? {} : { start: cut }), ...(end === 'closed' ? {} : { end: 1 - cut }) } } : { open: { start: start !== 'closed', end: end !== 'closed' } });
 /** The finished outside with its wall. */
-export function hollowed(made: Made, hollow: Walled | undefined): Made {
+export function hollowed(made: Made, hollow: Walled | undefined, /** On a face it starts behind: what lies behind that has no hollow, and what comes out has a floor. */ on?: Frame): Made {
   if (!hollow || made.status !== 'ok' || !(made.carrier instanceof SweepCarrier)) return made;
   const { wall, start, end } = hollow, rows = isList(wall) ? wall : [[0, wall] as const];
+  const from = start === 'closed' && on?.from === 'face' ? made.carrier.clearOf(mad(on.origin, on.out, on.depth), on.out, 0) : undefined;
   // Level at both ends, as an open one needs.
-  return makeHollow(made.carrier, { wall: monotone(rows.map((r) => r[0]), rows.map((r) => r[1]), 'zero'), start, end });
+  return makeHollow(made.carrier, { wall: monotone(rows.map((r) => r[0]), rows.map((r) => r[1]), 'zero'), start, end, ...(from === undefined ? {} : { from }) });
 }
 
 type Stations = readonly (readonly [number, number])[];

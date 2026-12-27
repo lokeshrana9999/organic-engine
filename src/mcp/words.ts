@@ -98,7 +98,7 @@ const PLACES = {
 const OPENINGS = {
   what: 'Hollow parts, ends that meet an outline, holes, and holes that lead into a tube. What is hollow always has a wall: outside, inside and rims are one closed surface, and at least one end is open.',
   hollow: "hollow: { wall: 2, open: 'both' } on a tube, or { wall: 3, cut: 0.4 } on a solid for a bowl. The wall is measured square to the outside and may vary along: wall: [[0, 3], [1, 1.5]]. `colour` in it paints the inside.",
-  inside: "The inside takes parts with on.face 'inner', and relief with where.face 'inner'. Bends, displace and move carry the whole wall along.",
+  inside: "The inside takes parts with on.face 'inner', and relief with where.face 'inner'. Bends, displace and move carry the whole wall along. Standing on a sheet or a hollow part with a closed start, it has a floor one wall above the surface; with `points` of its own, let the first lie behind the wall.",
   outline: "to: { outline: { points: [[x, y, z], ...] } } on a tube: its section turns into that flat closed outline and passes through every point. `mark` says which point its front meets.",
   hole: "{ type: 'hole', on: { part: 'panel', at: 0.5 }, radius: 6 } goes through a sheet, one wall of a hollow part, or right through a full tube or solid. `round` is the radius of its rims, `repeat` makes a row. Its wall is part of what it goes through; colours, measure and distances still know it by its own name. Nothing grows on it.",
   passage: "A tube with `hollow` and an open start, on a sheet or a hollow part, opens into it by itself: on: { part: 'panel', at: 0.5, passage: 2 }, hollow: { wall: 2, open: 'both' }. Outside and inside run over smoothly, each with that radius in mm where it is tightest. No hole is needed.",
@@ -129,7 +129,7 @@ const CLIPS = {
   clip: '{ id, label, seconds, loop, drives: [...] }. Each drive is { path, to }, { path, times } or { path, plus } as for sliders, with the second in place of the slider position: rows from exactly 0 to exactly `seconds`.',
   example: "{ id: 'unroll', label: 'Unroll', seconds: 4, drives: [{ path: 'parts.ribbon.effects.roll.amount', to: [[0, 300], [4, 0]] }] }",
   joints: "A part that bends in a few places gets one bend effect per joint, each with its own short `where.along`; drive their amounts. With loop, the last row repeats the first value.",
-  rules: ['Only numbers and profiles of parts can move, not counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
+  rules: ['Only numbers and profiles of parts can move, not holes, on.passage, counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
 };
 

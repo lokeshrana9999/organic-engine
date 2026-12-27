@@ -8,6 +8,7 @@ import { sectionOf, summarise } from '../../src/engine/numbers.ts';
 import { packMesh } from '../../src/jobs/packet.ts';
 import { EXAMPLES } from '../../src/mcp/examples.ts';
 import { dist, dot, mad, sub, unit } from '../../src/math/vec.ts';
+import { clipIssues } from '../../src/motion/clip.ts';
 import { makeFilm } from '../../src/motion/film.ts';
 import { buildRecipe, coloursOf, emptyRecipe, planRecipe, readRecipe, type Recipe } from '../../src/recipe/index.ts';
 import { vary } from '../../src/sliders/index.ts';
@@ -144,6 +145,31 @@ test('relief goes on beside a hole, and a panel with a hole bends in a clip', ()
   const got = makeFilm(ok, plan, r, { id: 'c', label: 'Bend', seconds: 0.5, loop: false, drives: [{ path: 'parts.p.effects.round.amount', to: [[0, 5], [0.5, 25]] }] });
   assert.ok(got.ok, got.issues[0]?.message);
   assert.deepEqual(got.ok.items.filter((i) => i.outcome !== 'pass').flatMap((i) => i.issues), []);
+});
+
+test('a hollow part with a closed start stands on a panel and on a hollow pipe, with a floor of one wall', () => {
+  const ok = valid({ p: panel(), h: branch({ radius: 7, hollow: { wall: 2 } }) }), c = ok.carriers.get('h')!;
+  // The panel's face is at x = -1.5, and the part grows towards -x.
+  const floor = Math.max(...Array.from({ length: 200 }, (_, i) => c.evaluate('inner', (i % 20) / 20, i / 199).point[0]));
+  assert.ok(Math.abs(floor - -3.5) < 1e-6, `${floor}`);
+  for (const [u, v] of [[0.1, 0.05], [0.4, 0.2], [0.7, 0.5], [0.9, 0.8]]) {
+    const s = c.evaluate('inner', u, v), h = 1e-5, by = (a: Vec3, b: Vec3): Vec3 => { const d = sub(a, b); return [d[0] / (2 * h), d[1] / (2 * h), d[2] / (2 * h)]; };
+    assert.ok(dist(s.du, by(c.evaluate('inner', u + h, v).point, c.evaluate('inner', u - h, v).point)) < 1e-3 && dist(s.dv, by(c.evaluate('inner', u, v + h).point, c.evaluate('inner', u, v - h).point)) < 1e-2);
+    assert.ok(Math.abs(dot(s.normal, unit(s.du))) < 1e-6 && Math.abs(dot(s.normal, unit(s.dv))) < 1e-6);
+  }
+  valid({ p: { ...pipe, radius: 20 }, h: branch({ radius: 7, hollow: { wall: 2 } }) });
+  valid({ p: panel(), h: { type: 'solid', on: { part: 'p' }, angle: 90, length: 35, sections: [{ at: 0.5, width: 24, height: 24 }], hollow: { wall: 2, cut: 0.3 } } });
+});
+
+test('a pipe that leads through a wall carries a branch and a hole of its own', () => {
+  const q = panel({ length: 100, width: [[0.1, 70], [0.9, 70]] }), p = { ...branch({ radius: 12, length: 60 }), on: { part: 'q' } };
+  assert.equal(valid({ q, p, h: { type: 'tube', on: { part: 'p', at: 0.7 }, angle: 90, length: 20, radius: 3 } }).subject.joins.length, 2);
+  valid({ q, p, h: hole({ radius: 4 }, { at: 0.6 }) });
+});
+
+test('a clip that would cut an opening anew is refused', () => {
+  const r = recipe({ p: panel(), h: hole(), b: branch({ radius: 5 }, { at: 0.2, passage: 1.5 }) }), codes = (path: string): string[] => clipIssues(r, [{ id: 'c', label: 'C', seconds: 1, loop: false, drives: [{ path, to: [[0, 6], [1, 7]] }] }]).map((i) => i.code);
+  assert.deepEqual([codes('parts.h.radius'), codes('parts.b.on.passage'), codes('parts.b.length')], [['bad-path'], ['bad-path'], []]);
 });
 
 test('holes stand closer together than their usual rounding allows: both give way', () => { valid({ p: panel(), h: hole({ repeat: { make: 'along', between: [0.41, 0.59], count: 2 } }) }); });

@@ -2,6 +2,7 @@
 // about its own work, only the checker can call the result valid.
 import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
 import { IssueError } from '../carriers/index.ts';
+import { HollowCarrier } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
 import type { JoinInput } from '../join/types.ts';
@@ -303,7 +304,7 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
     if (thick > room) throw new Refused([{ code: 'thicker-than-the-edge', message: `'${b.part}' is too thick there to grow out of the edge of '${a.part}': it has to fit within ${Math.round(100 * WITHIN_EDGE)}% of the thickness, ${room.toFixed(2)} mm.`, parts: names, at: place, observed: thick, limit: room, unit: 'mm', hint: `Make its start thinner or '${a.part}' thicker, or let it grow out of a face.` }]);
   }
   // The way from the middle of the place to its outline has to cross the seam, or the part stands out over it.
-  const beside = (far: number): Issue => ({ code: 'beside-the-part', message: `'${b.part}' reaches ${far.toFixed(2)} mm to the side where it meets '${a.part}', and there are ${frame.girth.toFixed(2)} mm up to the outline.`, parts: names, at: place, observed: far, limit: frame.girth, unit: 'mm', hint: 'Make its start thinner, move it further in with on.at and on.across, or stand it up with angle.' });
+  const beside = (far: number): Issue => ({ code: 'beside-the-part', message: `'${b.part}' reaches ${far.toFixed(2)} mm to the side where it meets '${a.part}', and there are ${frame.girth.toFixed(2)} mm ${a.rest?.open ? 'of wall to that side: up to its open end, or as far as it is wide inside' : 'up to the outline'}.`, parts: names, at: place, observed: far, limit: frame.girth, unit: 'mm', hint: `Make its start thinner, move it further in with on.at${a.rest?.open ? '' : ' and on.across'}, or stand it up with angle.` });
   const reaches = loops.flat().map((p) => dist(p, place));
   if (frame.from === 'face' && Math.min(...reaches) >= frame.girth) throw new Refused([beside(Math.max(...reaches))]);
   const edgeMost = frame.from === 'edge' ? EDGE_BLEND * frame.depth : Infinity, exact = round !== undefined;
@@ -385,8 +386,11 @@ const barePair = ({ zones }: Cut, two: readonly [Carrier, Carrier]): Mesh[] => {
 /** Every rounding of a joint. */
 const cutsOf = (joint: Joint): Cut[] => [joint, ...(joint.inner ? [joint.inner] : [])];
 
+const rimmed = new WeakMap<Carrier, Carrier>();
 /** What the checker makes of a join when there is nothing else in the way, or why there is none. */
 const tryJoint = (a: Carrier, b: Carrier, joint: Joint): CheckItem['outcome'] | Issue[] => outcomes.get(both(joint, [a, b]), () => {
+  // By itself a parent whose start runs on into a third part would be open there, so here it gets a rim.
+  if (a instanceof HollowCarrier && a.hollow.start === 'joined') a = rimmed.get(a) ?? rimmed.set(a, new HollowCarrier(a.outside, { ...a.hollow, start: 'open' })).get(a)!;
   const pair = barePair(joint, [a, b]);
   try {
     const { mesh, why } = putTogether(pair, cutsOf(joint).map((cut) => patchFor(cut, [a, b], pair, cut.zone.edge)));
