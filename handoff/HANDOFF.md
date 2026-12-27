@@ -35,7 +35,9 @@ General code names no object: see the shared rules in any of the issues.
 
 ## surfaces and contact: the third plan
 
-`research/12-surfaces-and-contact-build.md` says what is built. Issues labelled `lean` come first, in this order: 28, 29, 13, 30. Issues labelled `on hold` (31 to 40) are not started until the owner has been asked and agrees.
+The lean part (issues 28, 29, 13 and 30, `research/12-surfaces-and-contact-build.md`) is built and merged.
+
+Next is everything in the owner's document `research/13-reusable-surface-capabilities.md`: 14 packages and six objects. `research/14-surface-capabilities-build.md` gives the issues, their order, the corrections and the shared rules; issue 46 is the tracking issue. All of these issues are labelled `on hold`: none is started until the owner has seen the order and taken the hold off.
 
 ## open work
 

@@ -1,5 +1,7 @@
 # Building surfaces and contact: the lean plan first
 
+> The four lean issues below are built and merged (pull requests 42 to 45). The owner has since asked for everything in a newer document. What comes next, and what became of the issues on hold, is in [14-surface-capabilities-build.md](14-surface-capabilities-build.md).
+
 The full specification is [11-surfaces-and-contact-spec.md](11-surfaces-and-contact-spec.md), called "the spec" here and in the issues. This file says which part of it is built first, corrects it where it is out of date, and holds the rules that every issue shares.
 
 Read the issue, this file, `CLAUDE.md` and `handoff/HANDOFF.md`. Where they disagree: `CLAUDE.md`, then this file, then the issue, then the spec.
