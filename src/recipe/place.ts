@@ -1,5 +1,5 @@
 // Where parts sit: the frame a part grows in, and a carrier moved, turned and resized as a whole.
-import type { Carrier, Chart, FineZone, Mesh, RestShape, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
+import type { Carrier, Chart, FineZone, Issue, Mesh, RestShape, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
 import { IssueError } from '../carriers/index.ts';
 import { scaled } from '../math/jet.ts';
 import { DEG, add, combine, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
@@ -13,9 +13,17 @@ export interface Frame {
   side: Vec3;
   /** From the middle line to the surface, along `out`. 0 at the tip and without a parent. */
   depth: number;
-  /** Rough radius of the parent there, also at its tip. Infinity without a parent. */
+  /** Rough radius of the parent there, also at its tip. On a sheet the room up to its outline. Infinity without a parent. */
   girth: number;
+  /** On a sheet: whether it leaves through a face or through the edge. What reaches through a face to the other side is cut away there. */
+  from?: 'face' | 'edge';
+  /** At an edge: which way the front of the sheet faces, for what goes on in its plane. */
+  front?: Vec3;
 }
+
+/** Where on its parent a part starts, as a recipe says it. */
+export interface Spot { at: number; around: number; aside: number; face?: Face; across?: number }
+export type Face = 'front' | 'back' | 'left' | 'right';
 
 export function frameAt(position: Vec3, direction: Vec3): Frame {
   const along = unit(direction), out = unit(reject(leastAligned(along), along));
@@ -49,6 +57,68 @@ export function frameOn(parent: Carrier, at: number, around: number, aside = 0):
   return { ...frame, origin: mad(here, frame.side, aside), depth };
 }
 
+// ---------------------------------------------------------------- on a sheet
+
+const NARROW = 1e-3;
+/** The address on a sheet's face of a place on its flat pattern: a share of the length, and mm across. Undefined beside the outline. */
+export function addressOn(c: Carrier, along: number, across: number): [number, number] | undefined {
+  if (!c.rest) return [0.5, along];
+  let u = Math.min(1 - NARROW, Math.max(NARROW, 0.5 - across / (2 * c.rest.wide))), v = Math.min(1 - NARROW, Math.max(NARROW, along));
+  const { length } = c.rest, look = (x: number, y: number) => { const p = c.rest!.at('front', x, y); return { p, dx: (along - p.along[0]) * length, dy: across - p.across[0] }; }, inside = (x: number): number => Math.min(1, Math.max(0, x));
+  let { p, dx, dy } = look(u, v);
+  for (let i = 0; i < 60 && Math.hypot(dx, dy) > 1e-10; i++) {
+    const [a, b, d, e] = [p.along[1] * length, p.along[2] * length, p.across[1], p.across[2]], det = a * e - b * d;
+    if (!det) break;
+    const su = (e * dx - b * dy) / det, sv = (a * dy - d * dx) / det;
+    let k = 1, better = false;
+    for (; k > 1e-4 && !better; k /= 2) {
+      const x = inside(u + k * su), y = inside(v + k * sv), next = look(x, y);
+      if (Math.hypot(next.dx, next.dy) >= Math.hypot(dx, dy)) continue;
+      better = true;
+      [u, v] = [x, y];
+      ({ p, dx, dy } = next);
+    }
+    if (!better) break;
+  }
+  return Math.hypot(dx, dy) < 1e-6 ? [u, v] : undefined;
+}
+
+/** The way of the length and the way out turned about it: 0 towards the tip, 90 to the left as seen on the front. */
+const turnedTo = (along: Vec3, side: Vec3, degrees: number): Vec3 => combine(Math.cos(degrees * DEG), along, Math.sin(degrees * DEG), side, 0, along);
+
+/** The frame at a place on a sheet, `hidden` being the share of its length that lies inside its own parent. */
+export function frameOnSheet(c: Carrier, { at, around, aside, face = 'front', across = 0 }: Spot, hidden: number): Frame {
+  const refuse = (code: string, message: string, more: Partial<Issue> = {}): never => { throw new IssueError({ code, message, parts: [c.part], ...more }); };
+  if (aside) refuse('wrong-place', `aside is for round parts, and '${c.part}' is a sheet.`, { hint: 'Use on.across to go to the side.' });
+  const { length, wide } = c.rest ?? { length: c.charts[0].restSize[1], wide: c.charts[0].restSize[0] / 2 }, along = at === 1 ? 1 : hidden + at * (1 - hidden);
+  const faces = (u: number, v: number): [Vec3, Vec3] => [c.evaluate('front', u, v).point, c.evaluate('back', u, v).point];
+  if (face === 'front' || face === 'back') {
+    const found = addressOn(c, along, across * wide), edge = found && (c.rest?.at('front', ...found).edge[0] ?? wide);
+    const half = found ? dist(...faces(...found)) / 2 : 0;
+    if (!found || !(edge! > half)) return refuse('beside-the-part', `at ${at}, across ${across} lies ${found ? 'on the edge of' : 'beside'} '${c.part}'.`, { hint: "Across is a share of the widest half width, not of the width at that place. To grow out of the edge, set on.face to 'left' or 'right'." });
+    const s = c.evaluate(face, ...found), other = c.evaluate(face === 'front' ? 'back' : 'front', ...found).point, out = s.normal, up = unit(reject(s.dv, out)), left = mul(unit(reject(reject(s.du, up), out)), -1);
+    const way = turnedTo(up, left, around);
+    return { origin: mul(add(s.point, other), 0.5), along: way, out, side: cross(way, out), depth: half, girth: edge!, from: 'face' };
+  }
+  if (across) refuse('wrong-place', `across is for the faces of a sheet, and '${face}' is an edge of '${c.part}'.`, { hint: 'Leave it out, or grow from the front or back.' });
+  if (around) refuse('wrong-place', `around turns what grows on a face, and '${face}' is an edge of '${c.part}'.`, { hint: 'Lean it with angle: below 90 towards the tip, above towards the base.' });
+  const strip = !c.charts.some((q) => q.id === 'rim'), left = face === 'left';
+  // Once around the rim goes from the base up the left side to the tip and down the right one.
+  const place = (t: number): { s: SurfacePoint; along: number } => { const q: [string, number, number] = strip ? [face, 0.5, t] : ['rim', left ? t / 2 : 1 - t / 2, 0.5]; return { s: c.evaluate(...q), along: c.rest ? c.rest.at(...q).along[0] : t }; };
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 52; i++) { const m = (lo + hi) / 2; if (place(m).along < along) lo = m; else hi = m; }
+  const { s } = place(at === 0 && !hidden ? 0 : at === 1 ? 1 : (lo + hi) / 2), out = s.normal, up = unit(reject(strip ? s.dv : mul(s.du, left ? 1 : -1), out));
+  const half = strip ? 0 : 1 / -Math.min(...s.curvature), side = cross(up, out);
+  return { origin: mad(s.point, out, -half), along: up, out, side, front: mul(side, left ? 1 : -1), depth: half || 1e-3, girth: Math.min(wide, length / 4), from: 'edge' };
+}
+
+/** The frame at a place on any part. */
+export const frameOf = (c: Carrier, spot: Spot, hidden: number): Frame => {
+  if (c.kind === 'sheet') return frameOnSheet(c, spot, hidden);
+  for (const key of ['face', 'across'] as const) if (spot[key] !== undefined) throw new IssueError({ code: 'wrong-place', message: `${key} is for sheets, and '${c.part}' is none.`, parts: [c.part], hint: 'Use on.around for the way round it.' });
+  return frameOn(c, spot.at, spot.around, spot.aside);
+};
+
 /** The direction at an angle away from the way the parent grows, and the one square to it, on the side of growth. */
 export function heading(f: Frame, angle: number): { ahead: Vec3; above: Vec3 } {
   const c = Math.cos(angle * DEG), s = Math.sin(angle * DEG);
@@ -70,6 +140,7 @@ export class Placed implements Carrier {
   readonly part: string;
   readonly kind: Carrier['kind'];
   readonly charts: readonly Chart[];
+  readonly even?: true;
   private readonly inner: Carrier;
   private readonly at: Placement;
 
@@ -78,6 +149,7 @@ export class Placed implements Carrier {
     this.kind = inner.kind;
     this.inner = inner;
     this.at = at;
+    this.even = inner.even;
     this.charts = inner.charts.map((c) => ({ ...c, restSize: [c.restSize[0] * at.scale, c.restSize[1] * at.scale] as const }));
   }
 

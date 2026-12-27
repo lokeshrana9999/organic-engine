@@ -1,19 +1,19 @@
 // One part of a recipe turned into exact shapes. Nothing here makes a mesh.
 import type { Carrier, DetailLayer, FineZone, Issue, Refusal, Vec3 } from '../contract/types.ts';
 import { IssueError, makeBulk, type Change, type Made } from '../carriers/index.ts';
-import { DEG, combine, cross, mad } from '../math/vec.ts';
+import { DEG, combine, cross, dot, mad, sub } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { carrierObstacle, makeLeaf, type CarrierObstacle } from '../solvers/leaf/index.ts';
 import { defaultRequest, makeBud, petalsAtRest, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { answered } from './answers.ts';
 import { stretch } from '../fields/index.ts';
 import { displacesOf, movesOf, reliefsOf, withoutRelief } from './effects.ts';
-import { frameAt, frameOn, heading, Placed, restScaled, type Frame } from './place.ts';
+import { frameAt, frameOf, heading, Placed, restScaled, type Frame } from './place.ts';
 import { build, fadeIssues, inFrame, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
 import { body, leaf, stem } from './presets.ts';
 import { veinField } from './relief.ts';
 import { changeOf, changesInWhole, layerOfEffects, type Kept } from './surface.ts';
-import { GENERAL, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
+import { GENERAL, RINGS, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 
 /** What one named part of the recipe comes to. */
 export interface Shape {
@@ -50,12 +50,12 @@ const LEAF_HINTS: Record<string, string> = {
 
 /** Shapes by all they are made from. The same part on the same parent is the same object, so what was worked out from it still holds. */
 const shapes = new Shelf<ShapeResult>(400);
-export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled): ShapeResult {
+export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0): ShapeResult {
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
   const { colour: _, effects, networks, ...f } = p.f, packed = !plainTypes.includes(p.type), under = p.type === 'resting-leaf' ? raisedMost(on) : 0;
-  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under]);
-  return shapes.get(key, () => makeShape(p, parent, recipe, under));
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden]);
+  return shapes.get(key, () => makeShape(p, parent, recipe, under, hidden));
 }
 
 /** Kinds that touch nothing but what they grow on, so relief on them changes nothing but their surface. */
@@ -65,21 +65,45 @@ const CROSSED = 1.25;
 /** The highest that the relief effects of a part can stand out, mm. */
 const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'noise' ? Math.abs(e.amount) * (e.field.make === 'network' ? CROSSED : 1) : 0), 0);
 
-function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number): ShapeResult {
-  const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);
-  const plain = (filling: Filling): ShapeResult => {
-    const kept = keptOf(p, filling), made = changed(p, build(filling), kept, frame, recipe.seed);
+/** How far around its start a part that rests is looked at, in rough radii of it there. */
+const NEAR_ROOT = 3;
+/** Least height of a shape over a plane, close to a place of it, mm. */
+function lowestOf(c: Carrier, at: Vec3, out: Vec3, reach: number): number {
+  let low = Infinity;
+  for (const { id } of c.charts) for (let i = 0; i < 48; i++) for (let j = 0; j <= 96; j++) {
+    // Closer together towards the start, where the ends are round.
+    const d = sub(c.evaluate(id, i / 48, (j / 96) ** 2).point, at), h = dot(d, out);
+    if (h < low && Math.hypot(...mad(d, out, -h)) <= reach) low = h;
+  }
+  return low;
+}
+
+/** Gap between a part and the one it only rests on, mm. */
+const REST_GAP = 0.01;
+
+function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number, hidden: number): ShapeResult {
+  const frame = p.on && parent ? frameOf(parent, p.on, hidden) : frameAt(p.base!.position, p.base!.direction), rests = !!parent && p.on?.join === false;
+  const at = (fill: (frame: Frame) => Filling, frame: Frame): ShapeResult => {
+    const filling = fill(frame), kept = keptOf(p, filling), made = changed(p, build(filling), kept, frame, recipe.seed);
     return made.status === 'ok'
-      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, hidden: filling.hidden, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
+      ? { shape: { main: made.carrier, joined: !!parent && !rests, loose: [], layers: [], contacts: rests ? [{ a: parent.part, b: p.name }] : [], stalk: filling.bare, hidden: filling.hidden, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
   };
+  const plain = (fill: (frame: Frame) => Filling): ShapeResult => {
+    if (!rests) return at(fill, frame);
+    // It starts on the surface, and is lifted until the lowest of it near there just clears the plane the surface lies in.
+    const top = mad(frame.origin, frame.out, frame.depth), on: Frame = { ...frame, origin: top, depth: 0, girth: Infinity, from: undefined }, first = at(fill, on);
+    if (!first.shape) return first;
+    const { root } = first.shape, lowest = lowestOf(first.shape.main, top, frame.out, NEAR_ROOT * root), got = at(fill, { ...on, origin: mad(top, frame.out, REST_GAP - lowest) });
+    return got.shape ? { shape: { ...got.shape, touch: { at: top, reach: NEAR_ROOT * root, edge: root / 2 } }, issues: [] } : got;
+  };
   switch (p.type) {
-    case 'sheet': return plain(sheet(p, frame));
-    case 'tube': return plain(tube(p, frame, recipe.seed));
-    case 'solid': return plain(solid(p, frame));
-    case 'stem': return plain(stem(p, frame, recipe));
-    case 'body': return plain(body(p, frame));
-    case 'leaf': return plain(leaf(p, frame, recipe));
+    case 'sheet': return plain((at) => sheet(p, at));
+    case 'tube': return plain((at) => tube(p, at, recipe.seed));
+    case 'solid': return plain((at) => solid(p, at));
+    case 'stem': return plain((at) => stem(p, at, recipe));
+    case 'body': return plain((at) => body(p, at));
+    case 'leaf': return plain((at) => leaf(p, at, recipe));
     case 'resting-leaf': return restingLeaf(p, frame, parent!, under);
     case 'flower': return flower(p, frame, recipe);
   }
@@ -236,7 +260,7 @@ const FLOWER_HINTS: Record<string, string> = { 'too-thick-for-bend': CROWDED, 't
 
 function budRequest(f: Record<string, any>): BudRequest {
   const base = defaultRequest(), given = f.rings as Record<string, number>[] | undefined;
-  const outer = base.rings[0].petal.length, wanted = given ?? [{ count: 5, length: 1, width: 0.5, spread: 74, recurve: 42, cup: 20 }, { count: 7, length: 0.69, width: 0.39, spread: 50, recurve: 38, cup: 20 }];
+  const outer = base.rings[0].petal.length, wanted = given ?? RINGS;
   const rings = wanted.map((w, i): RingRequest => {
     const from = base.rings[i], length = outer * w.length;
     // The strip each petal stands on must leave room for its neighbours round the ring.

@@ -2,13 +2,13 @@
 import type { Vec3 } from '../contract/types.ts';
 import { DEG, add, combine, cross, dot, mad, sub, unit } from '../math/vec.ts';
 import { effectsOf } from './effects.ts';
-import { fadeIssues, inFrame, rootOf, shown, solidOf, uphill, type Filling } from './general.ts';
+import { SUNK, fadeIssues, inFrame, rootOf, shown, solidOf, uphill, type Filling } from './general.ts';
 import { heading, type Frame } from './place.ts';
 import { draw } from './relief.ts';
 import type { Filled, FilledRecipe } from './types.ts';
 
 export function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: FilledRecipe): Filling {
-  const angle = on ? f.angle : 0, { start, under } = rootOf(frame, angle), length = f.length + under;
+  const angle = on ? f.angle : 0, { start, under } = rootOf(frame, angle, Array.isArray(f.radius) ? f.radius[0][1] : f.radius, SUNK.tube), length = f.length + under;
   let points: Vec3[], front: Vec3 | undefined;
   if (f.points) points = f.points.map((p: Vec3) => mad(frame.origin, inFrame(frame, p), 1));
   else {
@@ -34,9 +34,9 @@ export function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: Fill
 export const body = (p: Filled, frame: Frame): Filling => solidOf(p, frame, p.f.up.some((x: number) => x) ? p.f.up : undefined);
 
 export function leaf({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): Filling {
-  const { ahead, above } = heading(frame, f.angle), { start, under } = rootOf(frame, f.angle), length = f.length + under;
-  const side = cross(ahead, above), r = f.roll * DEG, at = (t: number): number => (under + t * f.length) / length;
-  const narrow = f.stalkWidth || Math.min(f.width, Math.max(Math.min(0.16 * f.width, 0.8 * frame.girth), 1.5 * f.thickness)), stalk = at(f.stalk);
+  const narrow = f.stalkWidth || Math.min(f.width, Math.max(Math.min(0.16 * f.width, 0.8 * frame.girth), 1.5 * f.thickness));
+  const { ahead, above } = heading(frame, f.angle), { start, under } = rootOf(frame, f.angle, narrow / 2, SUNK.sheet), length = f.length + under;
+  const side = cross(ahead, above), r = f.roll * DEG, at = (t: number): number => (under + t * f.length) / length, stalk = at(f.stalk);
   // Thinner towards realistic, thicker towards stylised.
   const thickness = f.thickness * (1.4 - 0.8 * look), wide = Math.max(f.widest, f.stalk + 0.2);
   // The outline: an even stalk, a smooth widening, and a taper that ends as round as the last width asks for.

@@ -1,49 +1,12 @@
 // Sliders an agent publishes for the person (D34 to D37). A slider only names recipe values and how they follow its position,
 // so a variation is worked out from the design each time and the design itself is never touched.
 import type { Issue } from '../contract/types.ts';
-import { steps, valueAt, writeAt } from '../engine/edits.ts';
-import { PARTS, RECIPE, type Drive, type Recipe, type SliderSpec } from '../recipe/index.ts';
-import type { Field, Fields } from '../recipe/schema.ts';
+import type { Recipe, SliderSpec } from '../recipe/index.ts';
+import { along, designed, drive, fieldAt, isMovable, isRows, rowsOf, steps } from '../recipe/paths.ts';
 
 export type Values = Record<string, number>;
 
-/** The field a path leads to. Steps into a profile end at one of its numbers. */
-export function fieldAt(recipe: Recipe, path: string): Field | undefined {
-  const way = steps(path);
-  let fields: Fields = RECIPE, rest = way;
-  if (way[0] === 'parts') { const type = recipe.parts[way[1]]?.type; if (!type || !Object.hasOwn(PARTS, type)) return undefined; fields = PARTS[type].fields; rest = way.slice(2); }
-  let at: Field = { is: 'group', help: '', fields };
-  for (const key of rest) {
-    if (at.is === 'group') { if (!Object.hasOwn(at.fields, key)) return undefined; at = at.fields[key]; }
-    else if (at.is === 'list' || at.is === 'named') at = at.of;
-    else if (at.is === 'stations' && at.sides && (key === 'left' || key === 'right')) { const { sides, ...one }: Extract<Field, { is: 'stations' }> = at; at = { ...one, min: sides!.min, max: sides!.max }; }
-    else if (at.is === 'stations' && !/^\d+$/.test(key)) return undefined;
-    else if (at.is === 'vector') at = { is: 'number', help: '', min: -1e6, max: 1e6 };
-    else if (at.is !== 'profile' && at.is !== 'stations') return undefined;
-  }
-  return at;
-}
-
-/** Whether a field holds numbers that a slider or a clip can move. */
-export const isMovable = (f: Field): boolean => f.is === 'number' || f.is === 'profile' || f.is === 'stations';
-export const isRows = (x: unknown): x is [number, number][] => Array.isArray(x) && x.every((r) => Array.isArray(r) && r.length === 2);
-export const rowsOf = (d: Drive): [number, number][] => ('to' in d ? d.to : 'times' in d ? d.times : d.plus);
-/** The design's own value, or the default that holds there. */
-export const designed = (recipe: Recipe, path: string): unknown => { const f = fieldAt(recipe, path); return valueAt(recipe, path) ?? (f && 'fallback' in f ? f.fallback : undefined); };
-
-function along(rows: readonly [number, number][], x: number): number {
-  const i = Math.min(rows.length - 1, Math.max(1, rows.findIndex(([p]) => p >= x) < 0 ? rows.length - 1 : rows.findIndex(([p]) => p >= x))), [a, b] = [rows[i - 1], rows[i]];
-  return a[1] + ((b[1] - a[1]) * (Math.min(b[0], Math.max(a[0], x)) - a[0])) / (b[0] - a[0]);
-}
-
-/** Moves every value the drives name, each to what `read` makes of its rows. Changes the recipe it is given. */
-export function drive(r: Recipe, drives: readonly Drive[], read: (rows: readonly [number, number][]) => number): void {
-  for (const d of drives) {
-    const now = designed(r, d.path), y = read(rowsOf(d)), f = fieldAt(r, d.path), whole = f?.is === 'number' && f.whole;
-    const move = (v: number): number => { const z = 'to' in d ? y : 'times' in d ? v * y : v + y; return whole ? Math.round(z) : Number(z.toPrecision(12)); };
-    writeAt(r, d.path, isRows(now) ? now.map(([p, v]) => [p, move(v)]) : move(now as number));
-  }
-}
+export { designed, drive, fieldAt, isMovable, isRows, rowsOf };
 
 /** A copy in which no two parts share a list, so that moving one never moves the other. */
 export const separate = (design: Recipe): Recipe => JSON.parse(JSON.stringify(design)) as Recipe;

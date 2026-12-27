@@ -1,6 +1,6 @@
 // What every way of joining two parts must look like, so one test can judge them all (plan D12, D13).
 // Types only. A method never says "valid": test/joint/judge.ts and the checker do that.
-import type { Carrier, Issue, JoinDeclaration, Mesh, Refusal } from '../contract/types.ts';
+import type { Carrier, Issue, JoinDeclaration, Mesh, Refusal, Vec3 } from '../contract/types.ts';
 
 /** One side of a join. */
 export interface JoinPart {
@@ -19,6 +19,8 @@ export interface JoinInput {
   join: JoinDeclaration;
   /** Edge length in mm that both meshes were made with. The joined mesh may be finer near the join. */
   edge: number;
+  /** Only the crossing nearest to this place is joined, and what b has behind it is cut away: for a that is thinner than what grows out of it. */
+  at?: Vec3;
 }
 
 /**

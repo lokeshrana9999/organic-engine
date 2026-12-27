@@ -48,6 +48,7 @@ const blend = (t: number): readonly number[][] => [
 export class LeafCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
+  readonly even = true as const;
   readonly charts: readonly Chart[];
   /** The solved shape this carrier is a view of. */
   readonly lattice: Lattice;

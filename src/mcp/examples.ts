@@ -29,6 +29,18 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 60000 },
     ],
   },
+  rack: {
+    tool: 'apply_edit', note: 'Parts on any surface and rows of copies: a curved fan with a row of short tubes on its face, a cushion with a ring of round studs, and a bent pipe with fins along one side that get shorter.',
+    ops: [
+      { op: 'add', part: 'fan', spec: { type: 'sheet', base: { position: [0, 90, 0] }, length: 60, width: [[0.1, 12], [0.5, 40], [0.9, 50]], thickness: 1.2, effects: { arch: { do: 'bend', amount: 50 }, dish: { do: 'cup', amount: 25 } } } },
+      { op: 'add', part: 'pegs', spec: { type: 'tube', on: { part: 'fan' }, angle: 90, length: 8, radius: 1, repeat: { make: 'along', count: 5, between: [0.2, 0.8], each: { 2: { length: 12, colour: '#c0563f' } } } } },
+      { op: 'add', part: 'cushion', spec: { type: 'solid', length: 40, sections: [{ at: 0.5, width: 60, height: 60 }] } },
+      { op: 'add', part: 'studs', spec: { type: 'tube', on: { part: 'cushion', at: 0.5, blend: 0.6 }, angle: 90, length: 3, radius: 2.5, repeat: { make: 'around', count: 8 } } },
+      { op: 'add', part: 'pipe', spec: { type: 'tube', base: { position: [0, -90, 0] }, length: 120, radius: 6, effects: { arch: { do: 'bend', amount: 80 } } } },
+      { op: 'add', part: 'fins', spec: { type: 'sheet', on: { part: 'pipe', around: 180 }, angle: 90, roll: 90, length: 12, width: [[0.1, 7], [0.9, 5]], thickness: 1, repeat: { make: 'along', count: 5, between: [0.15, 0.85], change: [{ path: 'length', times: [[0, 1], [1, 0.5]] }] } } },
+      { op: 'set', path: 'detail.vertices', value: 50000 },
+    ],
+  },
   pennant: {
     tool: 'apply_edit', note: 'Surfaces moved as a whole: a ribbon whose left edge is ruffled to 1.3 times its length, a fan with a dent in the middle, and a pipe whose free end is shifted and turned while the other end is held.',
     ops: [

@@ -31,6 +31,7 @@ interface Middle { point: Vec3; f: Vec3; s: Vec3; ff: Vec3; fs: Vec3; ss: Vec3; 
 export class PetalCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
+  readonly even = true as const;
   readonly charts: readonly Chart[];
   readonly rest: RestShape;
   private readonly pattern: Pattern;

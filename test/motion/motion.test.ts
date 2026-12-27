@@ -99,3 +99,10 @@ test('bones that stray too far are found by the checker', () => {
   moved[7] = NaN;
   assert.equal(checkBones([{ part: 'leg', length: 20, moved, exact }]).outcome, 'fail');
 });
+
+test('a row of copies on the face of a sheet goes with it when the sheet bends', () => {
+  const sheet = { type: 'sheet', length: 60, width: [[0.05, 24], [0.95, 24]], outline: 'smooth', thickness: 1.2, effects: { arch: { do: 'bend', amount: 0 } } }, row = { type: 'tube', length: 8, radius: 1.5, angle: 90, on: { part: 'a' }, repeat: { make: 'along', count: 2, between: [0.3, 0.7] } };
+  const { film: f } = film(recipe('plant', 6000, { a: sheet, row }), clip({ drives: [{ path: 'parts.a.effects.arch.amount', to: [[0, 0], [1, 40]] }] }));
+  assert.deepEqual(f.items.map((i) => [i.name, i.outcome]), [['interval', 'pass'], ['bone-motion', 'pass']], JSON.stringify(f.items.flatMap((i) => i.issues)));
+  assert.deepEqual([...new Set(f.skeleton!.bones.map((b) => b.part))], ['a', 'row/0', 'row/1']);
+});

@@ -11,7 +11,7 @@ const WORDS = /\b(leaf|leaves|stems?|stalks?|petals?|flowers?|buds?|seats?|veins
 const src = fileURLToPath(new URL('../../src', import.meta.url));
 
 /** Places in general help that have to name a preset or an older setting for it to be used. */
-const ALLOWED = [/^start\.topics\./, /\.on\.fields\.part: These carry others: stem, body, tube, solid\.$/, /^recipe\.recipe\.kind: /, /\.relief\.each\.fields\.(pattern|count): /];
+const ALLOWED = [/^start\.topics\./, /^recipe\.recipe\.kind: /, /\.relief\.each\.fields\.(pattern|count): /];
 
 test('general help names no objects', () => {
   const found: string[] = [], look = (at: string, x: unknown): void => {
@@ -19,7 +19,7 @@ test('general help names no objects', () => {
   };
   look('instructions', INSTRUCTIONS);
   const { topics } = describe() as { topics: string[] };
-  for (const t of ['start', 'recipe', 'effects', 'networks', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...GENERAL]) { assert.ok(t === 'start' || topics.includes(t), t); const { examples: _, ...d } = describe(t) as Record<string, unknown>; look(t, d); }
+  for (const t of ['start', 'recipe', 'effects', 'networks', 'places', 'copies', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...GENERAL]) { assert.ok(t === 'start' || topics.includes(t), t); const { examples: _, ...d } = describe(t) as Record<string, unknown>; look(t, d); }
   assert.deepEqual(found, []);
 });
 

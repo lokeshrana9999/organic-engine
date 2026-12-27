@@ -118,6 +118,8 @@ export interface Carrier {
   tessellate(edge: number, fine?: readonly FineZone[]): Mesh;
   /** Left out by shapes that cannot say. */
   rest?: RestShape;
+  /** Its mesh has edges of one length everywhere: it knows nothing of `fine`. */
+  even?: true;
 }
 
 /** A place that needs a finer mesh than the rest, such as where another part grows out. Edges get longer again beyond `reach`. */

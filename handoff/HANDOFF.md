@@ -8,7 +8,7 @@ GitHub issues 3 to 13 hold a plan in 11 steps that puts general sheets, tubes, s
 
 `test/locked/` holds what the engine built before that work: six recipes and four plain objects. When its test fails, a shape, a join or the mesh has changed. Only a change that is meant, with its reason in the commit and a line under `## deviations`, may be locked again with `node tools/lock.mjs`. `expected.json` names the machine the results were taken on: Node, V8, system, C library and processor. On any other machine the test compares only shapes, prints that the exact mesh was not compared, and the tool writes nothing unless it is given `--new-machine`. The shapes are read at a grid of 5 by 9 places, so a fine pattern can change between them unseen there.
 
-Where the pieces are, after steps 1 to 6:
+Where the pieces are, after steps 1 to 7:
 
 - `src/fields/`: numbers over a surface (waves, noise, profiles) and regions with soft edges. Effects use its fades.
 - `src/carriers/outline.ts`: the smooth outline of a sheet. `add` writes `outline: 'smooth'` into a new sheet (`src/engine/edits.ts`); without the field a sheet has the older, `loose` curve, as saved recipes and presets need. Smooth outlines and cups on one side run in TypeScript.
@@ -17,6 +17,8 @@ Where the pieces are, after steps 1 to 6:
 - `src/recipe/surface.ts`: relief written as an effect, `do: 'relief'`: a pattern, a place and a way to combine, on every kind of part. `where` counts from where the part shows. The older `relief` list is in `src/recipe/relief.ts` and unchanged.
 - `src/networks/`: named lines and stamps on any surface (`networks` on a part), used as a field `{ make: 'network', of: name }`. `curve.ts` has the curves and the nearest place on them, `spec.ts` what a recipe may say, `index.ts` the lines and the field. `src/mesh/refine.ts` makes the mesh finer along them.
 - `src/carriers/reshape.ts`: changes to a finished shape that keep its addresses: a push along its normal (`do: 'displace'`) and an end that moves as one piece (`do: 'move'`). `changedBy` of a sheet moves its middle surface, of a tube or solid its outside; places that a change does not touch come from the old shape, bit for bit. `changeOf` in `src/recipe/surface.ts` makes a change from the effects. Runs in TypeScript.
+- `src/recipe/place.ts`: the frame at an address of any part. `frameOnSheet` serves faces and edges. A join on a face carries its place (`at` of `JoinInput`), as the part comes out on both sides of a thin sheet and only the near crossing counts (`onlyAt` in `src/join/union.ts`).
+- `src/recipe/repeat.ts`: what a recipe says about a row of copies and where each one goes; `copies.ts` turns the row into parts. After `planRecipe` the recipe in a plan holds the copies; `owns` still goes by the part of the recipe. `src/recipe/paths.ts` holds the paths into a recipe that edits, sliders, clips and rows share.
 - A recipe has `detail` and `limits` instead of a kind (`budgetOf` in `src/recipe/types.ts`); only older recipes carry `kind`.
 - `src/mcp/examples.ts`: worked examples, which a test builds.
 - Still outside: `flower` and `resting-leaf` (step 8). Nothing but round tubes through points and even, flat-patterned sheets runs in the compiled library (step 10).
@@ -28,7 +30,7 @@ General code names no object: see the shared rules in any of the issues.
 1. The animal test (steps 14 and 15) is **unfinished and dropped by the owner**. A deer with a walk clip reached a valid revision, but has no sliders, was never marked finished and had neither of the two reviews of D24. Everything the engine offers for creatures stays in. The trial asset is not in the repo. Don't take it up again unless the owner asks.
 2. The finished plant's opening clip is not made; its look, and the plant's, are the owner's to approve (rows 1 and 3 of the deferred file).
 3. The slider test on the finished plant takes 2.8 minutes, 11.6 before the five speedups (`research/10-speed.md`). The speed study's step 6, the rest of joining in Rust, was not wanted.
-4. Rows of the deferred file, postponed faults P1 to P52 among them.
+4. Rows of the deferred file, postponed faults P1 to P58 among them.
 
 After changing `native/`, run `npm run compiled` (needs Rust with its WebAssembly target).
 

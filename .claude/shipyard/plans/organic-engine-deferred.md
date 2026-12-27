@@ -87,5 +87,11 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P50 | Effects | On a sheet with halves of different widths, the distance to the edge that relief with `fromEdge` goes by has a step on the middle line, and the one that displace goes by a jump in curvature there | Use one effect for each side |
 | P51 | Displace | The finest feature of a displace, short fades among them, sets the mesh edge for its whole part, also at amount 0, so the vertex count can end up well above the one asked for. The note about the count does not name the effect | Use wider features, or ask for more vertices |
 | P52 | Displace | A solid pushed in by more than its radius turns inside out and passes the fold check. The checker then fails it | Push in less |
+| P53 | Copies | Copies of a part that itself carries parts are not made: nothing can grow on a whole row, only on one copy of it | Name each copy, or use a script |
+| P54 | Placement | Something thicker than a sheet cannot go over its edge; it is refused as `thicker-than-the-edge`. On a curved edge a wide flat part can be refused as grazing although it is thinner | Make it narrower, or the sheet thicker there |
+| P55 | Placement | A join that the checker passes on the two bare parts can come out unresolved in the whole mesh. Parts on sheets and copies then get their next width of rounding; a single part on a tube or solid does not, so that older recipes keep their mesh | Move it a little, use an angle of 90, or another count of vertices |
+| P56 | Copies | Every copy that grows in takes 1 to 4 seconds and a fine mesh of its own; twenty take most of a minute | Step 10, or `on.join: false` |
+| P57 | Placement | A solid on a round part starts on that part's middle line, so its sections are counted from there and a small one hardly shows | Use a short tube with round ends, or give `base` |
+| P58 | Placement | A part resting where the surface curves towards it is lifted off a flat plane only, and can touch further out | The checker says so; lift it with `base` |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
