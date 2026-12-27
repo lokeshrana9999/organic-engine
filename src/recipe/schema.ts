@@ -3,7 +3,7 @@
 import type { Issue } from '../contract/types.ts';
 
 export type Field =
-  | { is: 'number'; help: string; min: number; max: number; unit?: Unit; fallback?: number; whole?: true }
+  | { is: 'number'; help: string; min: number; max: number; unit?: Unit; fallback?: number; whole?: true; /** May be left out, and then something else decides. */ optional?: true }
   | { is: 'choice'; help: string; values: readonly string[]; fallback?: string }
   | { is: 'flag'; help: string; fallback?: boolean }
   | { is: 'name'; help: string; fallback?: string }
@@ -12,8 +12,12 @@ export type Field =
   | { is: 'vector'; help: string; fallback?: readonly [number, number, number] }
   /** One value, or [position 0..1, value] stations. */
   | { is: 'profile'; help: string; min: number; max: number; unit?: Unit; fallback?: number }
+  /** [position, value] stations between the ends of a shape, which are left out. With `sides` also one list each for left and right. */
+  | { is: 'stations'; help: string; min: number; max: number; unit?: Unit; optional?: true; sides?: { help: string; min: number; max: number } }
   | { is: 'group'; help: string; fields: Fields; optional?: true }
-  | { is: 'list'; help: string; of: Field; least?: number; most: number; optional?: true };
+  | { is: 'list'; help: string; of: Field; least?: number; most: number; optional?: true }
+  /** Entries under names of the agent's own, each a group. Their order never matters. */
+  | { is: 'named'; help: string; of: Extract<Field, { is: 'group' }>; most: number };
 export type Fields = Readonly<Record<string, Field>>;
 type Unit = 'mm' | 'deg' | 'ratio' | 'count' | 's';
 
@@ -33,6 +37,9 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
   if (value === undefined) {
     if (field.is === 'group') return field.optional ? undefined : read(field, {}, path, parts, issues);
     if (field.is === 'list') return field.optional ? undefined : [];
+    if (field.is === 'named') return {};
+    if (field.is === 'stations') return field.optional ? undefined : refuse('missing', `${path} is missing. ${field.help}`);
+    if (field.is === 'number' && field.optional) return undefined;
     if (field.fallback === undefined) return refuse('missing', `${path} is missing. ${field.help}`);
     return field.fallback;
   }
@@ -51,6 +58,25 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
       const rows = value.map((r, i) => [number(r[0], `${path}[${i}] position`, { min: 0, max: 1 }), number(r[1], `${path}[${i}]`, field)]);
       if (rows[0][0] !== 0 || rows.at(-1)![0] !== 1 || rows.some((r, i) => i > 0 && !(r[0]! > rows[i - 1][0]!))) return refuse('bad-profile', `${path}: positions must rise from exactly 0 to exactly 1.`);
       return rows;
+    }
+    case 'stations': {
+      const list = (rows: unknown, at: string, f: { min: number; max: number }): unknown => {
+        if (!Array.isArray(rows) || !rows.length || rows.length > 64 || !rows.every((r) => Array.isArray(r) && r.length === 2)) return refuse('bad-profile', `${at} must be 1 to 64 [position, value] stations.`);
+        const out = rows.map((r, i) => [number(r[0], `${at}[${i}] position`, { min: 0, max: 1 }), number(r[1], `${at}[${i}]`, { ...f, unit: field.unit })]);
+        if (out.some(([x], i) => x === undefined || !(x > 0 && x < 1) || (i > 0 && !(x > out[i - 1][0]!)))) return refuse('bad-profile', `${at}: positions must rise and lie between 0 and 1, both left out.`);
+        return out;
+      };
+      if (!field.sides || !isRecord(value)) return list(value, path, field);
+      for (const key of Object.keys(value)) if (key !== 'left' && key !== 'right') refuse('unknown-field', `${path} has no field '${key}'.`, { hint: 'Its fields: left, right.' });
+      return { left: list(value.left, `${path}.left`, field.sides), right: list(value.right, `${path}.right`, field.sides) };
+    }
+    case 'named': {
+      if (!isRecord(value)) return refuse('not-an-object', `${path} must be an object of named entries.`);
+      const names = Object.keys(value).sort();
+      if (names.length > field.most) return refuse('out-of-range', `${path} must have at most ${field.most} entries, got ${names.length}.`, { observed: names.length, limit: field.most, unit: 'count' });
+      for (const name of names) if (!NAME.test(name)) refuse('bad-name', `${path}: '${name}' is no name: a letter, then up to 39 letters, digits, - or _.`);
+      // By name, so that the order they were written in is gone from here on.
+      return Object.fromEntries(names.map((name) => [name, read(field.of, value[name], `${path}.${name}`, parts, issues)]));
     }
     case 'group': {
       if (!isRecord(value)) return refuse('not-an-object', `${path} must be an object with the fields ${Object.keys(field.fields).join(', ')}.`);
@@ -71,13 +97,15 @@ export function explain(field: Field): unknown {
   const { help } = field;
   switch (field.is) {
     case 'number': case 'profile':
-      return `${field.is === 'profile' ? 'number or [[position 0..1, value], ...]' : field.whole ? 'whole number' : 'number'} ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
+      return `${field.is === 'profile' ? 'number or [[position 0..1, value], ...]' : field.whole ? 'whole number' : 'number'} ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}, ${field.is === 'number' && field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'choice': return `${field.values.join(' | ')}, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'flag': return `true | false, default ${field.fallback}. ${help}`;
     case 'name': return `name, ${field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'colour': return `'#rrggbb', default ${field.fallback}. ${help}`;
     case 'vector': return `[x, y, z], ${field.fallback === undefined ? 'required' : `default ${JSON.stringify(field.fallback)}`}. ${help}`;
     case 'group': return { help: field.optional ? `optional. ${help}` : help, fields: Object.fromEntries(Object.entries(field.fields).map(([k, f]) => [k, explain(f)])) };
+    case 'stations': return `[[position between 0 and 1, value], ...] ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}${field.sides ? `, or { left: [...], right: [...] } ${field.sides.help}, ${field.sides.min}..${field.sides.max}` : ''}, ${field.optional ? 'optional' : 'required'}. ${field.help}`;
+    case 'named': return { help: `optional, up to ${field.most} entries under names of your own. ${field.help}`, each: explain(field.of) };
     case 'list': return { help: `${field.optional ? 'optional ' : ''}list, up to ${field.most}. ${help}`, each: explain(field.of) };
   }
 }

@@ -3,6 +3,7 @@
 // It is kept as the agent wrote it, without the fallbacks, so a later change of a default shows up as
 // a difference between two engine versions and not as something the agent asked for.
 import type { ContactDeclaration, Issue, Vec3 } from '../contract/types.ts';
+import { effectsField } from './effects.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
 
 export interface Recipe {
@@ -32,7 +33,11 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet';
+/** The general kinds, which the others are settings of. */
+export const GENERAL: readonly PartType[] = ['sheet'];
+/** Kinds that other parts can grow on. */
+export const CARRIES: readonly PartType[] = ['stem', 'body'];
 
 const n = (help: string, min: number, max: number, fallback: number | undefined, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field =>
   ({ is: 'number', help, min, max, ...(fallback === undefined ? {} : { fallback }), ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
@@ -52,6 +57,13 @@ const base: Field = {
     direction: { is: 'vector', help: 'Which way it sets off.', fallback: [0, 0, 1] },
   },
 };
+/** Where a general part starts. Together with `on` it is written in the frame of the place the part grows from. */
+const start = (help: string): Field => ({
+  is: 'group', optional: true, help, fields: {
+    position: { is: 'vector', help: 'Start, mm.', fallback: [0, 0, 0] }, direction: { is: 'vector', help: 'Which way it sets off.', fallback: [0, 0, 1] },
+    facing: { is: 'vector', help: 'What its front faces; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
+  },
+});
 const relief = (values: readonly string[], sided = false): Field => ({
   is: 'list', optional: true, most: 6, help: 'Raised detail on the surface. It fades out by itself before joins and ends.', of: {
     is: 'group', help: 'One layer.', fields: {
@@ -65,7 +77,27 @@ const relief = (values: readonly string[], sided = false): Field => ({
 const colour = (fallback: string, help = 'Colour in the viewer.'): Field => ({ is: 'colour', fallback, help });
 const angle = n('Angle away from the direction the parent grows in. 0 goes on along it, 90 sticks straight out.', 0, 180, 45, 'deg');
 
+const turning = (help: string, most: number, stations: string): Field => ({ is: 'profile', min: -most, max: most, unit: 'deg', fallback: 0, help: `${help} One number is ${stations}` });
+const TOTAL = 'the total turn, spread evenly; stations place it, in degrees per whole length.';
+
 export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
+  sheet: {
+    help: 'General thin sheet with a rounded rim: a ribbon, a fan, a panel, a blade. Any outline, bent and turned anywhere through `effects`.',
+    fields: {
+      on: on('What it grows out of. Without it the sheet stands at `base`.'), base: start('Where it starts. With `on` as well it is written as [out, sideways, along the parent] from the place it grows from, and `angle` and `roll` don\'t count.'), angle,
+      roll: n('Turn of the whole sheet about the direction it sets off in.', -180, 180, 0, 'deg'),
+      length: n('Length of the middle line, mm. On a parent it counts from the surface, and so does every place along the sheet.', 1, 5000, 60, 'mm'),
+      width: { is: 'stations', min: 0.1, max: 5000, unit: 'mm', help: 'Full width along the length.', sides: { help: 'with half widths from the middle line, `left` on the side it sways to above 0', min: 0.05, max: 2500 } },
+      slant: { is: 'stations', min: -5000, max: 5000, unit: 'mm', optional: true, help: 'How far the edge of each row is set back towards the base, so that an outline can reach behind it (below 0: forward, past the tip).', sides: { help: 'for each side', min: -5000, max: 5000 } },
+      baseRadius: n('Roundness of the outline at its base, mm. 0 goes by the first width.', 0, 2500, 0, 'mm'), tipRadius: n('Roundness of the outline at its tip, mm. 0 goes by the last width.', 0, 2500, 0, 'mm'),
+      thickness: n('Thickness, mm.', 0.05, 200, 0.8, 'mm'),
+      bend: turning('Turn towards its front.', 1080, TOTAL), sway: turning('Turn sideways, towards the left side.', 1080, TOTAL), twist: turning('Turn about its middle line.', 1080, TOTAL),
+      cup: turning('Sides turned up towards the front.', 150, 'the turn at the edge of the widest place, everywhere.'),
+      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl']),
+      bare: n('Share of the length at the base that `relief` leaves bare.', 0, 0.9, 0, 'ratio'),
+      relief: relief(['veins', 'bumps'], true), colour: colour('#8fa3b0'),
+    },
+  },
   stem: {
     help: 'Round or oval stem, branch, stalk or limb. Give length, bend and sway, or give points for a free route.',
     fields: {
@@ -172,8 +204,8 @@ export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readon
 
 /** The recipe without what cannot change its mesh. */
 export function shapeOnly({ sliders, clips, parts, ...rest }: Recipe): Recipe {
-  // Colours go by part, as a part may itself be called 'colour'.
-  const bare = Object.entries(parts).map(([name, part]) => [name, JSON.parse(JSON.stringify(part, (key, value) => (key === 'colour' ? undefined : value)))]);
+  // Colours go by part, as a part may itself be called 'colour', and so may an effect, which has none.
+  const bare = Object.entries(parts).map(([name, { effects, ...part }]) => [name, { ...JSON.parse(JSON.stringify(part, (key, value) => (key === 'colour' ? undefined : value))), ...(effects === undefined ? {} : { effects }) }]);
   return { ...rest, parts: Object.fromEntries(bare) } as Recipe;
 }
 
@@ -228,7 +260,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
     if (issues.length > before) continue;
     const { on: grows, base: stands, relief: layers, ...others } = f;
-    if (grows && stands) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
+    if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
     if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
     if (type === 'body' && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
     filled.set(name, { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others });
@@ -245,7 +277,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     if (p.on) {
       const parent = filled.get(p.on.part);
       if (!parent) { if (!Object.hasOwn(given, p.on.part)) issues.push({ code: 'unknown-part', message: `'${p.name}' grows on '${p.on.part}', which is not in the recipe.`, parts: [p.name, p.on.part], hint: `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.` }); }
-      else if (parent.type !== 'stem' && parent.type !== 'body') issues.push({ code: 'wrong-parent', message: `'${p.name}' cannot grow on '${parent.name}': only stems and bodies carry other parts, and that is a ${parent.type}.`, parts: [p.name, parent.name] });
+      else if (!CARRIES.includes(parent.type)) issues.push({ code: 'wrong-parent', message: `'${p.name}' cannot grow on '${parent.name}': only ${CARRIES.join(' and ')} parts carry others, and that is a ${parent.type}.`, parts: [p.name, parent.name] });
       else visit(parent);
     }
     state.set(p.name, 'done');

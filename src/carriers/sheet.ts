@@ -12,10 +12,11 @@
 // flat at the square's four corners, which land on the outline. Normals and curvature do not use
 // it, and the mesh is not laid out along u and v but in rings around the midrib.
 import { Remembered } from '../math/remember.ts';
+import { attempt, blame, checkSum, readEffects, runOn, turningOf, type Effect, type Share, type Turning } from './effects.ts';
 import { compiledSheet, type Compiled } from '../compiled/index.ts';
 import type { FineZone, Carrier, Chart, Issue, Mesh, RestShape, RestPoint, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
-import { between, falloff, smooth, steady, type Fn } from '../math/interpolate.ts';
+import { between, falloff, smooth, type Fn } from '../math/interpolate.ts';
 import { inverse, plus, root, scaled, still, through, times, type Jet2 } from '../math/jet.ts';
 import { gaussLegendre } from '../math/quadrature.ts';
 import { TurningSpine } from '../math/spine.ts';
@@ -24,14 +25,24 @@ import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { bestStrip, type Flat } from '../mesh/strip.ts';
-import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, Reader, type Hold, type Made, type Profile } from './input.ts';
+import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, Reader, type Hold, type Made, type Profile, type Range } from './input.ts';
+
+type Rows = readonly (readonly [number, number])[];
 
 export interface SheetSpec {
   part: string;
   /** Length of the spine from base to tip, mm. Every pose keeps it. */
   length: number;
-  /** [position 0..1 (ends excluded), full width in mm], measured flat. At least one station. */
-  width: readonly (readonly [number, number])[];
+  /**
+   * [position 0..1 (ends excluded), full width in mm], measured flat. At least one station. Or one such list for each side of
+   * the middle line with half widths; `left` is the side of u = 0.
+   */
+  width: Rows | { left: Rows; right: Rows };
+  /**
+   * [position 0..1 (ends excluded), mm] by which the edge of each row lies closer to the base than its middle, so that an outline
+   * can reach behind the base, or below 0 past the tip. One list for both sides, or one for each. Default: rows run straight across.
+   */
+  slant?: Rows | { left: Rows; right: Rows };
   /** Radius of the outline at its base and tip, mm. Default: as round as the nearest width gives. */
   baseRadius?: number;
   tipRadius?: number;
@@ -51,6 +62,8 @@ export interface SheetSpec {
   cup?: Profile;
   /** Extra turn that gathers at each edge, degrees, towards the front. */
   curl?: { left?: number; right?: number };
+  /** Named turns on top of all these, each limited to a place if wanted. */
+  effects?: readonly Effect[];
   /** What stays put at the base. Default: 2% of the length, fading over the next 10%. */
   hold?: Hold;
 }
@@ -63,6 +76,8 @@ const TURN_LIMIT = 1080, CUP_LIMIT = 150, CURL_LIMIT = 270;
 const THICKNESS_FILL = 0.9;
 /** Least share of its flat area that a patch may keep on the inside of a bend. */
 const LEAST_STRETCH = 0.1;
+/** Least share of its area that a patch of a slanted outline may keep. */
+const LEAST_AREA = 0.05;
 const SECTION = gaussLegendre(32);
 /** Turn limit for the rim's frame, as a share of the limit for the faces. */
 const EDGE_SHARE = 2 / 3;
@@ -97,12 +112,17 @@ interface SheetShape {
   length: number;
   half: number;
   spine: TurningSpine;
-  /** Half width before the closing scale, by position 0..1. */
-  span: Fn;
-  /** Largest half width, mm. */
+  /** Half width before the closing scale, by position 0..1, on the side of u = 0 and on the other. */
+  spans: readonly [Fn, Fn];
+  /** How far a row is set back at its edge, before the square of the closing scale, in mm on both sides. */
+  slants?: readonly [Fn, Fn];
+  /** Largest half width, mm, and the same for each side. */
   widest: number;
+  widths: readonly [number, number];
+  /** Turns by position 0..1, radians. */
   cup: Fn;
-  curl: { left: number; right: number };
+  curls?: readonly [Fn, Fn];
+  turnings: { bend: Turning; sway: Turning; twist: Turning; cup: Turning; curl: readonly [Turning, Turning] };
   hold: Hold;
   /** Positions 0..1 at which the width, a turning rate or the cup has a station. */
   stations: readonly number[];
@@ -147,7 +167,7 @@ class SheetCarrier implements Carrier {
     // Down the middle of the bead, v = 0.5, as the contract says: half a thickness outside the middle surface.
     let around = 0;
     for (let i = 0; i < 512; i++) around += len(this.rim((i + 0.5) / 512, 0.5).du) / 512;
-    const face: Chart['restSize'] = [2 * shape.span(0.5)[0], shape.length];
+    const face: Chart['restSize'] = [shape.spans[0](0.5)[0] + shape.spans[1](0.5)[0], shape.length];
     this.charts = [
       { id: FRONT, periodic: [false, false], restSize: face },
       { id: BACK, periodic: [false, false], restSize: face },
@@ -167,11 +187,20 @@ class SheetCarrier implements Carrier {
 
   // ---- the flat pattern
 
+  /** A point of the disc, x across and t = (1 + y) / 2 along, on the flat pattern: mm along the middle line and mm across. */
+  private flat(x: number, t: number): [number, number] {
+    const { length: L, spans, slants } = this.shape, side = x < 0 ? 1 : 0;
+    return [slants ? L * t - slants[side](t)[0] * x * x : L * t, spans[side](t)[0] * x];
+  }
+
   private place(u: number, v: number): Place {
-    const { length: L, span } = this.shape, X = 1 - 2 * u, Y = 2 * v - 1;
+    const { length: L, spans, slants } = this.shape, X = 1 - 2 * u, Y = 2 * v - 1, side = X < 0 ? 1 : 0;
     const p = Math.sqrt(1 - (Y * Y) / 2), q = Math.sqrt(1 - (X * X) / 2), x = X * p, t = (1 + Y * q) / 2;
-    const xu = -2 * p, xv = (-X * Y) / p, tu = (X * Y) / (2 * q), tv = q, [h, h1] = span(t);
-    return { s: L * t, w: h * x, su: L * tu, sv: L * tv, wu: h1 * tu * x + h * xu, wv: h1 * tv * x + h * xv };
+    const xu = -2 * p, xv = (-X * Y) / p, tu = (X * Y) / (2 * q), tv = q, [h, h1] = spans[side](t);
+    const at = { s: L * t, w: h * x, su: L * tu, sv: L * tv, wu: h1 * tu * x + h * xu, wv: h1 * tv * x + h * xv };
+    if (!slants) return at;
+    const [b, b1] = slants[side](t);
+    return { ...at, s: at.s - b * x * x, su: at.su - b1 * tu * x * x - 2 * b * x * xu, sv: at.sv - b1 * tv * x * x - 2 * b * x * xv };
   }
 
   /** The sheet at rest. Its two faces share one flat pattern, and the whole rim lies on the outline. */
@@ -182,9 +211,10 @@ class SheetCarrier implements Carrier {
 
   /** `place` again, with second derivatives. */
   private onPattern(u: number, v: number): RestPoint {
-    const { length: L, span } = this.shape, X: Jet2 = [1 - 2 * u, -2, 0, 0, 0, 0], Y: Jet2 = [2 * v - 1, 0, 2, 0, 0, 0];
+    const { length: L, spans, slants } = this.shape, side = u > 0.5 ? 1 : 0, X: Jet2 = [1 - 2 * u, -2, 0, 0, 0, 0], Y: Jet2 = [2 * v - 1, 0, 2, 0, 0, 0];
     const short = (a: Jet2): Jet2 => { const x = plus(still(1), scaled(times(a, a), -0.5)); return through(root(x[0]), x); };
-    const x = times(X, short(Y)), y = times(Y, short(X)), along = scaled(plus(still(1), y), 0.5), half = through(span(along[0]), along);
+    const x = times(X, short(Y)), y = times(Y, short(X)), t = scaled(plus(still(1), y), 0.5), half = through(spans[side](t[0]), t);
+    const along = slants ? plus(t, scaled(times(through(slants[side](t[0]), t), times(x, x)), -1 / L)) : t;
     // The disc's own 1 - x^2 - y^2, written so that it is exactly 0 on the outline. Over its slope in mm, taken as if the width
     // stayed as it is there, it is the distance from the outline.
     const left = (a: Jet2): Jet2 => plus(still(1), scaled(times(a, a), -1)), inside = times(left(X), left(Y));
@@ -199,20 +229,25 @@ class SheetCarrier implements Carrier {
 
   /** The outline by angle: 0 at the base, a quarter turn at the u = 0 edge, a half turn at the tip. */
   private outline(g: number) {
-    const { length: L, span } = this.shape, c = Math.cos(g), n = Math.sin(g), t = (1 - c) / 2, [h, h1, h2] = span(t);
-    return {
+    const { length: L, spans, slants } = this.shape, c = Math.cos(g), n = Math.sin(g), t = (1 - c) / 2, side = n < 0 ? 1 : 0, [h, h1, h2] = spans[side](t);
+    const at = {
       s: L * t, w: h * n,
       s1: (L * n) / 2, w1: (h1 * n * n) / 2 + h * c,
       s2: (L * c) / 2, w2: (h2 * n * n * n) / 4 + (3 * h1 * n * c) / 2 - h * n,
     };
+    if (!slants) return at;
+    const [b, b1, b2] = slants[side](t), back1 = (b1 * n) / 2, back2 = (b2 * n * n) / 4 + (b1 * c) / 2;
+    return { ...at, s: at.s - b * n * n, s1: at.s1 - back1 * n * n - 2 * b * n * c, s2: at.s2 - back2 * n * n - 4 * back1 * n * c - 2 * b * (c * c - n * n) };
   }
 
   // ---- the rolled-up middle surface
 
   /** Turn of the crosswise line at (s, w) from the spine's own direction, and its derivatives. */
-  private turning(w: number, side: number, t: number) {
-    const { length: L, span, widest, cup } = this.shape;
-    const [h, h1, h2] = span(t), [c, c1, c2] = cup(t), k = h1 / h;
+  private turning(w: number, t: number) {
+    const { length: L, spans, slants, widest, widths, cup, curls } = this.shape, which = w >= 0 ? 0 : 1;
+    const [side, side1, side2] = curls ? curls[which](t) : [0, 0, 0];
+    // Rows that slant have no width at a distance along the middle line, so there the curl goes by the widest place of the side.
+    const [h, h1, h2] = slants ? [widths[which], 0, 0] : spans[which](t), [c, c1, c2] = cup(t), k = h1 / h;
     // x is the position across, 1 at the edge of the uncut width. The fifth power gathers the
     // curl at the edge, and being odd and smooth it leaves no ridge at the midrib or at the tip.
     const from = 1 / (h * L), curl = side * 5;
@@ -220,24 +255,30 @@ class SheetCarrier implements Carrier {
       const ww = w * q, x = ww / h, x1 = (-x * k) / L, x2 = (x * (2 * k * k - h2 / h)) / (L * L), x4 = x ** 4;
       return {
         a: (c * ww) / widest + side * x4 * x,
-        s: (c1 * ww) / (widest * L) + curl * x4 * x1,
-        ss: (c2 * ww) / (widest * L * L) + curl * (4 * x ** 3 * x1 * x1 + x4 * x2),
+        s: (c1 * ww) / (widest * L) + curl * x4 * x1 + (side1 * x4 * x) / L,
+        ss: (c2 * ww) / (widest * L * L) + curl * (4 * x ** 3 * x1 * x1 + x4 * x2) + (side2 * x4 * x) / (L * L) + (10 * side1 * x4 * x1) / L,
         w: c / widest + curl * x4 * from * L,
       };
     };
+  }
+
+  /** The spine, which runs on past both ends where a slanted outline does. */
+  private spineAt(s: number): ReturnType<TurningSpine['at']> {
+    const { spine, length } = this.shape;
+    return s >= 0 && s <= length ? spine.at(s) : spine.beyond(s);
   }
 
   private readonly seen = new Remembered<Middle>((w, s) => this.middleOf(s, w));
   private middle(s: number, w: number): Middle { return this.seen.at(w, s); }
 
   private middleOf(s: number, w: number): Middle {
-    const { length: L, spine, curl } = this.shape;
-    const { P, T, B, N } = spine.at(s), turn = this.turning(w, w >= 0 ? curl.left : curl.right, s / L);
+    const { length: L, spine, curls } = this.shape;
+    const { P, T, B, N } = this.spineAt(s), turn = this.turning(w, s / L);
     const [k, k1] = spine.rates.bend(s), [g, g1] = spine.rates.sway(s), [z, z1] = spine.rates.twist(s);
 
     // Section (x across, y towards the front) by integrating its direction: length is kept.
     let x = 0, y = 0, xs = 0, ys = 0, xss = 0, yss = 0;
-    if (!curl.left && !curl.right) [x, y, xs, ys, xss, yss] = evenArc(turn(1));
+    if (!curls) [x, y, xs, ys, xss, yss] = evenArc(turn(1));
     else for (let i = 0; i < SECTION.x.length; i++) {
       const a = turn(SECTION.x[i]), c = Math.cos(a.a) * SECTION.w[i], n = Math.sin(a.a) * SECTION.w[i];
       x += c;
@@ -313,40 +354,105 @@ class SheetCarrier implements Carrier {
   /** Places where the shell would fold: sheet turned over itself, or thickness past a bend's radius. */
   faults(): Issue[] {
     const h = this.shape.half, found: Issue[] = [];
-    let least = Infinity, leastAt: Vec3 = [0, 0, 0], fill = 0, fillAt: Vec3 = [0, 0, 0];
+    let least = Infinity, leastAt: Vec3 = [0, 0, 0], leastOf: [number, number] = [0, 0], fill = 0, fillAt: Vec3 = [0, 0, 0], fillOf: [number, number] = [0, 0];
     // Rows follow the stations of the profiles, so a crease between two close ones cannot hide.
     const rows = [...new Set([...between([0, 1], 48), ...between([0, ...this.shape.stations, 1], 8)])].sort((a, b) => a - b);
+    const look = (s: number, w: number): void => {
+      const m = this.middle(s, w), [a, b] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)), k = h * Math.max(Math.abs(a), Math.abs(b));
+      if (m.stretch < least) { least = m.stretch; leastAt = m.point; leastOf = [s, w]; }
+      if (k > fill) { fill = k; fillAt = m.point; fillOf = [s, w]; }
+    };
     for (const t of rows) {
-      const reach = this.shape.span(t)[0] * 2 * Math.sqrt(t * (1 - t));
-      for (let j = -16; j <= 16; j++) {
-        const m = this.middle(this.shape.length * t, (reach * j) / 16);
-        if (m.stretch < least) { least = m.stretch; leastAt = m.point; }
-        const [a, b] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n));
-        const k = h * Math.max(Math.abs(a), Math.abs(b));
-        if (k > fill) { fill = k; fillAt = m.point; }
+      const reach = 2 * Math.sqrt(t * (1 - t));
+      for (let j = -16; j <= 16; j++) look(...this.flat((reach * j) / 16, t));
+    }
+    // Turns go by the place along the middle line, which slanted rows cross: look where each line across the rows passes those too.
+    if (this.shape.slants) for (let j = -16; j <= 16; j++) {
+      let next = 0, last = this.flat(0, 0);
+      for (const t of rows) {
+        const x = (2 * Math.sqrt(t * (1 - t)) * j) / 16, here = this.flat(x, t);
+        while (next < rows.length && rows[next] * this.shape.length <= here[0]) {
+          const s = rows[next++] * this.shape.length;
+          if (s > last[0]) look(s, last[1] + ((here[1] - last[1]) * (s - last[0])) / (here[0] - last[0]));
+        }
+        if (here[0] < last[0]) next = Math.max(0, rows.findIndex((r) => r * this.shape.length > here[0]));
+        last = here;
       }
     }
     const rim = rows.flatMap((t) => { const u = Math.acos(1 - 2 * t) / (2 * Math.PI); return [u, 1 - u]; });
     for (const u of [...Array.from({ length: 512 }, (_, i) => i / 512), ...rim]) {
       const e = this.edge(u), n = dot(e.bend, e.n), o = dot(e.bend, e.out);
       const k = h * (o > 0 ? Math.hypot(n, o) : Math.abs(n));
-      if (k > fill) { fill = k; fillAt = e.point; }
+      if (k > fill) { fill = k; fillAt = e.point; const o2 = this.outline(2 * Math.PI * u); fillOf = [o2.s, o2.w]; }
     }
     if (!(least >= LEAST_STRETCH)) {
-      found.push({
+      found.push(blame({
         code: 'sheet-fold', parts: [this.part], at: leastAt, observed: least, limit: LEAST_STRETCH, unit: 'ratio',
         message: `'${this.part}' folds over itself: its spine turns inside the reach of its cupped or curled sides (${least.toFixed(2)} of the length is left there).`,
         hint: 'Bend, sway or twist it less there, or make it narrower or flatter.',
-      });
+      }, this.sharesAt(...leastOf, true)));
     }
     if (!(fill <= THICKNESS_FILL)) {
-      found.push({
+      found.push(blame({
         code: 'too-thick-for-bend', parts: [this.part], at: fillAt, observed: fill, limit: THICKNESS_FILL, unit: 'ratio',
         message: `'${this.part}' is too thick for its tightest curve: half its thickness fills ${fill.toFixed(2)} of the radius.`,
         hint: 'Make it thinner, or curl it more gently.',
-      });
+      }, this.sharesAt(...fillOf, false)));
     }
     return found;
+  }
+
+  /** What each effect brings to a fold, or to the curvature at a place in 1/mm, and the sheet's own numbers together under ''. */
+  private sharesAt(s: number, w: number, fold: boolean): Share[] {
+    const { length: L, widest, turnings: { bend, sway, twist, cup, curl } } = this.shape, t = s / L, which = w >= 0 ? 0 : 1, shares: Share[] = [];
+    const x = Math.abs(w) / (this.shape.slants ? this.shape.widths[which] : this.shape.spans[which](Math.min(1, Math.max(0, t)))[0]);
+    const each = (turning: Turning, size: (of: Fn) => number): void => { for (const { name, at } of [{ name: '', at: turning.own }, ...turning.parts]) shares.push({ name, size: size(at) }); };
+    if (fold) {
+      // The middle line folds a place that lies `side` and `up` off it by turning towards it. A twist only carries it round.
+      const { P, B, N } = this.spineAt(s), off = sub(this.middle(s, w).point, P);
+      each(sway, (of) => of(t)[0] * dot(off, B));
+      each(bend, (of) => of(t)[0] * dot(off, N));
+      return shares;
+    }
+    // Turning that works against the whole of its kind eases the curve.
+    const take = (turning: Turning, unit: number, along: number): void => {
+      const signs = turning.at(t).map(Math.sign);
+      each(turning, (of) => { const [y, y1, y2] = of(t); return DEG * (signs[0] * y * unit + (signs[1] * y1 * along) / L + (signs[2] * y2 * along * Math.abs(w)) / (L * L)); });
+    };
+    for (const turning of [bend, sway, twist]) take(turning, 1 / L, 0);
+    // What turns across also bends the sheet along its length where it comes and goes.
+    take(cup, 1 / widest, Math.abs(w) / widest);
+    take(curl[which], (5 * x ** 4) / this.shape.widths[which], x ** 5);
+    return shares;
+  }
+
+  /** Whether two places of a slanted outline lie on top of each other: rows that cross, or lobes that run into one another. */
+  crossing(): Issue | undefined {
+    const { length: L, slants, spans, widths } = this.shape;
+    if (!slants) return undefined;
+    const rows = [...new Set([...between([0, 1], 256), ...between([0, ...this.shape.stations, 1], 16)])].sort((a, b) => a - b);
+    let least = Infinity, at = 0, crossed = false;
+    for (const side of [0, 1] as const) {
+      // Along a line at one distance from the middle, a later row always has to lie further on.
+      const last = Array.from({ length: 65 }, () => -Infinity);
+      for (const t of rows) {
+        const [h, h1] = spans[side](t), [b, b1] = slants[side](t), reach = 4 * t * (1 - t);
+        for (let j = 0; j <= 16; j++) { const q = (reach * j) / 16, area = 1 + (q * ((2 * h1 * b) / h - b1)) / L; if (area < least) { least = area; at = t; } }
+        for (let j = 0; j < last.length; j++) {
+          const x = (widths[side] * j) / 64 / h;
+          if (x * x > reach) continue;
+          const s = L * t - b * x * x;
+          if (s <= last[j]) { crossed = true; at = least < LEAST_AREA ? at : t; }
+          last[j] = s;
+        }
+      }
+    }
+    if (!crossed && least >= LEAST_AREA) return undefined;
+    return {
+      code: 'outline-crosses', parts: [this.part], observed: least, limit: LEAST_AREA, unit: 'ratio',
+      message: `The outline of '${this.part}' runs over itself: rows of it cross near ${at.toFixed(2)} of its length.`,
+      hint: 'Make neighbouring values of slant less different there, or slant it less.',
+    };
   }
 
   // ---- mesh
@@ -411,8 +517,8 @@ class SheetCarrier implements Carrier {
     // curve, and once it cuts deeper than the gap to the next ring, triangles there turn over.
     // `gap` is that distance; a step may cut off a quarter of it.
     const flat = (r: number, g: number): Vec3 => {
-      const { x, y } = this.onRing(r, g), t = (1 + y) / 2;
-      return [this.shape.length * t, x * this.shape.span(t)[0], 0];
+      const { x, y } = this.onRing(r, g);
+      return [...this.flat(x, (1 + y) / 2), 0];
     };
     const cuts = rings.map((r, i) => placeStations(r ? [0, PI, 2 * PI] : [0, PI], 3, (a, b) => {
       const p = front(r, a), q = front(r, b), ahead = (g: number) => sub(flat(r, g + 1e-4), flat(r, g - 1e-4));
@@ -472,19 +578,31 @@ class SheetCarrier implements Carrier {
   }
 }
 
+/** Rows as places and values. */
+interface Inner { x: number[]; y: number[] }
+
 export function makeSheet(spec: SheetSpec): Made {
   const read = new Reader(spec?.part);
-  if (!read.fields(spec, ['part', 'length', 'width', 'baseRadius', 'tipRadius', 'thickness', 'base', 'bend', 'sway', 'twist', 'cup', 'curl', 'hold'])) return read.failed();
+  if (!read.fields(spec, ['part', 'length', 'width', 'slant', 'baseRadius', 'tipRadius', 'thickness', 'base', 'bend', 'sway', 'twist', 'cup', 'curl', 'effects', 'hold'])) return read.failed();
   const L = read.number('length', spec.length, { above: 0, unit: 'mm' });
   const thickness = read.number('thickness', spec.thickness, { above: 0, unit: 'mm' });
-  let rows: { at: number; full: number }[] = [];
-  if (!Array.isArray(spec.width) || !spec.width.length || !spec.width.every((r) => Array.isArray(r) && r.length === 2)) {
-    read.refuse('bad-profile', 'width needs at least one [position, full width in mm] station.');
-  } else {
-    const before = read.issues.length;
-    rows = spec.width.map((r, i) => ({ at: read.number(`width[${i}] position`, r[0]), full: read.number(`width[${i}]`, r[1], { above: 0, unit: 'mm' }) }));
-    if (read.issues.length === before) read.positions('width', rows.map((r) => r.at), 'inside');
-  }
+  /** One list for both sides, or one for each. */
+  const sided = (name: 'width' | 'slant', given: SheetSpec['width'], range: Range): [Inner, Inner] => {
+    const list = (rows: Rows, as: string): Inner => {
+      if (!Array.isArray(rows) || !rows.length || !rows.every((r) => Array.isArray(r) && r.length === 2)) { read.refuse('bad-profile', `${as} needs at least one [position, ${name === 'width' ? 'full width in mm' : 'mm'}] station.`); return { x: [], y: [] }; }
+      const before = read.issues.length, x = rows.map((r, i) => read.number(`${as}[${i}] position`, r[0])), y = rows.map((r, i) => read.number(`${as}[${i}]`, r[1], range));
+      if (read.issues.length === before) read.positions(as, x, 'inside');
+      return { x, y };
+    };
+    if (Array.isArray(given) || typeof given !== 'object' || given === null) { const one = list(given as Rows, name); return [one, one]; }
+    if (!read.fields(given, ['left', 'right'], name)) return [{ x: [], y: [] }, { x: [], y: [] }];
+    const { left, right } = given as { left: Rows; right: Rows };
+    // Two sides that are alike are one list, so that they are also worked out alike.
+    const twice = (y: Inner): Inner => (name === 'width' ? { x: y.x, y: y.y.map((v) => 2 * v) } : y);
+    const l = twice(list(left, `${name}.left`));
+    return [l, JSON.stringify(left) === JSON.stringify(right) ? l : twice(list(right, `${name}.right`))];
+  };
+  const width = sided('width', spec.width, { above: 0, unit: 'mm' }), slant = spec.slant === undefined ? undefined : sided('slant', spec.slant, { unit: 'mm' });
   const rounding = (name: 'baseRadius' | 'tipRadius') =>
     spec[name] === undefined ? undefined : read.number(name, spec[name], { above: 0, unit: 'mm' });
   const baseRadius = rounding('baseRadius'), tipRadius = rounding('tipRadius');
@@ -495,6 +613,7 @@ export function makeSheet(spec: SheetSpec): Made {
   read.fields(spec.curl ?? {}, ['left', 'right'], 'curl');
   const curling = { min: -CURL_LIMIT, max: CURL_LIMIT, unit: 'deg' } as const;
   const left = read.number('curl.left', spec.curl?.left ?? 0, curling), right = read.number('curl.right', spec.curl?.right ?? 0, curling);
+  const effects = readEffects(read, spec.effects, ['bend', 'sway', 'twist', 'cup', 'curl'], { bend: TURN_LIMIT, sway: TURN_LIMIT, twist: TURN_LIMIT, cup: CUP_LIMIT, curl: CURL_LIMIT });
   read.fields(spec.base ?? {}, ['position', 'direction', 'facing'], 'base');
   const position = read.vector('base.position', spec.base?.position);
   const direction = read.direction('base.direction', spec.base?.direction), facing = read.direction('base.facing', spec.base?.facing);
@@ -504,43 +623,81 @@ export function makeSheet(spec: SheetSpec): Made {
 
   // Half width before the closing scale, which is sqrt(4t(1-t)) at position t. At an end that
   // scale turns a value e into an outline of radius 2 e^2 / length.
-  const inner = rows.map((r) => r.full / 2 / (2 * Math.sqrt(r.at * (1 - r.at))));
-  const ends = [baseRadius, tipRadius].map((r, i) => (r === undefined ? inner[i ? inner.length - 1 : 0] : Math.sqrt((r * L) / 2)));
-  const values = [ends[0], ...inner, ends[1]], span = smooth([0, ...rows.map((r) => r.at), 1], values);
-  const least = 0.25 * Math.min(...values);
-  let widest = 0;
-  for (const t of [...between([0, 1], 512), ...between([0, ...rows.map((r) => r.at), 1], 64)]) {
-    const h = span(t)[0];
-    widest = Math.max(widest, h * 2 * Math.sqrt(t * (1 - t)));
-    if (!(h >= least)) {
-      read.refuse('outline-pinch', `The outline of '${read.part}' swings to almost nothing at ${t.toFixed(2)}, between the widths that were given.`,
-        { observed: 2 * h, limit: 2 * least, unit: 'mm', hint: 'Add a width there, or make neighbouring widths less different.' });
-      return read.failed('infeasible');
+  const uneven = width[0] !== width[1], halves = uneven ? width : [width[0]];
+  const inner = halves.map(({ x, y }) => y.map((full, i) => full / 2 / (2 * Math.sqrt(x[i] * (1 - x[i])))));
+  // The slant of a row closes with the square of its width towards both ends, so it is written over that.
+  const over = slant?.map(({ x, y }) => y.map((v, i) => v / (4 * x[i] * (1 - x[i]))));
+  // Both sides end alike, or the outline would have a corner in its curvature there. The narrower one decides, so it need not swing.
+  const nearest = (i: number, of: readonly (readonly number[])[]): number => { const last = of.map((v) => v[i ? v.length - 1 : 0]); return last.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); };
+  const back = over ? [nearest(0, over), nearest(1, over)] : [0, 0];
+  const ends = [baseRadius, tipRadius].map((r, i) => {
+    if (r === undefined) return nearest(i, inner);
+    // Rows set back at an end make the outline flatter there, and in the end hollow.
+    const deep = i ? L + 4 * back[1] : L - 4 * back[0];
+    if (!(deep > 0.01 * L)) read.refuse('hollow-end', `The slant of '${read.part}' makes its outline hollow at its ${i ? 'tip' : 'base'}, so ${i ? 'tipRadius' : 'baseRadius'} cannot be met.`, { hint: `Leave out ${i ? 'tipRadius' : 'baseRadius'}, or slant the rows near that end less.` });
+    return Math.sqrt((r * (over ? deep : L)) / 2);
+  });
+  if (read.issues.length) return read.failed('infeasible');
+  const spans: Fn[] = [], widths: number[] = [];
+  for (const [i, { x }] of halves.entries()) {
+    const values = [ends[0], ...inner[i], ends[1]], span = smooth([0, ...x, 1], values);
+    const least = 0.25 * Math.min(...values);
+    let widest = 0;
+    for (const t of [...between([0, 1], 512), ...between([0, ...x, 1], 64)]) {
+      const h = span(t)[0];
+      widest = Math.max(widest, h * 2 * Math.sqrt(t * (1 - t)));
+      if (!(h >= least)) {
+        read.refuse('outline-pinch', `The outline of '${read.part}' swings to almost nothing at ${t.toFixed(2)}${uneven ? ` on its ${i ? 'right' : 'left'} side` : ''}, between the widths that were given.`,
+          { observed: 2 * h, limit: 2 * least, unit: 'mm', hint: 'Add a width there, make neighbouring widths less different, or set the roundness of the nearer end.' });
+        return read.failed('infeasible');
+      }
     }
+    spans.push(span);
+    widths.push(widest);
   }
+  if (!uneven) { spans.push(spans[0]); widths.push(widths[0]); }
+  const widest = Math.max(...widths);
+  const slants = slant?.map(({ x }, side) => smooth([0, ...x, 1], [back[0], ...over![side], back[1]]));
 
   const T = unit(direction), N = unit(reject(facing, T)), B = cross(N, T);
-  const rate = (p: { x: number[]; y: number[] }): Fn => {
-    // Never past the stations: a leaf asked to be flat somewhere must be flat there.
-    const fn = steady(p.x, p.y), k = DEG / L;
+  const turnings = attempt(read, (): SheetShape['turnings'] => ({
+    bend: turningOf(read.part, 'bend', bend, effects), sway: turningOf(read.part, 'sway', sway, effects), twist: turningOf(read.part, 'twist', twist, effects), cup: turningOf(read.part, 'cup', cup, effects),
+    curl: [turningOf(read.part, 'curl', { x: [0], y: [left] }, effects, 'left'), turningOf(read.part, 'curl', { x: [0], y: [right] }, effects, 'right')],
+  }));
+  if (!turnings) return read.failed();
+  checkSum(read, 'cup', turnings.cup, CUP_LIMIT);
+  for (const side of turnings.curl) if (!read.issues.length) checkSum(read, 'curl', side, CURL_LIMIT);
+  if (read.issues.length) return read.failed('infeasible');
+  const own = (fn: Fn): Fn => (slants ? runOn(fn) : fn);
+  const rate = (turning: Turning): Fn => {
+    // Never past the stations: a sheet asked to be flat somewhere must be flat there.
+    const fn = own(turning.at), k = DEG / L;
     return (s) => {
       const [y, y1, y2] = fn(s / L);
       return [y * k, (y1 * k) / L, (y2 * k) / (L * L)];
     };
   };
-  const cupping = steady(cup.x, cup.y), turns = [bend, sway, twist].flatMap((p) => p.x);
-  const carrier = new SheetCarrier({
-    part: read.part, length: L, half: thickness / 2, span, widest, hold,
-    stations: [...rows.map((r) => r.at), ...turns, ...cup.x],
-    spine: new TurningSpine(L, { P: position, T, B, N }, { bend: rate(bend), sway: rate(sway), twist: rate(twist) }, turns.map((t) => t * L)),
-    cup: (t) => {
-      const [y, y1, y2] = cupping(t);
+  const across = (turning: Turning): Fn => {
+    const fn = own(turning.at);
+    return (t) => {
+      const [y, y1, y2] = fn(t);
       return [y * DEG, y1 * DEG, y2 * DEG];
-    },
-    curl: { left: left * DEG, right: right * DEG },
-    compiled: baseRadius && tipRadius && !left && !right
-      ? compiledSheet({ length: L, baseRadius, tipRadius, thickness, position, direction, facing, width: { x: rows.map((r) => r.at), y: rows.map((r) => r.full) }, bend, sway, twist, cup }) : undefined,
+    };
+  };
+  const curled = left !== 0 || right !== 0 || turnings.curl.some((c) => c.parts.length > 0);
+  const turns = [turnings.bend, turnings.sway, turnings.twist].flatMap((t) => t.stations);
+  // The compiled library knows even halves, straight rows, no curl, and one list of stations for each way to turn.
+  const listed = [turnings.bend, turnings.sway, turnings.twist, turnings.cup].map((t) => t.row);
+  const carrier = new SheetCarrier({
+    part: read.part, length: L, half: thickness / 2, spans: [spans[0], spans[1]], ...(slants ? { slants: [slants[0], slants[1]] as const } : {}), widest, widths: [widths[0], widths[1]], hold, turnings,
+    stations: [...new Set([...width, ...(slant ?? [])])].flatMap((r) => r.x).concat(turns, [turnings.cup, ...turnings.curl].flatMap((t) => t.stations)),
+    spine: new TurningSpine(L, { P: position, T, B, N }, { bend: rate(turnings.bend), sway: rate(turnings.sway), twist: rate(turnings.twist) }, turns.map((t) => t * L)),
+    cup: across(turnings.cup), ...(curled ? { curls: [across(turnings.curl[0]), across(turnings.curl[1])] as const } : {}),
+    compiled: baseRadius && tipRadius && !curled && !uneven && !slants && listed.every((r) => r)
+      ? compiledSheet({ length: L, baseRadius, tipRadius, thickness, position, direction, facing, width: width[0], bend: listed[0]!, sway: listed[1]!, twist: listed[2]!, cup: listed[3]! }) : undefined,
   });
+  const crossed = carrier.crossing();
+  if (crossed) return { status: 'infeasible', issues: [crossed] };
   const faults = carrier.faults();
   return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };
 }

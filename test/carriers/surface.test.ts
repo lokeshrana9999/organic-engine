@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import type { Carrier, SurfacePoint, Vec3 } from '../../src/contract/types.ts';
 import { makeBulk, makeSheet, makeTube } from '../../src/carriers/index.ts';
 import { cross, dist, dot, len, mad, mul, sub, unit } from '../../src/math/vec.ts';
-import { LEAF, SHAPES, built, winding } from './shapes.ts';
+import { GENERAL, LEAF, SHAPES, built, winding } from './shapes.ts';
 import { random } from '../support.ts';
 
 const near = (a: number, b: number, tolerance: number, what: string) =>
@@ -25,7 +25,7 @@ const STEP = 1e-5;
 const slope = (c: Carrier, chart: string, u: number, v: number, du: number, dv: number, of: 'point' | 'normal') =>
   mul(sub(c.evaluate(chart, u + du, v + dv)[of], c.evaluate(chart, u - du, v - dv)[of]), 1 / (2 * STEP));
 
-for (const [name, make] of Object.entries(SHAPES)) {
+for (const [name, make] of Object.entries({ ...SHAPES, ...GENERAL })) {
   test(`${name}: derivatives match finite differences`, () => {
     const c = make();
     for (const { chart, u, v } of addresses(c, 200, 2 * STEP)) {
@@ -51,14 +51,16 @@ for (const [name, make] of Object.entries(SHAPES)) {
   });
 
   test(`${name}: curvature matches how the normal turns`, () => {
-    const c = make();
-    for (const { chart, u, v } of addresses(c, 150, 2 * STEP)) {
+    const c = make(), places = [...addresses(c, 150, 2 * STEP)];
+    // Where a turn has only just begun its rate is far below its peak, and the middle line is integrated to a share of that peak.
+    const least = name in GENERAL ? 0.1 * Math.max(...places.filter((p) => p.chart.id !== 'rim').map((p) => Math.max(...c.evaluate(p.chart.id, p.u, p.v).curvature.map(Math.abs)))) : 1e-3;
+    for (const { chart, u, v } of places) {
       const p = c.evaluate(chart.id, u, v), nu = slope(c, chart.id, u, v, STEP, 0, 'normal'), nv = slope(c, chart.id, u, v, 0, STEP, 'normal');
       const E = dot(p.du, p.du), F = dot(p.du, p.dv), G = dot(p.dv, p.dv), W = E * G - F * F;
       // Where du and dv nearly line up (corners of a face chart) differences cannot resolve it.
       if (W < 1e-3 * E * G) continue;
       const L = -dot(nu, p.du), M = -dot(nu, p.dv), N = -dot(nv, p.dv), [k1, k2] = p.curvature;
-      const size = Math.max(Math.abs(k1), Math.abs(k2), 1e-3), at = `${chart.id} ${u} ${v}`;
+      const size = Math.max(Math.abs(k1), Math.abs(k2), least), at = `${chart.id} ${u} ${v}`;
       near((E * N - 2 * F * M + G * L) / W / size, (k1 + k2) / size, 1e-5, `sum of curvatures at ${at}`);
       near((L * N - M * M) / W / size ** 2, (k1 * k2) / size ** 2, 1e-5, `product of curvatures at ${at}`);
       assert.ok(k1 >= k2);

@@ -46,6 +46,25 @@ export const SHAPES: Record<string, () => Carrier> = {
   })),
 };
 
+const FLAT = { position: [0, 0, 0], direction: [1, 0, 0], facing: [0, 0, 1] } as const;
+/** Shapes made with what the general parts add: effects in places, uneven halves, slanted rows. */
+export const GENERAL: Record<string, () => Carrier> = {
+  'sheet with its end curled up': () => built(makeSheet({ part: 'tip', length: 60, width: [[0.2, 14], [0.8, 10]], thickness: 0.5, base: FLAT, effects: [{ name: 'tip', do: 'bend', amount: 160, where: { along: [0.6, 1], soft: 0.15 } }] })),
+  'sheet with effects that overlap': () => built(makeSheet({
+    part: 'mixed', length: 80, width: [[0.2, 16], [0.8, 12]], thickness: 0.5, base: FLAT, bend: 20, effects: [
+      { name: 'a', do: 'bend', amount: 60, where: { along: [0.1, 0.6] } }, { name: 'b', do: 'bend', amount: -40, where: { along: [0.4, 0.9] }, profile: [[0, 0], [0.6, 1], [1, 0.3]] },
+      { name: 'c', do: 'twist', amount: 70, where: { along: [0.3, 1] } }, { name: 'd', do: 'sway', amount: 30 }, { name: 'e', do: 'cup', amount: 50, where: { along: [0.2, 0.8], soft: 0.2 } },
+    ],
+  })),
+  'fan with uneven halves': () => built(makeSheet({ part: 'fan', length: 60, width: { left: [[0.1, 4], [0.5, 18], [0.9, 32]], right: [[0.1, 4], [0.5, 11], [0.9, 17]] }, thickness: 0.4, base: FLAT, effects: [{ name: 'dish', do: 'cup', amount: 35 }, { name: 'arch', do: 'bend', amount: 40 }] })),
+  'edge curled along a stretch': () => built(makeSheet({ part: 'edge', length: 70, width: [[0.2, 20], [0.8, 26]], thickness: 0.5, base: FLAT, effects: [{ name: 'roll', do: 'curl', amount: 120, where: { along: [0.2, 0.9], side: 'left', soft: 0.2 } }] })),
+  'lobes behind the base': () => built(makeSheet({
+    part: 'lobes', length: 60, width: { left: [[0.06, 11], [0.15, 23], [0.4, 25], [0.7, 14], [0.9, 5]], right: [[0.06, 9], [0.15, 19], [0.4, 21], [0.7, 13], [0.9, 5]] },
+    slant: { left: [[0.06, 8], [0.15, 17], [0.4, 9], [0.7, 0], [0.9, 0]], right: [[0.06, 7], [0.15, 14], [0.4, 7], [0.7, 0], [0.9, 0]] },
+    thickness: 0.4, base: FLAT, bend: [[0, 60], [0.5, 20], [1, 90]], effects: [{ name: 'dish', do: 'cup', amount: 25 }, { name: 'rim', do: 'curl', amount: 30 }],
+  })),
+};
+
 export const corner = (m: Mesh, i: number): Vec3 => [m.positions[3 * i], m.positions[3 * i + 1], m.positions[3 * i + 2]];
 export const normalAt = (m: Mesh, i: number): Vec3 => [m.surfaceNormals[3 * i], m.surfaceNormals[3 * i + 1], m.surfaceNormals[3 * i + 2]];
 

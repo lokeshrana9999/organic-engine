@@ -53,6 +53,14 @@ export class TurningSpine {
     return this.step(this.nodes[i], this.cuts[i], s - this.cuts[i]);
   }
 
+  /** Frame before the start or past the end, for a shape that reaches there. The rates have to say what they are there. */
+  beyond(s: number): Frame {
+    const end = s < 0 ? 0 : this.length, steps = Math.max(1, Math.ceil((Math.abs(s - end) * CELLS) / this.length)), h = (s - end) / steps;
+    let at = this.nodes[s < 0 ? 0 : this.nodes.length - 1];
+    for (let i = 0; i < steps; i++) at = this.step(at, end + i * h, h);
+    return at;
+  }
+
   private step(from: Frame, s: number, h: number): Frame {
     if (h === 0) return from;
     let P = from.P;

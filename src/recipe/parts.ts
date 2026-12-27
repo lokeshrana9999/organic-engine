@@ -7,6 +7,7 @@ import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
 import { defaultRequest, makeBud, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { answered } from './answers.ts';
 import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
+import { rootOf, sheet } from './general.ts';
 import { draw, veinField } from './relief.ts';
 import type { Filled, FilledRecipe } from './types.ts';
 
@@ -55,19 +56,13 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe)
     ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk, frame, root: Math.min(root, frame.girth) }, issues: [] }
     : { issues: made.issues.map((i) => ({ ...i, hint: (p.type === 'leaf' && LEAF_HINTS[i.code]) || i.hint })) });
   switch (p.type) {
+    case 'sheet': { const { made, root, bare } = sheet(p, frame); return plain(made, root, bare); }
     case 'stem': return plain(stem(p, frame, recipe), Array.isArray(p.f.radius) ? p.f.radius[0][1] : p.f.radius);
     case 'body': return plain(body(p, frame), Math.min(p.f.sections[0].width, p.f.sections[0].height) / 2);
     case 'leaf': { const { made, stalk, root } = leaf(p, frame, recipe); return plain(made, root, stalk); }
     case 'resting-leaf': return restingLeaf(p, frame, parent!);
     case 'flower': return flower(p, frame, recipe);
   }
-}
-
-/** Where a stem or leaf really starts, inside its parent, and how much of it that hides. Angle and length count from the surface. */
-function rootOf(f: Frame, angle: number): { start: Vec3; under: number } {
-  if (f.depth) return { start: f.origin, under: f.depth / Math.max(0.35, Math.sin(angle * DEG)) };
-  // At a tip it starts further back, where the parent is as thick as it gets, so it comes out of the rounded end.
-  return f.girth < Infinity ? { start: mad(f.origin, f.along, -1.5 * f.girth), under: 1.5 * f.girth } : { start: f.origin, under: 0 };
 }
 
 function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: FilledRecipe): Made {
