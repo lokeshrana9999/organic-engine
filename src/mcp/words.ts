@@ -1,6 +1,10 @@
 // What `describe` answers. Fields come straight from the recipe's own description, so help and behaviour cannot drift apart.
 import { explain, PARTS, RECIPE, REPEAT } from '../recipe/index.ts';
+import { GENERAL, PACKED } from '../recipe/types.ts';
 import { EXAMPLES } from './examples.ts';
+
+/** General kinds whose sheets are laid by a solver. */
+const GENERAL_PACKED: readonly string[] = GENERAL.filter((t) => PACKED.includes(t));
 
 const START = {
   what: 'You build a 3D object from named parts: thin sheets, tubes and rounded solids, joined into one surface where they grow out of each other. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
@@ -139,7 +143,7 @@ const CHECKS = {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };

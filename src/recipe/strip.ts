@@ -11,8 +11,8 @@ import type { Filled } from './types.ts';
 
 /** Lengths the solver works at, mm. */
 const LEAST = 40, MOST = 400;
-/** Gap between the support and the line that the root sets off along, in the solver's mm. */
-const OVER = 0.3;
+/** Gap between the support and the line that the root sets off along, as a share of the length. */
+const OVER = 0.003;
 /** Shares of the way to the support that stay straight, and over which the strip turns towards it. */
 const STRAIGHT = 0.2, TURNS = 14 / 30;
 /** Edges across the strip, and least edges on the way from the middle of the support to its side. */
@@ -40,7 +40,7 @@ export const comingIn = (frame: Frame, heading: number, above: number): { across
 export function strip(p: Filled, frame: Frame, parent: Carrier, under: number): ShapeResult {
   const { name, f } = p, { widest, widths } = outlineOf(f.width), scale = f.length < LEAST ? f.length / LEAST : f.length > MOST ? f.length / MOST : 1, own = (mm: number): number => mm / scale;
   const sharp = supportOf(parent, { edge: 1 }).facetError, tight = Math.min(widest / ACROSS, frame.girth / ROUND, Math.sqrt((SAG * scale) / sharp));
-  const room = roomFor(p, under, f.face), { across, top } = comingIn(frame, f.heading, OVER * scale + f.thickness / 2 + room), on = seen(supportOf(parent, { edge: tight }), room, scale);
+  const room = roomFor(p, under, f.face), { across, top } = comingIn(frame, f.heading, OVER * f.length + f.thickness / 2 + room), on = seen(supportOf(parent, { edge: tight }), room, scale);
   const approach = f.approach ?? Math.min(30 * scale, 0.25 * f.length), loose = f.loose ?? Math.min(30 * scale, 0.2 * f.length), { release } = f, bends = (g: Record<string, number>) => ({ rootBend: g.rootBend, middleBend: g.middleBend, tipBend: g.tipBend, roll: g.roll, curlLeft: g.curlLeft, curlRight: g.curlRight, cup: g.cup });
   const spec: StripSpec = {
     part: name, blade: { length: own(f.length), maxWidth: own(widest), thickness: own(f.thickness), widths, pinned: STRAIGHT * own(approach) },

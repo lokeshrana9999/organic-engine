@@ -391,7 +391,7 @@ export const RECIPE: Fields = {
     },
   },
   distances: {
-    is: 'list', optional: true, most: 100, help: 'Pairs of parts that have to stay at least so far apart. Every build measures them on the mesh and says what it found. This is separate from the checks: a distance that is not met is reported and leaves the verdict as it is.', of: {
+    is: 'list', optional: true, most: 100, help: 'Pairs of parts that have to stay at least so far apart. Every build measures them on the mesh and says what it found. This is separate from the checks: a distance that is not met is reported, and the verdict stays as it is.', of: {
       is: 'group', help: 'One pair.', fields: { a: { is: 'name', of: 'part', help: "A part, with all its pieces. One piece goes by its full name, such as 'row/3'." }, b: { is: 'name', of: 'part', help: 'The other.' }, least: n('Least distance, mm.', 0, 5000, undefined, 'mm') },
     },
   },

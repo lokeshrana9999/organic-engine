@@ -41,6 +41,18 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 50000 },
     ],
   },
+  shutter: {
+    tool: 'apply_edit', note: 'Contact: a flattened pipe with a strap round it and a bandage that winds up it, and a cone of overlapping plates on a post that opens with `opening`. The distance between the two is measured with every build.',
+    ops: [
+      { op: 'add', part: 'pipe', spec: { type: 'tube', length: 160, radius: 8, oval: 1.6 } },
+      { op: 'add', part: 'strap', spec: { type: 'strip', on: { part: 'pipe', at: 0.2 }, length: 100, width: [[0.1, 9], [0.9, 9]], wrap: 200, tipBend: -30, colour: '#a0522d' } },
+      { op: 'add', part: 'bandage', spec: { type: 'strip', on: { part: 'pipe', at: 0.45 }, heading: 20, length: 215, width: [[0.1, 7], [0.9, 7]], wrap: 720, colour: '#e8e2d2' } },
+      { op: 'add', part: 'post', spec: { type: 'tube', base: { position: [0, 90, 0] }, length: 50, radius: 3 } },
+      { op: 'add', part: 'cone', spec: { type: 'packed-rings', on: { part: 'post', at: 1 }, opening: 0.5, rings: [{ count: 8, length: 40, width: [[0.02, 6], [0.98, 12]], open: { angle: 60, curve: 0, cup: 0 } }] } },
+      { op: 'set', path: 'distances', value: [{ a: 'cone', b: 'pipe', least: 10 }] },
+      { op: 'set', path: 'detail.vertices', value: 50000 },
+    ],
+  },
   pennant: {
     tool: 'apply_edit', note: 'Surfaces moved as a whole: a ribbon whose left edge is ruffled to 1.3 times its length, a fan with a dent in the middle, and a pipe whose free end is shifted and turned while the other end is held.',
     ops: [
