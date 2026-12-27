@@ -4,7 +4,7 @@
 // blend, at every edge in between, and at whatever else lies as near and is not proven to be a part's own
 // shape. How a crease is told from curvature is in crease.ts.
 import { MARKS, NO_CHART } from '../contract/types.ts';
-import type { CheckItem, CheckSubject, Issue, Vec3 } from '../contract/types.ts';
+import type { CheckItem, CheckSubject, Issue, Mesh, Vec3 } from '../contract/types.ts';
 import { STRAIGHT, creaseAt, opposite, pointNormal, turnAcross, turnAt, type Crease, type Edge, type Zone } from './crease.ts';
 import { capWitnesses, corner, partsOf, unionFind, type Prepared } from './prepare.ts';
 import { add, cross, distance, dot, hypot, length, mid, scale, sub, unit } from './vec.ts';
@@ -142,79 +142,10 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
       });
     }
 
-    const measure = (edge: SeamEdge, zones: (p: number) => Zone[]): Crease => creaseAt(m, edge, MARKS.joinAngleDeg, BLUR * radiusNear(m, rings, edge), zones);
-    const seamZones = (): Zone[] => [ownPart(m)], from = distances(m, seam);
-    const slant = (e: SeamEdge): number => slantOf(m, e, seam, STRETCH * radiusNear(m, rings, e));
-    /** Does this piece of a line get out of the part of the surface that belongs to the join? */
-    const leaves = (e: SeamEdge): boolean => Math.max(from(e.p), from(e.q)) > CLOSE * radiusNear(m, rings, e) * (1 - 1e-9);
-    const claims = ownClaims(m, subject, seam), allowed = (e: SeamEdge): number => MARKS.bandRadii * radiusNear(m, rings, e);
-    /**
-     * The crease, or undefined where the part has the same edge or tight round beyond the blend: that is its own shape.
-     * Only a line that leads off from the seam can be that. What runs along the seam lies between the parts, also
-     * where one of them goes on in the same line.
-     */
-    const added = (edge: SeamEdge, crease: Crease): Crease | undefined => {
-      if ((!sure(crease) && !unsure(crease)) || slant(edge) < ALONG) return crease;
-      const lines = furtherOut(m, edge, claims, OUT * allowed(edge), leaves);
-      for (const outside of lines) {
-        const here = foldAngle(m, edge), there = foldAngle(m, outside);
-        // A ridge is not explained by a hollow. Two that hardly bend are neither: there the sign is chance.
-        if (here * there < 0 && Math.abs(here) > PLAIN) continue;
-        if (Math.abs(here) - Math.abs(there) * Math.min(1, narrowOf(m, edge) / narrowOf(m, outside)) <= MARKS.joinAngleDeg) return undefined;
-        const known = measure(outside, seamZones);
-        if (sure(known) && crease.angle - known.angle <= MARKS.joinAngleDeg) return undefined;
-      }
-      // A line that leads away from the join and gets lost on the way might be either.
-      return !lines.length && sure(crease) ? { angle: crease.angle, error: crease.angle - MARKS.joinAngleDeg } : crease;
-    };
-    const looked: { edge: SeamEdge; crease: Crease }[] = [];
-    for (const edge of seam) {
-      const crease = added(edge, measure(edge, seamZones));
-      if (crease) looked.push({ edge, crease });
-    }
-    // Points of the seam that have a crease, or may have one.
-    const creasedAt = new Set(looked.filter(({ crease: x }) => sure(x) || unsure(x)).flatMap(({ edge }) => [edge.p, edge.q]));
-    const beside = besideSeam(m, [a, b], claims, allowed, from, (e) => leaves(e) && slant(e) > AWAY);
-    const faint: typeof looked = [];
-    for (const edge of [...blendEdges(m, near.get(id) ?? []), ...beside]) {
-      const mayCross = (p: number): boolean => (blended(m, edge.from) || blended(m, edge.to) ? !creasedAt.has(p) : !creasedAt.size);
-      const crease = added(edge, measure(edge, zonesOf(m, edge, a, b, mayCross)));
-      if (!crease) continue;
-      // Nothing speaks against the part's claim that this is its own shape, only the proof is missing.
-      const mine = !blended(m, edge.from) && !blended(m, edge.to) && claims(edge.from) !== 'false' && claims(edge.to) !== 'false';
-      if (mine && unsure(crease) && crease.angle <= Math.max(MARKS.joinAngleDeg, crease.error) && slant(edge) >= OBLIQUE) {
-        faint.push({ edge, crease });
-        continue;
-      }
-      looked.push({ edge, crease });
-    }
-    looked.push(...chained(faint, looked.filter(({ crease: x }) => sure(x) || unsure(x))));
-    const top = (list: typeof looked) => list.reduce((x, y) => (y.crease.angle > x.crease.angle ? y : x));
-    if (looked.length) worstAngle = Math.max(worstAngle, top(looked).crease.angle);
-    /** A blend that runs up to a part's own sharp edge cannot be told from one that ends in a crease. */
-    const hint = (e: SeamEdge): string => (blended(m, e.from) !== blended(m, e.to) && [e.p, e.q].every((p) => !blendedAt(m, p)) && [e.from, e.to].some((t) => claims(t) === 'own')
-      ? '; if this is an edge of the part itself, end the blend at least one row of vertices before it' : '');
-    const all = looked.filter((x) => sure(x.crease)), firm = chained(all, [], Math.min(COMPANY, seam.length));
-    const creased = all.filter((x) => x.crease.alone || x.crease.angle > PLAINLY || firm.includes(x));
-    // In rows a few doubted edges in line will do; elsewhere chance makes more of them.
-    const doubted = [...chained(looked.filter((x) => x.crease.doubted === 'rows'), []), ...chained(looked.filter((x) => x.crease.doubted), [], Math.min(COMPANY, seam.length))];
-    const open = looked.filter((x) => unsure(x.crease) || doubted.includes(x) || (sure(x.crease) && !creased.includes(x)));
-    if (creased.length) {
-      const { edge, crease } = top(creased);
-      issues.push({
-        code: 'join-crease', message: `the surface has a crease where the parts are joined${hint(edge)}`, parts,
-        at: mid(m.P[edge.p], m.P[edge.q]), observed: crease.angle, limit: MARKS.joinAngleDeg, unit: 'deg',
-        witnesses: capWitnesses([edge.from, edge.to, ...creased.flatMap((x) => [x.edge.from, x.edge.to])]),
-      });
-    } else if (open.length) {
-      undecided++;
-      const { edge, crease } = top(open);
-      issues.push({
-        code: 'join-unresolved', message: `the mesh is too coarse here to tell a crease from curvature: ${crease.angle.toFixed(1)} degrees, give or take ${crease.error.toFixed(1)}; use shorter edges near the join${hint(edge)}`, parts,
-        at: mid(m.P[edge.p], m.P[edge.q]), observed: crease.angle, limit: MARKS.joinAngleDeg, unit: 'deg',
-        witnesses: capWitnesses([edge.from, edge.to, ...open.flatMap((x) => [x.edge.from, x.edge.to])]),
-      });
-    }
+    const found = creasesAt(m, subject, { a, b, parts, seam, rings, near: near.get(id) ?? [] });
+    issues.push(...found.issues);
+    worstAngle = Math.max(worstAngle, found.worst);
+    undecided += found.undecided;
 
     // How far the blend reaches from the seam, straight-line distance: its vertices, and the triangles they are in.
     const seen = new Set<number>();
@@ -270,13 +201,171 @@ export function joinItem(m: Prepared, subject: CheckSubject): CheckItem {
   }
   issues.push(...sharedCorners(m, subject));
 
-  const skipped = subject.joins.length === 0 && seams.size === 0 && issues.length === 0;
+  const rims = rimsOf(m, subject);
+  issues.push(...rims.issues);
+  undecided += rims.undecided;
+  worstAngle = Math.max(worstAngle, rims.worst);
+
+  const skipped = subject.joins.length === 0 && seams.size === 0 && !rims.holes && issues.length === 0;
   return {
     name: 'join',
     outcome: issues.length > undecided ? 'fail' : undecided ? 'unresolved' : skipped ? 'skipped' : 'pass',
-    measured: skipped ? {} : { joins: subject.joins.length, largestCreaseDeg: worstAngle, largestReachRadii: worstReach },
+    measured: skipped ? {} : { joins: subject.joins.length, ...(rims.holes ? { holes: rims.holes } : {}), largestCreaseDeg: worstAngle, largestReachRadii: worstReach },
     issues,
   };
+}
+
+/** Where two parts meet: the seam between them, its rings, and the triangles with a blended corner that belong to it. */
+interface Meeting { a: number; b: number; parts: string[]; seam: readonly SeamEdge[]; rings: readonly Ring[]; near: readonly number[]; /** The hole whose rims these are, on a mesh that names it as a part of its own. */ rim?: string }
+
+/** The creases along a seam and in the blend around it. `undecided` is 1 where the mesh is too coarse to tell. */
+function creasesAt(m: Prepared, subject: CheckSubject, { a, b, parts, seam, rings, near, rim }: Meeting): { issues: Issue[]; worst: number; undecided: number } {
+  const measure = (edge: SeamEdge, zones: (p: number) => Zone[]): Crease => creaseAt(m, edge, MARKS.joinAngleDeg, BLUR * radiusNear(m, rings, edge), zones);
+  const seamZones = (): Zone[] => [ownPart(m)], from = distances(m, seam);
+  const slant = (e: SeamEdge): number => slantOf(m, e, seam, STRETCH * radiusNear(m, rings, e));
+  /** Does this piece of a line get out of the part of the surface that belongs to the join? */
+  const leaves = (e: SeamEdge): boolean => Math.max(from(e.p), from(e.q)) > CLOSE * radiusNear(m, rings, e) * (1 - 1e-9);
+  const claims = ownClaims(m, subject, seam), allowed = (e: SeamEdge): number => MARKS.bandRadii * radiusNear(m, rings, e);
+  /**
+   * The crease, or undefined where the part has the same edge or tight round beyond the blend: that is its own shape.
+   * Only a line that leads off from the seam can be that. What runs along the seam lies between the parts, also
+   * where one of them goes on in the same line.
+   */
+  const added = (edge: SeamEdge, crease: Crease): Crease | undefined => {
+    if ((!sure(crease) && !unsure(crease)) || slant(edge) < ALONG) return crease;
+    const lines = furtherOut(m, edge, claims, OUT * allowed(edge), leaves);
+    for (const outside of lines) {
+      const here = foldAngle(m, edge), there = foldAngle(m, outside);
+      // A ridge is not explained by a hollow. Two that hardly bend are neither: there the sign is chance.
+      if (here * there < 0 && Math.abs(here) > PLAIN) continue;
+      if (Math.abs(here) - Math.abs(there) * Math.min(1, narrowOf(m, edge) / narrowOf(m, outside)) <= MARKS.joinAngleDeg) return undefined;
+      const known = measure(outside, seamZones);
+      if (sure(known) && crease.angle - known.angle <= MARKS.joinAngleDeg) return undefined;
+    }
+    // A line that leads away from the join and gets lost on the way might be either.
+    return !lines.length && sure(crease) ? { angle: crease.angle, error: crease.angle - MARKS.joinAngleDeg } : crease;
+  };
+  const looked: { edge: SeamEdge; crease: Crease }[] = [];
+  for (const edge of seam) {
+    const crease = added(edge, measure(edge, seamZones));
+    if (crease) looked.push({ edge, crease });
+  }
+  // Points of the seam that have a crease, or may have one.
+  const creasedAt = new Set(looked.filter(({ crease: x }) => sure(x) || unsure(x)).flatMap(({ edge }) => [edge.p, edge.q]));
+  const beside = besideSeam(m, [a, b], claims, allowed, from, (e) => leaves(e) && slant(e) > AWAY);
+  const faint: typeof looked = [];
+  for (const edge of [...blendEdges(m, near), ...beside]) {
+    const mayCross = (p: number): boolean => (blended(m, edge.from) || blended(m, edge.to) ? !creasedAt.has(p) : !creasedAt.size);
+    const crease = added(edge, measure(edge, zonesOf(m, edge, a, b, mayCross)));
+    if (!crease) continue;
+    // Nothing speaks against the part's claim that this is its own shape, only the proof is missing.
+    const mine = !blended(m, edge.from) && !blended(m, edge.to) && claims(edge.from) !== 'false' && claims(edge.to) !== 'false';
+    if (mine && unsure(crease) && crease.angle <= Math.max(MARKS.joinAngleDeg, crease.error) && slant(edge) >= OBLIQUE) {
+      faint.push({ edge, crease });
+      continue;
+    }
+    looked.push({ edge, crease });
+  }
+  looked.push(...chained(faint, looked.filter(({ crease: x }) => sure(x) || unsure(x))));
+  const top = (list: typeof looked) => list.reduce((x, y) => (y.crease.angle > x.crease.angle ? y : x));
+  const worst = looked.length ? top(looked).crease.angle : 0, issues: Issue[] = [];
+  /** A blend that runs up to a part's own sharp edge cannot be told from one that ends in a crease. */
+  const hint = (e: SeamEdge): string => (blended(m, e.from) !== blended(m, e.to) && [e.p, e.q].every((p) => !blendedAt(m, p)) && [e.from, e.to].some((t) => claims(t) === 'own')
+    ? '; if this is an edge of the part itself, end the blend at least one row of vertices before it' : '');
+  const all = looked.filter((x) => sure(x.crease)), firm = chained(all, [], Math.min(COMPANY, seam.length));
+  const creased = all.filter((x) => x.crease.alone || x.crease.angle > PLAINLY || firm.includes(x));
+  // In rows a few doubted edges in line will do; elsewhere chance makes more of them.
+  const doubted = [...chained(looked.filter((x) => x.crease.doubted === 'rows'), []), ...chained(looked.filter((x) => x.crease.doubted), [], Math.min(COMPANY, seam.length))];
+  const open = looked.filter((x) => unsure(x.crease) || doubted.includes(x) || (sure(x.crease) && !creased.includes(x)));
+  if (creased.length) {
+    const { edge, crease } = top(creased);
+    issues.push({
+      code: rim ? 'rim-crease' : 'join-crease', message: `the surface has a crease ${rim ? `at the rim of the hole '${rim}'` : 'where the parts are joined'}${hint(edge)}`, parts,
+      at: mid(m.P[edge.p], m.P[edge.q]), observed: crease.angle, limit: MARKS.joinAngleDeg, unit: 'deg',
+      witnesses: capWitnesses([edge.from, edge.to, ...creased.flatMap((x) => [x.edge.from, x.edge.to])]),
+    });
+  } else if (open.length) {
+    const { edge, crease } = top(open);
+    issues.push({
+      code: rim ? 'rim-unresolved' : 'join-unresolved', message: `the mesh is too coarse ${rim ? `at the rim of the hole '${rim}'` : 'here'} to tell a crease from curvature: ${crease.angle.toFixed(1)} degrees, give or take ${crease.error.toFixed(1)}; use shorter edges near the ${rim ? 'rim' : 'join'}${hint(edge)}`, parts,
+      at: mid(m.P[edge.p], m.P[edge.q]), observed: crease.angle, limit: MARKS.joinAngleDeg, unit: 'deg',
+      witnesses: capWitnesses([edge.from, edge.to, ...open.flatMap((x) => [x.edge.from, x.edge.to])]),
+    });
+  }
+  return { issues, worst, undecided: !creased.length && open.length ? 1 : 0 };
+}
+
+/** The chart of a hole is named after it: 'hole:side' for its wall, 'hole:rim' and 'hole:rim-far' for its roundings. */
+const HOLE = /^(.+?):(rim(?:-far)?$)?/;
+
+/**
+ * Creases at the rims of holes. The wall of a hole is a face of the part it goes through, so no join is declared there. It
+ * is looked at as if it were one: the hole as a part of its own that begins halfway over each rounding, and the roundings as
+ * blended surface. Where a rounding is missing, the wall meets the part at the seam itself.
+ */
+function rimsOf(m: Prepared, subject: CheckSubject): { issues: Issue[]; worst: number; undecided: number; holes: number } {
+  const { mesh } = m, out = { issues: [] as Issue[], worst: 0, undecided: 0, holes: 0 };
+  /** For each part and chart: the hole, by its place in the longer list of parts below, and whether this is a rounding. */
+  const parts = [...mesh.parts], holes: { name: string; on: number }[] = [], first = parts.length;
+  const faces = mesh.parts.map(({ charts }, on) => {
+    const known = new Map<string, number>();
+    return charts.map(({ id }) => {
+      const [, name, round] = HOLE.exec(id) ?? [];
+      if (!name) return undefined;
+      if (!known.has(name)) {
+        known.set(name, first + holes.length);
+        holes.push({ name, on });
+        parts.push({ ...mesh.parts[on], name: `${mesh.parts[on].name}\0${name}` });
+      }
+      return { hole: known.get(name) as number, round: !!round };
+    });
+  });
+  if (!holes.length) return out;
+  const face = (v: number) => (mesh.vertexChart[v] === NO_CHART ? undefined : faces[mesh.vertexPart[v]][mesh.vertexChart[v]]);
+
+  const near = holes.map((): number[] => []);
+  const trianglePart = mesh.trianglePart.map((part, t) => {
+    let on = part;
+    const met = new Set<number>();
+    for (let k = 0; k < 3; k++) {
+      const v = mesh.indices[3 * t + k], f = face(v);
+      if (!f) continue;
+      // Over a rounding v goes from 0 on the part to 1 on the wall.
+      if (!f.round || mesh.uv[2 * v + 1] > 0.5 + 1e-9) on = f.hole;
+      if (f.round) met.add(f.hole);
+    }
+    for (const hole of met) near[hole - first].push(t);
+    return on;
+  });
+  const seen: Mesh = {
+    ...mesh, parts, trianglePart,
+    vertexPart: mesh.vertexPart.map((p, v) => face(v)?.hole ?? p), vertexChart: mesh.vertexChart.map((c, v) => (face(v)?.round ? NO_CHART : c)),
+  };
+  const names = parts.map((p) => p.name), view: Prepared = { ...m, mesh: seen, names, part: trianglePart, partIndex: new Map(names.map((name, i) => [name, i])) };
+  const { resolve } = subject, judged: CheckSubject = { ...subject, mesh: seen, ...(resolve ? { resolve: (part, chart, u, v) => resolve(part.split('\0')[0], chart, u, v) } : {}) };
+
+  const seams = holes.map((): SeamEdge[] => []);
+  for (let t = 0; t < m.nt; t++) for (let k = 0; k < 3; k++) {
+    const u = m.neighbour[3 * t + k], hole = trianglePart[u] - first;
+    if (u >= 0 && hole >= 0 && trianglePart[t] === holes[hole].on) seams[hole].push({ from: t, to: u, p: m.tp[3 * t + k], q: m.tp[3 * t + ((k + 1) % 3)] });
+  }
+  holes.forEach(({ name, on }, i) => {
+    const seam = seams[i];
+    if (!seam.length) return;
+    const found = creasesAt(view, judged, { a: on, b: first + i, parts: [m.names[on]], seam, rings: thinned(view, ringsOf(view, seam)), near: near[i], rim: name });
+    out.holes++;
+    out.issues.push(...found.issues);
+    out.undecided += found.undecided;
+    out.worst = Math.max(out.worst, found.worst);
+  });
+  return out;
+}
+
+/** A rounding can be no wider than half the wall it lies on, so on a thin wall that is what its bends are measured by and not the hole's radius. */
+function thinned(m: Prepared, rings: readonly Ring[]): Ring[] {
+  if (rings.length !== 2) return [...rings];
+  const [one, other] = rings.map((r) => Array.from(r.points, (p) => m.P[p])), wall = Math.min(...one.map((p) => Math.min(...other.map((q) => distance(p, q)))));
+  return rings.map((r) => ({ ...r, radius: Math.min(r.radius, wall / 2) }));
 }
 
 /** Parts that share a single point must at least hang together through declared joins. */

@@ -46,6 +46,7 @@ export interface Address {
 }
 
 export interface Chart {
+  /** The faces of a hole through the part start with its name: 'hole:side' is its wall, 'hole:rim' and 'hole:rim-far' its roundings, with v from 0 on the part to 1 on the wall. */
   id: string;
   /** Whether u and v wrap around. */
   periodic: readonly [boolean, boolean];
