@@ -10,7 +10,7 @@
 // smooth as the legs are, also where a shape changes its bend at once, as the flat of a leaf does at its rim;
 // a curve drawn from the ends of the legs alone would be creased there. A few more rows follow on the surfaces
 // themselves, wider and wider, until they are about as coarse as the mesh they have to meet.
-import type { Vec3 } from '../contract/types.ts';
+import type { SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
 import { add, angle, combine, cross, dist, dot, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
 import type { Limit, Seam } from './seam.ts';
@@ -22,6 +22,8 @@ export interface Node {
   /** Set on the surface of a part: its address, or both where two charts meet. None on the blend. */
   spots: Spot[];
   bend: number;
+  /** How it bends towards its back, at least 0. On the blend only. */
+  back?: number;
 }
 
 export interface Strip {
@@ -31,6 +33,8 @@ export interface Strip {
   middle: number;
   /** The last row on the surface of side a, and the first on that of side b. What lies between is blended. */
   blend: readonly [number, number];
+  /** For an even round: any place of it, by shares of the way along the seam and across. */
+  place?: (u: number, v: number) => SurfacePoint;
 }
 
 /** Most the surface may turn from one column to the next, and how often the strip is laid at most to get there. */
@@ -38,7 +42,7 @@ const COLUMN_TURN = (12 * Math.PI) / 180, ROUNDS = 4;
 /** Columns are at most this share of the mesh's edge apart. */
 const COLUMN_STEP = 0.6;
 /** Most the blend may turn from one row to the next, and the longest row in shares of the reach. */
-const ROW_TURN = (7 * Math.PI) / 180, ROW_STEP = 0.25;
+const ROW_TURN = (7 * Math.PI) / 180, EVEN_TURN = (10 * Math.PI) / 180, ROW_STEP = 0.25;
 /** Steps of a leg. */
 const STEPS = 12;
 /**
@@ -77,6 +81,8 @@ type Ways = readonly [(t: number) => Vec3, (t: number) => Vec3];
 interface Plan {
   legAt(side: number, t: number): Leg | undefined;
   handle(t: number): readonly number[];
+  /** The exact surface of an even round. Then it has addresses, in the chart of this number. */
+  round?: { chart: number; place(u: number, v: number): SurfacePoint };
 }
 
 /**
@@ -84,7 +90,8 @@ interface Plan {
  * mesh's. Between two bends of the seam the blend can turn faster than the seam and both surfaces do, so the
  * strip is laid, looked at, and laid again with columns closer together where it turned too much.
  */
-export function layStrip(seam: Seam, shapes: readonly [Shape, Shape], reach: number, edge: number): Strip | undefined {
+export function layStrip(seam: Seam, shapes: readonly [Shape, Shape], reach: number, edge: number, /** How far the rows on side b may go. */ room = Infinity, /** An even round in place of the blend whose bend sets in gently: tighter nowhere, so that it needs the least room. It is a surface with addresses, in the chart of this number. */ chart?: number): Strip | undefined {
+  if (reach > room) return undefined;
   const ways = waysOut(seam, EVEN * reach);
   if (!ways) return undefined;
   const stops = Array.from({ length: STEPS }, (_, i) => ((i + 1) * reach) / STEPS);
@@ -103,9 +110,10 @@ export function layStrip(seam: Seam, shapes: readonly [Shape, Shape], reach: num
     return a && b && [HANDLE * Math.sqrt(Math.max(1e-4, Math.sin(angle(a.way[STEPS], b.way[STEPS]) / 2)))];
   });
   if (!handle) return undefined;
+  const even = chart === undefined ? undefined : { chart, place: roundOf(seam, legAt, reach) };
   let limits: Limit[] = [];
   for (let round = 1; ; round++) {
-    const base = seam.columns(COLUMN_STEP * edge, COLUMN_TURN, limits), strip = layColumns(base, seam, shapes, { legAt, handle }, reach, edge);
+    const base = seam.columns(COLUMN_STEP * edge, COLUMN_TURN, limits), strip = layColumns(base, seam, shapes, { legAt, handle, ...(even ? { round: even } : {}) }, reach, edge, room);
     if (!strip || round === ROUNDS) return strip;
     const turns = base.map((_, i) => strip.rows.reduce((m, row) => Math.max(m, angle(row[i].normal, row[(i + 1) % row.length].normal)), 0));
     if (Math.max(...turns) <= 1.1 * COLUMN_TURN) return strip;
@@ -116,8 +124,8 @@ export function layStrip(seam: Seam, shapes: readonly [Shape, Shape], reach: num
   }
 }
 
-function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape, Shape], plan: Plan, reach: number, edge: number): Strip | undefined {
-  const n = base.length, step = reach / STEPS, { legAt, handle } = plan;
+function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape, Shape], plan: Plan, reach: number, edge: number, room: number): Strip | undefined {
+  const n = base.length, step = reach / STEPS, { legAt, handle, round } = plan, even = !!round, rowTurn = even ? EVEN_TURN : ROW_TURN;
   const next = (i: number): number => (i + 1) % n, previous = (i: number): number => (i + n - 1) % n;
 
   /** Where each column has got to. Rows are laid from the blend outwards, so a walk mostly goes on where it stopped. */
@@ -177,13 +185,13 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
     // Where the columns are shifted differently on the two sides, a step aside is not equally long on both.
     const pace = lines.map(({ t }) => wrapped(t[next(i)] - t[previous(i)], seam.length)), mean = (pace[0] + pace[1]) / 2;
     const made = [0, -1, 1].map((k): Curve | undefined => {
-      const [ta, tb] = lines.map(({ t }, side) => t[i] + (k * aside * pace[side]) / mean), a = legAt(0, ta), b = legAt(1, tb);
+      const [ta, tb] = even ? [base[i] + k * aside, base[i] + k * aside] : lines.map(({ t }, side) => t[i] + (k * aside * pace[side]) / mean), a = legAt(0, ta), b = legAt(1, tb);
       if (!a || !b) return undefined;
       const apart = wrapped(ta - tb, seam.length);
       // What comes off the sum is the foot of the leg that stands still, changing over in between.
       const between = Math.abs(apart) < 1e-12 ? undefined : arcOf(seam, tb, apart);
       const foot = (q: number): Vec3 => between?.(q * q * q * (10 - 15 * q + 6 * q * q)) ?? a.p[0];
-      return { a, b, reach, foot, handle: handle(tb + apart / 2)[0] };
+      return { a, b, reach, foot, handle: handle(tb + apart / 2)[0], even };
     });
     if (made.includes(undefined)) return undefined;
     const [own, back, ahead] = made as Curve[];
@@ -199,7 +207,7 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
     let last = at(0);
     for (let k = 1; k <= SAMPLES; k++) {
       const here = at(k / SAMPLES), turn = Math.max(angle(last.d1, here.d1), angle(last.normal, here.normal));
-      sum.push(sum[k - 1] + Math.hypot(turn / ROW_TURN, dist(last.p, here.p) / (ROW_STEP * reach)));
+      sum.push(sum[k - 1] + Math.hypot(turn / rowTurn, dist(last.p, here.p) / (ROW_STEP * reach)));
       last = here;
     }
     return sum;
@@ -213,13 +221,21 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
       const want = (sum[SAMPLES] * r) / count;
       while (sum[k + 1] <= want) k++;
       const at = (k + (want - sum[k]) / (sum[k + 1] - sum[k])) / SAMPLES;
+      if (round) {
+        const u = Math.min(1, Math.max(0, base[i] / seam.length)), s = round.place(u, at);
+        if (!(dot(s.normal, add(own.a.end.s.normal, own.b.end.s.normal)) > 0)) return undefined;
+        inner[r - 1].push({ p: s.point, normal: s.normal, spots: [{ chart: round.chart, u, v: at, s }], bend: Math.max(0, s.curvature[0]) });
+        if (r === 1) first += dist(s.point, own.a.end.s.point) / n;
+        continue;
+      }
       const c = curveAt(own, at), x = curveAt(back, at), y = curveAt(ahead, at);
       const along = mul(sub(y.p, x.p), 1 / (2 * aside)), normal = unit(cross(c.d1, along));
       // Turned over: the reach is too long for how the seam bends.
       if (!(dot(normal, add(own.a.end.s.normal, own.b.end.s.normal)) > 0)) return undefined;
-      const mixed = mul(sub(y.d1, x.d1), 1 / (2 * aside)), round = mul(combine(1, x.p, -2, c.p, 1, y.p), 1 / (aside * aside));
+      const mixed = mul(sub(y.d1, x.d1), 1 / (2 * aside)), second = mul(combine(1, x.p, -2, c.p, 1, y.p), 1 / (aside * aside));
       const [lo, hi] = [Math.max(0, at - 1e-3), Math.min(1, at + 1e-3)], across = mul(sub(curveAt(own, hi).d1, curveAt(own, lo).d1), 1 / (hi - lo));
-      inner[r - 1].push({ p: c.p, normal, spots: [], bend: Math.max(0, principal(c.d1, along, dot(across, normal), dot(mixed, normal), dot(round, normal))[0]) });
+      const [most, least] = principal(c.d1, along, dot(across, normal), dot(mixed, normal), dot(second, normal));
+      inner[r - 1].push({ p: c.p, normal, spots: [], bend: Math.max(0, most), back: Math.max(0, -least) });
       if (r === 1) first += dist(c.p, own.a.end.s.point) / n;
     }
   }
@@ -231,6 +247,7 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
     const out: Node[][] = [];
     let like = line;
     for (const far of beyond) {
+      if (side && far > room) break;
       const row = lineUp(side, far, like);
       if (!row) return undefined;
       out.push(nodes(row));
@@ -239,7 +256,22 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
     return out;
   });
   if (!outerA || !outerB) return undefined;
-  return { rows: [...outerA.reverse(), nodes(edgeA), ...inner, nodes(edgeB), ...outerB], middle: beyond.length + Math.round(count / 2), blend: [beyond.length, beyond.length + count] };
+  return { rows: [...outerA.reverse(), nodes(edgeA), ...inner, nodes(edgeB), ...outerB], middle: beyond.length + (even ? 0 : Math.round(count / 2)), blend: [beyond.length, beyond.length + count], ...(round ? { place: round.place } : {}) };
+}
+
+/** Any place of an even round between two legs that set out at the same place of the seam. */
+function roundOf(seam: Seam, legAt: Plan['legAt'], reach: number): (u: number, v: number) => SurfacePoint {
+  const curve = (t: number): Curve => {
+    const at = t - seam.length * Math.floor(t / seam.length), a = legAt(0, at), b = legAt(1, at);
+    if (!a || !b) throw new Error('A place on a rounding was asked for that the rounding does not have.');
+    return { a, b, reach, foot: () => a.p[0], handle: 0, even: true };
+  };
+  return (u, v) => {
+    const t = u * seam.length, aside = 2e-3 * seam.length, own = curve(t), back = curve(t - aside), ahead = curve(t + aside), c = curveAt(own, v), x = curveAt(back, v), y = curveAt(ahead, v);
+    const along = mul(sub(y.p, x.p), 1 / (2 * aside)), normal = unit(cross(c.d1, along)), [lo, hi] = [Math.max(0, v - 1e-3), Math.min(1, v + 1e-3)];
+    const across = mul(sub(curveAt(own, hi).d1, curveAt(own, lo).d1), 1 / (hi - lo)), mixed = mul(sub(y.d1, x.d1), 1 / (2 * aside)), second = mul(combine(1, x.p, -2, c.p, 1, y.p), 1 / (aside * aside));
+    return { point: c.p, normal, du: mul(along, seam.length), dv: c.d1, curvature: principal(c.d1, along, dot(across, normal), dot(mixed, normal), dot(second, normal)) };
+  };
 }
 
 /** Where the places on the seam lie that stand for a short piece of it, in shares of the piece: dense at the ends, as such places have to. */
@@ -338,6 +370,7 @@ interface Curve {
   b: Leg;
   reach: number;
   handle: number;
+  even: boolean;
   foot(q: number): Vec3;
 }
 
@@ -350,8 +383,10 @@ function legPlace({ p, way }: Leg, reach: number, share: number): { p: Vec3; d: 
 }
 
 /** Place and derivative of the blend. The control values of f are 1, 1 - k, 1 - 2k, 0, 0, 0. */
-function curveAt({ a, b, reach, handle: k, foot }: Curve, q: number): { p: Vec3; d1: Vec3 } {
+function curveAt({ a, b, reach, handle: k, foot, even }: Curve, q: number): { p: Vec3; d1: Vec3 } {
   const f = (t: number): [number, number] => {
+    // Legs that go straight out and square to each other make it a quarter of a circle.
+    if (even) return [1 - Math.sin((t * Math.PI) / 2), (-Math.PI / 2) * Math.cos((t * Math.PI) / 2)];
     const u = 1 - t;
     return [u ** 3 * (u * u + 5 * (1 - k) * t * u + 10 * (1 - 2 * k) * t * t), -5 * u * u * (k * u * u + 4 * k * t * u + 6 * (1 - 2 * k) * t * t)];
   };

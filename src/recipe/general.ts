@@ -5,7 +5,7 @@ import { Route } from '../math/curve.ts';
 import { monotone } from '../math/interpolate.ts';
 import { DEG, add, combine, cross, dot, leastAligned, mad, mul, reject, sub, unit } from '../math/vec.ts';
 import { displacesOf, effectsOf, movesOf, reliefsOf, writtenChanges, writtenEffects, writtenReliefs } from './effects.ts';
-import { heading, type Frame } from './place.ts';
+import { heading, sagOf, type Frame } from './place.ts';
 import { wholeNetworks, writtenNetworks } from '../networks/spec.ts';
 import { changesInWhole, inWhole, type Kept } from './surface.ts';
 import { LENGTH, type Filled, type PartSpec } from './types.ts';
@@ -19,6 +19,8 @@ export interface Walled { wall: Profile; start: EndKind; end: EndKind; cut?: num
 
 /** How far a part on a thin sheet starts behind the surface beyond what its slant takes, as a share of its rough radius: a tube has to be past its round end, and a sheet past its round base. */
 export const SUNK = { tube: 0.25, sheet: 1 };
+/** How far a part that leads through a wall starts behind it, as a share of its rough radius. */
+const PAST = 0.6;
 /** Share of a solid's length that lies inside a sheet it stands on, so that it does not touch at one point only. */
 const SUNK_SOLID = 0.3;
 
@@ -28,7 +30,7 @@ const SUNK_SOLID = 0.3;
  */
 export function rootOf(f: Frame, angle: number, root = 0, sunk = 0): { start: Vec3; under: number } {
   if (f.from) {
-    const tilt = angle * DEG, under = (f.depth + root * Math.abs(Math.cos(tilt))) / Math.max(0.35, Math.sin(tilt)) + sunk * root;
+    const tilt = angle * DEG, under = ((f.through ? 3 : 1) * f.depth + root * Math.abs(Math.cos(tilt)) + sagOf(f, root)) / Math.max(0.35, Math.sin(tilt)) + (f.through ? PAST : sunk) * root;
     // The way out crosses the surface at the place asked for, whatever its slant.
     const top = mad(f.origin, f.out, f.depth);
     return { start: mad(top, heading(f, angle).ahead, -under), under };
@@ -57,10 +59,10 @@ function setting({ on, base, f }: Filled, frame: Frame, root = 0, sunk = 0): { p
 }
 
 /** The wall a part asks for, its stations in shares of the whole length. */
-export function walled({ f }: Filled, level: (x: Profile) => Profile = (x) => x): Walled | undefined {
+export function walled({ f }: Filled, level: (x: Profile) => Profile = (x) => x, /** Its start leads through the wall it grows on. */ through = false): Walled | undefined {
   if (!f.hollow) return undefined;
   const { wall, open, cut } = f.hollow, kind = (end: 'start' | 'end'): EndKind => (open === 'both' || open === end ? 'open' : 'closed');
-  return { wall: level(wall), start: kind('start'), end: kind('end'), ...(cut === undefined ? {} : { cut }) };
+  return { wall: level(wall), start: through ? 'joined' : kind('start'), end: kind('end'), ...(cut === undefined ? {} : { cut }) };
 }
 /** Where a hollow shape stops without a cap, as its spec says it. */
 const openings = (type: General['type'], { start, end, cut = 0 }: Walled): object => (type === 'solid'
@@ -172,7 +174,7 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
       : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
   const rounded = f.section === 'rounded', bulge = rounded || Object.values(f.bulge ?? {}).some((b) => b !== 0) ? f.bulge : undefined;
   return {
-    wrong, bare: 0, hollow: walled(p, level), hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
+    wrong, bare: 0, hollow: walled(p, level, frame.through), hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
     shape: { type: 'tube', spec: {
       part: name, ...route, ...(wander ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
       facing: front, up: given(f.seam) ? way(f.seam) : front, radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), effects: by.effects(effectsOf(f.effects)), section: f.section,

@@ -31,7 +31,7 @@ export function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: Fill
   const own = effectsOf(f.effects), wrong = fadeIssues(name, own), effects = f.points ? own : shown(f.length, under).effects(own);
   // Which way bends go only matters where there are effects.
   const facing = own.length ? { effects, facing: front ?? uphill(frame, unit(sub(points[1], points[0]))) } : {};
-  return { wrong, bare: 0, hollow: walled({ f } as Filled, f.points ? undefined : shown(f.length, under).level as (x: Profile) => Profile), hidden: f.points ? 0 : under / length, root: Array.isArray(f.radius) ? f.radius[0][1] : f.radius, shape: { type: 'tube', spec: { part: name, points, radius: f.radius, oval: f.oval, ...facing, up: Math.abs(dot(frame.out, unit(sub(points[1], points[0])))) < 0.98 ? frame.out : frame.side } } };
+  return { wrong, bare: 0, hollow: walled({ f } as Filled, f.points ? undefined : shown(f.length, under).level as (x: Profile) => Profile, frame.through), hidden: f.points ? 0 : under / length, root: Array.isArray(f.radius) ? f.radius[0][1] : f.radius, shape: { type: 'tube', spec: { part: name, points, radius: f.radius, oval: f.oval, ...facing, up: Math.abs(dot(frame.out, unit(sub(points[1], points[0])))) < 0.98 ? frame.out : frame.side } } };
 }
 
 export const body = (p: Filled, frame: Frame): Filling => solidOf(p, frame, p.f.up.some((x: number) => x) ? p.f.up : undefined);

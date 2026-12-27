@@ -7,6 +7,7 @@ import { makeStrip, supportOf, type Support } from '../solvers/strip/index.ts';
 import { displacesOf, movesOf, raisedMost, reliefsOf, withoutRelief } from './effects.ts';
 import { frameAt, frameOf, type Frame } from './place.ts';
 import { build, hollowed, inFrame, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
+import { hole } from './hole.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { body, flower, leaf, stem } from './presets.ts';
 import { comingIn, roomFor, strip } from './strip.ts';
@@ -37,6 +38,10 @@ export interface Shape {
   notes?: Issue[];
   /** Rough radius of the part where it leaves its parent, mm. */
   root: number;
+  /** A hole through the parent, or a hollow part whose inside leads through the wall it grows on. */
+  opening?: 'hole' | 'through';
+  /** Radius asked for where the rounding of an opening is tightest, mm. */
+  round?: number;
   /** A preset written as the general part it comes to. Absent for what is no preset of one. The part is passed in, as shapes are kept without its colour, relief and blend. */
   general?(now: Filled): PartSpec;
 }
@@ -51,6 +56,7 @@ const LEAF_HINTS: Record<string, string> = {
 /** Shapes by all they are made from. The same part on the same parent is the same object, so what was worked out from it still holds. */
 const shapes = new Shelf<ShapeResult>(400);
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0): ShapeResult {
+  if (on?.type === 'hole') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot stand on '${on.name}', which is a hole.`, parts: [p.name, on.name], hint: 'Let it grow on the part the hole goes through.' }] };
   if (p.type === 'strip' && on?.type === 'strip') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot rest on '${on.name}': a strip lies on any kind of part but another strip.`, parts: [p.name, on.name], hint: 'Rest it on the part below, or use a general sheet.' }] };
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
@@ -80,10 +86,16 @@ const REST_GAP = 0.01;
 function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number, hidden: number): ShapeResult {
   const frame = p.on && parent ? frameOf(parent, p.on, hidden) : frameAt(p.base!.position, p.base!.direction), rests = !!parent && p.on?.join === false;
   if (frame.from && !rests && !p.base && !p.f.points && Math.sin(p.f.angle * DEG) < FLATTEST) return { issues: [{ code: 'too-shallow', message: `At an angle of ${p.f.angle} degrees '${p.name}' would run along the surface of '${parent!.part}' instead of out of it.`, parts: [p.name, parent!.part], observed: p.f.angle, limit: 21, unit: 'deg', hint: '90 stands square to the surface. Bend the part to lay it over, or let it rest there with on.join false.' }] };
+  const leads = !!p.on && !!p.f.hollow && p.f.hollow.open !== 'end' && !rests;
+  if (leads) {
+    const why = frame.from !== 'face' ? `opens into '${parent!.part}', which is ${frame.from ? 'met at its edge' : 'full there'}: only the faces of a sheet and the wall of a part with \`hollow\` can be led through` : p.type === 'solid' || p.type === 'body' ? 'is a solid, and only a tube can lead through a wall with its start' : undefined;
+    if (why) return { issues: [{ code: 'opens-into-nothing', message: `The open start of '${p.name}' ${why}.`, parts: [p.name, parent!.part], hint: "Set hollow.open to 'end', or make the other part hollow." }] };
+    frame.through = true;
+  }
   const at = (fill: (frame: Frame) => Filling, frame: Frame): ShapeResult => {
     const filling = fill(frame), kept = keptOf(p, filling), made = hollowed(changed(p, build(filling), kept, frame, recipe.seed), filling.hollow);
     return made.status === 'ok'
-      ? { shape: { main: made.carrier, joined: !!parent && !rests, loose: [], layers: [], contacts: rests ? [{ a: parent.part, b: p.name }] : [], stalk: filling.bare, hidden: filling.hidden / (filling.hollow?.end === 'open' ? 1 - (filling.hollow.cut ?? 0) : 1), frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
+      ? { shape: { main: made.carrier, joined: !!parent && !rests, loose: [], layers: [], contacts: rests ? [{ a: parent.part, b: p.name }] : [], stalk: filling.bare, hidden: filling.hidden / (filling.hollow?.end === 'open' ? 1 - (filling.hollow.cut ?? 0) : 1), frame, root: Math.min(filling.root, frame.girth), ...(leads ? { opening: 'through' as const, ...(p.on!.passage === undefined ? {} : { round: p.on!.passage }) } : {}), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
   };
   const plain = (fill: (frame: Frame) => Filling): ShapeResult => {
@@ -98,6 +110,7 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
     case 'sheet': return plain((at) => sheet(p, at));
     case 'tube': return plain((at) => tube(p, at, recipe.seed));
     case 'solid': return plain((at) => solid(p, at));
+    case 'hole': return hole(p, frame);
     case 'stem': return plain((at) => stem(p, at, recipe));
     case 'body': return plain((at) => body(p, at));
     case 'leaf': return plain((at) => leaf(p, at, recipe));

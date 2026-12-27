@@ -57,7 +57,7 @@ export interface TubeSpec {
   /** For a rounded section: size it so that its outline length or its area is that of a circle of the radius. */
   keep?: Keep;
   /** A closed flat outline that the far end runs into: its section turns into it over the last `over` of the length and passes through its points. `mark`: the point that the front leads to. */
-  meet?: { points: readonly Vec3[]; over: number; mark?: number };
+  meet?: { points: readonly Vec3[]; over: number; mark?: number; /** The section is that outline all the way. */ whole?: boolean };
   /** Ends that stop square at the end of the route instead of closing in a cap. The surface is then open there, for a wall to be made of it. */
   open?: { start?: boolean; end?: boolean };
   /** What stays put at the start. Default: 2% of the length, fading over the next 10%. */
@@ -153,7 +153,7 @@ export function makeTube(spec: TubeSpec): Made {
   if (!rounded) for (const name of ['roundness', 'bulge', 'keep'] as const) if (spec[name] !== undefined) read.refuse('wrong-section', `${name} is for a rounded section, and that of '${read.part}' is an oval.`, { hint: "Set section to 'rounded'." });
   if (spec.meet && spec.keep) read.refuse('two-sizes', `keep would resize the outline that '${read.part}' has to meet at its end.`, { hint: 'Leave out one of the two.' });
   if (spec.ends) for (const e of effects) if (e.do !== 'twist') read.refuse('fixed-ends', `Effect '${e.name}' would ${e.do} '${read.part}', but both its ends are fixed.`, { hint: "Take the effect away, or leave out the far end. The ends' directions and follow shape the way between them." });
-  if (spec.meet !== undefined && read.fields(spec.meet, ['points', 'over', 'mark'], 'meet')) {
+  if (spec.meet !== undefined && read.fields(spec.meet, ['points', 'over', 'mark', 'whole'], 'meet')) {
     const [least, most] = OUTLINE_POINTS, { points: around, mark } = spec.meet, many = Array.isArray(around) ? around.length : 0;
     if (many < least || many > most) read.refuse('outline-points', `An outline to meet takes ${least} to ${most} points, got ${many}.`, { observed: many, limit: many < least ? least : most, unit: 'count' });
     else around.forEach((p, i) => { read.vector(`meet.points[${i}]`, p); });
@@ -188,7 +188,8 @@ export function makeTube(spec: TubeSpec): Made {
   if (spec.meet) {
     const met = meeting(read, spec.meet, route, roll(L)[0]);
     if (!met) return read.failed('infeasible');
-    at.push(1); keys.push(met.map((x) => x / r(L)[0]));
+    if (spec.meet.whole) { at.length = keys.length = 0; at.push(0); } else at.push(1);
+    keys.push(met.map((x) => x / r(L)[0]));
   }
   const sections = free ? sectionsAlong(at, keys, spec.keep) : undefined, free0 = sections && sized(sections, r, L);
   if (sections) for (const t of between([0, ...at, 1], 4)) if (crossesItself(sections(t)[0])) {

@@ -71,7 +71,7 @@ for (const [what, spec, radius] of SIDES) test(`the compiled strip rounds off ${
     const input: JoinInput = { a: { mesh: a.tessellate(EDGE), carrier: a }, b: { mesh: b.tessellate(EDGE), carrier: b }, join, edge: EDGE };
     if (compiled) {
       // The library must lay it itself: where it gives up, the TypeScript one steps in unseen.
-      const loops = unite(input.a.mesh, input.b.mesh).loops, sides = [a, b].map((c, i) => ({ shape: compiledOf(c)!, mesh: [input.a.mesh, input.b.mesh][i], part: 0 }));
+      const loops = unite(input.a, input.b).loops, sides = [a, b].map((c, i) => ({ shape: compiledOf(c)!, mesh: [input.a.mesh, input.b.mesh][i], part: 0 }));
       assert.ok(loops.length && loops.every((loop) => compiledStrip([sides[0], sides[1]], loop, radius, 0.85 * radius, EDGE)));
     }
     const { mesh, issues } = manifoldJoin.join(input) as { mesh?: JoinInput['a']['mesh']; issues: unknown };

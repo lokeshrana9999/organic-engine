@@ -24,12 +24,12 @@ export class Shape {
   private readonly cell: number;
 
   /** `part` is the index of the carrier's part in the mesh; its vertices are where a search starts. */
-  constructor(carrier: Carrier, mesh: Mesh, part: number, edge: number) {
+  constructor(carrier: Carrier, mesh: Mesh, part: number, edge: number, /** The only chart it goes by. */ only?: string) {
     this.carrier = carrier;
     this.mesh = mesh;
     this.cell = 2 * edge;
     for (let i = 0; i < mesh.vertexPart.length; i++) {
-      if (mesh.vertexPart[i] !== part || !carrier.charts[mesh.vertexChart[i]]) continue;
+      if (mesh.vertexPart[i] !== part || !carrier.charts[mesh.vertexChart[i]] || (only !== undefined && carrier.charts[mesh.vertexChart[i]].id !== only)) continue;
       const key = this.key([mesh.positions[3 * i], mesh.positions[3 * i + 1], mesh.positions[3 * i + 2]], 0, 0, 0), list = this.cells.get(key);
       if (list) list.push(i);
       else this.cells.set(key, [i]);
@@ -109,7 +109,8 @@ export class Shape {
   /** Can the straight way between two addresses be read off the chart they share? */
   sameSheet(a: { chart: number; u: number; v: number }, b: { chart: number; u: number; v: number }): boolean {
     if (a.chart !== b.chart) return false;
-    const { periodic } = this.carrier.charts[a.chart];
+    // An even round has a chart past those of the part, which goes once round the seam.
+    const periodic = this.carrier.charts[a.chart]?.periodic ?? [true, false];
     return !(periodic[0] && Math.abs(a.u - b.u) > 0.5) && !(periodic[1] && Math.abs(a.v - b.v) > 0.5);
   }
 

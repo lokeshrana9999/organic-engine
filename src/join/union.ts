@@ -20,7 +20,39 @@ export interface Union {
 /** Share of a triangle's area that may be missing from rounding while it still counts as whole. */
 const WHOLE = 1 - 1e-6;
 
-function toSolid(mesh: Mesh, id: number) {
+/** One side as it goes into a union. */
+export interface Operand {
+  mesh: Mesh;
+  /** 1 for every triangle that takes part. Left out: all do. What does not is left whole. */
+  only?: Uint8Array;
+  /** Whether loose ends are closed with a flat lid for the union. */
+  lids?: boolean;
+}
+
+/** Triangles of a mesh with a lid over every loop where they end, and the points in the middle of the lids. */
+function closedOff({ mesh, only }: Operand): { indices: Uint32Array; faces: Uint32Array; middles: Vec3[] } {
+  const { indices, pointId, positions } = mesh, nt = indices.length / 3, kept: number[] = [], faces: number[] = [], next = new Map<number, [number, number]>(), seen = new Set<string>();
+  for (let t = 0; t < nt; t++) {
+    if (only && !only[t]) continue;
+    kept.push(indices[3 * t], indices[3 * t + 1], indices[3 * t + 2]);
+    faces.push(t);
+    for (let k = 0; k < 3; k++) seen.add(`${pointId[indices[3 * t + k]]},${pointId[indices[3 * t + ((k + 1) % 3)]]}`);
+  }
+  for (let i = 0; i < kept.length; i++) { const x = kept[i], y = kept[i % 3 === 2 ? i - 2 : i + 1]; if (!seen.has(`${pointId[y]},${pointId[x]}`)) next.set(pointId[y], [y, x]); }
+  const middles: Vec3[] = [];
+  for (const start of [...next.keys()]) {
+    const loop: [number, number][] = [];
+    for (let id = start, e = next.get(id); e; e = next.get(id)) { loop.push(e); next.delete(id); id = pointId[e[1]]; }
+    if (!loop.length) continue;
+    const m = pointId.length + middles.length;
+    middles.push(mul(loop.map(([v]): Vec3 => [positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]]).reduce(add), 1 / loop.length));
+    for (const [x, y] of loop) { kept.push(x, y, m); faces.push(nt + faces.length); }
+  }
+  return { indices: Uint32Array.from(kept), faces: Uint32Array.from(faces), middles };
+}
+
+function toSolid(side: Operand, id: number) {
+  const { mesh } = side;
   const n = mesh.pointId.length, first = new Map<number, number>(), from: number[] = [], to: number[] = [];
   for (let i = 0; i < n; i++) {
     const home = first.get(mesh.pointId[i]);
@@ -30,21 +62,23 @@ function toSolid(mesh: Mesh, id: number) {
       to.push(home);
     }
   }
+  const closed = side.only || side.lids ? closedOff(side) : undefined;
   return new solid.Manifold(new solid.Mesh64({
-    numProp: 3, vertProperties: mesh.positions.slice(), triVerts: mesh.indices.slice(),
+    numProp: 3, vertProperties: closed ? Float64Array.from([...mesh.positions, ...closed.middles.flat()]) : mesh.positions.slice(), triVerts: closed?.indices ?? mesh.indices.slice(),
     mergeFromVert: Uint32Array.from(from), mergeToVert: Uint32Array.from(to),
-    runIndex: Uint32Array.from([0, mesh.indices.length]), runOriginalID: Uint32Array.from([id]),
-    faceID: Uint32Array.from({ length: mesh.indices.length / 3 }, (_, t) => t),
+    runIndex: Uint32Array.from([0, closed?.indices.length ?? mesh.indices.length]), runOriginalID: Uint32Array.from([id]),
+    faceID: closed?.faces ?? Uint32Array.from({ length: mesh.indices.length / 3 }, (_, t) => t),
   }));
 }
 
-/** Throws when a side is not a closed solid. */
-export function unite(a: Mesh, b: Mesh): Union {
+/** Throws when a side is not a closed solid. With `within` the triangles of the second side count that lie inside the first, not outside it. */
+export function unite(sideA: Operand, sideB: Operand, within = false): Union {
+  const a = sideA.mesh, b = sideB.mesh;
   const id = solid.Manifold.reserveIDs(2), held: { delete(): void }[] = [];
   try {
-    const sa = toSolid(a, id);
+    const sa = toSolid(sideA, id);
     held.push(sa);
-    const sb = toSolid(b, id + 1);
+    const sb = toSolid(sideB, id + 1);
     held.push(sb);
     const both = sa.add(sb);
     held.push(both);
@@ -82,7 +116,19 @@ export function unite(a: Mesh, b: Mesh): Union {
       if (loop.length > 1) { loops.push(loop.slice(0, -1)); beside.push(along); } // ends where it began
     }
 
+    if (within) {
+      const shared = sa.intersect(sb);
+      held.push(shared);
+      const inner = shared.getMesh64(), at3 = (v: number): Vec3 => [inner.vertProperties[inner.numProp * v], inner.vertProperties[inner.numProp * v + 1], inner.vertProperties[inner.numProp * v + 2]];
+      area[1].fill(0);
+      for (let r = 0; r < inner.runOriginalID.length; r++) if (inner.runOriginalID[r] !== id) for (let c = inner.runIndex[r]; c < inner.runIndex[r + 1]; c += 3) {
+        const [p, q, s] = [0, 1, 2].map((k) => at3(inner.triVerts[c + k]));
+        area[1][inner.faceID[c / 3]] += len(cross(sub(q, p), sub(s, p))) / 2;
+      }
+    }
     const whole = [a, b].map((mesh, side) => Uint8Array.from(area[side], (left, t) => {
+      const { only } = side ? sideB : sideA;
+      if (only && !only[t]) return 1;
       const [p, q, s] = [0, 1, 2].map((k): Vec3 => { const i = 3 * mesh.indices[3 * t + k]; return [mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]]; });
       return left > 0 && left >= WHOLE * len(cross(sub(q, p), sub(s, p))) / 2 ? 1 : 0;
     })) as [Uint8Array, Uint8Array];
@@ -96,8 +142,8 @@ export function unite(a: Mesh, b: Mesh): Union {
  * Only the crossing nearest to a place counts: what the second side does beyond it, such as coming out behind a thin first side,
  * is cut away, and the first side stays whole there.
  */
-export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3): Union {
-  if (union.loops.length < 2) return union;
+export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3, /** Triangles of the second side that take part. */ only?: Uint8Array, /** The second side goes on through everything it meets after the crossing. */ through = false): Union {
+  if (union.loops.length < 2 && !through) return union;
   const away = (loop: readonly Vec3[]): number => Math.min(...loop.map((p) => len(sub(p, place))));
   const middle = (loop: readonly Vec3[]): number => len(sub(mul(loop.reduce(add), 1 / loop.length), place));
   // A loop around the place is nearest by its middle; of two that lie over each other the points decide.
@@ -105,15 +151,17 @@ export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3)
   const whole = [new Uint8Array(union.whole[0].length).fill(1), new Uint8Array(union.whole[1].length)] as [Uint8Array, Uint8Array];
   for (const t of spread(a, cutA, (t) => !union.whole[0][t])) whole[0][t] = 0;
   // The second side goes on from the crossing to its far end.
-  const beyond = neighbours(b), starts = [...new Set(cutB.flatMap((t) => beyond(t)))].filter((t) => union.whole[1][t]), seen = new Set<number>();
+  const cut = new Set(cutB), goes = (t: number): boolean => (!only || !!only[t]) && (through ? !cut.has(t) : !!union.whole[1][t]);
+  const beyond = neighbours(b), starts = [...new Set(cutB.flatMap((t) => beyond(t)))].filter(goes), seen = new Set<number>();
   let far = -Infinity, kept: number[] = [];
   for (const t of starts) {
     if (seen.has(t)) continue;
-    const piece = [...spread(b, [t], (x) => !!union.whole[1][x], beyond)], reach = Math.max(...piece.map((x) => { const v = b.indices[3 * x]; return b.vertexChart[v] < 2 ? b.uv[2 * v + 1] : 0; }));
+    const piece = [...spread(b, [t], goes, beyond)], reach = Math.max(...piece.map((x) => { const v = b.indices[3 * x]; return b.vertexChart[v] < 2 ? b.uv[2 * v + 1] : 0; }));
     for (const x of piece) seen.add(x);
     if (reach > far) { far = reach; kept = piece; }
   }
   for (const t of kept) whole[1][t] = 1;
+  if (only) only.forEach((mine, t) => { if (!mine) whole[1][t] = 1; });
   return { whole, loops: [union.loops[best]], beside: [union.beside[best]] };
 }
 

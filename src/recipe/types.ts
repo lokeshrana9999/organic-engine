@@ -42,11 +42,11 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole';
 /** Length of a tube that is given none, mm. */
 export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
-export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 'packed-rings'];
+export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 'packed-rings', 'hole'];
 
 /** Kinds whose sheets lie against each other or against another part, which is worked out for them as they are. */
 export const PACKED: readonly PartType[] = ['flower', 'resting-leaf', 'strip', 'packed-rings'];
@@ -66,9 +66,10 @@ const on = (help: string): Field => ({
     at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip. On a sheet it counts over the length that shows.', 0, 1, 0.5, 'ratio'),
     around: n('Which way round that part it grows. On a tube 0 is its front and 90 its left, unless `seam` says otherwise. On an upright preset 0 is towards +X and 90 towards +Y. On the face of a sheet it is the way the part leans: 0 towards the tip, 90 to the left.', -3600, 3600, 0, 'deg'),
     aside: n('Shift of the root to the side, mm, seen the way it grows out: two parts stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
-    face: { is: 'choice', optional: true, values: ['front', 'back', 'left', 'right'], help: 'On a sheet: the face or the edge it grows out of. Left out: front. An angle of 90 stands square to the face, or goes on in the plane of the sheet from an edge, where a sheet lies flat with its front to the same side.' },
+    face: { is: 'choice', optional: true, values: ['front', 'back', 'left', 'right', 'outer', 'inner'], help: 'On a part with `hollow`: outer or inner, the face of its wall. Left out: outer. An angle of 90 stands square to it, at its ends too. On a sheet: the face or the edge it grows out of. Left out: front. An angle of 90 stands square to the face, or goes on in the plane of the sheet from an edge, where a sheet lies flat with its front to the same side.' },
     across: { is: 'number', optional: true, min: -1, max: 1, unit: 'ratio', help: 'On the face of a sheet: how far beside its middle line, as a share of the widest half width, above 0 to the left. Left out: 0.' },
     blend: n('Width of the rounding where they meet, as a share of the widest allowed. Smaller is crisper.', 0.3, 1, 0.9, 'ratio'),
+    passage: { is: 'number', optional: true, min: 0.05, max: 500, unit: 'mm', help: 'For a part with `hollow` and an open start, on a sheet or a hollow part: it leads through the wall there, and the hole runs smoothly into it, outside and inside. This is the radius of both roundings where they are tightest. Left out: as wide as `blend` says.' },
     join: { is: 'flag', fallback: true, help: 'true: it grows into the other part, and the two are one surface. false: it only rests on it, and the two may touch.' },
   },
 });
@@ -191,6 +192,21 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       hollow: hollow(true), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
+    },
+  },
+  hole: {
+    help: 'General hole: through a sheet, through one wall of a part with `hollow`, or right through a tube or solid that is full. Both its rims are rounded. To lead one into a tube, leave the hole out and give the tube `hollow` with an open start: see `on.passage`.',
+    fields: {
+      on: on('What it goes through, and where its middle is. Required.'),
+      angle: n('Angle between its axis and the way the parent runs. 90 goes straight through.', 21, 159, 90, 'deg'),
+      roll: n('Turn of its outline about its axis.', -180, 180, 0, 'deg'),
+      radius: n('From its middle to its edge, the way the parent runs, mm.', 0.05, 2500, 4, 'mm'),
+      oval: n('From its middle to the side, as a multiple of the radius.', 0.1, 10, 1, 'ratio'),
+      section: { is: 'choice', values: ['oval', 'rounded'], fallback: 'oval', help: 'oval: an ellipse. rounded: a rectangle with rounded corners.' },
+      roundness: n('Corners of a rounded one: 1 makes the short sides half circles, near 0 they are sharp.', 0.05, 1, 1, 'ratio'),
+      outline: { is: 'list', optional: true, least: 6, most: 64, help: 'Instead of radius, oval and section: places around it in order, [to the left, the way the parent runs] in mm from its middle, as seen looking the way it grows out. A smooth curve passes through them.', of: { is: 'list', least: 2, most: 2, help: 'A place.', of: n('mm.', -2500, 2500, undefined, 'mm') } },
+      round: { is: 'number', optional: true, min: 0.02, max: 500, unit: 'mm', help: 'Radius of the rounding of its rims where it is tightest. Left out: `on.blend` of what fits in the wall.' },
+      colour: colour('#8f9aa3', 'Colour of the wall of the hole.'),
     },
   },
   strip: {
@@ -422,7 +438,7 @@ export const emptyRecipe = (kind?: Recipe['kind']): Recipe =>
   ({ format: 1, ...(kind ? { kind } : {}), seed: 1, look: 0.5, detail: {}, finished: false, parts: {}, contacts: [] });
 
 /** What a stem, leaf and so on look like once every field has a value. */
-export interface Attach extends Spot { part: string; blend: number; join: boolean }
+export interface Attach extends Spot { part: string; blend: number; passage?: number; join: boolean }
 export interface ReliefSpec { pattern: string; height: number; count: number; side?: string }
 export interface Filled {
   name: string;
@@ -457,6 +473,8 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
   if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
+  if (type === 'hole' && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a hole, which is always one with what it goes through.`, parts: [name], hint: 'Leave out on.join.' });
+  if (grows?.passage !== undefined && !(others.hollow && others.hollow.open !== 'end' && grows.join)) issues.push({ code: 'unused-field', message: `'${name}' has on.passage, which is for a part with \`hollow\` and an open start that grows into another.`, parts: [name], hint: "Set hollow.open to 'both' or 'start', or leave out on.passage." });
   const part: Filled = { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others };
   if (!repeat) return part;
   if (!grows) issues.push({ code: 'missing', message: `'${name}' is repeated and needs 'on': the part its copies stand on.`, parts: [name] });
