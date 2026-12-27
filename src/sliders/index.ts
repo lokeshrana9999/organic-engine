@@ -15,13 +15,17 @@ export function fieldAt(recipe: Recipe, path: string): Field | undefined {
   let at: Field = { is: 'group', help: '', fields };
   for (const key of rest) {
     if (at.is === 'group') { if (!Object.hasOwn(at.fields, key)) return undefined; at = at.fields[key]; }
-    else if (at.is === 'list') at = at.of;
+    else if (at.is === 'list' || at.is === 'named') at = at.of;
+    else if (at.is === 'stations' && at.sides && (key === 'left' || key === 'right')) { const { sides, ...one }: Extract<Field, { is: 'stations' }> = at; at = { ...one, min: sides!.min, max: sides!.max }; }
+    else if (at.is === 'stations' && !/^\d+$/.test(key)) return undefined;
     else if (at.is === 'vector') at = { is: 'number', help: '', min: -1e6, max: 1e6 };
-    else if (at.is !== 'profile') return undefined;
+    else if (at.is !== 'profile' && at.is !== 'stations') return undefined;
   }
   return at;
 }
 
+/** Whether a field holds numbers that a slider or a clip can move. */
+export const isMovable = (f: Field): boolean => f.is === 'number' || f.is === 'profile' || f.is === 'stations';
 export const isRows = (x: unknown): x is [number, number][] => Array.isArray(x) && x.every((r) => Array.isArray(r) && r.length === 2);
 export const rowsOf = (d: Drive): [number, number][] => ('to' in d ? d.to : 'times' in d ? d.times : d.plus);
 /** The design's own value, or the default that holds there. */
@@ -66,7 +70,7 @@ export function sliderIssues(design: Recipe, sliders: readonly SliderSpec[]): Is
     if (!(s.min < s.max && s.start >= s.min && s.start <= s.max)) { say(s, 'bad-range', `needs min < max and a start between them, got ${s.min}, ${s.max} and ${s.start}.`); continue; }
     for (const d of s.drives) {
       const f = fieldAt(design, d.path), now = designed(design, d.path), rows = rowsOf(d);
-      if (!f || !(f.is === 'number' || f.is === 'profile') || !(typeof now === 'number' || isRows(now))) { say(s, 'bad-path', `'${d.path}' is not a number in this recipe.`, 'See `describe` for the fields. A list entry must be in the recipe, not only a default.'); continue; }
+      if (!f || !isMovable(f) || !(typeof now === 'number' || isRows(now))) { say(s, 'bad-path', `'${d.path}' is not a number in this recipe.`, 'See `describe` for the fields. A list entry must be in the recipe, not only a default.'); continue; }
       if (rows.length < 2 || rows.some((r, i) => i > 0 && !(r[0] > rows[i - 1][0])) || rows[0][0] > s.min || rows.at(-1)![0] < s.max) { say(s, 'bad-mapping', `the positions for '${d.path}' must rise and cover ${s.min} to ${s.max}.`); continue; }
       const still = along(rows, s.start), rest = 'to' in d ? now : 'times' in d ? 1 : 0;
       if (typeof rest !== 'number' || Math.abs(still - rest) > 1e-6 * Math.max(1, Math.abs(rest))) say(s, 'start-is-not-the-design', `at its start ${s.start} '${d.path}' would get ${'to' in d ? '' : 'times' in d ? 'times ' : 'plus '}${still}, not what the design has (${JSON.stringify(rest)}).`, 'At its start a slider must leave the design as it is.');
