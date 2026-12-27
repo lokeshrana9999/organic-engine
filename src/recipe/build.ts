@@ -5,7 +5,7 @@ import { IssueError } from '../carriers/index.ts';
 import { check } from '../check/index.ts';
 import { layOut, patchOf, putTogether, type Layout, type Patch } from '../join/index.ts';
 import { unite } from '../join/union.ts';
-import { applyRelief, assemble, buried, lostBetween, refine, sunkThrough, surfaceLookup } from '../mesh/index.ts';
+import { applyRelief, assemble, lostAtJoins, lostBetween, refine, sunkThrough, surfaceLookup } from '../mesh/index.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { add, dist, mad, mul } from '../math/vec.ts';
 import { meanRadius } from './place.ts';
@@ -290,7 +290,7 @@ function nextTrial(plan: Plan, joints: Map<string, Joint>, name: string): boolea
 
 function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { step: 0 }): Built {
   const { recipe, shapes, carriers } = plan, joins: JoinDeclaration[] = [], contacts = [...recipe.contacts], owns = new Map<string, string[]>();
-  const bodies = new Map<string, Mesh>(), made: { name: string; patch: Patch }[] = [], quiet = new Map<string, Quiet[]>(), loose: Mesh[] = [], issues: Issue[] = [], tight: string[] = [];
+  const bodies = new Map<string, Mesh>(), made: { name: string; patch: Patch }[] = [], quiet = new Map<string, Quiet[]>(), /** The same for what effects raise, which only keeps off the join itself, not the far side. */ bare = new Map<string, (Quiet & { soft: number })[]>(), loose: Mesh[] = [], issues: Issue[] = [], tight: string[] = [];
   /** Joins do not need each other, so each is made on the bare meshes of its two parts. */
   const joined = (name: string, from = 0): Patch | undefined => {
     const s = shapes.get(name)!, on = recipe.parts.find((p) => p.name === name)!.on!.part;
@@ -313,8 +313,8 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     if (!patch) continue;
     made.push({ name: p.name, patch });
     joins.push(joint.join);
-    const near = { at: s.frame.origin, clear: dist(joint.zone.at, s.frame.origin) + joint.zone.reach + edge };
-    for (const name of [shapes.get(p.on!.part)!.main.part, s.main.part]) quiet.set(name, [...(quiet.get(name) ?? []), near]);
+    const near = { at: s.frame.origin, clear: dist(joint.zone.at, s.frame.origin) + joint.zone.reach + edge }, clear = joint.zone.reach + edge;
+    for (const name of [shapes.get(p.on!.part)!.main.part, s.main.part]) { quiet.set(name, [...(quiet.get(name) ?? []), near]); bare.set(name, [...(bare.get(name) ?? []), { at: joint.zone.at, clear, soft: SOFTER * clear }]); }
   }
   let body: Mesh | undefined;
   while (!body && !issues.length) {
@@ -336,7 +336,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
   const layers: DetailLayer[] = [];
   for (const p of recipe.parts) {
     const s = shapes.get(p.name)!;
-    const near = quiet.get(s.main.part) ?? [], effects = s.loose.length ? undefined : layerOfEffects(s.main.rest!, reliefsOf(p.f.effects), { seed: recipe.seed, hidden: s.hidden, networks: p.f.networks, off: near.map((q) => awayFrom(s.main, q)) }, s.main);
+    const near = bare.get(s.main.part) ?? [], effects = s.loose.length ? undefined : layerOfEffects(s.main.rest!, reliefsOf(p.f.effects), { seed: recipe.seed, hidden: s.hidden, networks: p.f.networks, off: near.map((q) => awayFrom(s.main, q)) }, s.main);
     layers.push(...s.layers, ...(p.relief ?? []).filter((r) => r.height && recipe.look).map((r, i) => reliefLayer(r, i, s.main, recipe.seed, 2 * recipe.look, quiet.get(p.name) ?? [], s.stalk)), ...(effects ? [effects] : []));
   }
   const drawn = finerLines(mesh, layers, carriers, owns, budgetOf(recipe).vertices, !!recipe.detail.edge, from);
@@ -401,22 +401,25 @@ function finerLines(start: Mesh, layers: readonly DetailLayer[], carriers: Reado
 
 /** Share of a pattern that may be lost between the vertices before it is said. A wave drawn with about three edges loses this much. */
 const LOST = 0.4;
+/** Share of a layer that joins may take before it is said, and how wide the fade next to one is against the bare place around it. */
+const FADED = 0.5, SOFTER = 0.5;
 /** Edges that the smallest feature of a pattern takes to be seen. */
 const LEAST_EDGES = 1.5;
 /** Patterns finer than the mesh can carry. They would be missing without a word: the mesh by itself is sound. */
 function tooFine(mesh: Mesh, layers: readonly DetailLayer[], owns: ReadonlyMap<string, readonly string[]>, edge: number): Issue[] {
-  const worst = new Map<string, { layer: DetailLayer; lost: number; flat: boolean }>();
+  const worst = new Map<string, { layer: DetailLayer; lost: number }>(), faded: Issue[] = [], named = (layer: DetailLayer): string => (layer.names ? `effect${layer.names.length > 1 ? 's' : ''} ${layer.names.map((n) => `'${n}'`).join(', ')}` : `its ${layer.id.slice(layer.part.length + 1).split(':')[0]}`);
   for (const layer of layers) {
-    const name = [...owns].find(([, parts]) => parts.includes(layer.part))![0], key = `${name}:${layer.id.slice(layer.part.length)}`, flat = buried(mesh, layer), lost = flat ? 1 : lostBetween(mesh, layer);
-    if (lost > (worst.get(key)?.lost ?? LOST)) worst.set(key, { layer, lost, flat });
+    const name = [...owns].find(([, parts]) => parts.includes(layer.part))![0], key = `${name}:${layer.id.slice(layer.part.length)}`, gone = lostAtJoins(mesh, layer), lost = lostBetween(mesh, layer);
+    if (gone > FADED) faded.push({ code: 'relief-faded', parts: [name], observed: gone, limit: FADED, unit: 'ratio', message: `About ${Math.round(100 * gone)}% of the relief of '${name}' (${named(layer)}) is lost in the fade next to a join.`, hint: 'Keep it further away from the join, or make the join smaller with on.blend. The fade also gets a little narrower with more vertices in detail.vertices.' });
+    else if (lost > (worst.get(key)?.lost ?? LOST)) worst.set(key, { layer, lost });
   }
-  return [...worst].map(([key, { layer, lost, flat }]) => {
-    const name = key.split(':')[0], more = flat ? 1.5 : Math.max(lost / LOST, layer.names ? (LEAST_EDGES * edge / layer.wavelength) ** 2 : 0), what = layer.names ? `effect${layer.names.length > 1 ? 's' : ''} ${layer.names.map((n) => `'${n}'`).join(', ')}` : `its ${layer.id.slice(layer.part.length + 1).split(':')[0]}`;
+  return [...faded, ...[...worst].map(([key, { layer, lost }]) => {
+    const name = key.split(':')[0], more = Math.max(lost / LOST, layer.names ? (LEAST_EDGES * edge / layer.wavelength) ** 2 : 0);
     return {
-      code: 'pattern-too-fine', parts: [name], observed: lost, limit: LOST, unit: 'ratio' as const, message: `The mesh is too coarse for the relief of '${name}' (${what}): about ${Math.round(100 * Math.min(1, lost))}% of it is lost ${flat ? 'in the fade next to a join, which covers the whole part at this mesh' : 'between the vertices, so lines may be broken or missing'}.`,
+      code: 'pattern-too-fine', parts: [name], observed: lost, limit: LOST, unit: 'ratio' as const, message: `The mesh is too coarse for the relief of '${name}' (${named(layer)}): about ${Math.round(100 * Math.min(1, lost))}% of it is lost between the vertices, so lines may be broken or missing.`,
       hint: `Ask for at least ${Math.ceil((1.1 * mesh.pointId.length * more) / 500) * 500} vertices in detail.vertices, or make the pattern wider or its lines fewer.`,
     };
-  });
+  })];
 }
 
 /** Two joins too close together: which other part is in the way, and how much further apart they have to be. */

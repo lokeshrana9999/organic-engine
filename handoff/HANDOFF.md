@@ -27,7 +27,7 @@ General code names no object: see the shared rules in any of the issues.
 1. The animal test (steps 14 and 15) is **unfinished and dropped by the owner**. A deer with a walk clip reached a valid revision, but has no sliders, was never marked finished and had neither of the two reviews of D24. Everything the engine offers for creatures stays in. The trial asset is not in the repo. Don't take it up again unless the owner asks.
 2. The finished plant's opening clip is not made; its look, and the plant's, are the owner's to approve (rows 1 and 3 of the deferred file).
 3. The slider test on the finished plant takes 2.8 minutes, 11.6 before the five speedups (`research/10-speed.md`). The speed study's step 6, the rest of joining in Rust, was not wanted.
-4. Rows of the deferred file, postponed faults P1 to P42 among them.
+4. Rows of the deferred file, postponed faults P1 to P44 among them.
 
 After changing `native/`, run `npm run compiled` (needs Rust with its WebAssembly target).
 

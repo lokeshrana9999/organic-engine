@@ -78,8 +78,8 @@ function pathOn(ground: Ground, points: Path, step: number, closed: boolean, nam
   for (const [x, y] of points) if (!(x >= 0 && x <= 1) || (on.sheet && !(Math.abs(y) <= 1))) refuse(on, 'bad-place', `${name}: [${x}, ${y}] lies off '${on.part}'. Places along go from 0 to 1${on.sheet ? ', and across from -1 to 1' : ''}.`);
   let ends = points.map(([x, y]) => [x * on.length, y * k]);
   // Round a closed shape the way on is the shorter one.
-  if (closed) { const last = [...ends[0]]; if (!on.sheet) last[1] += Math.round((ends.at(-1)![1] - last[1]) / on.wide) * on.wide || 0; ends = [...ends, last]; }
-  const flat = curveThrough(ends, step, closed && on.sheet);
+  if (closed) { const last = [...ends[0]]; if (!on.sheet) { const turns = (ends.at(-1)![1] - last[1]) / on.wide; last[1] += Math.sign(turns) * Math.round(Math.abs(turns)) * on.wide; } ends = [...ends, last]; }
+  const flat = curveThrough(ends, step, closed);
   if (on.sheet) return flat;
   // Points of the rounded middle can stray a hair past the ends.
   const all = flat.at.map(([x, y]) => ground.place(Math.min(1, Math.max(0, x / on.length)), y / k));
@@ -241,6 +241,17 @@ function stamps(ground: Ground, net: Stamps, network: string): Strand[] {
   });
 }
 
+/** Refuses what would not show at all because it lies beside the outline of a sheet. A line may well run on past the edge. */
+function onSheet(on: RestShape, strands: readonly Strand[], network: string): void {
+  const n = 128, round: [number, number][] = [0, 1, 2, 3].flatMap((side) => Array.from({ length: n }, (_, i): [number, number] => { const t = i / n, [u, v] = [[0, t], [t, 1], [1, 1 - t], [1 - t, 0]][side], p = on.at('front', u, v); return [p.along[0] * on.length, p.across[0]]; }));
+  const inside = ([x, y]: Point): boolean => round.reduce((odd, [ax, ay], i) => { const [bx, by] = round[(i + 1) % round.length]; return (ay > y) !== (by > y) && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !odd : odd; }, false);
+  const near = ([x, y]: Point, d: number): boolean => round.some(([a, b]) => Math.hypot(a - x, b - y) < d);
+  for (const s of strands) if (!s.curve.at.some((p) => inside(p) || near(p, s.widest / 4))) {
+    const [x, y] = s.curve.at[0], there = Math.max(0, ...round.filter(([a, b]) => Math.abs(a - x) < on.length / n && b * y >= 0).map(([, b]) => Math.abs(b))) / on.wide;
+    refuse(on, 'bad-place', `${s.stamp ? 'Stamp' : 'Line'} '${s.name}' of network '${network}' lies beside the outline of '${on.part}'. At ${(x / on.length).toFixed(2)} of the length the edge is at about ${(Math.sign(y) * there).toFixed(2)} across.`, { hint: 'Across is a share of the widest half width, not of the width at that place.' });
+  }
+}
+
 // ---------------------------------------------------------------- the field
 
 /** Height of one strand where a point lies `near` it, as a share, with its slope in space. */
@@ -262,6 +273,7 @@ const NONE = [0, 0, 0, NaN, NaN, NaN] as const;
 /** A network on a part at rest. A closed shape has to be given itself. */
 export function makeNetwork(on: RestShape, name: string, net: NetworkSpec, seed: number, carrier?: Carrier): Network {
   const ground = groundOf(on, carrier), strands = net.make === 'branches' ? branches(ground, net, name, seed) : net.make === 'lines' ? lines(ground, net, name) : stamps(ground, net, name);
+  if (on.sheet && net.make !== 'branches') onSheet(on, strands, name);
   // Near enough to a line, a longer edge than wanted could still jump over it.
   const reach = strands.map((s) => 1.5 * s.widest), finder = strands.length ? new Finder(strands.map((s) => s.curve), reach) : undefined;
   const point = (spot: Spot): Point => (on.sheet ? [spot.rest.along[0] * on.length, spot.rest.across[0]] : spot.surface.point);

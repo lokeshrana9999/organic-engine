@@ -45,6 +45,9 @@ const EFFECTS = {
   presets: 'inspect with expand: true gives a preset as the general part it stands for. That is a snapshot: it no longer follows its parent\'s size, `look` or the seed.',
 };
 
+/** The fields of a network, which are long and the same for all kinds of part but for what goes around. */
+const NETWORK_FIELDS = (({ each }) => (each as { fields: unknown }).fields)(explain(PARTS.sheet.fields.networks) as { each: unknown });
+
 const NETWORKS = {
   what: "A network is a set of lines or stamps on the surface of one part, each with a name that lasts. It is a field, from 0 beside a line to 1 on its middle, and shows once a relief effect uses it: networks: { ribs: { make: 'branches', count: 6, width: 2 } }, effects: { ribs: { do: 'relief', amount: 0.6, field: { make: 'network', of: 'ribs' } } }. An amount below 0 makes grooves and dimples.",
   kinds: {
@@ -55,6 +58,9 @@ const NETWORKS = {
   one: "One line alone: change: { L02: { angle: 70 }, R03: { hide: true } }, or set 'parts.a.networks.ribs.change.L02' to such an object. The others stay exactly where they are.",
   mesh: 'The mesh gets finer along the lines: `edges` is how many mesh edges lie across each. When the vertex count is too low for that, `notes` says how many there are, which line is the narrowest and what count to ask for.',
   driving: 'A slider can move numbers of a network. Clips cannot.',
+  faces: 'On a sheet a line shows on both faces unless the effect has where.face. One with `onward` starts on the front and ends on the back.',
+  fields: NETWORK_FIELDS,
+  onTubesAndSolids: '`around` in degrees says where the main line runs (0 the front, 90 the left), and points are [along, degrees around].',
 };
 
 const SCRIPTS = {
@@ -102,7 +108,7 @@ const CHECKS = {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };

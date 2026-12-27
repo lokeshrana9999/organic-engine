@@ -181,12 +181,28 @@ test('the count and the face of the lines on petals can be chosen, and are what 
   assert.ok(lines(old) > lines(own), `${lines(old)} and ${lines(own)}`);
 });
 
+test('generated lines are sound up to a pointed end', () => {
+  for (const [length, width, face] of [[40, 16, 'front'], [60, 24, 'back']] as const) judged(recipe({ post: { type: 'tube', length: 100, radius: 8 }, a: { type: 'leaf', on: { part: 'post', at: 0.6 }, length, width, networks: { n: { make: 'branches', count: 3, width: length / 25, edges: 2 } }, effects: { x: raise('n', 0.15, { face }) } } }, 9000));
+});
+
+test('a groove opposite a join keeps its depth, and closed lines run on smoothly round a tube', () => {
+  const tube = { type: 'tube', length: 100, radius: 10 }, arm = { type: 'tube', on: { part: 'a', at: 0.5, around: 180 }, angle: 80, length: 40, radius: 4 };
+  const b = judged(recipe({ a: { ...tube, networks: { n: { make: 'lines', width: 3, lines: { one: { points: [[0.1, 0], [0.9, 0]] } } } }, effects: { x: raise('n', -0.6) } }, arm }));
+  assert.ok(Math.abs(layer(b).height('side', 0, 0.5).h + 0.6) < 1e-6);
+  for (const points of [[[0.3, 0], [0.5, 60], [0.7, 0], [0.5, -60]], [[0.5, 0], [0.5, -180]]]) {
+    const { curve: { at, length } } = networkOf(tube, { make: 'lines', width: 2, lines: { one: { points, closed: true } } }).net.strands[0], way = (i: number) => at[i + 1].map((x, d) => x - at[i][d]), [p, q] = [way(at.length - 2), way(0)];
+    assert.ok(p.reduce((h, x, d) => h + x * q[d], 0) > 0.95 * Math.hypot(...p) * Math.hypot(...q));
+    if (points.length === 2) assert.ok(Math.abs(length - 20 * Math.PI) < 0.1, `${length}`);
+  }
+});
+
 test('what cannot be drawn is refused by name, and clips leave lines alone', () => {
   const pipe = (net: object, effects: object = { x: raise('n', 0.4) }) => recipe({ a: { ...PIPE, networks: { n: net }, effects } });
   assert.match(refused(pipe({ make: 'lines', lines: { one: { points: [[0.1, 0], [0.9, 0]] } } }, { x: raise('m', 0.4) })), /effects\.x\.field: there is no network 'm'/);
   assert.match(refused(pipe({ make: 'lines', points: [[0.5, 0]], lines: { one: { points: [[0.1, 0], [0.9, 0]] } } })), /networks\.n: points means nothing for lines/);
   assert.match(refused(pipe({ make: 'lines', lines: { one: { points: [[0.1, 0]] } } })), /lines\.one: a line needs at least 2 points/);
   assert.match(refused(pipe({ make: 'lines', lines: { one: { points: [[0.1, 0], [1.2, 0]] } } })), /Line 'one' of network 'n': \[1\.2, 0\] lies off 'a'/);
+  assert.match(refused(recipe({ a: { ...FAN, networks: { n: { make: 'stamps', points: [[0.05, 0.95]], width: 3 } }, effects: { x: raise('n', 0.4) } } })), /Stamp 'S01' of network 'n' lies beside the outline of 'a'/);
   assert.match(refused(pipe({ make: 'stamps', points: [[0.2, 0], [0.8, 0]], count: 3, spacing: 9 })), /both count and spacing/);
   const design = pipe({ make: 'branches', width: 2 }), clip = { id: 'c', label: 'c', seconds: 1, loop: false, drives: [{ path: 'parts.a.networks.n.width', to: [[0, 2], [1, 3]] as [number, number][] }] };
   assert.match(clipIssues(design, [clip])[0].message, /cannot move smoothly/);

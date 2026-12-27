@@ -57,7 +57,7 @@ export function networksField(surface: 'sheet' | 'closed'): Field {
         lines: {
           is: 'named', most: 200, help: 'lines: each line under a name of your own.', of: { is: 'group', help: 'One line.', fields: {
             points: points('Where it runs.'),
-            ...(sheet ? { onward: points('Goes on from there on the other face: the line runs off the front over the nearest place of the rim and runs through these on the back.') } : {}),
+            ...(sheet ? { onward: points('Goes on from there on the other face: the line runs over the rim, where the way across is shortest, and through these on the back.') } : {}),
             closed: { is: 'flag', fallback: false, help: 'Runs on from the last point to the first.' }, ends: { is: 'choice', values: ['soft', 'full'], fallback: 'soft', help: 'soft: it fades out at both ends. full: it stops round at its full height, for lines that meet another there.' },
             width: n('Left out: that of the network.', 0.02, 1000, 'mm'), height: { is: 'number', min: 0, max: 1, unit: 'ratio', fallback: 1, help: 'Share of the amount of the effect.' },
             taper: { is: 'number', min: 0, max: 0.95, unit: 'ratio', fallback: 0, help: 'Share of its width lost at its end.' }, hide: { is: 'flag', fallback: false, help: 'Not drawn at all.' },

@@ -98,8 +98,8 @@ test('a pattern finer than the mesh is reported with the part, the effect and a 
 test('relief that the fade at a join swallows whole is reported', () => {
   const r = (vertices: number) => recipe({ post: { type: 'stem', length: 80, radius: 5 }, a: { type: 'leaf', on, length: 50, width: 20, effects: { fine: raise({ field: { make: 'ribs' } }, 0.2) } } }, { detail: { vertices } });
   const [note] = built(r(5000)).notes;
-  assert.match(`${note?.code} ${note?.message}`, /pattern-too-fine .*'a' \(effect 'fine'\).*next to a join/);
-  assert.deepEqual(built(r(Number(/at least (\d+)/.exec(note.hint!)![1]))).notes, []);
+  assert.match(`${note?.code} ${note?.message}`, /relief-faded .*'a' \(effect 'fine'\).*next to a join/);
+  assert.deepEqual(built(r(20_000)).notes, []);
 });
 
 test('bumps stay bumps on a slim tube', () => {

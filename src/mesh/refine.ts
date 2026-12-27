@@ -14,8 +14,12 @@ export type Wanted = (chart: string, u: number, v: number) => number;
 /** Two addresses of one point may lie this far apart, mm. */
 const SAME = 1e-6;
 const PASSES = 40, LOOKS = 20;
+/** How far beside an edge its middle may lie, as a share of its length. */
+const BESIDE = 0.05;
 /** Rounds of turning edges, and the sine of an angle no new triangle may be sharper than. */
 const SWEEPS = 6, THIN = 0.3;
+
+const mixed3 = (a: Vec3, b: Vec3): Vec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 
 /** `probe`: how far apart to look for places that want more, mm. `height`: what will be raised, so that edges run along it. Gives nothing when it would take more than `room` further vertices. */
 export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: number, room: number, height?: (chart: string, u: number, v: number) => number): { mesh: Mesh; added: number } | undefined {
@@ -33,6 +37,10 @@ export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: numb
     if (!mine || three.some((i) => mesh.vertexPart[i] !== part || chart[i] === NO_CHART || chart[i] !== chart[three[0]])) { for (const [a, b] of sides(three)) fixed.add(key(a, b)); settled.add(three); fixedTriangle.add(three); }
   }
 
+  /** Whether an edge runs straight in its chart along one coordinate, as the borders of a chart do. */
+  const straight = (a: number, b: number): boolean => uv[2 * a] === uv[2 * b] || uv[2 * a + 1] === uv[2 * b + 1];
+  /** Whether the longest side of a triangle has to stay. Cutting its other sides would only make it flatter. */
+  const held = (t: Triangle): boolean => { let far = -1, stays = false; for (const [a, b] of sides(t)) { const long = dist(at(a), at(b)); if (long > far) { far = long; stays = fixed.has(key(a, b)); } } return stays; };
   /** Longest side that may be cut, by length and then by its points, so that both its triangles agree. */
   const longest = (t: Triangle): { a: number; b: number; long: number; id: number } | undefined => {
     let best: { a: number; b: number; long: number; id: number } | undefined;
@@ -63,13 +71,46 @@ export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: numb
     }
     return [(ua + ub) / 2, (va + vb) / 2];
   };
+  /** The surface halfway along an edge. Where addresses bunch up, halfway between two of them can lie well beside the edge; then it is looked for from there. */
+  const middleOf = (a: number, b: number): { u: number; v: number; s: SurfacePoint } => {
+    const { id } = charts[chart[a]], aim = mixed3(at(a), at(b)), long = dist(at(a), at(b));
+    let [u, v] = halfway(a, b), s = carrier.evaluate(id, u, v);
+    if (straight(a, b)) return { u, v, s };
+    for (let i = 0; i < 8; i++) {
+      const off = sub(aim, s.point), x = dot(off, s.du), y = dot(off, s.dv), E = dot(s.du, s.du), F = dot(s.du, s.dv), G = dot(s.dv, s.dv), det = E * G - F * F;
+      const p = (G * x - F * y) / det, q = (E * y - F * x) / det;
+      // How far beside it lies, along the surface.
+      if (!(det > 0) || !(Math.hypot(...s.du.map((d, k) => d * p + s.dv[k] * q)) > BESIDE * long)) break;
+      const [nu, nv] = [u + p, v + q];
+      if (!(nu > 0 && nu < 1 && nv > 0 && nv < 1)) break;
+      const next = carrier.evaluate(id, nu, nv);
+      if (!(dist(next.point, aim) < dist(s.point, aim))) break;
+      [u, v, s] = [nu, nv, next];
+    }
+    return { u, v, s };
+  };
+  /** The same where an edge cuts off a corner of the chart: the point lies on one of the two borders that meet there. */
+  const roundCorner = (a: number, b: number, target: Vec3): { u: number; v: number; s: SurfacePoint } | undefined => {
+    const { id, periodic } = charts[chart[a]], p = [uv[2 * a], uv[2 * a + 1]], q = [uv[2 * b], uv[2 * b + 1]], border = (x: number): boolean => x === 0 || x === 1;
+    if (periodic[0] || periodic[1]) return undefined;
+    for (const [d, end, start] of [[0, p, q], [0, q, p], [1, p, q], [1, q, p]] as const) {
+      // Along the border on which coordinate d stays as it is at `end`, from there to the corner under `start`.
+      if (!border(end[d]) || !border(start[1 - d])) continue;
+      const place = (t: number): SurfacePoint & { u: number; v: number } => { const x = end[1 - d] + t * (start[1 - d] - end[1 - d]), [u, v] = d ? [x, end[1]] : [end[0], x]; return { ...carrier.evaluate(id, u, v), u, v }; };
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 90; i++) { const x = lo + (hi - lo) * 0.382, y = lo + (hi - lo) * 0.618; if (dist(place(x).point, target) <= dist(place(y).point, target)) hi = y; else lo = x; }
+      const s = place((lo + hi) / 2);
+      if (dist(s.point, target) <= SAME) return { u: s.u, v: s.v, s };
+    }
+    return undefined;
+  };
   /** The address on another border of a point that was cut in on this one, if the two borders run along each other. */
   const match = (a: number, b: number, target: Vec3): { u: number; v: number; s: SurfacePoint } | undefined => {
     const { id } = charts[chart[a]];
     let [u, v] = halfway(a, b), s = carrier.evaluate(id, u, v);
     if (dist(s.point, target) <= SAME) return { u, v, s };
     const [du, dv] = [uv[2 * b] - uv[2 * a], uv[2 * b + 1] - uv[2 * a + 1]];
-    if (du && dv) return undefined;
+    if (du && dv) return roundCorner(a, b, target);
     let t = 0.5;
     for (let i = 0; i < 30; i++) {
       const way = s.du.map((x, d) => x * du + s.dv[d] * dv) as unknown as Vec3, k = dot(way, way);
@@ -82,7 +123,7 @@ export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: numb
   };
 
   for (let pass = 0; pass < PASSES; pass++) {
-    const wants = own.filter((t) => { if (settled.has(t)) return false; const l = longest(t); if (l && !enough(t, l.long)) return true; settled.add(t); return false; });
+    const wants = own.filter((t) => { if (settled.has(t)) return false; const l = longest(t); if (l && !held(t) && !enough(t, l.long)) return true; settled.add(t); return false; });
     if (!wants.length) break;
     let cut = new Set<number>(), middles: { point: number; at: Vec3; made: Map<string, number> } | undefined, made = new Map<number, NonNullable<typeof middles>>();
     // Cutting a border may turn out to be impossible. Then it stays, and what was to be cut is worked out again.
@@ -92,13 +133,14 @@ export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: numb
       made = new Map();
       const mark = { v: point.length, p: points };
       let bad: number | undefined;
-      find: for (const t of own) for (const [a, b] of sides(t)) {
+      // A side that cuts off a corner of its chart comes after the border it lies along, which says where the point is.
+      const all = own.flatMap((t) => sides(t).filter(([a, b]) => cut.has(key(a, b))));
+      for (const [a, b] of [...all.filter(([a, b]) => straight(a, b)), ...all.filter(([a, b]) => !straight(a, b))]) {
         const id = key(a, b);
-        if (!cut.has(id)) continue;
         const pair = a < b ? `${a} ${b}` : `${b} ${a}`, cutAt = made.get(id);
         if (cutAt?.made.has(pair)) continue;
-        const [i, j] = a < b ? [a, b] : [b, a], got = cutAt ? match(i, j, cutAt.at) : (() => { const [u, v] = halfway(i, j); return { u, v, s: carrier.evaluate(charts[chart[i]].id, u, v) }; })();
-        if (!got) { bad = id; break find; }
+        const [i, j] = a < b ? [a, b] : [b, a], got = cutAt ? match(i, j, cutAt.at) : middleOf(i, j);
+        if (!got) { bad = id; break; }
         const spot = cutAt ?? { point: points++, at: got.s.point, made: new Map<string, number>() };
         spot.made.set(pair, point.length);
         positions.push(...spot.at); normals.push(...got.s.normal); uv.push(got.u, got.v); chart.push(chart[i]); point.push(spot.point); bend.push(Math.max(0, got.s.curvature[0], got.s.curvature[1]));

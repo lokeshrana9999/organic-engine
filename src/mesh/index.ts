@@ -1,5 +1,5 @@
 export { assemble, type MeshResult } from './assemble.ts';
 export { refine, type Wanted } from './refine.ts';
-export { applyRelief, buried, lostBetween, sunkThrough } from './relief.ts';
+export { applyRelief, lostAtJoins, lostBetween, sunkThrough } from './relief.ts';
 export { repose } from './pose.ts';
 export { surfaceLookup } from './lookup.ts';
