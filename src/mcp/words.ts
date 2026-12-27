@@ -137,7 +137,7 @@ const CHECKS = {
   verdicts: { valid: 'every check passed', invalid: 'a check failed', unresolved: 'a check could not decide; this never counts as valid', unchecked: 'not looked at yet: use validate' },
   checks: {
     topology: 'closed, consistent surfaces', 'self-crossing': 'no part runs through itself', fold: 'no turned-over triangles, no relief taller than its bend allows',
-    penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
+    penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
     interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
