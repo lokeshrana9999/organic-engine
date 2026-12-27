@@ -61,5 +61,6 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P25 | Tubes | `follow` at the start does nothing without `to`, and nothing says so | Only write it with `to` |
 | P26 | Effects | On a parent, a soft edge at the least allowed width of 0.001 is refused, because it is counted over the whole length with the hidden start | Use 0.002 or more |
 | P27 | Presets | A very small leaf on a very thick parent could come to numbers past the ranges of a `sheet` when it is written as one. None was found in 76 tries | Shorten the hidden start, or widen the ranges |
+| P28 | Sheets | Widths that stay large close to an end (such as 44 mm at 0.95 of the length) make the outline swing in and out between the stations before it. The widths asked for are met at the stations. The checker calls it valid, as nothing folds | Put the last width nearer 0.9, or give the end's roundness. Better: another curve through the widths, which would change old meshes |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
