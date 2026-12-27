@@ -1,0 +1,1 @@
+{"format":1,"kind":"plant","seed":1,"look":0.5,"detail":{},"finished":false,"parts":{"stem":{"type":"stem","length":120,"radius":[[0,4],[1,2.5]],"bend":25,"sway":15,"wander":0.02,"oval":1.4,"joints":[{"at":0.6,"bend":20,"soft":0.3}],"relief":[{"pattern":"rings","height":0.2,"count":9}]}},"contacts":[]}

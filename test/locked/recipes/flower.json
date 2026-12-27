@@ -1,0 +1,1 @@
+{"format":1,"kind":"plant","seed":1,"look":0.5,"detail":{},"finished":false,"parts":{"stem":{"type":"stem","length":60,"radius":2.5},"flower":{"type":"flower","on":{"part":"stem","at":1},"size":30,"opening":0.6,"veins":0.2}},"contacts":[]}
