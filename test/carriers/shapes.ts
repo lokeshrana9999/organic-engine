@@ -63,6 +63,19 @@ export const GENERAL: Record<string, () => Carrier> = {
     slant: { left: [[0.06, 8], [0.15, 17], [0.4, 9], [0.7, 0], [0.9, 0]], right: [[0.06, 7], [0.15, 14], [0.4, 7], [0.7, 0], [0.9, 0]] },
     thickness: 0.4, base: FLAT, bend: [[0, 60], [0.5, 20], [1, 90]], effects: [{ name: 'dish', do: 'cup', amount: 25 }, { name: 'rim', do: 'curl', amount: 30 }],
   })),
+  'horn': () => built(makeTube({ part: 'horn', line: { position: [0, 0, 0], direction: [0, 0, 1], length: 100 }, facing: [1, 0, 0], radius: [[0, 9], [1, 2]], effects: [{ name: 'hook', do: 'bend', amount: 200, profile: [[0, 0], [1, 1]] }, { name: 'aside', do: 'sway', amount: 40 }] })),
+  'route bent further and twisted': () => built(makeTube({
+    part: 'mixed', points: [[0, 0, 0], [30, 5, 5], [55, 30, 0], [60, 60, 25]], up: [0, 0, 1], radius: [[0, 5], [1, 4]], oval: [[0, 1], [0.5, 0.5], [1, 1.3]], wander: { by: 1.5, spacing: 30, seed: 4 },
+    effects: [{ name: 'knee', do: 'bend', amount: 70, where: { along: [0.4, 0.6] } }, { name: 'spin', do: 'twist', amount: 120, where: { along: [0.2, 0.9] } }],
+  })),
+  'pipe flattened in its bend': () => built(makeTube({
+    part: 'pipe', ends: { from: { position: [0, 0, 0], direction: [0, 0, 1] }, to: { position: [60, 0, 60], direction: [1, 0, 0] }, length: 112 }, facing: [1, 0, 0],
+    radius: 6, section: 'rounded', oval: [[0, 1], [0.3, 1], [0.5, 2], [0.7, 1], [1, 1]], keep: 'outline',
+  })),
+  'square bar, bulged and twisted': () => built(makeTube({
+    part: 'bar', points: [[0, 0, 0], [0, 5, 40], [10, 0, 80]], up: [1, 0, 0], radius: [[0, 7], [1, 5]], section: 'rounded', oval: [[0, 1], [1, 1.6]], roundness: [[0, 1], [0.3, 0.25], [1, 0.5]],
+    bulge: { front: [[0, 0], [0.5, 0.5], [1, 0]], left: 0.2 }, twist: [[0, 0], [1, 90]], keep: 'area',
+  })),
 };
 
 export const corner = (m: Mesh, i: number): Vec3 => [m.positions[3 * i], m.positions[3 * i + 1], m.positions[3 * i + 2]];

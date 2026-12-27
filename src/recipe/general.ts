@@ -1,10 +1,10 @@
 // The general parts of a recipe. The named kinds of part are settings that fill these in.
 import type { Vec3 } from '../contract/types.ts';
-import { makeSheet, type Effect, type Made, type SheetSpec } from '../carriers/index.ts';
-import { DEG, combine, cross, mad } from '../math/vec.ts';
+import { makeSheet, makeTube, type Effect, type Made, type Profile, type SheetSpec } from '../carriers/index.ts';
+import { DEG, combine, cross, mad, reject, sub, unit } from '../math/vec.ts';
 import { effectsOf } from './effects.ts';
 import { heading, type Frame } from './place.ts';
-import type { Filled } from './types.ts';
+import { LENGTH, type Filled } from './types.ts';
 
 /** A shape that fills in a part, with what its joint needs to know. */
 export interface Filling { made: Made; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number }
@@ -42,7 +42,7 @@ const isList = (x: unknown): x is Stations => Array.isArray(x);
  * parent. That piece runs straight, so every turn comes out in the part that shows and adds up to what was asked for.
  */
 export function shown(length: number, under: number) {
-  const whole = length + under, from = under / whole, share = length / whole, at = (x: number): number => from + x * share;
+  const whole = length + under, from = under / whole, share = length / whole, at = (x: number): number => (x === 1 ? 1 : from + x * share);
   if (!under) return { rows: (r: Stations): Stations => r, turn: (r: number | Stations): number | Stations => r, level: (r: number | Stations): number | Stations => r, effects: (e: readonly Effect[]): readonly Effect[] => e };
   const rows = (r: Stations): Stations => r.map(([x, y]) => [at(x), y]);
   return {
@@ -58,6 +58,37 @@ export function shown(length: number, under: number) {
       ...e, where: { ...e.where, along: (e.where?.along ?? [0, 1]).map(at), ...(e.where?.soft === undefined ? {} : { soft: e.where.soft * share }) },
       ...(e.profile ? { profile: [[0, e.profile[0][1]], ...rows(e.profile)] as Stations } : {}),
     })),
+  };
+}
+
+/** The way a bend above 0 goes for a line that sets off in a direction: towards the way the parent grows, or, straight on along it, away from `out`. */
+export function uphill(f: Frame, ahead: Vec3): Vec3 {
+  const way = reject(f.along, ahead);
+  return Math.hypot(...way) > 0.2 ? unit(way) : unit(reject(combine(-1, f.out, 0, f.along, 0, f.side), ahead));
+}
+
+export function tube(p: Filled, frame: Frame, seed: number): Filling {
+  const { name, on, base, f } = p, { position, direction, facing, under } = setting(p, frame);
+  // Places are written in the frame of the place it grows from, or without a parent in the axes of the world.
+  const place = (v: Vec3): Vec3 => (on ? mad(frame.origin, inFrame(frame, v), 1) : v), way = (v: Vec3): Vec3 => (on ? inFrame(frame, v) : v);
+  const points = f.points?.map(place) as Vec3[] | undefined, straight = !points && !f.to, by = shown(f.length ?? LENGTH, straight ? under : 0), level = by.level as (x: Profile) => Profile;
+  let front: Vec3 = facing;
+  if (points && !given((base as { facing?: Vec3 } | undefined)?.facing) && Math.hypot(...sub(points[1], points[0])) > 0) {
+    const ahead = unit(sub(points[1], points[0])), above = uphill(frame, ahead);
+    front = combine(Math.cos(f.roll * DEG), above, Math.sin(f.roll * DEG), cross(ahead, above), 0, ahead);
+  }
+  const route = points ? { points, ...(f.length === undefined ? {} : { line: { position, direction, length: f.length } }) }
+    : f.to ? { ends: { from: { position, direction, follow: f.follow }, to: { position: place(f.to.position), direction: way(f.to.direction), follow: f.to.follow }, ...(f.length === undefined ? {} : { length: f.length }) } }
+      : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
+  const rounded = f.section === 'rounded', { bulge } = f;
+  return {
+    bare: 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
+    made: makeTube({
+      part: name, ...route, ...(f.wander?.by ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
+      facing: front, up: given(f.seam) ? way(f.seam) : front, radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), effects: by.effects(effectsOf(f.effects)), section: f.section,
+      // Left at what they are by default, these ask for nothing, so they are in nobody's way on an oval.
+      ...(rounded || f.roundness !== 1 ? { roundness: level(f.roundness) } : {}), ...(bulge ? { bulge: Object.fromEntries(Object.entries(bulge).map(([k, v]) => [k, level(v as Profile)])) } : {}), ...(f.keep === 'none' ? {} : { keep: f.keep }),
+    }),
   };
 }
 

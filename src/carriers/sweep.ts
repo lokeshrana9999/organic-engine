@@ -1,4 +1,4 @@
-// The closed surface swept by an oval along a route. Tubes and bulk bodies are both this shape;
+// The closed surface swept by a section, an oval or a free closed curve, along a route. Tubes and bulk bodies are both this shape;
 // they differ only in their outline: how station and size run from one pole to the other.
 //
 //   P(phi, w) = C(s) + f * Q,   Q = a cos(phi) A + b sin(phi) B
@@ -9,7 +9,7 @@
 // stay exact right up to and at the pole.
 import type { Compiled } from '../compiled/index.ts';
 import type { FineZone, Carrier, CarrierKind, Chart, Issue, Mesh, RestShape, SurfacePoint, Vec3 } from '../contract/types.ts';
-import type { Route } from '../math/curve.ts';
+import type { Path } from '../math/path.ts';
 import type { Jet } from '../math/interpolate.ts';
 import { between, falloff } from '../math/interpolate.ts';
 import { principal } from '../math/curvature.ts';
@@ -18,6 +18,8 @@ import { add, angle, combine, cross, dist, dot, len, mad, mul, unit } from '../m
 import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
+import { blame, type Share } from './effects.ts';
+import { POINTS, curveAt, type Controls } from './section.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Hold } from './input.ts';
 
 /** The oval at a station: half-axes along A and B, and the roll in radians. */
@@ -26,6 +28,8 @@ export interface Section {
   b: Jet;
   roll: Jet;
 }
+/** Any closed curve at a station: controls in mm along A and B with their derivatives by station. On a cap it turns into an oval towards the pole. */
+export interface FreeSection { controls: Controls; roll: Jet }
 
 /** Outline by v: station s and scale f with two derivatives, and ds/f, which stays finite at a pole. */
 export interface Outline {
@@ -34,19 +38,25 @@ export interface Outline {
   ratio: number;
   /** True on an end cap: the section stays what it is at the body's end, whatever s rounds to. */
   capped?: boolean;
+  /** By v, how much of a free section is left on a cap: 1 where the cap starts, 0 at the pole. */
+  share?: Jet;
 }
 
 export interface SweepShape {
   part: string;
   kind: CarrierKind;
-  route: Route;
-  section(s: number, capped: boolean): Section;
+  route: Path;
+  section(s: number, capped: boolean): Section | FreeSection;
   outline(v: number): Outline;
   /** v values where a mesh line must lie: both poles and any change of outline. */
   breaks: readonly number[];
   /** v values close enough together that neither a bend of the route nor a change of section hides between two. */
   stations: readonly number[];
   hold?: Hold;
+  /** What each effect adds to how far the middle line bends towards a direction at a station, 1/mm. */
+  shares?(s: number, towards: Vec3): Share[];
+  /** How much closer than evenly mesh lines around must lie for a free section. */
+  crowding?: number;
   /** The same surface in the compiled library, which is faster. */
   compiled?: Compiled;
 }
@@ -59,6 +69,16 @@ const PROBES = 8;
 const STEEP = 0.6;
 const SPLITS = 10;
 const TAU = 2 * Math.PI;
+
+const ZERO: Jet = [0, 0, 0], ONE: Jet = [1, 0, 0];
+/** A free section by v instead of by station, and the oval of the same extents that a cap ends in. */
+function freeRing([c, c1, c2]: Controls, s: Jet, share: Jet = ONE) {
+  const [front, left, back, right] = [0, 0.25, 0.5, 0.75].map((u) => curveAt(c, u)[0]);
+  return {
+    c: [c, c1.map((x) => x * s[1]), c2.map((x, i) => x * s[1] * s[1] + c1[i] * s[2])] as const, w: share,
+    half: [(front[0] - back[0]) / 2, (left[1] - right[1]) / 2] as const,
+  };
+}
 
 type Ring = ReturnType<SweepCarrier['ringAt']>;
 const RINGS = 512;
@@ -108,7 +128,7 @@ export class SweepCarrier implements Carrier {
   /** @internal */
   ringAt(v: number) {
     const { route, section, outline } = this.shape;
-    const { s, f, ratio, capped = false } = outline(v), at = route.at(s[0]), { a, b, roll } = section(s[0], capped);
+    const { s, f, ratio, capped = false, share } = outline(v), at = route.at(s[0]), found = section(s[0], capped), { roll } = found;
     const T = at.tangent, K = at.bend, J = at.bendRate;
 
     // The rolled frame and its first two derivatives by station.
@@ -118,7 +138,8 @@ export class SweepCarrier implements Carrier {
     const A1 = combine(roll[1], B, -ak, T, 0, K), B1 = combine(-roll[1], A, -bk, T, 0, K);
     const A2 = mad(combine(roll[2], B, -roll[1] * roll[1], A, -ak, K), T, -2 * roll[1] * bk - dot(A, J));
     const B2 = mad(combine(-roll[2], A, -roll[1] * roll[1], B, -bk, K), T, 2 * roll[1] * ak - dot(B, J));
-    return { s, f, ratio, at, a, b, T, K, A, B, A1, B1, A2, B2 };
+    const { a, b } = 'a' in found ? found : { a: ZERO, b: ZERO }, free = 'a' in found ? undefined : freeRing(found.controls, s, share);
+    return { s, f, ratio, at, a, b, free, T, K, A, B, A1, B1, A2, B2 };
   }
 
   private evaluateAt(u: number, v: number): SurfacePoint {
@@ -129,6 +150,7 @@ export class SweepCarrier implements Carrier {
       if (this.rings.size >= RINGS) this.rings.clear();
       this.rings.set(v, shared);
     }
+    if (shared.free) return this.freeAt(shared, shared.free, u);
     const { s, f, ratio, at, a, b, T, K, A, B, A1, B1, A2, B2 } = shared;
     // u = 1 is u = 0: taking the same phase makes the seam exact, not just close.
     const phi = TAU * (u === 1 ? 0 : u), c = Math.cos(phi), n = Math.sin(phi);
@@ -153,6 +175,27 @@ export class SweepCarrier implements Carrier {
     return { point, normal, du: mul(Qu, TAU * f[0]), dv, curvature: principal(Qu, dv, ring, mixed, dot(bendAlong, normal)) };
   }
 
+  /** The same for a free section. Its place around is u itself, and W is the section's point as seen from the middle line. */
+  private freeAt({ s, f, ratio, at, T, K, A, B, A1, B1, A2, B2 }: Ring, free: NonNullable<Ring['free']>, u: number): SurfacePoint {
+    const { c, w, half } = free, e = TAU * (u === 1 ? 0 : u), oval = [half[0] * Math.cos(e), half[1] * Math.sin(e)], ovalU = [-TAU * half[0] * Math.sin(e), TAU * half[1] * Math.cos(e)];
+    const [C, Cu, Cuu] = curveAt(c[0], u), [D, Du] = curveAt(c[1], u), [E] = curveAt(c[2], u);
+    // Section and oval mixed, with derivatives by u and v.
+    const X = [0, 1].map((i) => {
+      const d = C[i] - oval[i], du = Cu[i] - ovalU[i];
+      return { at: w[0] * d + oval[i], u: w[0] * du + ovalU[i], v: w[0] * D[i] + w[1] * d, uv: w[0] * Du[i] + w[1] * du, vv: w[0] * E[i] + 2 * w[1] * D[i] + w[2] * d, round: Cuu[i] + TAU * TAU * C[i] };
+    });
+    const [x, y] = X, turned = (p: number, q: number, r: number, t: number): Vec3 => add(combine(p, A, q, B, 0, T), combine(r * s[1], A1, t * s[1], B1, 0, T));
+    const W = combine(x.at, A, y.at, B, 0, T), Wu = combine(x.u, A, y.u, B, 0, T), Wv = turned(x.v, y.v, x.at, y.at), Wuv = turned(x.uv, y.uv, x.u, y.u);
+    const Wvv = add(turned(x.vv, y.vv, 2 * x.v, 2 * y.v), add(combine(x.at * s[1] * s[1], A2, y.at * s[1] * s[1], B2, 0, T), combine(x.at * s[2], A1, y.at * s[2], B1, 0, T)));
+    const point = mad(at.point, W, f[0]), dv = add(combine(s[1], T, f[1], W, 0, T), mul(Wv, f[0])), normal = unit(cross(Wu, dv));
+    // Second form on the basis (dW/du, dP/dv). The oval's share of d2W/du2 is -W times a number; what is left of the section has
+    // died out faster than f where both vanish, at a pole.
+    const out = f[0] < 0.5 && f[1] !== 0 ? -(ratio * dot(T, normal) + dot(Wv, normal)) / f[1] : dot(W, normal) / f[0];
+    const ring = -TAU * TAU * out + (f[0] > 0 ? (w[0] / f[0]) * dot(combine(x.round, A, y.round, B, 0, T), normal) : 0);
+    const bendAlong = add(combine(s[1] * s[1], K, s[2], T, f[2], W), combine(2 * f[1], Wv, f[0], Wvv, 0, T));
+    return { point, normal, du: mul(Wu, f[0]), dv, curvature: principal(Wu, dv, ring, dot(Wuv, normal), dot(bendAlong, normal)) };
+  }
+
   /** Length once around at v. The trapezoid rule converges very fast on a closed smooth ring. */
   private girth(v: number): number {
     let sum = 0;
@@ -163,13 +206,15 @@ export class SweepCarrier implements Carrier {
   /** Places where the section is wider than the bend it sits in, so the surface would fold. */
   faults(): Issue[] {
     const { route, section, outline, stations } = this.shape;
-    let worst = 0, at: Vec3 = [0, 0, 0], station = 0;
+    let worst = 0, at: Vec3 = [0, 0, 0], station = 0, towards: Vec3 = [0, 0, 0];
     const fill = (v: number): number => {
       const { s, f, capped = false } = outline(v);
-      const p = route.at(s[0]), { a, b, roll } = section(s[0], capped), c = Math.cos(roll[0]), n = Math.sin(roll[0]);
-      const x = dot(p.side, p.bend), y = dot(p.other, p.bend);
-      const got = f[0] * Math.hypot(a[0] * (c * x + n * y), b[0] * (c * y - n * x));
-      if (got > worst) { worst = got; at = p.point; station = s[0]; }
+      const p = route.at(s[0]), found = section(s[0], capped), { roll } = found, c = Math.cos(roll[0]), n = Math.sin(roll[0]);
+      const x = dot(p.side, p.bend), y = dot(p.other, p.bend), bent = [c * x + n * y, c * y - n * x];
+      let got = 0;
+      if ('a' in found) got = f[0] * Math.hypot(found.a[0] * bent[0], found.b[0] * bent[1]);
+      else for (let j = 0; j < POINTS; j++) { const [q] = curveAt(found.controls[0], j / POINTS); got = Math.max(got, f[0] * (q[0] * bent[0] + q[1] * bent[1])); }
+      if (got > worst) { worst = got; at = p.point; station = s[0]; towards = p.bend; }
       return got;
     };
     const seen = stations.map(fill);
@@ -184,11 +229,11 @@ export class SweepCarrier implements Carrier {
       }
     }
     if (worst <= BEND_FILL) return [];
-    return [{
+    return [blame({
       code: 'bend-too-tight', parts: [this.part], at, observed: worst, limit: BEND_FILL, unit: 'ratio',
       message: `'${this.part}' bends too tightly for its thickness ${station.toFixed(2)} mm along: it fills ${worst.toFixed(2)} of the bend radius.`,
       hint: 'Make it thinner there, or spread the bend over more length.',
-    }];
+    }, this.shape.shares?.(station, unit(towards)) ?? [])];
   }
 
   tessellate(edge: number, fine: readonly FineZone[] = []): Mesh {
@@ -242,7 +287,8 @@ export class SweepCarrier implements Carrier {
     if (careful) rows = this.split(rows);
     // Steps of four sides: neighbouring rings then mostly match, which keeps the strips regular.
     const least = (v: number): number => (near ? Math.min(...Array.from({ length: PROBES }, (_, i) => wanted(this.evaluateAt(i / PROBES, v).point))) : edge);
-    const sides = rows.map((v) => 4 * Math.max(Math.ceil(TAU / maxTurn / 4 - 1e-6), Math.ceil(this.girth(v) / least(v) / 4 - 1e-6)));
+    const crowded = this.shape.crowding ?? 1;
+    const sides = rows.map((v) => 4 * Math.max(Math.ceil((crowded * TAU) / maxTurn / 4 - 1e-6), Math.ceil((crowded * this.girth(v)) / least(v) / 4 - 1e-6)));
     const last = rows.length - 1, out = new PartBuilder(this.part, this.kind, this.charts);
 
     // A pole is one point, but it gets one vertex per triangle around it, each with the u of its

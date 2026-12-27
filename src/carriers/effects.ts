@@ -111,13 +111,16 @@ const rising = (x: readonly number[]): number[] => [...new Set(x)].sort((a, b) =
 
 /**
  * All turning of one kind together: what the shape has of its own, in degrees per whole length or at a place, and the effects of
- * that kind. With no effects the shape's own list comes back untouched.
+ * that kind. With no effects the shape's own list comes back untouched. `ends` calms what the effects add near the ends of the shape;
+ * a turn along the length still comes to its amount.
  */
-export function turningOf(part: string, way: Turn, own: Row, effects: readonly Effect[], side?: 'left' | 'right'): Turning {
+export function turningOf(part: string, way: Turn, own: Row, effects: readonly Effect[], side?: 'left' | 'right', ends?: { at: Fn; stations: readonly number[] }): Turning {
   const mine = effects.filter((e) => e.do === way && e.amount !== 0 && !(side && e.where?.side && e.where.side !== side)), first = steady(own.x, own.y);
   if (!mine.length) return { at: first, stations: own.x, row: own, parts: [], own: first };
   const all = mine.map((e) => {
-    const { at, stations, row } = spread(part, e);
+    const plain = spread(part, e), { at, stations, row } = ends
+      ? { at: (t: number): Jet => { const [a, a1, a2] = plain.at(t), [b, b1, b2] = ends.at(t); return [a * b, a1 * b + a * b1, a2 * b + 2 * a1 * b1 + a * b2]; }, stations: rising([0, 1, ...plain.stations, ...ends.stations]), row: undefined }
+      : plain;
     let k = e.amount;
     if (LINE_WAYS.includes(way) && !row) {
       let total = 0;

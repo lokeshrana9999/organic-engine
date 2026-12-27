@@ -7,7 +7,7 @@ import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
 import { defaultRequest, makeBud, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { answered } from './answers.ts';
 import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
-import { rootOf, sheet } from './general.ts';
+import { rootOf, sheet, tube } from './general.ts';
 import { draw, veinField } from './relief.ts';
 import type { Filled, FilledRecipe } from './types.ts';
 
@@ -57,6 +57,7 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe)
     : { issues: made.issues.map((i) => ({ ...i, hint: (p.type === 'leaf' && LEAF_HINTS[i.code]) || i.hint })) });
   switch (p.type) {
     case 'sheet': { const { made, root, bare } = sheet(p, frame); return plain(made, root, bare); }
+    case 'tube': { const { made, root } = tube(p, frame, recipe.seed); return plain(made, root); }
     case 'stem': return plain(stem(p, frame, recipe), Array.isArray(p.f.radius) ? p.f.radius[0][1] : p.f.radius);
     case 'body': return plain(body(p, frame), Math.min(p.f.sections[0].width, p.f.sections[0].height) / 2);
     case 'leaf': { const { made, stalk, root } = leaf(p, frame, recipe); return plain(made, root, stalk); }
