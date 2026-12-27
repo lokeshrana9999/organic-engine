@@ -21,6 +21,7 @@ The step of an issue is one more than the highest step among those it needs.
 | 2 | #50 | Compare sections and views side by side | E13, sections and cameras | #48 |
 | 2 | #33 | Clips that follow curves, checked as curves | E12, first part | #48 |
 | 2 | #37 | Passages with an inside of their own | E09, first half | #48 |
+| 2 | #78 | Answers that mislead: measurements, notes and refusals that are wrong today | E13, found in #47 | #48 |
 | 3 | #51 | Patches and tubes that close on themselves and branch | E01, second part | #32 |
 | 3 | #52 | Folds with thickness: a rolled hem, a ribbon and a double return | E02, second half | #49, #32, #37 |
 | 3 | #53 | A mesh that is finer only where the shape needs it | E08 | #49 |
@@ -39,17 +40,17 @@ The step of an issue is one more than the highest step among those it needs.
 | 5 | #36 | Two soft parts that push each other | E07, second part | #35, #51 |
 | 5 | #63 | More brushes, symmetry and strokes across seams | E10, second half | #38, #51 |
 | 5 | #64 | Irregular surface detail that respects contact | E11 | #54, #35 |
-| 5 | #65 | Object A, part 1: a pouch with short flaps that closes and seals | Object A | #59, #53, #61, #60, #39 |
+| 5 | #65 | Object A, part 1: a pouch with short flaps that closes and seals | Object A | #59, #53, #61, #60, #39, #78 |
 | 6 | #66 | Finding a route: other ways round, locks, and proof that there is none | E06, second part | #62 |
 | 6 | #67 | Letting go: recovery, damping and pressure that can be trusted | E07, third part | #36, #60 |
-| 6 | #68 | Object D: a duct with varying sections | Object D | #37, #53, #64, #61, #60, #50, #39 |
-| 6 | #69 | Object F: a sculpted folding fabric | Object F | #53, #61, #63, #64, #60, #39 |
+| 6 | #68 | Object D: a duct with varying sections | Object D | #37, #53, #64, #61, #60, #50, #39, #78 |
+| 6 | #69 | Object F: a sculpted folding fabric | Object F | #53, #61, #63, #64, #60, #39, #78 |
 | 7 | #70 | Flaps that tuck in, wrap round and find their way there | E06, third part | #66, #61 |
 | 7 | #71 | Soft walls: sheets, bands and hollow parts that give way | E07, for thin parts | #67, #34, #52 |
-| 7 | #72 | Object C: a soft gasket between curved seats | Object C | #53, #67, #64, #61, #39 |
+| 7 | #72 | Object C: a soft gasket between curved seats | Object C | #53, #67, #64, #61, #39, #78 |
 | 8 | #73 | Object A, part 2: long flaps, a locked route, storage and repeated closing | Object A | #65, #70, #71 |
-| 8 | #74 | Object B: flexible bellows | Object B | #53, #71, #61, #39 |
-| 8 | #75 | Object E: a flower bud in layers | Object E | #53, #70, #71, #64, #39 |
+| 8 | #74 | Object B: flexible bellows | Object B | #53, #71, #61, #39, #78 |
+| 8 | #75 | Object E: a flower bud in layers | Object E | #53, #70, #71, #64, #39, #78 |
 | 9 | #40 | The whole: all six objects again from blank projects, with export and review | Sequence 7, E14 | #73, #74, #72, #68, #75, #69, #58, #56 |
 
 Where the objects become possible:
@@ -62,6 +63,15 @@ Where the objects become possible:
 - After step 9: All six again from blank projects.
 
 Everything in one step can run side by side, and an issue may start as soon as those it needs are merged, whatever the rest of its step does. Pull requests are merged one at a time, each brought up to the latest `main` first, because many touch `src/recipe/types.ts` and `src/contract/types.ts`. On the owner's PC all of them together use at most 4 cores. The longest chain is #48, then #49, then #55, then #34, then #62, then #66, then #70, then #73, then #40.
+
+## what the first trial changed
+
+[15-first-trial.md](15-first-trial.md) holds the trial of all six objects with the engine as it was (#47). The order stands, with one issue more, and these corrections:
+
+- **#78 is new**, in step 2. Some answers of today's tools are wrong, and the objects are judged by them, so every object needs it.
+- **#59** also grows a sheet along a curve, because a straight root can't close a mouth with rounded corners. #65 builds its flaps that way.
+- **#57** must certify a flap that unrolls. No clip of a joined flap passed.
+- **#50** also measures at a moment of a clip. **#31** measures between two places and lets `close` stop short of contact. **#37** keeps its least wall after relief. **#71** names the pleat that doesn't fit.
 
 ## where the order differs from the document
 

@@ -35,9 +35,15 @@ General code names no object: see the shared rules in any of the issues.
 
 ## surfaces and contact: the third plan
 
-The lean part (issues 28, 29, 13 and 30, `research/12-surfaces-and-contact-build.md`) is built and merged.
+`research/12-surfaces-and-contact-build.md` says what is built. Its four issues, labelled `lean`, are merged.
 
-Next is everything in the owner's document `research/13-reusable-surface-capabilities.md`: 14 packages and six objects. `research/14-surface-capabilities-build.md` gives the issues, their order, the corrections and the shared rules; issue 46 is the tracking issue. The owner approved the order on 2026-12-27; the work goes step by step. Only issue 76, outside the order, stays `on hold`.
+## all surface capabilities: the fourth plan
+
+`research/14-surface-capabilities-build.md` gives the order in nine steps and the rules; issue 46 is ticked off as the work goes. The owner approved it on 2026-12-27. Step 1 is done:
+
+- `research/15-first-trial.md`: what the engine could and couldn't do for the six objects before anything new was built. `tools/replay.ts` sends the operations in `demos/first-trial/` again.
+- `test/kit/` (read its README): fixtures, planted damage, sweeps, the record of a run, and recipes that go wrong today. Every later test uses it.
+- `src/check/version.ts`: the version of the checker, for issue 39.
 
 ## open work
 

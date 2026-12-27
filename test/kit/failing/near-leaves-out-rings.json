@@ -1,0 +1,8 @@
+{
+ "what": "Sheets of one packed-rings part lie less than 1 mm apart, and near does not list them.",
+ "issue": 78,
+ "wanted": "Every pair of sheets, as the help of measure says.",
+ "ops": [{ "op": "add", "part": "r", "spec": { "type": "packed-rings", "opening": 0, "rings": [{ "count": 5, "length": 30, "width": [[0.1, 8], [0.5, 18], [0.9, 4]] }] } }],
+ "ask": [{ "ask": "near", "within": 1 }, { "ask": "distance", "a": "r/R0P0", "b": "r/R0P1" }],
+ "today": {"outcome":"pass","codes":[],"answers":[{"pairs":[]},{"mm":0.0489,"from":[-3.91,-3.34,1.47],"to":[-3.87,-3.32,1.5],"joined":false}]}
+}
