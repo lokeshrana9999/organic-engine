@@ -3,8 +3,8 @@ import type { Carrier, DetailLayer, FineZone, Issue, Refusal, Vec3 } from '../co
 import { IssueError, makeBulk, type Change, type Made } from '../carriers/index.ts';
 import { DEG, combine, cross, dot, mad, sub } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
-import { carrierObstacle, makeLeaf, type CarrierObstacle } from '../solvers/leaf/index.ts';
-import { defaultRequest, makeBud, petalsAtRest, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
+import { carrierObstacle, makeStrip, type CarrierObstacle } from '../solvers/strip/index.ts';
+import { defaultRequest, makePacked, sheetsAtRest, type Packed, type PackedPose, type PackedRequest, type RingRequest } from '../solvers/packed/index.ts';
 import { answered } from './answers.ts';
 import { stretch } from '../fields/index.ts';
 import { displacesOf, movesOf, reliefsOf, withoutRelief } from './effects.ts';
@@ -138,7 +138,7 @@ function restingLeaf(p: Filled, frame: Frame, parent: Carrier, under: number): S
   // Its root line passes just above the surface, and it bends round from there.
   const top = mad(frame.origin, frame.out, frame.depth + 0.3 + f.thickness / 2 + room), position = mad(top, across, -f.approach);
   const tight = Math.min(f.width / 8, frame.girth / 4);
-  const got = makeLeaf({
+  const got = makeStrip({
     part: name, blade: { length: f.length, maxWidth: f.width, thickness: f.thickness, rootWidth: Math.max(1, 0.3 * f.width) }, base: { position, direction: across, facing: frame.out },
     controls: { cup: f.cup, tipBend: f.tipBend, looseTip: Math.min(30, 0.2 * f.length) }, route: { wrap: f.wrap },
   }, room ? withRoom(carrierObstacle(parent, { edge: tight }), room) : carrierObstacle(parent, { edge: tight }));
@@ -185,7 +185,7 @@ function flower({ name, f }: Filled, frame: Frame, { look, seed }: FilledRecipe)
   }
   const raise = reliefsOf(f.effects), unfit = fadeIssues(name, raise);
   if (unfit.length) return { issues: unfit };
-  if (raise.length) for (const flat of petalsAtRest(request)) {
+  if (raise.length) for (const flat of sheetsAtRest(request)) {
     // Described on the petal as large as it gets, so that mm in the recipe are mm. Its foot is held fast between its neighbours and stays bare.
     const rest = restScaled(flat, `${name}/${flat.part}`, scale), layer = layerOfEffects(rest, raise, { seed, networks: f.networks, off: [stretch(rest, [FOOT, 1], FOOT)] })!;
     inner.push({ ...layer, id: `${flat.part}:effects`, part: flat.part, wavelength: layer.wavelength / scale, bound: (r) => layer.bound(r) / scale, height: (chart, u, v) => { const { h, slope } = layer.height(chart, u, v); return { h: h / scale, slope: [slope[0] / scale, slope[1] / scale] }; } });
@@ -211,7 +211,7 @@ function flower({ name, f }: Filled, frame: Frame, { look, seed }: FilledRecipe)
  * least that lets it close. That amount belongs to the flower and not to the opening, or petals would jump
  * while it opens. A flower that cannot close even so is still built at the openings that work.
  */
-function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Bud; give: number; issues: Issue[] } | { carriers?: undefined; issues: Issue[] } {
+function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Packed; give: number; issues: Issue[] } | { carriers?: undefined; issues: Issue[] } {
   if (buds.closes === undefined) {
     const isPlace = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= GIVE.length;
     buds.closes = answered(['closing', buds.key], isPlace, () => leastGive(buds));
@@ -228,7 +228,7 @@ function closing(buds: Buds, opening: number): { carriers: Carrier[]; bud: Bud; 
   return { issues: issues!.map((i) => ({ ...i, hint: FLOWER_HINTS[i.code] ?? i.hint })) };
 }
 
-const poseOf = (buds: Buds, bud: Bud, opening: number): BudPose => buds.poses.get(`${numberOf(bud)} ${opening}`, () => bud.pose(opening));
+const poseOf = (buds: Buds, bud: Packed, opening: number): PackedPose => buds.poses.get(`${numberOf(bud)} ${opening}`, () => bud.pose(opening));
 
 /**
  * Place in GIVE of the least that lets the flower close, or its length when nothing does. More room helps, so what fails at one
@@ -246,12 +246,12 @@ function leastGive(buds: Buds): number {
 }
 
 /** The last few flowers without their opening: a clip or a slider asks for the same one many times. */
-interface Buds { key: string; tries: (() => Bud | Refusal)[]; poses: Shelf<BudPose>; closes?: number; /** By place in GIVE. */ seats: { found: ReturnType<typeof seatFor> }[] }
+interface Buds { key: string; tries: (() => Packed | Refusal)[]; poses: Shelf<PackedPose>; closes?: number; /** By place in GIVE. */ seats: { found: ReturnType<typeof seatFor> }[] }
 const budCache = new Map<string, Buds>(), BUDS = 8;
-function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailLayer[], relief: unknown): Buds {
+function budsOf({ opening: _, ...request }: PackedRequest, layers: readonly DetailLayer[], relief: unknown): Buds {
   const key = JSON.stringify([request, relief]), known = budCache.get(key);
   if (known) return known;
-  const made: Buds = { key, seats: [], poses: new Shelf(6), tries: GIVE.map((give) => { let bud: Bud | Refusal | undefined; return () => (bud ??= makeBud({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
+  const made: Buds = { key, seats: [], poses: new Shelf(6), tries: GIVE.map((give) => { let bud: Packed | Refusal | undefined; return () => (bud ??= makePacked({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
   budCache.set(key, made);
   if (budCache.size > BUDS) budCache.delete(budCache.keys().next().value!);
   return made;
@@ -261,7 +261,7 @@ function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailL
 const CROWDED = 'Use fewer or narrower petals in the ring named, make inner rings shorter, or open the flower more.';
 const FLOWER_HINTS: Record<string, string> = { 'too-thick-for-bend': CROWDED, 'tip-trapped': CROWDED, 'no-room': CROWDED, 'fit-not-converged': CROWDED, crossing: CROWDED, 'gap-too-small': 'Lower veins or the amounts of the relief effects, or use fewer petals.', 'relief-at-root': 'Lower veins or the amounts of the relief effects.' };
 
-function budRequest(f: Record<string, any>): BudRequest {
+function budRequest(f: Record<string, any>): PackedRequest {
   const base = defaultRequest(), given = f.rings as Record<string, number>[] | undefined;
   const outer = base.rings[0].petal.length, wanted = given ?? RINGS;
   const rings = wanted.map((w, i): RingRequest => {
@@ -280,7 +280,7 @@ function budRequest(f: Record<string, any>): BudRequest {
  * The rounded seat under the petals: as large as fits below their roots without touching. The bud solver
  * lets petals reach into its own seat, which the checker rightly calls a penetration.
  */
-function seatFor(request: BudRequest, key: string, petals: () => readonly Carrier[], raised: (c: Carrier, chart: string, u: number, v: number) => number): { carrier: Carrier; low: number } | undefined {
+function seatFor(request: PackedRequest, key: string, petals: () => readonly Carrier[], raised: (c: Carrier, chart: string, u: number, v: number) => number): { carrier: Carrier; low: number } | undefined {
   const { radiusX, height } = request.base;
   // It follows the undersides of the roots: a brim just below the outer ring, then in and up towards the inner ones.
   const low = 1.5 * height, up = 0.7 * height;

@@ -281,7 +281,7 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   // The checker will say what is wrong with it; that tells more than a refusal here would.
   if (first) return first;
   if (frame.from === 'face' && why.every((i) => i.code === 'no-room-for-blend')) {
-    if (more > 0) throw new Refused([{ code: 'crosses-again', message: `'${b.part}' leaves '${a.part}' and then runs into it again, so there is no room for the rounding between them.`, parts: names, at: place, hint: 'Turn it away from the sheet, or make it shorter.' }]);
+    if (more > 0) throw new Refused([{ code: 'crosses-again', message: `'${b.part}' comes out of '${a.part}' and then runs into it again, so there is no room for the rounding between them.`, parts: names, at: place, hint: 'Turn it away from the sheet, or make it shorter.' }]);
     if (Math.max(...reaches) > frame.girth) throw new Refused([beside(Math.max(...reaches))]);
   }
   throw new Refused(why);

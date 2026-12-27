@@ -24,7 +24,7 @@ test('general help names no objects', () => {
 });
 
 /** Files whose texts belong to a preset or its solver, or are examples. `body` in the checker is a closed surface. */
-const OWN = /solvers\/(leaf|bud)\/|recipe\/(presets|parts|types)\.ts$|mcp\/examples\.ts$|^check\//;
+const OWN = /recipe\/(presets|parts|types)\.ts$|mcp\/examples\.ts$|^check\//;
 test('general code says nothing about objects in its messages and hints', () => {
   const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|html)$/.test(p) ? [p] : []; }), found: string[] = [];
   for (const file of walk(src)) {
