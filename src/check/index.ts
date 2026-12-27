@@ -13,6 +13,7 @@ import { joinItem } from './join.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
 
+export { distanceBetween, type Apart } from './distance.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
 const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;

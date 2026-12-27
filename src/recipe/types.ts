@@ -26,6 +26,8 @@ export interface Recipe {
   parts: Record<string, PartSpec>;
   /** Pairs that may rest on each other beyond those the parts themselves imply. */
   contacts: ContactDeclaration[];
+  /** Pairs that have to stay at least this far apart. A wish of the design: it has no say in what is valid. */
+  distances?: { a: string; b: string; least: number }[];
   /** Controls published for the person (D34). They never change the design by themselves. */
   sliders?: SliderSpec[];
   /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
@@ -40,14 +42,14 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'packed-rings';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings';
 /** Length of a tube that is given none, mm. */
 export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
-export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'packed-rings'];
+export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 'packed-rings'];
 
 /** Kinds whose sheets lie against each other or against another part, which is worked out for them as they are. */
-export const PACKED: readonly PartType[] = ['flower', 'resting-leaf', 'packed-rings'];
+export const PACKED: readonly PartType[] = ['flower', 'resting-leaf', 'strip', 'packed-rings'];
 
 const n = (help: string, min: number, max: number, fallback: number | undefined, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field =>
   ({ is: 'number', help, min, max, ...(fallback === undefined ? {} : { fallback }), ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
@@ -95,6 +97,12 @@ const angle = n('Angle away from the direction the parent grows in. 0 goes on al
 
 const turning = (help: string, most: number, stations: string): Field => ({ is: 'profile', min: -most, max: most, unit: 'deg', fallback: 0, help: `${help} One number is ${stations}` });
 const TOTAL = 'the total turn, spread evenly; stations place it, in degrees per whole length.';
+
+/** The turns that a strip can be given by hand. */
+const turns = (when: string, cup: number): Fields => ({
+  rootBend: n(`Turn near the start, above 0 towards its front. ${when}`, -180, 180, 0, 'deg'), middleBend: n('The same in the middle.', -270, 270, 0, 'deg'), tipBend: n('The same over the loose tip.', -270, 270, 0, 'deg'), roll: n('Twist along the length.', -180, 180, 0, 'deg'),
+  cup: n('Sides turned towards the front.', -cup, cup, 0, 'deg'), curlLeft: n('Turn of the left edge by itself.', -150, 150, 0, 'deg'), curlRight: n('Turn of the right edge.', -150, 150, 0, 'deg'),
+});
 
 const KINDS: Record<PartType, { help: string; fields: Fields }> = {
   sheet: {
@@ -163,6 +171,23 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
+    },
+  },
+  strip: {
+    help: 'General strip that lies on another part and can wind round it, without growing into it: a strap, a bandage, a tendril, a label. It comes in from the side, rests wherever the part curves away from it, and goes on straight from there. A flat or hollow place cannot be rested on.',
+    fields: {
+      on: on('What it rests on, of any kind but `strip`. The strip first touches near this place. Required.'),
+      heading: n('Direction it runs in: 0 square to the length of the other part, 90 along it, in between it climbs. On a sheet it has to run the way the sheet is bent.', -180, 180, 0, 'deg'),
+      face: { is: 'choice', values: ['back', 'front'], fallback: 'back', help: 'The face that rests.' },
+      wrap: n('How far it goes round. Several turns need a heading that climbs by more than its width each time.', 0, 3600, 90, 'deg'),
+      length: n('Length, mm.', 1, 5000, 120, 'mm'), width: { is: 'stations', min: 0.05, max: 5000, unit: 'mm', help: 'Full width along the length. Before the first and after the last it stays the same, and both ends are cut straight. Two equal ones give parallel edges.' },
+      thickness: n('Thickness, mm.', 0.005, 200, 0.6, 'mm'), approach: free('Length before it touches, mm. Left out: up to a quarter of the length.', 0.05, 5000, 'mm'),
+      freeEnd: n('Least length that must be left over behind the contact, mm, besides `loose`.', 0, 5000, 0, 'mm'), loose: free('Length at the tip that stays off and that tipBend turns, mm. Left out: up to a fifth of the length.', 0, 5000, 'mm'),
+      ...turns('Where it lies on the other part, that part alone sets its bend; a note says how much of these was left.', 90),
+      release: { is: 'group', optional: true, help: 'Goes on by hand from the pose it was solved in. Its length stays exact all the way, and it may leave the other part.', fields: {
+        by: n('How far on the way: 0 the solved pose, 1 the pose described here.', 0, 1, 1, 'ratio'), keep: n('Share of the solved bends that is left at 1. 1 only adds to them, 0 straightens the strip.', 0, 1, 1, 'ratio'), ...turns('Added on top.', 90),
+      } },
+      effects: effectsField([], 'sheet'), networks: networksField('sheet'), colour: colour('#8a7f6d'),
     },
   },
   'packed-rings': {
@@ -365,6 +390,11 @@ export const RECIPE: Fields = {
       textureSize: { is: 'number', optional: true, whole: true, min: 1, max: 65_536, unit: 'count', help: 'Longest side of a texture, pixels. Left out: 2048.' },
     },
   },
+  distances: {
+    is: 'list', optional: true, most: 100, help: 'Pairs of parts that have to stay at least so far apart. Every build measures them on the mesh and says what it found. This is separate from the checks: a distance that is not met is reported and leaves the verdict as it is.', of: {
+      is: 'group', help: 'One pair.', fields: { a: { is: 'name', of: 'part', help: "A part, with all its pieces. One piece goes by its full name, such as 'row/3'." }, b: { is: 'name', of: 'part', help: 'The other.' }, least: n('Least distance, mm.', 0, 5000, undefined, 'mm') },
+    },
+  },
   kind: { is: 'choice', optional: true, values: ['plant', 'creature'], help: 'Only in older recipes: 15,000 or 25,000 vertices to aim for and 30,000 or 50,000 triangles when finished, where the recipe names none. New ones leave it out and use `detail` and `limits`.' },
 };
 
@@ -403,7 +433,7 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   if (issues.length > before) return undefined;
   issues.push(...effectIssues(name, f.effects, { packed: PACKED.includes(type), on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
   const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
-  if (grows && stands && (!GENERAL.includes(type) || PACKED.includes(type))) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
+  if (grows && stands && (!GENERAL.includes(type) || type === 'packed-rings')) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
   if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
   if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
@@ -442,6 +472,11 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   const pairs = Array.isArray(contacts) ? contacts : [];
   if (contacts !== undefined && !Array.isArray(contacts)) issues.push({ code: 'not-a-list', message: 'recipe.contacts must be a list.', parts: [] });
   for (const c of pairs) if (!isRecord(c) || typeof c.a !== 'string' || typeof c.b !== 'string' || (c.a === c.b && !filled.get(c.a)?.repeat)) issues.push({ code: 'bad-contact', message: 'A contact names two different parts: { a, b }.', parts: [] });
+
+  for (const { a, b } of top?.distances ?? []) {
+    for (const q of [a, b]) if (!filled.has(q.split('/')[0]) && !Object.hasOwn(given, q.split('/')[0])) issues.push({ code: 'unknown-part', message: `A distance names '${q}', which is not in the recipe.`, parts: [q] });
+    if (a === b) issues.push({ code: 'bad-distance', message: `A distance names two different parts, not '${a}' twice.`, parts: [a] });
+  }
 
   const order: Filled[] = [], state = new Map<string, 'open' | 'done'>();
   const visit = (p: Filled): void => {

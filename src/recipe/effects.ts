@@ -198,3 +198,8 @@ function asWritten({ name, where: { soft, ...where }, ...e }: Omit<Relief, 'mode
   const two = Array.isArray(soft) ? { soft: soft[0], softEnd: soft[1] } : soft === undefined ? {} : { soft }, limits = { ...where, ...(where.along ? two : {}) };
   return [name, { ...e, ...(Object.keys(limits).length ? { where: limits } : {}) }];
 }
+
+/** How much higher than one line a place gets where a few of them cross. */
+const CROSSED = 1.25;
+/** The highest that the relief effects of a part can stand out, mm. */
+export const raisedMost = (p?: { f: Record<string, any> }): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'noise' ? Math.abs(e.amount) * (e.field.make === 'network' ? CROSSED : 1) : 0), 0);

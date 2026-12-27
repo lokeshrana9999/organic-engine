@@ -12,6 +12,8 @@ export interface Summary {
   /** Closed surfaces: each root part with everything joined to it. Petals count one by one under their flower. */
   volumesMm3: Record<string, number>;
   notes: Issue[];
+  /** Distances the recipe asks for, and what they came to. */
+  distances?: Built['distances'];
 }
 /** An address or a reason the question makes no sense. */
 export class AskError extends Error {}
@@ -20,7 +22,7 @@ const corner = (m: Mesh, v: number): Vec3 => [m.positions[3 * v], m.positions[3 
 const round = (x: number, n = 4): number => Number(x.toPrecision(n + 2));
 const near = (p: Vec3): Vec3 => p.map((x) => round(x)) as unknown as Vec3;
 
-export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, notes, subject }: Built): Summary {
+export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, notes, subject, distances }: Built): Summary {
   const owner = new Map([...owns].flatMap(([name, parts]) => parts.map((p) => [p, name] as const))), byIndex = m.parts.map((p) => p.name);
   const parts: Record<string, PartNumbers> = {};
   const wide = (): [number[], number[]] => [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]], boxes = new Map<string, [number[], number[]]>(), all = wide();
@@ -41,7 +43,7 @@ export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, no
   const joinedTo = new Set(subject.joins.map((j) => find(j.a)));
   const grouped: Record<string, number> = {};
   for (const [name, v] of Object.entries(volumes)) { const key = name.includes('/') ? `${name.split('/')[0]} pieces together` : joinedTo.has(name) ? `${name} with all joined to it` : name; grouped[key] = (grouped[key] ?? 0) + v; }
-  return { vertices, triangles, edgeMm: round(edge), min: near(all[0] as unknown as Vec3), max: near(all[1] as unknown as Vec3), parts, volumesMm3: Object.fromEntries(Object.entries(grouped).map(([k, v]) => [k, round(v)])), notes };
+  return { vertices, triangles, edgeMm: round(edge), min: near(all[0] as unknown as Vec3), max: near(all[1] as unknown as Vec3), parts, volumesMm3: Object.fromEntries(Object.entries(grouped).map(([k, v]) => [k, round(v)])), notes, ...(distances.length ? { distances: distances.map((d) => ({ ...d, measured: round(d.measured) })) } : {}) };
 }
 
 /** Points of the exact shapes, the same places for every revision, so a part that has not moved gives the same numbers. */

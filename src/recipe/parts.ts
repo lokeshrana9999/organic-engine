@@ -1,14 +1,15 @@
 // One part of a recipe turned into exact shapes. Nothing here makes a mesh.
 import type { Carrier, DetailLayer, FineZone, Issue, Vec3 } from '../contract/types.ts';
 import { IssueError, type Change, type Made } from '../carriers/index.ts';
-import { DEG, combine, dot, mad, sub } from '../math/vec.ts';
+import { DEG, dot, mad, sub } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
-import { carrierObstacle, makeStrip, type CarrierObstacle } from '../solvers/strip/index.ts';
-import { displacesOf, movesOf, reliefsOf, withoutRelief } from './effects.ts';
+import { makeStrip, supportOf, type Support } from '../solvers/strip/index.ts';
+import { displacesOf, movesOf, raisedMost, reliefsOf, withoutRelief } from './effects.ts';
 import { frameAt, frameOf, type Frame } from './place.ts';
 import { build, inFrame, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { body, flower, leaf, stem } from './presets.ts';
+import { comingIn, roomFor, strip } from './strip.ts';
 import { changeOf, changesInWhole, type Kept } from './surface.ts';
 import { GENERAL, PACKED, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 
@@ -32,6 +33,8 @@ export interface Shape {
   tight?: number;
   /** Where a resting part needs a fine mesh on the parent. */
   touch?: FineZone;
+  /** Things worth knowing about it that are not faults. */
+  notes?: Issue[];
   /** Rough radius of the part where it leaves its parent, mm. */
   root: number;
   /** A preset written as the general part it comes to. Absent for what is no preset of one. The part is passed in, as shapes are kept without its colour, relief and blend. */
@@ -50,15 +53,10 @@ const shapes = new Shelf<ShapeResult>(400);
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0): ShapeResult {
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
-  const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' ? raisedMost(on) : 0;
+  const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
   const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden]);
   return shapes.get(key, () => makeShape(p, parent, recipe, under, hidden));
 }
-
-/** How much higher than one line a place gets where a few of them cross. */
-const CROSSED = 1.25;
-/** The highest that the relief effects of a part can stand out, mm. */
-const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'noise' ? Math.abs(e.amount) * (e.field.make === 'network' ? CROSSED : 1) : 0), 0);
 
 /** How far around its start a part that rests is looked at, in rough radii of it there. */
 const NEAR_ROOT = 3;
@@ -103,6 +101,7 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
     case 'body': return plain((at) => body(p, at));
     case 'leaf': return plain((at) => leaf(p, at, recipe));
     case 'resting-leaf': return restingLeaf(p, frame, parent!, under);
+    case 'strip': return strip(p, frame, parent!, under);
     case 'flower': return packedRings(p, frame, true, recipe.seed, flower(p, recipe.look));
     case 'packed-rings': { const got = packingOf(p); return got.ok ? packedRings(p, frame, !!parent, recipe.seed, got.ok) : { issues: got.issues }; }
   }
@@ -128,19 +127,13 @@ function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number):
 }
 
 function restingLeaf(p: Filled, frame: Frame, parent: Carrier, under: number): ShapeResult {
-  // It lies on its back, so relief there and on the parent keeps the two that much further apart.
-  const { name, f } = p, room = under + raisedMost({ ...p, f: { effects: Object.fromEntries(Object.entries(f.effects as Record<string, any>).filter(([, e]) => e.where?.face !== 'front')) } });
-  const h = f.heading * DEG, across = combine(Math.cos(h), frame.side, Math.sin(h), frame.along, 0, frame.out);
-  // Its root line passes just above the surface, and it bends round from there.
-  const top = mad(frame.origin, frame.out, frame.depth + 0.3 + f.thickness / 2 + room), position = mad(top, across, -f.approach);
-  const tight = Math.min(f.width / 8, frame.girth / 4);
+  // It lies on its back, so relief there and on the parent keeps the two that much further apart. Its root line passes just above
+  // the surface, and it bends round from there.
+  const { name, f } = p, room = roomFor(p, under, 'back'), { across, top } = comingIn(frame, f.heading, 0.3 + f.thickness / 2 + room), tight = Math.min(f.width / 8, frame.girth / 4), on = supportOf(parent, { edge: tight });
   const got = makeStrip({
-    part: name, blade: { length: f.length, maxWidth: f.width, thickness: f.thickness, rootWidth: Math.max(1, 0.3 * f.width) }, base: { position, direction: across, facing: frame.out },
+    part: name, blade: { length: f.length, maxWidth: f.width, thickness: f.thickness, rootWidth: Math.max(1, 0.3 * f.width) }, base: { position: mad(top, across, -f.approach), direction: across, facing: frame.out },
     controls: { cup: f.cup, tipBend: f.tipBend, looseTip: Math.min(30, 0.2 * f.length) }, route: { wrap: f.wrap },
-  }, room ? withRoom(carrierObstacle(parent, { edge: tight }), room) : carrierObstacle(parent, { edge: tight }));
+  }, room ? Object.assign(Object.create(on) as Support, { facetError: on.facetError + room }) : on);
   if (got.status !== 'ok' || !got.carrier) return { issues: got.issues };
   return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [{ a: parent.part, b: name }], stalk: 0.1, hidden: 0, frame, root: 0, tight, touch: { at: top, reach: 2 * frame.girth + f.width, edge: tight } }, issues: [] };
 }
-
-/** The same obstacle for something that has to stay this much further away from it, mm. */
-const withRoom = (o: CarrierObstacle, room: number): CarrierObstacle => Object.assign(Object.create(o) as CarrierObstacle, { facetError: o.facetError + room });

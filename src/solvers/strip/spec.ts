@@ -1,6 +1,6 @@
 // What a strip is asked to do. Adapted from vendor/study/leaf/core/schema.js: the same fields, defaults
 // and ranges, in the engine's frame. The support is no longer described here, it is an Obstacle, and
-// the pose without a support is left out: a strip that touches nothing is a sheet carrier.
+// a pose without a support is always one that was solved on it first and then let go: see `release`.
 // Out-of-range values are reported, never clamped.
 import type { Refusal, Vec3 } from '../../contract/types.ts';
 import { Reader, type Range } from '../../carriers/input.ts';
@@ -24,6 +24,15 @@ export interface StripSpec {
   response?: Partial<Response>;
   limits?: Partial<Limits>;
   sampling?: Partial<Sampling>;
+  /** Goes on from the solved pose, off the support if need be. */
+  release?: Partial<Release>;
+}
+
+/** The way from the solved pose, `by` 0, to that pose with `keep` of its own turns and `controls` on top, `by` 1. */
+export interface Release {
+  by: number;
+  keep: number;
+  controls: Partial<Controls>;
 }
 
 export interface Blade {
@@ -35,6 +44,8 @@ export interface Blade {
   widestAt: number;
   thickness: number;
   pinned: number;
+  /** An outline of its own instead: shares of maxWidth above 0, the largest of them 1, at even steps from root to tip. */
+  widths?: readonly number[];
 }
 
 export interface Controls {
@@ -88,28 +99,29 @@ export interface Strip {
   response: Response;
   limits: Limits;
   sampling: Sampling;
+  release?: { by: number; keep: number; controls: Controls };
 }
 
 type Numbers<T> = { [K in keyof T as T[K] extends number ? K : never]: readonly [fallback: number, min: number, max: number, unit: Range['unit']] };
 
 const BLADE: Numbers<Blade> = {
-  length: [160, 40, 400, 'mm'], maxWidth: [24, 1, 60, 'mm'], rootWidth: [7, 0.5, 60, 'mm'], tipWidth: [1, 0.3, 60, 'mm'],
-  widestAt: [0.42, 0.1, 0.9, 'ratio'], thickness: [0.6, 0.05, 3, 'mm'], pinned: [6, 1, 30, 'mm'],
+  length: [160, 40, 400, 'mm'], maxWidth: [24, 0.5, 400, 'mm'], rootWidth: [7, 0.5, 400, 'mm'], tipWidth: [1, 0.3, 400, 'mm'],
+  widestAt: [0.42, 0.1, 0.9, 'ratio'], thickness: [0.6, 0.02, 20, 'mm'], pinned: [6, 0.2, 100, 'mm'],
 };
 const CONTROLS: Numbers<Controls> = {
   rootBend: [0, -180, 180, 'deg'], middleBend: [0, -270, 270, 'deg'], tipBend: [0, -270, 270, 'deg'], roll: [0, -180, 180, 'deg'],
-  curlLeft: [0, -150, 150, 'deg'], curlRight: [0, -150, 150, 'deg'], cup: [14, -90, 90, 'deg'], looseTip: [30, 0, 90, 'mm'],
+  curlLeft: [0, -150, 150, 'deg'], curlRight: [0, -150, 150, 'deg'], cup: [14, -90, 90, 'deg'], looseTip: [30, 0, 400, 'mm'],
 };
-const ROUTE: Numbers<RouteSpec> = { wrap: [120, 0, 270, 'deg'], minExit: [0, 0, 100, 'mm'], approachWindow: [14, 4, 60, 'mm'] };
+const ROUTE: Numbers<RouteSpec> = { wrap: [120, 0, 3600, 'deg'], minExit: [0, 0, 400, 'mm'], approachWindow: [14, 0.5, 200, 'mm'] };
 const RESPONSE: Numbers<Response> = { maxLift: [150, 0, 180, 'deg'] };
 const LIMITS: Numbers<Limits> = {
-  maxStretch: [0.12, 0, 1, 'ratio'], minBendRadius: [4, 0.5, 100, 'mm'], penetration: [0.02, 0, 1, 'mm'], contactGap: [0.05, 0, 1, 'mm'],
+  maxStretch: [0.12, 0, 1, 'ratio'], minBendRadius: [4, 0.03, 100, 'mm'], penetration: [0.02, 0, 1, 'mm'], contactGap: [0.05, 0, 1, 'mm'],
 };
 const SAMPLING: Numbers<Sampling> = { stations: [320, 20, 1000, 'count'], across: [12, 2, 12, 'count'] };
 
 export function readStrip(spec: StripSpec): { strip: Strip } | Refusal {
   const read = new Reader(spec?.part), failed = (): Refusal => ({ status: 'invalid-input', issues: read.issues });
-  if (!read.fields(spec, ['part', 'blade', 'base', 'controls', 'route', 'response', 'limits', 'sampling'])) return failed();
+  if (!read.fields(spec, ['part', 'blade', 'base', 'controls', 'route', 'response', 'limits', 'sampling', 'release'])) return failed();
 
   const group = <T extends object>(name: string, given: Partial<T> | undefined, numbers: Numbers<T>, words: Record<string, readonly string[]> = {}): T => {
     const out: Record<string, unknown> = {}, from = (given ?? {}) as Record<string, unknown>;
@@ -123,10 +135,17 @@ export function readStrip(spec: StripSpec): { strip: Strip } | Refusal {
     }
     return out as T;
   };
-  const blade = group<Blade>('blade', spec.blade, BLADE, { profile: ['tapered', 'strip'] });
+  const { widths, ...sizes } = spec.blade ?? {}, blade = group<Blade>('blade', sizes, BLADE, { profile: ['tapered', 'strip'] });
+  if (widths !== undefined) {
+    if (!(Array.isArray(widths) && widths.length >= 2 && widths.every((w) => typeof w === 'number' && w > 0 && w <= 1) && Math.max(...widths) === 1)) read.refuse('bad-outline', 'blade.widths must be shares above 0 of the largest width, which is 1.');
+    else blade.widths = widths;
+  }
   const controls = group<Controls>('controls', spec.controls, CONTROLS);
   const route = group<RouteSpec>('route', spec.route, ROUTE, { face: ['back', 'front'] });
   const response = group<Response>('response', spec.response, RESPONSE, { margins: ['lift', 'rigid'], strain: ['relax', 'hold'] });
+  // What is added on top starts from nothing, and the loose tip stays the one the strip has.
+  const given = spec.release, plain = { ...CONTROLS, cup: [0, -90, 90, 'deg'], looseTip: [controls.looseTip, 0, 400, 'mm'] } as Numbers<Controls>;
+  const release = given && read.fields(given, ['by', 'keep', 'controls'], 'release') ? { by: read.number('release.by', given.by ?? 1, { min: 0, max: 1, unit: 'ratio' }), keep: read.number('release.keep', given.keep ?? 1, { min: 0, max: 1, unit: 'ratio' }), controls: group<Controls>('release.controls', given.controls, plain) } : undefined;
   const limits = group<Limits>('limits', spec.limits, LIMITS);
   const sampling = group<Sampling>('sampling', spec.sampling, SAMPLING);
 
@@ -143,5 +162,5 @@ export function readStrip(spec: StripSpec): { strip: Strip } | Refusal {
     read.refuse('out-of-range', 'Loose tip and pinned root are longer than the blade.', { observed: blade.pinned + controls.looseTip, limit: blade.length, unit: 'mm' });
   }
   if (read.issues.length) return failed();
-  return { strip: { part: read.part, blade, base: { position, direction, facing, locked }, controls, route, response, limits, sampling } };
+  return { strip: { part: read.part, blade, base: { position, direction, facing, locked }, controls, route, response, limits, sampling, ...(release ? { release } : {}) } };
 }

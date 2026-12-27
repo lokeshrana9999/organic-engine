@@ -226,7 +226,7 @@ test('refusals name the part, the place and the amount', () => {
   const clip = first(specOf({ response: { margins: 'rigid' }, controls: { cup: -40 } }, LONG));
   assert.equal(clip.code, 'margin-clip');
   assert.ok(clip.observed! > MARKS.restingDepth);
-  const bad = makeStrip({ ...specOf({}, LONG), blade: { length: 5, wide: 3 } as object, route: { wrap: 400 } }, on);
+  const bad = makeStrip({ ...specOf({}, LONG), blade: { length: 5, wide: 3 } as object, route: { wrap: 4000 } }, on);
   assert.equal(bad.status, 'invalid-input');
   assert.deepEqual(bad.issues.map((i) => i.code).sort(), ['out-of-range', 'out-of-range', 'out-of-range', 'unknown-field']);
   assert.equal(makeStrip(specOf({}, LONG, 'stem'), on).issues[0].code, 'same-part');

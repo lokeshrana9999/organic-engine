@@ -17,6 +17,10 @@ const smoothstep = (a: number, b: number, x: number): number => {
 
 export function widthAt(blade: Blade, s: number): number {
   if (blade.profile === 'strip') return blade.maxWidth;
+  if (blade.widths) {
+    const x = Math.min(1, Math.max(0, s / blade.length)) * (blade.widths.length - 1), i = Math.min(blade.widths.length - 2, Math.floor(x));
+    return blade.maxWidth * (blade.widths[i] + (x - i) * (blade.widths[i + 1] - blade.widths[i]));
+  }
   const t = s / blade.length, m = blade.widestAt;
   if (t <= m) {
     const q = 1 - t / m;

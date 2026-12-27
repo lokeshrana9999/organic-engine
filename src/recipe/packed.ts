@@ -194,7 +194,7 @@ const OVER = { next: 1, previous: -1, none: 0 } as const;
 /** Steps in which the solver gets an outline. */
 const STEPS = 512;
 /** The outline through the widths of a recipe: straight on before the first and after the last. */
-function outlineOf(width: readonly (readonly [number, number])[]): { widest: number; widths: number[] } {
+export function outlineOf(width: readonly (readonly [number, number])[]): { widest: number; widths: number[] } {
   const x = width.map((w) => w[0]), y = width.map((w) => w[1]), through = steady(x, y);
   const at = Array.from({ length: STEPS + 1 }, (_, i) => through(Math.min(x.at(-1)!, Math.max(x[0], i / STEPS)))[0]), widest = Math.max(...at);
   return { widest, widths: at.map((w) => w / widest) };

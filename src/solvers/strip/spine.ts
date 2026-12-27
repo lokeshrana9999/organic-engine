@@ -73,13 +73,27 @@ export function rootPose(base: Strip['base'], adjust?: Adjust): Pose {
 /** Raised cosine with unit integral over [a, b]. */
 const bump = (s: number, a: number, b: number): number => (s <= a || s >= b || b <= a ? 0 : (1 - Math.cos((2 * Math.PI * (s - a)) / (b - a))) / (b - a));
 
-function controlRates(strip: Strip, withRoll: boolean): (s: number) => [number, number] {
-  const c = strip.controls, L = strip.blade.length, p = strip.blade.pinned;
-  const bends = ([[c.rootBend * DEG, p, 0.36 * L], [c.middleBend * DEG, 0.25 * L, 0.75 * L], [c.tipBend * DEG, L - c.looseTip, L]] as const).filter((q) => q[0] !== 0);
+/** How much of a bump over [a, b] lies before s. */
+export function bumpIntegral(s: number, a: number, b: number): number {
+  if (s <= a || b <= a) return 0;
+  if (s >= b) return 1;
+  const t = (s - a) / (b - a);
+  return t - Math.sin(2 * Math.PI * t) / (2 * Math.PI);
+}
+
+/** The stretch over which each control acts. */
+export function regionsOf(strip: Strip): Record<'rootBend' | 'middleBend' | 'tipBend' | 'roll', readonly [number, number]> {
+  const L = strip.blade.length, p = strip.blade.pinned;
+  return { rootBend: [p, 0.36 * L], middleBend: [0.25 * L, 0.75 * L], tipBend: [L - strip.controls.looseTip, L], roll: [p, L] };
+}
+
+export function controlRates(strip: Strip, withRoll: boolean): (s: number) => [number, number] {
+  const c = strip.controls, at = regionsOf(strip);
+  const bends = ([[c.rootBend * DEG, ...at.rootBend], [c.middleBend * DEG, ...at.middleBend], [c.tipBend * DEG, ...at.tipBend]] as const).filter((q) => q[0] !== 0);
   return (s) => {
     let bend = 0;
     for (const [total, a, b] of bends) bend += total * bump(s, a, b);
-    return [bend, withRoll ? c.roll * DEG * bump(s, p, L) : 0];
+    return [bend, withRoll ? c.roll * DEG * bump(s, ...at.roll) : 0];
   };
 }
 
