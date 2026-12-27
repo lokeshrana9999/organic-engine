@@ -6,7 +6,7 @@ Phases A to D and the clips of Phase E are built and in `main`. On 2026-12-26 th
 
 GitHub issues 3 to 13 hold a plan in 11 steps that puts general sheets, tubes, solids and effects under the presets. Read the issue of a step before working on it.
 
-`test/locked/` holds what the engine built before that work: six recipes and four plain objects. When its test fails, a shape has changed. Only a change that is meant, with its reason in the commit and a line under `## deviations`, may be locked again with `node tools/lock.mjs`. Run it with Node 24.24.0, or the exact meshes are no longer compared on machines that have it.
+`test/locked/` holds what the engine built before that work: six recipes and four plain objects. When its test fails, a shape, a join or the mesh has changed. Only a change that is meant, with its reason in the commit and a line under `## deviations`, may be locked again with `node tools/lock.mjs`. `expected.json` names the machine the results were taken on: Node, V8, system, C library and processor. On any other machine the test compares only shapes, prints that the exact mesh was not compared, and the tool writes nothing unless it is given `--new-machine`. The shapes are read at a grid of 5 by 9 places, so a fine pattern can change between them unseen there.
 
 ## open work
 
