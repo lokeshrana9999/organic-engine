@@ -20,6 +20,15 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 40000 },
     ],
   },
+  cushion: {
+    tool: 'apply_edit', note: 'Networks of lines and stamps: a cushion with a groove as its seam and a row of dimples, a fan with ribs that spread out, and a pipe with a groove winding round it.',
+    ops: [
+      { op: 'add', part: 'cushion', spec: { type: 'solid', length: 100, base: { direction: [1, 0, 0], facing: [0, 0, 1] }, seam: [0, 1, 0], sections: [{ at: 0.12, width: 70, height: 22 }, { at: 0.5, width: 84, height: 34 }, { at: 0.88, width: 70, height: 22 }], networks: { seam: { make: 'lines', width: 4, lines: { left: { points: [[0, 0], [1, 0]] }, right: { points: [[0, 180], [1, 180]] } } }, dots: { make: 'stamps', points: [[0.2, 90], [0.8, 90]], count: 5, width: 9 } }, effects: { seam: { do: 'relief', amount: -1.5, field: { make: 'network', of: 'seam' } }, dots: { do: 'relief', amount: -1.5, field: { make: 'network', of: 'dots' } } } } },
+      { op: 'add', part: 'fan', spec: { type: 'sheet', base: { position: [0, 90, 0] }, length: 80, width: [[0.1, 30], [0.5, 80], [0.85, 90]], thickness: 1.6, networks: { ribs: { make: 'branches', count: 5, starts: [0.02, 0.12], angle: [[0, 75], [1, 12]], curve: 0.1, reach: 0.95, width: 3, mainWidth: 3, taper: 0.3, height: 1 } }, effects: { ribs: { do: 'relief', amount: 0.8, field: { make: 'network', of: 'ribs' }, where: { face: 'front' } } } } },
+      { op: 'add', part: 'pipe', spec: { type: 'tube', base: { position: [0, -80, 0] }, length: 100, radius: 8, networks: { wind: { make: 'lines', width: 3, lines: { one: { points: [[0.1, 0], [0.9, 1080]] } } } }, effects: { bend: { do: 'bend', amount: 60 }, wind: { do: 'relief', amount: -0.8, field: { make: 'network', of: 'wind' } } } } },
+      { op: 'set', path: 'detail.vertices', value: 60000 },
+    ],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [

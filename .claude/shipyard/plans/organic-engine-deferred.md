@@ -72,5 +72,12 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P35 | Strips | A resting strip is lifted by the highest relief of what it rests on, wherever on it that is, so it can float above a smooth stretch | Look only under the strip |
 | P36 | Budget | `limits.triangles` is a mark for a finished asset and does not steer the mesh; without a vertex count of its own a finished recipe can miss it | Set `detail.vertices` too |
 | P37 | Effects | `fromEdge` on a closed shape that grows out of another counts from its hidden start, unlike `along` | Use `along` |
+| P38 | Networks | On tubes and solids the distance to a line is measured straight through space, so a line about as wide as the radius it runs over looks a little wider than asked | Use narrower lines there |
+| P39 | Networks | A line cannot run over a join from one part to another; it fades out before it | End it before the join, or draw one on each part |
+| P40 | Networks | Where many lines meet in a point at a sharp angle the ridges run together and the mesh is roughest | Start the lines a little apart with `starts`, or raise the count |
+| P41 | Networks | `onward` crosses the rim where the straight way from the last point on the front to the first on the back is shortest, which on a hollow outline can lead outside it | Put those two points close to the edge and across from each other |
+| P42 | Networks | Making the mesh finer for lines is repeated in each round of the search for the vertex count, so a fan of 20,000 vertices takes several times as long as without lines | Any speed is fine for now |
+| P43 | Networks | Once lines get fewer mesh edges than asked, `pattern-too-fine` is no longer said for other patterns on the same part | The note about the lines asks for more vertices |
+| P44 | Networks | On a slim tube, where a line fades out towards the other side, its slope leaves out the change of that fade | The mesh and the checker use heights, not this slope |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

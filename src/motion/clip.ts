@@ -25,8 +25,8 @@ export function atTime(design: Recipe, clip: ClipSpec, t: number): Recipe {
   return r;
 }
 
-/** Whether a path leads into an effect that raises relief. What an effect is called says nothing. */
-const raises = (design: Recipe, way: readonly string[]): boolean => way[2] === 'effects' && (design.parts[way[1]]?.effects as Record<string, { do?: string }> | undefined)?.[way[3]]?.do === 'relief';
+/** Whether a path leads into an effect that raises relief, or into the lines that one uses. What an effect is called says nothing. */
+const raises = (design: Recipe, way: readonly string[]): boolean => way[2] === 'networks' || (way[2] === 'effects' && (design.parts[way[1]]?.effects as Record<string, { do?: string }> | undefined)?.[way[3]]?.do === 'relief');
 
 /** Everything that makes a clip unusable on this design, before any shape is tried. */
 export function clipIssues(design: Recipe, clips: readonly ClipSpec[]): Issue[] {

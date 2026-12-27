@@ -4,6 +4,7 @@
 // a difference between two engine versions and not as something the agent asked for.
 import { CREATURE_CAPS, DEFAULT_CAPS, PLANT_CAPS, type Caps, type ContactDeclaration, type Issue, type Vec3 } from '../contract/types.ts';
 import { FOLLOW } from '../carriers/index.ts';
+import { networkIssues, networksField } from '../networks/spec.ts';
 import { effectIssues, effectsField } from './effects.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
 
@@ -100,7 +101,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       thickness: n('Thickness, mm.', 0.05, 200, 0.8, 'mm'),
       bend: turning('Turn towards its front.', 1080, TOTAL), sway: turning('Turn sideways, towards the left side.', 1080, TOTAL), twist: turning('Turn about its middle line.', 1080, TOTAL),
       cup: turning('Sides turned up towards the front.', 150, 'the turn at the edge of the widest place, everywhere.'),
-      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'),
+      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'), networks: networksField('sheet'),
       bare: n('Share of the length at the base that `relief` keeps clear of.', 0, 0.9, 0, 'ratio'),
       relief: relief(['veins', 'bumps'], true), colour: colour('#8fa3b0'),
     },
@@ -131,7 +132,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       bulge: { is: 'group', optional: true, help: 'How far each side is pushed out, as a share of the radius; below 0 in. The left is the side it sways to above 0.', fields: Object.fromEntries(['front', 'left', 'back', 'right'].map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
       keep: { is: 'choice', values: ['none', 'outline', 'area'], fallback: 'none', help: 'Size the section so that its outline length, or its area, is that of a circle of the radius, whatever its shape.' },
       turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
-      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
@@ -151,7 +152,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
-      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
     },
   },
@@ -174,7 +175,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       wander: n('Seeded irregularity of the route, as a share of the length.', 0, 0.2, 0.01, 'ratio'),
       points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free route instead of length, angle, bend and sway: [out, sideways, along the parent] in mm from the start.', of: { is: 'vector', help: 'A point.' } },
       oval: { is: 'profile', min: 0.2, max: 5, unit: 'ratio', fallback: 1, help: 'Thickness across the other direction, as a multiple of the radius.' },
-      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#6f9a4a'),
     },
   },
@@ -195,7 +196,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       cup: n('Edges turned up towards the upper face.', -120, 120, 20, 'deg'),
       twist: n('Twist along the length.', -360, 360, 0, 'deg'),
       roll: n('Turn of the whole leaf about its stalk.', -180, 180, 0, 'deg'),
-      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'),
+      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'), networks: networksField('sheet'),
       relief: relief(['veins', 'bumps'], true), colour: colour('#4f8f3e'),
     },
   },
@@ -207,7 +208,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       approach: n('Length of leaf before it reaches the stem, mm.', 15, 150, 30, 'mm'),
       wrap: n('How far it goes round.', 0, 250, 90, 'deg'),
       length: n('Length, mm.', 40, 400, 120, 'mm'), width: n('Width, mm.', 1, 60, 12, 'mm'), thickness: n('Thickness, mm.', 0.05, 3, 0.6, 'mm'),
-      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'), effects: effectsField([], 'sheet'), colour: colour('#4f8f3e'),
+      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'), effects: effectsField([], 'sheet'), networks: networksField('sheet'), colour: colour('#4f8f3e'),
     },
   },
   flower: {
@@ -227,8 +228,10 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
           },
         },
       },
-      effects: effectsField([], 'sheet'),
-      veins: n('Height of the veins on the outside of the petals, mm. 0 for none.', 0, 2, 0, 'mm'),
+      effects: effectsField([], 'sheet'), networks: networksField('sheet'),
+      veins: n('Height of the veins on the petals, mm. 0 for none.', 0, 2, 0, 'mm'),
+      veinCount: n('Side veins on each side of a petal. For veins you can change one by one, use `networks`.', 1, 60, 6, 'count', true),
+      veinFace: { is: 'choice', values: ['back', 'front', 'both'], fallback: 'back', help: 'The face of the petals with the veins: back is the outside of the bud, front the inside.' },
       colour: colour('#c9b458', 'Colour of the seat the petals stand on. Petals take the colour of their ring.'),
     },
   },
@@ -247,7 +250,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       up: { is: 'vector', help: 'Direction the sections\' width runs in; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
-      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
     },
   },
@@ -336,7 +339,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     const type = spec.type as PartType, { type: _type, ...fields } = spec, before = issues.length;
     const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
     if (issues.length > before) continue;
-    issues.push(...effectIssues(name, f.effects));
+    issues.push(...effectIssues(name, f.effects), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
     const { on: grows, base: stands, relief: layers, ...others } = f;
     if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
     if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });

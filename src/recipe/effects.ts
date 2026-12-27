@@ -20,10 +20,11 @@ const MAKES = {
   waves: { takes: ['count', 'spacing', 'direction', 'phase'], help: 'waves: up and down evenly, half above and half below the surface' },
   bumps: { takes: ['count', 'spacing', 'direction', 'phase', 'share'], help: 'bumps: separate round bumps in staggered rows' },
   noise: { takes: ['count', 'spacing', 'direction', 'stretch'], help: 'noise: seeded, irregular and wrinkled, above and below the surface; with `stretch` it becomes streaks, as in bark or hair' },
+  network: { takes: ['of'], help: 'network: the lines or stamps of one of the `networks` of this part, named by `of`; full height on their crest' },
 } as const satisfies Record<string, { takes: readonly string[]; help: string }>;
 export type Make = keyof typeof MAKES;
 /** Which way a pattern repeats, degrees, when the recipe does not say. */
-export const REPEATS: Record<Make, number> = { even: 0, ribs: 90, rings: 0, waves: 0, bumps: 0, noise: 0 };
+export const REPEATS: Record<Make, number> = { even: 0, ribs: 90, rings: 0, waves: 0, bumps: 0, noise: 0, network: 0 };
 export const COUNT = 8;
 
 const optional = (help: string, min: number, max: number, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field => ({ is: 'number', help, min, max, optional: true, ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
@@ -32,6 +33,7 @@ const pair = (help: string, min: number, max: number): Field => ({ is: 'list', o
 const FIELD: Field = {
   is: 'group', optional: true, help: 'Only for relief: its pattern. Left out: even.', fields: {
     make: { is: 'choice', values: Object.keys(MAKES), help: `${Object.values(MAKES).map((m) => m.help).join('; ')}.` },
+    of: { is: 'name', optional: true, help: 'For network: which one.' },
     count: optional(`How many over the whole extent the way it repeats: around or across the widest place for ribs, along the length for the others. Around a closed shape it is rounded to a whole number. Left out, without \`spacing\`: ${COUNT}.`, 0.1, 2000),
     spacing: optional('Or the distance from one to the next, mm. For noise about that, across the way it is stretched.', 0.01, 5000, 'mm'),
     direction: optional('The way it repeats: 0 along the length, 90 across or around it, anything between slanting. Noise is stretched that way. Left out: 90 for ribs, 0 for the others.', -360, 360, 'deg'),
@@ -89,7 +91,7 @@ export const writtenEffects = (effects: readonly Effect[]): Record<string, unkno
   return [name, { ...e, ...(where ? { where: { ...rest, ...two } } : {}) }];
 }));
 
-export interface Pattern { make: Make; count?: number; spacing?: number; direction?: number; phase?: number; share?: number; stretch?: number }
+export interface Pattern { make: Make; count?: number; spacing?: number; direction?: number; phase?: number; share?: number; stretch?: number; /** For a network: its name. */ of?: string }
 /** One relief effect. Places along are shares of the length, as with the other effects. */
 export interface Relief {
   name: string;

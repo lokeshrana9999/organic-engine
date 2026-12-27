@@ -88,21 +88,24 @@ export function applyRelief(mesh: Mesh, layer: DetailLayer, carrier: Carrier): M
   return { status: 'ok', mesh: { ...mesh, positions, relief, bend }, issues: [] };
 }
 
-/** Whether a layer that was asked for comes out flat, because the fade next to a join covers all of the part. That fade is as wide as an edge or more. */
-export function buried(mesh: Mesh, layer: DetailLayer): boolean {
-  if (!layer.asked) return false;
-  const part = mesh.parts.findIndex((p) => p.name === layer.part), charts = mesh.parts[part].charts;
+/** Share of a layer, by area, that the fade next to a join takes away. */
+export function lostAtJoins(mesh: Mesh, layer: DetailLayer): number {
+  if (!layer.asked) return 0;
+  const part = mesh.parts.findIndex((p) => p.name === layer.part), charts = mesh.parts[part].charts, seen = new Map<number, [number, number]>();
+  const at = (i: number): [number, number] => {
+    let x = seen.get(i);
+    if (!x) { const place = [charts[mesh.vertexChart[i]].id, mesh.uv[2 * i], mesh.uv[2 * i + 1]] as const; seen.set(i, x = [Math.abs(layer.asked!(...place).h), Math.abs(layer.height(...place).h)]); }
+    return x;
+  };
   let asked = 0, shown = 0;
-  for (let i = 0; i < mesh.pointId.length; i++) {
-    if (mesh.vertexPart[i] !== part || mesh.vertexChart[i] === NO_CHART) continue;
-    const at = [charts[mesh.vertexChart[i]].id, mesh.uv[2 * i], mesh.uv[2 * i + 1]] as const;
-    asked = Math.max(asked, Math.abs(layer.asked(...at).h));
-    shown = Math.max(shown, Math.abs(layer.height(...at).h));
+  for (let t = 0; t < mesh.trianglePart.length; t++) {
+    const three = [0, 1, 2].map((k) => mesh.indices[3 * t + k]);
+    if (mesh.trianglePart[t] !== part || three.some((i) => mesh.vertexPart[i] !== part || mesh.vertexChart[i] === NO_CHART)) continue;
+    const [p, q, r] = three.map((i) => [mesh.positions[3 * i], mesh.positions[3 * i + 1], mesh.positions[3 * i + 2]] as Vec3), area = len(cross(sub(q, p), sub(r, p)));
+    for (const i of three) { const [a, s] = at(i); asked += area * a; shown += area * s; }
   }
-  return asked > 0 && shown < BURIED * asked;
+  return asked > 0 ? 1 - shown / asked : 0;
 }
-/** Less than this share of the height left counts as flat. */
-const BURIED = 0.1;
 
 /** Triangles looked at to see how much of a layer a mesh carries. */
 const LOOKS = 6000;

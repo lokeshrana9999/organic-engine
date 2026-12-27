@@ -5,7 +5,7 @@ import { IssueError } from '../carriers/index.ts';
 import { check } from '../check/index.ts';
 import { layOut, patchOf, putTogether, type Layout, type Patch } from '../join/index.ts';
 import { unite } from '../join/union.ts';
-import { applyRelief, assemble, buried, lostBetween, sunkThrough, surfaceLookup } from '../mesh/index.ts';
+import { applyRelief, assemble, lostAtJoins, lostBetween, refine, sunkThrough, surfaceLookup } from '../mesh/index.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { add, dist, mad, mul } from '../math/vec.ts';
 import { meanRadius } from './place.ts';
@@ -62,7 +62,7 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
       const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, raise);
       if (unfit.length) { issues.push(...unfit); continue; }
       // Tried here so that an effect that fits nowhere is refused together with the shapes. It is made for good when the joins are known.
-      if (raise.length) layerOfEffects(shape.main.rest!, raise, { seed: recipe.seed, hidden: shape.hidden });
+      if (raise.length) layerOfEffects(shape.main.rest!, raise, { seed: recipe.seed, hidden: shape.hidden, networks: p.f.networks }, shape.main);
       shapes.set(p.name, shape);
       for (const c of [shape.main, ...shape.loose]) carriers.set(c.part, c);
     } catch (error) {
@@ -129,7 +129,7 @@ function meshPlan(plan: Plan, from?: From): Built {
   let extra = [...plan.shapes.values()].filter((s) => s.joined).length * PER_JOIN, best: Built | undefined;
   let top = 128;
   while (top > -80 && roughly(plan, RUNG ** top) < aim / 3) top--;
-  const tried = new Set<number>();
+  const tried = new Set<number>(), lines = { step: 0 };
   for (let round = 0; round < 4; round++) {
     // Longest edge that still reaches the aim; finer meshes always have more vertices, near enough.
     // With the default count no part gets coarser than it would without the others: joins alone may use the count up.
@@ -137,7 +137,7 @@ function meshPlan(plan: Plan, from?: From): Built {
     while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (roughly(plan, RUNG ** mid) > 4 * aim || bare(mid) + extra > aim) lo = mid; else hi = mid; }
     if (tried.has(hi)) break;
     tried.add(hi);
-    const built = meshAt(plan, joints, RUNG ** hi), miss = (b: Built): number => Math.abs(b.vertices - aim);
+    const built = meshAt(plan, joints, RUNG ** hi, lines), miss = (b: Built): number => Math.abs(b.vertices - aim);
     if (!best || miss(built) < miss(best)) best = built;
     if (miss(built) <= NEAR * aim) break;
     extra = built.vertices - bare(hi);
@@ -288,9 +288,9 @@ function nextTrial(plan: Plan, joints: Map<string, Joint>, name: string): boolea
   }
 }
 
-function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
+function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { step: 0 }): Built {
   const { recipe, shapes, carriers } = plan, joins: JoinDeclaration[] = [], contacts = [...recipe.contacts], owns = new Map<string, string[]>();
-  const bodies = new Map<string, Mesh>(), made: { name: string; patch: Patch }[] = [], quiet = new Map<string, Quiet[]>(), loose: Mesh[] = [], issues: Issue[] = [], tight: string[] = [];
+  const bodies = new Map<string, Mesh>(), made: { name: string; patch: Patch }[] = [], quiet = new Map<string, Quiet[]>(), /** The same for what effects raise, which only keeps off the join itself, not the far side. */ bare = new Map<string, (Quiet & { soft: number })[]>(), loose: Mesh[] = [], issues: Issue[] = [], tight: string[] = [];
   /** Joins do not need each other, so each is made on the bare meshes of its two parts. */
   const joined = (name: string, from = 0): Patch | undefined => {
     const s = shapes.get(name)!, on = recipe.parts.find((p) => p.name === name)!.on!.part;
@@ -313,8 +313,8 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
     if (!patch) continue;
     made.push({ name: p.name, patch });
     joins.push(joint.join);
-    const near = { at: s.frame.origin, clear: dist(joint.zone.at, s.frame.origin) + joint.zone.reach + edge };
-    for (const name of [shapes.get(p.on!.part)!.main.part, s.main.part]) quiet.set(name, [...(quiet.get(name) ?? []), near]);
+    const near = { at: s.frame.origin, clear: dist(joint.zone.at, s.frame.origin) + joint.zone.reach + edge }, clear = joint.zone.reach + edge;
+    for (const name of [shapes.get(p.on!.part)!.main.part, s.main.part]) { quiet.set(name, [...(quiet.get(name) ?? []), near]); bare.set(name, [...(bare.get(name) ?? []), { at: joint.zone.at, clear, soft: SOFTER * clear }]); }
   }
   let body: Mesh | undefined;
   while (!body && !issues.length) {
@@ -326,7 +326,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
     if (patch) later.patch = patch;
   }
   if (!body) {
-    if (issues.length === tight.length && tight.every((name) => nextTrial(plan, joints, name))) return meshAt(plan, joints, edge);
+    if (issues.length === tight.length && tight.every((name) => nextTrial(plan, joints, name))) return meshAt(plan, joints, edge, from);
     throw new Refused(issues);
   }
   const whole = assemble([body, ...loose]);
@@ -336,9 +336,11 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
   const layers: DetailLayer[] = [];
   for (const p of recipe.parts) {
     const s = shapes.get(p.name)!;
-    const near = quiet.get(s.main.part) ?? [], effects = s.loose.length ? undefined : layerOfEffects(s.main.rest!, reliefsOf(p.f.effects), { seed: recipe.seed, hidden: s.hidden, off: near.map((q) => awayFrom(s.main, q)) }, s.main);
+    const near = bare.get(s.main.part) ?? [], effects = s.loose.length ? undefined : layerOfEffects(s.main.rest!, reliefsOf(p.f.effects), { seed: recipe.seed, hidden: s.hidden, networks: p.f.networks, off: near.map((q) => awayFrom(s.main, q)) }, s.main);
     layers.push(...s.layers, ...(p.relief ?? []).filter((r) => r.height && recipe.look).map((r, i) => reliefLayer(r, i, s.main, recipe.seed, 2 * recipe.look, quiet.get(p.name) ?? [], s.stalk)), ...(effects ? [effects] : []));
   }
+  const drawn = finerLines(mesh, layers, carriers, owns, budgetOf(recipe).vertices, !!recipe.detail.edge, from);
+  mesh = drawn.mesh;
   // Only what effects raise is looked at: the older lists stay on one face, or are as they were.
   for (const layer of layers) if (layer.names) {
     const through = sunkThrough(mesh, layers.filter((l) => l.part === layer.part), carriers.get(layer.part)!);
@@ -355,27 +357,69 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
     mesh, contacts, joins, resolve: surfaceLookup([...carriers.values()], layers),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
-  return { recipe, mesh, carriers, layers, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), vertices, triangles: mesh.indices.length / 3, notes: [...apart(recipe, contacts), ...tooFine(mesh, layers, owns, edge)] };
+  return { recipe, mesh, carriers, layers, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), vertices, triangles: mesh.indices.length / 3, notes: [...apart(recipe, contacts), ...drawn.notes, ...tooFine(mesh, layers.filter((l) => !drawn.coarse.has(l)), owns, edge)] };
+}
+
+/** Share of the vertex count that lines may take for a finer mesh along them, and how much longer their edges may get in steps to keep to it. */
+const FOR_LINES = 0.6, LONGER = 2 ** 0.25, STEPS = 16;
+/** Makes the mesh finer along lines and stamps, or as fine as the vertex count allows, with a word about it. */
+function finerLines(start: Mesh, layers: readonly DetailLayer[], carriers: ReadonlyMap<string, Carrier>, owns: ReadonlyMap<string, readonly string[]>, aim: number, free: boolean, /** Where the last mesh of the same search ended up. */ from: { step: number }): { mesh: Mesh; notes: Issue[]; coarse: Set<DetailLayer> } {
+  const wanting = layers.filter((l) => l.finer), room = free ? Infinity : FOR_LINES * aim, coarse = new Set<DetailLayer>();
+  if (!wanting.length) return { mesh: start, notes: [], coarse };
+  const at = (step: number): Mesh | undefined => {
+    const k = LONGER ** step;
+    let mesh = start, added = 0;
+    for (const { part, finer, height } of wanting) {
+      const got: ReturnType<typeof refine> = refine(mesh, carriers.get(part)!, (chart, u, v) => k * finer!.edgeAt(chart, u, v), finer!.probe, room - added, (chart, u, v) => height(chart, u, v).h);
+      if (!got) return undefined;
+      mesh = got.mesh; added += got.added;
+    }
+    return mesh;
+  };
+  // The least coarsening that keeps to the room there is.
+  let step = Math.max(0, from.step - 1), mesh = at(step);
+  if (from.step > STEPS) step = STEPS;
+  while (!mesh && step < STEPS) mesh = at(++step);
+  from.step = step;
+  if (step) for (const l of wanting) coarse.add(l);
+  if (mesh) {
+    const k = LONGER ** step, worst = new Map<string, DetailLayer>();
+    if (step) for (const l of wanting) { const name = [...owns].find(([, parts]) => parts.includes(l.part))![0], known = worst.get(name); if (!known || l.finer!.narrowest.width < known.finer!.narrowest.width) worst.set(name, l); }
+    return { mesh, coarse, notes: [...worst].map(([name, { finer }]) => {
+      const { name: line, width, edges } = finer!.narrowest, got = edges / k;
+      return {
+        code: 'lines-too-fine', parts: [name], observed: Number(got.toFixed(2)), limit: edges, unit: 'count' as const,
+        message: `The vertex count allows about ${got.toFixed(1)} mesh edges across the lines of '${name}', and ${edges} were asked for. The narrowest, '${line}', is ${Number(width.toFixed(3))} mm wide${got < 2 ? ', so it may look broken or be missing' : ''}.`,
+        hint: `Ask for about ${Math.ceil((aim * k ** 1.6) / 1000) * 1000} vertices in detail.vertices, make the lines wider, or lower \`edges\`.`,
+      };
+    }) };
+  }
+  from.step = STEPS + 1;
+  const { narrowest: { name, width } } = wanting[0].finer!, part = [...owns].find(([, parts]) => parts.includes(wanting[0].part))![0];
+  return { mesh: start, coarse: new Set(), notes: [{ code: 'lines-too-fine', parts: [part], message: `There are too few vertices to make the mesh finer along the lines of '${part}', so they may look broken or be missing. The narrowest, '${name}', is ${Number(width.toFixed(3))} mm wide.`, hint: 'Ask for many more vertices in detail.vertices, or make the lines fewer or wider.' }] };
 }
 
 /** Share of a pattern that may be lost between the vertices before it is said. A wave drawn with about three edges loses this much. */
 const LOST = 0.4;
+/** Share of a layer that joins may take before it is said, and how wide the fade next to one is against the bare place around it. */
+const FADED = 0.5, SOFTER = 0.5;
 /** Edges that the smallest feature of a pattern takes to be seen. */
 const LEAST_EDGES = 1.5;
 /** Patterns finer than the mesh can carry. They would be missing without a word: the mesh by itself is sound. */
 function tooFine(mesh: Mesh, layers: readonly DetailLayer[], owns: ReadonlyMap<string, readonly string[]>, edge: number): Issue[] {
-  const worst = new Map<string, { layer: DetailLayer; lost: number; flat: boolean }>();
+  const worst = new Map<string, { layer: DetailLayer; lost: number }>(), faded: Issue[] = [], named = (layer: DetailLayer): string => (layer.names ? `effect${layer.names.length > 1 ? 's' : ''} ${layer.names.map((n) => `'${n}'`).join(', ')}` : `its ${layer.id.slice(layer.part.length + 1).split(':')[0]}`);
   for (const layer of layers) {
-    const name = [...owns].find(([, parts]) => parts.includes(layer.part))![0], key = `${name}:${layer.id.slice(layer.part.length)}`, flat = buried(mesh, layer), lost = flat ? 1 : lostBetween(mesh, layer);
-    if (lost > (worst.get(key)?.lost ?? LOST)) worst.set(key, { layer, lost, flat });
+    const name = [...owns].find(([, parts]) => parts.includes(layer.part))![0], key = `${name}:${layer.id.slice(layer.part.length)}`, gone = lostAtJoins(mesh, layer), lost = lostBetween(mesh, layer);
+    if (gone > FADED) faded.push({ code: 'relief-faded', parts: [name], observed: gone, limit: FADED, unit: 'ratio', message: `About ${Math.round(100 * gone)}% of the relief of '${name}' (${named(layer)}) is lost in the fade next to a join.`, hint: 'Keep it further away from the join, or make the join smaller with on.blend. The fade also gets a little narrower with more vertices in detail.vertices.' });
+    else if (lost > (worst.get(key)?.lost ?? LOST)) worst.set(key, { layer, lost });
   }
-  return [...worst].map(([key, { layer, lost, flat }]) => {
-    const name = key.split(':')[0], more = flat ? 1.5 : Math.max(lost / LOST, layer.names ? (LEAST_EDGES * edge / layer.wavelength) ** 2 : 0), what = layer.names ? `effect${layer.names.length > 1 ? 's' : ''} ${layer.names.map((n) => `'${n}'`).join(', ')}` : `its ${layer.id.slice(layer.part.length + 1).split(':')[0]}`;
+  return [...faded, ...[...worst].map(([key, { layer, lost }]) => {
+    const name = key.split(':')[0], more = Math.max(lost / LOST, layer.names ? (LEAST_EDGES * edge / layer.wavelength) ** 2 : 0);
     return {
-      code: 'pattern-too-fine', parts: [name], observed: lost, limit: LOST, unit: 'ratio' as const, message: `The mesh is too coarse for the relief of '${name}' (${what}): about ${Math.round(100 * Math.min(1, lost))}% of it is lost ${flat ? 'in the fade next to a join, which covers the whole part at this mesh' : 'between the vertices, so lines may be broken or missing'}.`,
+      code: 'pattern-too-fine', parts: [name], observed: lost, limit: LOST, unit: 'ratio' as const, message: `The mesh is too coarse for the relief of '${name}' (${named(layer)}): about ${Math.round(100 * Math.min(1, lost))}% of it is lost between the vertices, so lines may be broken or missing.`,
       hint: `Ask for at least ${Math.ceil((1.1 * mesh.pointId.length * more) / 500) * 500} vertices in detail.vertices, or make the pattern wider or its lines fewer.`,
     };
-  });
+  })];
 }
 
 /** Two joins too close together: which other part is in the way, and how much further apart they have to be. */

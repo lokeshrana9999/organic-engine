@@ -14,7 +14,7 @@ const START = {
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -37,12 +37,30 @@ const EFFECTS = {
     relief: 'raises the finished surface, or sinks it below 0, by a pattern: `field`. It works on every kind of part.',
   },
   amount: 'Degrees for what turns: for bend, sway and twist the whole turn over the stretch; for cup and curl the turn where it is at full strength. Millimetres for relief. `look` changes neither.',
-  field: "The pattern of a relief: make is even, ribs, rings, waves, bumps or noise. Give `count` or `spacing` in mm. `direction` slants ribs, rings and waves; `stretch` makes streaks of noise, `direction` lays them. A groove around a pipe: { do: 'relief', amount: -0.8, field: { make: 'rings', count: 1, share: 0.1 } }.",
+  field: "The pattern of a relief: make is even, ribs, rings, waves, bumps, noise or network. network takes the lines or stamps that the part has under `networks`, by `of`: describe('networks'). Give `count` or `spacing` in mm. `direction` slants ribs, rings and waves; `stretch` makes streaks of noise, `direction` lays them. A groove around a pipe: { do: 'relief', amount: -0.8, field: { make: 'rings', count: 1, share: 0.1 } }.",
   where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. On a parent, places count from its surface. A bend in a short stretch is a joint; at the end of a sheet it curls the tip. Relief also takes on a sheet: side, across: [from, to] in shares of the half width, face: front or back; on other parts around: [from, to] in degrees; and on both fromEdge. All limits given hold together.",
   adding: 'Effects that turn in one way add up, whatever order they are written in. Relief is laid on by `order`, then by name: mode add, larger or replace. Limits go by the sum, and a refusal names the effect that adds most.',
   height: 'Relief sunk into a curve must be shallower than the radius of the curve, and into a sheet clearly less deep than its thickness. It fades out by itself before joins, and where it varies around a part also before the ends.',
   driving: "Sliders can move 'parts.a.effects.tip.amount' of any effect. Clips can move those that turn, not relief.",
   presets: 'inspect with expand: true gives a preset as the general part it stands for. That is a snapshot: it no longer follows its parent\'s size, `look` or the seed.',
+};
+
+/** The fields of a network, which are long and the same for all kinds of part but for what goes around. */
+const NETWORK_FIELDS = (({ each }) => (each as { fields: unknown }).fields)(explain(PARTS.sheet.fields.networks) as { each: unknown });
+
+const NETWORKS = {
+  what: "A network is a set of lines or stamps on the surface of one part, each with a name that lasts. It is a field, from 0 beside a line to 1 on its middle, and shows once a relief effect uses it: networks: { ribs: { make: 'branches', count: 6, width: 2 } }, effects: { ribs: { do: 'relief', amount: 0.6, field: { make: 'network', of: 'ribs' } } }. An amount below 0 makes grooves and dimples.",
+  kinds: {
+    branches: 'A main line and side lines, generated. With starts close together, such as [0.02, 0.12], and an angle that falls from 75 to 12, they spread like a fan. curve turns them towards the end of the part.',
+    lines: "Lines you draw: lines: { seam: { points: [[0.1, 0], [0.9, 0]] } }. Two points make a straight line. Around a tube degrees may run on: [[0.1, 0], [0.9, 1080]] winds round it three times. On a sheet `onward` takes a line over the edge to the back. Give lines that meet ends: 'full'.",
+    stamps: "A dimple, a bump or a ring, once or in a row: { make: 'stamps', points: [[0.2, 90], [0.8, 90]], count: 5, width: 9 }.",
+  },
+  one: "One line alone: change: { L02: { angle: 70 }, R03: { hide: true } }, or set 'parts.a.networks.ribs.change.L02' to such an object. The others stay exactly where they are.",
+  mesh: 'The mesh gets finer along the lines: `edges` is how many mesh edges lie across each. When the vertex count is too low for that, `notes` says how many there are, which line is the narrowest and what count to ask for.',
+  driving: 'A slider can move numbers of a network. Clips cannot.',
+  faces: 'On a sheet a line shows on both faces unless the effect has where.face. One with `onward` starts on the front and ends on the back.',
+  fields: NETWORK_FIELDS,
+  onTubesAndSolids: '`around` in degrees says where the main line runs (0 the front, 90 the left), and points are [along, degrees around].',
 };
 
 const SCRIPTS = {
@@ -68,7 +86,7 @@ const CLIPS = {
   clip: '{ id, label, seconds, loop, drives: [...] }. Each drive is { path, to }, { path, times } or { path, plus } as for sliders, with the second in place of the slider position: rows from exactly 0 to exactly `seconds`.',
   example: "{ id: 'unroll', label: 'Unroll', seconds: 4, drives: [{ path: 'parts.ribbon.effects.roll.amount', to: [[0, 300], [4, 0]] }] }",
   joints: "A part that bends in a few places gets one bend effect per joint, each with its own short `where.along`; drive their amounts. With loop, the last row repeats the first value.",
-  rules: ['Only numbers and profiles of parts can move, not counts, relief (also as an effect) or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
+  rules: ['Only numbers and profiles of parts can move, not counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
 };
 
@@ -84,18 +102,19 @@ const CHECKS = {
     'join unresolved or failed: the angle is too shallow or the child too thick for its parent. Use an angle of 40 to 90 and a child at most about two thirds as thick as the parent.',
     'too-thick-for-bend: make it thinner or bend it less.',
     'relief-folds: relief is taller than the curve it goes into allows. Lower its amount or keep it off that place with where.',
-    'pattern-too-fine under notes: the mesh is too coarse to show a pattern. Raise detail.vertices or make the pattern wider.',
+    'pattern-too-fine or lines-too-fine under notes: the mesh is too coarse to show a pattern or the lines of a network. Raise detail.vertices or make them wider.',
   ],
 };
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };
     case 'recipe': return { recipe: Object.fromEntries(Object.entries(RECIPE).map(([k, f]) => [k, explain(f)])), parts: "an object of named parts; see 'parts'" };
     case 'effects': return EFFECTS;
+    case 'networks': return NETWORKS;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;

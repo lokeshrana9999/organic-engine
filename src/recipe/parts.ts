@@ -53,15 +53,17 @@ const shapes = new Shelf<ShapeResult>(400);
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled): ShapeResult {
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
-  const { colour: _, effects, ...f } = p.f, packed = !plainTypes.includes(p.type), under = p.type === 'resting-leaf' ? raisedMost(on) : 0;
-  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects) }, recipe.seed, recipe.look, parent && numberOf(parent), under]);
+  const { colour: _, effects, networks, ...f } = p.f, packed = !plainTypes.includes(p.type), under = p.type === 'resting-leaf' ? raisedMost(on) : 0;
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...(packed && reliefsOf(effects).some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under]);
   return shapes.get(key, () => makeShape(p, parent, recipe, under));
 }
 
 /** Kinds that touch nothing but what they grow on, so relief on them changes nothing but their surface. */
 const plainTypes: readonly string[] = ['sheet', 'tube', 'solid', 'stem', 'body', 'leaf'];
+/** How much higher than one line a place gets where a few of them cross. */
+const CROSSED = 1.25;
 /** The highest that the relief effects of a part can stand out, mm. */
-const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'noise' ? Math.abs(e.amount) : 0), 0);
+const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'noise' ? Math.abs(e.amount) * (e.field.make === 'network' ? CROSSED : 1) : 0), 0);
 
 function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number): ShapeResult {
   const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);
@@ -124,12 +126,13 @@ const LOOSE_EDGES = 16;
 
 function flower({ name, f }: Filled, frame: Frame, { look, seed }: FilledRecipe): ShapeResult {
   const request = budRequest(f), scale = f.size / request.rings[0].petal.length, height = f.veins * 2 * look / scale;
+  const on = (chart: string): boolean => chart === f.veinFace || (f.veinFace === 'both' && chart !== 'rim'), veined = height && [height, f.veinCount, f.veinFace];
   const layers: DetailLayer[] = [], inner: DetailLayer[] = [];
   if (height) for (const ring of request.rings) for (let i = 0; i < ring.count; i++) {
-    const veins = veinField(6, 0.25), part = `${ring.id}P${i}`;
+    const veins = veinField(f.veinCount, 0.25), part = `${ring.id}P${i}`;
     const layer = (as: string, h: number): DetailLayer => ({
-      id: `${as}:veins`, part: as, wavelength: ring.petal.length / 6, bound: ({ chart }) => (chart === 'back' ? h : 0),
-      height: (chart, u, v) => ({ h: chart === 'back' ? h * veins(2 * u - 1, v) : 0, slope: [0, 0] }),
+      id: `${as}:veins`, part: as, wavelength: ring.petal.length / f.veinCount, bound: ({ chart }) => (on(chart) ? h : 0),
+      height: (chart, u, v) => ({ h: on(chart) ? h * veins(2 * u - 1, v) : 0, slope: [0, 0] }),
     });
     inner.push(layer(part, height));
     layers.push(layer(`${name}/${part}`, height * scale));
@@ -138,12 +141,12 @@ function flower({ name, f }: Filled, frame: Frame, { look, seed }: FilledRecipe)
   if (unfit.length) return { issues: unfit };
   if (raise.length) for (const flat of petalsAtRest(request)) {
     // Described on the petal as large as it gets, so that mm in the recipe are mm. Its foot is held fast between its neighbours and stays bare.
-    const rest = restScaled(flat, `${name}/${flat.part}`, scale), layer = layerOfEffects(rest, raise, { seed, off: [stretch(rest, [FOOT, 1], FOOT)] })!;
+    const rest = restScaled(flat, `${name}/${flat.part}`, scale), layer = layerOfEffects(rest, raise, { seed, networks: f.networks, off: [stretch(rest, [FOOT, 1], FOOT)] })!;
     inner.push({ ...layer, id: `${flat.part}:effects`, part: flat.part, wavelength: layer.wavelength / scale, bound: (r) => layer.bound(r) / scale, height: (chart, u, v) => { const { h, slope } = layer.height(chart, u, v); return { h: h / scale, slope: [slope[0] / scale, slope[1] / scale] }; } });
     layers.push(layer);
   }
   const say = (issues: Issue[]): ShapeResult => ({ issues: issues.map((i) => ({ ...i, parts: [name, ...i.parts.map((q) => `${name}/${q}`)] })) });
-  const buds = budsOf(request, inner, raise.length ? [height, raise, name, seed, scale] : height), pose = closing(buds, f.opening);
+  const buds = budsOf(request, inner, raise.length ? [veined, raise, f.networks, name, seed, scale] : veined), pose = closing(buds, f.opening);
   if (!pose.carriers) return say(pose.issues);
 
   const raised = (c: Carrier, chart: string, u: number, v: number): number => inner.reduce((sum, l) => (l.part === c.part ? sum + l.height(chart, u, v).h : sum), 0);
