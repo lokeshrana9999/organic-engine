@@ -14,6 +14,7 @@ import { compareRecipes, outputFolder, Project, StoreError } from '../store/inde
 import { writeWhole } from '../store/files.ts';
 import { Camera, type Shot } from '../view/capture.ts';
 import { inWords, Viewer } from '../view/server.ts';
+import { expandParts } from '../recipe/index.ts';
 import { describe, INSTRUCTIONS } from './words.ts';
 
 /** Answers longer than this are cut by some clients. */
@@ -76,7 +77,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   server.registerTool('describe', {
     description: 'How to use this engine: the steps, the kinds of part with every field, its range and default, the operations, scripts and checks. Start here.',
-    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'leaf', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'creature', 'checks' or 'example'.") }), annotations: { readOnlyHint: true },
+    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'leaf', 'recipe', 'effects', 'operations', 'scripts', 'sliders', 'clips', 'creature', 'checks', 'example' or 'general-example'.") }), annotations: { readOnlyHint: true },
   }, ({ topic }) => { const d = describe(topic); return say(d, undefined, typeof d === 'object' && d !== null && 'error' in d); });
 
   server.registerTool('open_project', {
@@ -93,16 +94,19 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   }));
 
   server.registerTool('inspect', {
-    description: 'What a revision holds: its recipe, and per part the vertex count, area and box. Name parts to get only those.',
-    inputSchema: z.object({ asset, revision, parts: z.array(z.string()).optional().describe('Only these parts.') }), annotations: { readOnlyHint: true },
-  }, ({ asset: at, revision: ref, parts }) => answer(async () => {
+    description: 'What a revision holds: its recipe, and per part the vertex count, area and box. Name parts to get only those. With `expand`, each preset named (stem, leaf, body) also comes back as the general part it stands for, with all its numbers, ready to be used in its place.',
+    inputSchema: z.object({ asset, revision, parts: z.array(z.string()).optional().describe('Only these parts.'), expand: z.boolean().default(false).describe('Also give the parts named in `parts` as general parts.') }), annotations: { readOnlyHint: true },
+  }, ({ asset: at, revision: ref, parts, expand }) => answer(async () => {
     const p = Project.open(at), r = p.resolve(ref), { parts: numbers, ...whole } = await studio.summary(p, r), { parts: specs, format: _, ...settings } = r.recipe, { name, branch, head, lastValid } = p.state();
     const unknown = parts?.filter((n) => !Object.hasOwn(specs, n)) ?? [];
     if (unknown.length) throw new StoreError('unknown-part', `No part ${unknown.join(', ')}. Parts: ${Object.keys(specs).join(', ')}.`);
     const names = parts ?? Object.keys(specs), long = JSON.stringify([specs, numbers]).length > 9000 && !parts;
+    if (expand && !parts?.length) throw new StoreError('no-parts', 'Name the parts to expand in `parts`.');
+    const { ok: general, issues: unmade } = expand ? expandParts(r.recipe, names) : { ok: undefined, issues: [] };
+    if (unmade.length) return say({ error: 'cannot-expand', message: 'This revision has parts that cannot be built.', issues: unmade }, undefined, true);
     return say({
       asset: name, branch, head, lastValid, revision: r.id, step: r.step, validity: p.verdict(r.id), failing: failing(p.report(r.id)?.report as never, 2), settings, whole,
-      parts: long ? names.map((n) => `${n}: ${specs[n].type}${specs[n].on ? ` on ${(specs[n].on as { part: string }).part}` : ''}`) : Object.fromEntries(names.map((n) => [n, { spec: specs[n], numbers: numbers[n] }])),
+      parts: long ? names.map((n) => `${n}: ${specs[n].type}${specs[n].on ? ` on ${(specs[n].on as { part: string }).part}` : ''}`) : Object.fromEntries(names.map((n) => [n, { spec: specs[n], ...(general ? { general: general[n] } : {}), numbers: numbers[n] }])),
       ...(long ? { more: 'Name some parts to get their fields and numbers.' } : {}),
     });
   }));

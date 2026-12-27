@@ -8,12 +8,21 @@ GitHub issues 3 to 13 hold a plan in 11 steps that puts general sheets, tubes, s
 
 `test/locked/` holds what the engine built before that work: six recipes and four plain objects. When its test fails, a shape, a join or the mesh has changed. Only a change that is meant, with its reason in the commit and a line under `## deviations`, may be locked again with `node tools/lock.mjs`. `expected.json` names the machine the results were taken on: Node, V8, system, C library and processor. On any other machine the test compares only shapes, prints that the exact mesh was not compared, and the tool writes nothing unless it is given `--new-machine`. The shapes are read at a grid of 5 by 9 places, so a fine pattern can change between them unseen there.
 
+Where the pieces are, after steps 1 to 3:
+
+- `src/fields/`: numbers over a surface (waves, noise, profiles) and regions with soft edges. Effects use its fades.
+- `src/recipe/general.ts`: the general parts `sheet`, `tube` and `solid`. `presets.ts` holds `stem`, `leaf` and `body`, which only work out the numbers of a general part. `written` puts a preset down as that part; agents get it from `inspect` with `expand`.
+- `src/carriers/`: `effects.ts` adds up named effects and finds the one to blame, `turned.ts` bends a closed shape's middle line with them, `section.ts` holds rounded sections. `src/math/path.ts` holds fixed ends, set lengths and wander.
+- Still outside: `flower` and `resting-leaf` (step 8). Nothing but round tubes through points and even, flat-patterned sheets runs in the compiled library (step 10).
+
+General code names no object: see the shared rules in any of the issues.
+
 ## open work
 
 1. The animal test (steps 14 and 15) is **unfinished and dropped by the owner**. A deer with a walk clip reached a valid revision, but has no sliders, was never marked finished and had neither of the two reviews of D24. Everything the engine offers for creatures stays in. The trial asset is not in the repo. Don't take it up again unless the owner asks.
 2. The finished plant's opening clip is not made; its look, and the plant's, are the owner's to approve (rows 1 and 3 of the deferred file).
 3. The slider test on the finished plant takes 2.8 minutes, 11.6 before the five speedups (`research/10-speed.md`). The speed study's step 6, the rest of joining in Rust, was not wanted.
-4. Rows of the deferred file, postponed faults P1 to P19 among them.
+4. Rows of the deferred file, postponed faults P1 to P28 among them.
 
 After changing `native/`, run `npm run compiled` (needs Rust with its WebAssembly target).
 

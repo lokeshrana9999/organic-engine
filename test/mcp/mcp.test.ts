@@ -29,6 +29,8 @@ after(async () => { await browser.close(); await client.close(); rmSync(out, { r
 
 const STEM = { op: 'add', part: 'stem', spec: { type: 'stem', length: 60, radius: 3 } }, LEAF = { op: 'add', part: 'leaf', spec: { type: 'leaf', on: { part: 'stem', at: 0.5 }, length: 30, width: 10 } };
 
+const STEM_ASIDE = { op: 'add', part: 'post', spec: { type: 'stem', base: { position: [-80, 0, 0], direction: [0, 0, 1] }, length: 40, bend: 30 } };
+
 test('the tools explain themselves', async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'clips', 'describe', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'sliders', 'validate']);
@@ -71,6 +73,20 @@ test('an agent builds, changes one leaf, is refused, undoes and measures', async
 
   assert.equal((await call('checkout', { asset, action: 'undo' })).head, made.revision);
   assert.deepEqual((await call('history', { asset, from: made.revision, to: longer.revision })).changed, { leaf: { length: { from: 30, to: 40 } } });
+});
+
+test('an agent builds general parts with effects as the example shows, moves one, and reads what a preset stands for', async () => {
+  const { asset, head } = await start('lamp'), { ops } = await call('describe', { topic: 'general-example' });
+  const made = await call('apply_edit', { asset, baseRevision: head, ops: [...ops, STEM_ASIDE] });
+  assert.equal(made.validity, 'valid', JSON.stringify(made.failing));
+  const more = await call('apply_edit', { asset, baseRevision: made.revision, ops: [{ op: 'set', path: 'parts.fan.effects.tip.amount', value: -70 }] });
+  assert.equal(more.validity, 'valid', JSON.stringify(more.failing));
+  assert.deepEqual(Object.keys(more.movedAtMostMm), ['fan']);
+  const { general } = (await call('inspect', { asset, parts: ['post'], expand: true })).parts.post;
+  assert.equal(general.type, 'tube');
+  const swapped = await call('apply_edit', { asset, baseRevision: more.revision, ops: [{ op: 'remove', part: 'post' }, { op: 'add', part: 'post', spec: general }] });
+  assert.equal(swapped.validity, 'valid', JSON.stringify(swapped));
+  assert.deepEqual(Object.values(swapped.movedAtMostMm).filter((mm) => (mm as number) > 1e-6), []);
 });
 
 test('a script goes through the same checker, and cannot call its own work valid', async () => {

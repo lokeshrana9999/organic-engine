@@ -34,22 +34,22 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid';
 /** Length of a tube that is given none, mm. */
 export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
-export const GENERAL: readonly PartType[] = ['sheet', 'tube'];
+export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid'];
 /** Kinds that other parts can grow on. */
-export const CARRIES: readonly PartType[] = ['stem', 'body', 'tube'];
+export const CARRIES: readonly PartType[] = ['stem', 'body', 'tube', 'solid'];
 
 const n = (help: string, min: number, max: number, fallback: number | undefined, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field =>
   ({ is: 'number', help, min, max, ...(fallback === undefined ? {} : { fallback }), ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
 
 const on = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
-    part: { is: 'name', help: 'The part it grows out of: a tube, a stem or a body.' },
+    part: { is: 'name', help: 'The part it grows out of: a tube, a solid, a stem or a body.' },
     at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip.', 0, 1, 0.5, 'ratio'),
-    around: n('Which way round that part it grows. On an upright stem 0 is towards +X and 90 towards +Y.', -3600, 3600, 0, 'deg'),
+    around: n('Which way round that part it grows. On an upright stem 0 is towards +X and 90 towards +Y. On a tube 0 is its front and 90 its left, unless `seam` says otherwise.', -3600, 3600, 0, 'deg'),
     aside: n('Shift of the root to the side, mm, seen the way it grows out: two legs under a body stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
     blend: n('Width of the rounding where they meet, as a share of the widest allowed. Smaller is crisper.', 0.3, 1, 0.9, 'ratio'),
   },
@@ -64,7 +64,7 @@ const base: Field = {
 const start = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
     position: { is: 'vector', help: 'Start, mm.', fallback: [0, 0, 0] }, direction: { is: 'vector', help: 'Which way it sets off.', fallback: [0, 0, 1] },
-    facing: { is: 'vector', help: 'What its front faces; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
+    facing: { is: 'vector', help: 'What its front faces. [0, 0, 0]: on a parent the way that grows, and an upright part by itself faces -X.', fallback: [0, 0, 0] },
   },
 });
 const relief = (values: readonly string[], sided = false): Field => ({
@@ -132,6 +132,25 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
   },
+  solid: {
+    help: 'General rounded solid along a line: a ball, a bean, a handle, a hull. Sections give its size on the way, and it closes smoothly at both ends.',
+    fields: {
+      on: on('What it grows out of. Without it the solid starts at `base`.'), base: start('Where it starts. With `on` as well it is written as [out, sideways, along the parent] from the place it grows from, and `angle` doesn\'t count.'), angle,
+      length: { is: 'number', min: 1, max: 5000, unit: 'mm', optional: true, help: `Length, whatever turns it. Left out: ${LENGTH}. On a parent it counts from the surface. Effects count from there too, and only the places of its sections from the start, also where that lies inside the parent.` },
+      points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free line: places in mm, or with `on` [out, sideways, along the parent] from the place it grows from. Leave out `length`; `base` then only gives `facing`.', of: { is: 'vector', help: 'A place.' } },
+      sections: {
+        is: 'list', least: 1, most: 16, help: 'Sizes along the line.', of: {
+          is: 'group', help: 'One section.', fields: {
+            at: n('Place along the line, ends excluded.', 0.01, 0.99, undefined, 'ratio'),
+            width: n('Full width, mm.', 0.5, 5000, undefined, 'mm'), height: n('Full height, mm.', 0.5, 5000, undefined, 'mm'),
+          },
+        },
+      },
+      seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
+      effects: effectsField(['bend', 'sway', 'twist']),
+      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
+    },
+  },
   stem: {
     help: 'Round or oval stem, branch, stalk or limb. Give length, bend and sway, or give points for a free route.',
     fields: {
@@ -151,6 +170,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       wander: n('Seeded irregularity of the route, as a share of the length.', 0, 0.2, 0.01, 'ratio'),
       points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free route instead of length, angle, bend and sway: [out, sideways, along the parent] in mm from the start.', of: { is: 'vector', help: 'A point.' } },
       oval: { is: 'profile', min: 0.2, max: 5, unit: 'ratio', fallback: 1, help: 'Thickness across the other direction, as a multiple of the radius.' },
+      effects: effectsField(['bend', 'sway', 'twist']),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#6f9a4a'),
     },
   },
@@ -171,6 +191,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       cup: n('Edges turned up towards the upper face.', -120, 120, 20, 'deg'),
       twist: n('Twist along the length.', -360, 360, 0, 'deg'),
       roll: n('Turn of the whole leaf about its stalk.', -180, 180, 0, 'deg'),
+      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl']),
       relief: relief(['veins', 'bumps'], true), colour: colour('#4f8f3e'),
     },
   },
@@ -221,6 +242,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       up: { is: 'vector', help: 'Direction the sections\' width runs in; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
+      effects: effectsField(['bend', 'sway', 'twist']),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
     },
   },
@@ -293,10 +315,11 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     const type = spec.type as PartType, { type: _type, ...fields } = spec, before = issues.length;
     const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
     if (issues.length > before) continue;
+    for (const [effect, { where }] of Object.entries((f.effects ?? {}) as Record<string, { where?: { soft?: number; softEnd?: number } }>)) if (where?.softEnd !== undefined && where.soft === undefined) issues.push({ code: 'missing', message: `parts.${name}.effects.${effect}.where has softEnd and no soft. Give both, or soft alone for both ends.`, parts: [name] });
     const { on: grows, base: stands, relief: layers, ...others } = f;
     if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
     if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
-    if (type === 'body' && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
+    if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
     filled.set(name, { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others });
   }
   const pairs = Array.isArray(contacts) ? contacts : [];

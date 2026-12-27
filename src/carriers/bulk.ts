@@ -7,8 +7,11 @@
 import type { Vec3 } from '../contract/types.ts';
 import { Route } from '../math/curve.ts';
 import { between, smooth, type Fn } from '../math/interpolate.ts';
+import { reject, unit } from '../math/vec.ts';
+import { readEffects, type Effect } from './effects.ts';
 import { Reader, type Hold, type Made } from './input.ts';
 import { SweepCarrier, type Outline, type Section } from './sweep.ts';
+import { LINE_WAYS, turnedBy } from './turned.ts';
 
 export interface BulkSection {
   /** Position along the spine, between 0 and 1, ends excluded. */
@@ -27,6 +30,10 @@ export interface BulkSpec {
   fullness?: { start?: number; end?: number };
   /** Direction of the sections' width at the start. Default: a world axis well away from the spine. */
   up?: Vec3;
+  /** What the front faces at the start: the way a bend above 0 goes. A sway above 0 goes to tangent x front. Default: `up`. */
+  facing?: Vec3;
+  /** Turn the spine further without changing its length, and with it the sections. */
+  effects?: readonly Effect[];
   /** What stays put, measured from the start. Default: nothing. */
   hold?: Hold;
 }
@@ -35,7 +42,7 @@ const AXES = ['width', 'height'] as const;
 
 export function makeBulk(spec: BulkSpec): Made {
   const read = new Reader(spec?.part);
-  if (!read.fields(spec, ['part', 'spine', 'sections', 'fullness', 'up', 'hold'])) return read.failed();
+  if (!read.fields(spec, ['part', 'spine', 'sections', 'fullness', 'up', 'facing', 'effects', 'hold'])) return read.failed();
   const points = read.points('spine', spec.spine);
   const sections = Array.isArray(spec.sections) ? (spec.sections as readonly BulkSection[]) : [];
   if (!sections.length) read.refuse('no-sections', 'sections needs at least one { at, width, height }.', { observed: 0, limit: 1, unit: 'count' });
@@ -53,17 +60,20 @@ export function makeBulk(spec: BulkSpec): Made {
   const final = read.number('fullness.end', spec.fullness?.end ?? 1, blunt);
   const up = spec.up === undefined ? undefined : read.direction('up', spec.up);
   const hold = spec.hold === undefined ? undefined : read.hold(spec.hold, { length: 0, fade: 1 });
+  const facing = spec.facing === undefined ? undefined : read.direction('facing', spec.facing), effects = readEffects(read, spec.effects, LINE_WAYS, {}).filter((e) => e.amount !== 0);
   if (!read.issues.length) read.positions('sections', rows.map((q) => q.at), 'inside');
   if (read.issues.length) return read.failed();
-  if (up) {
-    read.notParallel('the start of the spine', new Route(points).at(0).tangent, 'up', up);
+  if (up || facing) {
+    const { tangent } = new Route(points).at(0);
+    if (up) read.notParallel('the start of the spine', tangent, 'up', up);
+    if (facing) read.notParallel('the start of the spine', tangent, 'facing', facing);
     if (read.issues.length) return read.failed();
   }
 
-  const route = new Route(points, up), L = route.length;
-  if (!(route.slowest > 0.02)) {
+  const base = new Route(points, up), L = base.length;
+  if (!(base.slowest > 0.02)) {
     read.refuse('centreline-cusp', `The spine of '${read.part}' almost stops and turns back on itself, so it has no usable direction there.`,
-      { observed: route.slowest, limit: 0.02, unit: 'ratio', hint: 'Space the points more evenly, or move the one that doubles back.' });
+      { observed: base.slowest, limit: 0.02, unit: 'ratio', hint: 'Space the points more evenly, or move the one that doubles back.' });
     return read.failed('infeasible');
   }
 
@@ -78,7 +88,7 @@ export function makeBulk(spec: BulkSpec): Made {
       const got = fn(t)[0];
       if (!(got >= least)) {
         read.refuse('section-pinch', `The ${name} of '${read.part}' swings to almost nothing at ${t.toFixed(2)}, between the sections that were given.`,
-          { at: route.at(L * t).point, observed: got, limit: least, unit: 'mm', hint: 'Add a section there, or make neighbouring sections less different.' });
+          { at: base.at(L * t).point, observed: got, limit: least, unit: 'mm', hint: 'Add a section there, or make neighbouring sections less different.' });
         break;
       }
     }
@@ -90,14 +100,19 @@ export function makeBulk(spec: BulkSpec): Made {
   const [a, b] = AXES.map(axis);
   if (read.issues.length) return read.failed('infeasible');
 
-  const section = (s: number): Section => ({ a: a(s), b: b(s), roll: [0, 0, 0] });
+  const thick = (q: { width: number; height: number }): number => Math.min(q.width, q.height) / 2;
+  const turned = turnedBy(read, base, effects, [thick(rows[0]), thick(rows[rows.length - 1])], () => { const { side, tangent } = base.at(0); return unit(reject(facing ?? up ?? side, tangent)); });
+  if (!turned) return read.failed();
+  const { route, spin, shares } = turned;
+
+  const section = (s: number): Section => ({ a: a(s), b: b(s), roll: spin ? spin(Math.min(s, L)) : [0, 0, 0] });
   const outline = (v: number): Outline => {
     const g = Math.PI * v, c = Math.cos(g), n = v === 1 ? 0 : Math.sin(g), k = Math.PI, h = L / 2;
     return { s: [h * (1 - c), h * n * k, h * c * k * k], f: [n, c * k, -n * k * k], ratio: h * k };
   };
   const carrier = new SweepCarrier({
-    part: read.part, kind: 'bulk', route, section, outline, breaks: [0, 1], hold,
-    stations: [...route.stations, ...places.map((t) => t * L)].map((s) => Math.acos(1 - 2 * Math.min(1, s / L)) / Math.PI),
+    part: read.part, kind: 'bulk', route, section, outline, breaks: [0, 1], hold, ...(shares ? { shares } : {}),
+    stations: [...route.stations, ...places.map((t) => t * L), ...(turned.stations.length ? between(turned.stations, 16).map((t) => t * L) : [])].map((s) => Math.acos(1 - 2 * Math.min(1, s / L)) / Math.PI),
   });
   const faults = carrier.faults();
   return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };

@@ -1,15 +1,16 @@
 // One part of a recipe turned into exact shapes. Nothing here makes a mesh.
 import type { Carrier, DetailLayer, FineZone, Issue, Refusal, Vec3 } from '../contract/types.ts';
-import { makeBulk, makeSheet, makeTube, type Made } from '../carriers/index.ts';
-import { DEG, add, combine, cross, dot, mad, sub, unit } from '../math/vec.ts';
+import { makeBulk } from '../carriers/index.ts';
+import { DEG, combine, cross, mad } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
 import { defaultRequest, makeBud, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { answered } from './answers.ts';
 import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
-import { rootOf, sheet, tube } from './general.ts';
-import { draw, veinField } from './relief.ts';
-import type { Filled, FilledRecipe } from './types.ts';
+import { build, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
+import { body, leaf, stem } from './presets.ts';
+import { veinField } from './relief.ts';
+import { GENERAL, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 
 /** What one named part of the recipe comes to. */
 export interface Shape {
@@ -31,10 +32,10 @@ export interface Shape {
   touch?: FineZone;
   /** Rough radius of the part where it leaves its parent, mm. */
   root: number;
+  /** A preset written as the general part it comes to. Absent for what is no preset of one. The part is passed in, as shapes are kept without its colour, relief and blend. */
+  general?(now: Filled): PartSpec;
 }
 export type ShapeResult = { shape: Shape; issues: Issue[] } | { shape?: undefined; issues: Issue[] };
-
-const route = (points: readonly Vec3[], f: Frame): Vec3[] => points.map(([out, side, along]) => add(f.origin, combine(out, f.out, side, f.side, along, f.along)));
 
 /** The shape's own hints name fields that a leaf in a recipe does not have. */
 const LEAF_HINTS: Record<string, string> = {
@@ -52,79 +53,22 @@ export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRe
 
 function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe): ShapeResult {
   const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);
-  const plain = (made: Made, root: number, stalk = 0): ShapeResult => (made.status === 'ok'
-    ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk, frame, root: Math.min(root, frame.girth) }, issues: [] }
-    : { issues: made.issues.map((i) => ({ ...i, hint: (p.type === 'leaf' && LEAF_HINTS[i.code]) || i.hint })) });
+  const plain = (filling: Filling): ShapeResult => {
+    const made = build(filling);
+    return made.status === 'ok'
+      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling) }) }, issues: [] }
+      : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
+  };
   switch (p.type) {
-    case 'sheet': { const { made, root, bare } = sheet(p, frame); return plain(made, root, bare); }
-    case 'tube': { const { made, root } = tube(p, frame, recipe.seed); return plain(made, root); }
-    case 'stem': return plain(stem(p, frame, recipe), Array.isArray(p.f.radius) ? p.f.radius[0][1] : p.f.radius);
-    case 'body': return plain(body(p, frame), Math.min(p.f.sections[0].width, p.f.sections[0].height) / 2);
-    case 'leaf': { const { made, stalk, root } = leaf(p, frame, recipe); return plain(made, root, stalk); }
+    case 'sheet': return plain(sheet(p, frame));
+    case 'tube': return plain(tube(p, frame, recipe.seed));
+    case 'solid': return plain(solid(p, frame));
+    case 'stem': return plain(stem(p, frame, recipe));
+    case 'body': return plain(body(p, frame));
+    case 'leaf': return plain(leaf(p, frame, recipe));
     case 'resting-leaf': return restingLeaf(p, frame, parent!);
     case 'flower': return flower(p, frame, recipe);
   }
-}
-
-function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: FilledRecipe): Made {
-  const angle = on ? f.angle : 0, { start, under } = rootOf(frame, angle), length = f.length + under;
-  let points: Vec3[];
-  if (f.points) points = route(f.points, frame);
-  else {
-    const { ahead, above } = heading(frame, angle), side = cross(ahead, above), joints = (f.joints ?? []) as { at: number; bend: number; sway: number; soft: number }[];
-    const n = joints.length ? Math.min(60, Math.ceil(6 / Math.min(...joints.map((j) => j.soft)) + 6)) : 6, shake = (f.wander * 2 * look * length * 6) / n;
-    const turned = (t: number, way: 'bend' | 'sway'): number => joints.reduce((sum, j) => { const x = Math.min(1, Math.max(0, (t - j.at) / j.soft + 0.5)); return sum + j[way] * x * x * (3 - 2 * x); }, f[way] * t) * DEG;
-    points = [start];
-    for (let i = 0, at = start; i < n; i++) {
-      // The hidden start goes straight, so the way out of the parent is what was asked for.
-      const t = Math.max(0, ((i + 0.5) / n) * length - under) / f.length, a = turned(t, 'bend'), b = turned(t, 'sway');
-      at = mad(at, combine(Math.cos(a) * Math.cos(b), ahead, Math.sin(a) * Math.cos(b), above, Math.sin(b), side), length / n);
-      const off = i < n - 1 ? shake * Math.min(1, t * 3) : 0, turn = 2 * Math.PI * draw(seed, name, 'way', i);
-      points.push(off ? add(at, combine(off * Math.cos(turn) * draw(seed, name, 'far', i), above, off * Math.sin(turn) * draw(seed, name, 'far', i), side, 0, ahead)) : at);
-    }
-  }
-  return makeTube({ part: name, points, radius: f.radius, oval: f.oval, up: Math.abs(dot(frame.out, unit(sub(points[1], points[0])))) < 0.98 ? frame.out : frame.side });
-}
-
-function body({ name, on, f }: Filled, frame: Frame): Made {
-  const { ahead } = heading(frame, on ? f.angle : 0), under = on && frame.depth ? rootOf(frame, f.angle).under : 0;
-  // On a tip the body has to swallow that tip: it starts far enough back to be wider than the tip where the two cross.
-  const { at, width, height } = f.sections[0], slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth;
-  const back = tip ? at * f.length * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, slim) ** 2))) + frame.girth : 0;
-  // It sets off the way the parent grows and turns from there, so its rounded end sits square on the tip.
-  const place = (d: number): Vec3 => (d < back ? mad(frame.origin, frame.along, d - back) : mad(frame.origin, ahead, d - back));
-  const spine = f.points ? route(f.points, frame) : [place(0), ...(tip && back < 0.3 * f.length ? [place(0.5 * (f.length + back))] : [place((f.length + under) / 2)]), place(f.length + under)];
-  return makeBulk({ part: name, spine, sections: f.sections, ...(f.up.some((x: number) => x) ? { up: f.up } : {}) });
-}
-
-function leaf({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): { made: Made; stalk: number; root: number } {
-  const { ahead, above } = heading(frame, f.angle), { start, under } = rootOf(frame, f.angle), length = f.length + under;
-  const side = cross(ahead, above), r = f.roll * DEG, at = (t: number): number => (under + t * f.length) / length;
-  const narrow = f.stalkWidth || Math.min(f.width, Math.max(Math.min(0.16 * f.width, 0.8 * frame.girth), 1.5 * f.thickness)), stalk = at(f.stalk);
-  // Thinner towards realistic, thicker towards stylised.
-  const thickness = f.thickness * (1.4 - 0.8 * look), wide = Math.max(f.widest, f.stalk + 0.2);
-  // The outline: an even stalk, a smooth widening, and a taper that ends as round as the last width asks for.
-  const taper = 1.6 + 1.8 * f.tip, last = 0.88, fall = (x: number): number => f.width * (1 - x ** taper);
-  const rise = (x: number): number => narrow + (f.width - narrow) * x * x * (3 - 2 * x);
-  // The closer to the rounded end, the closer together, or the curve through these widths swings in between.
-  const even: number[] = [];
-  for (let x = narrow / length; x < 0.75 * stalk; x *= 1.7) even.push(x);
-  const width: [number, number][] = [
-    ...even.map((x): [number, number] => [x, narrow]), [stalk, narrow],
-    ...[0.2, 0.4, 0.6, 0.8, 1].map((x): [number, number] => [at(f.stalk + x * (wide - f.stalk)), rise(x)]),
-    ...[0.3, 0.55, 0.75, last].map((x): [number, number] => [at(wide + x * (1 - wide)), fall(x)]),
-  ];
-  const tipRadius = Math.max(0.6 * thickness, (0.8 * fall(last) ** 2) / (8 * (1 - last) * (1 - wide) * f.length));
-  // The stalk leaves the stem straight; every turn is in the blade, and adds up to what was asked for.
-  const inBlade = (total: number): [number, number][] => { const from = 0.6 * stalk, full = Math.min(0.9, from + 0.15), y = total / (1 - (from + full) / 2); return [[0, 0], [from, 0], [full, y], [1, y]]; };
-  return {
-    stalk, root: narrow / 3,
-    made: makeSheet({
-      part: name, length, width, thickness, baseRadius: narrow / 2, tipRadius,
-      base: { position: start, direction: ahead, facing: combine(Math.cos(r), above, Math.sin(r), side, 0, ahead) },
-      bend: inBlade(-f.droop), sway: inBlade(f.sway), twist: inBlade(f.twist), cup: [[0, 0], [stalk, 0.2 * f.cup], [at(wide), f.cup], [1, f.cup]],
-    }),
-  };
 }
 
 function restingLeaf({ name, f }: Filled, frame: Frame, parent: Carrier): ShapeResult {

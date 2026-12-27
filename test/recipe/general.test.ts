@@ -25,6 +25,7 @@ const OBJECTS: Record<string, Record<string, unknown>> = {
   'a pipe with both ends fixed, flattened in its bend at a held outline': {
     type: 'tube', to: { position: [70, 0, 70], direction: [1, 0, 0] }, length: 125, base: { facing: [1, 0, 0] }, radius: 8, section: 'rounded', keep: 'outline', oval: [[0, 1], [0.3, 1], [0.5, 2.2], [0.7, 1], [1, 1]],
   },
+  'a solid bent in one place': { type: 'solid', length: 100, sections: [{ at: 0.2, width: 26, height: 20 }, { at: 0.8, width: 18, height: 24 }], effects: { waist: { do: 'bend', amount: 60, where: { along: [0.3, 0.7] } }, spin: { do: 'twist', amount: 40 } } },
   'a square bar with a bulge, twisted': { type: 'tube', length: 90, radius: 8, section: 'rounded', roundness: 0.3, bulge: { front: [[0, 0], [0.5, 0.5], [1, 0]] }, effects: { spin: { do: 'twist', amount: 120, where: { along: [0.2, 0.8] } } } },
 };
 for (const [name, part] of Object.entries(OBJECTS)) test(`${name} from a recipe is valid`, () => { judged(recipe({ a: part })); });
@@ -41,6 +42,14 @@ test('parts grow on a tube, also where it bulges, and a tube on a part', () => {
   const trunk = { type: 'tube', length: 100, radius: 8, section: 'rounded', roundness: 0.5, bulge: { front: [[0, 0], [0.5, 0.6], [1, 0]] }, wander: { by: 2 } };
   const b = judged(recipe({ trunk, a: { type: 'tube', on: { part: 'trunk', at: 0.5, around: 0 }, angle: 70, length: 40, radius: 3, effects: { up: { do: 'bend', amount: 50 } } }, b: { type: 'leaf', on: { part: 'trunk', at: 0.7, around: 90 } }, c: { type: 'tube', on: { part: 'trunk', at: 0.4, around: 180 }, angle: 80, radius: 2, to: { position: [60, 0, 40], direction: [0, 0, 1] } } }));
   assert.equal(b.subject.joins.length, 3);
+});
+
+test('parts grow on a solid, and a solid on a part', () => {
+  const b = judged(recipe({
+    hull: { type: 'solid', length: 80, sections: [{ at: 0.5, width: 40, height: 30 }], effects: { arch: { do: 'bend', amount: 40 } } },
+    arm: { type: 'tube', on: { part: 'hull', at: 0.5, around: 0 }, angle: 80, length: 40, radius: 4 }, knob: { type: 'solid', on: { part: 'arm', at: 1 }, angle: 0, length: 16, sections: [{ at: 0.5, width: 14, height: 14 }] },
+  }));
+  assert.equal(b.subject.joins.length, 2);
 });
 
 test('on a parent every place along counts from the surface, and all of a turn shows', () => {
@@ -117,6 +126,9 @@ test('what cannot be built is refused by part, field and effect', () => {
   assert.match(tube({ points: [[0, 0, 0], [0, 0, 40]], length: 50 }).message, /points and length/);
   assert.match(tube({ points: [[0, 0, 0], [0, 0, 40]], to: { position: [40, 0, 40], direction: [1, 0, 0] } }).message, /points and to/);
   assert.equal(tube({ keep: 'area' }).code, 'wrong-section');
+  const [solid] = planRecipe(recipe({ hull: { type: 'solid', length: 60, sections: [{ at: 0.5, width: 20, height: 20 }], effects: { fold: { do: 'bend', amount: 200, where: { along: [0.4, 0.6] } } } } })).issues;
+  assert.match(tube({ seam: [0, 0, 1] }).message, /^seam runs/);
+  assert.match(solid.message, /'hull'.*'fold'/);
   assert.match(issues({ effects: { knee: { do: 'bent', amount: 1 } } })[0].message, /parts\.panel\.effects\.knee\.do/);
   assert.match(issues({ width: [[0, 4], [0.5, 9]] })[0].message, /parts\.panel\.width/);
   assert.match(issues({ effects: { '2nd': { do: 'bend', amount: 1 } } })[0].message, /'2nd' is no name/);

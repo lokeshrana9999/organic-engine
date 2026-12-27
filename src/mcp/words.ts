@@ -5,14 +5,14 @@ const START = {
   what: 'You build a plant or creature from named parts. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
   steps: [
     '1. open_project with an output folder (a full path outside the engine; ask the person where if they have not said) and a name for the asset. Keep the returned `asset` path and `head`.',
-    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'leaf' for its fields.",
+    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'leaf' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape. stem, leaf and body are presets of them.",
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid plant can still look wrong.',
     '6. sliders publishes controls with which the person can try variations, clips publishes movements they can play. Do both last: a later change of shape has every clip checked again.',
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it a plant gets about 15,000 and a creature 25,000, or more when its joins need them.",
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'creature', 'checks', 'example'],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'creature', 'checks', 'example', 'general-example'],
 };
 
 const OPERATIONS = {
@@ -25,6 +25,19 @@ const OPERATIONS = {
     copy: "{ op: 'copy', part: 'leaf1', to: 'leaf2', set: { 'on.at': 0.6, 'on.around': 210 } }",
     contact: "{ op: 'contact', a: 'leaf1', b: 'stem2', allow: true } lets two parts rest on each other; joined parts and petals need none",
   },
+};
+
+const EFFECTS = {
+  what: 'Effects change a sheet, tube or solid, or a stem, leaf or body, in a place. They sit in `effects` under names of your own, such as effects: { tip: { do: \'bend\', amount: 70, where: { along: [0.7, 1] } } }.',
+  kinds: {
+    bend: 'towards the front, along the length', sway: 'to the left side, along the length', twist: 'about the middle line; the front turns with it',
+    cup: 'sheets and leaves only: both sides up from the middle line', curl: 'sheets and leaves only: gathered at the edges, on one side with where.side',
+  },
+  amount: 'Degrees. For bend, sway and twist the whole turn over the stretch; for cup and curl the turn where it is at full strength.',
+  where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. On a parent, places count from its surface. A bend in a short stretch is a joint; at the end of a sheet it curls the tip.",
+  adding: 'Effects of one kind add up, whatever order they are written in. Limits go by the sum, and a refusal names the effect that adds most.',
+  driving: "Sliders and clips can move 'parts.a.effects.tip.amount'.",
+  presets: 'inspect with expand: true gives a stem, leaf or body as the general part it stands for. That is a snapshot: it no longer follows its parent\'s size, `look` or the seed.',
 };
 
 const SCRIPTS = {
@@ -91,12 +104,24 @@ const EXAMPLE = {
   ],
 };
 
+/** Only general parts: a sheet and a tube with effects, and one part growing on another. */
+const GENERAL_EXAMPLE = {
+  tool: 'apply_edit', note: 'A wall lamp: a pipe between two fixed ends, flattened where it bends, a fan with uneven halves growing on it, and a ribbon twisted beside it.',
+  ops: [
+    { op: 'add', part: 'pipe', spec: { type: 'tube', to: { position: [70, 0, 70], direction: [1, 0, 0] }, length: 125, base: { facing: [1, 0, 0] }, radius: 6, section: 'rounded', keep: 'outline', oval: [[0, 1], [0.3, 1], [0.5, 2], [0.7, 1], [1, 1]] } },
+    { op: 'add', part: 'fan', spec: { type: 'sheet', on: { part: 'pipe', at: 0.25, around: 180 }, angle: 70, length: 45, thickness: 1, width: { left: [[0.1, 2], [0.5, 12], [0.9, 22]], right: [[0.1, 2], [0.5, 8], [0.9, 14]] }, effects: { dish: { do: 'cup', amount: 30 }, tip: { do: 'bend', amount: -50, where: { along: [0.6, 1] } } } } },
+    { op: 'add', part: 'ribbon', spec: { type: 'sheet', base: { position: [0, 60, 0], direction: [0, 0, 1], facing: [1, 0, 0] }, length: 100, width: [[0.05, 10], [0.95, 10]], effects: { turn: { do: 'twist', amount: 270 }, lean: { do: 'bend', amount: 50 } } } },
+    { op: 'set', path: 'detail.vertices', value: 20000 },
+  ],
+};
+
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };
     case 'recipe': return { recipe: Object.fromEntries(Object.entries(RECIPE).map(([k, f]) => [k, explain(f)])), parts: "an object of named parts; see 'parts'" };
+    case 'effects': return EFFECTS;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;
@@ -104,6 +129,7 @@ export function describe(topic = 'start'): unknown {
     case 'creature': return ANIMAL;
     case 'checks': return CHECKS;
     case 'example': return EXAMPLE;
+    case 'general-example': return GENERAL_EXAMPLE;
     default: return { error: `There is no topic '${topic}'.`, topics: START.topics };
   }
 }
