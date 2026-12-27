@@ -1,7 +1,7 @@
 // Edits as plain data. The same paths into a recipe are used by edits, sliders and clips.
 import type { Issue } from '../contract/types.ts';
 import type { PartSpec, Recipe } from '../recipe/index.ts';
-import { pressersOf } from '../recipe/types.ts';
+import { leansOn } from '../recipe/types.ts';
 import { steps, valueAt, writeAt } from '../recipe/paths.ts';
 
 export type Op =
@@ -41,7 +41,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
       case 'remove': {
         known(o.part);
         const gone = new Set([o.part]);
-        for (let more = true; more;) { more = false; for (const [name, p] of Object.entries(r.parts)) if (!gone.has(name) && [(p.on as { part?: string } | undefined)?.part ?? '', ...pressersOf(p)].some((q) => gone.has(partOf(q)))) { gone.add(name); more = true; } }
+        for (let more = true; more;) { more = false; for (const [name, p] of Object.entries(r.parts)) if (!gone.has(name) && [(p.on as { part?: string } | undefined)?.part ?? '', ...leansOn(p)].some((q) => gone.has(partOf(q)))) { gone.add(name); more = true; } }
         const lost = [...gone].slice(1), grown = lost.every((name) => r.parts[name].on), one = lost.length === 1;
         if (lost.length && !o.withGrowth) fail('still-in-use', `${lost.join(', ')} ${grown ? (one ? 'grows on' : 'grow on') : one ? 'is held by' : 'are held by'} '${o.part}'.`, [...gone], 'Set withGrowth to true to remove them too, or move them first.');
         for (const name of gone) delete r.parts[name];
@@ -58,7 +58,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         // A piece such as 'row/3' keeps its own end.
         const renamed = (piece: string): string => (partOf(piece) === o.part ? `${o.to}${piece.slice(o.part.length)}` : piece);
         r.parts = Object.fromEntries(Object.entries(r.parts).map(([k, v]) => [k === o.part ? o.to : k, v]));
-        for (const p of Object.values(r.parts)) { const on = p.on as { part: string } | undefined; if (on?.part && partOf(on.part) === o.part) on.part = renamed(on.part); if (pressersOf(p).length) { const by = p.press as Record<'plate' | 'base', string>; for (const key of ['plate', 'base'] as const) if (typeof by[key] === 'string') by[key] = renamed(by[key]); } }
+        for (const p of Object.values(r.parts)) { const on = p.on as { part: string } | undefined; if (on?.part && partOf(on.part) === o.part) on.part = renamed(on.part); if (leansOn(p).length) for (const by of (p.type === 'band' ? p.over : [p.press]) as Record<string, unknown>[]) for (const key of ['plate', 'base', 'part']) if (typeof by[key] === 'string') by[key] = renamed(by[key]); }
         for (const c of [...r.contacts, ...(r.distances ?? [])]) { c.a = renamed(c.a); c.b = renamed(c.b); }
         for (const p of Object.values(r.places ?? {})) p.part = renamed(p.part);
         break;

@@ -12,6 +12,7 @@ import { hole } from './hole.ts';
 import type { Pocket } from './pocket.ts';
 import type { SweepCarrier } from '../carriers/sweep.ts';
 import { press } from '../solvers/press/index.ts';
+import { makeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { body, flower, leaf, stem } from './presets.ts';
 import { comingIn, roomFor, strip } from './strip.ts';
@@ -38,6 +39,8 @@ export interface Shape {
   tight?: number;
   /** Where a resting part needs a fine mesh on the parent. */
   touch?: FineZone;
+  /** The same on other parts, by their names. */
+  touches?: { part: string; zone: FineZone }[];
   /** Things worth knowing about it that are not faults. */
   notes?: Issue[];
   /** Rough radius of the part where it leaves its parent, mm. */
@@ -61,14 +64,21 @@ const LEAF_HINTS: Record<string, string> = {
 
 /** Shapes by all they are made from. The same part on the same parent is the same object, so what was worked out from it still holds. */
 const shapes = new Shelf<ShapeResult>(400);
-export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0, /** The two sheets that press it. */ by: readonly Carrier[] = []): ShapeResult {
+export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0, /** The parts it names besides that, see `leansOn`, with how far relief stands out on them. */ by: readonly { shape: Carrier; raised: number }[] = []): ShapeResult {
   if (on?.type === 'hole') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot stand on '${on.name}', which is a hole.`, parts: [p.name, on.name], hint: 'Let it grow on the part the hole goes through.' }] };
   if (p.type === 'strip' && on?.type === 'strip') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot rest on '${on.name}': a strip lies on any kind of part but another strip.`, parts: [p.name, on.name], hint: 'Rest it on the part below, or use a general sheet.' }] };
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
   const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
-  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled(), ...by.map(numberOf)]);
-  return shapes.get(key, () => (by.length ? between(p, shapeOf(unpressed(p), parent, recipe), by[0], by[1]) : makeShape(p, parent, recipe, under, hidden)));
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled(), ...by.map((b) => [numberOf(b.shape), b.raised])]);
+  return shapes.get(key, () => (p.type === 'band' ? band(p, by) : by.length ? between(p, shapeOf(unpressed(p), parent, recipe), by[0].shape, by[1].shape) : makeShape(p, parent, recipe, under, hidden)));
+}
+
+/** A band over the parts it names. */
+function band({ name, f }: Filled, by: readonly { shape: Carrier; raised: number }[]): ShapeResult {
+  const got = makeBand({ part: name, from: f.from, to: f.to, across: f.across, width: f.width, thickness: f.thickness, over: by.map((b, i) => ({ ...b, side: f.over[i].side })) });
+  if (Array.isArray(got)) return { issues: got };
+  return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [...new Set(by.map((b) => b.shape.part))].map((a) => ({ a, b: name })), stalk: 0, hidden: 0, frame: frameAt(f.from, f.across), root: 0, touches: got.touches, notes: got.notes }, issues: [] };
 }
 
 const unpressed = (p: Filled): Filled => { const { press: _, ...f } = p.f; return { ...p, f }; };
@@ -126,6 +136,8 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
     case 'tube': return plain((at) => tube(p, at, recipe.seed));
     case 'solid': return plain((at) => solid(p, at));
     case 'hole': return hole(p, frame);
+    // Made in `band`: it stands nowhere by itself.
+    case 'band': return { issues: [] };
     case 'stem': return plain((at) => stem(p, at, recipe));
     case 'body': return plain((at) => body(p, at));
     case 'leaf': return plain((at) => leaf(p, at, recipe));
