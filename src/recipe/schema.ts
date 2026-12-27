@@ -9,7 +9,7 @@ export type Field =
   /** `part`: also a piece of a part, such as 'row/3'. `field`: a path to a field of a part, such as 'radius[0][1]'. */
   | { is: 'name'; help: string; fallback?: string; optional?: true; of?: 'part' | 'field' }
   /** '#rrggbb'. Never changes the shape. */
-  | { is: 'colour'; help: string; fallback: string }
+  | { is: 'colour'; help: string; fallback?: string; optional?: true }
   | { is: 'vector'; help: string; fallback?: readonly [number, number, number]; optional?: true }
   /** One value, or [position 0..1, value] stations. */
   | { is: 'profile'; help: string; min: number; max: number; unit?: Unit; fallback?: number; optional?: true }
@@ -45,7 +45,7 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
     if (field.is === 'list') return field.optional ? undefined : [];
     if (field.is === 'named' || field.is === 'copies') return {};
     if (field.is === 'stations') return field.optional ? undefined : refuse('missing', `${path} is missing. ${field.help}`);
-    if ((field.is === 'number' || field.is === 'choice' || field.is === 'name' || field.is === 'vector' || field.is === 'profile') && field.optional) return undefined;
+    if ((field.is === 'number' || field.is === 'choice' || field.is === 'name' || field.is === 'vector' || field.is === 'profile' || field.is === 'colour') && field.optional) return undefined;
     if (field.fallback === undefined) return refuse('missing', `${path} is missing. ${field.help}`);
     return field.fallback;
   }

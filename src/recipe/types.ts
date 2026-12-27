@@ -107,6 +107,16 @@ const turns = (when: string, cup: number): Fields => ({
   cup: n('Sides turned towards the front.', -cup, cup, 0, 'deg'), curlLeft: n('Turn of the left edge by itself.', -150, 150, 0, 'deg'), curlRight: n('Turn of the right edge.', -150, 150, 0, 'deg'),
 });
 
+/** A wall of set thickness with an open end or two. Without it the part is solid through and through. */
+const hollow = (cut: boolean): Field => ({
+  is: 'group', optional: true, help: 'Makes it hollow: a wall of set thickness, measured inwards and square to the outside, with a rounded rim at each open end. Left out: solid all through.', fields: {
+    wall: { is: 'profile', min: 0.02, max: 500, unit: 'mm', help: 'Thickness of the wall, along the length. A wall that the outside bends too tightly for is refused, with the most that fits.' },
+    open: { is: 'choice', values: ['end', 'start', 'both'], fallback: 'end', help: 'Which ends are open. The other closes with a wall of its own. An open start on a hollow parent leads through its wall: see `on.passage`.' },
+    ...(cut ? { cut: n('Share of its line that is cut off square at each open end.', 0.01, 0.9, 0.15, 'ratio') } : {}),
+    colour: { is: 'colour', optional: true, help: 'Colour of the inner face. Left out: that of the part.' },
+  },
+});
+
 const KINDS: Record<PartType, { help: string; fields: Fields }> = {
   sheet: {
     help: 'General thin sheet with a rounded rim: a ribbon, a fan, a panel, a blade. Any outline, bent and turned anywhere through `effects`.',
@@ -135,8 +145,15 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       points: { is: 'list', optional: true, least: 2, most: 64, help: 'Free route: places in mm, or with `on` [out, sideways, along the parent] from the place it grows from. Leave out `length`; `base` then only gives `facing`.', of: { is: 'vector', help: 'A place.' } },
       to: {
         is: 'group', optional: true, help: 'A fixed far end, written like `base`. The tube keeps to both ends and their directions, so only twists can be added to it.', fields: {
-          position: { is: 'vector', help: 'Where it ends, mm.' }, direction: { is: 'vector', help: 'Which way it runs there.' },
+          position: { is: 'vector', optional: true, help: 'Where it ends, mm. Only an `outline` can do without: then it ends in the middle of that.' }, direction: { is: 'vector', optional: true, help: 'Which way it runs there. Only an `outline` can do without: then straight through its plane, away from the start.' },
           follow: n('How far it follows that direction, as a share of the straight way between the ends.', 0.01, 3, FOLLOW, 'ratio'),
+          outline: {
+            is: 'group', optional: true, help: 'A flat closed outline that its section turns into on the way and meets at its end, such as the edge of an opening on something else. The outside passes through every point. Give the tube an open end with `hollow` for one that stops there; otherwise a rounded cap goes on past it.', fields: {
+              points: { is: 'list', least: 6, most: 64, help: 'Places in order around it, either way, in the axes of `position`. They lie in one plane, square to the direction, and close up where it bends.', of: { is: 'vector', help: 'A place, mm.' } },
+              over: n('Share of the length at the end over which the section turns into it.', 0.02, 1, 0.5, 'ratio'),
+              mark: { is: 'number', optional: true, whole: true, min: 0, max: 63, unit: 'count', help: 'Number of the point, from 0, that the front leads to. Left out: the one that needs the least turning.' },
+            },
+          },
         },
       },
       follow: n('Only with `to`: how far it follows its direction at the start.', 0.01, 3, FOLLOW, 'ratio'),
@@ -154,7 +171,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
-      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
+      hollow: hollow(false), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
   },
   solid: {
@@ -173,7 +190,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       },
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
-      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
+      hollow: hollow(true), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
     },
   },
   strip: {
@@ -257,7 +274,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free route instead of length, angle, bend and sway: [out, sideways, along the parent] in mm from the start.', of: { is: 'vector', help: 'A point.' } },
       oval: { is: 'profile', min: 0.2, max: 5, unit: 'ratio', fallback: 1, help: 'Thickness across the other direction, as a multiple of the radius.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
-      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#6f9a4a'),
+      hollow: hollow(false), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#6f9a4a'),
     },
   },
   leaf: {
@@ -332,7 +349,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       },
       up: { is: 'vector', help: 'Direction the sections\' width runs in; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
-      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
+      hollow: hollow(true), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
     },
   },
 };

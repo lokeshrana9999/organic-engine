@@ -1,8 +1,9 @@
 // The general parts of a recipe. The named kinds of part are settings that fill these in.
 import type { Issue, RestShape, Vec3 } from '../contract/types.ts';
-import { SOFT, makeBulk, makeSheet, makeTube, type BulkSpec, type Effect, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
+import { SOFT, makeBulk, makeHollow, makeSheet, makeTube, SweepCarrier, type BulkSpec, type Effect, type EndKind, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
 import { Route } from '../math/curve.ts';
-import { DEG, combine, cross, leastAligned, mad, reject, sub, unit } from '../math/vec.ts';
+import { monotone } from '../math/interpolate.ts';
+import { DEG, add, combine, cross, dot, leastAligned, mad, mul, reject, sub, unit } from '../math/vec.ts';
 import { displacesOf, effectsOf, movesOf, reliefsOf, writtenChanges, writtenEffects, writtenReliefs } from './effects.ts';
 import { heading, type Frame } from './place.ts';
 import { wholeNetworks, writtenNetworks } from '../networks/spec.ts';
@@ -12,7 +13,9 @@ import { LENGTH, type Filled, type PartSpec } from './types.ts';
 /** A general shape with all its numbers, places in the axes of the world. */
 export type General = { type: 'sheet'; spec: SheetSpec } | { type: 'tube'; spec: TubeSpec } | { type: 'solid'; spec: BulkSpec };
 /** The shape that fills in a part, with what its joint needs to know. */
-export interface Filling { shape: General; /** What is wrong with the part before its shape is tried. */ wrong: Issue[]; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number; /** Share of its length that its parent hides. */ hidden: number }
+export interface Filling { shape: General; /** What is wrong with the part before its shape is tried. */ wrong: Issue[]; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number; /** Share of its length that its parent hides. */ hidden: number; /** The wall it is made of, when it is hollow. */ hollow?: Walled }
+/** Thickness over the whole length, and what each end is like. `cut`: share of a solid's line that is cut away at an open end. */
+export interface Walled { wall: Profile; start: EndKind; end: EndKind; cut?: number }
 
 /** How far a part on a thin sheet starts behind the surface beyond what its slant takes, as a share of its rough radius: a tube has to be past its round end, and a sheet past its round base. */
 export const SUNK = { tube: 0.25, sheet: 1 };
@@ -51,6 +54,23 @@ function setting({ on, base, f }: Filled, frame: Frame, root = 0, sunk = 0): { p
   // Without a parent the frame is made from `direction`, but a facing is written in the axes of the world.
   if (given(facing)) return { position, direction, facing: on ? inFrame(frame, facing) : facing, under };
   return { position, direction, facing: combine(Math.cos(r), above, Math.sin(r), cross(ahead, above), 0, ahead), under };
+}
+
+/** The wall a part asks for, its stations in shares of the whole length. */
+export function walled({ f }: Filled, level: (x: Profile) => Profile = (x) => x): Walled | undefined {
+  if (!f.hollow) return undefined;
+  const { wall, open, cut } = f.hollow, kind = (end: 'start' | 'end'): EndKind => (open === 'both' || open === end ? 'open' : 'closed');
+  return { wall: level(wall), start: kind('start'), end: kind('end'), ...(cut === undefined ? {} : { cut }) };
+}
+/** Where a hollow shape stops without a cap, as its spec says it. */
+const openings = (type: General['type'], { start, end, cut = 0 }: Walled): object => (type === 'solid'
+  ? { open: { ...(start === 'closed' ? {} : { start: cut }), ...(end === 'closed' ? {} : { end: 1 - cut }) } } : { open: { start: start !== 'closed', end: end !== 'closed' } });
+/** The finished outside with its wall. */
+export function hollowed(made: Made, hollow: Walled | undefined): Made {
+  if (!hollow || made.status !== 'ok' || !(made.carrier instanceof SweepCarrier)) return made;
+  const { wall, start, end } = hollow, rows = isList(wall) ? wall : [[0, wall] as const];
+  // Level at both ends, as an open one needs.
+  return makeHollow(made.carrier, { wall: monotone(rows.map((r) => r[0]), rows.map((r) => r[1]), 'zero'), start, end });
 }
 
 type Stations = readonly (readonly [number, number])[];
@@ -99,9 +119,11 @@ export function fadeIssues(name: string, effects: readonly { name: string; where
   });
 }
 
-export function build({ shape, wrong }: Filling): Made {
+export function build({ shape, wrong, hollow }: Filling): Made {
   if (wrong.length) return { status: 'invalid-input', issues: wrong };
-  return shape.type === 'sheet' ? makeSheet(shape.spec) : shape.type === 'tube' ? makeTube(shape.spec) : makeBulk(shape.spec);
+  if (shape.type === 'sheet') return makeSheet(shape.spec);
+  const open = hollow ? openings(shape.type, hollow) : {};
+  return shape.type === 'tube' ? makeTube({ ...shape.spec, ...open }) : makeBulk({ ...shape.spec, ...open });
 }
 /** Refusals in the words of a recipe: the shapes themselves call the way place 0 faces `up`, and the line of a solid its spine. */
 export const inOwnWords = (type: string, issues: readonly Issue[]): Issue[] => issues.map((i) => {
@@ -126,6 +148,14 @@ function frontOf({ on, base, f }: Filled, frame: Frame, points: readonly Vec3[])
 const both = (name: string, a: string, b: string, hint: string): Issue => ({ code: 'two-routes', parts: [name], message: `'${name}' has both ${a} and ${b}, and each says where it goes.`, hint });
 const TOO_LONG = 'Leave out length: the points decide how long it gets.';
 
+/** Middle of a flat outline by its area, and the way through it, away from a place. */
+function flatOf(points: readonly Vec3[], from: Vec3): { middle: Vec3; through: Vec3 } {
+  const [first] = points, twice = points.map((p, i) => cross(sub(p, first), sub(points[(i + 1) % points.length], first))), whole = twice.reduce(add), size = Math.hypot(...whole);
+  if (!(size > 0)) return { middle: first, through: unit(reject(leastAligned(sub(points[1], first)), sub(points[1], first))) };
+  const n = mul(whole, 1 / size), middle = points.reduce<Vec3>((sum, p, i) => mad(sum, add(sub(p, first), sub(points[(i + 1) % points.length], first)), dot(twice[i], n) / (3 * size)), first);
+  return { middle, through: dot(sub(middle, from), n) < 0 ? mul(n, -1) : n };
+}
+
 export function tube(p: Filled, frame: Frame, seed: number): Filling {
   const { name, on, f } = p, { position, direction, facing, under } = setting(p, frame, isList(f.radius) ? f.radius[0][1] : f.radius, SUNK.tube);
   // Places are written in the frame of the place it grows from, or without a parent in the axes of the world.
@@ -135,17 +165,19 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
   const wrong = fadeIssues(name, effectsOf(f.effects)), wander = f.wander?.by > 0;
   if (points && f.to) wrong.push(both(name, 'points', 'to', 'Leave out one. The last of the points is where a tube through points ends.'));
   if (points && f.length !== undefined) wrong.push(both(name, 'points', 'length', TOO_LONG));
+  const outline = f.to?.outline, around = outline?.points.map(place) as Vec3[] | undefined, end = around && flatOf(around, position);
+  for (const field of ['position', 'direction'] as const) if (f.to && !outline && !f.to[field]) wrong.push({ code: 'missing', parts: [name], message: `'${name}': to.${field} is missing. Without an outline a fixed end needs both a position and a direction.` });
   const route = points ? { points }
-    : f.to ? { ends: { from: { position, direction, follow: f.follow }, to: { position: place(f.to.position), direction: way(f.to.direction), follow: f.to.follow }, ...(f.length === undefined ? {} : { length: f.length }) } }
+    : f.to ? { ends: { from: { position, direction, follow: f.follow }, to: { position: f.to.position ? place(f.to.position) : end?.middle ?? position, direction: f.to.direction ? way(f.to.direction) : end?.through ?? direction, follow: f.to.follow }, ...(f.length === undefined ? {} : { length: f.length }) } }
       : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
   const rounded = f.section === 'rounded', bulge = rounded || Object.values(f.bulge ?? {}).some((b) => b !== 0) ? f.bulge : undefined;
   return {
-    wrong, bare: 0, hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
+    wrong, bare: 0, hollow: walled(p, level), hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
     shape: { type: 'tube', spec: {
       part: name, ...route, ...(wander ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
       facing: front, up: given(f.seam) ? way(f.seam) : front, radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), effects: by.effects(effectsOf(f.effects)), section: f.section,
       // Left at what they are by default, these ask for nothing, so they are in nobody's way on an oval.
-      ...(rounded || f.roundness !== 1 ? { roundness: level(f.roundness) } : {}), ...(bulge ? { bulge: Object.fromEntries(Object.entries(bulge).map(([k, v]) => [k, level(v as Profile)])) } : {}), ...(f.keep === 'none' ? {} : { keep: f.keep }),
+      ...(rounded || f.roundness !== 1 ? { roundness: level(f.roundness) } : {}), ...(bulge ? { bulge: Object.fromEntries(Object.entries(bulge).map(([k, v]) => [k, level(v as Profile)])) } : {}), ...(f.keep === 'none' ? {} : { keep: f.keep }), ...(around && !points ? { meet: { points: around, over: outline.over, ...(outline.mark === undefined ? {} : { mark: outline.mark }) } } : {}),
     } },
   };
 }
@@ -199,7 +231,7 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
     }
   }
   return {
-    wrong: fadeIssues(name, effects), bare: 0, hidden: hidden / (length + (on && frame.depth ? hidden : 0)), root: Math.min(width, height) / 2,
+    wrong: fadeIssues(name, effects), bare: 0, hollow: walled(p), hidden: hidden / (length + (on && frame.depth ? hidden : 0)), root: Math.min(width, height) / 2,
     shape: { type: 'solid', spec: { part: name, spine, sections: f.sections, ...(effects.length ? { effects: hidden ? shown(length + (on && frame.depth ? 0 : -hidden), hidden).effects(effects) : effects, facing: front } : {}), ...(up ? { up } : {}) } },
   };
 }
@@ -208,7 +240,7 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
  * A preset written as the general part it comes to: the numbers its shape gets, in the frame of the place it grows from, or in the
  * axes of the world where it stands alone. What came from the parent, `look` and the seed is worked out in it.
  */
-export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, hidden }: Filling, rest: RestShape, kept: Kept): PartSpec {
+export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, hidden, hollow }: Filling, rest: RestShape, kept: Kept): PartSpec {
   const way = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, v) : v), place = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, sub(v, frame.origin)) : v);
   const { displaces, moves } = changesInWhole(displacesOf(p.f.effects), movesOf(p.f.effects), rest, kept);
   const all = { ...writtenEffects(spec.effects ?? []), ...writtenReliefs(reliefsOf(p.f.effects).map((e) => inWhole(e, rest, hidden))), ...writtenChanges(displaces, moves) }, nets = writtenNetworks(wholeNetworks(p.f.networks, hidden)), effects = { ...(Object.keys(all).length ? { effects: all } : {}), ...(Object.keys(nets).length ? { networks: nets } : {}) }, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
@@ -218,5 +250,5 @@ export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, 
     base: { position: place(spec.base.position), direction: way(spec.base.direction), facing: way(spec.base.facing) }, length: spec.length, width: spec.width, ...(spec.slant ? { slant: spec.slant } : {}),
     outline: spec.outline ?? 'loose', baseRadius: spec.baseRadius ?? 0, tipRadius: spec.tipRadius ?? 0, thickness: spec.thickness, bend: spec.bend ?? 0, sway: spec.sway ?? 0, twist: spec.twist ?? 0, cup: spec.cup ?? 0, bare,
   } : type === 'tube' ? { ...line(spec.points!, spec.up, spec.facing), radius: spec.radius, oval: spec.oval ?? 1 } : { ...line(spec.spine, spec.up, spec.facing), sections: spec.sections };
-  return { type, ...(p.on ? { on: { ...p.on } } : {}), ...own, ...effects, ...(p.relief ? { relief: p.relief } : {}), colour: p.f.colour };
+  return { type, ...(p.on ? { on: { ...p.on } } : {}), ...own, ...effects, ...(hollow ? { hollow: { ...p.f.hollow, wall: hollow.wall } } : {}), ...(p.relief ? { relief: p.relief } : {}), colour: p.f.colour };
 }

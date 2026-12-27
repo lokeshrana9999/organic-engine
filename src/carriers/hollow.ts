@@ -41,6 +41,9 @@ interface Piece { chart: number; from: number; to: number; marks: readonly numbe
 /** Pieces one after the other. `ends`: whether the first and the last ring shrink to a point; `closed`: whether the way comes back to where it began. */
 interface Way { pieces: readonly Piece[]; ends: readonly [boolean, boolean]; closed: boolean }
 
+/** Middle of the wall at an opening, how it runs around, and the two directions of the circle that closes the wall there. */
+interface Hoop { middle: Vec3; way: Vec3; out: Vec3; ahead: Vec3; half: number; s: SurfacePoint }
+
 export class HollowCarrier implements Carrier {
   readonly part: string;
   readonly kind: CarrierKind;
@@ -85,37 +88,57 @@ export class HollowCarrier implements Carrier {
 
   private readonly outer: At = (u, v) => this.outside.evaluate(SWEEP_CHART, u, v);
 
-  /** How the normal of the outer face turns with u and with v. */
-  private turning(u: number, v: number): [Vec3, Vec3] {
-    const n = (x: number, y: number): Vec3 => this.outer(x - Math.floor(x), y).normal, lo = Math.max(0, v - SMALL), hi = Math.min(1, v + SMALL);
+  /** How the normal of the outer face turns with u, and with v. */
+  private round(u: number, v: number): Vec3 {
+    const n = (x: number): Vec3 => this.outer(x - Math.floor(x), v).normal;
+    return mul(sub(n(u + SMALL), n(u - SMALL)), 1 / (2 * SMALL));
+  }
+  private along(u: number, v: number): Vec3 {
+    const n = (y: number): Vec3 => this.outer(u, y).normal;
     // At an end only one side is there; three places then keep the error as small as two do elsewhere.
-    const along = v < SMALL ? combine(-1.5 / SMALL, n(u, v), 2 / SMALL, n(u, v + SMALL), -0.5 / SMALL, n(u, v + 2 * SMALL)) : v > 1 - SMALL ? combine(1.5 / SMALL, n(u, v), -2 / SMALL, n(u, v - SMALL), 0.5 / SMALL, n(u, v - 2 * SMALL)) : mul(sub(n(u, hi), n(u, lo)), 1 / (hi - lo));
-    return [mul(sub(n(u + SMALL, v), n(u - SMALL, v)), 1 / (2 * SMALL)), along];
+    if (v < SMALL) return combine(-1.5 / SMALL, n(v), 2 / SMALL, n(v + SMALL), -0.5 / SMALL, n(v + 2 * SMALL));
+    if (v > 1 - SMALL) return combine(1.5 / SMALL, n(v), -2 / SMALL, n(v - SMALL), 0.5 / SMALL, n(v - 2 * SMALL));
+    return mul(sub(n(v + SMALL), n(v - SMALL)), 1 / (2 * SMALL));
   }
 
+  /** The outside is costly where effects moved it, so slopes and bends of the inner face are only worked out when something asks. */
   private readonly inner: At = (u, v) => {
-    const s = this.outer(u, v), [w, w1] = this.wallAt(v), [nu, nv] = this.turning(u, v), du = mad(s.du, nu, -w), dv = mad(mad(s.dv, nv, -w), s.normal, -w1);
-    const point = mad(s.point, s.normal, -w), across = w1 === 0 ? undefined : cross(dv, du), normal = across && len(across) > 0 ? unit(across) : mul(s.normal, -1);
-    if (w1 === 0) { const [p, q] = s.curvature.map((k) => -k / (1 + w * k)); return { point, normal, du, dv, curvature: p > q ? [p, q] : [q, p] }; }
-    // A wall that gets thicker tilts the inner face, and then its bend is taken from how its slopes change.
-    const slopes = (x: number, y: number): [Vec3, Vec3] => { const q = x - Math.floor(x), o = this.outer(q, y), [t, t1] = this.wallAt(y), [a, b] = this.turning(q, y); return [mad(o.du, a, -t), mad(mad(o.dv, b, -t), o.normal, -t1)]; };
-    const at = Math.min(1 - STEP, Math.max(STEP, v)), [r, l, f, b] = [slopes(u + STEP, at), slopes(u - STEP, at), slopes(u, at + STEP), slopes(u, at - STEP)], by = (p: Vec3, q: Vec3): number => dot(sub(p, q), normal) / (2 * STEP);
-    return { point, normal, du, dv, curvature: principal(du, dv, by(r[0], l[0]), by(f[0], b[0]), by(f[1], b[1])) };
+    const s = this.outer(u, v), [w, w1] = this.wallAt(v), point = mad(s.point, s.normal, -w);
+    let slopes: [Vec3, Vec3] | undefined, bends: readonly [number, number] | undefined;
+    const both = (): [Vec3, Vec3] => { if (!slopes) { slopes = [mad(s.du, this.round(u, v), -w), mad(mad(s.dv, this.along(u, v), -w), s.normal, -w1)]; } return slopes; };
+    const across = w1 === 0 ? undefined : cross(both()[1], both()[0]), normal = across && len(across) > 0 ? unit(across) : mul(s.normal, -1);
+    const bent = (): readonly [number, number] => {
+      if (w1 === 0) { const [p, q] = s.curvature.map((k) => -k / (1 + w * k)); return p > q ? [p, q] : [q, p]; }
+      // A wall that gets thicker tilts the inner face, and then its bend is taken from how its slopes change.
+      const near = (x: number, y: number): [Vec3, Vec3] => { const q = x - Math.floor(x), o = this.outer(q, y), [t, t1] = this.wallAt(y); return [mad(o.du, this.round(q, y), -t), mad(mad(o.dv, this.along(q, y), -t), o.normal, -t1)]; };
+      const at = Math.min(1 - STEP, Math.max(STEP, v)), [r, l, f, b] = [near(u + STEP, at), near(u - STEP, at), near(u, at + STEP), near(u, at - STEP)], by = (p: Vec3, q: Vec3): number => dot(sub(p, q), normal) / (2 * STEP);
+      return principal(both()[0], both()[1], by(r[0], l[0]), by(f[0], b[0]), by(f[1], b[1]));
+    };
+    return { point, normal, get du() { return both()[0]; }, get dv() { return both()[1]; }, get curvature() { return (bends ??= bent()); } };
   };
 
-  /** Middle of the wall at an opening, how it runs around, and the two directions of the circle that closes the wall there. */
-  private hoop(u: number, end: number): { middle: Vec3; way: Vec3; out: Vec3; ahead: Vec3; half: number; s: SurfacePoint } {
-    const s = this.outer(u, end), half = this.wallAt(end)[0] / 2, [nu] = this.turning(u, end), way = mad(s.du, nu, -half), across = unit(cross(way, s.normal));
-    return { middle: mad(s.point, s.normal, -half), way, out: s.normal, ahead: dot(across, s.dv) > 0 === (end === 1) ? across : mul(across, -1), half, s };
+  private hoop(u: number, end: number): Hoop {
+    const key = u + 2 * end, known = this.hoops.get(key);
+    if (known) return known;
+    const s = this.outer(u, end), half = this.wallAt(end)[0] / 2, way = mad(s.du, this.round(u, end), -half), across = unit(cross(way, s.normal));
+    const made = { middle: mad(s.point, s.normal, -half), way, out: s.normal, ahead: dot(across, s.dv) > 0 === (end === 1) ? across : mul(across, -1), half, s };
+    if (this.hoops.size > 20_000) this.hoops.clear();
+    this.hoops.set(key, made);
+    return made;
   }
+  /** Every ring of a rim is made from the same places around the opening. */
+  private readonly hoops = new Map<number, Hoop>();
 
   private rim(u: number, q: number, end: number): SurfacePoint {
     const { middle, way, out, ahead, half, s } = this.hoop(u, end), c = Math.cos(Math.PI * q), n = Math.sin(Math.PI * q), normal = q === 0 ? out : q === 1 ? mul(out, -1) : unit(combine(c, out, n, ahead, 0, out));
-    const point = q === 0 ? s.point : q === 1 ? mad(s.point, out, -2 * half) : mad(middle, normal, half), place = (x: number): Vec3 => { const h = this.hoop(x - Math.floor(x), end); return add3(h.middle, h.out, half * c, h.ahead, half * n); };
-    const du = mul(sub(place(u + SMALL), place(u - SMALL)), 1 / (2 * SMALL)), [a, b] = [u + STEP, u - STEP].map((x) => this.hoop(x - Math.floor(x), end).way);
-    // Around, the rim bends as a tube does about a line that bends itself.
-    const line = dot(mul(sub(a, b), 1 / (2 * STEP)), normal) / dot(way, way), around = line / (1 - half * line);
-    return { point, normal, du, dv: mul(combine(-n, out, c, ahead, 0, out), Math.PI * half), curvature: around > -1 / half ? [around, -1 / half] : [-1 / half, around] };
+    const point = q === 0 ? s.point : q === 1 ? mad(s.point, out, -2 * half) : mad(middle, normal, half), at = (x: number): Hoop => this.hoop(x - Math.floor(x), end);
+    const place = (x: number): Vec3 => { const h = at(x); return add3(h.middle, h.out, half * c, h.ahead, half * n); };
+    return {
+      point, normal, dv: mul(combine(-n, out, c, ahead, 0, out), Math.PI * half),
+      get du() { return mul(sub(place(u + SMALL), place(u - SMALL)), 1 / (2 * SMALL)); },
+      // Around, the rim bends as a tube does about a line that bends itself.
+      get curvature() { const line = dot(mul(sub(at(u + STEP).way, at(u - STEP).way), 1 / (2 * STEP)), normal) / dot(way, way), around = line / (1 - half * line); return around > -1 / half ? [around, -1 / half] as const : [-1 / half, around] as const; },
+    };
   }
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {

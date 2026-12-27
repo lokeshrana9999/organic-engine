@@ -52,7 +52,9 @@ export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed')
       side: { is: 'choice', values: ['both', 'left', 'right'], fallback: 'both', help: `For ${across ? 'a cup, a curl, ' : ''}relief and displace: the side it is on.` } as Field,
       across: pair('For relief and displace: a band across, [from, to] in shares of the widest half width. 0 is the middle line, 1 the left side, -1 the right.', -1, 1),
       face: { is: 'choice', optional: true, values: ['front', 'back', 'both'], help: 'For relief: the face it is on. On one face it fades out towards the rim. Left out: both, and the rim with them.' } as Field,
-    } : { around: pair('For relief and displace: a stretch of the way around, [from, to] in degrees. 0 is its front and 90 its left; it may run across 0.', -360, 720) }),
+    } : {
+      face: { is: 'choice', optional: true, values: ['outer', 'inner'], help: 'For relief on a part with `hollow`: the face it is on. It fades out before an open end. Left out: outer.' } as Field,
+       around: pair('For relief and displace: a stretch of the way around, [from, to] in degrees. 0 is its front and 90 its left; it may run across 0.', -360, 720) }),
     fromEdge: optional(sheet ? 'For relief and displace: only within this distance of the outline, a share of the widest half width.' : 'For relief and displace: only within this distance of either end, a share of the length.', 0.001, sheet ? 1 : 0.5, 'ratio'),
     soft: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: `Share of the length over which it fades in and out at the ends of its stretch. The ends of the part itself don't fade. Left out: ${SOFT}, or what fits.` },
     softEnd: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: 'The same for the far end alone, which otherwise fades like the near one. Give `soft` as well.' },
@@ -104,7 +106,7 @@ export interface Relief {
   amount: number;
   mode: 'add' | 'larger' | 'replace';
   field: Pattern;
-  where: { along?: readonly [number, number]; soft?: number | readonly [number, number]; side?: 'left' | 'right'; across?: readonly [number, number]; around?: readonly [number, number]; face?: 'front' | 'back'; fromEdge?: number; softAcross?: number };
+  where: { along?: readonly [number, number]; soft?: number | readonly [number, number]; side?: 'left' | 'right'; across?: readonly [number, number]; around?: readonly [number, number]; face?: 'front' | 'back' | 'outer' | 'inner'; fromEdge?: number; softAcross?: number };
   profile?: readonly (readonly [number, number])[];
 }
 
