@@ -47,6 +47,17 @@ test('a rim cut off flat is a crease, whoever vouches for its places', () => {
   }
 });
 
+test('the one rim of a pocket is looked at too: round it passes, cut off flat it is a crease', () => {
+  for (const [p, hole] of [[{ ...panel, thickness: 12 }, { depth: 5 }], [panel, { radius: 15, depth: 2 }]] as const) {
+    const s = pierced(p, hole), { outcome, measured, issues } = joinOf(s);
+    assert.equal(outcome, 'pass', JSON.stringify(issues));
+    assert.equal(measured.holes, 1);
+    const flat = joinOf(reshaped(s, (a, b, _, v) => combine(1 - v, a, v, b, 0, a)));
+    assert.equal(flat.outcome, 'fail');
+    assert.deepEqual([flat.issues[0].code, flat.issues[0].parts], ['rim-crease', ['p']]);
+  }
+});
+
 test('a rounding that is a little too flat to run on into the faces does not pass', () => {
   // Between the round and the flat cut: a kink of about a third of the flat one's at both ends.
   const { outcome, issues } = joinOf(reshaped(pierced(panel), (a, b, p, v) => add(mul(p, 0.7), mul(combine(1 - v, a, v, b, 0, a), 0.3))));

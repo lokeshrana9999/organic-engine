@@ -201,7 +201,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
     },
   },
   hole: {
-    help: 'General hole: through a sheet, through one wall of a part with `hollow`, or right through a tube or solid that is full. Both its rims are rounded. To lead one into a tube, leave the hole out and give the tube `hollow` with an open start: see `on.passage`.',
+    help: 'General hole: through a sheet, through one wall of a part with `hollow`, or right through a tube or solid that is full. With `depth` it stops inside: a pocket, a socket, a dimple. Its rims are rounded. To lead one into a tube, leave the hole out and give the tube `hollow` with an open start: see `on.passage`.',
     fields: {
       on: on('What it goes through, and where its middle is. Required.'),
       angle: n('Angle between its axis and the way the parent runs. 90 goes straight through.', 21, 159, 90, 'deg'),
@@ -212,7 +212,9 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       roundness: n('Corners of a rounded one: 1 makes the short sides half circles, near 0 they are sharp.', 0.05, 1, 1, 'ratio'),
       outline: { is: 'list', optional: true, least: 6, most: 64, help: 'Instead of radius, oval and section: places around it in order, [to the left, the way the parent runs] in mm from its middle, as seen looking the way it grows out. A smooth curve passes through them.', of: { is: 'list', least: 2, most: 2, help: 'A place.', of: n('mm.', -2500, 2500, undefined, 'mm') } },
       round: { is: 'number', optional: true, min: 0.02, max: 500, unit: 'mm', help: 'Radius of the rounding of its rims where it is tightest. Left out: `on.blend` of what fits in the wall.' },
-      colour: colour('#8f9aa3', 'Colour of the wall of the hole.'),
+      depth: { is: 'number', optional: true, min: 0.05, max: 5000, unit: 'mm', help: 'Makes it a pocket: how deep it is along its axis, from the surface at its middle to the deepest place of its floor. A tenth of the thickness has to be left behind it. Left out: it goes through.' },
+      floor: { is: 'number', optional: true, min: 0.02, max: 2500, unit: 'mm', help: 'With `depth`: radius of the rounding between its wall and its floor. The floor inside that is flat; as large as the least half width, the end is round. Left out: a quarter of the least half width, or half the depth if that is less.' },
+      colour: colour('#8f9aa3', 'Colour of the wall and the floor of the hole.'),
     },
   },
   strip: {
@@ -482,6 +484,7 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
   if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
   if (type === 'hole' && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a hole, which is always one with what it goes through.`, parts: [name], hint: 'Leave out on.join.' });
+  if (type === 'hole' && others.floor !== undefined && others.depth === undefined) issues.push({ code: 'unused-field', message: `'${name}' has a floor and no depth, so it goes through and has no floor.`, parts: [name], hint: 'Give `depth` as well, or leave out `floor`.' });
   if (grows?.passage !== undefined && !(others.hollow && others.hollow.open !== 'end' && grows.join)) issues.push({ code: 'unused-field', message: `'${name}' has on.passage, which is for a part with \`hollow\` and an open start that grows into another.`, parts: [name], hint: "Set hollow.open to 'both' or 'start', or leave out on.passage." });
   const part: Filled = { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others };
   if (!repeat) return part;

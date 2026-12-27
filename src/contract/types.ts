@@ -46,12 +46,14 @@ export interface Address {
 }
 
 export interface Chart {
-  /** The faces of a hole through the part start with its name: 'hole:side' is its wall, 'hole:rim' and 'hole:rim-far' its roundings, with v from 0 on the part to 1 on the wall. */
+  /** The faces of a hole in the part start with its name: 'hole:side' is its wall, 'hole:rim' and 'hole:rim-far' its roundings, only the first where it stops inside, with v from 0 on the part to 1 on the wall. */
   id: string;
   /** Whether u and v wrap around. */
   periodic: readonly [boolean, boolean];
   /** Rest length in mm along u and v, measured through the chart's middle. */
   restSize: Vec2;
+  /** On the wall of a hole that stops inside its part: v up to which it is the floor and the rounding beside that. The wall itself begins there. */
+  floor?: number;
 }
 
 /** The exact surface at one address. */

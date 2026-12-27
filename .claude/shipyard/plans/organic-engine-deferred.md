@@ -104,7 +104,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P67 | Distances | A row counts as one part: the distance between its own copies cannot be asked for. A part and one of its own pieces are always 0 apart | Name two copies, or two pieces |
 | P68 | Packed rings | An `order` for two sheets that never overlap is taken without a word | None needed |
 | P69 | Strip | A wide strip wound steeply can be just past the stretch its middle surface may have at one size and just below it at another: the way its edges are lifted is a search and not exact | Narrower, or a smaller `heading` |
-| P70 | Holes | Holes that stop inside, that run out over a rim or an edge, or that cross two walls of a hollow part are refused or not offered | Place two holes for two walls |
+| P70 | Holes | Answered for holes that stop inside: `depth` on a hole makes a pocket (issue 29). Holes that run out over a rim or an edge, or that cross two walls of a hollow part are refused or not offered | Place two holes for two walls |
 | P71 | Holes | Nothing grows on the wall of a hole, and a contact names what the hole goes through | Name the other part |
 | P72 | Holes | A strongly slanted hole in a round wall takes longer than others: 8 s at 30 degrees and 40,000 vertices, 24 s before step 10 | None needed |
 | P73 | Holes | In a clip the wall of a hole follows the bones beside it; how far it strays from its exact shape is not measured | Look at the clip |
@@ -124,5 +124,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P87 | `close` | The first contact is looked for between the two places only. If the part meets itself elsewhere before that, the edit is kept and comes out invalid with `outside-place` | Widen the place it names, and run it again |
 | P88 | `close` | With `detail.vertices` the mesh may change from one number to the next, so in rare cases it cannot settle | Set `detail.edge` |
 | P89 | Touches | Places are outlines of the still shape, by shares of its length. A clip that changes the outline of a sheet while it folds keeps the still ones | Give the places some room |
+| P90 | Pockets | The rounding of the floor keeps its radius where the outline is narrowest and is wider along the long way of an oval one | Use `rounded` for a slot with an even floor |
+| P91 | Pockets | A very shallow pocket has a very tight rim, and that takes many small triangles and up to half a minute | Make it deeper, or lower `floor` |
+| P92 | Pockets | How much is left is looked at behind the floor and beside its rounding, not beside the straight wall. What comes too near there is left to the checker | Move it further in |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

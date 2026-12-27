@@ -1,11 +1,12 @@
 // The walls of holes as faces of the part they go through. While a hole is made it is a part of its own; in the finished mesh
-// its wall and its two rims are charts of the other part, as the rim of a sheet is.
+// its wall and its rims are charts of the other part, as the rim of a sheet is.
 import { NO_CHART } from '../contract/types.ts';
 import type { Carrier, Chart, FineZone, Mesh, SurfacePoint } from '../contract/types.ts';
 import { mul } from '../math/vec.ts';
 
-/** Charts of the two roundings of a hole, after those of its wall. */
-export const ROUNDS = ['rim', 'rim-far'] as const;
+const ROUNDS = ['rim', 'rim-far'];
+/** Charts of the roundings of a hole, after those of its wall: two, or one where it stops inside. */
+const roundsOf = (wall: readonly Chart[]): Chart[] => ROUNDS.slice(0, wall.some((c) => c.floor !== undefined) ? 1 : 2).map(roundChart);
 const nameOf = (hole: string, chart: string): string => `${hole}:${chart}`;
 const roundChart = (id: string): Chart => ({ id, periodic: [true, false], restSize: [1, 1] });
 
@@ -17,7 +18,7 @@ export function fused(mesh: Mesh, into: ReadonlyMap<string, string>): Mesh {
     const home = into.get(p.name) ?? p.name, list = charts.get(home)!;
     to.push(left.findIndex((q) => q.name === home));
     shift.push(into.has(p.name) ? list.length : 0);
-    if (into.has(p.name)) list.push(...[...p.charts, ...ROUNDS.map(roundChart)].map((c) => ({ ...c, id: nameOf(p.name, c.id) })));
+    if (into.has(p.name)) list.push(...[...p.charts, ...roundsOf(p.charts)].map((c) => ({ ...c, id: nameOf(p.name, c.id) })));
   }
   return {
     ...mesh, parts: left.map((p) => ({ ...p, charts: charts.get(p.name)! })), trianglePart: mesh.trianglePart.map((p) => to[p]), vertexPart: mesh.vertexPart.map((p) => to[p]),
@@ -43,14 +44,14 @@ export class PiercedCarrier implements Carrier {
   constructor(own: Carrier, holes: readonly Hole[]) {
     this.own = own;
     this.part = own.part; this.kind = own.kind; this.rest = own.rest;
-    const added = holes.flatMap((hole) => [...hole.wall.charts, ...ROUNDS.map(roundChart)].map((c) => { const id = nameOf(hole.name, c.id); this.holes.set(id, { hole, chart: c.id }); return { ...c, id }; }));
+    const added = holes.flatMap((hole) => [...hole.wall.charts, ...roundsOf(hole.wall.charts)].map((c) => { const id = nameOf(hole.name, c.id); this.holes.set(id, { hole, chart: c.id }); return { ...c, id }; }));
     this.charts = [...own.charts, ...added];
   }
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {
     const at = this.holes.get(chart);
     if (!at) return this.own.evaluate(chart, u, v);
-    const round = ROUNDS.indexOf(at.chart as (typeof ROUNDS)[number]);
+    const round = ROUNDS.indexOf(at.chart);
     if (round < 0) return at.hole.wall.evaluate(at.chart, u, v);
     const s = at.hole.rounds[round](u, v), [hi, lo] = s.curvature;
     return { point: s.point, normal: mul(s.normal, -1), du: s.du, dv: s.dv, curvature: [-lo, -hi] };

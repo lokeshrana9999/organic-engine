@@ -295,7 +295,7 @@ function creasesAt(m: Prepared, subject: CheckSubject, { a, b, parts, seam, ring
   return { issues, worst, undecided: !creased.length && open.length ? 1 : 0 };
 }
 
-/** The chart of a hole is named after it: 'hole:side' for its wall, 'hole:rim' and 'hole:rim-far' for its roundings. */
+/** The chart of a hole is named after it: 'hole:side' for its wall, 'hole:rim' and 'hole:rim-far' for its roundings, only the first where it stops inside. */
 const HOLE = /^(.+?):(rim(?:-far)?$)?/;
 
 /**
@@ -352,7 +352,7 @@ function rimsOf(m: Prepared, subject: CheckSubject): { issues: Issue[]; worst: n
   holes.forEach(({ name, on }, i) => {
     const seam = seams[i];
     if (!seam.length) return;
-    const found = creasesAt(view, judged, { a: on, b: first + i, parts: [m.names[on]], seam, rings: thinned(view, ringsOf(view, seam)), near: near[i], rim: name });
+    const found = creasesAt(view, judged, { a: on, b: first + i, parts: [m.names[on]], seam, rings: thinned(view, ringsOf(view, seam), floorOf(mesh, on, name)), near: near[i], rim: name });
     out.holes++;
     out.issues.push(...found.issues);
     out.undecided += found.undecided;
@@ -361,8 +361,22 @@ function rimsOf(m: Prepared, subject: CheckSubject): { issues: Issue[]; worst: n
   return out;
 }
 
-/** A rounding can be no wider than half the wall it lies on, so on a thin wall that is what its bends are measured by and not the hole's radius. */
-function thinned(m: Prepared, rings: readonly Ring[]): Ring[] {
+/** Corners on the floor of a hole that stops inside, or on the rounding between that and its wall. None for a hole that goes through. */
+function floorOf(mesh: Mesh, on: number, hole: string): Vec3[] {
+  const k = mesh.parts[on].charts.findIndex((c) => c.floor !== undefined && HOLE.exec(c.id)?.[1] === hole), { floor = 0 } = mesh.parts[on].charts[k] ?? {}, out: Vec3[] = [];
+  if (k >= 0) for (let v = 0; v < mesh.vertexChart.length; v++) if (mesh.vertexPart[v] === on && mesh.vertexChart[v] === k && mesh.uv[2 * v + 1] <= floor + 1e-9) out.push([mesh.positions[3 * v], mesh.positions[3 * v + 1], mesh.positions[3 * v + 2]]);
+  return out;
+}
+
+/**
+ * A rounding can be no wider than half the wall it lies on, so on a thin wall that is what its bends are measured by and not the
+ * hole's radius. The wall of a hole that stops inside ends where its floor begins to round off.
+ */
+function thinned(m: Prepared, rings: readonly Ring[], floor: readonly Vec3[]): Ring[] {
+  if (rings.length === 1 && floor.length) {
+    const wall = Math.min(...Array.from(rings[0].points, (p) => floor.reduce((least, q) => Math.min(least, distance(m.P[p], q)), Infinity)));
+    return rings.map((r) => ({ ...r, radius: Math.min(r.radius, wall / 2) }));
+  }
   if (rings.length !== 2) return [...rings];
   const [one, other] = rings.map((r) => Array.from(r.points, (p) => m.P[p])), wall = Math.min(...one.map((p) => Math.min(...other.map((q) => distance(p, q)))));
   return rings.map((r) => ({ ...r, radius: Math.min(r.radius, wall / 2) }));
