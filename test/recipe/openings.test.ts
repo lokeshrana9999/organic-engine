@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { check } from '../../src/check/index.ts';
 import { NO_CHART, type Mesh, type Vec3 } from '../../src/contract/types.ts';
+import { applyOps, type Op } from '../../src/engine/edits.ts';
 import { sectionOf, summarise } from '../../src/engine/numbers.ts';
 import { packMesh } from '../../src/jobs/packet.ts';
+import { EXAMPLES } from '../../src/mcp/examples.ts';
 import { dist, dot, mad, sub, unit } from '../../src/math/vec.ts';
 import { makeFilm } from '../../src/motion/film.ts';
 import { buildRecipe, coloursOf, emptyRecipe, planRecipe, readRecipe, type Recipe } from '../../src/recipe/index.ts';
@@ -103,6 +105,20 @@ test('the rounding of a passage is as tight as asked, outside and inside, and so
   for (const id of ['h:rim', 'h:rim-far']) { const r = tightest(cut, (v) => charts[cut.vertexChart[v]] === id); assert.ok(Math.abs(r - 1) < 0.05, `${r} mm at ${id}`); }
 });
 
+test('the rims of a hole run on from both faces and from its wall without a kink', () => {
+  const ok = valid({ p: pipe, h: hole({ radius: 5 }, { around: 40 }) }), c = ok.carriers.get('p')!, normals = new Map<number, Vec3[]>(), charts = c.charts.map((x) => x.id), next = random(3);
+  const axis = unit(Array.from({ length: 48 }, (_, i) => c.evaluate('h:rim', i / 48, 1).point).reduce((a, b) => [a[0] + b[0], a[1] + b[1], 0]));
+  // At a corner that two charts share, both say which way the surface faces.
+  ok.mesh.pointId.forEach((id, v) => { const at = charts[ok.mesh.vertexChart[v]], s = c.evaluate(at, ok.mesh.uv[2 * v], ok.mesh.uv[2 * v + 1]); normals.set(id, [...(normals.get(id) ?? []), s.normal]); });
+  assert.ok([...normals.values()].every(([a, ...more]) => more.every((b) => dot(a, b) > 0.9999)));
+  for (const id of ['h:rim', 'h:rim-far']) for (const v of [0, 1]) for (let i = 0; i < 10; i++) {
+    const s = c.evaluate(id, next(), v), radial = unit([s.point[0], s.point[1], 0]);
+    // One end lies on a face of the pipe, which faces straight out or in; the other on the wall of the hole, which faces its middle line.
+    const off = sub(s.point, [0, 0, 40]), towards = unit(sub([0, 0, 0], mad(off, axis, -dot(off, axis))));
+    assert.ok((v ? dot(s.normal, towards) : Math.abs(dot(s.normal, radial))) > 0.9999, `${id} ${v}`);
+  }
+});
+
 test('holes go through a panel, the wall of a pipe and a full solid, alone, in a row and beside something joined', () => {
   const row = valid({ p: panel(), h: hole({ radius: 4, repeat: { make: 'along', between: [0.2, 0.8], count: 3 } }) }), cuts = sectionOf(row, [0, 0, 40], [1, 0, 0]);
   assert.equal(row.mesh.parts.length, 1);
@@ -129,6 +145,10 @@ test('relief goes on beside a hole, and a panel with a hole bends in a clip', ()
   assert.ok(got.ok, got.issues[0]?.message);
   assert.deepEqual(got.ok.items.filter((i) => i.outcome !== 'pass').flatMap((i) => i.issues), []);
 });
+
+test('holes stand closer together than their usual rounding allows: both give way', () => { valid({ p: panel(), h: hole({ repeat: { make: 'along', between: [0.41, 0.59], count: 2 } }) }); });
+
+test('the worked example is valid', () => { const r = applyOps(emptyRecipe(), EXAMPLES.ducts.ops as unknown as Op[]); valid(r.parts, { detail: { edge: 3 } }); });
 
 test('what cannot be is refused with a reason', () => {
   const round = refused({ p: panel(), h: hole({ round: 2 }) });

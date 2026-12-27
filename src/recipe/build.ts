@@ -311,7 +311,7 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   const cutOf = (loops: readonly Vec3[][], kind: Cut['opening'], place: Vec3): ((trial: number) => Cut) => {
     const widest = Math.min(blend * Math.min(...loops.map(meanRadius)), edgeMost), ring = loops.flat(), at = mul(ring.reduce(add), 1 / ring.length), far = Math.max(...ring.map((p) => dist(p, at)));
     const made = (radius: number, trial: number): Cut => {
-      const zone = { at, reach: far + 1.5 * radius, edge: TRIALS[trial][1] * radius };
+      const edge = TRIALS[trial][1] * radius, zone = { at, reach: far + 1.5 * radius + (kind === 'hole' ? 4 * edge : 0), edge };
       return { join: { a: a.part, b: b.part, radius }, zone, zones: [zone], ...(kind ? { opening: kind } : {}), ...(exact || kind === 'hole' ? { exact: true } : {}), ...(frame.from === 'face' ? { place } : {}) };
     };
     if (!kind && !exact) return (trial) => made(TRIALS[trial][0] * widest, trial);
@@ -486,15 +486,17 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
   }
   let body: Mesh | undefined;
   while (!body && !issues.length) {
-    const { mesh, why, clash } = putTogether([...bodies.values()], made.map((m) => m.patch));
+    const { mesh, why, clash, with: other } = putTogether([...bodies.values()], made.map((m) => m.patch));
     if (mesh) { body = mesh; break; }
     if (clash === undefined) throw new Error(`The joins do not close: ${why}.`);
     // Two joins want the same place: the later one gets a narrower blend.
     const later = made[clash], patch = joined(later.name, later.cut, later.patch.reach + 1);
     if (patch) later.patch = patch;
+    // The rounding of a hole has one width at a time, so of two holes side by side both have to give way.
+    else if ([later, made[other!]].every(({ name }) => shapes.get(name)!.opening === 'hole')) tight.push(made[other!].name);
   }
   if (!body) {
-    if (issues.length === tight.length && tight.every((name) => nextTrial(plan, joints, name))) return meshAt(plan, joints, edge, from);
+    if (issues.every((i) => i.code === 'no-room-for-blend' || i.code === 'joins-too-close') && tight.length >= issues.length && tight.every((name) => nextTrial(plan, joints, name))) return meshAt(plan, joints, edge, from);
     throw new Refused(issues);
   }
   const whole = assemble([body, ...loose]);

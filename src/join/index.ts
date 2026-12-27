@@ -478,19 +478,19 @@ function packed(meshes: Patch['meshes'], parts: Patch['parts'], kept: readonly U
 
 /**
  * All meshes with every patch put in: old vertices first, in their old order and with their old bytes, then the new ones.
- * Two patches that want the same triangle do not fit; `clash` is the later one.
+ * Two patches that want the same triangle do not fit; `clash` is the later one, `with` the other.
  */
-export function putTogether(meshes: readonly Mesh[], patches: readonly Patch[]): { mesh: Mesh; why?: undefined; clash?: undefined } | { mesh?: undefined; why: string; clash?: number } {
-  const place = new Map(meshes.map((m, i) => [m, i])), at = patches.map((p) => p.meshes.map((m) => place.get(m) as number)), gone = meshes.map((m) => new Uint8Array(m.trianglePart.length)), used = meshes.map((m) => new Uint8Array(m.pointId.length));
+export function putTogether(meshes: readonly Mesh[], patches: readonly Patch[]): { mesh: Mesh; why?: undefined; clash?: undefined; with?: undefined } | { mesh?: undefined; why: string; clash?: number; with?: number } {
+  const place = new Map(meshes.map((m, i) => [m, i])), at = patches.map((p) => p.meshes.map((m) => place.get(m) as number)), gone = meshes.map((m) => new Uint16Array(m.trianglePart.length)), used = meshes.map((m) => new Uint8Array(m.pointId.length));
   for (const [n, { dropped }] of patches.entries()) for (const side of [0, 1]) for (const t of dropped[side]) {
-    if (gone[at[n][side]][t]) return { why: 'another join is too near', clash: n };
-    gone[at[n][side]][t] = 1;
+    if (gone[at[n][side]][t]) return { why: 'another join is too near', clash: n, with: gone[at[n][side]][t] - 1 };
+    gone[at[n][side]][t] = n + 1;
   }
   meshes.forEach(({ indices }, k) => { for (let i = 0; i < indices.length; i++) if (!gone[k][Math.floor(i / 3)]) used[k][indices[i]] = 1; });
   for (const [n, { corners, sides }] of patches.entries()) corners.forEach((c, i) => { if (c < 0) used[at[n][sides[Math.floor(i / 3)]]][-1 - c] = 1; });
 
   const sum = (of: number[]): number => of.reduce((x, y) => x + y, 0);
-  const nv = sum(used.map((u) => u.reduce((x, y) => x + y, 0))) + sum(patches.map((p) => p.point.length)), nt = sum(gone.map((g) => g.length - g.reduce((x, y) => x + y, 0))) + sum(patches.map((p) => p.sides.length));
+  const nv = sum(used.map((u) => u.reduce((x, y) => x + y, 0))) + sum(patches.map((p) => p.point.length)), nt = sum(gone.map((g) => g.reduce((n, x) => n + (x ? 0 : 1), 0))) + sum(patches.map((p) => p.sides.length));
   const parts = meshes.flatMap((m) => m.parts), first = meshes.map((_, k) => sum(meshes.slice(0, k).map((m) => m.parts.length)));
   const mesh: Mesh = {
     units: 'mm', parts, positions: new Float64Array(3 * nv), indices: new Uint32Array(3 * nt), trianglePart: new Uint16Array(nt), vertexPart: new Uint16Array(nv), vertexChart: new Uint16Array(nv),

@@ -19,12 +19,14 @@ test('general help names no objects', () => {
   };
   look('instructions', INSTRUCTIONS);
   const { topics } = describe() as { topics: string[] };
-  for (const t of ['start', 'recipe', 'effects', 'networks', 'places', 'copies', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...GENERAL]) { assert.ok(t === 'start' || topics.includes(t), t); const { examples: _, ...d } = describe(t) as Record<string, unknown>; look(t, d); }
+  for (const t of ['start', 'recipe', 'effects', 'networks', 'places', 'openings', 'copies', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...GENERAL]) { assert.ok(t === 'start' || topics.includes(t), t); const { examples: _, ...d } = describe(t) as Record<string, unknown>; look(t, d); }
   assert.deepEqual(found, []);
 });
 
 /** Files whose texts belong to a preset or its solver, or are examples. `body` in the checker is a closed surface. */
 const OWN = /recipe\/(presets|parts|types)\.ts$|mcp\/examples\.ts$|^check\//;
+test('every answer of describe is short enough to arrive whole', () => { for (const t of (describe() as { topics: string[] }).topics) assert.ok(JSON.stringify(describe(t)).length <= 11_000, t); });
+
 test('general code says nothing about objects in its messages and hints', () => {
   const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|html)$/.test(p) ? [p] : []; }), found: string[] = [];
   for (const file of walk(src)) {

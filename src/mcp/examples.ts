@@ -62,6 +62,18 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 40000 },
     ],
   },
+  ducts: {
+    tool: 'apply_edit', note: 'Openings: a curved panel whose hole leads into a pipe, a bent open pipe that ends in a rounded rectangle, a bowl with ribs inside, and a plate with a row of holes.',
+    ops: [
+      { op: 'add', part: 'panel', spec: { type: 'sheet', length: 90, width: [[0.1, 60], [0.9, 60]], thickness: 3, bend: 60 } },
+      { op: 'add', part: 'spout', spec: { type: 'tube', on: { part: 'panel', at: 0.5, passage: 2 }, angle: 90, length: 40, radius: 9, effects: { turn: { do: 'bend', amount: 40, where: { along: [0.4, 1] } } }, hollow: { wall: 2, open: 'both', colour: '#c96f4a' } } },
+      { op: 'add', part: 'pipe', spec: { type: 'tube', base: { position: [0, 90, 10], direction: [0, 0, 1] }, radius: 9, to: { outline: { points: [[60, 107, 62], [60, 110, 59], [60, 110, 41], [60, 107, 38], [60, 73, 38], [60, 70, 41], [60, 70, 59], [60, 73, 62]] }, direction: [1, 0, 0] }, hollow: { wall: 1.5, open: 'both', colour: '#c96f4a' } } },
+      { op: 'add', part: 'bowl', spec: { type: 'solid', base: { position: [0, 180, 0] }, length: 50, sections: [{ at: 0.5, width: 60, height: 60 }], hollow: { wall: 3, cut: 0.4, colour: '#c96f4a' }, effects: { ribs: { do: 'relief', amount: 0.6, field: { make: 'ribs', count: 16 }, where: { face: 'inner' } } } } },
+      { op: 'add', part: 'plate', spec: { type: 'sheet', base: { position: [0, 260, 0] }, length: 90, width: [[0.1, 40], [0.9, 40]], thickness: 3 } },
+      { op: 'add', part: 'holes', spec: { type: 'hole', on: { part: 'plate' }, radius: 6, repeat: { make: 'along', count: 4, between: [0.17, 0.83] } } },
+      { op: 'set', path: 'detail.vertices', value: 50000 },
+    ],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [

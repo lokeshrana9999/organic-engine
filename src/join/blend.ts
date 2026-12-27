@@ -48,6 +48,7 @@ const STEPS = 12;
 /**
  * How much wider each row beyond the blend is than the one before, how far they go at least, in shares of the seam's radius, and
  * how many there are at most. Next to the join the mesh stays regular: irregular facets cannot be told from a crease.
+ * An even round has addresses and is no join, so there the rows need only grow to the size of the mesh.
  */
 const GROWTH = 1.6, REGULAR = 0.6, MOST = 12;
 /** How fast f sets out, for a blend that hardly turns. Close to the least possible peak of curvature. */
@@ -242,7 +243,7 @@ function layColumns(base: readonly number[], seam: Seam, shapes: readonly [Shape
 
   // The rows beyond the blend, starting as wide as its last ones.
   const beyond: number[] = [];
-  for (let far = reach, wide = first; beyond.length < MOST && (far < reach + REGULAR * seam.radius || wide < COLUMN_STEP * edge); wide = Math.min(wide * GROWTH, Math.max(first, COLUMN_STEP * edge))) beyond.push(far += wide);
+  for (let far = reach, wide = first; beyond.length < MOST && (far < reach + (even ? 0 : REGULAR * seam.radius) || wide < COLUMN_STEP * edge); wide = Math.min(wide * GROWTH, Math.max(first, COLUMN_STEP * edge))) beyond.push(far += wide);
   const [outerA, outerB] = lines.map((line, side) => {
     const out: Node[][] = [];
     let like = line;
