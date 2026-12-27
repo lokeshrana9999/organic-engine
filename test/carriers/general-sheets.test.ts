@@ -48,11 +48,12 @@ test('effects of one kind add up, whatever order they are given in', () => {
   near(dot(way(one, 1), [Math.cos(30.1 * DEG), 0, Math.sin(30.1 * DEG)]), 1, 1e-9);
 });
 
-test('one faded bend stays in the compiled code, and what has no exact list leaves it', () => {
+test('sheets with effects or uneven halves are in the compiled code, and an older curled one keeps its own formulas', () => {
   const compiled = (more: Partial<SheetSpec>): boolean => !!(make({ baseRadius: 4, tipRadius: 4, ...more }) as { compiled?: unknown }).compiled;
   const one = { name: 'a', do: 'bend', amount: 50, where: { along: [0.1, 0.5] } } as const;
   assert.deepEqual([compiled({}), compiled({ effects: [one] }), compiled({ effects: [one, { ...one, name: 'b', where: { along: [0.6, 0.9] } }] })], [true, true, true]);
-  assert.deepEqual([compiled({ effects: [one, { ...one, name: 'b', where: { along: [0.45, 0.9] } }] }), compiled({ effects: [{ name: 'c', do: 'curl', amount: 30 }] }), compiled({ width: { left: [[0.5, 6]], right: [[0.5, 9]] } })], [false, false, false]);
+  assert.deepEqual([compiled({ effects: [one, { ...one, name: 'b', where: { along: [0.45, 0.9] } }] }), compiled({ effects: [{ name: 'c', do: 'curl', amount: 30 }] }), compiled({ width: { left: [[0.5, 6]], right: [[0.5, 9]] } })], [true, true, true]);
+  assert.equal(compiled({ baseRadius: 0.5, tipRadius: 0.5, curl: { left: 40 } }), false);
   // Both ways give the same shape.
   const lone = make({ baseRadius: 4, tipRadius: 4, effects: [one] }), split = make({ baseRadius: 4, tipRadius: 4, effects: [{ ...one, amount: 20 }, { ...one, name: 'b', amount: 30 }, { name: 'c', do: 'curl', amount: 1e-12 }] });
   for (const u of [0.1, 0.6]) for (const v of [0.05, 0.3, 0.9]) near(dist(lone.evaluate('front', u, v).point, split.evaluate('front', u, v).point), 0, 1e-9);

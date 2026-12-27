@@ -2,6 +2,7 @@
 // through a wall is then a join like any other, laid on the turned surfaces, and what it makes is turned back.
 import { NO_CHART } from '../contract/types.ts';
 import type { Carrier, FineZone, Mesh, SurfacePoint } from '../contract/types.ts';
+import { Compiled, compiledOf, compiledUnder } from '../compiled/index.ts';
 import { mul } from '../math/vec.ts';
 
 const meshes = new WeakMap<Mesh, Mesh>(), carriers = new WeakMap<Carrier, Carrier>();
@@ -33,10 +34,15 @@ class TurnedCarrier implements Carrier {
   readonly rest: Carrier['rest'];
   readonly even: Carrier['even'];
   private readonly own: Carrier;
+  /** The same in the compiled library, where what it turns has a twin. */
+  readonly compiled?: Compiled;
+  readonly listed?: Compiled;
 
   constructor(own: Carrier) {
     this.own = own;
     this.part = own.part; this.kind = own.kind; this.charts = own.charts; this.rest = own.rest; this.even = own.even;
+    const [twin, under] = [compiledOf(own), compiledUnder(own)].map((c) => c && new Compiled([5], [c]));
+    this.compiled = twin; this.listed = under;
   }
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {

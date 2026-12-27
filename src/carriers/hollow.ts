@@ -16,6 +16,8 @@ import { angle, combine, cross, dist, dot, len, mad, mul, sub, unit } from '../m
 import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
+import { Compiled, counted, usesCompiled } from '../compiled/index.ts';
+import { tableOf } from '../compiled/table.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Made } from './input.ts';
 import { SWEEP_CHART, type SweepCarrier } from './sweep.ts';
 
@@ -34,7 +36,7 @@ export interface Hollow {
 /** Least share of its size that a patch of the inner face may keep of the outer one, along the way it bends most. */
 const LEAST_KEPT = 0.1;
 /** Steps by u and v for slopes that are taken by differences, and for bends. */
-const SMALL = 1e-5, STEP = 5e-4;
+const SMALL = 1e-4, STEP = 5e-4;
 const TAU = 2 * Math.PI, PROBES = 8, ROUND = 256;
 
 type At = (u: number, v: number) => SurfacePoint;
@@ -43,8 +45,8 @@ interface Piece { chart: number; from: number; to: number; marks: readonly numbe
 /** Pieces one after the other. `ends`: whether the first and the last ring shrink to a point; `closed`: whether the way comes back to where it began. */
 interface Way { pieces: readonly Piece[]; ends: readonly [boolean, boolean]; closed: boolean }
 
-/** Middle of the wall at an opening, how it runs around, and the two directions of the circle that closes the wall there. */
-interface Hoop { middle: Vec3; way: Vec3; out: Vec3; ahead: Vec3; half: number; s: SurfacePoint }
+/** Middle of the wall at an opening, how it runs around, and the two directions of the circle that closes the wall there. `out1`: how `out` turns by u. */
+interface Hoop { middle: Vec3; way: Vec3; out: Vec3; out1: Vec3; ahead: Vec3; half: number; s: SurfacePoint }
 
 export class HollowCarrier implements Carrier {
   readonly part: string;
@@ -56,6 +58,10 @@ export class HollowCarrier implements Carrier {
   /** What the inner face is measured from: the outside, or the same with a start that closes later. */
   readonly core: SweepCarrier;
   readonly hollow: Hollow;
+  /** The same surface in the compiled library, which is faster. */
+  readonly compiled?: Compiled;
+  /** The names of its charts, in their order. */
+  private readonly ids: readonly string[];
 
   constructor(outside: SweepCarrier, hollow: Hollow) {
     this.outside = outside;
@@ -66,10 +72,6 @@ export class HollowCarrier implements Carrier {
     const periodic = [true, false] as const, ring = (at: At, v: number): number => { let sum = 0; for (let i = 0; i < 64; i++) sum += dist(at(i / 64, v).point, at((i + 1) / 64, v).point); return sum; };
     const long = (at: At): number => { let sum = 0; for (let i = 0; i < 256; i++) sum += dist(at(0.5, i / 256).point, at(0.5, (i + 1) / 256).point); return sum; };
     const rims = ([[RIM, hollow.end, 1], [RIM_START, hollow.start, 0]] as const).filter(([, kind]) => kind === 'open');
-    this.charts = [
-      outside.charts[0], { id: INNER, periodic, restSize: [ring(this.inner, 0.5), long(this.inner)] },
-      ...rims.map(([id, , v]) => ({ id, periodic, restSize: [ring((u) => this.rim(u, 0.5, v), 0), (Math.PI / 2) * this.wallAt(v)[0]] as const })),
-    ];
     const own = outside.rest, [from, to] = [0, 1].map((v) => own.at(SWEEP_CHART, 0, v).along[0]), first = hollow.start === 'closed' ? 0 : from, last = hollow.end === 'closed' ? 1 : to, k = 1 / (last - first), length = own.length / k;
     const inside = this.core.rest, mapped = (u: number, v: number, of = own) => {
       const p = of.at(SWEEP_CHART, u, v), a = p.along, along = [(a[0] - first) * k, a[1] * k, a[2] * k, a[3] * k, a[4] * k, a[5] * k] as const;
@@ -81,7 +83,22 @@ export class HollowCarrier implements Carrier {
       const { across } = mapped(u, 0.5);
       return { along: still(chart === RIM ? 1 : 0), across, edge: still(0) };
     } };
+    this.ids = [SWEEP_CHART, INNER, ...rims.map(([id]) => id)];
+    this.compiled = this.twin(rims.map(([, , v]) => v), first, k);
+    const on = (id: string): At => (u, v) => this.at(id, u, v);
+    this.charts = [
+      outside.charts[0], { id: INNER, periodic, restSize: [ring(on(INNER), 0.5), long(on(INNER))] },
+      ...rims.map(([id, , v]) => ({ id, periodic, restSize: [ring((u) => this.at(id, u, 0.5), 0), (Math.PI / 2) * this.wallAt(v)[0]] as const })),
+    ];
   }
+
+  /** The twin in the compiled library: the shapes that both faces are measured from, and the thickness as a table. */
+  private twin(rims: readonly number[], first: number, k: number): Compiled | undefined {
+    if (!usesCompiled()) return undefined;
+    const on = [this.outside.listed, this.core.listed], wall = tableOf((v) => this.wallAt(v), this.core.lines.stations, [0, 1]);
+    return on[0] && on[1] && wall && new Compiled([4, ...wall, ...counted(rims), first, k, this.rest.length], [on[0], on[1]]);
+  }
+  get listed(): Compiled | undefined { return this.compiled; }
 
   /** Thickness at a place along, with its slope by v. */
   private wallAt(v: number): [number, number] {
@@ -94,29 +111,16 @@ export class HollowCarrier implements Carrier {
   private readonly outer: At = (u, v) => this.outside.evaluate(SWEEP_CHART, u, v);
   private readonly base: At = (u, v) => this.core.evaluate(SWEEP_CHART, u, v);
 
-  /** How the normal of what the inner face is measured from turns with u, and with v. */
-  private round(u: number, v: number): Vec3 {
-    const n = (x: number): Vec3 => this.base(x - Math.floor(x), v).normal;
-    return mul(sub(n(u + SMALL), n(u - SMALL)), 1 / (2 * SMALL));
-  }
-  private along(u: number, v: number): Vec3 {
-    const n = (y: number): Vec3 => this.base(u, y).normal;
-    // At an end only one side is there; three places then keep the error as small as two do elsewhere.
-    if (v < SMALL) return combine(-1.5 / SMALL, n(v), 2 / SMALL, n(v + SMALL), -0.5 / SMALL, n(v + 2 * SMALL));
-    if (v > 1 - SMALL) return combine(1.5 / SMALL, n(v), -2 / SMALL, n(v - SMALL), 0.5 / SMALL, n(v - 2 * SMALL));
-    return mul(sub(n(v + SMALL), n(v - SMALL)), 1 / (2 * SMALL));
-  }
-
   /** The outside is costly where effects moved it, so slopes and bends of the inner face are only worked out when something asks. */
   private readonly inner: At = (u, v) => {
     const s = this.base(u, v), [w, w1] = this.wallAt(v), point = mad(s.point, s.normal, -w);
     let slopes: [Vec3, Vec3] | undefined, bends: readonly [number, number] | undefined;
-    const both = (): [Vec3, Vec3] => { if (!slopes) { slopes = [mad(s.du, this.round(u, v), -w), mad(mad(s.dv, this.along(u, v), -w), s.normal, -w1)]; } return slopes; };
+    const slopesOf = (x: number, y: number, o: SurfacePoint, t: number, t1: number): [Vec3, Vec3] => { const [a, b] = this.core.turnsAt(x, y); return [mad(o.du, a, -t), mad(mad(o.dv, b, -t), o.normal, -t1)]; }, both = (): [Vec3, Vec3] => (slopes ??= slopesOf(u, v, s, w, w1));
     const across = w1 === 0 ? undefined : cross(both()[1], both()[0]), normal = across && len(across) > 0 ? unit(across) : mul(s.normal, -1);
     const bent = (): readonly [number, number] => {
       if (w1 === 0) { const [p, q] = s.curvature.map((k) => -k / (1 + w * k)); return p > q ? [p, q] : [q, p]; }
       // A wall that gets thicker tilts the inner face, and then its bend is taken from how its slopes change.
-      const near = (x: number, y: number): [Vec3, Vec3] => { const q = x - Math.floor(x), o = this.base(q, y), [t, t1] = this.wallAt(y); return [mad(o.du, this.round(q, y), -t), mad(mad(o.dv, this.along(q, y), -t), o.normal, -t1)]; };
+      const near = (x: number, y: number): [Vec3, Vec3] => { const q = x - Math.floor(x); return slopesOf(q, y, this.base(q, y), ...this.wallAt(y)); };
       const at = Math.min(1 - STEP, Math.max(STEP, v)), [r, l, f, b] = [near(u + STEP, at), near(u - STEP, at), near(u, at + STEP), near(u, at - STEP)], by = (p: Vec3, q: Vec3): number => dot(sub(p, q), normal) / (2 * STEP);
       return principal(both()[0], both()[1], by(r[0], l[0]), by(f[0], b[0]), by(f[1], b[1]));
     };
@@ -126,8 +130,8 @@ export class HollowCarrier implements Carrier {
   private hoop(u: number, end: number): Hoop {
     const key = u + 2 * end, known = this.hoops.get(key);
     if (known) return known;
-    const s = this.base(u, end), half = this.wallAt(end)[0] / 2, way = mad(s.du, this.round(u, end), -half), across = unit(cross(way, s.normal));
-    const made = { middle: mad(s.point, s.normal, -half), way, out: s.normal, ahead: dot(across, s.dv) > 0 === (end === 1) ? across : mul(across, -1), half, s };
+    const s = this.base(u, end), half = this.wallAt(end)[0] / 2, out1 = this.core.turnsAt(u, end)[0], way = mad(s.du, out1, -half), across = unit(cross(way, s.normal));
+    const made = { middle: mad(s.point, s.normal, -half), way, out: s.normal, out1, ahead: dot(across, s.dv) > 0 === (end === 1) ? across : mul(across, -1), half, s };
     if (this.hoops.size > 20_000) this.hoops.clear();
     this.hoops.set(key, made);
     return made;
@@ -136,12 +140,14 @@ export class HollowCarrier implements Carrier {
   private readonly hoops = new Map<number, Hoop>();
 
   private rim(u: number, q: number, end: number): SurfacePoint {
-    const { middle, way, out, ahead, half, s } = this.hoop(u, end), c = Math.cos(Math.PI * q), n = Math.sin(Math.PI * q), normal = q === 0 ? out : q === 1 ? mul(out, -1) : unit(combine(c, out, n, ahead, 0, out));
+    const { middle, way, out, out1, ahead, half, s } = this.hoop(u, end), c = Math.cos(Math.PI * q), n = Math.sin(Math.PI * q), normal = q === 0 ? out : q === 1 ? mul(out, -1) : unit(combine(c, out, n, ahead, 0, out));
     const point = q === 0 ? s.point : q === 1 ? mad(s.point, out, -2 * half) : mad(middle, normal, half), at = (x: number): Hoop => this.hoop(x - Math.floor(x), end);
-    const place = (x: number): Vec3 => { const h = at(x); return add3(h.middle, h.out, half * c, h.ahead, half * n); };
     return {
       point, normal, dv: mul(combine(-n, out, c, ahead, 0, out), Math.PI * half),
-      get du() { return mul(sub(place(u + SMALL), place(u - SMALL)), 1 / (2 * SMALL)); },
+      get du() {
+        const by = (k: number): Vec3 => sub(at(u + k * SMALL).ahead, at(u - k * SMALL).ahead);
+        return add3(way, out1, half * c, combine(8, by(1), -1, by(2), 0, way), (half * n) / (12 * SMALL));
+      },
       // Around, the rim bends as a tube does about a line that bends itself.
       get curvature() { const line = dot(mul(sub(at(u + STEP).way, at(u - STEP).way), 1 / (2 * STEP)), normal) / dot(way, way), around = line / (1 - half * line); return around > -1 / half ? [around, -1 / half] as const : [-1 / half, around] as const; },
     };
@@ -149,7 +155,11 @@ export class HollowCarrier implements Carrier {
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {
     checkAddress(this, chart, u, v);
+    return this.at(chart, u, v);
+  }
+  private at(chart: string, u: number, v: number): SurfacePoint {
     const x = u === 1 ? 0 : u;
+    if (this.compiled) return this.compiled.evaluate(this.ids.indexOf(chart), x, v);
     return chart === SWEEP_CHART ? this.outer(x, v) : chart === INNER ? this.inner(x, v) : this.rim(x, v, chart === RIM ? 1 : 0);
   }
 
@@ -177,9 +187,9 @@ export class HollowCarrier implements Carrier {
   }
 
   private ways(): Way[] {
-    const { start, end } = this.hollow, { stations } = this.outside.lines, even = Array.from({ length: 17 }, (_, i) => i / 16), index = (id: string): number => this.charts.findIndex((c) => c.id === id);
-    const outer: Piece = { chart: 0, from: 0, to: 1, marks: stations, at: this.outer }, inner: Piece = { chart: 1, from: 1, to: 0, marks: this.core.lines.stations, at: this.inner };
-    const far: Piece = { chart: index(RIM), from: 0, to: 1, marks: even, at: (u, v) => this.rim(u, v, 1) }, near: Piece = { chart: index(RIM_START), from: 1, to: 0, marks: even, at: (u, v) => this.rim(u, v, 0) };
+    const { start, end } = this.hollow, { stations } = this.outside.lines, even = Array.from({ length: 17 }, (_, i) => i / 16), on = (id: string): Pick<Piece, 'chart' | 'at'> => ({ chart: this.ids.indexOf(id), at: (u, v) => this.at(id, u, v) });
+    const outer: Piece = { ...on(SWEEP_CHART), from: 0, to: 1, marks: stations }, inner: Piece = { ...on(INNER), from: 1, to: 0, marks: this.core.lines.stations };
+    const far: Piece = { ...on(RIM), from: 0, to: 1, marks: even }, near: Piece = { ...on(RIM_START), from: 1, to: 0, marks: even };
     const low = start === 'closed', high = end === 'closed';
     if (end === 'open') return [{ pieces: [outer, far, inner, ...(start === 'open' ? [near] : [])], ends: [low, low], closed: start === 'open' }];
     if (start === 'open') return [{ pieces: [inner, near, outer], ends: [high, high], closed: false }];

@@ -42,11 +42,13 @@ export interface Strand {
   /** Width and height by the way along, each with its slope. */
   width(s: number): [number, number];
   height(s: number): [number, number];
+  /** The two again as numbers for the compiled library, with how far along its line the curve begins. */
+  numbers: readonly [width: readonly number[], height: readonly number[], before: number];
   widest: number;
   /** A stamp instead of a line. */
   stamp?: { shape: 'dot' | 'ring'; band: number };
 }
-export interface Network { name: string; edges: number; strands: Strand[]; field: Field; /** Edge length wanted at a place, or Infinity. */ edgeAt(spot: Spot): number; narrowest: { name: string; width: number } | undefined }
+export interface Network { name: string; edges: number; strands: Strand[]; field: Field; /** For the compiled library. */ list: readonly number[]; /** Edge length wanted at a place, or Infinity. */ edgeAt(spot: Spot): number; narrowest: { name: string; width: number } | undefined }
 
 // ---------------------------------------------------------------- the ground lines are drawn on
 
@@ -86,21 +88,27 @@ function pathOn(ground: Ground, points: Path, step: number, closed: boolean, nam
   return curveOf(all.map((p) => p.at), closed, all.map((p) => p.out!));
 }
 
-const steadyWidth = (width: number, taper: number, length: number, flare = 0, over = 0) => (s: number): [number, number] => {
-  const slope = length > 0 ? (-width * taper) / length : 0, w = width + slope * s;
-  if (!(flare && s < over)) return [w, slope];
-  const [f, f1] = fade(s / over);
-  return [w * (1 + flare * (1 - f)), slope * (1 + flare * (1 - f)) - (w * flare * f1) / over];
+type Along = { at: (s: number) => [number, number]; numbers: readonly number[] };
+const steadyWidth = (width: number, taper: number, length: number, flare = 0, over = 0): Along => {
+  const slope = length > 0 ? (-width * taper) / length : 0;
+  return { numbers: [width, slope, flare, over], at: (s) => {
+    const w = width + slope * s;
+    if (!(flare && s < over)) return [w, slope];
+    const [f, f1] = fade(s / over);
+    return [w * (1 + flare * (1 - f)), slope * (1 + flare * (1 - f)) - (w * flare * f1) / over];
+  } };
 };
 /** Height by the way along: `rise` mm to get up from the crest it starts on, and a soft end over `before` and `after` mm. */
-const steadyHeight = (height: number, length: number, { rise = 0, before = 0, after = 0 }: { rise?: number; before?: number; after?: number }) => (s: number): [number, number] => {
+const steadyHeight = (height: number, length: number, { rise = 0, before = 0, after = 0 }: { rise?: number; before?: number; after?: number }): Along => ({ numbers: [height, length, ROOT, rise, before, after], at: (s) => {
   let h = height, h1 = 0;
   const by = ([f, f1]: readonly number[], k: number): void => { h1 = h1 * f + h * f1 * k; h *= f; };
   if (rise && s < rise) { const [f, f1] = fade(s / rise); by([ROOT + (1 - ROOT) * f, (1 - ROOT) * f1], 1 / rise); }
   if (before && s < before) by(fade(s / before), 1 / before);
   if (after && length - s < after) by(fade((length - s) / after), -1 / after);
   return [h, h1];
-};
+} });
+/** Width and height of a strand whose curve begins `before` mm along its line. */
+const sized = (width: Along, height: Along, before = 0): Pick<Strand, 'width' | 'height' | 'numbers'> => ({ width: (s) => width.at(before + s), height: (s) => height.at(before + s), numbers: [width.numbers, height.numbers, before] });
 
 // ---------------------------------------------------------------- the three kinds
 
@@ -118,7 +126,7 @@ function branches(ground: Ground, net: Branches, network: string, seed: number):
   const main = changed('main'), wide = main.width ?? net.mainWidth ?? 1.6 * net.width, shown = mains.length && !main.hide, step = Math.min(on.length / 200, 2 * net.width);
   if (shown) {
     const end = from + (to - from) * (main.reach ?? 1), curve = pathOn(ground, [[from, on.sheet ? 0 : net.around], [end, on.sheet ? 0 : net.around]], step, false, `Network '${network}'`);
-    out.push({ name: 'main', curve, widest: wide, width: steadyWidth(wide, net.taper, curve.length), height: steadyHeight(main.height ?? net.mainHeight, curve.length, { before: from > 0 ? SOFT_END * curve.length : 0, after: SOFT_END * curve.length }) });
+    out.push({ name: 'main', curve, widest: wide, ...sized(steadyWidth(wide, net.taper, curve.length), steadyHeight(main.height ?? net.mainHeight, curve.length, { before: from > 0 ? SOFT_END * curve.length : 0, after: SOFT_END * curve.length })) });
   }
   const angles = typeof net.angle === 'number' ? undefined : net.angle, spread = angles && steady(angles.map((r) => r[0]), angles.map((r) => r[1]));
   for (const side of sides) for (let i = 0; i < count; i++) {
@@ -131,8 +139,10 @@ function branches(ground: Ground, net: Branches, network: string, seed: number):
     if (curve.length < 1e-6) refuse(on, 'bad-place', `Line '${name}' of network '${network}' has no room on '${on.part}'.`, { hint: 'Hide it, or move `starts`.' });
     const width = own.width ?? net.width, start = shown ? wide * (1 - net.taper * Math.min(1, (at - from) / (to - from))) : 0, edge = (own.reach ?? net.reach) >= 1;
     out.push({
-      name, curve, widest: width * (shown ? 1 + FLARE : 1), width: steadyWidth(width, net.taper, curve.length, shown ? FLARE : 0, FLARED * start),
-      height: steadyHeight(own.height ?? net.height, curve.length, { rise: RISE * start, before: shown ? 0 : SOFT_END * curve.length, after: edge ? 0 : TAIL * curve.length }), 
+      name, curve, widest: width * (shown ? 1 + FLARE : 1), ...sized(
+        steadyWidth(width, net.taper, curve.length, shown ? FLARE : 0, FLARED * start),
+        steadyHeight(own.height ?? net.height, curve.length, { rise: RISE * start, before: shown ? 0 : SOFT_END * curve.length, after: edge ? 0 : TAIL * curve.length }),
+      ),
     });
   }
   return out;
@@ -202,7 +212,7 @@ function lines(ground: Ground, net: Lines, network: string): Strand[] {
       // Where a line starts or stops at an end of the shape itself it doesn't fade: there is no more surface to fade on.
       const free = (p: readonly [number, number] | undefined): boolean => !!p && p[0] > 0 && p[0] < 1;
       const w = steadyWidth(width, l.taper, long), h = steadyHeight(l.height, long, { before: free(l.points[0]) ? end : 0, after: free((l.onward ?? l.points).at(-1)) ? end : 0 });
-      return { name, curve, ...(face ? { face } : {}), widest: width, width: (s) => w(before + s), height: (s) => h(before + s) };
+      return { name, curve, ...(face ? { face } : {}), widest: width, ...sized(w, h, before) };
     });
   });
 }
@@ -237,7 +247,7 @@ function stamps(ground: Ground, net: Stamps, network: string): Strand[] {
     if (s < 0 || s > length + 1e-9) refuse(on, 'bad-place', `Stamp '${name}' of network '${network}' would lie past the end of its path.`, { hint: 'Shift it less.' });
     const found = path.s.findIndex((x) => x >= s), k = found < 0 ? path.at.length - 1 : found, t = k ? (s - path.s[k - 1]) / (path.s[k] - path.s[k - 1]) : 0, onPath = (list: readonly Point[]): Point => (k ? mixed(list[k - 1], list[k], t) : list[0]);
     const curve = typeof place === 'number' ? curveOf([onPath(path.at)], false, path.out && [onPath(path.out)]) : place;
-    return [{ name, curve, widest: width, width: () => [width, 0], height: () => [own.height ?? 1, 0], stamp: { shape: net.shape, band: net.band } }];
+    return [{ name, curve, widest: width, ...sized(steadyWidth(width, 0, 0), steadyHeight(own.height ?? 1, 0, {})), stamp: { shape: net.shape, band: net.band } }];
   });
 }
 
@@ -312,9 +322,13 @@ export function makeNetwork(on: RestShape, name: string, net: NetworkSpec, seed:
     return [h, by(1), by(2)];
   };
   const tallest = Math.max(0, ...strands.map((s) => heightOf(s))), slim = strands.reduce<Strand | undefined>((a, b) => (a && narrow(a) <= narrow(b) ? a : b), undefined);
+  const list = [+on.sheet, on.length, net.edges, strands.length], names = [...new Set(strands.map((s) => s.name))], flat = (points: readonly Point[] = []): number[] => [points.length, ...points.flatMap((p) => [p[0], p[1], p[2] ?? 0])];
+  strands.forEach(({ name: line, curve: { at: places, way, s, out }, face, stamp, numbers: [width, height, before] }, i) => {
+    list.push(names.indexOf(line), ...flat(places), ...flat(way), s.length, ...s, ...flat(out), face === 'front' ? 0 : face === 'back' ? 1 : 2, stamp ? (stamp.shape === 'ring' ? 2 : 1) : 0, stamp?.band ?? 0, before, ...width, ...height, reach[i]);
+  });
   return {
-    name, edges: net.edges, strands, narrowest: slim && { name: slim.name, width: narrow(slim) },
-    field: { bound: tallest * Math.max(1, strands.length) ** (1 / MEET), feature: slim ? narrow(slim) : Infinity, smooth: false, at: (spot) => { const [h, hu, hv] = at(spot); return [h, hu, hv, NONE[3], NONE[4], NONE[5]]; } },
+    name, edges: net.edges, strands, list, narrowest: slim && { name: slim.name, width: narrow(slim) },
+    field: { list: [16, ...list], bound: tallest * Math.max(1, strands.length) ** (1 / MEET), feature: slim ? narrow(slim) : Infinity, smooth: false, at: (spot) => { const [h, hu, hv] = at(spot); return [h, hu, hv, NONE[3], NONE[4], NONE[5]]; } },
     edgeAt: (spot) => {
       if (!net.edges || !finder) return Infinity;
       let least = Infinity;

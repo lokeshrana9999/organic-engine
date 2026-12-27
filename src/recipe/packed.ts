@@ -1,5 +1,6 @@
 // Rings of thin sheets that overlap around one axis, on a core that carries them: what a recipe asks for, handed to the solver
 // and placed. The solver has its own millimetres, in which the outermost sheets are about as long as in its example.
+import { usesCompiled } from '../compiled/index.ts';
 import type { Carrier, DetailLayer, Issue, Refusal, Vec3 } from '../contract/types.ts';
 import { makeBulk } from '../carriers/index.ts';
 import { stretch } from '../fields/index.ts';
@@ -137,7 +138,7 @@ function leastGive(set: Tries): number {
 interface Tries { key: string; tries: (() => Packed | Refusal)[]; poses: Shelf<PackedPose>; closes?: number; /** By place in `tries`. */ cores: { found: ReturnType<typeof coreFor> }[] }
 const known = new Map<string, Tries>(), KEPT = 8;
 function triesOf({ opening: _, ...request }: PackedRequest, layers: readonly DetailLayer[], relief: unknown, gives: readonly number[]): Tries {
-  const key = JSON.stringify([request, relief, gives]), had = known.get(key);
+  const key = JSON.stringify([request, relief, gives, usesCompiled()]), had = known.get(key);
   if (had) return had;
   const made: Tries = { key, cores: [], poses: new Shelf(6), tries: gives.map((give) => { let pack: Packed | Refusal | undefined; return () => (pack ??= makePacked({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
   known.set(key, made);

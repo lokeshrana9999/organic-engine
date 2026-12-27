@@ -1,4 +1,7 @@
-//! The two exact shapes: a round stem (tube.ts, sweep.ts, curve.ts) and a leaf (sheet.ts, spine.ts).
+//! What a shape can be asked, and the two exact shapes that have their own formulas all the way from their numbers: a round tube
+//! (tube.ts, sweep.ts, curve.ts) and a sheet with even halves that does not curl (sheet.ts, spine.ts). All others are in
+//! swept.rs and bent.rs.
+use crate::field::Rest;
 use crate::math::*;
 /// A place on a surface: the point, the normal, the derivatives by u and v, and the two curvatures.
 #[derive(Clone, Copy, Debug)]
@@ -14,6 +17,61 @@ pub struct S {
 pub trait Shape {
     fn eval(&self, chart: usize, u: f64, v: f64) -> S;
     fn periodic(&self, chart: usize) -> [bool; 2];
+    /// What lies along, across and from the edge there, for fields.
+    fn rest(&self, _chart: usize, _u: f64, _v: f64) -> Rest {
+        panic!("this shape takes no fields")
+    }
+    /// For a closed surface: a place with directions that are there at a pole as well.
+    fn whole(&self, _u: f64, _v: f64) -> Whole {
+        panic!("this shape is not swept")
+    }
+    /// For a sheet: its middle surface by mm along and across.
+    fn middle(&self, _s: f64, _w: f64) -> Middle {
+        panic!("this shape is no sheet")
+    }
+}
+/// A place of a closed surface: `a` once around over the scale `wide`, which falls to 0 at a pole, and `b` along.
+#[derive(Clone, Copy)]
+pub struct Whole {
+    pub p: V,
+    pub n: V,
+    pub a: V,
+    pub b: V,
+    pub wide: f64,
+    /// How much the surface bends towards its normal along a and a, a and b, b and b.
+    pub forms: [f64; 3],
+    /// Share of its area that is left where it was moved, and whether it was not.
+    pub kept: f64,
+    pub same: bool,
+    /// The directions that the forms are for, where they were read beside a pole.
+    pub bent: Option<[V; 2]>,
+}
+impl Whole {
+    /// How the normal turns along both directions.
+    pub fn turns(&self) -> [V; 2] {
+        let [a, b] = self.bent.unwrap_or([self.a, self.b]);
+        let (e, f, g) = (dot(a, a), dot(a, b), dot(b, b));
+        let det = e * g - f * f;
+        let turned = |x: f64, y: f64| comb(-(g * x - f * y) / det, a, -(e * y - f * x) / det, b);
+        let [r, m, l] = self.forms;
+        [turned(r, m), turned(m, l)]
+    }
+}
+/// A place of the middle surface of a sheet by mm along and across.
+#[derive(Clone, Copy)]
+pub struct Middle {
+    pub p: V,
+    pub s: V,
+    pub w: V,
+    pub ss: V,
+    pub sw: V,
+    pub ww: V,
+    pub n: V,
+    pub ns: V,
+    pub nw: V,
+    /// Share of its length or area that is left there, and whether no change moved it.
+    pub stretch: f64,
+    pub same: bool,
 }
 
 // ------------------------------------------------------------ stem
@@ -303,17 +361,6 @@ pub struct Sheet {
     nodes: Vec<Frame>,
     cuts: Vec<f64>,
 }
-struct Middle {
-    p: V,
-    s: V,
-    w: V,
-    ss: V,
-    sw: V,
-    ww: V,
-    n: V,
-    ns: V,
-    nw: V,
-}
 struct Edge {
     p: V,
     d1: V,
@@ -339,7 +386,7 @@ pub struct SheetSpec {
 }
 /// Integrals over q from 0 to 1 of cos(aq), sin(aq) with their first two derivatives by a. The engine sums 32 points; without curl there is a formula.
 #[inline(always)]
-fn arc_integrals(a: f64) -> ([f64; 3], [f64; 3], f64, f64) {
+pub fn arc_integrals(a: f64) -> ([f64; 3], [f64; 3], f64, f64) {
     let (n, c) = a.sin_cos();
     if a.abs() < 0.3 {
         let z = a * a; // series: sum (-1)^k a^2k/(2k+1)! and a sum (-1)^k a^2k/(2k+2)!
@@ -493,6 +540,8 @@ impl Sheet {
             n: nn,
             ns: ch(add(cross(mss, mw), cross(ms, msw))),
             nw: ch(add(cross(msw, mw), cross(ms, mww))),
+            stretch: dot(ms, t),
+            same: true,
         }
     }
     fn place(&self, u: f64, v: f64) -> [f64; 6] {

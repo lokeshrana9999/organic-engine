@@ -1,6 +1,7 @@
 // One part of a recipe turned into exact shapes. Nothing here makes a mesh.
 import type { Carrier, DetailLayer, FineZone, Issue, Vec3 } from '../contract/types.ts';
 import { IssueError, type Change, type Made } from '../carriers/index.ts';
+import { usesCompiled } from '../compiled/index.ts';
 import { DEG, dot, mad, sub } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { makeStrip, supportOf, type Support } from '../solvers/strip/index.ts';
@@ -61,7 +62,7 @@ export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRe
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
   const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
-  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden]);
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled()]);
   return shapes.get(key, () => makeShape(p, parent, recipe, under, hidden));
 }
 

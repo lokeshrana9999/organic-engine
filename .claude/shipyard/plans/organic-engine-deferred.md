@@ -106,7 +106,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P69 | Strip | A wide strip wound steeply can be just past the stretch its middle surface may have at one size and just below it at another: the way its edges are lifted is a search and not exact | Narrower, or a smaller `heading` |
 | P70 | Holes | Holes that stop inside, that run out over a rim or an edge, or that cross two walls of a hollow part are refused or not offered | Place two holes for two walls |
 | P71 | Holes | Nothing grows on the wall of a hole, and a contact names what the hole goes through | Name the other part |
-| P72 | Holes | On a strongly slanted hole in a round wall the answer can take most of a minute | None needed |
+| P72 | Holes | A strongly slanted hole in a round wall takes longer than others: 8 s at 30 degrees and 40,000 vertices, 24 s before step 10 | None needed |
 | P73 | Holes | In a clip the wall of a hole follows the bones beside it; how far it strays from its exact shape is not measured | Look at the clip |
 | P74 | Passages | Only a tube leads into something. A hollow solid with an open start is refused as a branch | Use a tube |
 | P75 | Passages | A rounding tighter than about 0.15 of the opening's radius cannot be told from a crease by the checker and comes back as unresolved | A larger `on.passage` |
