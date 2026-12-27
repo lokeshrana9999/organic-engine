@@ -10,14 +10,14 @@ The owner wants the lean plan built first. Everything else in the spec is **on h
 
 | Order | Lean issue (label `lean`) | Replaces, for now |
 |---|---|---|
-| 1 | A surface may touch itself in named places, in stills and clips | S2 without gaps, seats and seals |
-| 2 | Holes that stop inside a part | S5 without inner profiles and adapters |
-| 3 | Squash, first version (issue 13) | S4 without a material model |
-| 4 | A strap over several supports, in the order the agent lists | S3 without a route search |
+| 1, #28 | A surface may touch itself in named places, in stills and clips | S2 without gaps, seats and seals |
+| 2, #29 | Holes that stop inside a part | S5 without inner profiles and adapters |
+| 3, #13 | Squash, first version | S4 without a material model |
+| 4, #30 | A strap over several supports, in the order the agent lists | S3 without a route search |
 
 The four don't need each other. The order is one of priority. None needs an issue that is on hold.
 
-On hold (label `on hold`): strict contact with no gap, measured gaps and proof that a seam is closed; surfaces made of several patches; curved motion; route search, slack and closed belts; the extras of Squash; the full compression model; passages with their own inner profile; sculpting; recipe format 2 with frozen bindings and stored evidence; the two large exercises.
+On hold (label `on hold`): strict contact with no gap, measured gaps and proof that a seam is closed (#31); surfaces made of several patches (#32); curved motion (#33); route search, slack and closed belts (#34); the extras of Squash (#35); the full compression model (#36); passages with their own inner profile (#37); sculpting (#38); recipe format 2 with frozen bindings and stored evidence (#39); the two large exercises (#40).
 
 A lean issue that turns out to need something on hold stops there and asks. It doesn't build it on the side.
 
@@ -92,7 +92,7 @@ interface BandFields {
   from: Vec3; to: Vec3;
   /** Direction across the band. All of its way lies in the plane square to it. */
   across: Vec3;
-  /** Supports in the order they are met. `side`: on which side of it the support lies, seen along `across` as it runs from `from` to `to`. */
+  /** Supports in the order they are met. `side`: on which side of it the support lies, for someone who looks along `across`. Left is (way of the band) x `across`. */
   over: { part: string; side: 'left' | 'right' }[];
   width: number; thickness: number;
 }

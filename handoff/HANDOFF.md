@@ -30,6 +30,10 @@ Where the pieces are, after steps 1 to 8:
 
 General code names no object: see the shared rules in any of the issues.
 
+## surfaces and contact: the third plan
+
+`research/12-surfaces-and-contact-build.md` says what is built. Issues labelled `lean` come first, in this order: 28, 29, 13, 30. Issues labelled `on hold` (31 to 40) are not started until the owner has been asked and agrees.
+
 ## open work
 
 1. The animal test (steps 14 and 15) is **unfinished and dropped by the owner**. A deer with a walk clip reached a valid revision, but has no sliders, was never marked finished and had neither of the two reviews of D24. Everything the engine offers for creatures stays in. The trial asset is not in the repo. Don't take it up again unless the owner asks.
