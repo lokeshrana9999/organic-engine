@@ -9,6 +9,7 @@ import { displacesOf, movesOf, raisedMost, reliefsOf, withoutRelief } from './ef
 import { frameAt, frameOf, type Frame } from './place.ts';
 import { build, hollowed, inFrame, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
 import { hole } from './hole.ts';
+import type { Pocket } from './pocket.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { body, flower, leaf, stem } from './presets.ts';
 import { comingIn, roomFor, strip } from './strip.ts';
@@ -41,6 +42,8 @@ export interface Shape {
   root: number;
   /** A hole through the parent, or a hollow part whose inside leads through the wall it grows on. */
   opening?: 'hole' | 'through';
+  /** A hole that stops inside its parent. */
+  pocket?: Pocket;
   /** Radius asked for where the rounding of an opening is tightest, mm. */
   round?: number;
   /** A preset written as the general part it comes to. Absent for what is no preset of one. The part is passed in, as shapes are kept without its colour, relief and blend. */

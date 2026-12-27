@@ -85,6 +85,17 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 50000 },
     ],
   },
+  sockets: {
+    tool: 'apply_edit', note: 'Holes that stop inside: a round-ended socket and a row of shallow dimples in a thick plate, and a slot in the side of a full bar.',
+    ops: [
+      { op: 'add', part: 'plate', spec: { type: 'sheet', length: 100, width: [[0.1, 60], [0.9, 60]], thickness: 14 } },
+      { op: 'add', part: 'socket', spec: { type: 'hole', on: { part: 'plate', at: 0.3 }, radius: 10, depth: 12, floor: 10, colour: '#c96f4a' } },
+      { op: 'add', part: 'dimples', spec: { type: 'hole', on: { part: 'plate' }, radius: 5, depth: 2, repeat: { make: 'along', count: 3, between: [0.58, 0.88] } } },
+      { op: 'add', part: 'bar', spec: { type: 'tube', base: { position: [0, 80, 0] }, length: 100, radius: 14 } },
+      { op: 'add', part: 'slot', spec: { type: 'hole', on: { part: 'bar', at: 0.5 }, radius: 18, oval: 0.3, section: 'rounded', depth: 9, floor: 1.5, colour: '#c96f4a' } },
+      { op: 'set', path: 'detail.vertices', value: 40000 },
+    ],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [

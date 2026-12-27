@@ -10,7 +10,7 @@ const START = {
   what: 'You build a 3D object from named parts: thin sheets, tubes and rounded solids, joined into one surface where they grow out of each other. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
   steps: [
     '1. open_project with an output folder (a full path outside the engine; ask the person where if they have not said) and a name for the asset. Keep the returned `asset` path and `head`.',
-    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it; with 'openings' they become hollow, and a hole goes through them. strip lies on another part and winds round it, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
+    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it; with 'openings' they become hollow, and a hole goes through them or stops inside. strip lies on another part and winds round it, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid shape can still look wrong.',
@@ -102,9 +102,10 @@ const OPENINGS = {
   inside: "The inside takes parts with on.face 'inner', and relief with where.face 'inner'. Bends, displace and move carry the whole wall along. Standing on a sheet or a hollow part with a closed start, it has a floor one wall above the surface; with `points` of its own, let the first lie behind the wall.",
   outline: "to: { outline: { points: [[x, y, z], ...] } } on a tube: its section turns into that flat closed outline and passes through every point. `mark` says which point its front meets.",
   hole: "{ type: 'hole', on: { part: 'panel', at: 0.5 }, radius: 6 } goes through a sheet, one wall of a hollow part, or right through a full tube or solid. `round` is the radius of its rims, `repeat` makes a row. Its wall is part of what it goes through; colours, measure and distances still know it by its own name. Nothing grows on it.",
+  pocket: "With `depth` a hole stops inside: { type: 'hole', on: { part: 'block' }, radius: 6, depth: 5 } is a pocket with a flat floor. `floor` is the radius between its wall and its floor; as large as `radius` the end is round, as in a socket. It has one rim, and its floor goes by its name too.",
   passage: "A tube with `hollow` and an open start, on a sheet or a hollow part, opens into it by itself: on: { part: 'panel', at: 0.5, passage: 2 }, hollow: { wall: 2, open: 'both' }. Outside and inside run over smoothly, each with that radius in mm where it is tightest. No hole is needed.",
   fields: { hollow: (explain(PARTS.solid.fields.hollow) as { fields: unknown }).fields, cutOnly: 'cut is for solids, whose open end is a cut; a tube is open right at its end.', outline: (explain(PARTS.tube.fields.to) as { fields: { outline: unknown } }).fields.outline },
-  notYet: 'Holes that stop inside, holes through a rim or an edge, and hollow parts with no open end are not made.',
+  notYet: 'Pockets that widen or bend on the way in, pockets from the inside of a hollow part, holes through a rim or an edge, and hollow parts with no open end are not made.',
 };
 
 const TOUCHES = {
@@ -161,6 +162,7 @@ const CHECKS = {
     'too-thick-for-bend: make it thinner or bend it less.',
     'wall-too-thick: the inside would fold in a bend or close up. The answer says where and the most that fits.',
     'rounding-too-wide: a hole or passage has no room for that radius. The answer says what fits.',
+    'pocket-too-deep or pocket-too-shallow: a tenth of the thickness has to stay behind the floor, and both roundings have to fit in the depth. The answer says the depth that works.',
     'surface-fold: a displace or move is too steep for its waves or stretch. Lower its amount, use fewer waves, or give it more room.',
     'relief-folds: relief is taller than the curve it goes into allows. Lower its amount or keep it off that place with where.',
     'pattern-too-fine or lines-too-fine under notes: the mesh is too coarse to show a pattern or the lines of a network. Raise detail.vertices or make them wider.',

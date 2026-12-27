@@ -10,7 +10,7 @@
 // triangles, but only the checker can say that it is valid.
 import { compiledOf, compiledStrip } from '../compiled/index.ts';
 import { MARKS, NO_CHART } from '../contract/types.ts';
-import type { Issue, Mesh, Vec3 } from '../contract/types.ts';
+import type { Carrier, Issue, Mesh, Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, len, mul, sub } from '../math/vec.ts';
 import { layStrip, type Node, type Strip } from './blend.ts';
 import { fillRing } from './ring.ts';
@@ -28,8 +28,8 @@ export const widestReach = (radius: number): number => REACHES[0] * MARKS.bandRa
 const ROOM = 0.4;
 /** A triangle lower than this many mm is as good as a line. */
 const LEAST_HEIGHT = 1e-5;
-/** Share of a hole's wall that each of its two roundings may take. */
-const HALF = 0.47;
+/** Share of a hole's wall that each of its two roundings may take, and that the only one of a pocket may. */
+const HALF = 0.47, WHOLE = 0.75;
 
 /** A point of the new surface. On an old vertex `old` lists the vertices of its mesh there; the rest is as in Node. */
 interface Point extends Node {
@@ -153,8 +153,8 @@ export function layOut(asked: JoinInput): Made<{ layout: Layout }> {
     else refuse('no-clean-crossing', 'The surfaces only graze each other here, or cross where another part is in the way.', { at: loop[0], hint: 'Let one reach deeper into the other, or meet it at a steeper angle.' });
   }
   if (issues.length) return { status: 'infeasible', issues };
-  // The two roundings of a hole share its wall.
-  const room = input.opening === 'hole' && seams.length === 2 ? HALF * Math.min(...Array.from({ length: 48 }, (_, i) => seams[1].distance(seams[0].at((i * seams[0].length) / 48)?.p ?? seams[1].at(0)!.p))) : Infinity;
+  // The two roundings of a hole share its wall. In a pocket the wall ends where its floor begins to round off.
+  const room = input.opening === 'hole' && shapes[1].carrier.charts[0].floor !== undefined ? WHOLE * wallTo(shapes[1].carrier, seams) : input.opening === 'hole' && seams.length === 2 ? HALF * Math.min(...Array.from({ length: 48 }, (_, i) => seams[1].distance(seams[0].at((i * seams[0].length) / 48)?.p ?? seams[1].at(0)!.p))) : Infinity;
   const known = new Map<number, Strip[] | undefined>(), compiled = shapes.map((s) => compiledOf(s.carrier));
   const lay = (seam: Seam, loop: readonly Vec3[], reach: number, i: number): Strip | undefined => {
     const [p, q] = compiled;
@@ -173,6 +173,12 @@ export function layOut(asked: JoinInput): Made<{ layout: Layout }> {
     return made && 1 / Math.max(1e-9, ...made.flatMap(({ rows, blend: [from, to] }) => rows.slice(from + 1, to).flat().map((x) => x.bend)));
   };
   return { status: 'ok', layout: { shapes, seams, strips, tightest, room } };
+}
+
+/** Least way along the wall of a pocket from where it comes out to the rounding of its floor. */
+function wallTo(c: Carrier, seams: readonly Seam[]): number {
+  const { id, floor = 0 } = c.charts[0], { point, dv } = c.evaluate(id, 0, floor), way = mul(dv, 1 / len(dv));
+  return Math.max(0, Math.min(...seams.flatMap((seam) => Array.from({ length: 48 }, (_, i) => { const at = seam.at((i * seam.length) / 48); return at ? dot(sub(at.p, point), way) : Infinity; }))));
 }
 
 /** The widest patch that fits, at the reach numbered `from` or a narrower one. */

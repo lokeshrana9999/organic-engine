@@ -65,6 +65,8 @@ export interface SweepShape {
   compiled?: Compiled;
   /** Whether it may be sent to the library as tables. Shapes that were there before the library could read them keep their own formulas, and with them every digit. */
   tables?: boolean;
+  /** The start closes in a flat floor: v up to which that and the rounding beside it reach. */
+  floor?: number;
   /** Stations at which the section changes its course. */
   places?: readonly number[];
   /** What was done to the finished surface, and that surface. */
@@ -119,7 +121,7 @@ export class SweepCarrier implements Carrier {
     let along = 0;
     const v = between(this.shape.stations, Math.ceil(512 / this.shape.stations.length));
     for (let i = 1; i < v.length; i++) along += len(this.evaluateAt(0.5, (v[i - 1] + v[i]) / 2).dv) * (v[i] - v[i - 1]);
-    this.charts = [{ id: SWEEP_CHART, periodic: [true, false], restSize: [this.girth(0.5), along] }];
+    this.charts = [{ id: SWEEP_CHART, periodic: [true, false], restSize: [this.girth(0.5), along], ...(shape.floor === undefined ? {} : { floor: shape.floor }) }];
   }
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {

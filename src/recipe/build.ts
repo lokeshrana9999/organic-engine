@@ -14,6 +14,7 @@ import { applyRelief, assemble, lostAtJoins, lostBetween, refine, sunkThrough, s
 import { numberOf, Shelf } from '../math/remember.ts';
 import { add, dist, dot, mad, mul, sub } from '../math/vec.ts';
 import { meanRadius } from './place.ts';
+import { depthsOf, pocketIssue, tooShallow, wallOf } from './pocket.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
 import { shapeOf, type Shape } from './parts.ts';
@@ -292,7 +293,7 @@ function jointOf(parent: Carrier, child: Shape, blend: number, order: readonly n
 const WITHIN_EDGE = 0.88, EDGE_BLEND = 0.6;
 
 function findJoint(a: Carrier, child: Shape, blend: number, order: readonly number[]): Joint {
-  const b = child.main, names = [a.part, b.part], { frame, root, opening, round } = child, hollow = !!b.rest?.open;
+  const b = child.main, names = [a.part, b.part], { frame, root, opening, round, pocket } = child, hollow = !!b.rest?.open;
   const place = mad(frame.origin, frame.out, frame.depth), spot = { at: place, reach: 3 * root + (frame.from ? Math.min(root, frame.girth) : frame.girth) / 2, edge: 0.5 * root }, coarse = Math.max(spot.edge, frame.girth / 2);
   // A wall has to come out as one, so both its faces need a mesh about as fine as it is thick.
   const wall = frame.from === 'face' && a.rest?.open ? 4 * frame.depth : Infinity, pair = [rawMesh(a, Math.min(coarse, Math.max(wall, spot.edge / 2)), [spot]), rawMesh(b, Math.max(spot.edge, 2 * root), [spot])] as const;
@@ -309,8 +310,11 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
     }
     return { loops, more };
   };
+  const depths = pocket && depthsOf(pocket, pair[0]), unfit = pocket && pocketIssue(pocket, depths!, b.part, a.part);
+  if (unfit) throw new Refused([unfit]);
   const { loops, more } = crossing(opening === 'hole' ? 'hole' : undefined, place);
-  if (opening === 'hole' && loops.length !== 2) throw new Refused([{ code: 'not-through', message: loops.length < 2 ? `The hole '${b.part}' does not go through '${a.part}' and come out again with its whole outline.` : `The hole '${b.part}' meets '${a.part}' in ${loops.length} places instead of going through once.`, parts: names, at: place, hint: 'Move it to where that part is wide enough, turn it with angle, or make it smaller.' }]);
+  if (pocket && loops.length !== 1) throw new Refused([{ code: 'not-one-rim', message: `The pocket '${b.part}' does not meet the surface of '${a.part}' once and with its whole outline.`, parts: names, at: place, hint: 'Move it to where that part is wide enough, turn it with angle, or make it smaller.' }]);
+  if (opening === 'hole' && !pocket && loops.length !== 2) throw new Refused([{ code: 'not-through', message: loops.length < 2 ? `The hole '${b.part}' does not go through '${a.part}' and come out again with its whole outline.` : `The hole '${b.part}' meets '${a.part}' in ${loops.length} places instead of going through once.`, parts: names, at: place, hint: 'Move it to where that part is wide enough, turn it with angle, or make it smaller.' }]);
   if (!loops.length) throw new Refused([{ code: 'parts-do-not-cross', message: `'${b.part}' does not reach the surface of '${a.part}', or never comes out of it.`, parts: names, at: spot.at, hint: 'Make it longer, or thinner than the part it grows on.' }]);
   if (frame.from === 'edge') {
     // On its rim a sheet is as round as half its thickness, and past that the part would have to go on over both faces.
@@ -332,7 +336,15 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
     if (!kind && !exact) return (trial) => made(TRIALS[trial][0] * widest, trial);
     const most = kind === 'hole' ? Math.min(widest, roomOf(a, b, made(widest, 0)) * (blend / widestReach(1))) : widest;
     if (!exact) return (trial) => made(TRIALS[trial][0] * most, trial);
-    const limit = Math.min(...loops.map(meanRadius)), radius = roundedTo(a, b, (r) => made(r, 0), round, kind === 'hole' ? Math.min(limit, roomOf(a, b, made(widest, 0)) / widestReach(1)) : limit);
+    const limit = Math.min(...loops.map(meanRadius)), fitted = (b: Carrier): number => roundedTo(a, b, (r) => made(r, 0), round, kind === 'hole' ? Math.min(limit, roomOf(a, b, made(widest, 0)) / widestReach(1)) : limit);
+    let radius: number;
+    try { radius = fitted(b); } catch (error) {
+      // In a deeper pocket it may fit: then that is what is said.
+      const deepest = pocket && error instanceof Refused ? depths!.greatest() : 0, other = pocket && deepest > pocket.depth ? pocket.made(deepest) : undefined;
+      if (!other) throw error;
+      const room = roomOf(a, other, made(widest, 0)), wall = wallOf({ ...pocket!, depth: deepest }, depths!);
+      throw new Refused([tooShallow(pocket!, b.part, a.part, Math.min(deepest, depths!.least((1.01 * widestReach(fitted(other)) * wall) / room)))]);
+    }
     return (trial) => made(radius, trial);
   };
   const outer = cutOf(loops, opening === 'hole' ? 'hole' : undefined, place);
