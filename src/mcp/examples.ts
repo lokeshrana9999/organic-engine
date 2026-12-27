@@ -1,0 +1,47 @@
+// Worked examples of different kinds of object. Words for real things belong here and in the presets, not in the general help.
+export interface Example { tool: 'apply_edit'; note: string; ops: readonly Record<string, unknown>[]; more?: readonly string[] }
+
+export const EXAMPLES: Readonly<Record<string, Example>> = {
+  lamp: {
+    tool: 'apply_edit', note: 'A wall lamp: a pipe between two fixed ends, flattened where it bends, a fan with uneven halves growing on it, and a ribbon twisted beside it.',
+    ops: [
+      { op: 'add', part: 'pipe', spec: { type: 'tube', to: { position: [70, 0, 70], direction: [1, 0, 0] }, length: 125, base: { facing: [1, 0, 0] }, radius: 6, section: 'rounded', keep: 'outline', oval: [[0, 1], [0.3, 1], [0.5, 2], [0.7, 1], [1, 1]] } },
+      { op: 'add', part: 'fan', spec: { type: 'sheet', on: { part: 'pipe', at: 0.25, around: 180 }, angle: 70, length: 45, thickness: 1, width: { left: [[0.1, 2], [0.5, 12], [0.9, 22]], right: [[0.1, 2], [0.5, 8], [0.9, 14]] }, effects: { dish: { do: 'cup', amount: 30 }, tip: { do: 'bend', amount: -50, where: { along: [0.6, 1] } } } } },
+      { op: 'add', part: 'ribbon', spec: { type: 'sheet', base: { position: [0, 60, 0], direction: [0, 0, 1], facing: [1, 0, 0] }, length: 100, width: [[0.05, 10], [0.95, 10]], effects: { turn: { do: 'twist', amount: 270 }, lean: { do: 'bend', amount: 50 } } } },
+      { op: 'set', path: 'detail.vertices', value: 20000 },
+    ],
+  },
+  vase: {
+    tool: 'apply_edit', note: 'Patterns on three general parts: a jar with rings and a band of slanting ribs, a handle with streaks on its outer side, and a strip with ribs on one half of its back.',
+    ops: [
+      { op: 'add', part: 'jar', spec: { type: 'solid', length: 90, sections: [{ at: 0.15, width: 40, height: 40 }, { at: 0.45, width: 62, height: 62 }, { at: 0.85, width: 30, height: 30 }], effects: { rings: { do: 'relief', amount: 0.8, field: { make: 'rings', count: 24 }, where: { along: [0.15, 0.4] } }, slant: { do: 'relief', amount: -0.7, field: { make: 'ribs', count: 28, direction: 60 }, where: { along: [0.5, 0.75] } } } } },
+      { op: 'add', part: 'handle', spec: { type: 'tube', base: { position: [55, 0, 20] }, length: 70, radius: 5, effects: { arch: { do: 'bend', amount: -120 }, bark: { do: 'relief', amount: 0.5, field: { make: 'noise', spacing: 4, stretch: 5 }, where: { along: [0.2, 0.8], around: [90, 270] } } } } },
+      { op: 'add', part: 'strip', spec: { type: 'sheet', base: { position: [0, 60, 0] }, length: 90, thickness: 1.4, width: [[0.05, 22], [0.95, 22]], effects: { ribs: { do: 'relief', amount: 0.4, field: { make: 'ribs', count: 8 }, where: { face: 'back', side: 'left' } } } } },
+      { op: 'set', path: 'detail.vertices', value: 40000 },
+    ],
+  },
+  plant: {
+    tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
+    ops: [
+      { op: 'add', part: 'stem', spec: { type: 'stem', length: 120, radius: [[0, 3.4], [1, 2]] } },
+      { op: 'add', part: 'branch', spec: { type: 'stem', on: { part: 'stem', at: 0.45, around: 120 }, angle: 40, length: 60, radius: [[0, 2], [1, 1.3]], bend: 20 } },
+      { op: 'add', part: 'leaf1', spec: { type: 'leaf', on: { part: 'stem', at: 0.25 }, length: 45, width: 16, relief: [{ pattern: 'veins', height: 0.25, count: 6 }] } },
+      { op: 'add', part: 'flower', spec: { type: 'flower', on: { part: 'stem', at: 1 }, size: 32, opening: 0.8 } },
+      { op: 'set', path: 'detail.vertices', value: 40000 },
+    ],
+    more: ["A flower opens in a clip that drives 'parts.flower.opening' from 0 to 1."],
+  },
+  'limbed-body': {
+    tool: 'apply_edit', note: 'A rounded body on four jointed legs as one closed surface: a stool, a toy or an animal, by its proportions.',
+    ops: [
+      { op: 'add', part: 'torso', spec: { type: 'body', base: { position: [0, 0, 45] }, length: 50, sections: [{ at: 0.5, width: 60, height: 60 }] } },
+      ...[0, 90, 180, 270].map((around, i) => (
+        { op: 'add', part: `leg${i + 1}`, spec: { type: 'stem', on: { part: 'torso', at: 0.5, around, blend: 0.5 }, angle: 90, length: 80, wander: 0, radius: [[0, 6], [1, 3.5]], joints: [{ at: 0.3, bend: -70, soft: 0.25 }, { at: 0.62, bend: -15, soft: 0.2 }] } })),
+    ],
+    more: [
+      'Give joined parts room: neighbours stand at least about four times their radius apart, and nothing is joined where the body starts to close at its ends. If two joins are too close, the refusal says how far apart they have to be.',
+      "A joint's `bend` swings what comes after it towards the way the body grows (above 0) or away from it, `sway` moves it sideways. A clip drives 'parts.leg1.joints.1.bend'.",
+      'A walk is a loop in which every leg runs through the same rows, each a part of the time after the one before.',
+    ],
+  },
+};

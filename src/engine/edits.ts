@@ -17,7 +17,7 @@ export class EditError extends Error {
   constructor(index: number, code: string, message: string, parts: string[] = [], hint?: string) { super(message); this.index = index; this.issue = { code, message: `Operation ${index}: ${message}`, parts, ...(hint ? { hint } : {}) }; }
 }
 
-const TOP = ['seed', 'look', 'finished', 'detail', 'kind', 'parts'];
+const TOP = ['seed', 'look', 'finished', 'detail', 'limits', 'kind', 'parts'];
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
 
 /** 'parts.leaf1.relief[0].height' as its steps. */

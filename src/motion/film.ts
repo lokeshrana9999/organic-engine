@@ -2,13 +2,13 @@
 // still design. Parts that stand free keep that exact motion. Parts grown together follow bones that were taken from it.
 //
 // Between frames every vertex goes in a straight line. That is what the viewer plays, and what the checker certifies.
-import { CREATURE_CAPS, NO_CHART, PLANT_CAPS, type Carrier, type CheckItem, type CheckSubject, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
+import { NO_CHART, type Carrier, type CheckItem, type CheckSubject, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
 import { check, checkInterval } from '../check/index.ts';
 import { checkBones, type Track } from '../check/bones.ts';
 import { dist, mad } from '../math/vec.ts';
 import { repose } from '../mesh/index.ts';
 import { bendTowards } from '../mesh/relief.ts';
-import { planRecipe, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
+import { budgetOf, planRecipe, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
 import { atTime } from './clip.ts';
 import { makeSkeleton, moves, poseOf, skin, stationsOf, type Skeleton } from './skeleton.ts';
 
@@ -127,7 +127,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     if (skeleton) {
       const list: Track[] = [...tracks].filter(([, q]) => q.moved.length).map(([part, q]) => ({ part, length: lengthOf(carrierAt(still, part)), moved: Float64Array.from(q.moved), exact: Float64Array.from(q.exact) })), item = checkBones(list);
       items.push({ ...item, issues: item.issues.map((i) => ({ ...i, message: `Clip '${clip.id}': ${i.message}` })) });
-      const caps = design.finished ? (design.kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS) : undefined, bones = skeleton.bones.length;
+      const caps = design.finished ? budgetOf(design).limits : undefined, bones = skeleton.bones.length;
       if (caps && bones > caps.bones) items.push({ name: 'caps', outcome: 'fail', measured: { bones }, issues: [{ code: 'too-many-bones', parts: [], observed: bones, limit: caps.bones, unit: 'count', message: `Clip '${clip.id}' needs ${bones} bones, the limit is ${caps.bones}.` }] });
     }
   }

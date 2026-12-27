@@ -1,17 +1,21 @@
 // Turns a recipe into one mesh, its declarations, and the lookup the checker needs. Whatever it says
 // about its own work, only the checker can call the result valid.
-import { CREATURE_CAPS, PLANT_CAPS, type Carrier, type CheckItem, type CheckSubject, type DetailLayer, type FineZone, type Issue, type JoinDeclaration, type Mesh } from '../contract/types.ts';
+import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh } from '../contract/types.ts';
 import { IssueError } from '../carriers/index.ts';
 import { check } from '../check/index.ts';
 import { layOut, patchOf, putTogether, type Layout, type Patch } from '../join/index.ts';
 import { unite } from '../join/union.ts';
-import { applyRelief, assemble, surfaceLookup } from '../mesh/index.ts';
+import { applyRelief, assemble, buried, lostBetween, sunkThrough, surfaceLookup } from '../mesh/index.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { add, dist, mad, mul } from '../math/vec.ts';
 import { meanRadius } from './place.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { shapeOf, type Shape } from './parts.ts';
-import { DEFAULT_VERTICES, GENERAL, readRecipe, type FilledRecipe, type PartSpec } from './types.ts';
+import { budgetOf, GENERAL, readRecipe, type FilledRecipe, type PartSpec } from './types.ts';
+import { awayFrom } from '../fields/index.ts';
+import { reliefsOf } from './effects.ts';
+import { fadeIssues } from './general.ts';
+import { layerOfEffects } from './surface.ts';
 
 export interface Built {
   recipe: FilledRecipe;
@@ -53,8 +57,12 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
     const parent = p.on ? shapes.get(p.on.part) : undefined;
     if (p.on && !parent) continue;
     try {
-      const { shape, issues: found } = shapeOf(p, parent?.main, recipe);
+      const { shape, issues: found } = shapeOf(p, parent?.main, recipe, p.on && recipe.parts.find((q) => q.name === p.on!.part));
       if (!shape) { issues.push(...found.map((i) => (i.parts.includes(p.name) ? i : { ...i, parts: [p.name, ...i.parts] }))); continue; }
+      const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, raise);
+      if (unfit.length) { issues.push(...unfit); continue; }
+      // Tried here so that an effect that fits nowhere is refused together with the shapes. It is made for good when the joins are known.
+      if (raise.length) layerOfEffects(shape.main.rest!, raise, { seed: recipe.seed, hidden: shape.hidden });
       shapes.set(p.name, shape);
       for (const c of [shape.main, ...shape.loose]) carriers.set(c.part, c);
     } catch (error) {
@@ -106,13 +114,13 @@ const PER_JOIN = 1200;
 
 function meshPlan(plan: Plan, from?: From): Built {
   const { recipe, carriers } = plan, { detail } = recipe;
-  if (!carriers.size) throw new Refused([{ code: 'no-parts', message: 'The recipe has no parts yet.', parts: [], hint: 'Add a stem first.' }]);
+  if (!carriers.size) throw new Refused([{ code: 'no-parts', message: 'The recipe has no parts yet.', parts: [], hint: 'Add one first, such as a tube, a sheet or a solid.' }]);
   const joints = jointsOf(plan, from?.trials);
   if (detail.edge) return meshAt(plan, joints, detail.edge);
-  const aim = detail.vertices || DEFAULT_VERTICES[recipe.kind], counts = new Map<number, number>();
+  const aim = budgetOf(recipe).vertices, counts = new Map<number, number>();
   if (from) {
     const made = meshAt(plan, joints, from.edge);
-    if (made.triangles <= mostTriangles(recipe) && made.vertices >= (1 - NEAR) * aim) return made;
+    if (made.triangles <= budgetOf(recipe).limits.triangles && made.vertices >= (1 - NEAR) * aim) return made;
   }
   const bare = (rung: number): number => {
     if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + bareMesh(plan, joints, name, RUNG ** rung).pointId.length + s.loose.reduce((m, c) => m + meshOf(c, Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
@@ -142,12 +150,6 @@ function meshPlan(plan: Plan, from?: From): Built {
     });
   }
   return best!;
-}
-
-/** An agent that sets its own vertex count sets the limit too; a closed surface has about two triangles a vertex. */
-function mostTriangles({ kind, detail }: FilledRecipe): number {
-  if (detail.edge) return Infinity;
-  return detail.vertices ? Math.round(2.3 * detail.vertices) : (kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS).triangles;
 }
 
 /** Vertices from areas alone, to keep the search away from edge lengths that would take minutes to try. */
@@ -202,7 +204,7 @@ function findJoint(parent: Shape, child: Shape, blend: number, order: readonly n
   } catch (error) {
     throw new Refused([{ code: 'not-a-solid', message: `'${b.part}' and '${a.part}' could not be united: ${error instanceof Error ? error.message : String(error)}`, parts: names }]);
   }
-  if (!loops.length) throw new Refused([{ code: 'parts-do-not-cross', message: `'${b.part}' does not reach the surface of '${a.part}', or never leaves it.`, parts: names, at: spot.at, hint: 'Make it longer, or thinner than the part it grows on.' }]);
+  if (!loops.length) throw new Refused([{ code: 'parts-do-not-cross', message: `'${b.part}' does not reach the surface of '${a.part}', or never comes out of it.`, parts: names, at: spot.at, hint: 'Make it longer, or thinner than the part it grows on.' }]);
   const widest = blend * Math.min(...loops.map(meanRadius)), ring = loops.flat(), at = mul(ring.reduce(add), 1 / ring.length), far = Math.max(...ring.map((p) => dist(p, at)));
   let first: Joint | undefined, why: Issue[] = [];
   for (const trial of order) {
@@ -334,7 +336,13 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
   const layers: DetailLayer[] = [];
   for (const p of recipe.parts) {
     const s = shapes.get(p.name)!;
-    layers.push(...s.layers, ...(p.relief ?? []).filter((r) => r.height && recipe.look).map((r, i) => reliefLayer(r, i, s.main, recipe.seed, 2 * recipe.look, quiet.get(p.name) ?? [], s.stalk)));
+    const near = quiet.get(s.main.part) ?? [], effects = s.loose.length ? undefined : layerOfEffects(s.main.rest!, reliefsOf(p.f.effects), { seed: recipe.seed, hidden: s.hidden, off: near.map((q) => awayFrom(s.main, q)) }, s.main);
+    layers.push(...s.layers, ...(p.relief ?? []).filter((r) => r.height && recipe.look).map((r, i) => reliefLayer(r, i, s.main, recipe.seed, 2 * recipe.look, quiet.get(p.name) ?? [], s.stalk)), ...(effects ? [effects] : []));
+  }
+  // Only what effects raise is looked at: the older lists stay on one face, or are as they were.
+  for (const layer of layers) if (layer.names) {
+    const through = sunkThrough(mesh, layers.filter((l) => l.part === layer.part), carriers.get(layer.part)!);
+    if (through) throw new Refused([through]);
   }
   for (const layer of layers) {
     const raised = applyRelief(mesh, layer, carriers.get(layer.part)!);
@@ -342,12 +350,32 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number): Built {
     mesh = raised.mesh;
   }
 
-  const vertices = mesh.pointId.length, caps = recipe.kind === 'plant' ? PLANT_CAPS : CREATURE_CAPS;
+  const vertices = mesh.pointId.length;
   const subject: CheckSubject = {
     mesh, contacts, joins, resolve: surfaceLookup([...carriers.values()], layers),
-    ...(recipe.finished ? { caps: { ...caps, triangles: mostTriangles(recipe) } } : {}),
+    ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
-  return { recipe, mesh, carriers, layers, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), vertices, triangles: mesh.indices.length / 3, notes: apart(recipe, contacts) };
+  return { recipe, mesh, carriers, layers, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), vertices, triangles: mesh.indices.length / 3, notes: [...apart(recipe, contacts), ...tooFine(mesh, layers, owns, edge)] };
+}
+
+/** Share of a pattern that may be lost between the vertices before it is said. A wave drawn with about three edges loses this much. */
+const LOST = 0.4;
+/** Edges that the smallest feature of a pattern takes to be seen. */
+const LEAST_EDGES = 1.5;
+/** Patterns finer than the mesh can carry. They would be missing without a word: the mesh by itself is sound. */
+function tooFine(mesh: Mesh, layers: readonly DetailLayer[], owns: ReadonlyMap<string, readonly string[]>, edge: number): Issue[] {
+  const worst = new Map<string, { layer: DetailLayer; lost: number; flat: boolean }>();
+  for (const layer of layers) {
+    const name = [...owns].find(([, parts]) => parts.includes(layer.part))![0], key = `${name}:${layer.id.slice(layer.part.length)}`, flat = buried(mesh, layer), lost = flat ? 1 : lostBetween(mesh, layer);
+    if (lost > (worst.get(key)?.lost ?? LOST)) worst.set(key, { layer, lost, flat });
+  }
+  return [...worst].map(([key, { layer, lost, flat }]) => {
+    const name = key.split(':')[0], more = flat ? 1.5 : Math.max(lost / LOST, layer.names ? (LEAST_EDGES * edge / layer.wavelength) ** 2 : 0), what = layer.names ? `effect${layer.names.length > 1 ? 's' : ''} ${layer.names.map((n) => `'${n}'`).join(', ')}` : `its ${layer.id.slice(layer.part.length + 1).split(':')[0]}`;
+    return {
+      code: 'pattern-too-fine', parts: [name], observed: lost, limit: LOST, unit: 'ratio' as const, message: `The mesh is too coarse for the relief of '${name}' (${what}): about ${Math.round(100 * Math.min(1, lost))}% of it is lost ${flat ? 'in the fade next to a join, which covers the whole part at this mesh' : 'between the vertices, so lines may be broken or missing'}.`,
+      hint: `Ask for at least ${Math.ceil((1.1 * mesh.pointId.length * more) / 500) * 500} vertices in detail.vertices, or make the pattern wider or its lines fewer.`,
+    };
+  });
 }
 
 /** Two joins too close together: which other part is in the way, and how much further apart they have to be. */
@@ -365,5 +393,5 @@ function crowded(recipe: FilledRecipe, joints: ReadonlyMap<string, Joint>, name:
 /** Parts that hang in the air: joined to nothing and declared to touch nothing. */
 function apart(recipe: FilledRecipe, contacts: readonly { a: string; b: string }[]): Issue[] {
   const free = recipe.parts.filter((p) => !p.on && !contacts.some((c) => c.a === p.name || c.b === p.name));
-  return free.slice(1).map((p) => ({ code: 'stands-alone', message: `'${p.name}' is not attached to anything.`, parts: [p.name], hint: "Give it 'on' if it should grow out of another part." }));
+  return free.slice(1).map((p) => ({ code: 'stands-alone', message: `'${p.name}' is not attached to anything.`, parts: [p.name], hint: "Separate objects are fine. Give it 'on' if it should grow out of another part." }));
 }

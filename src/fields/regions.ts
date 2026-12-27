@@ -58,13 +58,13 @@ export function band(on: RestShape, where: readonly [number, number], soft: Soft
 /** One side of a sheet's middle line; `left` is the side of u = 0. */
 export const side = (on: RestShape, which: 'left' | 'right', soft: Soft): Field => band(on, which === 'left' ? [0, 1] : [-1, 0], soft);
 
-/** One face of a sheet, or both. On one face it has faded out where that face meets the rim; both together hold the rim too. */
+/** One face of a sheet, or both. On one face it has faded out where that face meets the rim; both together hold the rim too, unless its edge is sharp. */
 export function face(on: RestShape, which: 'front' | 'back' | 'both', soft: Soft): Field {
   if (!on.sheet) refuse(on, 'no-faces', `'${on.part}' is not a sheet, so it has only its outside.`);
-  if (which === 'both') return everywhere;
+  if (which === 'both' && !on.sharp) return everywhere;
   roomy(on, width(on, soft, on.wide), 1);
   const wide = width(on, soft, on.wide) * on.wide;
-  return region(wide, ({ chart, rest }) => (chart === which ? through(fade(rest.edge[0] / wide), scaled(rest.edge, 1 / wide)) : NOWHERE));
+  return region(wide, ({ chart, rest }) => (chart === which || (which === 'both' && (chart === 'front' || chart === 'back')) ? through(fade(rest.edge[0] / wide), scaled(rest.edge, 1 / wide)) : NOWHERE));
 }
 
 /** A turn around a closed shape, degrees, from one angle on to the other; it may run across 0. `soft` is a share of the whole turn. */
@@ -84,6 +84,13 @@ export function nearEdge(on: RestShape, reach: number, soft: Soft): Field {
   const extent = on.sheet ? on.wide : on.length, wide = width(on, soft, extent) * extent, far = reach * extent;
   roomy(on, wide / extent, reach);
   return region(wide, ({ rest: { edge } }) => through(fade((far - edge[0]) / wide), scaled(plus(edge, still(-far)), -1 / wide)));
+}
+
+/** All of a closed shape but its two ends, where every way around meets in one point: nothing on the end caps, everything `mm` further in. */
+export function offEnds(on: RestShape, mm: number): Field {
+  if (on.sheet) return everywhere;
+  if (!(mm > 0 && mm <= on.length / 2)) refuse(on, 'bad-region', `The ends of '${on.part}' need a soft edge above 0 and up to half its length.`);
+  return region(mm, ({ rest: { edge } }) => through(fade(edge[0] / mm), scaled(edge, 1 / mm)));
 }
 
 /**

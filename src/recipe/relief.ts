@@ -40,13 +40,16 @@ function bumpField(seed: number, name: string, around: number, along: number): (
   };
 }
 
+/** Whether a layer is on a face of a sheet. lower and upper are older words for back and front. */
+const shows = (chart: string, side: string | undefined): boolean => (chart === 'back' ? side !== 'upper' && side !== 'front' : chart === 'front' && side !== 'lower' && side !== 'back');
+
 export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, seed: number, strength: number, quiet: readonly Quiet[], stalk = 0): DetailLayer {
   const { part, charts } = carrier, top = spec.height * strength, [girth, length] = charts[0].restSize, sheet = carrier.kind === 'sheet';
   const id = `${part}:${spec.pattern}:${index}`, ends = (v: number): number => step(v / 0.08) * step((1 - v) / 0.08);
   let field: (chart: string, u: number, v: number) => number, wavelength: number;
   if (spec.pattern === 'veins') {
     const veins = veinField(spec.count, stalk);
-    field = (chart, u, v) => ((chart === 'back' && spec.side !== 'upper') || (chart === 'front' && spec.side !== 'lower') ? veins(1 - 2 * u, v) : 0);
+    field = (chart, u, v) => (shows(chart, spec.side) ? veins(1 - 2 * u, v) : 0);
     wavelength = length / spec.count;
   } else if (spec.pattern === 'ribs') {
     field = (_, u, v) => Math.cos(TAU * spec.count * u) * ends(v);
@@ -58,7 +61,7 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
     const cells = (mm: number): number => Math.max(3, Math.round((mm * spec.count) / 100));
     const bumps = bumpField(seed, id, cells(girth), cells(length));
     field = sheet
-      ? (chart, u, v) => (chart === 'rim' || (chart === 'back' && spec.side === 'upper') || (chart === 'front' && spec.side === 'lower') ? 0 : bumps(u, v) * ends(v) * step((1 - Math.abs(1 - 2 * u)) / 0.2) * step((v - stalk) / 0.1))
+      ? (chart, u, v) => (!shows(chart, spec.side) ? 0 : bumps(u, v) * ends(v) * step((1 - Math.abs(1 - 2 * u)) / 0.2) * step((v - stalk) / 0.1))
       : (_, u, v) => bumps(u, v) * ends(v);
     wavelength = 100 / spec.count;
   }
@@ -73,6 +76,7 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
   return {
     id, part, wavelength,
     height: (chart, u, v) => { const at = h(chart, u, v); return { h: at, get slope() { return [slope((x) => h(chart, x, v), u), slope((x) => h(chart, u, x), v)] as const; } }; },
+    ...(quiet.length ? { asked: (chart: string, u: number, v: number) => ({ h: top * field(chart, u, v) }) } : {}),
     bound: () => Math.abs(top),
   };
 }

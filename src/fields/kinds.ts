@@ -5,6 +5,7 @@ import { still, through, through2 } from '../math/jet.ts';
 import { DEG } from '../math/vec.ts';
 import { refuse, type Field, type Spot } from './field.ts';
 import { gradientNoise, seedOf } from './noise.ts';
+import { fade } from './regions.ts';
 
 export const constant = (value: number): Field => ({ at: () => still(value), bound: Math.abs(value), feature: Infinity, smooth: true });
 
@@ -29,22 +30,43 @@ const heading = (degrees: number): [number, number] => {
 };
 
 /** `direction` in degrees: 0 runs along the shape, 90 across or around it. Give the number of waves over the whole extent that way, or their spacing in mm. */
-export interface WaveSpec { count?: number; spacing?: number; direction?: number; /** Degrees by which the first crest lies before the start. */ phase?: number }
+export interface WaveSpec { count?: number; spacing?: number; direction?: number; /** Degrees by which the first crest lies before the start. */ phase?: number; /** Around a closed shape, a slanting wave runs around at least this many times. */ least?: number }
 
 /** Millimetres along and across at a place, for a rest that is laid out in mm. */
 const inMm = (on: RestShape, { rest: { along, across } }: Spot): [Jet2, Jet2] => [along.map((x) => x * on.length) as unknown as Jet2, on.sheet ? across : across.map((x) => x * on.wide) as unknown as Jet2];
 
-/** Even waves between -1 and 1. Around a closed shape their number is a whole one, so they meet. */
-export function wave(on: RestShape, { count, spacing, direction = 0, phase = 0 }: WaveSpec): Field {
-  const [c, s] = heading(direction), extent = Math.abs(c) * on.length + Math.abs(s) * (on.sheet ? 2 : 1) * on.wide;
-  const long = spacing ?? extent / (count ?? NaN);
+/** How far a shape reaches in a direction, mm: its length, or the whole way across or around it. */
+export function reach(on: RestShape, direction: number): number {
+  const [c, s] = heading(direction);
+  return Math.abs(c) * on.length + Math.abs(s) * (on.sheet ? 2 : 1) * on.wide;
+}
+
+/** Turns of a wave per mm along and across. Around a closed shape their number is a whole one, so they meet. */
+function pace(on: RestShape, { count, spacing, direction = 0, least = 0 }: WaveSpec): [number, number] {
+  const [c, s] = heading(direction), long = spacing ?? reach(on, direction) / (count ?? NaN);
   if (!(long > 0) || (spacing !== undefined && count !== undefined)) refuse(on, 'bad-wave', 'A wave needs either a count or a spacing in mm, above 0.');
-  const x = c / long, y = on.sheet ? s / long : Math.round((s / long) * on.wide) / on.wide;
+  const x = c / long, y = on.sheet ? s / long : (Math.sign(s) * Math.max(s ? least : 0, Math.round((Math.abs(s) / long) * on.wide))) / on.wide;
   if (!x && !y) refuse(on, 'bad-wave', `Waves ${long} mm long do not fit around '${on.part}', which measures ${on.wide.toFixed(1)} mm there.`, { observed: long, limit: on.wide, unit: 'mm' });
-  const k = 2 * Math.PI, start = phase * DEG;
+  return [x, y];
+}
+
+/** Even waves between -1 and 1. */
+export function wave(on: RestShape, spec: WaveSpec): Field {
+  const [x, y] = pace(on, spec), k = 2 * Math.PI, start = (spec.phase ?? 0) * DEG;
   return { bound: 1, feature: 1 / Math.hypot(x, y), smooth: true, at: (spot) => {
     const [X, Y] = inMm(on, spot), a = k * (x * X[0] + y * Y[0]) + start, f = Math.cos(a), f1 = -k * Math.sin(a), f2 = -k * k * f;
     return through2([f, f1 * x, f1 * y, f2 * x * x, f2 * x * y, f2 * y * y], X, Y);
+  } };
+}
+
+/** Even raised lines from 0 to 1, crests where those of the wave are. `share`: how much of the spacing each takes up at its foot. */
+export function ridges(on: RestShape, { share = 0.5, ...spec }: WaveSpec & { share?: number }): Field {
+  if (!(share > 0 && share <= 1)) refuse(on, 'bad-wave', `Raised lines take up a share of their spacing above 0 and at most 1, got ${share}.`);
+  const [x, y] = pace(on, spec), half = share / 2, start = (spec.phase ?? 0) / 360;
+  return { bound: 1, feature: share / Math.hypot(x, y), smooth: true, at: (spot) => {
+    // Level on the crest and at the foot, so it does not matter that the distance has a crease in both places.
+    const [X, Y] = inMm(on, spot), a = x * X[0] + y * Y[0] + start, off = a - Math.round(a), [f, f1, f2] = fade(1 - Math.abs(off) / half), d = -Math.sign(off) / half;
+    return through2([f, f1 * d * x, f1 * d * y, f2 * d * d * x * x, f2 * d * d * x * y, f2 * d * d * y * y], X, Y);
   } };
 }
 

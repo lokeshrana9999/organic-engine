@@ -14,8 +14,11 @@
 //
 // Parts are called ring id + 'P' + index, for instance 'R0P3'. Their addresses do not change with the
 // opening: see pattern.ts for the charts.
-import type { Carrier, DetailLayer, Issue, Refusal, Status } from '../../contract/types.ts';
+import type { Carrier, DetailLayer, Issue, Refusal, RestShape, Status } from '../../contract/types.ts';
 import { IssueError } from '../../carriers/input.ts';
+import { makeRings } from './field.ts';
+import { validateRequest } from './params.ts';
+import { restOfPetal } from './pattern.ts';
 import { PetalCarrier } from './petal.ts';
 import { prepare, solve, type Prepared, type Room, type Solution } from './solve.ts';
 
@@ -50,6 +53,12 @@ export interface Bud {
   receptacle: { vertex: number; triangle: number };
   /** Throws an IssueError for an opening outside 0..1. With relief the first call also solves the closed bud, to choose the room. */
   pose(opening: number): BudPose;
+}
+
+/** Every petal at rest, before anything is packed. None for a request that `makeBud` refuses. */
+export function petalsAtRest(request: unknown): RestShape[] {
+  const read = validateRequest(request);
+  return read.ok ? makeRings(read.request).flatMap((r) => r.petals.map(restOfPetal)) : [];
 }
 
 /** What counts as better when the two kinds of room are compared. */

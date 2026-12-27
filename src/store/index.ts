@@ -77,12 +77,12 @@ export class Project {
 
   static exists(folder: string): boolean { return existsSync(join(folder, 'refs.json')); }
 
-  static create(folder: string, name: string, { kind = 'plant', by = 'agent' }: { kind?: Recipe['kind']; by?: string } = {}): Project {
+  static create(folder: string, name: string, { kind, by = 'agent' }: { kind?: Recipe['kind']; by?: string } = {}): Project {
     folder = outputFolder(folder);
     if (Project.exists(folder)) throw new StoreError('exists', `There is already a project in ${folder}.`);
     const p = new Project(folder);
     for (const d of ['objects', 'reports', 'cache', 'files', 'pictures']) mkdirSync(join(folder, d), { recursive: true });
-    const first = p.snapshot(null, emptyRecipe(kind), [{ op: 'create', kind }], by);
+    const first = p.snapshot(null, emptyRecipe(kind), [{ op: 'create', ...(kind ? { kind } : {}) }], by);
     p.put({ format: 1, name, mode: 'full', current: 'main', branches: { main: { head: first.id, lastValid: null, redo: [], undone: 0 } }, saves: {} });
     p.log({ by, what: 'create', branch: 'main', revision: first.id });
     return p;

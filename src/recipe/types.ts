@@ -2,21 +2,24 @@
 //
 // It is kept as the agent wrote it, without the fallbacks, so a later change of a default shows up as
 // a difference between two engine versions and not as something the agent asked for.
-import type { ContactDeclaration, Issue, Vec3 } from '../contract/types.ts';
+import { CREATURE_CAPS, DEFAULT_CAPS, PLANT_CAPS, type Caps, type ContactDeclaration, type Issue, type Vec3 } from '../contract/types.ts';
 import { FOLLOW } from '../carriers/index.ts';
-import { effectsField } from './effects.ts';
+import { effectIssues, effectsField } from './effects.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
 
 export interface Recipe {
   format: 1;
-  kind: 'plant' | 'creature';
+  /** Older recipes name a kind of asset, which decides the vertices and limits they get when they name none. */
+  kind?: 'plant' | 'creature';
   /** Drives every random choice. */
   seed: number;
   /** 0 stylised, 1 realistic, 0.5 in the middle (D7). */
   look: number;
   detail: { vertices?: number; edge?: number };
-  /** When set, the finished asset's limits are checked too (D16). */
+  /** When set, the limits of the finished asset are checked too. */
   finished: boolean;
+  /** Those limits, as far as the recipe names its own. */
+  limits?: Partial<Caps>;
   parts: Record<string, PartSpec>;
   /** Pairs that may rest on each other beyond those the parts themselves imply. */
   contacts: ContactDeclaration[];
@@ -47,10 +50,10 @@ const n = (help: string, min: number, max: number, fallback: number | undefined,
 
 const on = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
-    part: { is: 'name', help: 'The part it grows out of: a tube, a solid, a stem or a body.' },
+    part: { is: 'name', help: `The part it grows out of. These carry others: ${CARRIES.join(', ')}.` },
     at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip.', 0, 1, 0.5, 'ratio'),
-    around: n('Which way round that part it grows. On an upright stem 0 is towards +X and 90 towards +Y. On a tube 0 is its front and 90 its left, unless `seam` says otherwise.', -3600, 3600, 0, 'deg'),
-    aside: n('Shift of the root to the side, mm, seen the way it grows out: two legs under a body stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
+    around: n('Which way round that part it grows. On a tube 0 is its front and 90 its left, unless `seam` says otherwise. On an upright preset 0 is towards +X and 90 towards +Y.', -3600, 3600, 0, 'deg'),
+    aside: n('Shift of the root to the side, mm, seen the way it grows out: two parts stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
     blend: n('Width of the rounding where they meet, as a share of the widest allowed. Smaller is crisper.', 0.3, 1, 0.9, 'ratio'),
   },
 });
@@ -68,12 +71,12 @@ const start = (help: string): Field => ({
   },
 });
 const relief = (values: readonly string[], sided = false): Field => ({
-  is: 'list', optional: true, most: 6, help: 'Raised detail on the surface. It fades out by itself before joins and ends.', of: {
+  is: 'list', optional: true, most: 6, help: 'Older list of raised detail. `effects` with do: \'relief\' has more patterns and says where. It fades out by itself before joins and ends, and `look` scales it.', of: {
     is: 'group', help: 'One layer.', fields: {
       pattern: { is: 'choice', values, help: 'What it looks like.' },
       height: n('Height, mm; below 0 it is sunk in.', -5, 5, undefined, 'mm'),
-      count: n('How many: ribs around, rings along, side veins per side, or bumps per 100 mm.', 1, 200, 8, 'count', true),
-      ...(sided ? { side: { is: 'choice', values: ['lower', 'upper', 'both'], fallback: 'lower', help: 'Face it is on. Real veins stand out on the lower one.' } as Field } : {}),
+      count: n(`How many: ${sided ? 'side lines per side for veins' : 'ribs around, rings along'}, or bumps per 100 mm.`, 1, 200, 8, 'count', true),
+      ...(sided ? { side: { is: 'choice', values: ['lower', 'upper', 'both', 'back', 'front'], fallback: 'lower', help: 'Face it is on: lower is the back, upper the front.' } as Field } : {}),
     },
   },
 });
@@ -97,8 +100,8 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       thickness: n('Thickness, mm.', 0.05, 200, 0.8, 'mm'),
       bend: turning('Turn towards its front.', 1080, TOTAL), sway: turning('Turn sideways, towards the left side.', 1080, TOTAL), twist: turning('Turn about its middle line.', 1080, TOTAL),
       cup: turning('Sides turned up towards the front.', 150, 'the turn at the edge of the widest place, everywhere.'),
-      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl']),
-      bare: n('Share of the length at the base that `relief` leaves bare.', 0, 0.9, 0, 'ratio'),
+      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'),
+      bare: n('Share of the length at the base that `relief` keeps clear of.', 0, 0.9, 0, 'ratio'),
       relief: relief(['veins', 'bumps'], true), colour: colour('#8fa3b0'),
     },
   },
@@ -128,7 +131,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       bulge: { is: 'group', optional: true, help: 'How far each side is pushed out, as a share of the radius; below 0 in. The left is the side it sways to above 0.', fields: Object.fromEntries(['front', 'left', 'back', 'right'].map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
       keep: { is: 'choice', values: ['none', 'outline', 'area'], fallback: 'none', help: 'Size the section so that its outline length, or its area, is that of a circle of the radius, whatever its shape.' },
       turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
-      effects: effectsField(['bend', 'sway', 'twist']),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
@@ -148,7 +151,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
-      effects: effectsField(['bend', 'sway', 'twist']),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
     },
   },
@@ -171,7 +174,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       wander: n('Seeded irregularity of the route, as a share of the length.', 0, 0.2, 0.01, 'ratio'),
       points: { is: 'list', optional: true, least: 2, most: 24, help: 'Free route instead of length, angle, bend and sway: [out, sideways, along the parent] in mm from the start.', of: { is: 'vector', help: 'A point.' } },
       oval: { is: 'profile', min: 0.2, max: 5, unit: 'ratio', fallback: 1, help: 'Thickness across the other direction, as a multiple of the radius.' },
-      effects: effectsField(['bend', 'sway', 'twist']),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#6f9a4a'),
     },
   },
@@ -192,7 +195,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       cup: n('Edges turned up towards the upper face.', -120, 120, 20, 'deg'),
       twist: n('Twist along the length.', -360, 360, 0, 'deg'),
       roll: n('Turn of the whole leaf about its stalk.', -180, 180, 0, 'deg'),
-      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl']),
+      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'),
       relief: relief(['veins', 'bumps'], true), colour: colour('#4f8f3e'),
     },
   },
@@ -204,7 +207,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       approach: n('Length of leaf before it reaches the stem, mm.', 15, 150, 30, 'mm'),
       wrap: n('How far it goes round.', 0, 250, 90, 'deg'),
       length: n('Length, mm.', 40, 400, 120, 'mm'), width: n('Width, mm.', 1, 60, 12, 'mm'), thickness: n('Thickness, mm.', 0.05, 3, 0.6, 'mm'),
-      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'), colour: colour('#4f8f3e'),
+      cup: n('Edges turned up.', -90, 90, 14, 'deg'), tipBend: n('Bend of the free end.', -270, 270, 0, 'deg'), effects: effectsField([], 'sheet'), colour: colour('#4f8f3e'),
     },
   },
   flower: {
@@ -224,6 +227,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
           },
         },
       },
+      effects: effectsField([], 'sheet'),
       veins: n('Height of the veins on the outside of the petals, mm. 0 for none.', 0, 2, 0, 'mm'),
       colour: colour('#c9b458', 'Colour of the seat the petals stand on. Petals take the colour of their ring.'),
     },
@@ -243,7 +247,7 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       up: { is: 'vector', help: 'Direction the sections\' width runs in; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
-      effects: effectsField(['bend', 'sway', 'twist']),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'),
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
     },
   },
@@ -266,22 +270,38 @@ export function shapeOnly({ sliders, clips, parts, ...rest }: Recipe): Recipe {
   return { ...rest, parts: Object.fromEntries(bare) } as Recipe;
 }
 
-export const DEFAULT_VERTICES = { plant: 15_000, creature: 25_000 } as const;
+/** Vertices to aim for when a recipe names none. */
+export const DEFAULT_VERTICES = 15_000;
+const OF_KIND = { plant: { vertices: 15_000, caps: PLANT_CAPS }, creature: { vertices: 25_000, caps: CREATURE_CAPS } } as const;
+/** What a recipe asks for in detail: the vertices to aim for, and the limits it is held to when finished. An older recipe's kind only fills in what it leaves out. */
+export function budgetOf({ kind, detail, limits = {} }: Pick<Recipe, 'kind' | 'detail' | 'limits'>): { vertices: number; limits: Caps } {
+  const given = kind ? OF_KIND[kind] : { vertices: DEFAULT_VERTICES, caps: DEFAULT_CAPS }, { triangles, bones = given.caps.bones, textureSize = given.caps.textureSize } = limits;
+  // A recipe that sets its own vertex count sets the limit too; a closed surface has about two triangles a vertex.
+  return { vertices: detail.vertices || given.vertices, limits: { triangles: triangles ?? (detail.edge ? Infinity : detail.vertices ? Math.round(2.3 * detail.vertices) : given.caps.triangles), bones, textureSize } };
+}
+
 export const RECIPE: Fields = {
-  kind: { is: 'choice', values: ['plant', 'creature'], fallback: 'plant', help: 'What the asset is. Sets the default vertex count.' },
   seed: n('Drives every random choice. The same recipe and seed give the same mesh.', 0, 4294967295, 1, 'count', true),
-  look: n('0 stylised (smooth, thick, regular) to 1 realistic (full relief, thin, irregular).', 0, 1, 0.5, 'ratio'),
+  look: n('How presets are made, each in its own way: 0 stylised (smooth, thick, regular) to 1 realistic (full relief, thin, irregular). It also scales the older `relief` lists. sheet, tube, solid and all `effects` take their numbers as they are and ignore it.', 0, 1, 0.5, 'ratio'),
   detail: {
     is: 'group', help: 'How fine the mesh is. More vertices look smoother and take longer. Give one of the two.', fields: {
-      vertices: { is: 'number', help: 'Vertex count to aim for; the result lands near it. 0 aims for 15,000 for a plant and 25,000 for a creature, or as many as the parts need.', min: 0, max: 2_000_000, unit: 'count', fallback: 0, whole: true },
-      edge: { is: 'number', help: 'Or the edge length in mm directly. 0 leaves it to `vertices`.', min: 0, max: 1000, unit: 'mm', fallback: 0 },
+      vertices: { is: 'number', help: 'Vertex count to aim for; the result lands near it. 0 aims for 15,000, or as many as the parts need.', min: 0, max: 2_000_000, unit: 'count', fallback: 0, whole: true },
+      edge: { is: 'number', help: 'Or the edge length in mm directly. 0 goes by `vertices`.', min: 0, max: 1000, unit: 'mm', fallback: 0 },
     },
   },
   finished: { is: 'flag', fallback: false, help: 'Also check the limits of a finished asset.' },
+  limits: {
+    is: 'group', optional: true, help: 'What a finished asset is held to. Each one left out takes its default.', fields: {
+      triangles: { is: 'number', optional: true, whole: true, min: 4, max: 10_000_000, unit: 'count', help: 'Most triangles. Left out: 2.3 times `detail.vertices` when you set that, no limit with `detail.edge`, and otherwise 30,000.' },
+      bones: { is: 'number', optional: true, whole: true, min: 0, max: 10_000, unit: 'count', help: 'Most bones of a clip. Left out: 75.' },
+      textureSize: { is: 'number', optional: true, whole: true, min: 1, max: 65_536, unit: 'count', help: 'Longest side of a texture, pixels. Left out: 2048.' },
+    },
+  },
+  kind: { is: 'choice', optional: true, values: ['plant', 'creature'], help: 'Only in older recipes: 15,000 or 25,000 vertices to aim for and 30,000 or 50,000 triangles when finished, where the recipe names none. New ones leave it out and use `detail` and `limits`.' },
 };
 
-export const emptyRecipe = (kind: Recipe['kind'] = 'plant'): Recipe =>
-  ({ format: 1, kind, seed: 1, look: 0.5, detail: {}, finished: false, parts: {}, contacts: [] });
+export const emptyRecipe = (kind?: Recipe['kind']): Recipe =>
+  ({ format: 1, ...(kind ? { kind } : {}), seed: 1, look: 0.5, detail: {}, finished: false, parts: {}, contacts: [] });
 
 /** What a stem, leaf and so on look like once every field has a value. */
 export interface Attach { part: string; at: number; around: number; aside: number; blend: number }
@@ -316,7 +336,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     const type = spec.type as PartType, { type: _type, ...fields } = spec, before = issues.length;
     const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
     if (issues.length > before) continue;
-    for (const [effect, { where }] of Object.entries((f.effects ?? {}) as Record<string, { where?: { soft?: number; softEnd?: number } }>)) if (where?.softEnd !== undefined && where.soft === undefined) issues.push({ code: 'missing', message: `parts.${name}.effects.${effect}.where has softEnd and no soft. Give both, or soft alone for both ends.`, parts: [name] });
+    issues.push(...effectIssues(name, f.effects));
     const { on: grows, base: stands, relief: layers, ...others } = f;
     if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
     if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });

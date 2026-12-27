@@ -1,16 +1,17 @@
 // The general parts of a recipe. The named kinds of part are settings that fill these in.
-import type { Issue, Vec3 } from '../contract/types.ts';
+import type { Issue, RestShape, Vec3 } from '../contract/types.ts';
 import { SOFT, makeBulk, makeSheet, makeTube, type BulkSpec, type Effect, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
 import { Route } from '../math/curve.ts';
 import { DEG, combine, cross, leastAligned, mad, reject, sub, unit } from '../math/vec.ts';
-import { effectsOf, writtenEffects } from './effects.ts';
+import { effectsOf, reliefsOf, writtenEffects, writtenReliefs } from './effects.ts';
 import { heading, type Frame } from './place.ts';
+import { inWhole } from './surface.ts';
 import { LENGTH, type Filled, type PartSpec } from './types.ts';
 
 /** A general shape with all its numbers, places in the axes of the world. */
 export type General = { type: 'sheet'; spec: SheetSpec } | { type: 'tube'; spec: TubeSpec } | { type: 'solid'; spec: BulkSpec };
 /** The shape that fills in a part, with what its joint needs to know. */
-export interface Filling { shape: General; /** What is wrong with the part before its shape is tried. */ wrong: Issue[]; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number }
+export interface Filling { shape: General; /** What is wrong with the part before its shape is tried. */ wrong: Issue[]; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number; /** Share of its length that its parent hides. */ hidden: number }
 
 /** Where a part really starts, inside its parent, and how much of it that hides. Angle and length count from the surface. */
 export function rootOf(f: Frame, angle: number): { start: Vec3; under: number } {
@@ -71,7 +72,7 @@ export function shown(length: number, under: number) {
 }
 
 /** Refuses the fades that have no room on the part an agent wrote, in the shares it was written in. */
-export function fadeIssues(name: string, effects: readonly Effect[]): Issue[] {
+export function fadeIssues(name: string, effects: readonly { name: string; where?: Pick<NonNullable<Effect['where']>, 'along' | 'soft'> }[]): Issue[] {
   return effects.flatMap(({ name: effect, where }) => {
     const [a, b] = where?.along ?? [0, 1], asked = where?.soft, first = a > 0, last = b < 1;
     const [near, far] = Array.isArray(asked) ? asked as readonly [number, number] : [asked as number | undefined, asked as number | undefined];
@@ -124,7 +125,7 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
       : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
   const rounded = f.section === 'rounded', bulge = rounded || Object.values(f.bulge ?? {}).some((b) => b !== 0) ? f.bulge : undefined;
   return {
-    wrong, bare: 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
+    wrong, bare: 0, hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
     shape: { type: 'tube', spec: {
       part: name, ...route, ...(wander ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
       facing: front, up: given(f.seam) ? way(f.seam) : front, radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), effects: by.effects(effectsOf(f.effects)), section: f.section,
@@ -143,7 +144,7 @@ export function sheet(p: Filled, frame: Frame): Filling {
   const natural = [round((w) => w), round((w) => w.slice(-1))], known = even && !f.slant;
   const baseRadius = f.baseRadius || (known ? natural[0] : undefined), tipRadius = f.tipRadius || (known ? natural[1] : undefined);
   return {
-    wrong: fadeIssues(name, effectsOf(f.effects)), bare: f.bare && (under + f.bare * f.length) / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
+    wrong: fadeIssues(name, effectsOf(f.effects)), bare: f.bare && (under + f.bare * f.length) / length, hidden: under / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
     shape: { type: 'sheet', spec: {
       part: name, length, width, thickness: f.thickness, outline: f.outline, ...(f.slant ? { slant: sides(f.slant) } : {}), ...(baseRadius ? { baseRadius } : {}), ...(tipRadius ? { tipRadius } : {}),
       base: { position, direction, facing }, bend: by.turn(f.bend), sway: by.turn(f.sway), twist: by.turn(f.twist), cup: by.level(f.cup), effects: by.effects(effectsOf(f.effects)),
@@ -182,7 +183,7 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
     }
   }
   return {
-    wrong: fadeIssues(name, effects), bare: 0, root: Math.min(width, height) / 2,
+    wrong: fadeIssues(name, effects), bare: 0, hidden: hidden / (length + (on && frame.depth ? hidden : 0)), root: Math.min(width, height) / 2,
     shape: { type: 'solid', spec: { part: name, spine, sections: f.sections, ...(effects.length ? { effects: hidden ? shown(length + (on && frame.depth ? 0 : -hidden), hidden).effects(effects) : effects, facing: front } : {}), ...(up ? { up } : {}) } },
   };
 }
@@ -191,9 +192,9 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
  * A preset written as the general part it comes to: the numbers its shape gets, in the frame of the place it grows from, or in the
  * axes of the world where it stands alone. What came from the parent, `look` and the seed is worked out in it.
  */
-export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare }: Filling): PartSpec {
+export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, hidden }: Filling, rest: RestShape): PartSpec {
   const way = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, v) : v), place = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, sub(v, frame.origin)) : v);
-  const effects = spec.effects?.length ? { effects: writtenEffects(spec.effects) } : {}, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
+  const all = { ...writtenEffects(spec.effects ?? []), ...writtenReliefs(reliefsOf(p.f.effects).map((e) => inWhole(e, rest, hidden))) }, effects = Object.keys(all).length ? { effects: all } : {}, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
     points: points.map(place), seam: way(up ?? leastAligned(new Route(points).at(0).tangent)), ...(facing ? { base: { facing: way(facing) } } : {}),
   });
   const own = type === 'sheet' ? {

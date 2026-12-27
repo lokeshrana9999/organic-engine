@@ -89,6 +89,8 @@ export interface RestPoint {
 export interface RestShape {
   part: string;
   sheet: boolean;
+  /** Its faces meet its sides in an edge with two normals, so nothing can be raised across that edge. */
+  sharp?: true;
   /** Length of the middle line, mm. */
   length: number;
   /** Largest half width of a sheet, or the length once around any other shape, mm. */
@@ -142,6 +144,11 @@ export interface DetailLayer {
   bound(region: Region): number;
   /** Smallest feature size in mm. Drives refinement. */
   wavelength: number;
+  /** For a layer made of several named effects: their names, and which of them raises or sinks most at a place. */
+  names?: readonly string[];
+  most?(chart: string, u: number, v: number): string;
+  /** The same height before anything keeps it off places such as joins. */
+  asked?(chart: string, u: number, v: number): { h: number };
 }
 
 // ---------------------------------------------------------------- contact
@@ -229,6 +236,9 @@ export interface Caps {
   textureSize: number;
 }
 
+/** What a finished asset is held to when it names no limits of its own. */
+export const DEFAULT_CAPS: Caps = { triangles: 30_000, bones: 75, textureSize: 2048 };
+/** The same for the two kinds of asset that older recipes name. */
 export const PLANT_CAPS: Caps = { triangles: 30_000, bones: 75, textureSize: 2048 };
 export const CREATURE_CAPS: Caps = { triangles: 50_000, bones: 75, textureSize: 2048 };
 

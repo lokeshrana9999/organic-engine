@@ -28,7 +28,7 @@ export function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: Fill
   const own = effectsOf(f.effects), wrong = fadeIssues(name, own), effects = f.points ? own : shown(f.length, under).effects(own);
   // Which way bends go only matters where there are effects.
   const facing = own.length ? { effects, facing: front ?? uphill(frame, unit(sub(points[1], points[0]))) } : {};
-  return { wrong, bare: 0, root: Array.isArray(f.radius) ? f.radius[0][1] : f.radius, shape: { type: 'tube', spec: { part: name, points, radius: f.radius, oval: f.oval, ...facing, up: Math.abs(dot(frame.out, unit(sub(points[1], points[0])))) < 0.98 ? frame.out : frame.side } } };
+  return { wrong, bare: 0, hidden: f.points ? 0 : under / length, root: Array.isArray(f.radius) ? f.radius[0][1] : f.radius, shape: { type: 'tube', spec: { part: name, points, radius: f.radius, oval: f.oval, ...facing, up: Math.abs(dot(frame.out, unit(sub(points[1], points[0])))) < 0.98 ? frame.out : frame.side } } };
 }
 
 export const body = (p: Filled, frame: Frame): Filling => solidOf(p, frame, p.f.up.some((x: number) => x) ? p.f.up : undefined);
@@ -55,7 +55,7 @@ export function leaf({ name, f }: Filled, frame: Frame, { look }: FilledRecipe):
   const inBlade = (total: number): [number, number][] => { const from = 0.6 * stalk, full = Math.min(0.9, from + 0.15), y = total / (1 - (from + full) / 2); return [[0, 0], [from, 0], [full, y], [1, y]]; };
   const own = effectsOf(f.effects);
   return {
-    wrong: fadeIssues(name, own), bare: stalk, root: narrow / 3,
+    wrong: fadeIssues(name, own), bare: stalk, hidden: under / length, root: narrow / 3,
     shape: { type: 'sheet', spec: {
       part: name, length, width, thickness, baseRadius: narrow / 2, tipRadius,
       base: { position: start, direction: ahead, facing: combine(Math.cos(r), above, Math.sin(r), side, 0, ahead) },

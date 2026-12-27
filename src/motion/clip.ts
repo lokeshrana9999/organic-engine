@@ -25,6 +25,9 @@ export function atTime(design: Recipe, clip: ClipSpec, t: number): Recipe {
   return r;
 }
 
+/** Whether a path leads into an effect that raises relief. What an effect is called says nothing. */
+const raises = (design: Recipe, way: readonly string[]): boolean => way[2] === 'effects' && (design.parts[way[1]]?.effects as Record<string, { do?: string }> | undefined)?.[way[3]]?.do === 'relief';
+
 /** Everything that makes a clip unusable on this design, before any shape is tried. */
 export function clipIssues(design: Recipe, clips: readonly ClipSpec[]): Issue[] {
   const issues: Issue[] = [], seen = new Set<string>();
@@ -38,7 +41,7 @@ export function clipIssues(design: Recipe, clips: readonly ClipSpec[]): Issue[] 
     for (const d of c.drives) {
       const f = fieldAt(design, d.path), now = designed(design, d.path), rows = rowsOf(d), way = steps(d.path);
       if (way[0] !== 'parts' || !f || !isMovable(f) || !(typeof now === 'number' || isRows(now))) { say('bad-path', `'${d.path}' is not a number of a part in this recipe.`, 'A list entry must be in the recipe, not only a default.'); continue; }
-      if ((f.is === 'number' && f.whole) || way[2] === 'relief') { say('bad-path', `'${d.path}' would change what the shape is made of, which cannot move smoothly.`); continue; }
+      if ((f.is === 'number' && f.whole) || way[2] === 'relief' || raises(design, way)) { say('bad-path', `'${d.path}' would change what the shape is made of, which cannot move smoothly.`); continue; }
       if (rows.length < 2 || rows.some((r, i) => i > 0 && !(r[0] > rows[i - 1][0])) || rows[0][0] !== 0 || rows.at(-1)![0] !== c.seconds) { say('bad-mapping', `the times for '${d.path}' must rise from exactly 0 to exactly ${c.seconds}.`); continue; }
       if (c.loop && rows[0][1] !== rows.at(-1)![1]) say('open-loop', `'${d.path}' ends at ${rows.at(-1)![1]} but starts at ${rows[0][1]}. In a loop both must be the same.`);
       if ('to' in d) { if (set.has(d.path)) say('two-hands', `'${d.path}' is set twice.`); set.add(d.path); }

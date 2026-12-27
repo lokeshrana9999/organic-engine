@@ -1,4 +1,4 @@
-// Everything the tools can tell about a built plant in numbers. The checker is not involved: nothing here says "valid".
+// Everything the tools can tell about a built asset in numbers. The checker is not involved: nothing here says "valid".
 import { BufferAttribute, BufferGeometry, Matrix4, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import type { Issue, Mesh, Vec3 } from '../contract/types.ts';
@@ -39,9 +39,9 @@ export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, no
   }
   for (const [name, [lo, hi]] of boxes) Object.assign(parts[name], { areaMm2: round(parts[name].areaMm2), min: near(lo as unknown as Vec3), max: near(hi as unknown as Vec3) });
   const joinedTo = new Set(subject.joins.map((j) => find(j.a)));
-  const petals: Record<string, number> = {};
-  for (const [name, v] of Object.entries(volumes)) { const key = name.includes('/') ? `${name.split('/')[0]} petals together` : joinedTo.has(name) ? `${name} with all joined to it` : name; petals[key] = (petals[key] ?? 0) + v; }
-  return { vertices, triangles, edgeMm: round(edge), min: near(all[0] as unknown as Vec3), max: near(all[1] as unknown as Vec3), parts, volumesMm3: Object.fromEntries(Object.entries(petals).map(([k, v]) => [k, round(v)])), notes };
+  const grouped: Record<string, number> = {};
+  for (const [name, v] of Object.entries(volumes)) { const key = name.includes('/') ? `${name.split('/')[0]} pieces together` : joinedTo.has(name) ? `${name} with all joined to it` : name; grouped[key] = (grouped[key] ?? 0) + v; }
+  return { vertices, triangles, edgeMm: round(edge), min: near(all[0] as unknown as Vec3), max: near(all[1] as unknown as Vec3), parts, volumesMm3: Object.fromEntries(Object.entries(grouped).map(([k, v]) => [k, round(v)])), notes };
 }
 
 /** Points of the exact shapes, the same places for every revision, so a part that has not moved gives the same numbers. */
