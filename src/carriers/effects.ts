@@ -16,7 +16,7 @@ export interface Effect {
   where?: {
     /** Stretch of the middle line, in shares of its length. Default: all of it. */
     along?: readonly number[];
-    /** The one edge of a sheet that curls. */
+    /** The one side of a sheet that cups or curls. */
     side?: 'left' | 'right';
     /** Width of the fade at each end of the stretch, a share of the length. The ends of the shape itself don't fade. Two numbers: one for each end. */
     soft?: number | readonly [number, number];
@@ -64,7 +64,7 @@ export function readEffects(read: Reader, effects: readonly Effect[] | undefined
     if (along !== undefined && !(Array.isArray(along) && along.length === 2 && along.every(Number.isFinite) && along[0] >= 0 && along[1] <= 1 && along[0] < along[1])) read.refuse('bad-region', `${says}: along must be two rising places from 0 to 1, got ${JSON.stringify(along)}.`);
     if (soft !== undefined) for (const s of Array.isArray(soft) ? soft : [soft]) read.number(`${says}: soft`, s, { min: LEAST_SOFT, max: 1, unit: 'ratio' });
     if (side !== undefined && side !== 'left' && side !== 'right') read.refuse('bad-region', `${says}: side must be left or right, got ${JSON.stringify(side)}.`);
-    else if (side !== undefined && e.do !== 'curl') read.refuse('bad-region', `${says}: a ${e.do} on one side only would leave a ridge along the middle line. Only a curl takes a side.`);
+    else if (side !== undefined && e.do !== 'cup' && e.do !== 'curl') read.refuse('bad-region', `${says}: a ${e.do} turns the middle line, which both sides share, so it cannot be on one side only. Only a cup and a curl take a side.`, { hint: 'To lift or lower one side, use a cup with that side. A profile that grows along the length makes it look twisted.' });
     if (e.profile !== undefined) {
       const { x, y } = read.profile(`${says}: profile`, e.profile, { min: 0, max: 1, unit: 'ratio' });
       if (x.length < 2) read.refuse('bad-profile', `${says}: profile must be a list of stations.`);

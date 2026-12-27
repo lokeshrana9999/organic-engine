@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import { check } from '../../src/check/index.ts';
 import type { Carrier } from '../../src/contract/types.ts';
 import { atTime, clipIssues } from '../../src/motion/clip.ts';
-import { buildRecipe, emptyRecipe, planRecipe, shapeOnly, type Built, type ClipSpec, type Recipe, type SliderSpec } from '../../src/recipe/index.ts';
+import { applyOps } from '../../src/engine/edits.ts';
+import { buildRecipe, emptyRecipe, expandParts, planRecipe, shapeOnly, type Built, type ClipSpec, type Recipe, type SliderSpec } from '../../src/recipe/index.ts';
 import { sliderIssues, vary } from '../../src/sliders/index.ts';
 import { recipeHash } from '../../src/store/index.ts';
 
@@ -132,4 +133,17 @@ test('what cannot be built is refused by part, field and effect', () => {
   assert.match(issues({ effects: { knee: { do: 'bent', amount: 1 } } })[0].message, /parts\.panel\.effects\.knee\.do/);
   assert.match(issues({ width: [[0, 4], [0.5, 9]] })[0].message, /parts\.panel\.width/);
   assert.match(issues({ effects: { '2nd': { do: 'bend', amount: 1 } } })[0].message, /'2nd' is no name/);
+});
+
+test('a sheet that is added gets the smooth outline, and one saved without the field keeps the one it had', () => {
+  const spec = { type: 'sheet', length: 60, width: [[0.1, 8], [0.6, 30], [0.95, 44]] }, saved = recipe({ a: spec }), added = applyOps(recipe({}), [{ op: 'add', part: 'a', spec }]);
+  assert.equal(added.parts.a.outline, 'smooth');
+  const wide = (r: Recipe, u: number): number => shape(r).rest!.at('rim', u, 0.5).across[0];
+  assert.equal(wide(saved, 0.3), wide(recipe({ a: { ...spec, outline: 'loose' } }), 0.3));
+  assert.ok(Math.abs(wide(saved, 0.3) - wide(added, 0.3)) > 0.5);
+  // What a preset is written out as says which one it has, so it keeps it when it is added.
+  const leaf = recipe({ post: { type: 'stem', length: 50 }, a: { type: 'leaf', on: { part: 'post', at: 0.5 }, effects: { rise: { do: 'cup', amount: 30, where: { side: 'left' } } } } }), written = expandParts(leaf, ['a']).ok!.a as Record<string, unknown>;
+  const again = applyOps(recipe({ post: { type: 'stem', length: 50 } }), [{ op: 'add', part: 'a', spec: written }]);
+  assert.equal(again.parts.a.outline, 'loose');
+  assert.ok(Math.abs(wide(again, 0.3) - wide(leaf, 0.3)) < 1e-9);
 });

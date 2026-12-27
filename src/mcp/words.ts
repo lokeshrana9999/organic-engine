@@ -31,7 +31,7 @@ const EFFECTS = {
   what: 'Effects change a sheet, tube or solid, or a stem, leaf or body, in a place. They sit in `effects` under names of your own, such as effects: { tip: { do: \'bend\', amount: 70, where: { along: [0.7, 1] } } }.',
   kinds: {
     bend: 'towards the front, along the length', sway: 'to the left side, along the length', twist: 'about the middle line; the front turns with it',
-    cup: 'sheets and leaves only: both sides up from the middle line', curl: 'sheets and leaves only: gathered at the edges, on one side with where.side',
+    cup: 'sheets and leaves only: both sides up from the middle line, or one with where.side', curl: 'sheets and leaves only: gathered at the edges, on one side with where.side',
   },
   amount: 'Degrees. For bend, sway and twist the whole turn over the stretch; for cup and curl the turn where it is at full strength.',
   where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. On a parent, places count from its surface. A bend in a short stretch is a joint; at the end of a sheet it curls the tip.",

@@ -63,7 +63,8 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
     const known = (name: string): PartSpec => (Object.hasOwn(r.parts, name) ? r.parts[name] : fail('unknown-part', `there is no part '${name}'. Parts: ${Object.keys(r.parts).join(', ') || 'none'}.`, [name]));
     const free = (name: string): void => { if (Object.hasOwn(r.parts, name)) fail('exists', `there is already a part '${name}'.`, [name], "Use 'set' to change it."); if (name === '__proto__') fail('bad-name', `'${name}' is no name for a part.`); };
     switch (o.op) {
-      case 'add': free(o.part); r.parts[o.part] = structuredClone(o.spec) as PartSpec; break;
+      // Without the field a sheet keeps the outline it was saved with, so a new one has to say that it takes the smooth one.
+      case 'add': free(o.part); r.parts[o.part] = { ...structuredClone(o.spec), ...(o.spec?.type === 'sheet' && o.spec.outline === undefined ? { outline: 'smooth' } : {}) } as PartSpec; break;
       case 'set': { const wrong = writeAt(r, o.path, structuredClone(o.value)); if (wrong) fail('bad-path', wrong, steps(o.path)[0] === 'parts' && steps(o.path)[1] ? [steps(o.path)[1]] : []); break; }
       case 'remove': {
         known(o.part);
