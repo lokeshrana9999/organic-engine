@@ -18,7 +18,7 @@ import { depthsOf, pocketIssue, tooShallow, wallOf } from './pocket.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
 import { shapeOf, type Shape } from './parts.ts';
-import { budgetOf, GENERAL, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
+import { budgetOf, GENERAL, LIKE, pressersOf, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom } from '../fields/index.ts';
 import { displacesOf, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
@@ -68,7 +68,10 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
   if (!recipe) return { issues: wrong };
   const shapes = new Map<string, Shape>(), carriers = new Map<string, Carrier>(), home = new Map<string, Shape>(), issues: Issue[] = [], parts: Filled[] = [], ofPiece = new Map<string, Filled>();
   const make = (p: Filled, parent?: Carrier): void => {
-    const { shape, issues: found } = shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part));
+    const by = pressersOf(p).map((name) => carriers.get(name));
+    // A sheet that failed has said why.
+    if (by.some((c) => !c)) { failed.add(p.name); return; }
+    const { shape, issues: found } = shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part), by as Carrier[]);
     if (!shape) { issues.push(...found.map((i) => (i.parts.includes(p.name) ? i : { ...i, parts: [p.name, ...i.parts] }))); return; }
     const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, [...raise, ...displacesOf(p.f.effects)]);
     if (unfit.length) { issues.push(...unfit); return; }

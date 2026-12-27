@@ -94,7 +94,7 @@ function freeRing([c, c1, c2]: Controls, s: Jet, share: Jet = ONE) {
 
 /** Curvature next to a pole is read this far from it, by v. */
 const NEAR_POLE = 1e-3;
-interface Whole { point: Vec3; normal: Vec3; a: Vec3; b: Vec3; wide: number; forms: readonly [number, number, number] }
+export interface Whole { point: Vec3; normal: Vec3; a: Vec3; b: Vec3; wide: number; forms: readonly [number, number, number] }
 type Ring = ReturnType<SweepCarrier['ringAt']>;
 /** How the normal turns along a direction, from how much the surface bends along it and `a`, and along it and `b`. */
 const turning = (a: Vec3, b: Vec3): ((x: number, y: number) => Vec3) => { const E = dot(a, a), F = dot(a, b), G = dot(b, b), det = E * G - F * F; return (x, y) => combine(-(G * x - F * y) / det, a, -(E * y - F * x) / det, b, 0, a); };
@@ -278,6 +278,9 @@ export class SweepCarrier implements Carrier {
     }
     return { first, wide: p.wide, kept, same: false };
   }
+
+  /** A place with two directions along the surface that are there at a pole as well, and how much it bends along them: see `wholeAt`. */
+  formsAt(u: number, v: number): Whole & { by: readonly [Vec3, Vec3] } { return this.shape.changed ? this.changedWhole(u, v) : this.byItself(this.wholeAt(u, v)); }
 
   /** How the normal turns by u and by v. */
   turnsAt(u: number, v: number): readonly [Vec3, Vec3] {

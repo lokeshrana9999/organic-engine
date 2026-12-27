@@ -197,7 +197,11 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       },
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
-      hollow: hollow(true), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
+      hollow: hollow(true),
+      press: { is: 'group', optional: true, help: 'Two flat `sheet` parts that press it between them. It flattens against both, swells at the sides and keeps its volume. How far follows from where they stand on their own `base`: move one, also by a slider or in a clip, and it is pressed more or less, up to 40% of its height. For a full solid with nothing on it, at a `base` of its own. Both contacts are declared by themselves.', fields: {
+        plate: { is: 'name', of: 'part', help: 'The sheet on one side.' }, base: { is: 'name', of: 'part', help: 'The sheet on the other side.' },
+      } },
+      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
     },
   },
   hole: {
@@ -504,6 +508,26 @@ export function merged(under: Record<string, unknown>, over: Record<string, unkn
   return out;
 }
 
+/** The two parts that press a part, if any do. */
+export const pressersOf = (p: { type: string; f?: Record<string, any>; press?: unknown }): string[] => { const by = (p.f?.press ?? p.press) as { plate?: string; base?: string } | undefined; return p.type === 'solid' && by ? [by.plate, by.base].filter((name) => typeof name === 'string') : []; };
+
+/** What keeps a part from being pressed, or another from pressing it. */
+function pressIssues(p: Filled, all: ReadonlyMap<string, Filled>, given: Record<string, unknown>): Issue[] {
+  const by = pressersOf(p), out: Issue[] = [], say = (code: string, message: string, parts: string[], hint: string): void => { out.push({ code, message, parts, hint }); };
+  if (!by.length) return out;
+  const raises = (q: Filled): boolean => !!q.relief?.length || Object.values((q.f.effects ?? {}) as Record<string, { do: string }>).some((e) => e.do === 'relief'), grown = [...all.values()].filter((q) => q.on?.part.split('/')[0] === p.name).map((q) => q.name);
+  const why = p.on ? 'grows on another part' : p.f.hollow ? 'is hollow' : raises(p) ? 'has relief on it' : grown.length ? `carries ${grown.join(', ')}` : undefined;
+  if (why) say('press-not-alone', `'${p.name}' is pressed and ${why}. Only a full, plain solid at a base of its own can be pressed.`, [p.name, ...grown], 'Leave that out, or leave out `press`.');
+  if (by[0] === by[1]) say('press-not-flat', `'${p.name}' names '${by[0]}' on both sides, and takes two sheets.`, [p.name, by[0]], 'Name another sheet as `base`.');
+  for (const name of new Set(by)) {
+    const q = all.get(name);
+    if (!q) { if (!Object.hasOwn(given, name)) say('unknown-part', `'${p.name}' is pressed by '${name}', which is not in the recipe.`, [p.name, name], `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.`); continue; }
+    const wrong = q.type !== 'sheet' ? `is a ${q.type}` : q.on ? 'grows on another part' : raises(q) ? 'has relief on it' : [...all.values()].some((h) => h.type === 'hole' && h.on?.part === name) ? 'has a hole' : undefined;
+    if (wrong) say('press-not-flat', `'${p.name}' is pressed by '${name}', which ${wrong}. Only a plain, flat sheet at a base of its own presses.`, [p.name, name], 'Use a `sheet` without `on`, holes or relief.');
+  }
+  return out;
+}
+
 /** Fills in every fallback and orders the parts, or lists everything that is wrong. */
 export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | { ok?: undefined; issues: Issue[] } {
   const issues: Issue[] = [];
@@ -529,11 +553,15 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   }
   if (!issues.length) issues.push(...touchIssues(top.places ?? {}, top.touches ?? [], (name) => filled.get(name)?.type));
 
+  for (const p of filled.values()) issues.push(...pressIssues(p, filled, given));
+
   const order: Filled[] = [], state = new Map<string, 'open' | 'done'>();
   const visit = (p: Filled): void => {
     if (state.get(p.name) === 'done') return;
     if (state.get(p.name) === 'open') { issues.push({ code: 'grows-in-a-circle', message: `'${p.name}' grows out of itself, by way of its parents.`, parts: [p.name] }); return; }
     state.set(p.name, 'open');
+    // What presses it is made first.
+    for (const name of pressersOf(p)) { const by = filled.get(name); if (by) visit(by); }
     if (p.on) {
       const [name, piece] = p.on.part.split('/'), parent = filled.get(name);
       if (!parent) { if (!Object.hasOwn(given, name)) issues.push({ code: 'unknown-part', message: `'${p.name}' grows on '${p.on.part}', which is not in the recipe.`, parts: [p.name, p.on.part], hint: `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.` }); }
