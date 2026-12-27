@@ -38,7 +38,7 @@ function coreDemand(rg: Ring, row: Row, found: Found): boolean {
     let need = 0; let who = 0;
     for (const p of rg.petals) {
       if (s > p.L) continue;
-      const w = 0.5 * p.W * outline(s / p.L, p.baseW / p.W, p.taper) * (rg.dir > 0 ? 1 - p.bias : 1 + p.bias);
+      const w = 0.5 * p.W * outline(s / p.L, p.baseW / p.W, p.taper, p.widths) * (rg.dir > 0 ? 1 - p.bias : 1 + p.bias);
       const r = coreRadius(row.k0, w);
       if (r > need) { need = r; who = p.i; }
     }

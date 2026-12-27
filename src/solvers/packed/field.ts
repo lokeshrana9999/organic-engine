@@ -13,7 +13,7 @@
  * the sheets at or below J, `down_J` one over the sheets at or above J, so both are monotone in the order.
  * D (outward displacement) and E (extra spacing) are non-negative splines shared by the ring.
  */
-import { envelope, outline, UMAX } from './outline.ts';
+import { envelope, outline, widestAt } from './outline.ts';
 import { padAt } from './pads.ts';
 import { ringProgress } from './params.ts';
 import { DEG, smooth, Profile, closedPitch, openPitch, samplePitch, keepOutside, type Pitch } from './profile.ts';
@@ -69,7 +69,7 @@ function makeRing(request: PackedRequest, ringIndex: number): Ring {
     const bias = 0.35 * pick('sideBias', 0);
     petals.push({
       id, i, L, W, t, bias,
-      baseW: Math.min(g.petal.baseWidth, W), taper: g.petal.taper,
+      baseW: Math.min(g.petal.baseWidth, W), taper: g.petal.taper, ...(g.petal.widths ? { widths: g.petal.widths } : {}),
       cup: pick('cup', 0) * DEG, roll: pick('edgeRoll', 0) * DEG, curl: pick('tipCurl', 0) * DEG,
       hold: pick('hold', 0),
       phi: (g.angularOffset + (360 * i) / n + pick('azimuthShift', 0)) * DEG,
@@ -159,7 +159,7 @@ function layRows(rg: Ring): void {
     for (let j = 0; j < NR; j++) {
       const s = j <= strip ? (a * j) / strip : a + (Lm - a) * rowAt((j - strip) / (along - strip));
       rg.srow[p.i * NR + j] = s;
-      const w = 0.5 * p.W * outline(s / Lm, p.baseW / p.W, p.taper);
+      const w = 0.5 * p.W * outline(s / Lm, p.baseW / p.W, p.taper, p.widths);
       const q = j <= strip ? 1 : tableAt(rg.wrap, rg.sMax, s);
       for (let m = 0; m < NC; m++) {
         let v = (m - half) / half;
@@ -175,7 +175,7 @@ function layRows(rg: Ring): void {
 /** Widest inner half (the half that lies toward the axis) of any sheet at arc length s. */
 function innerWidth(rg: Ring, s: number): number {
   let w = 0;
-  for (const p of rg.petals) w = Math.max(w, 0.5 * p.W * outline(Math.min(1, s / p.L), p.baseW / p.W, p.taper) * (1 - rg.dir * p.bias) * (1 - smooth((s - p.L) / 3)));
+  for (const p of rg.petals) w = Math.max(w, 0.5 * p.W * outline(Math.min(1, s / p.L), p.baseW / p.W, p.taper, p.widths) * (1 - rg.dir * p.bias) * (1 - smooth((s - p.L) / 3)));
   return w;
 }
 
@@ -352,10 +352,10 @@ export function setupRow(rg: Ring, s: number, row: Row): Row {
   const u = s / rg.maxL;
   const inStrip = s <= rg.a;
   row.ramp = inStrip ? 0 : smooth((s - rg.a) / (0.13 * rg.maxL));
-  let wide = 0.5 * rg.maxW * outline(Math.min(1, u), rg.g.petal.baseWidth / rg.maxW, rg.g.petal.taper);
+  let wide = 0.5 * rg.maxW * outline(Math.min(1, u), rg.g.petal.baseWidth / rg.maxW, rg.g.petal.taper, rg.g.petal.widths);
   if (row.ramp < 1 && (rg.maxL !== rg.g.petal.length || rg.maxW !== rg.g.petal.width)) {
     // at the strip the spacing follows the authored ring size, so a longer or wider petal does not shift its neighbours' roots
-    const nominal = 0.5 * rg.g.petal.width * outline(Math.min(1, s / rg.g.petal.length), rg.g.petal.baseWidth / rg.g.petal.width, rg.g.petal.taper);
+    const nominal = 0.5 * rg.g.petal.width * outline(Math.min(1, s / rg.g.petal.length), rg.g.petal.baseWidth / rg.g.petal.width, rg.g.petal.taper, rg.g.petal.widths);
     wide = nominal + row.ramp * (wide - nominal);
   }
   const dv = ((2 * wide) / rg.across) * (inStrip ? 1 : 2 / (1 + tableAt(rg.wrap, rg.sMax, s)));
@@ -378,7 +378,7 @@ export function setupRow(rg: Ring, s: number, row: Row): Row {
   }
   if (row.eOn) {
     // extra spacing opens outward from the innermost margin, so it never takes room from the core
-    const w = 0.5 * rg.maxW * outline(Math.min(1, u), rg.g.petal.baseWidth / rg.maxW, rg.g.petal.taper);
+    const w = 0.5 * rg.maxW * outline(Math.min(1, u), rg.g.petal.baseWidth / rg.maxW, rg.g.petal.taper, rg.g.petal.widths);
     row.lift = row.ramp * Math.min(-spacing(row, -w / Math.max(k0 * 1.2, pr.R)), Math.max(0.3, pr.R - k0));
   }
   row.any = false; row.nAct = 0;
@@ -388,7 +388,7 @@ export function setupRow(rg: Ring, s: number, row: Row): Row {
     for (let i = 0; i < rg.n; i++) {
       const p = rg.petals[i];
       const ua = s / p.L;
-      const w = 0.5 * p.W * envelope(ua, p.baseW / p.W, p.taper);
+      const w = 0.5 * p.W * envelope(ua, p.baseW / p.W, p.taper, p.widths);
       const wL = w * (1 - p.bias); const wR = w * (1 + p.bias);
       row.wL[i] = wL; row.wR[i] = wR;
       const past = ua <= 1 ? 1 : 1 - smooth((ua - 1) / 0.16);
@@ -407,7 +407,7 @@ export function setupRow(rg: Ring, s: number, row: Row): Row {
       row.out[i] = p.hold >= 1 ? 1e9 : (rg.give + 14 * rg.p) / (1 - p.hold);
       row.act[i] = tc !== 0 || tr !== 0 || cu !== 0 ? 1 : 0;
       if (row.act[i]) { row.any = true; row.list[row.nAct] = i; row.span[row.nAct++] = (REACH * Math.max(wL, wR)) / pr.R; }
-      if (ua < 1.02) inner = Math.max(inner, w * (rg.dir >= 0 ? 1 - p.bias : 1 + p.bias) * (ua > UMAX ? outline(Math.min(1, ua), p.baseW / p.W, p.taper) / envelope(ua, p.baseW / p.W, p.taper) : 1));
+      if (ua < 1.02) inner = Math.max(inner, w * (rg.dir >= 0 ? 1 - p.bias : 1 + p.bias) * (ua > widestAt(p.widths) ? outline(Math.min(1, ua), p.baseW / p.W, p.taper, p.widths) / envelope(ua, p.baseW / p.W, p.taper, p.widths) : 1));
     }
     if (rg.swaps) row.any = true;
     const left = (pr.R - coreRadius(k0, inner)) / Math.max(0.35, row.Nr);
@@ -632,7 +632,7 @@ function swapWeight(rg: Ring, row: Row, e: Swap, kk: number, phi: number, direct
   if (e.sMax < 1) w *= 1 - smooth((u - e.sMax + 0.04) / 0.08);
   if (direct) return w;
   const v = row.R * (phi - rg.extPhi[kk]);
-  const half = 0.5 * p.W * envelope(u, p.baseW / p.W, p.taper) * (1 + (v >= 0 ? p.bias : -p.bias));
+  const half = 0.5 * p.W * envelope(u, p.baseW / p.W, p.taper, p.widths) * (1 + (v >= 0 ? p.bias : -p.bias));
   return w * (1 - smooth((Math.abs(v) / half - 1.1) / 0.6));
 }
 

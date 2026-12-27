@@ -1,11 +1,13 @@
 // The named kinds of part that are settings of a general one: each works out the numbers a sheet, a tube or a solid is made from.
-import type { Vec3 } from '../contract/types.ts';
+import type { DetailLayer, Vec3 } from '../contract/types.ts';
 import { DEG, add, combine, cross, dot, mad, sub, unit } from '../math/vec.ts';
 import { effectsOf } from './effects.ts';
 import { SUNK, fadeIssues, inFrame, rootOf, shown, solidOf, uphill, type Filling } from './general.ts';
 import { heading, type Frame } from './place.ts';
-import { draw } from './relief.ts';
-import type { Filled, FilledRecipe } from './types.ts';
+import { GIVE, PUSH, ringOf, type Packing } from './packed.ts';
+import { draw, veinField } from './relief.ts';
+import { defaultRequest, type PackedRequest, type RingRequest } from '../solvers/packed/index.ts';
+import { RINGS, type Filled, type FilledRecipe } from './types.ts';
 
 export function stem({ name, on, f }: Filled, frame: Frame, { seed, look }: FilledRecipe): Filling {
   const angle = on ? f.angle : 0, { start, under } = rootOf(frame, angle, Array.isArray(f.radius) ? f.radius[0][1] : f.radius, SUNK.tube), length = f.length + under;
@@ -63,4 +65,33 @@ export function leaf({ name, f }: Filled, frame: Frame, { look }: FilledRecipe):
       ...(own.length ? { effects: shown(f.length, under).effects(own) } : {}),
     } },
   };
+}
+
+/** The solver's own hints name settings that a flower in a recipe does not have. */
+const CROWDED = 'Use fewer or narrower petals in the ring named, make inner rings shorter, or open the flower more.';
+const FLOWER_HINTS: Record<string, string> = { 'no-core': 'Use fewer petals or another opening.', 'too-thick-for-bend': CROWDED, 'tip-trapped': CROWDED, 'no-room': CROWDED, 'fit-not-converged': CROWDED, crossing: CROWDED, 'gap-too-small': 'Lower veins or the amounts of the relief effects, or use fewer petals.', 'relief-at-root': 'Lower veins or the amounts of the relief effects.' };
+
+function flowerRequest(f: Record<string, any>): PackedRequest {
+  const base = defaultRequest(), given = f.rings as Record<string, number>[] | undefined;
+  const outer = base.rings[0].petal.length, wanted = given ?? RINGS;
+  const rings = wanted.map((w, i): RingRequest => {
+    const from = ringOf(i, wanted.length), length = outer * w.length;
+    // The strip each petal stands on must leave room for its neighbours round the ring.
+    const room = (1.1 * 2 * Math.PI * from.radius) / w.count;
+    return {
+      ...from, id: `R${i}`, count: w.count, petal: { ...from.petal, thickness: 0.42, length, width: outer * w.width, baseWidth: Math.min(from.petal.baseWidth, room, outer * w.width) },
+      open: { ...from.open, angle: w.spread, recurve: w.recurve, cup: w.cup },
+    };
+  });
+  return { ...base, rings, opening: f.opening, fit: { ...base.fit, maxOffset: PUSH } };
+}
+
+export function flower({ f }: Filled, look: number): Packing {
+  const request = flowerRequest(f), scale = f.size / request.rings[0].petal.length, height = f.veins * 2 * look / scale;
+  const on = (chart: string): boolean => chart === f.veinFace || (f.veinFace === 'both' && chart !== 'rim');
+  const layer = (part: string, ring: RingRequest, k: number): DetailLayer => {
+    const veins = veinField(f.veinCount, 0.25), h = height * k;
+    return { id: `${part}:veins`, part, wavelength: ring.petal.length / f.veinCount, bound: ({ chart }) => (on(chart) ? h : 0), height: (chart, u, v) => ({ h: on(chart) ? h * veins(2 * u - 1, v) : 0, slope: [0, 0] }) };
+  };
+  return { request, scale, size: f.size, give: GIVE, hints: FLOWER_HINTS, ...(height ? { lines: { layer, key: [height, f.veinCount, f.veinFace] } } : {}) };
 }

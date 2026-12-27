@@ -22,7 +22,7 @@ import { restOfSheet } from './pattern.ts';
 import { RingSheetCarrier } from './sheet.ts';
 import { prepare, solve, type Prepared, type Room, type Solution } from './solve.ts';
 
-export { defaultRequest, mergeRequest, schema, twoSheetRequest } from './params.ts';
+export { defaultRequest, mergeRequest, schema, twoSheetRequest, validateRequest } from './params.ts';
 export { BACK, FRONT, RIM } from './pattern.ts';
 export type { Room } from './solve.ts';
 export type { PackedRequest, OrderException, SheetEdit, RingRequest } from './types.ts';

@@ -2,7 +2,7 @@
 // solved: it asks each layer only for its bound over a region, never for its height.
 import type { DetailLayer, Region, Vec2 } from '../../contract/types.ts';
 import { buildSkin, type Skin } from './clearance.ts';
-import { UMAX } from './outline.ts';
+import { widestAt } from './outline.ts';
 import type { FacePad, Pads } from './pads.ts';
 import { BACK, FRONT, RIM, halfWidth, patternOf, type Pattern } from './pattern.ts';
 import type { RingSheet, Ring } from './types.ts';
@@ -70,10 +70,10 @@ class Bounds implements FaceBounds {
     const L = this.pattern.length, extra = this.pattern.half + this.rim;
     const s0 = along[0] - extra, s1 = along[1] + extra;
     if (s1 < 0 || s0 > L) return 0;
-    const a = clip(s0, 0, L), b = clip(s1, 0, L), peak = clip(UMAX * L, a, b);
-    // The width rises to one peak and falls again, so its extremes are at the ends or the peak.
+    const a = clip(s0, 0, L), b = clip(s1, 0, L), peak = clip(widestAt(this.p.widths) * L, a, b), inner = this.p.widths ? Array.from({ length: 15 }, (_, i) => a + ((i + 1) / 16) * (b - a)) : [];
+    // The width rises to one peak and falls again, so its extremes are at the ends or the peak. A given outline may do otherwise.
     const share = (w: number, low: boolean): number => {
-      const widths = [a, b, peak].map((s) => halfWidth(this.p, s, w));
+      const widths = [a, b, peak, ...inner].map((s) => halfWidth(this.p, s, w));
       return w / ((w > 0) === low ? Math.max(...widths) : Math.min(...widths));
     };
     const from = share(across[0] - extra, true), to = share(across[1] + extra, false);

@@ -20,7 +20,7 @@ export interface RingRequest {
   attachAngle: number;
   /** +1: each sheet lies over the next counter-clockwise one; -1: under it; 0: no overlap. */
   overlapDirection: 1 | 0 | -1;
-  petal: { length: number; width: number; thickness: number; baseWidth: number; attachLength: number; taper: number };
+  petal: { length: number; width: number; thickness: number; baseWidth: number; attachLength: number; taper: number; /** The outline instead of the formula: half widths as shares of the largest, at even steps from base to tip. `baseWidth` must agree with it. */ widths?: readonly number[] };
   closed: { bellyRadius: number; bellyPosition: number; tipRadius: number; cup: number; edgeRoll: number };
   open: { angle: number; recurve: number; recurveStart: number; cup: number; edgeRoll: number };
   schedule: Schedule;
@@ -70,6 +70,7 @@ export interface RingSheet {
   t: number;
   bias: number;
   baseW: number;
+  widths?: readonly number[];
   taper: number;
   cup: number;
   roll: number;

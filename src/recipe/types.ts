@@ -40,14 +40,20 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'packed-rings';
 /** Length of a tube that is given none, mm. */
 export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
-export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid'];
+export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'packed-rings'];
+
+/** Kinds whose sheets lie against each other or against another part, which is worked out for them as they are. */
+export const PACKED: readonly PartType[] = ['flower', 'resting-leaf', 'packed-rings'];
 
 const n = (help: string, min: number, max: number, fallback: number | undefined, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field =>
   ({ is: 'number', help, min, max, ...(fallback === undefined ? {} : { fallback }), ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
+
+/** A number that something else decides when it is left out. */
+const free = (help: string, min: number, max: number, unit: 'mm' | 'deg' | 'ratio'): Field => ({ is: 'number', optional: true, help, min, max, unit });
 
 const on = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
@@ -159,6 +165,50 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
     },
   },
+  'packed-rings': {
+    help: 'General rings of thin sheets that overlap around one axis on a rounded core and never cross, at any opening: a cone of plates, a shutter, a cup of scales. Its sheets are parts called <name>/R0P0, ring then sheet. What is left out follows the longest sheet and the number of rings.',
+    fields: {
+      on: on('What its core grows out of. Without it the core stands at `base`.'), base,
+      angle: n('Tilt of the axis away from the direction the parent grows in. On the face of a sheet or the side of a tube 90 sticks straight out. Counts only with `on`.', 0, 180, 0, 'deg'),
+      opening: n('0 closed, 1 open.', 0, 1, 1, 'ratio'),
+      rings: {
+        is: 'list', least: 1, most: 6, help: 'Rings of sheets, outermost first.', of: {
+          is: 'group', help: 'One ring.', fields: {
+            count: n('Sheets.', 1, 16, 5, 'count', true),
+            length: n('Length, mm. The longest sheet of all sets the sizes that the others and the core may have.', 1, 5000, undefined, 'mm'),
+            width: { is: 'stations', min: 0.05, max: 5000, unit: 'mm', help: 'Full width along the length. Before the first and after the last it stays the same, and the end is cut straight there.' },
+            thickness: free('Thickness, mm. Left out: a hundredth of the longest sheet.', 0.01, 200, 'mm'),
+            radius: free('How far from the axis the sheets stand, mm.', 0.01, 2500, 'mm'), foot: free('Length at the base that is held fast, mm.', 0.01, 1000, 'mm'),
+            lean: free('Tilt of the held base away from the axis.', -20, 80, 'deg'), turn: free('Turn of the ring about the axis.', -360, 360, 'deg'),
+            over: { is: 'choice', values: ['next', 'previous', 'none'], fallback: 'next', help: 'Which neighbour each sheet lies over, all the way round. none: they may only meet edge to edge.' },
+            closed: { is: 'group', optional: true, help: 'The shape at opening 0.', fields: {
+              belly: free('Widest distance from the axis, mm.', 0.01, 2500, 'mm'), at: free('Where that is along the sheet.', 0.15, 0.6, 'ratio'),
+              tip: free('Distance of the tips from the axis, mm. Left out in every ring: as little as lets them close.', 0.01, 2500, 'mm'),
+              cup: n('Sides turned in.', -60, 60, 0, 'deg'), roll: n('Turn of the edges by themselves.', -60, 60, 0, 'deg'),
+            } },
+            open: { is: 'group', optional: true, help: 'The shape at opening 1.', fields: {
+              angle: n('How far the sheets lean out.', -10, 110, 70, 'deg'), curve: n('Extra lean gained towards the tip.', -60, 90, 40, 'deg'), from: n('Where along the sheet that starts.', 0.1, 0.9, 0.45, 'ratio'),
+              cup: n('Sides turned in.', -60, 60, 20, 'deg'), roll: n('Turn of the edges by themselves.', -60, 60, 0, 'deg'),
+            } },
+            start: free('The opening at which this ring starts to move.', 0, 0.95, 'ratio'), duration: free('How much of the opening it moves for. start + duration is at most 1.', 0.05, 1, 'ratio'),
+            pace: { is: 'choice', values: ['linear', 'easeIn', 'easeOut', 'smooth'], fallback: 'smooth', help: 'How it moves in between.' }, colour: colour('#9fb0bd'),
+          },
+        },
+      },
+      core: { is: 'group', optional: true, help: 'What the sheets stand on, rounded.', fields: { width: free('Full width, mm.', 0.01, 5000, 'mm'), depth: free('Full width the other way, mm. Left out: as wide.', 0.01, 5000, 'mm'), height: free('Height, mm.', 0.01, 5000, 'mm') } },
+      lean: { is: 'group', optional: true, help: 'Sideways shift of the closed tips, so that the gaps between them do not line up.', fields: { by: free('How far, mm.', 0, 2500, 'mm'), towards: n('Which way.', -360, 360, 0, 'deg') } },
+      gap: free('Least distance between two sheets, mm.', 0, 100, 'mm'),
+      single: { is: 'named', most: 96, help: 'Changes to single sheets by what they are called, such as R0P3. The others make room.', of: { is: 'group', help: 'One sheet.', fields: {
+        length: n('Times the length of its ring.', 0.7, 1.3, 1, 'ratio'), width: n('Times the width of its ring.', 0.7, 1.3, 1, 'ratio'), thickness: free('Thickness, mm.', 0.01, 200, 'mm'),
+        bias: n('Above 0 its left side is wider, below 0 its right.', -1, 1, 0, 'ratio'), cup: n('Added to the cup.', -35, 35, 0, 'deg'), roll: n('Added to the turn of its edges.', -45, 45, 0, 'deg'), curl: n('Turn of its tip, above 0 towards the axis.', -60, 60, 0, 'deg'),
+        hold: n('How much of its own shape it keeps while closed. 0: it gives way. 1: the others go round it.', 0, 1, 0, 'ratio'), turn: n('Shift round the ring.', -60, 60, 0, 'deg'),
+      } } },
+      order: { is: 'list', optional: true, most: 24, help: 'Pairs of sheets that lie the other way round than their rings say.', of: { is: 'group', help: 'One pair.', fields: {
+        above: { is: 'name', help: 'The sheet that lies outside, such as R0P1.' }, below: { is: 'name', help: 'The one under it.' }, from: n('From this share of the length', 0, 1, 0, 'ratio'), to: n('to this one.', 0, 1, 1, 'ratio'),
+      } } },
+      effects: effectsField([], 'sheet'), networks: networksField('sheet'), colour: colour('#7d8b96', 'Colour of the core. Sheets take the colour of their ring.'),
+    },
+  },
   stem: {
     help: 'Round or oval stem, branch, stalk or limb. Give length, bend and sway, or give points for a free route.',
     fields: {
@@ -222,9 +272,9 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       size: n('Length of the outermost petals, mm.', 4, 400, 30, 'mm'),
       opening: n('0 closed bud, 1 open flower.', 0, 1, 1, 'ratio'),
       rings: {
-        is: 'list', optional: true, least: 1, most: 3, help: 'Rings of petals, outermost first. Left out: a ring of 5 and a ring of 7.', of: {
+        is: 'list', optional: true, least: 1, most: 6, help: 'Rings of petals, outermost first. Left out: a ring of 5 and a ring of 7.', of: {
           is: 'group', help: 'One ring. Lengths are shares of `size`.', fields: {
-            count: n('Petals.', 1, 12, 5, 'count', true),
+            count: n('Petals.', 1, 16, 5, 'count', true),
             length: n('Length.', 0.3, 1.2, 1, 'ratio'), width: n('Width.', 0.1, 1, 0.5, 'ratio'),
             spread: n('How far the petals lean out when open.', -10, 110, 70, 'deg'), recurve: n('Extra lean gained towards the tip.', -60, 90, 40, 'deg'),
             cup: n('Edges turned in when open.', -60, 60, 20, 'deg'), colour: colour('#e58aa6'),
@@ -351,12 +401,12 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   const { type, ...fields } = spec, before = issues.length;
   const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
   if (issues.length > before) return undefined;
-  issues.push(...effectIssues(name, f.effects, { packed: type === 'flower' || type === 'resting-leaf', on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
+  issues.push(...effectIssues(name, f.effects, { packed: PACKED.includes(type), on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
   const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
-  if (grows && stands && !GENERAL.includes(type)) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
+  if (grows && stands && (!GENERAL.includes(type) || PACKED.includes(type))) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
   if (!grows && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
-  if (type === 'flower' && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
+  if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
   const part: Filled = { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others };
   if (!repeat) return part;
   if (!grows) issues.push({ code: 'missing', message: `'${name}' is repeated and needs 'on': the part its copies stand on.`, parts: [name] });

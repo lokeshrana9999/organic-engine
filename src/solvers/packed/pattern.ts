@@ -6,7 +6,7 @@
 // edge: u goes once around from the middle of the base over the u = 0 margin, v from front to back.
 import type { RestShape } from '../../contract/types.ts';
 import { flatRest } from '../../fields/flat.ts';
-import { outline, UMAX } from './outline.ts';
+import { outline, widestAt } from './outline.ts';
 import type { RingSheet } from './types.ts';
 
 export const FRONT = 'front', BACK = 'back', RIM = 'rim';
@@ -25,7 +25,7 @@ export interface Pattern {
 
 /** Half width of the middle surface at arc length s, on the counter-clockwise (side >= 0) or the other side. */
 export function halfWidth(p: RingSheet, s: number, side: number): number {
-  const w = 0.5 * p.W * outline(s / (p.L - 0.5 * p.t), p.baseW / p.W, p.taper) * (1 + (side >= 0 ? p.bias : -p.bias));
+  const w = 0.5 * p.W * outline(s / (p.L - 0.5 * p.t), p.baseW / p.W, p.taper, p.widths) * (1 + (side >= 0 ? p.bias : -p.bias));
   return (w * w) / (w + 0.5 * p.t);
 }
 
@@ -59,7 +59,7 @@ export function rimPlace({ length: L, rim }: Pattern, u: number): { piece: strin
 
 /** The sheet at rest. It does not depend on any pose, so relief can be described before the sheets are packed. */
 export function restOfSheet(p: RingSheet): RestShape {
-  const pattern = patternOf(p), { length: L } = pattern, widest = (side: number): number => halfWidth(p, UMAX * (p.L - 0.5 * p.t), side);
+  const pattern = patternOf(p), { length: L } = pattern, widest = (side: number): number => halfWidth(p, widestAt(p.widths) * (p.L - 0.5 * p.t), side);
   return flatRest(p.id, L, Math.max(widest(1), widest(-1)), (chart, u, v) => {
     if (chart === RIM) { const { f, s } = rimPlace(pattern, u); return { along: s / L, across: f * halfWidth(p, s, f), edge: 0 }; }
     const f = 1 - 2 * u, s = L * v, half = halfWidth(p, s, f);

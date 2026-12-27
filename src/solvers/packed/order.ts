@@ -42,7 +42,7 @@ function columnCover(rg: Ring, s: number, phi: number): number[] {
   for (let k = 0; k < rg.extI.length; k++) {
     const p = rg.petals[rg.extI[k]];
     if (s > p.L) continue;
-    const w = 0.5 * p.W * outline(s / p.L, p.baseW / p.W, p.taper);
+    const w = 0.5 * p.W * outline(s / p.L, p.baseW / p.W, p.taper, p.widths);
     const v = R * (phi - rg.extPhi[k]);
     if (v > w * (1 + p.bias) || v < -w * (1 - p.bias)) continue;
     out.push(k);

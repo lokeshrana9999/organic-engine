@@ -236,7 +236,9 @@ export function validateRequest(input: unknown): { ok: true; request: PackedRequ
       const { id, petal, closed, open, schedule, ...rest } = g;
       block(rest, schema.ring, p);
       if (Number.isFinite(g.count) && !Number.isInteger(g.count)) err(`${p}.count`, 'NOT_AN_INTEGER', 'must be an integer', 'integer', g.count);
-      block(petal, schema.petal, `${p}.petal`);
+      const { widths, ...sizes } = isObj(petal) ? petal : { ...petal };
+      block(isObj(petal) ? sizes : petal, schema.petal, `${p}.petal`);
+      if (widths !== undefined && !(Array.isArray(widths) && widths.length >= 2 && widths.every((w: unknown) => typeof w === 'number' && w > 0 && w <= 1) && Math.max(...widths) === 1)) err(`${p}.petal.widths`, 'BAD_OUTLINE', 'must be shares above 0 of the largest width, which is 1');
       block(closed, schema.closed, `${p}.closed`);
       block(open, schema.open, `${p}.open`);
       block(schedule, schema.schedule, `${p}.schedule`);
