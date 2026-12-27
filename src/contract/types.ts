@@ -91,6 +91,8 @@ export interface RestShape {
   sheet: boolean;
   /** Its faces meet its sides in an edge with two normals, so nothing can be raised across that edge. */
   sharp?: true;
+  /** A hollow shape: which of its ends are open. Its faces run along together, and the edge counts from the nearer end. */
+  open?: { start: boolean; end: boolean };
   /** Length of the middle line, mm. */
   length: number;
   /** Largest half width of a sheet, or the length once around any other shape, mm. */

@@ -10,7 +10,7 @@ const START = {
   what: 'You build a 3D object from named parts: thin sheets, tubes and rounded solids, joined into one surface where they grow out of each other. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
   steps: [
     '1. open_project with an output folder (a full path outside the engine; ask the person where if they have not said) and a name for the asset. Keep the returned `asset` path and `head`.',
-    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it. strip lies on another part and winds round it, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
+    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it; with 'openings' they become hollow, and a hole goes through them. strip lies on another part and winds round it, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid shape can still look wrong.',
@@ -18,7 +18,7 @@ const START = {
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'copies', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -95,6 +95,17 @@ const PLACES = {
   fields: (explain(PARTS.tube.fields.on) as { fields: unknown }).fields,
 };
 
+const OPENINGS = {
+  what: 'Hollow parts, ends that meet an outline, holes, and holes that lead into a tube. What is hollow always has a wall: outside, inside and rims are one closed surface, and at least one end is open.',
+  hollow: "hollow: { wall: 2, open: 'both' } on a tube, or { wall: 3, cut: 0.4 } on a solid for a bowl. The wall is measured square to the outside and may vary along: wall: [[0, 3], [1, 1.5]]. `colour` in it paints the inside.",
+  inside: "The inside takes parts with on.face 'inner', and relief with where.face 'inner'. Bends, displace and move carry the whole wall along. Standing on a sheet or a hollow part with a closed start, it has a floor one wall above the surface; with `points` of its own, let the first lie behind the wall.",
+  outline: "to: { outline: { points: [[x, y, z], ...] } } on a tube: its section turns into that flat closed outline and passes through every point. `mark` says which point its front meets.",
+  hole: "{ type: 'hole', on: { part: 'panel', at: 0.5 }, radius: 6 } goes through a sheet, one wall of a hollow part, or right through a full tube or solid. `round` is the radius of its rims, `repeat` makes a row. Its wall is part of what it goes through; colours, measure and distances still know it by its own name. Nothing grows on it.",
+  passage: "A tube with `hollow` and an open start, on a sheet or a hollow part, opens into it by itself: on: { part: 'panel', at: 0.5, passage: 2 }, hollow: { wall: 2, open: 'both' }. Outside and inside run over smoothly, each with that radius in mm where it is tightest. No hole is needed.",
+  fields: { hollow: (explain(PARTS.solid.fields.hollow) as { fields: unknown }).fields, cutOnly: 'cut is for solids, whose open end is a cut; a tube is open right at its end.', outline: (explain(PARTS.tube.fields.to) as { fields: { outline: unknown } }).fields.outline },
+  notYet: 'Holes that stop inside, holes through a rim or an edge, and hollow parts with no open end are not made.',
+};
+
 const SCRIPTS = {
   what: 'run_script takes JavaScript (an ES module) for edits that need loops or arithmetic. It gives back edits, which are built, checked and undone like any other.',
   names: "recipe (a copy to read), add(part, spec), set(path, value), remove(part, withGrowth), rename(part, to), copy(part, to, { path: value }), contact(a, b, allow). Math.random is seeded by the recipe's seed. console.log comes back to you.",
@@ -118,7 +129,7 @@ const CLIPS = {
   clip: '{ id, label, seconds, loop, drives: [...] }. Each drive is { path, to }, { path, times } or { path, plus } as for sliders, with the second in place of the slider position: rows from exactly 0 to exactly `seconds`.',
   example: "{ id: 'unroll', label: 'Unroll', seconds: 4, drives: [{ path: 'parts.ribbon.effects.roll.amount', to: [[0, 300], [4, 0]] }] }",
   joints: "A part that bends in a few places gets one bend effect per joint, each with its own short `where.along`; drive their amounts. With loop, the last row repeats the first value.",
-  rules: ['Only numbers and profiles of parts can move, not counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
+  rules: ['Only numbers and profiles of parts can move, not holes, on.passage, counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
 };
 
@@ -135,15 +146,23 @@ const CHECKS = {
     'joins-too-close: copies in a row need room for their rounding. Use fewer, make them thinner, or lower on.blend.',
     'join unresolved or failed: the angle is too shallow or the child too thick for its parent. Use an angle of 40 to 90 and a child at most about two thirds as thick as the parent.',
     'too-thick-for-bend: make it thinner or bend it less.',
+    'wall-too-thick: the inside would fold in a bend or close up. The answer says where and the most that fits.',
+    'rounding-too-wide: a hole or passage has no room for that radius. The answer says what fits.',
     'surface-fold: a displace or move is too steep for its waves or stretch. Lower its amount, use fewer waves, or give it more room.',
     'relief-folds: relief is taller than the curve it goes into allows. Lower its amount or keep it off that place with where.',
     'pattern-too-fine or lines-too-fine under notes: the mesh is too coarse to show a pattern or the lines of a network. Raise detail.vertices or make them wider.',
   ],
 };
 
+/** A far end, with its outline explained among the openings. */
+function toOutline(f: Parameters<typeof explain>[0]): unknown {
+  const { help, fields } = explain(f) as { help: string; fields: Record<string, unknown> };
+  return { help, fields: fields.outline ? { ...fields, outline: "optional. A flat closed outline that its section turns into on the way and meets at its end. Fields: describe('openings')." } : fields };
+}
+
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'to' ? toOutline(f) : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };
@@ -152,6 +171,7 @@ export function describe(topic = 'start'): unknown {
     case 'networks': return NETWORKS;
     case 'copies': return COPIES;
     case 'places': return PLACES;
+    case 'openings': return OPENINGS;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;

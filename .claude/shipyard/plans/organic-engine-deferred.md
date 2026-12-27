@@ -104,5 +104,18 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P67 | Distances | A row counts as one part: the distance between its own copies cannot be asked for. A part and one of its own pieces are always 0 apart | Name two copies, or two pieces |
 | P68 | Packed rings | An `order` for two sheets that never overlap is taken without a word | None needed |
 | P69 | Strip | A wide strip wound steeply can be just past the stretch its middle surface may have at one size and just below it at another: the way its edges are lifted is a search and not exact | Narrower, or a smaller `heading` |
+| P70 | Holes | Holes that stop inside, that run out over a rim or an edge, or that cross two walls of a hollow part are refused or not offered | Place two holes for two walls |
+| P71 | Holes | Nothing grows on the wall of a hole, and a contact names what the hole goes through | Name the other part |
+| P72 | Holes | On a strongly slanted hole in a round wall the answer can take most of a minute | None needed |
+| P73 | Holes | In a clip the wall of a hole follows the bones beside it; how far it strays from its exact shape is not measured | Look at the clip |
+| P74 | Passages | Only a tube leads into something. A hollow solid with an open start is refused as a branch | Use a tube |
+| P75 | Passages | A rounding tighter than about 0.15 of the opening's radius cannot be told from a crease by the checker and comes back as unresolved | A larger `on.passage` |
+| P76 | Hollow | On the wall of a hollow part `on.aside` and `on.across` are refused | Use `around` |
+| P77 | Hollow | No relief, parts or patterns on rims. The older `relief` list stays on the outside | Use `effects` |
+| P78 | Outline | A start that has to swing far to meet a large outline is refused as bending too tightly, though a smarter way in might fit | Move the start, or change `to.follow` |
+| P79 | Holes | The checker has no rule that would find a crease at the rim of a hole. The engine's own rims are tested to be round; the owner decides whether the checker should look there too | None needed |
+| P80 | Holes | Two holes that cross inside a full part come back as `self-crossing` of that part, without the names of the holes | Move one |
+| P81 | Clips | A clip on `on.blend` is taken and moves nothing | Change it in the design |
+| P82 | Answers | How far a part has moved is not said when an edit gives it new faces, as a first hole or a hollow does | Compare the size and the picture |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

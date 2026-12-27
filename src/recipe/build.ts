@@ -2,9 +2,14 @@
 // about its own work, only the checker can call the result valid.
 import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
 import { IssueError } from '../carriers/index.ts';
+import { HollowCarrier } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
-import { layOut, patchOf, putTogether, type Layout, type Patch } from '../join/index.ts';
+import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
+import type { JoinInput } from '../join/types.ts';
 import { onlyAt, unite } from '../join/union.ts';
+import { faced } from './faces.ts';
+import { fused, PiercedCarrier, type Hole } from '../join/fuse.ts';
+import { turnedMesh } from '../join/turned.ts';
 import { applyRelief, assemble, lostAtJoins, lostBetween, refine, sunkThrough, surfaceLookup } from '../mesh/index.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { add, dist, dot, mad, mul, sub } from '../math/vec.ts';
@@ -140,10 +145,10 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
 
 /** The mesh with the distances the recipe asks for. */
 function measured(built: Built): Built {
-  const names = built.mesh.parts.map((p) => p.name), pieces = (name: string): string[] => names.filter((n) => n === name || n.startsWith(`${name}/`));
+  const mesh = built.recipe.distances ? faced(built.mesh) : built.mesh, names = mesh.parts.map((p) => p.name), pieces = (name: string): string[] => names.filter((n) => n === name || n.startsWith(`${name}/`));
   const distances = (built.recipe.distances ?? []).map(({ a, b, least }): Distance => {
     const [one, two] = [a, b].map((name) => { const own = pieces(name); if (!own.length) throw new Refused([{ code: 'unknown-part', message: `A distance names '${name}', which is no part or piece of one.`, parts: [name], hint: `Pieces: ${names.slice(0, 30).join(', ')}.` }]); return own; });
-    const mm = distanceBetween(built.mesh, one, two)!.mm;
+    const mm = distanceBetween(mesh, one, two)!.mm;
     return { a, b, least, measured: mm, met: mm >= least };
   });
   const short = distances.filter((d) => !d.met).map(({ a, b, least, measured: mm }): Issue => ({ code: 'too-close', message: `'${a}' and '${b}' are ${Number(mm.toPrecision(4))} mm apart, and the design asks for at least ${least} mm.`, parts: [a, b], observed: mm, limit: least, unit: 'mm' }));
@@ -238,7 +243,16 @@ const patches = new Shelf<Patch | Issue[]>(800_000, (p) => ('point' in p ? p.poi
 const found = new Shelf<Joint | Issue[]>(2000), outcomes = new Shelf<CheckItem['outcome'] | Issue[]>(2000);
 
 /** Where a part grows out, how wide the crossing is, and how fine both meshes have to be there. */
-interface Joint { join: JoinDeclaration; zone: FineZone; /** Its place in TRIALS. */ trial: number; /** On the face of a sheet: where, as the part comes out on both sides. */ place?: Vec3 }
+interface Joint extends Cut {
+  /** The rounding on the inside of a part that leads through a wall. */
+  inner?: Cut;
+  /** What the checker is told: one join of two parts, as wide as the wider of its roundings. */
+  declared: JoinDeclaration;
+  /** Its place in TRIALS. */
+  trial: number;
+}
+/** One rounding, or both of a hole. `zones` holds the fine places of the whole joint. */
+interface Cut { join: JoinDeclaration; zone: FineZone; zones: readonly FineZone[]; opening?: 'hole' | 'through'; /** Asked for in mm, so it cannot give way. */ exact?: boolean; /** On the face of a sheet: where, as the part comes out on both sides. */ place?: Vec3 }
 
 /**
  * What is tried in turn for a join: width of the rounding as a share of the one asked for, and edge length beside it in shares
@@ -264,17 +278,25 @@ function jointOf(parent: Carrier, child: Shape, blend: number, order: readonly n
 const WITHIN_EDGE = 0.88, EDGE_BLEND = 0.6;
 
 function findJoint(a: Carrier, child: Shape, blend: number, order: readonly number[]): Joint {
-  const b = child.main, names = [a.part, b.part], { frame, root } = child;
+  const b = child.main, names = [a.part, b.part], { frame, root, opening, round } = child, hollow = !!b.rest?.open;
   const place = mad(frame.origin, frame.out, frame.depth), spot = { at: place, reach: 3 * root + (frame.from ? Math.min(root, frame.girth) : frame.girth) / 2, edge: 0.5 * root }, coarse = Math.max(spot.edge, frame.girth / 2);
-  let loops, more = 0;
-  try {
-    const pair = [rawMesh(a, coarse, [spot]), rawMesh(b, Math.max(spot.edge, 2 * root), [spot])] as const, union = unite(...pair);
-    // What reaches through a sheet comes out behind as well, and only the near side is the join.
-    more = union.loops.length - 2;
-    ({ loops } = frame.from === 'face' ? onlyAt(union, pair, place) : union);
-  } catch (error) {
-    throw new Refused([{ code: 'not-a-solid', message: `'${b.part}' and '${a.part}' could not be united: ${error instanceof Error ? error.message : String(error)}`, parts: names }]);
-  }
+  // A wall has to come out as one, so both its faces need a mesh about as fine as it is thick.
+  const wall = frame.from === 'face' && a.rest?.open ? 4 * frame.depth : Infinity, pair = [rawMesh(a, Math.min(coarse, Math.max(wall, spot.edge / 2)), [spot]), rawMesh(b, Math.max(spot.edge, 2 * root), [spot])] as const;
+  const crossing = (kind: 'hole' | 'through' | undefined, place: Vec3): { loops: Vec3[][]; more: number } => {
+    const chart = hollow ? b.charts[kind === 'through' ? 1 : 0].id : undefined, only = chart === undefined ? undefined : chartOnly(pair[1], b, chart);
+    let loops, more = 0;
+    try {
+      const union = unite({ mesh: pair[0], lids: !!a.rest?.open }, { mesh: kind ? turnedMesh(pair[1]) : pair[1], only }, kind === 'hole');
+      // What reaches through a sheet comes out behind as well, and only the near side is the join.
+      more = union.loops.length - 2;
+      ({ loops } = frame.from === 'face' && kind !== 'hole' ? onlyAt(union, pair, place, only, kind === 'through') : union);
+    } catch (error) {
+      throw new Refused([{ code: 'not-a-solid', message: `'${b.part}' and '${a.part}' could not be united: ${error instanceof Error ? error.message : String(error)}`, parts: names }]);
+    }
+    return { loops, more };
+  };
+  const { loops, more } = crossing(opening === 'hole' ? 'hole' : undefined, place);
+  if (opening === 'hole' && loops.length !== 2) throw new Refused([{ code: 'not-through', message: loops.length < 2 ? `The hole '${b.part}' does not go through '${a.part}' and come out again with its whole outline.` : `The hole '${b.part}' meets '${a.part}' in ${loops.length} places instead of going through once.`, parts: names, at: place, hint: 'Move it to where that part is wide enough, turn it with angle, or make it smaller.' }]);
   if (!loops.length) throw new Refused([{ code: 'parts-do-not-cross', message: `'${b.part}' does not reach the surface of '${a.part}', or never comes out of it.`, parts: names, at: spot.at, hint: 'Make it longer, or thinner than the part it grows on.' }]);
   if (frame.from === 'edge') {
     // On its rim a sheet is as round as half its thickness, and past that the part would have to go on over both faces.
@@ -282,13 +304,35 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
     if (thick > room) throw new Refused([{ code: 'thicker-than-the-edge', message: `'${b.part}' is too thick there to grow out of the edge of '${a.part}': it has to fit within ${Math.round(100 * WITHIN_EDGE)}% of the thickness, ${room.toFixed(2)} mm.`, parts: names, at: place, observed: thick, limit: room, unit: 'mm', hint: `Make its start thinner or '${a.part}' thicker, or let it grow out of a face.` }]);
   }
   // The way from the middle of the place to its outline has to cross the seam, or the part stands out over it.
-  const beside = (far: number): Issue => ({ code: 'beside-the-part', message: `'${b.part}' reaches ${far.toFixed(2)} mm to the side where it meets '${a.part}', and there are ${frame.girth.toFixed(2)} mm up to the outline.`, parts: names, at: place, observed: far, limit: frame.girth, unit: 'mm', hint: 'Make its start thinner, move it further in with on.at and on.across, or stand it up with angle.' });
+  const beside = (far: number): Issue => ({ code: 'beside-the-part', message: `'${b.part}' reaches ${far.toFixed(2)} mm to the side where it meets '${a.part}', and there are ${frame.girth.toFixed(2)} mm ${a.rest?.open ? 'of wall to that side: up to its open end, or as far as it is wide inside' : 'up to the outline'}.`, parts: names, at: place, observed: far, limit: frame.girth, unit: 'mm', hint: `Make its start thinner, move it further in with on.at${a.rest?.open ? '' : ' and on.across'}, or stand it up with angle.` });
   const reaches = loops.flat().map((p) => dist(p, place));
   if (frame.from === 'face' && Math.min(...reaches) >= frame.girth) throw new Refused([beside(Math.max(...reaches))]);
-  const widest = Math.min(blend * Math.min(...loops.map(meanRadius)), frame.from === 'edge' ? EDGE_BLEND * frame.depth : Infinity), ring = loops.flat(), at = mul(ring.reduce(add), 1 / ring.length), far = Math.max(...ring.map((p) => dist(p, at)));
+  const edgeMost = frame.from === 'edge' ? EDGE_BLEND * frame.depth : Infinity, exact = round !== undefined;
+  /** The rounding of these loops, as wide as it may get, for one of the trials. */
+  const cutOf = (loops: readonly Vec3[][], kind: Cut['opening'], place: Vec3): ((trial: number) => Cut) => {
+    const widest = Math.min(blend * Math.min(...loops.map(meanRadius)), edgeMost), ring = loops.flat(), at = mul(ring.reduce(add), 1 / ring.length), far = Math.max(...ring.map((p) => dist(p, at)));
+    const made = (radius: number, trial: number): Cut => {
+      const edge = TRIALS[trial][1] * radius, zone = { at, reach: far + 1.5 * radius + (kind === 'hole' ? 4 * edge : 0), edge };
+      return { join: { a: a.part, b: b.part, radius }, zone, zones: [zone], ...(kind ? { opening: kind } : {}), ...(exact || kind === 'hole' ? { exact: true } : {}), ...(frame.from === 'face' ? { place } : {}) };
+    };
+    if (!kind && !exact) return (trial) => made(TRIALS[trial][0] * widest, trial);
+    const most = kind === 'hole' ? Math.min(widest, roomOf(a, b, made(widest, 0)) * (blend / widestReach(1))) : widest;
+    if (!exact) return (trial) => made(TRIALS[trial][0] * most, trial);
+    const limit = Math.min(...loops.map(meanRadius)), radius = roundedTo(a, b, (r) => made(r, 0), round, kind === 'hole' ? Math.min(limit, roomOf(a, b, made(widest, 0)) / widestReach(1)) : limit);
+    return (trial) => made(radius, trial);
+  };
+  const outer = cutOf(loops, opening === 'hole' ? 'hole' : undefined, place);
+  let inner: ReturnType<typeof cutOf> | undefined;
+  if (opening === 'through') {
+    const slant = dot(frame.out, b.evaluate(b.charts[0].id, 0, 0).dv), ahead = b.evaluate(b.charts[0].id, 0, 0).dv, back = mad(frame.origin, frame.out, -frame.depth);
+    // Where its middle line crosses the far face, as near as the line is straight there.
+    const other = slant > 0 ? mad(place, ahead, (-2 * frame.depth) / slant) : back, got = crossing('through', other);
+    if (!got.loops.length) throw new Refused([{ code: 'parts-do-not-cross', message: `The inside of '${b.part}' does not reach through the wall of '${a.part}'.`, parts: names, at: back, hint: 'Stand it up with angle, or make it thinner.' }]);
+    inner = cutOf(got.loops, 'through', other);
+  }
   let first: Joint | undefined, why: Issue[] = [];
-  for (const trial of order) {
-    const [share, edge] = TRIALS[trial], radius = share * widest, joint = { join: { a: a.part, b: b.part, radius }, zone: { at, reach: far + 1.5 * radius, edge: edge * radius }, trial, ...(frame.from === 'face' ? { place } : {}) };
+  for (const trial of exact ? order.filter((t) => TRIALS[t][0] === 1) : order) {
+    const one = outer(trial), two = inner?.(trial), zones = [one.zone, ...(two ? [two.zone] : [])], joint: Joint = { ...one, zones, trial, declared: { ...one.join, radius: Math.max(one.join.radius, two?.join.radius ?? 0) }, ...(two ? { inner: { ...two, zones } } : {}) };
     const outcome = tryJoint(a, b, joint);
     if (outcome === 'pass') return joint;
     if (typeof outcome === 'string') first ??= joint; else why = why.length ? why : outcome;
@@ -296,25 +340,62 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   // The checker will say what is wrong with it; that tells more than a refusal here would.
   if (first) return first;
   if (frame.from === 'face' && why.every((i) => i.code === 'no-room-for-blend')) {
-    if (more > 0) throw new Refused([{ code: 'crosses-again', message: `'${b.part}' comes out of '${a.part}' and then runs into it again, so there is no room for the rounding between them.`, parts: names, at: place, hint: 'Turn it away from the sheet, or make it shorter.' }]);
+    if (more > 0 && !opening && !a.rest?.open) throw new Refused([{ code: 'crosses-again', message: `'${b.part}' comes out of '${a.part}' and then runs into it again, so there is no room for the rounding between them.`, parts: names, at: place, hint: 'Turn it away from the sheet, or make it shorter.' }]);
     if (Math.max(...reaches) > frame.girth) throw new Refused([beside(Math.max(...reaches))]);
   }
   throw new Refused(why);
 }
 
-const both = (joint: Joint, [a, b]: readonly [Carrier, Carrier]): string => JSON.stringify([numberOf(a), numberOf(b), joint.join.radius, joint.zone, joint.place]);
+const chartOnly = (mesh: Mesh, c: Carrier, chart: string): Uint8Array => { const k = c.charts.findIndex((x) => x.id === chart); return Uint8Array.from(mesh.trianglePart, (_, t) => +(mesh.vertexChart[mesh.indices[3 * t]] === k)); };
+
+/** The curve of one rounding with its strips, or why there is none. */
+function layoutOf(cut: Cut, two: readonly [Carrier, Carrier], edge: number): Layout {
+  return orRefuse(layouts.get(`${both(cut, two)} ${edge}`, () => {
+    const laid = layOut(inputOf(cut, two, barePair(cut, two), edge));
+    return laid.status === 'ok' ? laid.layout : laid.issues;
+  }));
+}
+const inputOf = ({ join, place: at, opening, exact }: Cut, [parent, child]: readonly [Carrier, Carrier], [mesh, grown]: readonly Mesh[], edge: number): JoinInput => ({
+  a: { mesh, carrier: parent }, b: { mesh: grown, carrier: child, ...(child.rest?.open ? { chart: child.charts[opening === 'through' ? 1 : 0].id } : {}) }, join, edge, at, ...(opening ? { opening } : {}), ...(exact ? { exact } : {}),
+});
+/** Furthest that a rounding of a hole can reach on its wall, mm. */
+const roomOf = (a: Carrier, b: Carrier, cut: Cut): number => layoutOf(cut, [a, b], cut.zone.edge).room;
+
+/** Rounds in which a radius asked for in mm is found, and how close it gets, as a share. */
+const SEARCH = 8, CLOSE_TO = 0.01;
+/** The radius of a join whose blend is as round as asked for where it is tightest. */
+function roundedTo(a: Carrier, b: Carrier, cut: (radius: number) => Cut, asked: number, most: number): number {
+  const at = (radius: number): number | undefined => { const c = cut(radius); return layoutOf(c, [a, b], c.zone.edge).tightest(widestReach(radius)); };
+  let radius = Math.min(most, 0.8 * asked), got: number | undefined, best = 0;
+  for (let i = 0; i < SEARCH; i++) {
+    got = at(radius);
+    if (got === undefined) { most = radius; radius *= 0.75; continue; }
+    if (Math.abs(got / asked - 1) <= CLOSE_TO) return radius;
+    best = Math.max(best, got);
+    if (got < asked && radius >= most * (1 - 1e-6)) break;
+    radius = Math.min(most, radius * Math.min(3, asked / got));
+  }
+  throw new Refused([{ code: 'rounding-too-wide', message: `A rounding of ${asked} mm does not fit where '${b.part}' goes through '${a.part}': about ${best.toFixed(2)} mm is the most.`, parts: [b.part, a.part], observed: asked, limit: best, unit: 'mm', hint: 'Ask for less, make the wall thicker or the opening wider, or leave it out to get what fits.' }]);
+}
+
+const both = (cut: Cut, [a, b]: readonly [Carrier, Carrier]): string => JSON.stringify([numberOf(a), numberOf(b), cut.join.radius, cut.zone, cut.place, ...(cut.opening || cut.zones.length > 1 || cut.exact ? [cut.opening, cut.zones, cut.exact] : [])]);
 /** How much longer edges get with every mm away from a fine place, on shapes that are made finer afterwards. */
 const LOOSER = 0.35;
 /** The two bare parts, fine only where they cross. Every join is laid out on these, whatever plant it is for. */
-const barePair = ({ zone }: Joint, two: readonly [Carrier, Carrier]): Mesh[] => two.map((c) => meshOf(c, 6 * zone.edge, [zone]));
+const barePair = ({ zones }: Cut, two: readonly [Carrier, Carrier]): Mesh[] => { const edge = Math.min(...zones.map((z) => z.edge)); return two.map((c) => meshOf(c, 6 * edge, zones)); };
+/** Every rounding of a joint. */
+const cutsOf = (joint: Joint): Cut[] => [joint, ...(joint.inner ? [joint.inner] : [])];
 
+const rimmed = new WeakMap<Carrier, Carrier>();
 /** What the checker makes of a join when there is nothing else in the way, or why there is none. */
 const tryJoint = (a: Carrier, b: Carrier, joint: Joint): CheckItem['outcome'] | Issue[] => outcomes.get(both(joint, [a, b]), () => {
+  // By itself a parent whose start runs on into a third part would be open there, so here it gets a rim.
+  if (a instanceof HollowCarrier && a.hollow.start === 'joined') a = rimmed.get(a) ?? rimmed.set(a, new HollowCarrier(a.outside, { ...a.hollow, start: 'open' })).get(a)!;
   const pair = barePair(joint, [a, b]);
   try {
-    const { mesh, why } = putTogether(pair, [patchFor(joint, [a, b], pair, joint.zone.edge)]);
+    const { mesh, why } = putTogether(pair, cutsOf(joint).map((cut) => patchFor(cut, [a, b], pair, cut.zone.edge)));
     if (!mesh) return [{ code: 'no-room-for-blend', message: `No rounding fits here: ${why}.`, parts: [a.part, b.part] }];
-    const got = check({ mesh, contacts: [], joins: [joint.join] }).items.map((i) => i.outcome);
+    const got = check(joint.opening === 'hole' ? { mesh: fused(mesh, new Map([[b.part, a.part]])), contacts: [], joins: [] } : { mesh, contacts: [], joins: [joint.declared] }).items.map((i) => i.outcome);
     return got.includes('fail') ? 'fail' : got.includes('unresolved') ? 'unresolved' : 'pass';
   } catch (error) {
     if (error instanceof Refused) return error.issues;
@@ -323,16 +404,13 @@ const tryJoint = (a: Carrier, b: Carrier, joint: Joint): CheckItem['outcome'] | 
 });
 
 /** The join of two bare meshes, with the blend at the reach numbered `from` or narrower. */
-function patchFor(joint: Joint, two: readonly [Carrier, Carrier], [mesh, grown]: readonly Mesh[], wanted: number, from = 0): Patch {
-  const { join, zone, place: at } = joint, edge = Math.min(wanted, zone.edge), [parent, child] = two;
-  return orRefuse(patches.get(JSON.stringify([numberOf(mesh), numberOf(grown), join.radius, edge, from, at]), () => {
-    const layout = layouts.get(`${both(joint, two)} ${edge}`, () => {
-      const pair = barePair(joint, two), laid = layOut({ a: { mesh: pair[0], carrier: parent }, b: { mesh: pair[1], carrier: child }, join, edge, at });
-      return laid.status === 'ok' ? laid.layout : laid.issues;
-    });
-    if (Array.isArray(layout)) return layout;
-    const made = patchOf({ a: { mesh, carrier: parent }, b: { mesh: grown, carrier: child }, join, edge, at }, layout, from);
-    return made.status === 'ok' ? made.patch : made.issues;
+function patchFor(cut: Cut, two: readonly [Carrier, Carrier], pair: readonly Mesh[], wanted: number, from = 0): Patch {
+  const { join, zone, place: at } = cut, edge = Math.min(wanted, zone.edge);
+  return orRefuse(patches.get(JSON.stringify([numberOf(pair[0]), numberOf(pair[1]), join.radius, edge, from, at, ...(cut.opening || cut.exact ? [cut.opening, cut.exact] : [])]), () => {
+    try {
+      const made = patchOf(inputOf(cut, two, pair, edge), layoutOf(cut, two, edge), from);
+      return made.status === 'ok' ? made.patch : made.issues;
+    } catch (error) { if (error instanceof Refused) return error.issues; throw error; }
   }));
 }
 
@@ -365,9 +443,9 @@ function rawMesh(c: Carrier, edge: number, fine: readonly FineZone[]): Mesh {
 /** The mesh of one part by itself, fine wherever something is joined to it. */
 function bareMesh(plan: Plan, joints: ReadonlyMap<string, Joint>, name: string, edge: number): Mesh {
   const shape = plan.home.get(name)!, main = shape.main.part === name, own = joints.get(name);
-  const zones = plan.recipe.parts.filter((p) => p.on?.part === name && joints.has(p.name)).map((p) => joints.get(p.name)!.zone);
+  const zones = plan.recipe.parts.filter((p) => p.on?.part === name && joints.has(p.name)).flatMap((p) => joints.get(p.name)!.zones);
   const touched = plan.recipe.parts.filter((p) => p.on?.part === name).flatMap((p) => plan.shapes.get(p.name)!.touch ?? []);
-  return meshOf(plan.carriers.get(name)!, main && shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own ? [own.zone] : []), ...zones, ...touched]);
+  return meshOf(plan.carriers.get(name)!, main && shape.joined ? edge : Math.min(edge, shape.tight ?? Infinity), [...(own?.zones ?? []), ...zones, ...touched]);
 }
 
 /** What fits the two bare parts may miss by a hair in the plant's own mesh. Then the next trial of that join is taken, for good. */
@@ -382,11 +460,11 @@ function nextTrial(plan: Plan, joints: Map<string, Joint>, name: string): boolea
 
 function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { step: 0 }): Built {
   const { recipe, shapes, carriers } = plan, joins: JoinDeclaration[] = [], contacts = [...recipe.contacts], owns = new Map<string, string[]>();
-  const bodies = new Map<string, Mesh>(), made: { name: string; patch: Patch }[] = [], quiet = new Map<string, Quiet[]>(), /** The same for what effects raise, which only keeps off the join itself, not the far side. */ bare = new Map<string, (Quiet & { soft: number })[]>(), loose: Mesh[] = [], issues: Issue[] = [], tight: string[] = [];
+  const bodies = new Map<string, Mesh>(), made: { name: string; cut: number; patch: Patch }[] = [], quiet = new Map<string, Quiet[]>(), /** The same for what effects raise, which only keeps off the join itself, not the far side. */ bare = new Map<string, (Quiet & { soft: number })[]>(), loose: Mesh[] = [], issues: Issue[] = [], tight: string[] = [];
   /** Joins do not need each other, so each is made on the bare meshes of its two parts. */
-  const joined = (name: string, from = 0): Patch | undefined => {
+  const joined = (name: string, cut: number, from = 0): Patch | undefined => {
     const s = shapes.get(name)!, on = recipe.parts.find((p) => p.name === name)!.on!.part;
-    try { return patchFor(joints.get(name)!, [carriers.get(on)!, s.main], [bodies.get(on)!, bodies.get(name)!], edge, from); } catch (error) {
+    try { return patchFor(cutsOf(joints.get(name)!)[cut], [carriers.get(on)!, s.main], [bodies.get(on)!, bodies.get(name)!], edge, from); } catch (error) {
       if (!(error instanceof Refused)) throw error;
       const why = error.issues.map((i) => (i.code === 'no-room-for-blend' ? crowded(recipe, joints, name, i) : i));
       issues.push(...why);
@@ -403,24 +481,26 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     // A piece that stands free is a body of its own once something grows out of it.
     for (const c of s.loose) if (carry.has(c.part)) bodies.set(c.part, bareMesh(plan, joints, c.part, edge)); else loose.push(meshOf(c, Math.min(edge, s.tight ?? Infinity)));
     if (!s.joined) continue;
-    const joint = joints.get(p.name)!, patch = joined(p.name);
-    if (!patch) continue;
-    made.push({ name: p.name, patch });
-    joins.push(joint.join);
-    const near = { at: s.frame.origin, clear: dist(joint.zone.at, s.frame.origin) + joint.zone.reach + edge }, clear = joint.zone.reach + edge;
-    for (const name of [p.on!.part, s.main.part]) { quiet.set(name, [...(quiet.get(name) ?? []), near]); bare.set(name, [...(bare.get(name) ?? []), { at: joint.zone.at, clear, soft: SOFTER * clear }]); }
+    const joint = joints.get(p.name)!, cuts = cutsOf(joint), got = cuts.map((_, cut) => joined(p.name, cut));
+    if (got.some((patch) => !patch)) continue;
+    got.forEach((patch, cut) => { made.push({ name: p.name, cut, patch: patch! }); });
+    if (s.opening !== 'hole') joins.push(joint.declared);
+    const near = { at: s.frame.origin, clear: dist(joint.zone.at, s.frame.origin) + joint.zone.reach + edge }, off = cuts.map(({ zone }) => { const clear = zone.reach + edge; return { at: zone.at, clear, soft: SOFTER * clear }; });
+    for (const name of [p.on!.part, s.main.part]) { quiet.set(name, [...(quiet.get(name) ?? []), near]); bare.set(name, [...(bare.get(name) ?? []), ...off]); }
   }
   let body: Mesh | undefined;
   while (!body && !issues.length) {
-    const { mesh, why, clash } = putTogether([...bodies.values()], made.map((m) => m.patch));
+    const { mesh, why, clash, with: other } = putTogether([...bodies.values()], made.map((m) => m.patch));
     if (mesh) { body = mesh; break; }
     if (clash === undefined) throw new Error(`The joins do not close: ${why}.`);
     // Two joins want the same place: the later one gets a narrower blend.
-    const later = made[clash], patch = joined(later.name, later.patch.reach + 1);
+    const later = made[clash], patch = joined(later.name, later.cut, later.patch.reach + 1);
     if (patch) later.patch = patch;
+    // The rounding of a hole has one width at a time, so of two holes side by side both have to give way.
+    else if ([later, made[other!]].every(({ name }) => shapes.get(name)!.opening === 'hole')) tight.push(made[other!].name);
   }
   if (!body) {
-    if (issues.length === tight.length && tight.every((name) => nextTrial(plan, joints, name))) return meshAt(plan, joints, edge, from);
+    if (issues.every((i) => i.code === 'no-room-for-blend' || i.code === 'joins-too-close') && tight.length >= issues.length && tight.every((name) => nextTrial(plan, joints, name))) return meshAt(plan, joints, edge, from);
     throw new Refused(issues);
   }
   const whole = assemble([body, ...loose]);
@@ -446,12 +526,24 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     mesh = raised.mesh;
   }
 
+  const lost = tooFine(mesh, layers.filter((l) => !drawn.coarse.has(l)), owns, edge);
+  // The walls of holes become faces of what they go through, which nothing raised on it reaches.
+  const holes = new Map<string, Hole[]>(), into = new Map<string, string>(), finished = new Map(carriers);
+  for (const p of recipe.parts) if (p.type === 'hole') {
+    const cut = joints.get(p.name)!, on = p.on!.part, wall = carriers.get(p.name)!, strips = layoutOf(cut, [carriers.get(on)!, wall], Math.min(edge, cut.zone.edge)).strips(widestReach(cut.join.radius))!;
+    into.set(p.name, on);
+    holes.set(on, [...(holes.get(on) ?? []), { name: p.name, wall, rounds: strips.map((x) => x.place!) }]);
+  }
+  for (const [name, list] of holes) finished.set(name, new PiercedCarrier(carriers.get(name)!, list));
+  mesh = fused(mesh, into);
+  const known = layers.map((l): DetailLayer => (holes.has(l.part) ? { ...l, height: (chart, u, v) => (carriers.get(l.part)!.charts.some((c) => c.id === chart) ? l.height(chart, u, v) : { h: 0, slope: [0, 0] }) } : l));
+
   const vertices = mesh.pointId.length;
   const subject: CheckSubject = {
-    mesh, contacts, joins, resolve: surfaceLookup([...carriers.values()], layers),
+    mesh, contacts, joins, resolve: surfaceLookup([...finished.values()], known),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
-  return { recipe, mesh, carriers, layers, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, notes: [...[...plan.shapes.values()].flatMap((s) => s.notes ?? []), ...apart(recipe, contacts), ...drawn.notes, ...tooFine(mesh, layers.filter((l) => !drawn.coarse.has(l)), owns, edge)] };
+  return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, notes: [...[...plan.shapes.values()].flatMap((s) => s.notes ?? []), ...apart(recipe, contacts), ...drawn.notes, ...lost] };
 }
 
 /** A layer that keeps off the joins on its part. */

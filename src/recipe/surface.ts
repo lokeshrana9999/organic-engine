@@ -1,7 +1,7 @@
 // Relief that effects raise on a finished surface: each is a pattern, limited to a place, and laid over the ones before it.
 import type { Carrier, DetailLayer, RestShape, Vec3 } from '../contract/types.ts';
 import { IssueError, SOFT, type Change, type Move, type Push } from '../carriers/index.ts';
-import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
+import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, skin, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
 import { makeNetwork, wholeNetworks, type Network } from '../networks/index.ts';
 import { COUNT, REPEATS, type Displace, type MoveEnd, type Pattern, type Relief } from './effects.ts';
 
@@ -53,7 +53,8 @@ function placeOf(on: RestShape, { field, where, profile: rows }: Relief, /** Whe
   if (half) out.push(side(on, half, softAcross ?? Math.min(1, grows && fromEdge ? fromEdge : SOFT)));
   if (across) out.push(band(on, across, fits((across[1] - across[0]) / Math.max(1, +(across[0] > -1) + +(across[1] < 1)))));
   if (around) out.push(turn(on, around, fits((around[1] - around[0]) / 720)));
-  if (which || on.sharp) out.push(face(on, which ?? 'both', fits(1)));
+  if (which === 'outer' || which === 'inner' || on.open) out.push(skin(on, which as 'outer' | 'inner' | undefined ?? 'outer', Math.min(on.wide / (2 * Math.PI), on.length / 4)));
+  else if (which || on.sharp) out.push(face(on, which ?? 'both', fits(1)));
   if (fromEdge !== undefined) out.push(nearEdge(on, fromEdge, softAcross ?? (grows ? fromEdge : Math.min(SOFT, fromEdge))));
   // Where every way around meets in one point there is no saying what lies around it.
   if (!on.sheet && (around || !level(field))) out.push(offEnds(on, Math.min(on.wide / (2 * Math.PI), on.length / 4)));
@@ -111,14 +112,16 @@ export function changeOf(on: Carrier, { displaces, moves }: { displaces: readonl
 /** Everything the relief effects of a part raise on it, as one layer, or nothing when it has none. `rest` is the shape it is described on. */
 export function layerOfEffects(rest: RestShape, effects: readonly Relief[], { seed, hidden = 0, off = [], networks }: { seed: number; /** The networks of the part, as its recipe has them. */ networks?: Readonly<Record<string, unknown>>; hidden?: Hidden; /** Further regions that keep it off places such as joins, on a carrier. */ off?: readonly Field[] }, on?: Carrier): DetailLayer | undefined {
   if (!effects.length) return undefined;
-  const written = wholeNetworks(networks, hidden), made = new Map<string, Network>(), network = (name: string): Network => {
-    if (!made.has(name)) made.set(name, makeNetwork(rest, name, written[name], seed, on));
-    return made.get(name)!;
+  const written = wholeNetworks(networks, hidden), made = new Map<string, Network>(), network = (name: string, face?: string): Network => {
+    // Lines are laid on a carrier's first chart, so for the inner face that one comes first.
+    const key = `${face === 'inner' ? 'inner' : ''} ${name}`, inside = on && face === 'inner' ? (Object.create(on, { charts: { value: on.charts.toSorted((a, b) => +(b.id === face) - +(a.id === face)) } }) as Carrier) : on;
+    if (!made.has(key)) made.set(key, makeNetwork(rest, name, written[name], seed, inside));
+    return made.get(key)!;
   };
   const all = effects.map((given) => {
     try {
-      const e = inWhole(given, rest, hidden), pattern = strength(patternOf(rest, e.field, seed, `${rest.part}/${e.name}`, network), e.amount), place = placeOf(rest, e);
-      return { name: e.name, mode: e.mode, of: e.field.make === 'network' ? network(e.field.of!) : undefined, face: e.where.face, pattern, place, alone: product(pattern, place) };
+      const e = inWhole(given, rest, hidden), its = (net: string): Network => network(net, e.where.face), pattern = strength(patternOf(rest, e.field, seed, `${rest.part}/${e.name}`, its), e.amount), place = placeOf(rest, e);
+      return { name: e.name, mode: e.mode, of: e.field.make === 'network' ? its(e.field.of!) : undefined, face: rest.open ? (e.where.face === 'inner' ? 'inner' : 'side') : e.where.face, pattern, place, alone: product(pattern, place) };
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;
       throw new IssueError({ ...error.issue, message: `Effect '${given.name}': ${error.issue.message}` });

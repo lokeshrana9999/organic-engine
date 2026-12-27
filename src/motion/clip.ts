@@ -41,6 +41,8 @@ export function clipIssues(design: Recipe, clips: readonly ClipSpec[]): Issue[] 
     for (const d of c.drives) {
       const f = fieldAt(design, d.path), now = designed(design, d.path), rows = rowsOf(d), way = steps(d.path);
       if (way[0] !== 'parts' || !f || !isMovable(f) || !(typeof now === 'number' || isRows(now))) { say('bad-path', `'${d.path}' is not a number of a part in this recipe.`, 'A list entry must be in the recipe, not only a default.'); continue; }
+      const moved = design.parts[way[1]];
+      if (moved?.type === 'hole' || (way[2] === 'on' && way[3] === 'passage')) { say('bad-path', `'${d.path}' would cut the opening anew, which cannot move smoothly. It goes along with the part it is in.`); continue; }
       if ((f.is === 'number' && f.whole) || way[2] === 'relief' || raises(design, way)) { say('bad-path', `'${d.path}' would change what the shape is made of, which cannot move smoothly.`); continue; }
       if (rows.length < 2 || rows.some((r, i) => i > 0 && !(r[0] > rows[i - 1][0])) || rows[0][0] !== 0 || rows.at(-1)![0] !== c.seconds) { say('bad-mapping', `the times for '${d.path}' must rise from exactly 0 to exactly ${c.seconds}.`); continue; }
       if (c.loop && rows[0][1] !== rows.at(-1)![1]) say('open-loop', `'${d.path}' ends at ${rows.at(-1)![1]} but starts at ${rows[0][1]}. In a loop both must be the same.`);

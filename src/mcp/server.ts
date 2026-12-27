@@ -77,7 +77,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   server.registerTool('describe', {
     description: 'How to use this engine: the steps, the kinds of part with every field, its range and default, the operations, scripts and checks. Start here.',
-    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'sheet', 'recipe', 'effects', 'networks', 'places', 'copies', 'operations', 'scripts', 'sliders', 'clips', 'checks' or 'examples'.") }), annotations: { readOnlyHint: true },
+    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'sheet', 'recipe', 'effects', 'networks', 'places', 'openings', 'copies', 'operations', 'scripts', 'sliders', 'clips', 'checks' or 'examples'.") }), annotations: { readOnlyHint: true },
   }, ({ topic }) => { const d = describe(topic); return say(d, undefined, typeof d === 'object' && d !== null && 'error' in d); });
 
   server.registerTool('open_project', {

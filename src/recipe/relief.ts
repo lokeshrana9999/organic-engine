@@ -65,6 +65,9 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
       : (_, u, v) => bumps(u, v) * ends(v);
     wavelength = 100 / spec.count;
   }
+  // On a hollow part it lies on the outside.
+  const all = field, outside = charts[0].id;
+  if (carrier.rest?.open) field = (chart, u, v) => (chart === outside ? all(chart, u, v) : 0);
   const away = quiet.map((q) => awayFrom(carrier, { ...q, ease: (t) => [step(t), 0, 0] }));
   const h = (chart: string, u: number, v: number): number => {
     const raw = top * field(chart, u, v);

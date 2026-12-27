@@ -67,6 +67,16 @@ export function face(on: RestShape, which: 'front' | 'back' | 'both', soft: Soft
   return region(wide, ({ chart, rest }) => (chart === which || (which === 'both' && (chart === 'front' || chart === 'back')) ? through(fade(rest.edge[0] / wide), scaled(rest.edge, 1 / wide)) : NOWHERE));
 }
 
+/** One face of a hollow shape. Its rims are left bare: what lies on either face fades out `mm` before an opening. */
+export function skin(on: RestShape, which: 'outer' | 'inner', mm: number): Field {
+  if (!on.open) refuse(on, 'no-faces', `'${on.part}' is ${on.sheet ? 'a sheet, whose faces are front and back' : 'not hollow, so it has only its outside'}.`);
+  const { start, end } = on.open!, k = on.length / mm, here = which === 'inner' ? 'inner' : 'side';
+  return region(mm, ({ chart, rest: { along } }) => (chart !== here ? NOWHERE : times(
+    start ? through(fade(along[0] * k), scaled(along, k)) : EVERYWHERE,
+    end ? through(fade((1 - along[0]) * k), scaled(plus(still(1), scaled(along, -1)), k)) : EVERYWHERE,
+  )));
+}
+
 /** A turn around a closed shape, degrees, from one angle on to the other; it may run across 0. `soft` is a share of the whole turn. */
 export function turn(on: RestShape, [from, to]: readonly [number, number], soft: Soft): Field {
   if (on.sheet) refuse(on, 'no-turn', `'${on.part}' is a sheet, so there is no way around it. Use a band across it.`);

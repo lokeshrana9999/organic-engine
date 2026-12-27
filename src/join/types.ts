@@ -8,6 +8,8 @@ export interface JoinPart {
   mesh: Mesh;
   /** The exact shape behind the mesh, for placing new points on it. Absent when the side is itself a joined mesh. */
   carrier?: Carrier;
+  /** The only chart of the carrier that takes part, on a side whose shape has an inside and an outside. */
+  chart?: string;
 }
 
 export interface JoinInput {
@@ -21,6 +23,13 @@ export interface JoinInput {
   edge: number;
   /** Only the crossing nearest to this place is joined, and what b has behind it is cut away: for a that is thinner than what grows out of it. */
   at?: Vec3;
+  /**
+   * The rounding of an opening. 'through': the inside of a hollow b, its chart, runs out through the face of a near `at`. 'hole': b is
+   * the wall of a hole through a, facing into it, and both of its rims are rounded.
+   */
+  opening?: 'through' | 'hole';
+  /** Only the widest blend will do, as its rounding was asked for in mm. */
+  exact?: boolean;
 }
 
 /**

@@ -62,6 +62,9 @@ function finder(c: Carrier): (p: Vec3) => number {
   };
 }
 
+/** Faces whose second coordinate runs along the part. Rims and the walls of holes do not. */
+const RUNS: ReadonlySet<string | undefined> = new Set(['side', 'inner', 'front', 'back']);
+
 export interface Growth { part: string; on: string; radius: number }
 
 /** `counts`: how many bones each part gets. Parts left out get none and must not be joined to one that has some. */
@@ -87,7 +90,7 @@ export function makeSkeleton(mesh: Mesh, shapes: ReadonlyMap<string, Carrier>, g
     if (W[id] || !counts.has(part)) continue;
     const p: Vec3 = [mesh.positions[3 * v], mesh.positions[3 * v + 1], mesh.positions[3 * v + 2]], c = shapes.get(part)!, chart = mesh.vertexChart[v];
     // Charts that run along the part know the station themselves.
-    const along = chart !== NO_CHART && (c.kind !== 'sheet' || chart < 2) ? mesh.uv[2 * v + 1] : find.get(part)!(p), stations = stationsOf(counts.get(part)!), from = first.get(part)!;
+    const along = chart !== NO_CHART && RUNS.has(c.charts[chart]?.id) ? mesh.uv[2 * v + 1] : find.get(part)!(p), stations = stationsOf(counts.get(part)!), from = first.get(part)!;
     place[id] = p;
     owner[id] = mesh.vertexPart[v];
     W[id] = new Map(chain(stations, along).flatMap((w, i) => (w > 1e-9 ? [[from + i, w] as const] : [])));

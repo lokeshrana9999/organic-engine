@@ -4,6 +4,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import type { Issue, Mesh, Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, len, mad, mul, sub, unit } from '../math/vec.ts';
 import type { Built } from '../recipe/index.ts';
+import { faced } from '../recipe/faces.ts';
 
 export interface PartNumbers { type: string; on?: string; meshParts: number; vertices: number; triangles: number; areaMm2: number; min: Vec3; max: Vec3 }
 export interface Summary {
@@ -24,16 +25,16 @@ const near = (p: Vec3): Vec3 => p.map((x) => round(x)) as unknown as Vec3;
 
 export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, notes, subject, distances }: Built): Summary {
   const owner = new Map([...owns].flatMap(([name, parts]) => parts.map((p) => [p, name] as const))), byIndex = m.parts.map((p) => p.name);
-  const parts: Record<string, PartNumbers> = {};
+  const parts: Record<string, PartNumbers> = {}, seen = faced(m), names = seen.parts.map((p) => p.name);
   const wide = (): [number[], number[]] => [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]], boxes = new Map<string, [number[], number[]]>(), all = wide();
   for (const p of recipe.parts) { const name = p.copyOf ?? p.name; if (parts[name]) continue; parts[name] = { type: p.type, ...(p.on ? { on: p.on.part } : {}), meshParts: owns.get(name)!.length, vertices: 0, triangles: 0, areaMm2: 0, min: [0, 0, 0], max: [0, 0, 0] }; boxes.set(name, wide()); }
   // Which closed surface a mesh part belongs to.
   const home = new Map(byIndex.map((n) => [n, n])), find = (n: string): string => { const h = home.get(n)!; return h === n ? n : find(h); };
   for (const j of subject.joins) home.set(find(j.b), find(j.a));
   const volumes: Record<string, number> = {};
-  for (const v of m.vertexPart) parts[owner.get(byIndex[v])!].vertices++;
+  for (const v of seen.vertexPart) parts[owner.get(names[v])!].vertices++;
   for (let t = 0; t < m.trianglePart.length; t++) {
-    const name = byIndex[m.trianglePart[t]], p = parts[owner.get(name)!], box = boxes.get(owner.get(name)!)!, [a, b, c] = [0, 1, 2].map((k) => corner(m, m.indices[3 * t + k])), n = cross(sub(b, a), sub(c, a)), root = find(name);
+    const name = byIndex[m.trianglePart[t]], own = owner.get(names[seen.trianglePart[t]])!, p = parts[own], box = boxes.get(own)!, [a, b, c] = [0, 1, 2].map((k) => corner(m, m.indices[3 * t + k])), n = cross(sub(b, a), sub(c, a)), root = find(name);
     p.triangles++;
     p.areaMm2 += len(n) / 2;
     volumes[root] = (volumes[root] ?? 0) + dot(a, n) / 6;
@@ -68,7 +69,8 @@ export function movement(before: Record<string, number[]>, after: Record<string,
 
 // ---------------------------------------------------------------- measuring
 
-function geometryOf({ mesh: m, owns }: Built, part: string): { bvh: MeshBVH; geometry: BufferGeometry } {
+function geometryOf({ mesh, owns }: Built, part: string): { bvh: MeshBVH; geometry: BufferGeometry } {
+  const m = faced(mesh);
   // One copy of a row counts with all its pieces.
   const names = new Set(owns.get(part) ?? m.parts.map((p) => p.name).filter((p) => p === part || p.startsWith(`${part}/`)));
   if (!names.size) throw new AskError(`There is no part '${part}'. Parts: ${[...owns.keys()].join(', ')}.`);
@@ -99,13 +101,15 @@ export function thicknessOf(built: Built, part: string): { leastMm: number; at: 
     const middle = mul(add(add(a, b), c), 1 / 3), way = mul(unit(n), -1), hit = bvh.raycastFirst(new Ray(new Vector3(...mad(middle, way, 1e-6)), new Vector3(...way)), 2);
     if (hit) found.push({ mm: hit.distance, at: middle });
   }
-  if (!found.length) throw new AskError(`'${part}' has no other side to measure to: joined parts are open where they meet.`);
+  if (!found.length) throw new AskError(built.recipe.parts.some((p) => p.type === 'hole' && (p.name === part || p.copyOf === part)) ? `'${part}' is a hole. Ask for the thickness of what it goes through.` : `'${part}' has no other side to measure to: joined parts are open where they meet.`);
   found.sort((x, y) => x.mm - y.mm);
   return { leastMm: round(found[0].mm), at: near(found[0].at), middleMm: round(found[found.length >> 1].mm), mostMm: round(found.at(-1)!.mm) };
 }
 
 /** Length of a part along its middle, and its width and thickness at a place. */
-export function placeOn({ carriers, owns }: Built, part: string, at: number, around = 0): { middle: Vec3; along: Vec3; surface: Vec3; normal: Vec3; acrossMm: number; lengthMm: number } {
+export function placeOn({ recipe, carriers, owns }: Built, part: string, at: number, around = 0): { middle: Vec3; along: Vec3; surface: Vec3; normal: Vec3; acrossMm: number; lengthMm: number } {
+  const hole = recipe.parts.find((p) => p.type === 'hole' && (p.name === part || p.copyOf === part));
+  if (hole) throw new AskError(`'${part}' is a hole and has no places along it. Ask about '${hole.on!.part}', which it goes through.`);
   const c = carriers.get(owns.get(part)?.[0] ?? part);
   if (!c) throw new AskError(`There is no part '${part}'. Parts: ${[...owns.keys()].join(', ')}.`);
   const id = c.charts[0].id, u = ((around / 360) % 1 + 1) % 1;
@@ -122,7 +126,8 @@ export function placeOn({ carriers, owns }: Built, part: string, at: number, aro
 export interface Cut { part: string; closed: boolean; perimeterMm: number; areaMm2: number; points: Vec3[] }
 
 /** The lines a plane cuts out of the mesh. A closed line that lies inside another one of the same body is a hole. */
-export function sectionOf({ mesh: m, owns }: Built, point: Vec3, normal: Vec3): Cut[] {
+export function sectionOf({ mesh, owns }: Built, point: Vec3, normal: Vec3): Cut[] {
+  const m = faced(mesh);
   const n = unit(normal), owner = new Map([...owns].flatMap(([name, parts]) => parts.map((p) => [p, name] as const)));
   // No point may lie exactly on the plane, or a line could run through a corner; the shift is far below any measured digit.
   const side = Float64Array.from({ length: m.pointId.length }, (_, v) => dot(sub(corner(m, v), point), n) || 1e-12), where = new Map<number, number>();

@@ -44,7 +44,9 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   // ---- what follows bones, and how many it needs
   const joins = built.subject.joins, together = new Map<string, string>(), root = (n: string): string => { const up = together.get(n); return up === undefined ? n : root(up); };
   for (const j of joins) together.set(root(j.b), root(j.a));
-  const grown = [...still.carriers.keys()].filter((n) => joins.some((j) => j.a === n || j.b === n));
+  // What has a hole follows bones as well: they carry the wall of the hole along, which has no shape of its own.
+  const holes = built.recipe.parts.filter((p) => p.type === 'hole'), hole = new Set(holes.map((p) => p.name)), pierced = new Set(holes.map((p) => p.on!.part));
+  const grown = [...still.carriers.keys()].filter((n) => pierced.has(n) || joins.some((j) => j.a === n || j.b === n));
   const apart = (a: Carrier, b: Carrier): number => Math.max(...a.charts.flatMap(({ id }) => [0.05, 0.3, 0.55, 0.8].flatMap((u) => [0, 0.15, 0.35, 0.5, 0.65, 0.85, 1].map((v) => dist(a.evaluate(id, u, v).point, b.evaluate(id, u, v).point)))));
   const carrierAt = (p: Plan, n: string): Carrier => p.carriers.get(n)!;
   /** Of every moment only the shapes that bones have to follow. */
@@ -53,7 +55,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   const moving = new Set(grown.filter((n) => poses.some((p) => apart(carrierAt(still, n), p.get(n)!) > STILL)).map(root)), chained = grown.filter((n) => moving.has(root(n)));
   const counts = new Map(chained.map((n) => [n, chainFor(carrierAt(still, n), poses.map((p) => p.get(n)!))]));
   const skeleton = chained.length ? makeSkeleton(built.mesh, still.carriers, joins.map((j) => ({ part: j.b, on: j.a, radius: j.radius })), counts) : undefined;
-  const loose = [...still.carriers.keys()].filter((n) => !grown.includes(n));
+  const loose = [...still.carriers.keys()].filter((n) => !grown.includes(n) && !hole.has(n));
 
   // ---- frames
   const tracks = new Map<string, { moved: number[]; exact: number[] }>(chained.map((n) => [n, { moved: [], exact: [] }]));
@@ -72,7 +74,9 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
       for (let v = 0; v < mesh.pointId.length; v++) {
         const part = names[mesh.vertexPart[v]], chart = mesh.vertexChart[v];
         if (!counts.has(part) || chart === NO_CHART) continue;
-        const c = carrierAt(plan, part), s = c.evaluate(c.charts[chart].id, mesh.uv[2 * v], mesh.uv[2 * v + 1]);
+        const c = carrierAt(plan, part);
+        if (chart >= c.charts.length) continue;
+        const s = c.evaluate(c.charts[chart].id, mesh.uv[2 * v], mesh.uv[2 * v + 1]);
         bend[v] = bendTowards(mesh.relief[v], s.curvature);
         if (skeleton.soft[v]) continue;
         const track = tracks.get(part)!;

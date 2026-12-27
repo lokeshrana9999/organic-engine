@@ -1,6 +1,6 @@
 // Where parts sit: the frame a part grows in, and a carrier moved, turned and resized as a whole.
 import type { Carrier, Chart, FineZone, Issue, Mesh, RestShape, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
-import { IssueError } from '../carriers/index.ts';
+import { HollowCarrier, INNER, IssueError } from '../carriers/index.ts';
 import { scaled } from '../math/jet.ts';
 import { DEG, add, combine, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
 
@@ -17,13 +17,17 @@ export interface Frame {
   girth: number;
   /** On a sheet: whether it leaves through a face or through the edge. What reaches through a face to the other side is cut away there. */
   from?: 'face' | 'edge';
+  /** On a wall that bends: the radius it bends with there, mm. */
+  round?: number;
+  /** What grows here goes on through the wall, so it starts past its other face. */
+  through?: boolean;
   /** At an edge: which way the front of the sheet faces, for what goes on in its plane. */
   front?: Vec3;
 }
 
 /** Where on its parent a part starts, as a recipe says it. */
 export interface Spot { at: number; around: number; aside: number; face?: Face; across?: number }
-export type Face = 'front' | 'back' | 'left' | 'right';
+export type Face = 'front' | 'back' | 'left' | 'right' | 'outer' | 'inner';
 
 export function frameAt(position: Vec3, direction: Vec3): Frame {
   const along = unit(direction), out = unit(reject(leastAligned(along), along));
@@ -112,8 +116,28 @@ export function frameOnSheet(c: Carrier, { at, around, aside, face = 'front', ac
   return { origin: mad(s.point, out, -half), along: up, out, side, front: mul(side, left ? 1 : -1), depth: half || 1e-3, girth: Math.min(wide, length / 4), from: 'edge' };
 }
 
+/** The frame at a place on the wall of a hollow part, on either face of it. */
+function frameOnWall(c: HollowCarrier, { at, around, aside, face = 'outer', across }: Spot): Frame {
+  const wrong = (message: string, hint: string): never => { throw new IssueError({ code: 'wrong-place', message, parts: [c.part], hint }); };
+  if (across !== undefined) wrong(`across is for sheets, and '${c.part}' is a hollow part.`, 'Use on.around to go round it.');
+  if (aside) wrong(`aside is for parts that are solid all through, and '${c.part}' is hollow.`, 'Use on.around to go round it.');
+  if (face !== 'outer' && face !== 'inner') wrong(`'${c.part}' is hollow, and its faces are outer and inner, not ${face}.`, "Set on.face to 'outer' or 'inner', or leave it out.");
+  const id = c.charts[0].id, u = ((around / 360) % 1 + 1) % 1;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 52; i++) { const m = (lo + hi) / 2; if (c.rest.at(id, u, m).along[0] < at) lo = m; else hi = m; }
+  const v = at === 0 ? 0 : at === 1 ? 1 : (lo + hi) / 2, s = c.evaluate(id, u, v), other = c.evaluate(INNER, u, v), out = face === 'outer' ? s.normal : mul(s.normal, -1), along = unit(reject(s.dv, out));
+  const { start, end } = c.hollow, room = Math.min(start === 'closed' ? Infinity : at * c.rest.length, end === 'closed' ? Infinity : (1 - at) * c.rest.length);
+  const half = dist(s.point, other.point) / 2, round = 1 / Math.max(1e-9, ...s.curvature.map(Math.abs)) - 2 * half;
+  if (!(room > half)) throw new IssueError({ code: 'at-an-opening', message: `at ${at} lies on the open end of '${c.part}', and nothing can grow there.`, parts: [c.part], hint: 'Move it further in with on.at.' });
+  return { origin: mul(add(s.point, other.point), 0.5), along, out, side: cross(along, out), depth: half, girth: Math.min(room, round), from: 'face', round };
+}
+
+/** How far a wall bends away beside a place, `reach` mm from it. */
+export const sagOf = ({ round = Infinity }: Frame, reach: number): number => (round === Infinity ? 0 : round - Math.sqrt(Math.max(0, round * round - reach * reach)));
+
 /** The frame at a place on any part. */
 export const frameOf = (c: Carrier, spot: Spot, hidden: number): Frame => {
+  if (c instanceof HollowCarrier) return frameOnWall(c, spot);
   if (c.kind === 'sheet') return frameOnSheet(c, spot, hidden);
   for (const key of ['face', 'across'] as const) if (spot[key] !== undefined) throw new IssueError({ code: 'wrong-place', message: `${key} is for sheets, and '${c.part}' is none.`, parts: [c.part], hint: 'Use on.around for the way round it.' });
   return frameOn(c, spot.at, spot.around, spot.aside);
