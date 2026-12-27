@@ -1,9 +1,9 @@
 // Relief that effects raise on a finished surface: each is a pattern, limited to a place, and laid over the ones before it.
-import type { Carrier, DetailLayer, RestShape } from '../contract/types.ts';
-import { IssueError, SOFT } from '../carriers/index.ts';
+import type { Carrier, DetailLayer, RestShape, Vec3 } from '../contract/types.ts';
+import { IssueError, SOFT, type Change, type Move, type Push } from '../carriers/index.ts';
 import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
 import { makeNetwork, wholeNetworks, type Network } from '../networks/index.ts';
-import { COUNT, REPEATS, type Pattern, type Relief } from './effects.ts';
+import { COUNT, REPEATS, type Displace, type MoveEnd, type Pattern, type Relief } from './effects.ts';
 
 /** How much of a part's length its parent hides, as a share of the whole length. Everything written along it counts from there. */
 export type Hidden = number;
@@ -13,7 +13,7 @@ const directionOf = ({ make, direction }: Pattern): number => direction ?? REPEA
 const level = ({ make, ...p }: Pattern): boolean => make === 'even' || make === 'network' || (make !== 'bumps' && make !== 'noise' && directionOf({ make, ...p }) % 180 === 0);
 
 /** An effect of a part whose start lies inside its parent, in shares of the whole length. Written like this on that length it raises the same relief. */
-export function inWhole(e: Relief, on: RestShape, hidden: Hidden): Relief {
+export function inWhole<E extends Relief>(e: E, on: RestShape, hidden: Hidden): E {
   const { field, where } = e, seen = 1 - hidden, at = (x: number): number => (x === 1 ? 1 : hidden + x * seen), { make } = field, direction = directionOf(field), c = Math.cos((direction * Math.PI) / 180);
   if ((make === 'even' || make === 'network') && !hidden) return e;
   // Counts go by the length that shows, and crests by where that starts.
@@ -58,6 +58,40 @@ function placeOf(on: RestShape, { field, where, profile: rows }: Relief): Field 
   if (!on.sheet && (around || !level(field))) out.push(offEnds(on, Math.min(on.wide / (2 * Math.PI), on.length / 4)));
   if (rows) out.push(profile(on, 'along', rows));
   return out.length ? product(...out) : everywhere;
+}
+
+/** What of a part has to stay where it is, as shares of the whole length: where it comes out of its parent or stands fast, and how far around that. */
+export interface Kept { hidden: Hidden; start: number; end: number }
+
+/** The effects that move a finished shape, in shares of the whole length. One that runs to a kept end stops before it, with its usual fade. */
+export const changesInWhole = (displaces: readonly Displace[], moves: readonly MoveEnd[], on: RestShape, { hidden, start, end }: Kept): { displaces: Displace[]; moves: MoveEnd[] } => ({
+  displaces: displaces.map((d) => {
+    const e = inWhole(d, on, hidden), [a, b] = e.where.along ?? [0, 1], along = [a === 0 ? start : a, b === 1 ? 1 - end : b] as const;
+    return along[0] === a && along[1] === b ? e : { ...e, where: { ...e.where, along } };
+  }),
+  moves: moves.map(({ along: [a, b], soft, ...m }) => ({ ...m, along: [a === 0 ? 0 : hidden + a * (1 - hidden), b === 1 ? 1 : hidden + b * (1 - hidden)] as const, soft: soft * (1 - hidden) })),
+});
+
+/** The change that these effects, given in shares of the whole length, make to a finished shape. */
+export function changeOf(on: Carrier, { displaces, moves }: { displaces: readonly Displace[]; moves: readonly MoveEnd[] }, { seed, networks, hidden, turned }: { seed: number; networks?: Readonly<Record<string, unknown>>; hidden: Hidden; /** From the axes that a move is written in to those of the world. */ turned: (v: Vec3) => Vec3 }): Change {
+  const rest = on.rest!, written = wholeNetworks(networks, hidden), named = <T>(name: string, make: () => T): T => {
+    try { return make(); } catch (error) {
+      if (!(error instanceof IssueError)) throw error;
+      throw new IssueError({ ...error.issue, message: `Effect '${name}': ${error.issue.message}` });
+    }
+  };
+  return {
+    pushes: displaces.map((e) => named(e.name, (): Push => {
+      const { along: [from, to] = [0, 1], side: half } = e.where, net = (name: string): Network => {
+        const made = makeNetwork(rest, name, written[name], seed, on);
+        if (made.strands.some((s) => s.face)) throw new IssueError({ code: 'one-face', parts: [on.part], message: `network '${name}' runs from one face to the other, and a displace moves both at once.`, hint: 'Leave out onward, or use relief.' });
+        return made;
+      };
+      const pattern = patternOf(rest, e.field, seed, `${rest.part}/${e.name}`, net), place = placeOf(rest, e);
+      return { name: e.name, amount: e.amount, field: product(pattern, place), ...(e.longer === undefined ? {} : { longer: { times: e.longer, along: [from, to], ...(half ? { side: half } : {}) } }) };
+    })),
+    moves: moves.map(({ along: [a, b], soft, shift, turn: angles, ...m }): Move => ({ ...m, shift: turned(shift), turn: turned(angles), ...(b === 1 ? { held: a, free: soft >= b - a ? b : a + soft } : { held: b, free: soft >= b - a ? a : b - soft }) })),
+  };
 }
 
 /** Everything the relief effects of a part raise on it, as one layer, or nothing when it has none. `rest` is the shape it is described on. */

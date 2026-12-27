@@ -3,10 +3,10 @@ import type { Issue, RestShape, Vec3 } from '../contract/types.ts';
 import { SOFT, makeBulk, makeSheet, makeTube, type BulkSpec, type Effect, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
 import { Route } from '../math/curve.ts';
 import { DEG, combine, cross, leastAligned, mad, reject, sub, unit } from '../math/vec.ts';
-import { effectsOf, reliefsOf, writtenEffects, writtenReliefs } from './effects.ts';
+import { displacesOf, effectsOf, movesOf, reliefsOf, writtenChanges, writtenEffects, writtenReliefs } from './effects.ts';
 import { heading, type Frame } from './place.ts';
 import { wholeNetworks, writtenNetworks } from '../networks/spec.ts';
-import { inWhole } from './surface.ts';
+import { changesInWhole, inWhole, type Kept } from './surface.ts';
 import { LENGTH, type Filled, type PartSpec } from './types.ts';
 
 /** A general shape with all its numbers, places in the axes of the world. */
@@ -193,9 +193,10 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
  * A preset written as the general part it comes to: the numbers its shape gets, in the frame of the place it grows from, or in the
  * axes of the world where it stands alone. What came from the parent, `look` and the seed is worked out in it.
  */
-export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, hidden }: Filling, rest: RestShape): PartSpec {
+export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, hidden }: Filling, rest: RestShape, kept: Kept): PartSpec {
   const way = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, v) : v), place = (v: Vec3): Vec3 => (p.on ? fromFrame(frame, sub(v, frame.origin)) : v);
-  const all = { ...writtenEffects(spec.effects ?? []), ...writtenReliefs(reliefsOf(p.f.effects).map((e) => inWhole(e, rest, hidden))) }, nets = writtenNetworks(wholeNetworks(p.f.networks, hidden)), effects = { ...(Object.keys(all).length ? { effects: all } : {}), ...(Object.keys(nets).length ? { networks: nets } : {}) }, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
+  const { displaces, moves } = changesInWhole(displacesOf(p.f.effects), movesOf(p.f.effects), rest, kept);
+  const all = { ...writtenEffects(spec.effects ?? []), ...writtenReliefs(reliefsOf(p.f.effects).map((e) => inWhole(e, rest, hidden))), ...writtenChanges(displaces, moves) }, nets = writtenNetworks(wholeNetworks(p.f.networks, hidden)), effects = { ...(Object.keys(all).length ? { effects: all } : {}), ...(Object.keys(nets).length ? { networks: nets } : {}) }, line = (points: readonly Vec3[], up?: Vec3, facing?: Vec3) => ({
     points: points.map(place), seam: way(up ?? leastAligned(new Route(points).at(0).tangent)), ...(facing ? { base: { facing: way(facing) } } : {}),
   });
   const own = type === 'sheet' ? {

@@ -14,6 +14,7 @@
 import { Remembered } from '../math/remember.ts';
 import { attempt, blame, checkSum, readEffects, runOn, turningOf, type Effect, type Share, type Turning } from './effects.ts';
 import { compiledSheet, type Compiled } from '../compiled/index.ts';
+import type { Spot } from '../fields/field.ts';
 import type { FineZone, Carrier, Chart, Issue, Mesh, RestShape, RestPoint, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
 import { between, falloff, smooth, type Fn } from '../math/interpolate.ts';
@@ -25,6 +26,7 @@ import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { bestStrip, type Flat } from '../mesh/strip.ts';
+import { edgeOf, featureOf, LEAST_LEFT, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Change, type First, type Push } from './reshape.ts';
 import { smoothSlant, smoothSpan } from './outline.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, Reader, type Hold, type Made, type Profile, type Range } from './input.ts';
 
@@ -101,6 +103,8 @@ interface Middle {
   nw: Vec3;
   /** Local share of flat length kept along the spine; at or below 0 the sheet would be folded. */
   stretch: number;
+  /** Whether a change to the finished sheet leaves this place alone. */
+  same?: boolean;
 }
 
 /** A material place and how it moves with the two chart coordinates. */
@@ -136,6 +140,8 @@ interface SheetShape {
   stations: readonly number[];
   /** The same surface in the compiled library, which is faster. */
   compiled?: Compiled;
+  /** What was done to the finished sheet, and that sheet. */
+  changed?: { change: Change; plain: SheetCarrier; centres: readonly Vec3[] };
 }
 
 /**
@@ -288,7 +294,94 @@ class SheetCarrier implements Carrier {
     return s >= 0 && s <= length ? spine.at(s) : spine.beyond(s);
   }
 
-  private readonly seen = new Remembered<Middle>((w, s) => this.middleOf(s, w));
+  /** Place on the flat pattern as a field asks for it, by mm along and across instead of a chart's u and v. */
+  private spotAt(s: number, w: number): Spot {
+    const { length: L, spans, slants } = this.shape, side = w < 0 ? 1 : 0, S: Jet2 = [s, 1, 0, 0, 0, 0], W: Jet2 = [w, 0, 1, 0, 0, 0];
+    let x: Jet2, t: Jet2;
+    if (!slants) { t = scaled(S, 1 / L); x = times(W, through(inverse(spans[side](t[0])[0]), through(spans[side](t[0]), t))); } else {
+      // Rows that are set back have to be looked for: s = L t - b(t) x^2, w = h(t) x.
+      const h = runOn(spans[side]), b = runOn(slants[side]);
+      let at = s / L, a = w / h(at)[0], inverted = [0, 0, 0, 0];
+      for (let i = 0; i < 30; i++) {
+        const [h0, h1] = h(at), [b0, b1] = b(at), st = L - b1 * a * a, sx = -2 * b0 * a, wt = h1 * a, wx = h0, det = st * wx - sx * wt, ds = s - (L * at - b0 * a * a), dw = w - h0 * a;
+        inverted = [wx / det, -sx / det, -wt / det, st / det];
+        const dt = inverted[0] * ds + inverted[1] * dw, dx = inverted[2] * ds + inverted[3] * dw;
+        at += dt; a += dx;
+        if (Math.abs(dt) + Math.abs(dx) < 1e-15) break;
+      }
+      t = [at, inverted[0], inverted[1], NaN, NaN, NaN]; x = [a, inverted[2], inverted[3], NaN, NaN, NaN];
+    }
+    const half = through((slants ? runOn(spans[side]) : spans[side])(t[0]), t), y = plus(scaled(t, 2), still(-1)), inside = plus(plus(still(1), scaled(times(x, x), -1)), scaled(times(y, y), -1));
+    const narrow = through(inverse(half[0]), half), steep = plus(times(times(narrow, narrow), plus(scaled(times(x, x), 4), inside)), scaled(times(y, y), 16 / (L * L)));
+    const rest: RestPoint = { along: scaled(S, 1 / L), across: W, edge: times(inside, through(inverse(Math.sqrt(steep[0])), through(root(steep[0]), steep))) };
+    return { chart: FRONT, u: NaN, v: NaN, rest, get surface(): never { throw new Error('A sheet is changed by its flat pattern.'); } };
+  }
+
+  /** The changed middle surface at (s, w) and its first derivatives. `kept`: how much of its area is left, below 0 where it is turned over. */
+  private firstAt(s: number, w: number, { pushes, moves }: Change): { m: Middle; first: First; kept: number; same: boolean } {
+    const { plain, centres } = this.shape.changed!, m = plain.middle(s, w), L = this.shape.length, [h, hs, hw] = pushes.length ? pushAt(pushes, this.spotAt(s, w)) : [0, 0, 0], calm = unmoved(moves, s / L);
+    if (calm && h === 0 && hs === 0 && hw === 0) return { m, first: { point: m.point, a: m.s, b: m.w, out: m.n }, kept: 1, same: true };
+    const area = (f: First): number => dot(cross(f.a, f.b), f.out), before = len(cross(m.s, m.w));
+    let first: First = { point: mad(m.point, m.n, h), a: mad(mad(m.s, m.n, hs), m.ns, h), b: mad(mad(m.w, m.n, hw), m.nw, h), out: m.n }, kept = area(first) / before;
+    if (!calm) {
+      const middle = plain.middle(s, 0), was = area(first);
+      first = moved(moves, centres, s / L, [1 / L, 0], first, { point: middle.point, way: mul(middle.s, L) });
+      kept = Math.min(kept, area(first) / was);
+    }
+    return { m, first, kept, same: false };
+  }
+
+  private changedMiddle(s: number, w: number, change: Change): Middle {
+    const { m, first, kept, same } = this.firstAt(s, w, change);
+    if (same) return m.same ? m : { ...m, same };
+    const { length: L, widest, slants } = this.shape, h = STEP * Math.min(featureOf(change), widest, L / 10), at = (ds: number, dw: number): First => this.firstAt(s + ds, w + dw, change).first;
+    // Straight rows end where the sheet does, so there the step goes inwards only.
+    const lower = !slants && s - h < 0, upper = !slants && s + h > L;
+    const by = (k: 'a' | 'b'): Vec3 => (lower || upper
+      ? ((e) => { const p = at(e, 0)[k], q = at(2 * e, 0)[k]; return first[k].map((x, d) => (-3 * x + 4 * p[d] - q[d]) / (2 * e)) as unknown as Vec3; })(lower ? h : -h)
+      : mul(sub(at(h, 0)[k], at(-h, 0)[k]), 1 / (2 * h)));
+    const up = at(0, h), down = at(0, -h), ss = by('a'), ww = mul(sub(up.b, down.b), 1 / (2 * h)), sw = mul(sub(up.a, down.a), 1 / (2 * h));
+    const area = cross(first.a, first.b), size = len(area), normal = mul(area, 1 / size), turned = (d: Vec3): Vec3 => mul(reject(d, normal), 1 / size);
+    return {
+      point: first.point, s: first.a, w: first.b, ss, sw, ww, n: normal, stretch: kept,
+      ns: turned(add(cross(ss, first.b), cross(first.a, sw))), nw: turned(add(cross(sw, first.b), cross(first.a, ww))),
+    };
+  }
+
+  /** The same sheet with a change on top. Its addresses stay what they are. */
+  changedBy(change: Change): Made {
+    const axis = (t: number): { point: Vec3; way: Vec3 } => { const m = this.middle(t * this.shape.length, 0); return { point: m.point, way: mul(m.s, this.shape.length) }; };
+    let { pushes } = change;
+    for (const p of pushes) if (p.longer) {
+      const amount = this.heightFor(p, pushes.filter((q) => q !== p && !q.longer));
+      if (typeof amount !== 'number') return { status: 'infeasible', issues: [amount] };
+      pushes = pushes.map((q) => (q.name === p.name ? { ...q, amount, longer: undefined } : q));
+    }
+    const all = { pushes, moves: change.moves }, carrier = new SheetCarrier({ ...this.shape, compiled: undefined, changed: { change: all, plain: this, centres: pivots(change.moves, axis) } }), faults = carrier.faults();
+    return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };
+  }
+
+  /** The amount at which the edge of the middle surface gets as many times longer as asked, next to what else pushes the sheet. */
+  private heightFor(push: Push, others: readonly Push[]): number | Issue {
+    const { times: wanted, along: [from, to], side } = push.longer!, L = this.shape.length, places: { d: Vec3; n: Vec3; n1: Vec3; one: [number, number] }[] = [];
+    const count = 4 * Math.ceil(Math.max(256, (24 * L) / push.field.feature));
+    for (const left of [true, false]) if (!side || (side === 'left') === left) for (let i = 0; i < count; i++) {
+      const g = Math.PI * ((i + 0.5) / count), o = this.outline(left ? g : 2 * Math.PI - g);
+      if (o.s < from * L || o.s > to * L) continue;
+      const m = this.middle(o.s, o.w), spot = this.spotAt(o.s, o.w), along = ([h, hs, hw]: readonly number[]): [number, number] => [h, hs * o.s1 + hw * o.w1], [h, h1] = along(pushAt(others, spot)), one = along(push.field.at(spot));
+      const n1 = combine(o.s1, m.ns, o.w1, m.nw, 0, m.n);
+      places.push({ d: add(combine(o.s1, m.s, o.w1, m.w, h1, m.n), mul(n1, h)), n: m.n, n1, one });
+    }
+    const long = (k: number): number => places.reduce((sum, { d, n, n1, one: [h, h1] }) => sum + len(add(d, combine(k * h1, n, k * h, n1, 0, n))), 0), plain = long(0);
+    let high = push.field.feature / 4;
+    for (let i = 0; i < 12 && long(high) < wanted * plain; i++) high *= 2;
+    if (!(long(high) >= wanted * plain)) return { code: 'no-edge-there', parts: [this.part], message: `Effect '${push.name}': no height of its pattern makes the edge of '${this.part}' ${wanted} times longer.`, hint: 'Let it reach the edge: give it where.fromEdge, and a stretch along that is wide enough.' };
+    let low = 0;
+    for (let i = 0; i < 50; i++) { const k = (low + high) / 2; if (long(k) < wanted * plain) low = k; else high = k; }
+    return (low + high) / 2;
+  }
+
+  private readonly seen = new Remembered<Middle>((w, s) => (this.shape.changed ? this.changedMiddle(s, w, this.shape.changed.change) : this.middleOf(s, w)));
   private middle(s: number, w: number): Middle { return this.seen.at(w, s); }
 
   private middleOf(s: number, w: number): Middle {
@@ -334,6 +427,7 @@ class SheetCarrier implements Carrier {
   private face(sign: 1 | -1, u: number, v: number): SurfacePoint {
     if (this.compiled) return this.compiled.evaluate(sign > 0 ? 0 : 1, u, v);
     const at = this.place(u, v), m = this.middle(at.s, at.w), h = sign * this.shape.half;
+    if (m.same) return this.shape.changed!.plain.face(sign, u, v);
     const Fs = mad(m.s, m.ns, h), Fw = mad(m.w, m.nw, h);
     const [k1, k2] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n));
     // Moving along the normal by h brings a centre of curvature closer: k becomes k / (1 - h k).
@@ -352,12 +446,14 @@ class SheetCarrier implements Carrier {
     const d2 = add(combine(o.s1 * o.s1, m.ss, 2 * o.s1 * o.w1, m.sw, o.w1 * o.w1, m.ww), combine(o.s2, m.s, o.w2, m.w, 0, m.n));
     const speed = len(d1), t = mul(d1, 1 / speed), bend = mul(reject(d2, t), 1 / (speed * speed));
     const n1 = combine(o.s1, m.ns, o.w1, m.nw, 0, m.n), out = cross(m.n, t);
-    return { point: m.point, d1, bend, n: m.n, n1, out, out1: add(cross(n1, t), mul(cross(m.n, bend), speed)) };
+    return { point: m.point, d1, bend, n: m.n, n1, same: m.same, out, out1: add(cross(n1, t), mul(cross(m.n, bend), speed)) };
   }
 
   private rim(u: number, v: number): SurfacePoint {
     if (this.compiled) return this.compiled.evaluate(2, u, v);
-    const e = this.edge(u), h = this.shape.half, a = Math.PI * v, c = Math.cos(a), n = Math.sin(a);
+    const e = this.edge(u);
+    if (e.same) return this.shape.changed!.plain.rim(u, v);
+    const h = this.shape.half, a = Math.PI * v, c = Math.cos(a), n = Math.sin(a);
     const normal = combine(c, e.n, n, e.out, 0, e.n), k = dot(e.bend, normal);
     const d1 = add(e.d1, combine(h * c, e.n1, h * n, e.out1, 0, e.n));
     // A bead of constant radius: its lines of curvature run around the bead and along the outline.
@@ -376,7 +472,8 @@ class SheetCarrier implements Carrier {
     const h = this.shape.half, found: Issue[] = [];
     let least = Infinity, leastAt: Vec3 = [0, 0, 0], leastOf: [number, number] = [0, 0], fill = 0, fillAt: Vec3 = [0, 0, 0], fillOf: [number, number] = [0, 0];
     // Rows follow the stations of the profiles, so a crease between two close ones cannot hide.
-    const rows = [...new Set([...between([0, 1], 48), ...between([0, ...this.shape.stations, 1], 8)])].sort((a, b) => a - b);
+    const small = this.shape.changed ? featureOf(this.shape.changed.change) : Infinity, dense = (extent: number, least: number): number => Math.min(400, Math.max(least, Math.ceil((8 * extent) / small)));
+    const rows = [...new Set([...between([0, 1], dense(this.shape.length, 48)), ...between([0, ...this.shape.stations, 1], 8)])].sort((a, b) => a - b), beside = dense(this.shape.widest, 16);
     const look = (s: number, w: number): void => {
       const m = this.middle(s, w), [a, b] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)), k = h * Math.max(Math.abs(a), Math.abs(b));
       if (m.stretch < least) { least = m.stretch; leastAt = m.point; leastOf = [s, w]; }
@@ -384,7 +481,7 @@ class SheetCarrier implements Carrier {
     };
     for (const t of rows) {
       const reach = 2 * Math.sqrt(t * (1 - t));
-      for (let j = -16; j <= 16; j++) look(...this.flat((reach * j) / 16, t));
+      for (let j = -beside; j <= beside; j++) look(...this.flat((reach * j) / beside, t));
     }
     // Turns go by the place along the middle line, which slanted rows cross: look where each line across the rows passes those too.
     if (this.shape.slants) for (let j = -16; j <= 16; j++) {
@@ -400,11 +497,12 @@ class SheetCarrier implements Carrier {
       }
     }
     const rim = rows.flatMap((t) => { const u = Math.acos(1 - 2 * t) / (2 * Math.PI); return [u, 1 - u]; });
-    for (const u of [...Array.from({ length: 512 }, (_, i) => i / 512), ...rim]) {
+    for (const u of [...Array.from({ length: dense(this.shape.length * 2, 512) }, (_, i, all = dense(this.shape.length * 2, 512)) => i / all), ...rim]) {
       const e = this.edge(u), n = dot(e.bend, e.n), o = dot(e.bend, e.out);
       const k = h * (o > 0 ? Math.hypot(n, o) : Math.abs(n));
       if (k > fill) { fill = k; fillAt = e.point; const o2 = this.outline(2 * Math.PI * u); fillOf = [o2.s, o2.w]; }
     }
+    if (this.shape.changed) return this.changeFaults(least, leastAt, leastOf, fill, fillAt, fillOf);
     if (!(least >= LEAST_STRETCH)) {
       found.push(blame({
         code: 'sheet-fold', parts: [this.part], at: leastAt, observed: least, limit: LEAST_STRETCH, unit: 'ratio',
@@ -419,6 +517,23 @@ class SheetCarrier implements Carrier {
         hint: 'Make it thinner, or curl it more gently.',
       }, this.sharesAt(...fillOf, false)));
     }
+    return found;
+  }
+
+  /** The same for what was done to a sheet that was sound before: the refusal names the effect without which it would be best. */
+  private changeFaults(least: number, leastAt: Vec3, leastOf: [number, number], fill: number, fillAt: Vec3, fillOf: [number, number]): Issue[] {
+    const { change } = this.shape.changed!, h = this.shape.half, found: Issue[] = [];
+    const tight = (m: Middle): number => h * Math.max(...principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)).map(Math.abs));
+    const shares = (of: [number, number], size: (m: Middle) => number): Share[] => { const all = size(this.middle(...of)); return namesOf(change).map((name) => ({ name, size: Math.max(1e-12, all - size(this.changedMiddle(...of, without(change, name)))) })); };
+    if (!(least >= LEAST_LEFT)) found.push(blame({
+      code: 'surface-fold', parts: [this.part], at: leastAt, observed: least, limit: LEAST_LEFT, unit: 'ratio',
+      message: `'${this.part}' folds over itself where its surface is moved: ${least.toFixed(2)} of its area is left there.`,
+    }, shares(leastOf, (m) => -m.stretch)));
+    if (!(fill <= THICKNESS_FILL)) found.push(blame({
+      code: 'too-thick-for-bend', parts: [this.part], at: fillAt, observed: fill, limit: THICKNESS_FILL, unit: 'ratio',
+      message: `'${this.part}' is too thick for the tightest curve that moving its surface makes: half its thickness fills ${fill.toFixed(2)} of the radius.`,
+      hint: 'Or make it thinner, or its waves fewer and wider.',
+    }, shares(fillOf, tight)));
     return found;
   }
 
@@ -509,8 +624,9 @@ class SheetCarrier implements Carrier {
     return [fit((1 - X) / 2), fit((1 + Y) / 2)];
   }
 
-  tessellate(edge: number, fine: readonly FineZone[] = []): Mesh {
-    checkEdge(this.part, edge);
+  tessellate(asked: number, fine: readonly FineZone[] = []): Mesh {
+    checkEdge(this.part, asked);
+    const edge = this.shape.changed ? Math.min(asked, edgeOf(this.shape.changed.change)) : asked;
     const [wide, long] = this.charts[0].restSize;
     const count = (e: number): number => (4 * wide * long) / (e * e);
     checkTriangles(this.part, edge, count(edge));

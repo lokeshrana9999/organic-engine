@@ -1,18 +1,18 @@
 // One part of a recipe turned into exact shapes. Nothing here makes a mesh.
 import type { Carrier, DetailLayer, FineZone, Issue, Refusal, Vec3 } from '../contract/types.ts';
-import { makeBulk } from '../carriers/index.ts';
+import { IssueError, makeBulk, type Change, type Made } from '../carriers/index.ts';
 import { DEG, combine, cross, mad } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { carrierObstacle, makeLeaf, type CarrierObstacle } from '../solvers/leaf/index.ts';
 import { defaultRequest, makeBud, petalsAtRest, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { answered } from './answers.ts';
 import { stretch } from '../fields/index.ts';
-import { reliefsOf, withoutRelief } from './effects.ts';
+import { displacesOf, movesOf, reliefsOf, withoutRelief } from './effects.ts';
 import { frameAt, frameOn, heading, Placed, restScaled, type Frame } from './place.ts';
-import { build, fadeIssues, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
+import { build, fadeIssues, inFrame, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
 import { body, leaf, stem } from './presets.ts';
 import { veinField } from './relief.ts';
-import { layerOfEffects } from './surface.ts';
+import { changeOf, changesInWhole, layerOfEffects, type Kept } from './surface.ts';
 import { GENERAL, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 
 /** What one named part of the recipe comes to. */
@@ -54,7 +54,7 @@ export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRe
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
   const { colour: _, effects, networks, ...f } = p.f, packed = !plainTypes.includes(p.type), under = p.type === 'resting-leaf' ? raisedMost(on) : 0;
-  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...(packed && reliefsOf(effects).some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under]);
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under]);
   return shapes.get(key, () => makeShape(p, parent, recipe, under));
 }
 
@@ -68,9 +68,9 @@ const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e)
 function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number): ShapeResult {
   const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);
   const plain = (filling: Filling): ShapeResult => {
-    const made = build(filling);
+    const kept = keptOf(p, filling), made = changed(p, build(filling), kept, frame, recipe.seed);
     return made.status === 'ok'
-      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, hidden: filling.hidden, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!) }) }, issues: [] }
+      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, hidden: filling.hidden, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
   };
   switch (p.type) {
@@ -82,6 +82,25 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
     case 'leaf': return plain(leaf(p, frame, recipe));
     case 'resting-leaf': return restingLeaf(p, frame, parent!, under);
     case 'flower': return flower(p, frame, recipe);
+  }
+}
+
+/** What of a part stays where it is when its surface is moved: around the place it grows from, and a far end that is fixed. */
+function keptOf(p: Filled, { shape: { type, spec }, hidden, root }: Filling): Kept {
+  const length = type === 'solid' ? undefined : type === 'sheet' ? spec.length : spec.line?.length ?? spec.ends?.length, share = Math.min(0.2, root / (length ?? 10 * root));
+  return { hidden, start: p.on ? Math.min(0.5, hidden + share) : 0, end: p.f.to ? share : 0 };
+}
+
+/** The shape with what its effects do to it as a whole. */
+function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number): Made {
+  const displaces = displacesOf(p.f.effects), moves = movesOf(p.f.effects);
+  if (made.status !== 'ok' || !(displaces.length || moves.length)) return made;
+  try {
+    const change = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned: (v) => (p.on ? inFrame(frame, v) : v) });
+    return (made.carrier as Carrier & { changedBy(change: Change): Made }).changedBy(change);
+  } catch (error) {
+    if (!(error instanceof IssueError)) throw error;
+    return { status: 'invalid-input', issues: [error.issue] };
   }
 }
 
