@@ -127,5 +127,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P90 | Pockets | The rounding of the floor keeps its radius where the outline is narrowest and is wider along the long way of an oval one | Use `rounded` for a slot with an even floor |
 | P91 | Pockets | A very shallow pocket has a very tight rim, and that takes many small triangles and up to half a minute | Make it deeper, or lower `floor` |
 | P92 | Pockets | How much is left is looked at behind the floor and beside its rounding, not beside the straight wall. What comes too near there is left to the checker | Move it further in |
+| P93 | Squash | The outline of a pressed solid has to stay inside both sheets, also where it only swells beside the flat place | Make the sheets wider |
+| P94 | Squash | The solid swells by the same share on every side and never slides or tilts. A sheet may have no relief or hole anywhere, also away from the solid | Issue 35 |
+| P95 | Squash | A copy of a row cannot be pressed, as rows grow on something | Copy the solid by hand |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

@@ -10,6 +10,8 @@ import { frameAt, frameOf, type Frame } from './place.ts';
 import { build, hollowed, inFrame, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
 import { hole } from './hole.ts';
 import type { Pocket } from './pocket.ts';
+import type { SweepCarrier } from '../carriers/sweep.ts';
+import { press } from '../solvers/press/index.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { body, flower, leaf, stem } from './presets.ts';
 import { comingIn, roomFor, strip } from './strip.ts';
@@ -59,14 +61,23 @@ const LEAF_HINTS: Record<string, string> = {
 
 /** Shapes by all they are made from. The same part on the same parent is the same object, so what was worked out from it still holds. */
 const shapes = new Shelf<ShapeResult>(400);
-export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0): ShapeResult {
+export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0, /** The two sheets that press it. */ by: readonly Carrier[] = []): ShapeResult {
   if (on?.type === 'hole') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot stand on '${on.name}', which is a hole.`, parts: [p.name, on.name], hint: 'Let it grow on the part the hole goes through.' }] };
   if (p.type === 'strip' && on?.type === 'strip') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot rest on '${on.name}': a strip lies on any kind of part but another strip.`, parts: [p.name, on.name], hint: 'Rest it on the part below, or use a general sheet.' }] };
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
   const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
-  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled()]);
-  return shapes.get(key, () => makeShape(p, parent, recipe, under, hidden));
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled(), ...by.map(numberOf)]);
+  return shapes.get(key, () => (by.length ? between(p, shapeOf(unpressed(p), parent, recipe), by[0], by[1]) : makeShape(p, parent, recipe, under, hidden)));
+}
+
+const unpressed = (p: Filled): Filled => { const { press: _, ...f } = p.f; return { ...p, f }; };
+/** A shape pressed between two sheets. The same shape at rest serves for every place they stand at. */
+function between(p: Filled, plain: ShapeResult, plate: Carrier, base: Carrier): ShapeResult {
+  if (!plain.shape) return plain;
+  const got = press(plain.shape.main as SweepCarrier, plate, base);
+  if (Array.isArray(got)) return { issues: got };
+  return { shape: { ...plain.shape, main: got.carrier, notes: [...(plain.shape.notes ?? []), ...got.notes], contacts: [plate, base].map((c) => ({ a: c.part, b: p.name })) }, issues: [] };
 }
 
 /** How far around its start a part that rests is looked at, in rough radii of it there. */

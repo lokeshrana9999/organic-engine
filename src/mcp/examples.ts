@@ -96,6 +96,16 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 40000 },
     ],
   },
+  pressed: {
+    tool: 'apply_edit', note: 'Contact: a soft solid pressed between two flat sheets by a quarter of its height. It lies flat against both and swells at the sides.',
+    ops: [
+      { op: 'add', part: 'table', spec: { type: 'sheet', base: { position: [-70, 0, 0], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 140, width: [[0.05, 110], [0.95, 110]], thickness: 4 } },
+      { op: 'add', part: 'plate', spec: { type: 'sheet', base: { position: [-70, 0, 34], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 140, width: [[0.05, 110], [0.95, 110]], thickness: 4 } },
+      { op: 'add', part: 'pad', spec: { type: 'solid', base: { position: [-35, 0, 17], direction: [1, 0, 0] }, length: 70, seam: [0, 1, 0], sections: [{ at: 0.3, width: 55, height: 40 }, { at: 0.7, width: 55, height: 40 }], press: { plate: 'plate', base: 'table' }, colour: '#c96f4a' } },
+      { op: 'set', path: 'detail.vertices', value: 30000 },
+    ],
+    more: ["A clip presses it and lets go: drive 'parts.plate.base.position.2' from 45 to 34 and back."],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [
