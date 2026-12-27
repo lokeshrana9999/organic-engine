@@ -137,6 +137,8 @@ test('one side cups by its amount, the other stays flat, and the middle line sta
   // The same amount on each side in turn makes both sides alike, and it adds to a cup of both.
   const both = make({ width: [[0.2, 20], [0.8, 20]], effects: [{ name: 'l', do: 'cup', amount: 40, where: { side: 'left' } }, { name: 'r', do: 'cup', amount: 40, where: { side: 'right' } }, { name: 'dish', do: 'cup', amount: 20 }] });
   for (const u of [0, 1]) near(angle(both.evaluate('front', 0.5, 0.5).normal, both.evaluate('front', u, 0.5).normal) / DEG, 60, 1e-6);
+  // A cup of both sides goes by the widest place, so a narrow side has room left for one of its own.
+  make({ thickness: 0.1, width: { left: [[0.5, 20]], right: [[0.5, 5]] }, effects: [{ name: 'dish', do: 'cup', amount: 100 }, { name: 'rise', do: 'cup', amount: 80, where: { side: 'right' } }] });
   judged(GENERAL['one side turned up'](), 0.8);
 });
 
@@ -152,12 +154,14 @@ test('a smooth outline runs evenly from width to width, also close to an end', (
   // Even widths make even sides.
   const strap = make({ outline: 'smooth', width: [[0.03, 14], [0.97, 14]] });
   for (let t = 0.03; t <= 0.97; t += 0.01) near(half(strap, t), 7, 1e-9);
+  // Also when they are only given very close to both ends.
+  near(half(make({ outline: 'smooth', length: 80, width: [[0.01, 10], [0.99, 10]] }), 0.5), 5, 1e-9);
   // A neck stays a neck, where the older curve has no outline at all.
   const step = { width: [[0.1, 8], [0.4, 8], [0.5, 30], [0.95, 30]] as [number, number][] };
   assert.equal(makeSheet({ part: 'x', length: 60, thickness: 0.4, base: BASE, ...step }).issues[0].code, 'outline-pinch');
   const neck = make({ outline: 'smooth', ...step });
   for (let t = 0.1; t <= 0.95; t += 0.01) { const y = half(neck, t); assert.ok(t <= 0.4 ? y > 3.5 && y < 4.5 : t >= 0.5 ? y > 13.4 && y < 16.6 : y > 3.5 && y < 16.6, `${t}: ${y}`); }
-  judged(GENERAL['fan as wide as it gets close to its end'](), 0.8);
+  judged(GENERAL['fan that is widest close to its end'](), 0.8);
 });
 
 test('a smooth outline is as round at its ends as asked, and its curvature has no jump at a station', () => {
@@ -169,6 +173,20 @@ test('a smooth outline is as round at its ends as asked, and its curvature has n
     const [p, q] = [-1e-7, 1e-7].map((d) => c.rest!.at('rim', Math.acos(1 - 2 * (t + d)) / (2 * Math.PI), 0.5).across);
     for (const k of [0, 1, 3]) near(p[k], q[k], 2e-3, `order ${k} at ${t}`);
   }
+});
+
+test('rows of a smooth outline are set back as far as asked, and moderate slants near an end fold nothing', () => {
+  const at = (c: Carrier, t: number, u = Math.acos(1 - 2 * t) / (2 * Math.PI)): number => 60 * (t - c.rest!.at('rim', u, 0.5).along[0]);
+  for (const [width, slant] of [[[[0.2, 20], [0.5, 30], [0.8, 20]], [[0.2, 0], [0.5, 0], [0.8, 5]]], [[[0.1, 20], [0.5, 34], [0.9, 20]], [[0.1, 5], [0.5, 0], [0.9, 5]]], [[[0.2, 20], [0.8, 20]], [[0.1, -4], [0.3, 0], [0.9, 3]]]] as [number, number][][][]) {
+    const c = make({ outline: 'smooth', width, slant, baseRadius: 5, tipRadius: 4 });
+    for (const [t, by] of slant) near(at(c, t), by, 1e-9, `at ${t}`);
+    const round = (u: number): number => { const [p, q] = [0, 1e-3].map((x) => c.rest!.at('rim', u + x, 0.5)); return q.across[0] ** 2 / 2 / (Math.abs(q.along[0] - p.along[0]) * 60); };
+    near(round(0), 5, 0.02, 'base');
+    near(round(0.5), 4, 0.02, 'tip');
+  }
+  // Rows set back alike along even sides stay alike.
+  const swept = make({ outline: 'smooth', width: [[0.1, 20], [0.9, 20]], slant: [[0.1, 4], [0.9, 4]] });
+  for (let t = 0.1; t < 0.9; t += 0.05) near(at(swept, t), 4, 1e-9);
 });
 
 test('a refusal names the part and the effect that adds most', () => {
@@ -189,7 +207,7 @@ test('a refusal names the part and the effect that adds most', () => {
   // One that works against the others is not to blame, however large it is.
   refused('out-of-range', 'more', { effects: [{ name: 'back', do: 'cup', amount: -140 }, { name: 'more', do: 'cup', amount: 135 }, { name: 'other', do: 'cup', amount: 130 }, { name: 'some', do: 'cup', amount: 60 }] });
   refused('bad-region', 'knee', { effects: [{ name: 'knee', do: 'bend', amount: 20, where: { along: [0.4, 0.5], soft: 0.2 } }] });
-  refused('bad-region', 'half', { effects: [{ name: 'half', do: 'bend', amount: 20, where: { side: 'left' } }] });
+  for (const way of ['bend', 'sway', 'twist'] as const) refused('bad-region', 'half', { effects: [{ name: 'half', do: way, amount: 20, where: { side: 'left' } }] });
   // What both sides cup by counts on the side that has a cup of its own.
   refused('out-of-range', 'rise', { effects: [{ name: 'dish', do: 'cup', amount: 70 }, { name: 'rise', do: 'cup', amount: 90, where: { side: 'left' } }] });
   refused('bad-profile', 'none', { effects: [{ name: 'none', do: 'bend', amount: 20, profile: [[0, 0], [1, 0]] }] });

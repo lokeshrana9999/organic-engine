@@ -472,7 +472,7 @@ class SheetCarrier implements Carrier {
     if (!crossed && least >= LEAST_AREA) return undefined;
     return {
       code: 'outline-crosses', parts: [this.part], observed: least, limit: LEAST_AREA, unit: 'ratio',
-      message: `The outline of '${this.part}' runs over itself: rows of it cross near ${at.toFixed(2)} of its length.`,
+      message: `The slant of '${this.part}' folds it: rows of it cross near ${at.toFixed(2)} of its length.`,
       hint: 'Make neighbouring values of slant less different there, or slant it less.',
     };
   }
@@ -654,20 +654,41 @@ export function makeSheet(spec: SheetSpec): Made {
   const over = slant?.map(({ x, y }) => y.map((v, i) => v / (4 * x[i] * (1 - x[i]))));
   // Both sides end alike, or the outline would have a corner in its curvature there. The narrower one decides, so it need not swing.
   const nearest = (i: number, of: readonly (readonly number[])[]): number => { const last = of.map((v) => v[i ? v.length - 1 : 0]); return last.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); };
-  const back = over ? [nearest(0, over), nearest(1, over)] : [0, 0];
-  const ends = [baseRadius, tipRadius].map((r, i) => {
-    if (r === undefined) return nearest(i, inner);
+  const back = over ? [nearest(0, over), nearest(1, over)] : [0, 0], places = [baseRadius, tipRadius];
+  const ends = places.map((r, i) => {
+    if (r === undefined || (even && slant)) return nearest(i, inner);
     // Rows set back at an end make the outline flatter there, and in the end hollow.
     const deep = i ? L + 4 * back[1] : L - 4 * back[0];
     if (!(deep > 0.01 * L)) read.refuse('hollow-end', `The slant of '${read.part}' makes its outline hollow at its ${i ? 'tip' : 'base'}, so ${i ? 'tipRadius' : 'baseRadius'} cannot be met.`, { hint: `Leave out ${i ? 'tipRadius' : 'baseRadius'}, or slant the rows near that end less.` });
     return Math.sqrt((r * (over ? deep : L)) / 2);
   });
   if (read.issues.length) return read.failed('infeasible');
+  const spanOf = (i: number, [a, b]: readonly number[]): Fn => {
+    const { x, y } = halves[i] ?? halves[0], values = inner[i] ?? inner[0];
+    // One width alone makes an oval, and there is nothing to swing.
+    return even && x.length > 1 ? smoothSpan(x, y.map((full) => full / 2), [a, b]) : smooth([0, ...x, 1], [a, ...values, b]);
+  };
+  /** For smooth rows: how far they are set back at both ends, over the square of the width there. Alike on both sides, for the same reason. */
+  const rates = [0, 0];
+  if (even && slant) {
+    // The width at the outer slant changes with the roundness of an end if it lies past the outer width. A few rounds settle it.
+    for (let round = 0; round < 40; round++) {
+      const was = [...ends];
+      for (const i of [0, 1]) {
+        const [l, r] = slant.map(({ x, y }, side) => { const k = i ? x.length - 1 : 0, h = spanOf(side, was)(x[k])[0]; return y[k] / (h * h * 4 * x[k] * (1 - x[k])); });
+        rates[i] = l * r <= 0 ? 0 : Math.abs(l) < Math.abs(r) ? l : r;
+        const radius = places[i], deep = radius === undefined ? 1 : 1 + (i ? -2 : 2) * rates[i] * radius;
+        if (radius === undefined) continue;
+        if (!(deep > 0.01)) { read.refuse('hollow-end', `The slant of '${read.part}' makes its outline hollow at its ${i ? 'tip' : 'base'}, so ${i ? 'tipRadius' : 'baseRadius'} cannot be met.`, { hint: `Leave out ${i ? 'tipRadius' : 'baseRadius'}, or slant the rows near that end less.` }); return read.failed('infeasible'); }
+        ends[i] = Math.sqrt((radius * L) / (2 * deep));
+      }
+      if (ends.every((e, i) => Math.abs(e - was[i]) <= 1e-14 * e)) break;
+    }
+  }
   const spans: Fn[] = [], widths: number[] = [];
   for (const [i, { x }] of halves.entries()) {
-    // One width alone makes an oval, and there is nothing to swing.
-    const values = [ends[0], ...inner[i], ends[1]], span = even && x.length > 1 ? smoothSpan(x, halves[i].y.map((full) => full / 2), [ends[0], ends[1]]) : smooth([0, ...x, 1], values);
-    const least = 0.25 * Math.min(...values);
+    // A smooth outline keeps to the widths it is between.
+    const values = [ends[0], ...inner[i], ends[1]], span = spanOf(i, ends), least = even && x.length > 1 ? 0 : 0.25 * Math.min(...values);
     let widest = 0;
     for (const t of [...between([0, 1], 512), ...between([0, ...x, 1], 64)]) {
       const h = span(t)[0];
@@ -683,7 +704,7 @@ export function makeSheet(spec: SheetSpec): Made {
   }
   if (!uneven) { spans.push(spans[0]); widths.push(widths[0]); }
   const widest = Math.max(...widths);
-  const slants = slant?.map(({ x, y }, side) => even && x.length > 1 ? smoothSlant(x, y, [back[0], back[1]]) : smooth([0, ...x, 1], [back[0], ...over![side], back[1]]));
+  const slants = slant?.map(({ x, y }, side) => even ? smoothSlant(x, y, spans[side], [rates[0], rates[1]]) : smooth([0, ...x, 1], [back[0], ...over![side], back[1]]));
 
   const T = unit(direction), N = unit(reject(facing, T)), B = cross(N, T);
   const turnings = attempt(read, (): SheetShape['turnings'] => ({
@@ -692,11 +713,16 @@ export function makeSheet(spec: SheetSpec): Made {
     curl: [turningOf(read.part, 'curl', { x: [0], y: [left] }, effects, 'left'), turningOf(read.part, 'curl', { x: [0], y: [right] }, effects, 'right')],
   }));
   if (!turnings) return read.failed();
-  // At the edge a side turns by the cup of both and by its own.
   const lifted = turnings.lift.some((c) => c.parts.length > 0);
-  for (const { at, stations, parts } of lifted ? turnings.lift : [{ at: undefined, stations: [], parts: [] }]) if (!read.issues.length) checkSum(read, 'cup', !at ? turnings.cup : {
-    own: turnings.cup.own, parts: [...turnings.cup.parts, ...parts], stations: [...turnings.cup.stations, ...stations], at: (t) => { const a = turnings.cup.at(t), b = at(t); return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; },
-  }, CUP_LIMIT);
+  if (!lifted) checkSum(read, 'cup', turnings.cup, CUP_LIMIT);
+  // A cup of both sides goes by the widest place of the sheet, so the edge of a narrower side has only a share of it.
+  else for (const [i, { at, stations, parts }] of turnings.lift.entries()) if (!read.issues.length) {
+    const share = widths[i] / widest, part = (fn: Fn): Fn => (t) => { const [y, y1, y2] = fn(t); return [share * y, share * y1, share * y2]; }, both = part(turnings.cup.at);
+    checkSum(read, 'cup', {
+      own: part(turnings.cup.own), parts: [...turnings.cup.parts.map((p) => ({ ...p, at: part(p.at) })), ...parts], stations: [...turnings.cup.stations, ...stations],
+      at: (t) => { const a = both(t), b = at(t); return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; },
+    }, CUP_LIMIT);
+  }
   for (const side of turnings.curl) if (!read.issues.length) checkSum(read, 'curl', side, CURL_LIMIT);
   if (read.issues.length) return read.failed('infeasible');
   const own = (fn: Fn): Fn => (slants ? runOn(fn) : fn);

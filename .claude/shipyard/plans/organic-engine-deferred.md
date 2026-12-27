@@ -63,5 +63,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P27 | Presets | A very small leaf on a very thick parent could come to numbers past the ranges of a `sheet` when it is written as one. None was found in 76 tries | Shorten the hidden start, or widen the ranges |
 | P28 | Sheets | With `outline: loose`, which presets and sheets saved without the field have, widths that stay large close to an end make the outline swing. New sheets get `smooth`, which does not | Set `outline` to `smooth` on an older sheet; that changes its mesh |
 | P29 | Sheets | A smooth outline drawn through a few points of an oval has slightly flat stretches between them | One width alone makes an exact oval |
+| P30 | Sheets | Removing an older sheet and adding back what `inspect` shows of it gives it the smooth outline, as nothing in it says `loose` | Write `outline: 'loose'` when adding it |
+| P31 | Sheets | Rows set back at a station further out than the last width, where the outline already rounds off, are refused more often with a smooth outline than with a loose one | Give width and slant at the same places |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
