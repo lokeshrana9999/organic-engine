@@ -127,6 +127,7 @@ test('what cannot be built is refused by part, field and effect', () => {
   assert.match(tube({ points: [[0, 0, 0], [0, 0, 40]], to: { position: [40, 0, 40], direction: [1, 0, 0] } }).message, /points and to/);
   assert.equal(tube({ keep: 'area' }).code, 'wrong-section');
   const [solid] = planRecipe(recipe({ hull: { type: 'solid', length: 60, sections: [{ at: 0.5, width: 20, height: 20 }], effects: { fold: { do: 'bend', amount: 200, where: { along: [0.4, 0.6] } } } } })).issues;
+  assert.match(tube({ seam: [0, 0, 1] }).message, /^seam runs/);
   assert.match(solid.message, /'hull'.*'fold'/);
   assert.match(issues({ effects: { knee: { do: 'bent', amount: 1 } } })[0].message, /parts\.panel\.effects\.knee\.do/);
   assert.match(issues({ width: [[0, 4], [0.5, 9]] })[0].message, /parts\.panel\.width/);

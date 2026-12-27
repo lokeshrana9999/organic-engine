@@ -7,7 +7,7 @@ import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
 import { defaultRequest, makeBud, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { answered } from './answers.ts';
 import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
-import { build, sheet, solid, tube, written, type Filling } from './general.ts';
+import { build, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
 import { body, leaf, stem } from './presets.ts';
 import { veinField } from './relief.ts';
 import { GENERAL, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
@@ -32,8 +32,8 @@ export interface Shape {
   touch?: FineZone;
   /** Rough radius of the part where it leaves its parent, mm. */
   root: number;
-  /** A preset written as the general part it comes to. Absent for what is no preset of one. */
-  general?(): PartSpec | undefined;
+  /** A preset written as the general part it comes to. Absent for what is no preset of one. The part is passed in, as shapes are kept without its colour, relief and blend. */
+  general?(now: Filled): PartSpec;
 }
 export type ShapeResult = { shape: Shape; issues: Issue[] } | { shape?: undefined; issues: Issue[] };
 
@@ -56,8 +56,8 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe)
   const plain = (filling: Filling): ShapeResult => {
     const made = build(filling);
     return made.status === 'ok'
-      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, frame, root: Math.min(filling.root, frame.girth), general: () => (GENERAL.includes(p.type) ? undefined : written(p, frame, filling)) }, issues: [] }
-      : { issues: made.issues.map((i) => ({ ...i, hint: (p.type === 'leaf' && LEAF_HINTS[i.code]) || i.hint })) };
+      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling) }) }, issues: [] }
+      : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
   };
   switch (p.type) {
     case 'sheet': return plain(sheet(p, frame));

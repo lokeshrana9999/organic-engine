@@ -16,7 +16,7 @@ export function effectsField(ways: readonly Turn[]): Field {
     along: { is: 'list', optional: true, least: 2, most: 2, help: 'Stretch of the length, [from, to] in shares of the middle line. Left out: all of it.', of: { is: 'number', help: 'Place.', min: 0, max: 1 } },
     ...(across ? { side: { is: 'choice', values: ['both', 'left', 'right'], fallback: 'both', help: 'For a curl: the edge it is on.' } as Field } : {}),
     soft: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: `Share of the length over which it fades in and out at the ends of its stretch. The ends of the part itself don't fade. Left out: ${SOFT}, or what fits.` },
-    softEnd: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: 'The same for the far end alone, which otherwise fades like the near one. Only together with `soft`.' },
+    softEnd: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: 'The same for the far end alone, which otherwise fades like the near one. Give `soft` as well.' },
   };
   return {
     is: 'named', most: 24, help: 'What changes the shape in a place. Name each as you like. Those of one kind add up.', of: {

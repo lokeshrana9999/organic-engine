@@ -5,7 +5,7 @@ const START = {
   what: 'You build a plant or creature from named parts. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
   steps: [
     '1. open_project with an output folder (a full path outside the engine; ask the person where if they have not said) and a name for the asset. Keep the returned `asset` path and `head`.',
-    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'leaf' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape. The others are presets of them.",
+    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'leaf' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape. stem, leaf and body are presets of them.",
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid plant can still look wrong.',
@@ -31,10 +31,10 @@ const EFFECTS = {
   what: 'Effects change a sheet, tube or solid, or a stem, leaf or body, in a place. They sit in `effects` under names of your own, such as effects: { tip: { do: \'bend\', amount: 70, where: { along: [0.7, 1] } } }.',
   kinds: {
     bend: 'towards the front, along the length', sway: 'to the left side, along the length', twist: 'about the middle line; the front turns with it',
-    cup: 'sheets only: both sides up from the middle line', curl: 'sheets only: gathered at the edges, on one side with where.side',
+    cup: 'sheets and leaves only: both sides up from the middle line', curl: 'sheets and leaves only: gathered at the edges, on one side with where.side',
   },
   amount: 'Degrees. For bend, sway and twist the whole turn over the stretch; for cup and curl the turn where it is at full strength.',
-  where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. A bend in a short stretch is a joint; at the end of a sheet it curls the tip.",
+  where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. On a parent, places count from its surface. A bend in a short stretch is a joint; at the end of a sheet it curls the tip.",
   adding: 'Effects of one kind add up, whatever order they are written in. Limits go by the sum, and a refusal names the effect that adds most.',
   driving: "Sliders and clips can move 'parts.a.effects.tip.amount'.",
   presets: 'inspect with expand: true gives a stem, leaf or body as the general part it stands for. That is a snapshot: it no longer follows its parent\'s size, `look` or the seed.',

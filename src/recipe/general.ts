@@ -58,11 +58,13 @@ export function shown(length: number, under: number) {
     /** What holds at a place holds from the start on. */
     level: (r: number | Stations): number | Stations => (isList(r) ? [[0, r[0][1]], ...rows(r)] : r),
     effects: (list: readonly Effect[]): readonly Effect[] => list.map((e) => {
-      const [a, b] = e.where?.along ?? [0, 1], asked = e.where?.soft as number | undefined, across = e.do === 'cup' || e.do === 'curl';
+      const [a, b] = e.where?.along ?? [0, 1], asked = e.where?.soft, across = e.do === 'cup' || e.do === 'curl';
+      const [near, far] = Array.isArray(asked) ? asked as readonly [number, number] : [asked as number | undefined, asked as number | undefined];
       // What holds at a place holds from the start on. A turn along the length sets in where the part comes out, over a short stretch
       // of its own, so that a soft edge has the room it would have on a part that stands alone.
-      const start = a > 0 || across ? undefined : Math.min(SOFT, b / 2) * share, end = asked ?? Math.min(SOFT, b);
-      const where = { ...e.where, along: [a === 0 && across ? 0 : at(a), at(b)], ...(start !== undefined ? { soft: b < 1 ? [start, end * share] as const : start } : asked === undefined ? {} : { soft: asked * share }) };
+      const start = a > 0 || across ? undefined : Math.min(SOFT, b / 2) * share, end = far ?? Math.min(SOFT, b);
+      const soft = start !== undefined ? (b < 1 ? [start, end * share] as const : start) : near === undefined ? undefined : near === far ? near * share : [near * share, far! * share] as const;
+      const { soft: _, ...rest } = e.where ?? {}, where = { ...rest, along: [a === 0 && across ? 0 : at(a), at(b)], ...(soft === undefined ? {} : { soft }) };
       return { ...e, where, ...(e.profile ? { profile: [[0, e.profile[0][1]], ...rows(e.profile)] as Stations } : {}) };
     }),
   };
@@ -71,8 +73,13 @@ export function shown(length: number, under: number) {
 /** Refuses the fades that have no room on the part an agent wrote, in the shares it was written in. */
 export function fadeIssues(name: string, effects: readonly Effect[]): Issue[] {
   return effects.flatMap(({ name: effect, where }) => {
-    const [a, b] = where?.along ?? [0, 1], ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends), soft = Array.isArray(where?.soft) ? Math.max(a > 0 ? where.soft[0] : 0, b < 1 ? where.soft[1] : 0) : where?.soft as number | undefined;
-    return a < b && ends && soft !== undefined && soft > room * (1 + 1e-12) && !Array.isArray(where?.soft) ? [{ code: 'bad-region', parts: [name], observed: soft, limit: room, unit: 'ratio' as const, message: `Effect '${effect}': its soft edge is wider than its stretch has room for: ${soft} of the length, and at most ${+room.toFixed(4)} fits.`, hint: 'Make the soft edge narrower or the stretch longer.' }] : [];
+    const [a, b] = where?.along ?? [0, 1], asked = where?.soft, first = a > 0, last = b < 1;
+    const [near, far] = Array.isArray(asked) ? asked as readonly [number, number] : [asked as number | undefined, asked as number | undefined];
+    if (!(a < b) || near === undefined || far === undefined || !(first || last)) return [];
+    const taken = (first ? near : 0) + (last ? far : 0);
+    if (taken <= (b - a) * (1 + 1e-12)) return [];
+    const both = first && last, limit = both && near === far ? (b - a) / 2 : b - a, observed = both && near === far ? near : taken;
+    return [{ code: 'bad-region', parts: [name], observed, limit, unit: 'ratio' as const, message: `Effect '${effect}': its soft ${both && near !== far ? 'edges are' : 'edge is'} wider than its stretch has room for: ${+observed.toFixed(4)} of the length, and at most ${+limit.toFixed(4)} fits.`, hint: 'Make the soft edge narrower or the stretch longer.' }];
   });
 }
 
@@ -80,6 +87,11 @@ export function build({ shape, wrong }: Filling): Made {
   if (wrong.length) return { status: 'invalid-input', issues: wrong };
   return shape.type === 'sheet' ? makeSheet(shape.spec) : shape.type === 'tube' ? makeTube(shape.spec) : makeBulk(shape.spec);
 }
+/** Refusals in the words of a recipe: the shapes themselves call the way place 0 faces `up`, and the line of a solid its spine. */
+export const inOwnWords = (type: string, issues: readonly Issue[]): Issue[] => issues.map((i) => {
+  const own = type === 'tube' || type === 'solid' ? i.message.replace(/^up /, 'seam ') : i.message;
+  return { ...i, message: own.replace(/\bspine\[(\d+)\]/g, 'points[$1]') };
+});
 
 /** The way a bend above 0 goes for a line that sets off in a direction: towards the way the parent grows, or, straight on along it, away from `out`. */
 export function uphill(f: Frame, ahead: Vec3): Vec3 {
@@ -148,7 +160,7 @@ export function solid(p: Filled, frame: Frame): Filling {
 /** `up`: the way the width of its sections runs, in the axes of the world. */
 export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling {
   const { name, on, base, f } = p, length = f.length ?? LENGTH, effects = effectsOf(f.effects), { width, height, at } = f.sections[0] ?? { at: 0.5, width: 1, height: 1 };
-  let spine: Vec3[], front: Vec3;
+  let spine: Vec3[], front: Vec3, hidden = 0;
   if (f.points) {
     // The points of a preset go from the place it stands at; those of a general part are in the axes of the world.
     spine = f.points.map((q: Vec3) => (on || p.type !== 'solid' ? mad(frame.origin, inFrame(frame, q), 1) : q));
@@ -156,6 +168,7 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
   } else {
     const { position, direction, facing } = setting(p, frame), own = base && p.type === 'solid', { ahead } = heading(frame, on ? f.angle : 0);
     front = facing;
+    // Sections are placed from the start, but effects like those of any part: from where it comes out.
     if (own) { const way = unit(direction); spine = [0, 0.5, 1].map((t) => mad(position, way, t * length)); }
     else {
       const under = on && frame.depth ? rootOf(frame, f.angle).under : 0;
@@ -163,13 +176,14 @@ export function solidOf(p: Filled, frame: Frame, up: Vec3 | undefined): Filling 
       const slim = frame.girth / (Math.min(width, height) / 2), tip = on && !frame.depth;
       const back = tip ? at * length * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, slim) ** 2))) + frame.girth : 0;
       // It sets off the way the parent grows and turns from there, so its rounded end sits square on the tip.
+      hidden = under || back;
       const place = (d: number): Vec3 => (d < back ? mad(frame.origin, frame.along, d - back) : mad(frame.origin, ahead, d - back));
       spine = [place(0), ...(tip && back < 0.3 * length ? [place(0.5 * (length + back))] : [place((length + under) / 2)]), place(length + under)];
     }
   }
   return {
     wrong: fadeIssues(name, effects), bare: 0, root: Math.min(width, height) / 2,
-    shape: { type: 'solid', spec: { part: name, spine, sections: f.sections, ...(effects.length ? { effects, facing: front } : {}), ...(up ? { up } : {}) } },
+    shape: { type: 'solid', spec: { part: name, spine, sections: f.sections, ...(effects.length ? { effects: hidden ? shown(length + (on && frame.depth ? 0 : -hidden), hidden).effects(effects) : effects, facing: front } : {}), ...(up ? { up } : {}) } },
   };
 }
 

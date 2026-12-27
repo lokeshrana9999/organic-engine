@@ -102,7 +102,8 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     if (unknown.length) throw new StoreError('unknown-part', `No part ${unknown.join(', ')}. Parts: ${Object.keys(specs).join(', ')}.`);
     const names = parts ?? Object.keys(specs), long = JSON.stringify([specs, numbers]).length > 9000 && !parts;
     if (expand && !parts?.length) throw new StoreError('no-parts', 'Name the parts to expand in `parts`.');
-    const general = expand ? expandParts(r.recipe, names).ok : undefined;
+    const { ok: general, issues: unmade } = expand ? expandParts(r.recipe, names) : { ok: undefined, issues: [] };
+    if (unmade.length) return say({ error: 'cannot-expand', message: 'This revision has parts that cannot be built.', issues: unmade }, undefined, true);
     return say({
       asset: name, branch, head, lastValid, revision: r.id, step: r.step, validity: p.verdict(r.id), failing: failing(p.report(r.id)?.report as never, 2), settings, whole,
       parts: long ? names.map((n) => `${n}: ${specs[n].type}${specs[n].on ? ` on ${(specs[n].on as { part: string }).part}` : ''}`) : Object.fromEntries(names.map((n) => [n, { spec: specs[n], ...(general ? { general: general[n] } : {}), numbers: numbers[n] }])),

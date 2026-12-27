@@ -53,6 +53,34 @@ test('an effect on a preset does there what it does on a general part, and the r
   assert.ok(Math.abs(Math.acos(p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) * 180 / Math.PI - 80) < 0.1);
 });
 
+test('colour, relief and blend are those of the recipe asked about, also when its shape is known already', () => {
+  const post = { type: 'stem', length: 80, radius: 4 }, twig = { type: 'stem', on: { part: 'post', at: 0.5 }, length: 30, colour: '#112233' }, of = (t: Record<string, unknown>) => expandParts(recipe({ post, twig: t }), ['twig']).ok!.twig as any;
+  assert.equal(of(twig).colour, '#112233');
+  const relief = [{ pattern: 'ribs', height: 0.2, count: 6 }], late = of({ ...twig, on: { ...twig.on, blend: 0.4 }, colour: '#ff0000', relief });
+  assert.deepEqual([late.colour, late.on.blend, late.relief], ['#ff0000', 0.4, relief]);
+});
+
+test('each end of a stretch may fade over a length of its own, on every part and on a parent', () => {
+  const post = { type: 'stem', length: 100, radius: 6 }, k = (softEnd: number, along = [0.3, 0.7]) => ({ effects: { k: { do: 'bend', amount: 30, where: { along, soft: 0.1, softEnd } } } }), on = { part: 'post', at: 0.5 };
+  const parts = { a: { type: 'stem', on }, b: { type: 'leaf', on }, c: { type: 'tube', on, radius: 2 }, d: { type: 'sheet', on, width: [[0.5, 12]] }, e: { type: 'body', on, sections: [{ at: 0.5, width: 8, height: 8 }] } };
+  for (const [name, part] of Object.entries(parts)) {
+    plan(recipe({ post, [name]: { ...part, ...k(0.2) } }));
+    plan(recipe({ post, [name]: { ...part, ...k(0.2, [0, 0.6]) } }));
+    assert.match(planRecipe(recipe({ post, [name]: { ...part, ...k(0.35) } })).issues[0].message, /'k'.*0\.45 of the length, and at most 0\.4 fits/);
+  }
+  assert.match(planRecipe(recipe({ a: { type: 'tube', effects: { k: { do: 'bend', amount: 3, where: { along: [0.3, 0.7], softEnd: 0.1 } } } } })).issues[0].message, /softEnd/);
+});
+
+test('an effect counts from the surface on every part that grows on another', () => {
+  const post = { type: 'stem', length: 120, radius: 15, wander: 0 }, on = { part: 'post', at: 0.5 }, effects = { k: { do: 'bend', amount: 60, where: { along: [0, 0.4] } } }, sections = [{ at: 0.5, width: 8, height: 8 }];
+  // A quarter of a millimetre after it comes out it still runs straight out of the parent, along +X.
+  for (const part of [{ type: 'stem', radius: 2, wander: 0 }, { type: 'body', sections }, { type: 'solid', sections }, { type: 'tube', radius: 2 }]) {
+    const c = plan(recipe({ post, a: { ...part, on, angle: 90, length: 40, effects } })).carriers.get('a')!, mid = (v: number) => [0, 0.5].map((u) => c.evaluate('side', u, v).point).reduce((p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2] as const);
+    let v = 0; while (mid(v)[0] < 15.25) v += 0.001;
+    assert.ok(Math.abs(mid(v)[2] - mid(0.01)[2]) < 0.05, `${part.type}: ${mid(v)}`);
+  }
+});
+
 test('what has no general form says so', () => {
   const { ok } = expandParts(recipe({ post: { type: 'tube' }, f: { type: 'flower', on: { part: 'post', at: 1 } } }), ['post', 'f']);
   assert.match(ok!.post as string, /already/);
