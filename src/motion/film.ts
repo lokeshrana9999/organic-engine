@@ -95,7 +95,10 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     frames.set(t, mesh);
     return mesh;
   };
-  const subject = (mesh: Mesh): CheckSubject => ({ mesh, contacts: built.subject.contacts, joins: built.subject.joins });
+  const subject = (mesh: Mesh): CheckSubject => {
+    const { contacts, joins, places, touches } = built.subject;
+    return { mesh, contacts, joins, ...(places ? { places, touches } : {}) };
+  };
 
   // ---- the checker: every frame by itself, then the way from each to the next
   const items: CheckItem[] = [];

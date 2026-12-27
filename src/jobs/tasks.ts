@@ -4,7 +4,7 @@ import { check } from '../check/index.ts';
 import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { AskError, distanceBetween, fingerprint, placeOn, sectionOf, summarise, thicknessOf, type Cut, type Summary } from '../engine/numbers.ts';
 import { makeFilm } from '../motion/film.ts';
-import { buildRecipe, planRecipe, shapeOnly, type Built, type ClipSpec, type From, type Recipe } from '../recipe/index.ts';
+import { buildRecipe, closeTouch, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type From, type Recipe } from '../recipe/index.ts';
 import { recipeHash } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
 import { packFilm, packMesh } from './packet.ts';
@@ -42,6 +42,11 @@ export const TASKS = {
   check({ recipe }: { recipe: Recipe }): CheckReport | Refused {
     const b = built(recipe);
     return refused(b) ? b : check(b.subject);
+  },
+  /** The number at which two places of a part first rest on each other. */
+  close({ recipe, close }: { recipe: Recipe; close: CloseSpec }): { value: number; depth: number; builds: number } | Refused {
+    const got = closeTouch(recipe, close, (r) => buildRecipe(r));
+    return got.ok ?? { issues: got.issues };
   },
   /** Builds and has the checker judge, in one go: for trying many variations at once. */
   trial({ recipe, from }: { recipe: Recipe; from?: From }): CheckReport | Refused {

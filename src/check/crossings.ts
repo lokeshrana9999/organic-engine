@@ -194,8 +194,16 @@ const TEXT: Record<number, [string, string]> = {
   [HIT.near]: ['self-touching', 'triangles are too close to tell apart from touching'],
 };
 
+/** What the check of declared touches (places.ts) says about pairs inside one part. */
+export interface Inside {
+  issues: readonly Issue[];
+  undecided: boolean;
+  covers(s: number, t: number): 'resting' | 'judged' | undefined;
+  missed(s: number, t: number): { place: string; other: string } | undefined;
+}
+
 /**
- * Crossings inside a part always fail. Crossings between parts fail too, unless the penetration check
+ * Crossings inside a part fail, unless they lie in two places that are declared to touch and shown to rest on each other. Crossings between parts fail too, unless the penetration check
  * has shown them to be the facets of a resting contact. Where it could not decide, neither can this.
  * Two triangles with an edge in common that lie on each other are no contact but a surface folded flat, whatever parts
  * they belong to.
@@ -204,10 +212,11 @@ export function selfCrossingItem(
   m: Prepared,
   hits: Hits,
   contacts: { allowed(partA: number, partB: number): boolean; undecided(partA: number, partB: number): boolean },
+  inside: Inside,
 ): CheckItem {
   let waiting: [number, number] | null = null;
   let waitingCount = 0;
-  const groups = new Map<string, { code: string; text: string; count: number; first: [number, number]; witnesses: Set<number> }>();
+  const groups = new Map<string, { code: string; text: string; count: number; first: [number, number]; witnesses: Set<number>; hint?: string }>();
   let crossings = 0, overlaps = 0, touches = 0;
   for (let i = 0; i < hits.data.length; i += 3) {
     const a = hits.data[i], b = hits.data[i + 1], kind = hits.data[i + 2];
@@ -219,13 +228,16 @@ export function selfCrossingItem(
       waitingCount++;
       continue;
     }
+    // What the touch itself was judged by is reported once, by the touch.
+    if (pa === pb && !folded && inside.covers(a, b)) continue;
     if (kind === HIT.cross) crossings++;
     else if (kind === HIT.overlap) overlaps++;
     else touches++;
-    const [code, text] = TEXT[kind];
-    const key = `${code}/${Math.min(pa, pb)}/${Math.max(pa, pb)}`;
+    const missed = pa === pb && !folded ? inside.missed(a, b) : undefined;
+    const [code, text] = missed ? ['outside-place', `triangles meet outside the places '${missed.place}' and '${missed.other}', which alone may touch, and '${missed.place}' is what does not reach them`] : TEXT[kind];
+    const key = `${code}/${missed?.place}/${Math.min(pa, pb)}/${Math.max(pa, pb)}`;
     let g = groups.get(key);
-    if (!g) groups.set(key, (g = { code, text, count: 0, first: [a, b], witnesses: new Set() }));
+    if (!g) groups.set(key, (g = { code, text, count: 0, first: [a, b], witnesses: new Set(), ...(missed ? { hint: `Widen the place '${missed.place}' until every triangle that meets '${missed.other}' lies wholly in it, or keep the surface apart there.` } : {}) }));
     g.count++;
     g.witnesses.add(a).add(b);
   }
@@ -238,9 +250,12 @@ export function selfCrossingItem(
     limit: 0,
     unit: 'count' as const,
     witnesses: capWitnesses(g.witnesses),
+    ...(g.hint ? { hint: g.hint } : {}),
   }));
-  let outcome: CheckItem['outcome'] = issues.length ? 'fail' : 'pass';
-  if (waiting && outcome === 'pass') {
+  const open = (i: Issue): boolean => i.code === 'contact-unresolved';
+  let outcome: CheckItem['outcome'] = issues.length || inside.issues.some((i) => !open(i)) ? 'fail' : inside.undecided ? 'unresolved' : 'pass';
+  issues.push(...inside.issues);
+  if (waiting && outcome !== 'fail') {
     outcome = 'unresolved';
     issues.push({
       code: 'crossing-unresolved', message: 'parts meet, and it is not settled whether they rest on each other or cross', parts: partsOf(m, waiting),

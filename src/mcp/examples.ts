@@ -62,6 +62,17 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 40000 },
     ],
   },
+  clasp: {
+    tool: 'apply_edit', note: 'A part that rests on itself: a band folded over until its end lies on its start, at a number that `close` finds.',
+    ops: [
+      { op: 'add', part: 'band', spec: { type: 'sheet', length: 100, width: [[0.05, 20], [0.95, 20]], thickness: 2, effects: { fold: { do: 'bend', amount: 150, where: { along: [0.4, 0.6] } } } } },
+      { op: 'set', path: 'detail.vertices', value: 6000 },
+      { op: 'set', path: 'places', value: { tip: { part: 'band', along: [0.8, 1] }, root: { part: 'band', along: [0, 0.25] } } },
+      { op: 'set', path: 'touches', value: [{ a: 'tip', b: 'root' }] },
+      { op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 },
+    ],
+    more: ["A clip opens and closes it: drive 'parts.band.effects.fold.amount' from 0 to the number under `closed` in the answer."],
+  },
   ducts: {
     tool: 'apply_edit', note: 'Openings: a curved panel whose hole leads into a pipe, a bent open pipe that ends in a rounded rectangle, a bowl with ribs inside, and a plate with a row of holes.',
     ops: [

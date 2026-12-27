@@ -9,7 +9,10 @@ export type Op =
   | { op: 'remove'; part: string; withGrowth?: boolean }
   | { op: 'rename'; part: string; to: string }
   | { op: 'copy'; part: string; to: string; set?: Record<string, unknown> }
-  | { op: 'contact'; a: string; b: string; allow: boolean };
+  | { op: 'contact'; a: string; b: string; allow: boolean }
+  /** Moves a number until two places of a part rest on each other. It takes builds, so it is worked out before the others are applied, and is the last one. */
+  | CloseOp;
+export type CloseOp = { op: 'close'; a: string; b: string; path: string; from: number; to: number; /** What was found. */ value?: number };
 
 /** An edit that cannot be carried out, with the number of the operation that is at fault, counted from 0. */
 export class EditError extends Error {
@@ -42,6 +45,10 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         for (const name of gone) delete r.parts[name];
         r.contacts = r.contacts.filter((c) => !gone.has(partOf(c.a)) && !gone.has(partOf(c.b)));
         if (r.distances) r.distances = r.distances.filter((c) => !gone.has(partOf(c.a)) && !gone.has(partOf(c.b)));
+        if (r.places) {
+          r.places = Object.fromEntries(Object.entries(r.places).filter(([, p]) => !gone.has(partOf(p.part))));
+          if (r.touches) r.touches = r.touches.filter((t) => Object.hasOwn(r.places!, t.a) && Object.hasOwn(r.places!, t.b));
+        }
         break;
       }
       case 'rename': {
@@ -51,6 +58,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         r.parts = Object.fromEntries(Object.entries(r.parts).map(([k, v]) => [k === o.part ? o.to : k, v]));
         for (const p of Object.values(r.parts)) { const on = p.on as { part: string } | undefined; if (on?.part && partOf(on.part) === o.part) on.part = renamed(on.part); }
         for (const c of [...r.contacts, ...(r.distances ?? [])]) { c.a = renamed(c.a); c.b = renamed(c.b); }
+        for (const p of Object.values(r.places ?? {})) p.part = renamed(p.part);
         break;
       }
       case 'copy': {
@@ -65,7 +73,8 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         r.contacts = r.contacts.filter((c) => !((c.a === o.a && c.b === o.b) || (c.a === o.b && c.b === o.a)));
         if (o.allow) r.contacts.push({ a: o.a, b: o.b });
         break;
-      default: fail('unknown-op', `'${String((o as { op?: unknown }).op)}' is no operation. Operations: add, set, remove, rename, copy, contact.`);
+      case 'close': fail('not-last', 'close has to be the last operation of its edit, since it works on what the others make.'); break;
+      default: fail('unknown-op', `'${String((o as { op?: unknown }).op)}' is no operation. Operations: add, set, remove, rename, copy, contact, close.`);
     }
   });
   return r;
@@ -73,7 +82,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
 
 /** Which operation an issue most likely comes from: the last one that names one of its parts. */
 export function blame(ops: readonly Op[], issue: Issue): number | undefined {
-  const names = (o: Op): string[] => (o.op === 'set' ? [steps(o.path)[1]] : o.op === 'contact' ? [o.a, o.b] : 'to' in o ? [o.part, o.to] : [o.part]);
+  const names = (o: Op): string[] => (o.op === 'set' || o.op === 'close' ? [steps(o.path)[1]] : o.op === 'contact' ? [o.a, o.b] : 'to' in o ? [o.part, o.to] : [o.part]);
   const at = ops.findLastIndex((o) => names(o).some((n) => issue.parts.some((p) => partOf(p) === partOf(n ?? ''))));
   return at < 0 ? undefined : at;
 }

@@ -21,21 +21,23 @@ const POLL_MS = 250;
 
 /** What an edit did, in a few words for the list of versions. */
 export function inWords(ops: readonly unknown[]): string {
-  const say = (o: Op & { kind?: string; from?: string; code?: string }): string => {
-    switch (o.op as string) {
+  const say = (x: Op): string => {
+    const o = x as { op: string; part: string; to: string; a: string; b: string; path: string; from: string; name: string };
+    switch (o.op) {
       case 'create': return 'Started';
       case 'restore': return `Went back to ${o.from}`;
       case 'script': return 'Ran a script';
       case 'sliders': return 'Changed the sliders';
       case 'clips': return 'Changed the clips';
-      case 'variation': return `Opened variation ${(o as unknown as { name: string }).name}`;
-      case 'add': return `Added ${(o as { part: string }).part}`;
-      case 'remove': return `Removed ${(o as { part: string }).part}`;
-      case 'copy': return `Copied ${(o as { part: string }).part} to ${(o as { to: string }).to}`;
-      case 'rename': return `Renamed ${(o as { part: string }).part} to ${(o as { to: string }).to}`;
-      case 'contact': return `Contact between ${(o as { a: string }).a} and ${(o as { b: string }).b}`;
-      case 'set': { const way = steps((o as { path: string }).path); return way[0] === 'parts' ? `Changed ${way.slice(2).join(' ')} of ${way[1]}` : `Changed ${way.join(' ')}`; }
-      default: return String(o.op);
+      case 'variation': return `Opened variation ${o.name}`;
+      case 'add': return `Added ${o.part}`;
+      case 'remove': return `Removed ${o.part}`;
+      case 'copy': return `Copied ${o.part} to ${o.to}`;
+      case 'rename': return `Renamed ${o.part} to ${o.to}`;
+      case 'contact': return `Contact between ${o.a} and ${o.b}`;
+      case 'close': return `Closed ${o.a} on ${o.b}`;
+      case 'set': { const way = steps(o.path); return way[0] === 'parts' ? `Changed ${way.slice(2).join(' ')} of ${way[1]}` : `Changed ${way.join(' ')}`; }
+      default: return o.op;
     }
   };
   const words = [...new Set((ops as Op[]).map(say))].map((w, i) => (i ? w[0].toLowerCase() + w.slice(1) : w));

@@ -10,6 +10,7 @@ import { insideOf } from './faces.ts';
 import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
+import { PLACE_FIELDS, touchIssues, type PlaceSpec, type TouchSpec } from './touch.ts';
 
 export interface Recipe {
   format: 1;
@@ -29,6 +30,10 @@ export interface Recipe {
   contacts: ContactDeclaration[];
   /** Pairs that have to stay at least this far apart. A wish of the design: it has no say in what is valid. */
   distances?: { a: string; b: string; least: number }[];
+  /** Named places on the surface of a part. */
+  places?: Record<string, PlaceSpec>;
+  /** Pairs of places on one part that may rest on each other. */
+  touches?: TouchSpec[];
   /** Controls published for the person (D34). They never change the design by themselves. */
   sliders?: SliderSpec[];
   /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
@@ -433,6 +438,7 @@ export const RECIPE: Fields = {
       is: 'group', help: 'One pair.', fields: { a: { is: 'name', of: 'part', help: "A part, with all its pieces. One piece goes by its full name, such as 'row/3'." }, b: { is: 'name', of: 'part', help: 'The other.' }, least: n('Least distance, mm.', 0, 5000, undefined, 'mm') },
     },
   },
+  ...PLACE_FIELDS,
   kind: { is: 'choice', optional: true, values: ['plant', 'creature'], help: 'Only in older recipes: 15,000 or 25,000 vertices to aim for and 30,000 or 50,000 triangles when finished, where the recipe names none. New ones leave it out and use `detail` and `limits`.' },
 };
 
@@ -518,6 +524,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     for (const q of [a, b]) if (!filled.has(q.split('/')[0]) && !Object.hasOwn(given, q.split('/')[0])) issues.push({ code: 'unknown-part', message: `A distance names '${q}', which is not in the recipe.`, parts: [q] });
     if (a === b) issues.push({ code: 'bad-distance', message: `A distance names two different parts, not '${a}' twice.`, parts: [a] });
   }
+  if (!issues.length) issues.push(...touchIssues(top.places ?? {}, top.touches ?? [], (name) => filled.get(name)?.type));
 
   const order: Filled[] = [], state = new Map<string, 'open' | 'done'>();
   const visit = (p: Filled): void => {

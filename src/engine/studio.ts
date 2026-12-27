@@ -10,7 +10,7 @@ import { sliderIssues, testSliders, vary, type TestResult, type Values } from '.
 import { readVariations, saveVariation, type Variation } from '../sliders/variations.ts';
 import { runScript } from '../script/run.ts';
 import { compareRecipes, Project, recipeHash, type Revision, type Verdict } from '../store/index.ts';
-import { applyOps, blame, EditError, type Op } from './edits.ts';
+import { applyOps, blame, EditError, type CloseOp, type Op } from './edits.ts';
 import { movement, type Summary } from './numbers.ts';
 
 /** Failed tries in a row after which an agent should stop and report (D20): the first one and five repairs. */
@@ -24,6 +24,7 @@ export interface EditRequest { base: string; ops?: Op[]; script?: string; dryRun
 export interface Failure { status: 'rejected'; base: string; lastValid: string | null; issues: (Issue & { operation?: number })[]; advice?: string; output?: string }
 export interface Success {
   status: 'committed' | 'dry-run' | 'already-done'; revision?: string; base: string; validity: Verdict; lastValid: string | null;
+  /** What the operation close found. */ closed?: { path: string; value: number; depthMm: number };
   changed: ReturnType<typeof compareRecipes>; movedAtMostMm: Record<string, number>; unmoved: string[]; summary: Summary; failing: Verdictless[]; advice?: string; output?: string; slidersToRepublish?: string[];
 }
 export type Verdictless = { check: string; outcome: string; issues: Issue[] };
@@ -63,21 +64,29 @@ export class Studio {
       if (!ran.ops) return { ...this.refuse(p, request, [{ code: ran.stopped ? 'script-stopped' : 'script-failed', message: ran.error!, parts: [] }]), output };
       ops = ran.ops;
     }
-    let recipe: Recipe;
-    try { recipe = applyOps(from.recipe, ops); } catch (error) {
+    let recipe: Recipe, closed: Success['closed'];
+    const last = ops.at(-1), close = last?.op === 'close' ? last : undefined;
+    try { recipe = applyOps(from.recipe, close ? ops.slice(0, -1) : ops); } catch (error) {
       if (!(error instanceof EditError)) throw error;
       return { ...this.refuse(p, request, [{ ...error.issue, operation: error.index } as Issue]), output };
+    }
+    if (close) {
+      const { a, b, path, from: start, to } = close, got = await this.pool.run('close', { recipe: shapeOnly(recipe), close: { a, b, path, from: start, to } }, { limit, cache: p.cache });
+      if (isRefused(got)) return { ...this.refuse(p, request, got.issues.map((i) => ({ ...i, message: `Operation ${ops.length - 1}: ${i.message}`, operation: ops.length - 1 }))), output };
+      closed = { path, value: got.value, depthMm: Number(got.depth.toPrecision(3)) };
+      recipe = applyOps(recipe, [{ op: 'set', path, value: got.value }]);
+      ops = [...ops.slice(0, -1), { ...close, value: got.value } satisfies CloseOp];
     }
     const empty = !Object.keys(recipe.parts).length, made = empty ? undefined : await this.build(p, recipe, limit, !dryRun);
     if (made && isRefused(made)) return { ...this.refuse(p, request, made.issues.map((i) => ({ ...i, operation: blame(ops, i) }))), output };
     if (dryRun) {
       const report = check && !empty ? await this.judge(p, recipe, limit) : undefined, items = report && !isRefused(report) ? report : undefined;
-      return { status: 'dry-run', base, validity: items ? (items.valid ? 'valid' : items.items.some((i) => i.outcome === 'fail') ? 'invalid' : 'unresolved') : 'unchecked', lastValid: p.state().lastValid, ...(await this.difference(p, from.recipe, recipe)), summary: made ? made.summary : EMPTY, failing: failing(items), output };
+      return { status: 'dry-run', base, validity: items ? (items.valid ? 'valid' : items.items.some((i) => i.outcome === 'fail') ? 'invalid' : 'unresolved') : 'unchecked', lastValid: p.state().lastValid, ...(await this.difference(p, from.recipe, recipe)), summary: made ? made.summary : EMPTY, failing: failing(items), output, ...(closed ? { closed } : {}) };
     }
     const made2 = p.commit(base, recipe, request.script === undefined ? ops : [{ op: 'script', code: request.script }, ...ops], by, key);
     if (check && !empty) await this.check(p, made2, limit);
     const off = sliderIssues(recipe, recipe.sliders ?? []).map((i) => i.message);
-    return { ...(await this.describe(p, made2, from, limit)), output, ...(off.length ? { slidersToRepublish: off } : {}) };
+    return { ...(await this.describe(p, made2, from, limit)), output, ...(closed ? { closed } : {}), ...(off.length ? { slidersToRepublish: off } : {}) };
   }
 
   private refuse(p: Project, { base, ops, script, dryRun, by }: EditRequest, issues: Issue[], count = true): Failure {

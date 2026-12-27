@@ -18,7 +18,7 @@ const START = {
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -30,6 +30,7 @@ const OPERATIONS = {
     rename: "{ op: 'rename', part: 'fan', to: 'lowFan' }",
     copy: "{ op: 'copy', part: 'fan', to: 'fan2', set: { 'on.at': 0.6, 'on.around': 210 } }",
     contact: "{ op: 'contact', a: 'fan', b: 'post', allow: true } lets two parts rest on each other; joined parts need none",
+    close: "{ op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 } moves that number until two places of one part rest on each other, and writes down what it finds. It comes last in its edit: describe('touches')",
     distances: "{ op: 'set', path: 'distances', value: [{ a: 'fan', b: 'post', least: 2 }] } asks for room between two parts. `distances` in the answer says what was measured, whatever the verdict",
   },
 };
@@ -106,6 +107,17 @@ const OPENINGS = {
   notYet: 'Holes that stop inside, holes through a rim or an edge, and hollow parts with no open end are not made.',
 };
 
+const TOUCHES = {
+  what: 'A part may not touch itself, except in places you name. `places` names stretches of its surface, `touches` says which two of them may rest on each other, at most 0.02 mm deep and face to face. That holds for the still shape and for every moment of a clip.',
+  example: "{ op: 'set', path: 'places', value: { tip: { part: 'band', along: [0.85, 1] }, root: { part: 'band', along: [0, 0.2] } } }, { op: 'set', path: 'touches', value: [{ a: 'tip', b: 'root' }] }, { op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 }",
+  close: 'close moves one number of the recipe from `from` towards `to` and stops where the two places first meet. The answer has it under `closed`. At `from` they have to be apart. When they never meet, the refusal has the least gap found and where. After a later change of shape, run it again.',
+  places: 'Make a place wider than the contact: a triangle that lies partly outside it has no permission. outside-place in the answer says which one to widen. Two places of a touch must not overlap.',
+  rows: "A place on a row of copies stands for the same place on each of them, and its touch for each copy with itself. Name one copy, such as 'row/3', for that one alone.",
+  clips: 'A clip that drives the same number from open to the one close found, and back, is certified like any other. It must not go past that number.',
+  twoParts: "For two different parts use the operation contact.",
+  fields: { places: (explain(RECIPE.places) as { each: { fields: unknown } }).each.fields },
+};
+
 const SCRIPTS = {
   what: 'run_script takes JavaScript (an ES module) for edits that need loops or arithmetic. It gives back edits, which are built, checked and undone like any other.',
   names: "recipe (a copy to read), add(part, spec), set(path, value), remove(part, withGrowth), rename(part, to), copy(part, to, { path: value }), contact(a, b, allow). Math.random is seeded by the recipe's seed. console.log comes back to you.",
@@ -136,12 +148,13 @@ const CLIPS = {
 const CHECKS = {
   verdicts: { valid: 'every check passed', invalid: 'a check failed', unresolved: 'a check could not decide; this never counts as valid', unchecked: 'not looked at yet: use validate' },
   checks: {
-    topology: 'closed, consistent surfaces', 'self-crossing': 'no part runs through itself', fold: 'no turned-over triangles, no relief taller than its bend allows',
+    topology: 'closed, consistent surfaces', 'self-crossing': 'no part runs through itself, or touches itself outside the places named in `touches`', fold: 'no turned-over triangles, no relief taller than its bend allows',
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
     interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
     'penetration between two parts on one parent: turn one with on.around, move it with on.at, or change its angle or bend.',
+    "outside-place: a part touches itself beside a named place. Widen that place, or see describe('touches').",
     'thicker-than-the-edge: only something thinner than a sheet can grow out of its edge. Use a face, or make its start thinner.',
     'joins-too-close: copies in a row need room for their rounding. Use fewer, make them thinner, or lower on.blend.',
     'join unresolved or failed: the angle is too shallow or the child too thick for its parent. Use an angle of 40 to 90 and a child at most about two thirds as thick as the parent.',
@@ -172,6 +185,7 @@ export function describe(topic = 'start'): unknown {
     case 'copies': return COPIES;
     case 'places': return PLACES;
     case 'openings': return OPENINGS;
+    case 'touches': return TOUCHES;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;

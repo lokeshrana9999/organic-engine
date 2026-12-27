@@ -32,6 +32,7 @@ const op = z.union([
   z.object({ op: z.literal('rename'), part: z.string(), to: z.string() }),
   z.object({ op: z.literal('copy'), part: z.string(), to: z.string(), set: z.record(z.string(), z.unknown()).optional() }),
   z.object({ op: z.literal('contact'), a: z.string(), b: z.string(), allow: z.boolean().default(true) }),
+  z.object({ op: z.literal('close'), a: z.string(), b: z.string(), path: z.string(), from: z.number(), to: z.number() }),
 ]);
 const editing = {
   asset, baseRevision: z.string().describe('The revision the edit starts from: the current head. The edit is refused if someone else has moved it.'),
@@ -77,7 +78,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   server.registerTool('describe', {
     description: 'How to use this engine: the steps, the kinds of part with every field, its range and default, the operations, scripts and checks. Start here.',
-    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'sheet', 'recipe', 'effects', 'networks', 'places', 'openings', 'copies', 'operations', 'scripts', 'sliders', 'clips', 'checks' or 'examples'.") }), annotations: { readOnlyHint: true },
+    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'sheet', 'recipe', 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'operations', 'scripts', 'sliders', 'clips', 'checks' or 'examples'.") }), annotations: { readOnlyHint: true },
   }, ({ topic }) => { const d = describe(topic); return say(d, undefined, typeof d === 'object' && d !== null && 'error' in d); });
 
   server.registerTool('open_project', {
@@ -119,7 +120,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   };
 
   server.registerTool('apply_edit', {
-    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, copy, contact (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part's exact shape moved at most, relief left out, and the checker's verdict. Unmoved parts keep their shape to 1e-6 mm but may get other triangles, because all parts share the vertex count; set detail.edge instead to keep them.",
+    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, copy, contact, close (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part's exact shape moved at most, relief left out, and the checker's verdict. Unmoved parts keep their shape to 1e-6 mm but may get other triangles, because all parts share the vertex count; set detail.edge instead to keep them.",
     inputSchema: z.object({ ...editing, ops: z.array(op).min(1).max(200) }),
   }, ({ asset: at, baseRevision: base, ops, ...rest }) => answer(() => edit(at, { base, ops: ops as Op[], ...rest })));
 

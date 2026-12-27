@@ -10,10 +10,12 @@ import { judgeContacts } from './contact.ts';
 import { findHits, selfCrossingItem } from './crossings.ts';
 import { foldItem } from './fold.ts';
 import { joinItem } from './join.ts';
+import { judgeTouches } from './places.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
 
 export { distanceBetween, type Apart } from './distance.ts';
+export { measureTouch } from './places.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
 const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;
@@ -22,7 +24,7 @@ const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'addr
 export function check(subject: CheckSubject): CheckReport {
   const start = performance.now();
   const items: CheckItem[] = [];
-  let contacts: ContactFinding[] = [];
+  let contacts: ContactFinding[] = [], inside: ContactFinding[] = [];
   const names = partNames(subject);
 
   /** Runs one item. An exception inside it must never read as a pass. */
@@ -62,8 +64,10 @@ export function check(subject: CheckSubject): CheckReport {
     const bodies = once(() => findBodies(mesh, subject));
     const hits = once(() => findHits(mesh));
     const judged = once(() => judgeContacts(mesh, subject, bodies(), hits()));
+    const touched = once(() => judgeTouches(mesh, subject, hits()));
     run('topology', () => topologyItem(mesh, bodies()));
-    run('self-crossing', () => selfCrossingItem(mesh, hits(), judged()));
+    run('self-crossing', () => selfCrossingItem(mesh, hits(), judged(), touched()));
+    try { inside = touched().findings; } catch { /* said by the check above */ }
     run('fold', () => foldItem(mesh));
     run('penetration', () => {
       const result = judged();
@@ -84,7 +88,7 @@ export function check(subject: CheckSubject): CheckReport {
   return {
     valid: subjectHash !== '' && items.length >= NAMES.length && items.every((i) => i.outcome === 'pass' || i.outcome === 'skipped'),
     items,
-    contacts,
+    contacts: [...contacts, ...inside],
     subjectHash,
     ms: performance.now() - start,
   };
@@ -169,6 +173,8 @@ export function hashSubject(subject: CheckSubject): string {
     hash.update(data);
   };
   field('header', text([mesh?.units, mesh?.parts, subject.contacts, subject.joins, subject.caps, subject.bones, subject.textureSize, typeof subject.resolve]));
+  // Only when present, so that a subject without places keeps the hash it always had.
+  if (subject.places !== undefined || subject.touches !== undefined) field('places', text([subject.places, subject.touches]));
   for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
     const array: unknown = mesh?.[name];
     if (ArrayBuffer.isView(array)) field(name, new Uint8Array(array.buffer, array.byteOffset, array.byteLength));

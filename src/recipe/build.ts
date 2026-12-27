@@ -22,6 +22,7 @@ import { awayFrom } from '../fields/index.ts';
 import { displacesOf, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
 import { layerOfEffects } from './surface.ts';
+import { declaredPlaces } from './touch.ts';
 
 export interface Built {
   recipe: FilledRecipe;
@@ -135,13 +136,26 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
   const { ok: plan, issues } = planRecipe(raw);
   if (!plan) return { issues };
   try {
-    return { ok: measured(meshPlan(plan, from)), issues: [] };
+    const places = placesIn(plan);
+    return { ok: measured(withPlaces(meshPlan(plan, from), places)), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
     throw error;
   }
 }
+
+/** The places the recipe names, as outlines on its shapes. */
+function placesIn({ recipe, carriers, home }: Plan): Pick<CheckSubject, 'places' | 'touches'> {
+  const { places = {}, touches = [] } = recipe;
+  if (!Object.keys(places).length) return {};
+  const rows = new Map<string, string[]>();
+  for (const { name, copyOf } of recipe.parts) if (copyOf) rows.set(copyOf, [...(rows.get(copyOf) ?? []), name]);
+  const got = declaredPlaces(places, touches, carriers, (part) => rows.get(part), (piece) => hiddenOf(home, piece));
+  if (got.issues.length) throw new Refused(got.issues);
+  return { places: got.places, touches: got.touches };
+}
+const withPlaces = (built: Built, places: ReturnType<typeof placesIn>): Built => (places.places ? { ...built, subject: { ...built.subject, ...places } } : built);
 
 /** The mesh with the distances the recipe asks for. */
 function measured(built: Built): Built {

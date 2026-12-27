@@ -119,5 +119,10 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P82 | Answers | How far a part has moved is not said when an edit gives it new faces, as a first hole or a hollow does | Compare the size and the picture |
 | P83 | Compiled library | A plain solid and the same solid with a `move` or `displace` on it are worked out by two formulas, so where the effect holds nothing they may differ in the last digits | None needed: about 1e-13 |
 | P84 | Compiled library | Shapes there are given back when Node collects their carriers. How much memory a long session holds with many large sections was not measured | Restart the engine |
+| P85 | Touches | While a join is tried on its two bare parts, places and touches are not known. A part that rests on itself close to a join may fall back to a narrower rounding there | None needed: the finished mesh is judged with them |
+| P86 | Touches | Two places whose sides are sharp and flush, face beside face, come out unresolved: the checker cannot tell that from a passage. Rims made here are round | Make one a little wider |
+| P87 | `close` | The first contact is looked for between the two places only. If the part meets itself elsewhere before that, the edit is kept and comes out invalid with `outside-place` | Widen the place it names, and run it again |
+| P88 | `close` | With `detail.vertices` the mesh may change from one number to the next, so in rare cases it cannot settle | Set `detail.edge` |
+| P89 | Touches | Places are outlines of the still shape, by shares of its length. A clip that changes the outline of a sheet while it folds keeps the still ones | Give the places some room |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

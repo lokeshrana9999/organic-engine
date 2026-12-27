@@ -50,10 +50,10 @@ const MAX_DEPTH_POINTS = 48;
 const MAX_DEPTH_PAIRS = 2000;
 
 export interface ContactGroup {
-  /** Part indices, partA < partB. */
+  /** Part indices, partA < partB. Two places of one part have the same index twice. */
   partA: number;
   partB: number;
-  /** Welded triangle ids: [of partA, of partB, of partA, ...]. */
+  /** Welded triangle ids: [of partA, of partB, of partA, ...]. No triangle is on both sides. */
   pairs: number[];
 }
 
@@ -118,18 +118,18 @@ function directionsAt(m: MovingMesh, group: ContactGroup, u: 0 | 1): [Map<number
     const s = map.get(v);
     if (s) { s[0] += k * n[0]; s[1] += k * n[1]; s[2] += k * n[2]; } else map.set(v, [k * n[0], k * n[1], k * n[2]]);
   };
-  const cache = new Map<number, { p: Point[]; n: Point }>();
-  const load = (t: number) => {
+  const cache = new Map<number, { p: Point[]; n: Point; side: number }>();
+  const load = (t: number, side: number) => {
     let r = cache.get(t);
     if (!r) {
       const p = [0, 1, 2].map((k) => pointAt(m.p0, m.p1, m.indices[3 * t + k], u));
-      r = { p, n: normalOf(p[0], p[1], p[2]) };
+      r = { p, n: normalOf(p[0], p[1], p[2]), side };
       cache.set(t, r);
     }
     return r;
   };
   for (let i = 0; i < group.pairs.length; i += 2) {
-    const A = load(group.pairs[i]), B = load(group.pairs[i + 1]);
+    const A = load(group.pairs[i], 0), B = load(group.pairs[i + 1], 1);
     const opposed = -(A.n[0] * B.n[0] + A.n[1] * B.n[1] + A.n[2] * B.n[2]);
     if (opposed <= 0) continue;
     const away: Point = [B.n[0] - A.n[0], B.n[1] - A.n[1], B.n[2] - A.n[2]];
@@ -144,8 +144,7 @@ function directionsAt(m: MovingMesh, group: ContactGroup, u: 0 | 1): [Map<number
   }
   // Fallback for vertices that nothing faces at this end: straight into the own body.
   for (const [t, r] of cache) {
-    const side = m.part[t] === group.partA ? 0 : 1;
-    for (let k = 0; k < 3; k++) add(inward[side], m.indices[3 * t + k], r.n, -1);
+    for (let k = 0; k < 3; k++) add(inward[r.side], m.indices[3 * t + k], r.n, -1);
   }
   return [0, 1].map((side) => {
     const out = new Map<number, Point>();

@@ -1,8 +1,8 @@
-// The least distance between two parts of a mesh, triangle against triangle. It says nothing about whether a mesh is valid.
+// The least distance between two parts of a mesh, or two sets of its triangles, triangle against triangle. It says nothing about whether a mesh is valid.
 import type { Mesh, Vec3 } from '../contract/types.ts';
 import { closestOnTriangle } from '../../vendor/study/gasket/inspect/distance.js';
 import { corner, prepare, type Prepared } from './prepare.ts';
-import type { BoxTree } from './tree.ts';
+import { buildTree, type BoxTree } from './tree.ts';
 import { add, cross, distance, dot, scale, sub } from './vec.ts';
 
 export interface Apart { mm: number; /** The two places that are this far from each other. */ at: readonly [Vec3, Vec3] }
@@ -11,7 +11,15 @@ export interface Apart { mm: number; /** The two places that are this far from e
 export function distanceBetween(mesh: Mesh, a: readonly string[], b: readonly string[]): Apart | undefined {
   const m = prepare(mesh), best: { mm: number; at: readonly [Vec3, Vec3] | undefined } = { mm: Infinity, at: undefined };
   const own = (names: readonly string[]): number[] => names.map((n) => m.partIndex.get(n)).filter((i) => i !== undefined);
-  for (const p of own(a)) for (const q of own(b)) between(m, p, q, best);
+  for (const p of own(a)) for (const q of own(b)) between(m, m.partTree(p), m.partTree(q), best);
+  return best.at && { mm: best.mm, at: best.at };
+}
+
+/** The same between two sets of triangles, by their numbers. */
+export function distanceOfTriangles(m: Prepared, a: readonly number[], b: readonly number[]): Apart | undefined {
+  const best: { mm: number; at: readonly [Vec3, Vec3] | undefined } = { mm: Infinity, at: undefined };
+  const tree = (list: readonly number[]): Branch => ({ bvh: buildTree(Float64Array.from(list.flatMap((t) => [...m.boxes.subarray(6 * t, 6 * t + 6)]))), ids: Int32Array.from(list) });
+  between(m, tree(a), tree(b), best);
   return best.at && { mm: best.mm, at: best.at };
 }
 
@@ -22,8 +30,9 @@ const gap = (s: Float64Array, i: number, t: Float64Array, j: number): number => 
   return Math.sqrt(sum);
 };
 
-function between(m: Prepared, p: number, q: number, best: { mm: number; at: readonly [Vec3, Vec3] | undefined }): void {
-  const one = m.partTree(p), two = m.partTree(q), S = one.bvh, T = two.bvh;
+type Branch = ReturnType<Prepared['partTree']>;
+function between(m: Prepared, one: Branch, two: Branch, best: { mm: number; at: readonly [Vec3, Vec3] | undefined }): void {
+  const S = one.bvh, T = two.bvh;
   if (!S.nt || !T.nt) return;
   const stack: [number, number, number][] = [[0, 0, gap(S.bounds, 0, T.bounds, 0)]];
   const widest = (t: BoxTree, n: number): number => Math.max(...[0, 1, 2].map((k) => t.bounds[6 * n + 3 + k] - t.bounds[6 * n + k]));

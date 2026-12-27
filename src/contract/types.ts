@@ -180,6 +180,20 @@ export interface ContactDeclaration {
   b: string;
 }
 
+/** A named place on the surface of one part, as outlines in u and v of its charts. */
+export interface PlaceArea {
+  id: string;
+  part: string;
+  /** Closed polygons; what lies on their border belongs to them. No outline: the whole chart. */
+  areas: readonly { chart: string; outline?: readonly Vec2[] }[];
+}
+
+/** Two places of one part, by their ids, that may rest on each other. The rest of the part still may not touch itself. */
+export interface TouchDeclaration {
+  a: string;
+  b: string;
+}
+
 /** Two parts that are meant to be one surface. */
 export interface JoinDeclaration {
   a: string;
@@ -272,6 +286,9 @@ export interface CheckSubject {
   mesh: Mesh;
   contacts: readonly ContactDeclaration[];
   joins: readonly JoinDeclaration[];
+  /** Named places, and the pairs of them that may rest on each other. */
+  places?: readonly PlaceArea[];
+  touches?: readonly TouchDeclaration[];
   /** Set when the asset is marked finished. */
   caps?: Caps;
   /** What the finished asset has of each. Left out means it has none. */
@@ -300,6 +317,8 @@ export interface ContactFinding {
   /** 'apart' = more than 1e-6 mm between them. 'unresolved' = could not decide; never counts as resting. */
   state: 'apart' | 'resting' | 'fault' | 'unresolved';
   declared: boolean;
+  /** Set when these are two places of one part: their ids. Then `a` and `b` name the same part. */
+  places?: readonly [string, string];
   /**
    * Overlap in mm: the largest distance from a point of one part that lies inside the other to that
    * other's surface. 0 when apart. Only a lower bound when the state is 'fault' or 'unresolved'.
