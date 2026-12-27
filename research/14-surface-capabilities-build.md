@@ -2,7 +2,7 @@
 
 The owner's document is [13-reusable-surface-capabilities.md](13-reusable-surface-capabilities.md), called "the document" here and in the issues. The owner wants all of it: 14 packages and six objects. This file says which issue builds what, in which order, and which rules they share. The tracking issue is #46.
 
-Nothing is started until the owner has seen this order and taken the hold off (label `on hold`).
+The owner approved this order on 2026-12-27 and asked for the work to go step by step. Only #76 stays on hold.
 
 Read the issue, this file, `CLAUDE.md` and `handoff/HANDOFF.md`. Where they disagree: `CLAUDE.md`, then this file, then the issue, then the document, then the earlier spec in `11-surfaces-and-contact-spec.md`. The four lean issues of [12-surfaces-and-contact-build.md](12-surfaces-and-contact-build.md) are merged; its corrections to the earlier spec still hold unless this file says otherwise.
 

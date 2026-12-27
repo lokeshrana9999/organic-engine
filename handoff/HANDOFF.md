@@ -37,7 +37,7 @@ General code names no object: see the shared rules in any of the issues.
 
 The lean part (issues 28, 29, 13 and 30, `research/12-surfaces-and-contact-build.md`) is built and merged.
 
-Next is everything in the owner's document `research/13-reusable-surface-capabilities.md`: 14 packages and six objects. `research/14-surface-capabilities-build.md` gives the issues, their order, the corrections and the shared rules; issue 46 is the tracking issue. All of these issues are labelled `on hold`: none is started until the owner has seen the order and taken the hold off.
+Next is everything in the owner's document `research/13-reusable-surface-capabilities.md`: 14 packages and six objects. `research/14-surface-capabilities-build.md` gives the issues, their order, the corrections and the shared rules; issue 46 is the tracking issue. The owner approved the order on 2026-12-27; the work goes step by step. Only issue 76, outside the order, stays `on hold`.
 
 ## open work
 
