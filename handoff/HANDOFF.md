@@ -8,7 +8,7 @@ GitHub issues 3 to 13 hold a plan in 11 steps that puts general sheets, tubes, s
 
 `test/locked/` holds what the engine built before that work: six recipes and four plain objects. When its test fails, a shape, a join or the mesh has changed. Only a change that is meant, with its reason in the commit and a line under `## deviations`, may be locked again with `node tools/lock.mjs`. `expected.json` names the machine the results were taken on: Node, V8, system, C library and processor. On any other machine the test compares only shapes, prints that the exact mesh was not compared, and the tool writes nothing unless it is given `--new-machine`. The shapes are read at a grid of 5 by 9 places, so a fine pattern can change between them unseen there.
 
-Where the pieces are, after steps 1 to 7:
+Where the pieces are, after steps 1 to 8:
 
 - `src/fields/`: numbers over a surface (waves, noise, profiles) and regions with soft edges. Effects use its fades.
 - `src/carriers/outline.ts`: the smooth outline of a sheet. `add` writes `outline: 'smooth'` into a new sheet (`src/engine/edits.ts`); without the field a sheet has the older, `loose` curve, as saved recipes and presets need. Smooth outlines and cups on one side run in TypeScript.
@@ -19,9 +19,12 @@ Where the pieces are, after steps 1 to 7:
 - `src/carriers/reshape.ts`: changes to a finished shape that keep its addresses: a push along its normal (`do: 'displace'`) and an end that moves as one piece (`do: 'move'`). `changedBy` of a sheet moves its middle surface, of a tube or solid its outside; places that a change does not touch come from the old shape, bit for bit. `changeOf` in `src/recipe/surface.ts` makes a change from the effects. Runs in TypeScript.
 - `src/recipe/place.ts`: the frame at an address of any part. `frameOnSheet` serves faces and edges. A join on a face carries its place (`at` of `JoinInput`), as the part comes out on both sides of a thin sheet and only the near crossing counts (`onlyAt` in `src/join/union.ts`).
 - `src/recipe/repeat.ts`: what a recipe says about a row of copies and where each one goes; `copies.ts` turns the row into parts. After `planRecipe` the recipe in a plan holds the copies; `owns` still goes by the part of the recipe. `src/recipe/paths.ts` holds the paths into a recipe that edits, sliders, clips and rows share.
+- `src/solvers/strip` (was `leaf`) lays one strip on one support, `src/solvers/packed` (was `bud`) packs rings of overlapping sheets. `src/recipe/strip.ts` and `src/recipe/packed.ts` hold the general parts `strip` and `packed-rings` and speak to them in the solvers' own millimetres; `resting-leaf` and `flower` are settings of the same code, with their own outlines and hints. The request of the packed solver still has the field names of the prototype (`petal`, `petals`).
+- `src/solvers/strip/surface.ts`: any carrier as something to rest on, by a patchwork of its charts. Oval tubes and solids keep the quicker, exact way of `obstacle.ts`. `pose.ts` there takes a solved pose along, adds to it or blends it.
+- `distances` in a recipe: measured on the mesh by `src/check/distance.ts` with every build, given with the summary, and kept out of the verdict.
 - A recipe has `detail` and `limits` instead of a kind (`budgetOf` in `src/recipe/types.ts`); only older recipes carry `kind`.
 - `src/mcp/examples.ts`: worked examples, which a test builds.
-- Still outside: `flower` and `resting-leaf` (step 8). Nothing but round tubes through points and even, flat-patterned sheets runs in the compiled library (step 10).
+- Nothing but round tubes through points and even, flat-patterned sheets runs in the compiled library (step 10).
 
 General code names no object: see the shared rules in any of the issues.
 
@@ -64,8 +67,8 @@ Everything from here on is as it was on 2026-12-26 in the first chat.
 | Carriers (step 3) | `src/carriers`, `src/mesh`, `src/contract` | done, reviewed in Phase A |
 | Checker (step 4, experiments 3 and 4) | `src/check` | fourth review's findings repaired. **The repair was not re-checked** |
 | Joins (step 5) | `src/join` | the joint test passed and was re-measured by a second agent. Follow-up work below |
-| Flower bud (experiment 1) | `src/solvers/bud` | passed its second check. A further repair was cut off near its end and **was not re-checked** |
-| Leaf on stem (experiment 2) | `src/solvers/leaf` | two marks missed. The second repair was cut off **in the middle of its work** |
+| Flower bud (experiment 1) | `src/solvers/bud`, now `packed` | passed its second check. A further repair was cut off near its end and **was not re-checked** |
+| Leaf on stem (experiment 2) | `src/solvers/leaf`, now `strip` | two marks missed. The second repair was cut off **in the middle of its work** |
 
 ## open work, in order
 

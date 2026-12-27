@@ -41,6 +41,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         if (gone.size > 1 && !o.withGrowth) fail('still-in-use', `${[...gone].slice(1).join(', ')} grow${gone.size === 2 ? 's' : ''} on '${o.part}'.`, [...gone], 'Set withGrowth to true to remove them too, or move them first.');
         for (const name of gone) delete r.parts[name];
         r.contacts = r.contacts.filter((c) => !gone.has(partOf(c.a)) && !gone.has(partOf(c.b)));
+        if (r.distances) r.distances = r.distances.filter((c) => !gone.has(partOf(c.a)) && !gone.has(partOf(c.b)));
         break;
       }
       case 'rename': {
@@ -49,7 +50,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         const renamed = (piece: string): string => (partOf(piece) === o.part ? `${o.to}${piece.slice(o.part.length)}` : piece);
         r.parts = Object.fromEntries(Object.entries(r.parts).map(([k, v]) => [k === o.part ? o.to : k, v]));
         for (const p of Object.values(r.parts)) { const on = p.on as { part: string } | undefined; if (on?.part && partOf(on.part) === o.part) on.part = renamed(on.part); }
-        for (const c of r.contacts) { c.a = renamed(c.a); c.b = renamed(c.b); }
+        for (const c of [...r.contacts, ...(r.distances ?? [])]) { c.a = renamed(c.a); c.b = renamed(c.b); }
         break;
       }
       case 'copy': {

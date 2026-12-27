@@ -1,12 +1,16 @@
 // What `describe` answers. Fields come straight from the recipe's own description, so help and behaviour cannot drift apart.
 import { explain, PARTS, RECIPE, REPEAT } from '../recipe/index.ts';
+import { GENERAL, PACKED } from '../recipe/types.ts';
 import { EXAMPLES } from './examples.ts';
+
+/** General kinds whose sheets are laid by a solver. */
+const GENERAL_PACKED: readonly string[] = GENERAL.filter((t) => PACKED.includes(t));
 
 const START = {
   what: 'You build a 3D object from named parts: thin sheets, tubes and rounded solids, joined into one surface where they grow out of each other. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
   steps: [
     '1. open_project with an output folder (a full path outside the engine; ask the person where if they have not said) and a name for the asset. Keep the returned `asset` path and `head`.',
-    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it. The other kinds are presets, ready settings for one sort of object.",
+    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it. strip lies on another part and winds round it, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid shape can still look wrong.',
@@ -26,6 +30,7 @@ const OPERATIONS = {
     rename: "{ op: 'rename', part: 'fan', to: 'lowFan' }",
     copy: "{ op: 'copy', part: 'fan', to: 'fan2', set: { 'on.at': 0.6, 'on.around': 210 } }",
     contact: "{ op: 'contact', a: 'fan', b: 'post', allow: true } lets two parts rest on each other; joined parts need none",
+    distances: "{ op: 'set', path: 'distances', value: [{ a: 'fan', b: 'post', least: 2 }] } asks for room between two parts. `distances` in the answer says what was measured, whatever the verdict",
   },
 };
 
@@ -138,7 +143,7 @@ const CHECKS = {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };

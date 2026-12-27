@@ -2,7 +2,7 @@
 // about its own work, only the checker can call the result valid.
 import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
 import { IssueError } from '../carriers/index.ts';
-import { check, checkJoins } from '../check/index.ts';
+import { check, checkJoins, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, type Layout, type Patch } from '../join/index.ts';
 import { onlyAt, unite } from '../join/union.ts';
 import { applyRelief, assemble, lostAtJoins, lostBetween, refine, sunkThrough, surfaceLookup } from '../mesh/index.ts';
@@ -12,7 +12,7 @@ import { meanRadius } from './place.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
 import { shapeOf, type Shape } from './parts.ts';
-import { budgetOf, GENERAL, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
+import { budgetOf, GENERAL, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom } from '../fields/index.ts';
 import { displacesOf, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
@@ -34,7 +34,10 @@ export interface Built {
   triangles: number;
   /** Things worth knowing that are not faults, such as a vertex count that could not be met. */
   notes: Issue[];
+  /** The distances the recipe asks for, as measured on the mesh. They have no say in what is valid. */
+  distances: Distance[];
 }
+export interface Distance { a: string; b: string; least: number; measured: number; met: boolean }
 export type BuildResult = { ok: Built; issues: Issue[] } | { ok?: undefined; issues: Issue[] };
 
 /** The exact shapes of a recipe: everything but the mesh. */
@@ -105,7 +108,7 @@ export function expandParts(raw: unknown, names: readonly string[]): { ok: Recor
     const part = plan.recipe.parts.find((p) => p.name === name);
     if (!part) return [name, 'This stands for a row of copies. Each has a place and a shape of its own; name one of them, such as ' + `'${plan.recipe.parts.find((p) => p.copyOf === name)?.name ?? `${name}/0`}'.`];
     const { type } = part;
-    return [name, plan.shapes.get(name)!.general?.(part) ?? (GENERAL.includes(type) ? 'This is a general part already.' : `A ${type} has a shape of its own that no general part gives yet.`)];
+    return [name, plan.shapes.get(name)!.general?.(part) ?? (GENERAL.includes(type) ? 'This is a general part already.' : `A ${type} has a shape of its own that a recipe of the general kind does not give exactly. Close to it comes ${LIKE[type]}.`)];
   })), moved: Object.fromEntries(names.flatMap((name) => {
     const shape = plan.shapes.get(name), on = plan.recipe.parts.filter((p) => p.on?.part === name);
     if (!shape?.hidden || !shape.general || shape.main.kind !== 'sheet' || !on.length) return [];
@@ -127,12 +130,24 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
   const { ok: plan, issues } = planRecipe(raw);
   if (!plan) return { issues };
   try {
-    return { ok: meshPlan(plan, from), issues: [] };
+    return { ok: measured(meshPlan(plan, from)), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
     throw error;
   }
+}
+
+/** The mesh with the distances the recipe asks for. */
+function measured(built: Built): Built {
+  const names = built.mesh.parts.map((p) => p.name), pieces = (name: string): string[] => names.filter((n) => n === name || n.startsWith(`${name}/`));
+  const distances = (built.recipe.distances ?? []).map(({ a, b, least }): Distance => {
+    const [one, two] = [a, b].map((name) => { const own = pieces(name); if (!own.length) throw new Refused([{ code: 'unknown-part', message: `A distance names '${name}', which is no part or piece of one.`, parts: [name], hint: `Pieces: ${names.slice(0, 30).join(', ')}.` }]); return own; });
+    const mm = distanceBetween(built.mesh, one, two)!.mm;
+    return { a, b, least, measured: mm, met: mm >= least };
+  });
+  const short = distances.filter((d) => !d.met).map(({ a, b, least, measured: mm }): Issue => ({ code: 'too-close', message: `'${a}' and '${b}' are ${Number(mm.toPrecision(4))} mm apart, and the design asks for at least ${least} mm.`, parts: [a, b], observed: mm, limit: least, unit: 'mm' }));
+  return { ...built, distances, notes: [...built.notes, ...short] };
 }
 
 // ---------------------------------------------------------------- density
@@ -436,7 +451,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     mesh, contacts, joins, resolve: surfaceLookup([...carriers.values()], layers),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
-  return { recipe, mesh, carriers, layers, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), vertices, triangles: mesh.indices.length / 3, notes: [...apart(recipe, contacts), ...drawn.notes, ...tooFine(mesh, layers.filter((l) => !drawn.coarse.has(l)), owns, edge)] };
+  return { recipe, mesh, carriers, layers, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, notes: [...[...plan.shapes.values()].flatMap((s) => s.notes ?? []), ...apart(recipe, contacts), ...drawn.notes, ...tooFine(mesh, layers.filter((l) => !drawn.coarse.has(l)), owns, edge)] };
 }
 
 /** A layer that keeps off the joins on its part. */
