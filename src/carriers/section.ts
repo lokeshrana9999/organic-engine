@@ -139,3 +139,42 @@ export const sized = (sections: (t: number) => Controls, radius: Fn, length: num
   const c = sections(s / length);
   return times([c[0], c[1].map((v) => v / length), c[2].map((v) => v / (length * length))], radius(s));
 };
+
+/** Fewest and most points of an outline to meet, and how far the finished section may miss one, mm. */
+export const OUTLINE_POINTS = [6, 64] as const, MISS = 0.01;
+
+/**
+ * Controls of the smoothest section through the points of a closed outline, each [towards the front, to the left], in mm, once
+ * around from front to left. The points get their places around by length alone: where the pace changed between two of them, the curve would swing
+ * out. `mark`: the point that lies at place 0; without one the places keep as close as they can to the way each point lies in.
+ */
+export function controlsThrough(points: readonly (readonly [number, number])[], mark?: number): { controls: Float64Array; miss: number } {
+  const n = points.length, long = points.map((p, i) => { const q = points[(i + 1) % n]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), all = long.reduce((a, b) => a + b, 0);
+  const u = [0];
+  for (let i = 0; i + 1 < n; i++) u.push(u[i] + long[i] / all);
+  let off = mark === undefined ? 0 : -u[mark];
+  if (mark === undefined) {
+    let c = 0, d = 0;
+    points.forEach(([x, y], i) => { const gap = Math.atan2(y, x) - 2 * Math.PI * u[i]; c += Math.cos(gap); d += Math.sin(gap); });
+    off = Math.atan2(d, c) / (2 * Math.PI);
+  }
+  const places = u.map((x) => { const y = (x + off) % 1; return y < 0 ? y + 1 : y; });
+  // Least change of slope from control to control, with every point on the curve: one set of linear equations for both axes.
+  const size = K + n, rows = Array.from({ length: size }, () => new Float64Array(size + 2));
+  for (let j = 0; j < K; j++) [1, -4, 6, -4, 1].forEach((w, d) => { rows[j][(j + d - 2 + K) % K] += w; });
+  places.forEach((at, i) => {
+    const x = at * K, k = Math.min(K - 1, Math.floor(x));
+    weights(x - k)[0].forEach((w, d) => { const j = (k - 1 + d + K) % K; rows[K + i][j] += w; rows[j][K + i] += w; });
+    [rows[K + i][size], rows[K + i][size + 1]] = points[i];
+  });
+  for (let i = 0; i < size; i++) {
+    let best = i;
+    for (let r = i + 1; r < size; r++) if (Math.abs(rows[r][i]) > Math.abs(rows[best][i])) best = r;
+    [rows[i], rows[best]] = [rows[best], rows[i]];
+    if (Math.abs(rows[i][i]) < 1e-12) return { controls: new Float64Array(2 * K), miss: Infinity };
+    for (let r = 0; r < size; r++) if (r !== i && rows[r][i]) { const f = rows[r][i] / rows[i][i]; for (let c = i; c < size + 2; c++) rows[r][c] -= f * rows[i][c]; }
+  }
+  const controls = new Float64Array(2 * K);
+  for (let j = 0; j < K; j++) for (const d of [0, 1]) controls[2 * j + d] = rows[j][size + d] / rows[j][j];
+  return { controls, miss: Math.max(...points.map((p, i) => { const [q] = curveAt(controls, places[i]); return Math.hypot(q[0] - p[0], q[1] - p[1]); })) };
+}

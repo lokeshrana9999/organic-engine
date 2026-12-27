@@ -34,6 +34,8 @@ export interface BulkSpec {
   facing?: Vec3;
   /** Turn the spine further without changing its length, and with it the sections. */
   effects?: readonly Effect[];
+  /** Where it is cut off square, as shares of the spine: an end that has one is open there, for a wall to be made of the surface. */
+  open?: { start?: number; end?: number };
   /** What stays put, measured from the start. Default: nothing. */
   hold?: Hold;
 }
@@ -42,7 +44,7 @@ const AXES = ['width', 'height'] as const;
 
 export function makeBulk(spec: BulkSpec): Made {
   const read = new Reader(spec?.part);
-  if (!read.fields(spec, ['part', 'spine', 'sections', 'fullness', 'up', 'facing', 'effects', 'hold'])) return read.failed();
+  if (!read.fields(spec, ['part', 'spine', 'sections', 'fullness', 'up', 'facing', 'effects', 'open', 'hold'])) return read.failed();
   const points = read.points('spine', spec.spine);
   const sections = Array.isArray(spec.sections) ? (spec.sections as readonly BulkSection[]) : [];
   if (!sections.length) read.refuse('no-sections', 'sections needs at least one { at, width, height }.', { observed: 0, limit: 1, unit: 'count' });
@@ -106,13 +108,14 @@ export function makeBulk(spec: BulkSpec): Made {
   const { route, spin, shares } = turned;
 
   const section = (s: number): Section => ({ a: a(s), b: b(s), roll: spin ? spin(Math.min(s, L)) : [0, 0, 0] });
+  const [g0, g1] = [spec.open?.start ?? 0, spec.open?.end ?? 1].map((t) => Math.acos(1 - 2 * t)), k = g1 - g0;
   const outline = (v: number): Outline => {
-    const g = Math.PI * v, c = Math.cos(g), n = v === 1 ? 0 : Math.sin(g), k = Math.PI, h = L / 2;
+    const g = g0 + k * v, c = Math.cos(g), n = v === 1 && g1 === Math.PI ? 0 : Math.sin(g), h = L / 2;
     return { s: [h * (1 - c), h * n * k, h * c * k * k], f: [n, c * k, -n * k * k], ratio: h * k };
   };
   const carrier = new SweepCarrier({
     part: read.part, kind: 'bulk', route, section, outline, breaks: [0, 1], hold, ...(shares ? { shares } : {}),
-    stations: [...route.stations, ...places.map((t) => t * L), ...(turned.stations.length ? between(turned.stations, 16).map((t) => t * L) : [])].map((s) => Math.acos(1 - 2 * Math.min(1, s / L)) / Math.PI),
+    stations: [...route.stations, ...places.map((t) => t * L), ...(turned.stations.length ? between(turned.stations, 16).map((t) => t * L) : [])].map((s) => (Math.acos(1 - 2 * Math.min(1, s / L)) - g0) / k).filter((v) => v >= 0 && v <= 1),
   });
   const faults = carrier.faults();
   return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };

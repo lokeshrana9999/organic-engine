@@ -132,6 +132,9 @@ export class SweepCarrier implements Carrier {
     } };
   }
 
+  /** What a mesh made elsewhere has to know: where to look along v, and how much closer than evenly lines lie around. */
+  get lines(): Pick<SweepShape, 'stations' | 'crowding'> { return this.shape; }
+
   /** @internal */
   ringAt(v: number) {
     const { route, section, outline } = this.shape;

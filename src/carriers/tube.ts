@@ -10,10 +10,10 @@ import { Route } from '../math/curve.ts';
 import { between, monotone, type Fn, type Jet } from '../math/interpolate.ts';
 import { held, wandering, type Path } from '../math/path.ts';
 import { ArcTable } from '../math/quadrature.ts';
-import { DEG, dist, mad, reject, unit } from '../math/vec.ts';
+import { DEG, combine, dist, dot, mad, reject, sub, unit } from '../math/vec.ts';
 import { readEffects, type Effect } from './effects.ts';
 import { Reader, type Hold, type Made, type Profile } from './input.ts';
-import { POINTS, controlsOf, crossesItself, crowding, sectionsAlong, sized, type Controls, type Keep } from './section.ts';
+import { MISS, OUTLINE_POINTS, POINTS, controlsOf, controlsThrough, crossesItself, crowding, sectionsAlong, sized, type Controls, type Keep } from './section.ts';
 import { SweepCarrier, type FreeSection, type Outline, type Section } from './sweep.ts';
 import { LINE_WAYS, stretch, turnedBy } from './turned.ts';
 
@@ -56,6 +56,10 @@ export interface TubeSpec {
   bulge?: Sides;
   /** For a rounded section: size it so that its outline length or its area is that of a circle of the radius. */
   keep?: Keep;
+  /** A closed flat outline that the far end runs into: its section turns into it over the last `over` of the length and passes through its points. `mark`: the point that the front leads to. */
+  meet?: { points: readonly Vec3[]; over: number; mark?: number };
+  /** Ends that stop square at the end of the route instead of closing in a cap. The surface is then open there, for a wall to be made of it. */
+  open?: { start?: boolean; end?: boolean };
   /** What stays put at the start. Default: 2% of the length, fading over the next 10%. */
   hold?: Hold;
 }
@@ -65,6 +69,8 @@ const TWIST_LIMIT = 3600;
 const SIDES = ['front', 'left', 'back', 'right'] as const;
 /** Share of the way between fixed ends over which the line follows an end that says nothing else. */
 export const FOLLOW = 0.35;
+/** An oval as a free section. */
+const ovalControls = (k: number): Float64Array => controlsThrough(Array.from({ length: 48 }, (_, i) => { const e = (i * Math.PI) / 24; return [Math.cos(e), k * Math.sin(e)] as const; }), 0).controls;
 const hold0 = (j: Jet): Jet => [j[0], 0, 0];
 
 /** The middle line before effects turn it, or undefined with the refusal among the issues. */
@@ -91,9 +97,24 @@ function routeOf(read: Reader, spec: TubeSpec, lead: readonly [number, number], 
   return undefined;
 }
 
+/** The controls, in mm, of the outline that the far end has to meet, or undefined with the refusal among the issues. */
+function meeting(read: Reader, { points, mark }: NonNullable<TubeSpec['meet']>, route: Path, roll: number): Float64Array | undefined {
+  const end = route.at(route.length), c = Math.cos(roll), n = Math.sin(roll), front = combine(c, end.side, n, end.other, 0, end.tangent), left = combine(-n, end.side, c, end.other, 0, end.tangent);
+  const flat = points.map((p) => sub(p, end.point)), off = flat.reduce((m, p) => (Math.abs(dot(p, end.tangent)) > Math.abs(m) ? dot(p, end.tangent) : m), 0);
+  if (Math.abs(off) > MISS) {
+    read.refuse('outline-off-plane', `The outline that '${read.part}' has to meet is not flat across its end: a point of it lies ${Math.abs(off).toFixed(3)} mm ${off > 0 ? 'beyond' : 'short of'} the end.`, { at: end.point, observed: Math.abs(off), limit: MISS, unit: 'mm', hint: 'Its points have to lie in one plane, square to the direction of the end.' });
+    return undefined;
+  }
+  const own = flat.map((p): [number, number] => [dot(p, front), dot(p, left)]), area = own.reduce((s, p, i) => { const q = own[(i + 1) % own.length]; return s + p[0] * q[1] - p[1] * q[0]; }, 0), back = area < 0;
+  const { controls, miss } = controlsThrough(back ? own.toReversed() : own, mark === undefined ? undefined : back ? own.length - 1 - mark : mark);
+  if (miss <= MISS && !crossesItself(controls)) return controls;
+  read.refuse('outline-not-met', miss <= MISS ? `The outline that '${read.part}' has to meet crosses itself.` : `No smooth section passes through all points of the outline that '${read.part}' has to meet.`, { at: end.point, hint: 'List the points in order around it, spaced more evenly, and round its corners.' });
+  return undefined;
+}
+
 export function makeTube(spec: TubeSpec): Made {
   const read = new Reader(spec?.part);
-  if (!read.fields(spec, ['part', 'points', 'ends', 'line', 'wander', 'facing', 'effects', 'radius', 'oval', 'twist', 'up', 'section', 'roundness', 'bulge', 'keep', 'hold'])) return read.failed();
+  if (!read.fields(spec, ['part', 'points', 'ends', 'line', 'wander', 'facing', 'effects', 'radius', 'oval', 'twist', 'up', 'section', 'roundness', 'bulge', 'keep', 'meet', 'open', 'hold'])) return read.failed();
   const ways = [spec.points, spec.ends, spec.line].filter((x) => x !== undefined).length;
   if (ways > 1) read.refuse('two-routes', `'${read.part}' takes one of points, ends and line, and got ${ways}.`);
   let first: Vec3 | undefined;
@@ -123,14 +144,23 @@ export function makeTube(spec: TubeSpec): Made {
   const oval = read.profile('oval', spec.oval ?? 1, { min: 0.1, max: 10, unit: 'ratio' });
   const twist = read.profile('twist', spec.twist ?? 0, { min: -TWIST_LIMIT, max: TWIST_LIMIT, unit: 'deg' });
   const effects = readEffects(read, spec.effects, LINE_WAYS, {}).filter((e) => e.amount !== 0);
-  const free = spec.section === 'rounded';
-  if (spec.section !== undefined && !free && spec.section !== 'oval') read.refuse('unknown-section', `section must be oval or rounded, got ${JSON.stringify(spec.section)}.`);
+  const rounded = spec.section === 'rounded', free = rounded || !!spec.meet;
+  if (spec.section !== undefined && !rounded && spec.section !== 'oval') read.refuse('unknown-section', `section must be oval or rounded, got ${JSON.stringify(spec.section)}.`);
   const roundness = read.profile('roundness', spec.roundness ?? 1, { min: 0.05, max: 1, unit: 'ratio' });
   if (spec.bulge !== undefined) read.fields(spec.bulge, SIDES, 'bulge');
   const bulge = SIDES.map((side) => read.profile(`bulge.${side}`, spec.bulge?.[side] ?? 0, { min: -0.9, max: 3, unit: 'ratio' }));
   if (spec.keep !== undefined && spec.keep !== 'outline' && spec.keep !== 'area') read.refuse('unknown-choice', `keep must be outline or area, got ${JSON.stringify(spec.keep)}.`);
-  if (!free) for (const name of ['roundness', 'bulge', 'keep'] as const) if (spec[name] !== undefined) read.refuse('wrong-section', `${name} is for a rounded section, and that of '${read.part}' is an oval.`, { hint: "Set section to 'rounded'." });
+  if (!rounded) for (const name of ['roundness', 'bulge', 'keep'] as const) if (spec[name] !== undefined) read.refuse('wrong-section', `${name} is for a rounded section, and that of '${read.part}' is an oval.`, { hint: "Set section to 'rounded'." });
+  if (spec.meet && spec.keep) read.refuse('two-sizes', `keep would resize the outline that '${read.part}' has to meet at its end.`, { hint: 'Leave out one of the two.' });
   if (spec.ends) for (const e of effects) if (e.do !== 'twist') read.refuse('fixed-ends', `Effect '${e.name}' would ${e.do} '${read.part}', but both its ends are fixed.`, { hint: "Take the effect away, or leave out the far end. The ends' directions and follow shape the way between them." });
+  if (spec.meet !== undefined && read.fields(spec.meet, ['points', 'over', 'mark'], 'meet')) {
+    const [least, most] = OUTLINE_POINTS, { points: around, mark } = spec.meet, many = Array.isArray(around) ? around.length : 0;
+    if (many < least || many > most) read.refuse('outline-points', `An outline to meet takes ${least} to ${most} points, got ${many}.`, { observed: many, limit: many < least ? least : most, unit: 'count' });
+    else around.forEach((p, i) => { read.vector(`meet.points[${i}]`, p); });
+    if (!read.issues.length) around.forEach((p, i) => { if (!(dist(p, around[(i + 1) % many]) > 1e-6)) read.refuse('same-place', `Points ${i} and ${(i + 1) % many} of the outline that '${read.part}' has to meet are at the same place.`); });
+    read.number('meet.over', spec.meet.over, { min: 0.02, max: 1, unit: 'ratio' });
+    if (mark !== undefined && !(Number.isInteger(mark) && mark >= 0 && mark < many)) read.refuse('no-such-point', `mark must be the number of one of the ${many} points, counted from 0, got ${mark}.`);
+  }
   const up = spec.up === undefined ? undefined : read.direction('up', spec.up), facing = spec.facing === undefined ? undefined : read.direction('facing', spec.facing);
   const givenHold = spec.hold === undefined ? undefined : read.hold(spec.hold, { length: 0, fade: 1 });
   if (read.issues.length) return read.failed();
@@ -152,9 +182,14 @@ export function makeTube(spec: TubeSpec): Made {
   const roll: Fn = added ? (s) => { const a = turned(s), b = added(s); return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } : turned;
 
   // A free section is known at every place where one of its settings has a station.
-  const places = [...new Set([oval, roundness, ...bulge].flatMap((p) => p.x))].sort((a, b) => a - b), at = places.length === 1 ? [0] : places;
+  const before = spec.meet ? 1 - spec.meet.over : 1, places = [...new Set([...[oval, roundness, ...bulge].flatMap((p) => p.x).filter((t) => t < before || !spec.meet), ...(spec.meet ? [0, before] : [])])].sort((a, b) => a - b), at = places.length === 1 ? [0] : places;
   const settings = free ? [oval, roundness, ...bulge].map((p) => monotone(p.x, p.y, 'zero')) : [];
-  const keys = free ? at.map((t) => { const [k, q, ...b] = settings.map((f) => f(t)[0]); return controlsOf({ oval: k, roundness: q, bulge: b as [number, number, number, number] }); }) : [];
+  const keys = free ? at.map((t) => { const [k, q, ...b] = settings.map((f) => f(t)[0]); return rounded ? controlsOf({ oval: k, roundness: q, bulge: b as [number, number, number, number] }) : ovalControls(k); }) : [];
+  if (spec.meet) {
+    const met = meeting(read, spec.meet, route, roll(L)[0]);
+    if (!met) return read.failed('infeasible');
+    at.push(1); keys.push(met.map((x) => x / r(L)[0]));
+  }
   const sections = free ? sectionsAlong(at, keys, spec.keep) : undefined, free0 = sections && sized(sections, r, L);
   if (sections) for (const t of between([0, ...at, 1], 4)) if (crossesItself(sections(t)[0])) {
     read.refuse('section-folds', `The section of '${read.part}' runs through itself at ${t.toFixed(2)} of its length.`, { at: base.at(t * L).point, hint: 'Push its sides in or out by less there.' });
@@ -186,7 +221,7 @@ export function makeTube(spec: TubeSpec): Made {
     return { ring, sphere, reach: Math.atan2(1, -slopeOut) * sphere, shift: ring * slopeOut };
   };
   // slopeOut: how fast the radius grows towards the outside of that end.
-  const start = cap(0, -r(0)[1]), end = cap(L, r(L)[1]);
+  const uncapped = { ring: 1, sphere: 1, reach: 0, shift: 0 }, start = spec.open?.start ? uncapped : cap(0, -r(0)[1]), end = spec.open?.end ? uncapped : cap(L, r(L)[1]);
   const total = start.reach + flank.total + end.reach;
 
   /** How much of a free section is left on a cap, by v. */
@@ -214,11 +249,11 @@ export function makeTube(spec: TubeSpec): Made {
     return { s: [s, e * total, -r1 * r2 * e ** 4 * total * total], f: [1, 0, 0], ratio: e * total };
   };
 
-  const round = !!spec.points && !spec.wander?.by && !effects.length && !free && oval.y.every((k) => k === 1) && twist.y.every((t) => t === 0);
+  const round = !!spec.points && !spec.wander?.by && !effects.length && !free && oval.y.every((k) => k === 1) && twist.y.every((t) => t === 0) && !spec.open?.start && !spec.open?.end;
   const carrier = new SweepCarrier({
     part: read.part, kind: 'tube', route, section, outline, compiled: round ? compiledTube({ points: spec.points!, up: up ?? route.at(0).side, radius }) : undefined,
-    breaks: [0, start.reach / total, 1 - end.reach / total, 1],
-    stations: [...route.stations, ...[radius, oval, twist, ...(free ? [roundness, ...bulge] : []), ...(added ? [{ x: bent.stations }] : [])].flatMap((p) => between(p.x, 16).map((t) => t * L))]
+    breaks: [...new Set([0, start.reach / total, 1 - end.reach / total, 1])],
+    stations: [...route.stations, ...[radius, oval, twist, ...(free ? [roundness, ...bulge] : []), ...(spec.meet ? [{ x: [0, before, 1] }] : []), ...(added ? [{ x: bent.stations }] : [])].flatMap((p) => between(p.x, 16).map((t) => t * L))]
       .map((s) => Math.min(1, (start.reach + flank.upTo(Math.min(s, L))) / total)),
     ...(shares ? { shares } : {}), ...(free ? { crowding: Math.max(...keys.map(crowding)) } : {}),
     hold: givenHold ?? { length: 0.02 * L, fade: 0.1 * L },
