@@ -13,9 +13,10 @@
 // it, and the mesh is not laid out along u and v but in rings around the midrib.
 import { Remembered } from '../math/remember.ts';
 import { compiledSheet, type Compiled } from '../compiled/index.ts';
-import type { FineZone, Carrier, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../contract/types.ts';
+import type { FineZone, Carrier, Chart, Issue, Mesh, RestShape, RestPoint, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
 import { between, falloff, smooth, steady, type Fn } from '../math/interpolate.ts';
+import { inverse, plus, root, scaled, still, through, times, type Jet2 } from '../math/jet.ts';
 import { gaussLegendre } from '../math/quadrature.ts';
 import { TurningSpine } from '../math/spine.ts';
 import { DEG, add, angle, combine, cross, dist, dot, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
@@ -171,6 +172,29 @@ class SheetCarrier implements Carrier {
     const p = Math.sqrt(1 - (Y * Y) / 2), q = Math.sqrt(1 - (X * X) / 2), x = X * p, t = (1 + Y * q) / 2;
     const xu = -2 * p, xv = (-X * Y) / p, tu = (X * Y) / (2 * q), tv = q, [h, h1] = span(t);
     return { s: L * t, w: h * x, su: L * tu, sv: L * tv, wu: h1 * tu * x + h * xu, wv: h1 * tv * x + h * xv };
+  }
+
+  /** The sheet at rest. Its two faces share one flat pattern, and the whole rim lies on the outline. */
+  get rest(): RestShape {
+    const { part, length, widest } = this.shape;
+    return { part, sheet: true, length, wide: widest, at: (chart, u, v) => (checkAddress(this, chart, u, v) === 2 ? this.onOutline(u) : this.onPattern(u, v)) };
+  }
+
+  /** `place` again, with second derivatives. */
+  private onPattern(u: number, v: number): RestPoint {
+    const { length: L, span } = this.shape, X: Jet2 = [1 - 2 * u, -2, 0, 0, 0, 0], Y: Jet2 = [2 * v - 1, 0, 2, 0, 0, 0];
+    const short = (a: Jet2): Jet2 => { const x = plus(still(1), scaled(times(a, a), -0.5)); return through(root(x[0]), x); };
+    const x = times(X, short(Y)), y = times(Y, short(X)), along = scaled(plus(still(1), y), 0.5), half = through(span(along[0]), along);
+    // The disc's own 1 - x^2 - y^2, written so that it is exactly 0 on the outline. Over its slope in mm, taken as if the width
+    // stayed as it is there, it is the distance from the outline.
+    const left = (a: Jet2): Jet2 => plus(still(1), scaled(times(a, a), -1)), inside = times(left(X), left(Y));
+    const narrow = through(inverse(half[0]), half), steep = plus(times(times(narrow, narrow), plus(scaled(times(x, x), 4), inside)), scaled(times(y, y), 16 / (L * L)));
+    return { along, across: times(half, x), edge: times(inside, through(inverse(Math.sqrt(steep[0])), through(root(steep[0]), steep))) };
+  }
+
+  private onOutline(u: number): RestPoint {
+    const o = this.outline(2 * Math.PI * (u === 1 ? 0 : u)), k = 2 * Math.PI, by = (a: number, a1: number, a2: number): Jet2 => [a, a1 * k, 0, a2 * k * k, 0, 0];
+    return { along: scaled(by(o.s, o.s1, o.s2), 1 / this.shape.length), across: by(o.w, o.w1, o.w2), edge: still(0) };
   }
 
   /** The outline by angle: 0 at the base, a quarter turn at the u = 0 edge, a half turn at the tip. */

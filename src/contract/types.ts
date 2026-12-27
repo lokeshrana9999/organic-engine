@@ -68,6 +68,34 @@ export interface SurfacePoint {
   curvature: Vec2;
 }
 
+/** A number that depends on u and v: its value, its slopes by u and v, and its second derivatives uu, uv and vv. */
+export type Jet2 = readonly [number, number, number, number, number, number];
+
+/** Where an address lies on a shape at rest, before it is bent. The same on both faces of a sheet, whose rim belongs to its outline. */
+export interface RestPoint {
+  /** Share of the length: 0 at the start, 1 at the end. End caps reach beyond both. */
+  along: Jet2;
+  /** On a sheet: mm from the middle line, above 0 towards u = 0. Otherwise the share of the turn around, which is u. */
+  across: Jet2;
+  /**
+   * On a sheet: distance in mm from the outline, a smooth lesser of the way along the row and the way along the length, so
+   * smooth across the middle line and never more than half the width of the row. Otherwise the way along to the nearer end,
+   * which has a crease halfway and is below 0 on the end caps.
+   */
+  edge: Jet2;
+}
+
+/** A shape at rest: what "along", "across" and "from the edge" mean on it. */
+export interface RestShape {
+  part: string;
+  sheet: boolean;
+  /** Length of the middle line, mm. */
+  length: number;
+  /** Largest half width of a sheet, or the length once around any other shape, mm. */
+  wide: number;
+  at(chart: string, u: number, v: number): RestPoint;
+}
+
 /** sheet: thin leaf or petal, exported as a closed thin shell. tube: stem, limb. bulk: body, pad. */
 export type CarrierKind = 'sheet' | 'tube' | 'bulk';
 
@@ -86,6 +114,8 @@ export interface Carrier {
    * Edges are shorter in `fine` places where the kind of shape can do that; others leave it out.
    */
   tessellate(edge: number, fine?: readonly FineZone[]): Mesh;
+  /** Left out by shapes that cannot say. */
+  rest?: RestShape;
 }
 
 /** A place that needs a finer mesh than the rest, such as where another part grows out. Edges get longer again beyond `reach`. */

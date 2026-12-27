@@ -1,13 +1,14 @@
 // Raised detail described by a pattern and a height. Every layer is smooth, seeded, and fades to
 // nothing before ends, rims and joins by itself, so an agent cannot tear the surface with it.
 import type { Carrier, DetailLayer, Vec3 } from '../contract/types.ts';
-import { dist } from '../math/vec.ts';
+import { awayFrom, spotOn } from '../fields/index.ts';
 import type { ReliefSpec } from './types.ts';
 
 /** A place that relief has to stay away from: nothing within `clear` mm, full height past twice that. */
 export interface Quiet { at: Vec3; clear: number }
 
 const TAU = 2 * Math.PI;
+/** The fade of the patterns below. Its second derivative jumps, so new fields use `fade` in src/fields; changing it here would change old meshes. */
 const step = (x: number): number => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /** Seeded number in 0..1 for a name, the same on every machine. */
@@ -61,11 +62,12 @@ export function reliefLayer(spec: ReliefSpec, index: number, carrier: Carrier, s
       : (_, u, v) => bumps(u, v) * ends(v);
     wavelength = 100 / spec.count;
   }
+  const away = quiet.map((q) => awayFrom(carrier, { ...q, ease: (t) => [step(t), 0, 0] }));
   const h = (chart: string, u: number, v: number): number => {
     const raw = top * field(chart, u, v);
     if (!raw || !quiet.length) return raw;
-    const p = carrier.evaluate(chart, u, v).point;
-    return quiet.reduce((x, q) => x * step(dist(p, q.at) / q.clear - 1), raw);
+    const spot = spotOn(carrier, chart, u, v);
+    return away.reduce((x, q) => x * q.at(spot)[0], raw);
   };
   const slope = (f: (x: number) => number, x: number): number => { const a = Math.max(0, x - 1e-5), b = Math.min(1, x + 1e-5); return (f(b) - f(a)) / (b - a); };
   return {

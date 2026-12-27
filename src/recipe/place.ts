@@ -1,6 +1,7 @@
 // Where parts sit: the frame a part grows in, and a carrier moved, turned and resized as a whole.
-import type { Carrier, Chart, FineZone, Mesh, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
+import type { Carrier, Chart, FineZone, Mesh, RestShape, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
 import { IssueError } from '../carriers/index.ts';
+import { scaled } from '../math/jet.ts';
 import { DEG, add, combine, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
 
 /** A right-handed frame on a parent: `along` is the way it grows, `out` points away from its middle. */
@@ -81,6 +82,15 @@ export class Placed implements Carrier {
   }
 
   held(chart: string, u: number, v: number): number { return this.inner.held(chart, u, v); }
+
+  get rest(): RestShape | undefined {
+    const inner = this.inner.rest, k = this.at.scale;
+    if (!inner) return undefined;
+    return { ...inner, part: this.part, length: inner.length * k, wide: inner.wide * k, at: (chart, u, v) => {
+      const p = inner.at(chart, u, v);
+      return { along: p.along, across: inner.sheet ? scaled(p.across, k) : p.across, edge: scaled(p.edge, k) };
+    } };
+  }
 
   private back(p: Vec3): Vec3 {
     const d = mul(sub(p, this.at.origin), 1 / this.at.scale);
