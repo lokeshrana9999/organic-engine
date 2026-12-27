@@ -75,7 +75,7 @@ export const changesInWhole = (displaces: readonly Displace[], moves: readonly M
     const kept = Math.min(SOFT, left / (+(from > a) + +(to < b))), shown = (x: number): number => +((x - hidden) / (1 - hidden)).toFixed(3);
     if (!(kept > LEAST_FADE)) {
       const held = [...(from > a ? [`up to ${shown(from)} at its start`] : []), ...(to < b ? [`from ${shown(to)} on at its end`] : [])].join(' and ');
-      throw new IssueError({ code: 'bad-region', parts: [on.part], message: `Effect '${d.name}': '${on.part}' is held where it is joined or fixed, ${held} (shares of its length), which leaves no room for this stretch and its soft edge.`, hint: 'Let the stretch reach further from there, or make soft smaller.' });
+      throw new IssueError({ code: 'bad-region', parts: [on.part], message: `Effect '${d.name}': '${on.part}' is held where it is joined or fixed, ${held} (shares of its length), so there is no room for this stretch and its soft edge.`, hint: 'Let the stretch reach further from there, or make soft smaller.' });
     }
     return { ...e, where: { ...e.where, along: [from, to] as const, soft: [from > a ? kept : own[0] || kept, to < b ? kept : own[1] || kept] as const } };
   }),
