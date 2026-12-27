@@ -21,6 +21,11 @@ const OBJECTS: Record<string, Record<string, unknown>> = {
     type: 'sheet', length: 60, width: [[0.06, 20], [0.15, 44], [0.4, 48], [0.7, 28], [0.9, 10]], slant: [[0.06, 8], [0.15, 16], [0.4, 8], [0.7, 0], [0.9, 0]],
     effects: { arch: { do: 'bend', amount: 50 }, tip: { do: 'bend', amount: 60, where: { along: [0.7, 1] } }, edge: { do: 'curl', amount: 40, where: { side: 'left' } } },
   },
+  'a horn whose bend grows to its end': { type: 'tube', length: 110, radius: [[0, 9], [0.6, 6], [1, 2]], effects: { hook: { do: 'bend', amount: 190, profile: [[0, 0], [1, 1]] }, aside: { do: 'sway', amount: 35 } } },
+  'a pipe with both ends fixed, flattened in its bend at a held outline': {
+    type: 'tube', to: { position: [70, 0, 70], direction: [1, 0, 0] }, length: 125, base: { facing: [1, 0, 0] }, radius: 8, section: 'rounded', keep: 'outline', oval: [[0, 1], [0.3, 1], [0.5, 2.2], [0.7, 1], [1, 1]],
+  },
+  'a square bar with a bulge, twisted': { type: 'tube', length: 90, radius: 8, section: 'rounded', roundness: 0.3, bulge: { front: [[0, 0], [0.5, 0.5], [1, 0]] }, effects: { spin: { do: 'twist', amount: 120, where: { along: [0.2, 0.8] } } } },
 };
 for (const [name, part] of Object.entries(OBJECTS)) test(`${name} from a recipe is valid`, () => { judged(recipe({ a: part })); });
 
@@ -30,6 +35,12 @@ test('a sheet grows on another part, by angle or by a place of its own', () => {
   assert.equal(grown.subject.joins.length, 1);
   assert.equal(grown.layers.length, 1);
   judged(recipe({ post, a: { type: 'sheet', on: { part: 'post', at: 0.5 }, base: { direction: [1, 0, 1], facing: [-1, 0, 1] }, width } }));
+});
+
+test('parts grow on a tube, also where it bulges, and a tube on a part', () => {
+  const trunk = { type: 'tube', length: 100, radius: 8, section: 'rounded', roundness: 0.5, bulge: { front: [[0, 0], [0.5, 0.6], [1, 0]] }, wander: { by: 2 } };
+  const b = judged(recipe({ trunk, a: { type: 'tube', on: { part: 'trunk', at: 0.5, around: 0 }, angle: 70, length: 40, radius: 3, effects: { up: { do: 'bend', amount: 50 } } }, b: { type: 'leaf', on: { part: 'trunk', at: 0.7, around: 90 } }, c: { type: 'tube', on: { part: 'trunk', at: 0.4, around: 180 }, angle: 80, radius: 2, to: { position: [60, 0, 40], direction: [0, 0, 1] } } }));
+  assert.equal(b.subject.joins.length, 3);
 });
 
 test('on a parent every place along counts from the surface, and all of a turn shows', () => {
@@ -43,6 +54,15 @@ test('on a parent every place along counts from the surface, and all of a turn s
   for (const part of [{ effects: { a: { do: 'bend', amount: 60, where: { along: [0.5, 1] } } } }, { effects: { a: { do: 'bend', amount: 60 } } }, { bend: 60 }]) {
     const c = shape(recipe({ post, a: { type: 'sheet', on, angle: 90, length: 20, width: [[0.2, 8], [0.8, 8]], thickness: 0.4, ...part } })), from = 'bend' in part || !part.effects.a.where ? 0.42 : 0.7;
     assert.ok(turn(c, 0, from) < 0.5 && Math.abs(turn(c, 0, 1) - 60) < 0.5, `${turn(c, 0, from)} and ${turn(c, 0, 1)}`);
+  }
+});
+
+test('a soft edge has the same room on a parent as alone', () => {
+  const post = { type: 'tube', length: 120, radius: 15 }, on = { part: 'post', at: 0.5 };
+  for (const type of ['sheet', 'tube']) {
+    const part = (soft: number) => ({ type, on, angle: 90, length: 30, ...(type === 'sheet' ? { width: [[0.5, 8]] } : { radius: 2 }), effects: { a: { do: 'bend', amount: 40, where: { along: [0, 0.5], soft } } } });
+    shape(recipe({ post, a: part(0.45) }));
+    assert.match(planRecipe(recipe({ post, a: part(0.6) })).issues[0].message, /'a'.*0\.6 of the length, and at most 0\.5 fits/);
   }
 });
 
@@ -73,12 +93,30 @@ test('sliders and clips move the amount of an effect and a width', () => {
   assert.deepEqual(sliderIssues(design, [{ ...slider, drives: [{ path: 'parts.a.effects.none.amount', times: [[0, 0], [200, 2]] }] }]).map((i) => i.code), ['bad-path']);
 });
 
+test('sliders move an end of a tube, its section and its set length', () => {
+  const design = recipe({ a: { type: 'tube', to: { position: [50, 0, 50], direction: [1, 0, 0] }, length: 90, radius: [[0, 5], [1, 4]], section: 'rounded', oval: [[0, 1], [0.5, 1.5], [1, 1]] } });
+  const slider: SliderSpec = { id: 's', label: 'Bend', unit: '%', group: 'Shape', min: 0, max: 100, start: 0, step: 1, drives: [
+    { path: 'parts.a.oval.1.1', to: [[0, 1.5], [100, 2.5]] }, { path: 'parts.a.length', plus: [[0, 0], [100, 10]] }, { path: 'parts.a.to.position.0', plus: [[0, 0], [100, 5]] },
+  ] };
+  assert.deepEqual(sliderIssues(design, [slider]), []);
+  const moved = shape(vary({ ...design, sliders: [slider] }, { s: 100 }));
+  assert.ok(Math.abs(moved.rest!.length - 100) < 1e-6);
+  assert.ok(Math.abs(moved.evaluate('side', 0, 1).point[0] - 59) < 0.1, `${moved.evaluate('side', 0, 1).point}`);
+});
+
 test('what cannot be built is refused by part, field and effect', () => {
   const issues = (part: Record<string, unknown>) => planRecipe(recipe({ panel: { type: 'sheet', width: [[0.5, 20]], ...part } })).issues;
   const [thick] = issues({ thickness: 4, effects: { knee: { do: 'bend', amount: 200, where: { along: [0.4, 0.6] } } } });
   assert.equal(thick.code, 'too-thick-for-bend');
   assert.deepEqual(thick.parts, ['panel']);
   assert.match(thick.message, /'knee'/);
+  const tube = (part: Record<string, unknown>) => planRecipe(recipe({ pipe: { type: 'tube', ...part } })).issues[0];
+  assert.match(tube({ radius: 6, effects: { knee: { do: 'bend', amount: 170, where: { along: [0.4, 0.55] } } } }).message, /'pipe'.*'knee'/);
+  assert.match(tube({ to: { position: [40, 0, 40], direction: [1, 0, 0] }, effects: { knee: { do: 'bend', amount: 20 } } }).message, /'knee'.*fixed/);
+  assert.equal(tube({ to: { position: [40, 0, 40], direction: [1, 0, 0] }, length: 57 }).code, 'too-short');
+  assert.match(tube({ points: [[0, 0, 0], [0, 0, 40]], length: 50 }).message, /points and length/);
+  assert.match(tube({ points: [[0, 0, 0], [0, 0, 40]], to: { position: [40, 0, 40], direction: [1, 0, 0] } }).message, /points and to/);
+  assert.equal(tube({ keep: 'area' }).code, 'wrong-section');
   assert.match(issues({ effects: { knee: { do: 'bent', amount: 1 } } })[0].message, /parts\.panel\.effects\.knee\.do/);
   assert.match(issues({ width: [[0, 4], [0.5, 9]] })[0].message, /parts\.panel\.width/);
   assert.match(issues({ effects: { '2nd': { do: 'bend', amount: 1 } } })[0].message, /'2nd' is no name/);

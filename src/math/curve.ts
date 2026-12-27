@@ -31,14 +31,20 @@ export class Route {
   readonly slowest: number;
   /** Arc lengths at even steps of the spline's own parameter, knots included. Bends sit at the knots. */
   readonly stations: readonly number[];
+  /** Arc lengths of the points themselves. */
+  readonly knots: readonly number[];
+  private readonly points: readonly Vec3[];
+  private readonly spacing: readonly number[];
   private readonly axes: readonly [Fn, Fn, Fn];
   private readonly arc: ArcTable;
   private readonly sides: Vec3[];
 
-  /** `up` picks where the frame starts around the tangent. */
-  constructor(points: readonly Vec3[], up?: Vec3) {
-    const knots = [0];
-    for (let i = 1; i < points.length; i++) knots.push(knots[i - 1] + dist(points[i - 1], points[i]));
+  /** `up` picks where the frame starts around the tangent. `given`: the parameter at each point, in place of the straight way between them. */
+  constructor(points: readonly Vec3[], up?: Vec3, given?: readonly number[]) {
+    const knots = given ? [...given] : [0];
+    for (let i = knots.length; i < points.length; i++) knots.push(knots[i - 1] + dist(points[i - 1], points[i]));
+    this.points = points;
+    this.spacing = knots;
     const axis = (d: 0 | 1 | 2): Fn => {
       const y = points.map((p) => p[d]);
       return hermite(knots, y, naturalSlopes(knots, y));
@@ -54,10 +60,17 @@ export class Route {
     this.arc = new ArcTable(nodes, speed);
     this.length = this.arc.total;
     this.stations = nodes.map((t) => this.arc.upTo(t));
+    this.knots = this.stations.filter((_, i) => i % CELLS === 0);
 
     const start = this.local(0).tangent;
     this.sides = [unit(reject(up ?? leastAligned(start), start))];
     for (let i = 1; i < nodes.length; i++) this.sides.push(this.transport(this.sides[i - 1], nodes[i - 1], nodes[i]));
+  }
+
+  /** The same route larger or smaller, about its start. */
+  resized(k: number, up?: Vec3): Route {
+    const [o] = this.points;
+    return new Route(this.points.map((p) => mad(o, mad(p, o, -1), k)), up, this.spacing.map((t) => t * k));
   }
 
   private derivatives(t: number): { point: Vec3; d1: Vec3; d2: Vec3 } {

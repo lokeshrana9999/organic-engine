@@ -18,8 +18,8 @@ export interface Effect {
     along?: readonly number[];
     /** The one edge of a sheet that curls. */
     side?: 'left' | 'right';
-    /** Width of the fade at each end of the stretch, a share of the length. The ends of the shape itself don't fade. */
-    soft?: number;
+    /** Width of the fade at each end of the stretch, a share of the length. The ends of the shape itself don't fade. Two numbers: one for each end. */
+    soft?: number | readonly [number, number];
   };
   /** How the turn is spread over the length: [position 0..1, strength 0..1]. Default: evenly. */
   profile?: readonly (readonly [number, number])[];
@@ -62,7 +62,7 @@ export function readEffects(read: Reader, effects: readonly Effect[] | undefined
     if (e.where !== undefined && !read.fields(e.where, ['along', 'side', 'soft'], `${says}: where`)) continue;
     const { along, side, soft } = e.where ?? {};
     if (along !== undefined && !(Array.isArray(along) && along.length === 2 && along.every(Number.isFinite) && along[0] >= 0 && along[1] <= 1 && along[0] < along[1])) read.refuse('bad-region', `${says}: along must be two rising places from 0 to 1, got ${JSON.stringify(along)}.`);
-    if (soft !== undefined) read.number(`${says}: soft`, soft, { min: LEAST_SOFT, max: 1, unit: 'ratio' });
+    if (soft !== undefined) for (const s of Array.isArray(soft) ? soft : [soft]) read.number(`${says}: soft`, s, { min: LEAST_SOFT, max: 1, unit: 'ratio' });
     if (side !== undefined && side !== 'left' && side !== 'right') read.refuse('bad-region', `${says}: side must be left or right, got ${JSON.stringify(side)}.`);
     else if (side !== undefined && e.do !== 'curl') read.refuse('bad-region', `${says}: a ${e.do} on one side only would leave a ridge along the middle line. Only a curl takes a side.`);
     if (e.profile !== undefined) {
@@ -92,9 +92,10 @@ function spread(part: string, { name, where, profile: rows }: Effect): { at: Fn;
   const line: RestShape = { part, sheet: true, length: 1, wide: 1, at: () => { throw new Error('A line has no addresses.'); } };
   try {
     if (from > 0 || to < 1) {
-      const room = (to - from) / (+(from > 0) + +(to < 1)), soft = where?.soft ?? Math.min(SOFT, room);
-      fields.push(stretch(line, [from, to], soft));
-      stations.push(...(from > 0 ? [from, from + soft] : []), ...(to < 1 ? [to - soft, to] : []));
+      const room = (to - from) / (+(from > 0) + +(to < 1)), soft = where?.soft ?? Math.min(SOFT, room), [first, last] = Array.isArray(soft) ? soft as readonly [number, number] : [soft as number, soft as number];
+      if (first === last) fields.push(stretch(line, [from, to], first));
+      else fields.push(stretch(line, [from, 1], first), stretch(line, [0, to], last));
+      stations.push(...(from > 0 ? [from, from + first] : []), ...(to < 1 ? [to - last, to] : []));
     }
     if (rows) { fields.push(profile(line, 'along', rows)); stations.push(...rows.map((r) => r[0])); }
   } catch (error) {
@@ -111,13 +112,16 @@ const rising = (x: readonly number[]): number[] => [...new Set(x)].sort((a, b) =
 
 /**
  * All turning of one kind together: what the shape has of its own, in degrees per whole length or at a place, and the effects of
- * that kind. With no effects the shape's own list comes back untouched.
+ * that kind. With no effects the shape's own list comes back untouched. `ends` calms what the effects add near the ends of the shape;
+ * a turn along the length still comes to its amount.
  */
-export function turningOf(part: string, way: Turn, own: Row, effects: readonly Effect[], side?: 'left' | 'right'): Turning {
+export function turningOf(part: string, way: Turn, own: Row, effects: readonly Effect[], side?: 'left' | 'right', ends?: { at: Fn; stations: readonly number[] }): Turning {
   const mine = effects.filter((e) => e.do === way && e.amount !== 0 && !(side && e.where?.side && e.where.side !== side)), first = steady(own.x, own.y);
   if (!mine.length) return { at: first, stations: own.x, row: own, parts: [], own: first };
   const all = mine.map((e) => {
-    const { at, stations, row } = spread(part, e);
+    const plain = spread(part, e), { at, stations, row } = ends
+      ? { at: (t: number): Jet => { const [a, a1, a2] = plain.at(t), [b, b1, b2] = ends.at(t); return [a * b, a1 * b + a * b1, a2 * b + 2 * a1 * b1 + a * b2]; }, stations: rising([0, 1, ...plain.stations, ...ends.stations]), row: undefined }
+      : plain;
     let k = e.amount;
     if (LINE_WAYS.includes(way) && !row) {
       let total = 0;

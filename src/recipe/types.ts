@@ -3,6 +3,7 @@
 // It is kept as the agent wrote it, without the fallbacks, so a later change of a default shows up as
 // a difference between two engine versions and not as something the agent asked for.
 import type { ContactDeclaration, Issue, Vec3 } from '../contract/types.ts';
+import { FOLLOW } from '../carriers/index.ts';
 import { effectsField } from './effects.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
 
@@ -33,18 +34,20 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube';
+/** Length of a tube that is given none, mm. */
+export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
-export const GENERAL: readonly PartType[] = ['sheet'];
+export const GENERAL: readonly PartType[] = ['sheet', 'tube'];
 /** Kinds that other parts can grow on. */
-export const CARRIES: readonly PartType[] = ['stem', 'body'];
+export const CARRIES: readonly PartType[] = ['stem', 'body', 'tube'];
 
 const n = (help: string, min: number, max: number, fallback: number | undefined, unit?: 'mm' | 'deg' | 'ratio' | 'count', whole?: true): Field =>
   ({ is: 'number', help, min, max, ...(fallback === undefined ? {} : { fallback }), ...(unit ? { unit } : {}), ...(whole ? { whole } : {}) });
 
 const on = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
-    part: { is: 'name', help: 'The part it grows out of: a stem or a body.' },
+    part: { is: 'name', help: 'The part it grows out of: a tube, a stem or a body.' },
     at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip.', 0, 1, 0.5, 'ratio'),
     around: n('Which way round that part it grows. On an upright stem 0 is towards +X and 90 towards +Y.', -3600, 3600, 0, 'deg'),
     aside: n('Shift of the root to the side, mm, seen the way it grows out: two legs under a body stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
@@ -96,6 +99,37 @@ export const PARTS: Record<PartType, { help: string; fields: Fields }> = {
       effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl']),
       bare: n('Share of the length at the base that `relief` leaves bare.', 0, 0.9, 0, 'ratio'),
       relief: relief(['veins', 'bumps'], true), colour: colour('#8fa3b0'),
+    },
+  },
+  tube: {
+    help: 'General tube with rounded ends: a pipe, a horn, a handle, a cable. Its middle line goes straight on for `length` until `effects` turn it, or through `points`, or to a fixed far end `to`.',
+    fields: {
+      on: on('What it grows out of. Without it the tube starts at `base`.'), base: start('Where it starts. With `on` as well it is written as [out, sideways, along the parent] from the place it grows from, and `angle` and `roll` don\'t count.'), angle,
+      roll: n('Turn of its front about the direction it sets off in.', -180, 180, 0, 'deg'),
+      length: { is: 'number', min: 1, max: 5000, unit: 'mm', optional: true, help: `Length of the middle line, whatever turns it. Left out: ${LENGTH}, or with \`to\` whatever it takes. On a parent a straight start counts from the surface, and so does every place along; with \`to\` or \`points\` they count from the start.` },
+      points: { is: 'list', optional: true, least: 2, most: 64, help: 'Free route: places in mm, or with `on` [out, sideways, along the parent] from the place it grows from. Leave out `length`; `base` then only gives `facing`.', of: { is: 'vector', help: 'A place.' } },
+      to: {
+        is: 'group', optional: true, help: 'A fixed far end, written like `base`. The tube keeps to both ends and their directions, so only twists can be added to it.', fields: {
+          position: { is: 'vector', help: 'Where it ends, mm.' }, direction: { is: 'vector', help: 'Which way it runs there.' },
+          follow: n('How far it follows that direction, as a share of the straight way between the ends.', 0.01, 3, FOLLOW, 'ratio'),
+        },
+      },
+      follow: n('Only with `to`: how far it follows its direction at the start.', 0.01, 3, FOLLOW, 'ratio'),
+      wander: {
+        is: 'group', optional: true, help: 'Seeded irregularity of the middle line. Fixed ends and set lengths stay.', fields: {
+          by: n('About how far it strays, mm.', 0, 1000, 0, 'mm'), spacing: { is: 'number', min: 0.5, max: 5000, unit: 'mm', optional: true, help: 'From one bend to the next. Left out: a third of the length.' },
+        },
+      },
+      radius: { is: 'profile', min: 0.05, max: 2500, unit: 'mm', fallback: 4, help: 'From the middle to the front, along the length.' },
+      oval: { is: 'profile', min: 0.1, max: 10, unit: 'ratio', fallback: 1, help: 'From the middle to the left, as a multiple of the radius: 1 as wide as deep, above 1 flattened from the front.' },
+      section: { is: 'choice', values: ['oval', 'rounded'], fallback: 'oval', help: 'oval: an ellipse. rounded: a rectangle with rounded corners, which `roundness`, `bulge` and `keep` belong to.' },
+      roundness: { is: 'profile', min: 0.05, max: 1, unit: 'ratio', fallback: 1, help: 'Corners: 1 makes the short sides half circles, near 0 they are sharp.' },
+      bulge: { is: 'group', optional: true, help: 'How far each side is pushed out, as a share of the radius; below 0 in. The left is the side it sways to above 0.', fields: Object.fromEntries(['front', 'left', 'back', 'right'].map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
+      keep: { is: 'choice', values: ['none', 'outline', 'area'], fallback: 'none', help: 'Size the section so that its outline length, or its area, is that of a circle of the radius, whatever its shape.' },
+      turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
+      effects: effectsField(['bend', 'sway', 'twist']),
+      seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
+      relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
   },
   stem: {
@@ -277,7 +311,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     if (p.on) {
       const parent = filled.get(p.on.part);
       if (!parent) { if (!Object.hasOwn(given, p.on.part)) issues.push({ code: 'unknown-part', message: `'${p.name}' grows on '${p.on.part}', which is not in the recipe.`, parts: [p.name, p.on.part], hint: `Parts: ${Object.keys(given).slice(0, 30).join(', ')}.` }); }
-      else if (!CARRIES.includes(parent.type)) issues.push({ code: 'wrong-parent', message: `'${p.name}' cannot grow on '${parent.name}': only ${CARRIES.join(' and ')} parts carry others, and that is a ${parent.type}.`, parts: [p.name, parent.name] });
+      else if (!CARRIES.includes(parent.type)) issues.push({ code: 'wrong-parent', message: `'${p.name}' cannot grow on '${parent.name}': only ${CARRIES.join(', ')} parts carry others, and that is a ${parent.type}.`, parts: [p.name, parent.name] });
       else visit(parent);
     }
     state.set(p.name, 'done');

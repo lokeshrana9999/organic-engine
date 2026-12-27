@@ -17,7 +17,7 @@ import { random } from '../support.ts';
 after(() => useCompiled(true));
 const make = (spec: TubeSpec | SheetSpec, compiled: boolean): Carrier => {
   useCompiled(compiled);
-  const carrier = built('points' in spec ? makeTube(spec) : makeSheet(spec));
+  const carrier = built('radius' in spec ? makeTube(spec) : makeSheet(spec));
   assert.equal(compiledOf(carrier) !== undefined, compiled);
   return carrier;
 };
