@@ -3,13 +3,16 @@ import type { Carrier, DetailLayer, FineZone, Issue, Refusal, Vec3 } from '../co
 import { makeBulk } from '../carriers/index.ts';
 import { DEG, combine, cross, mad } from '../math/vec.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
-import { carrierObstacle, makeLeaf } from '../solvers/leaf/index.ts';
-import { defaultRequest, makeBud, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
+import { carrierObstacle, makeLeaf, type CarrierObstacle } from '../solvers/leaf/index.ts';
+import { defaultRequest, makeBud, petalsAtRest, type Bud, type BudPose, type BudRequest, type RingRequest } from '../solvers/bud/index.ts';
 import { answered } from './answers.ts';
-import { frameAt, frameOn, heading, Placed, type Frame } from './place.ts';
-import { build, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
+import { stretch } from '../fields/index.ts';
+import { reliefsOf, withoutRelief } from './effects.ts';
+import { frameAt, frameOn, heading, Placed, restScaled, type Frame } from './place.ts';
+import { build, fadeIssues, inOwnWords, sheet, solid, tube, written, type Filling } from './general.ts';
 import { body, leaf, stem } from './presets.ts';
 import { veinField } from './relief.ts';
+import { layerOfEffects } from './surface.ts';
 import { GENERAL, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 
 /** What one named part of the recipe comes to. */
@@ -23,8 +26,10 @@ export interface Shape {
   layers: DetailLayer[];
   /** Pairs that may touch. */
   contacts: { a: string; b: string }[];
-  /** Share of a leaf's length that is stalk, for its relief. */
+  /** Share of its length that the older relief leaves bare, such as a leaf's stalk. */
   stalk: number;
+  /** Share of its length that its parent hides. */
+  hidden: number;
   frame: Frame;
   /** Longest edge the loose or resting parts may get: they lie so close together that longer ones would cut through a neighbour. */
   tight?: number;
@@ -45,18 +50,25 @@ const LEAF_HINTS: Record<string, string> = {
 
 /** Shapes by all they are made from. The same part on the same parent is the same object, so what was worked out from it still holds. */
 const shapes = new Shelf<ShapeResult>(400);
-export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe): ShapeResult {
+export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled): ShapeResult {
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
-  const { colour: _, ...f } = p.f, key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, f, recipe.seed, recipe.look, parent && numberOf(parent)]);
-  return shapes.get(key, () => makeShape(p, parent, recipe));
+  // What lies against other parts has to know the relief on both beforehand.
+  const { colour: _, effects, ...f } = p.f, packed = !plainTypes.includes(p.type), under = p.type === 'resting-leaf' ? raisedMost(on) : 0;
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects) }, recipe.seed, recipe.look, parent && numberOf(parent), under]);
+  return shapes.get(key, () => makeShape(p, parent, recipe, under));
 }
 
-function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe): ShapeResult {
+/** Kinds that touch nothing but what they grow on, so relief on them changes nothing but their surface. */
+const plainTypes: readonly string[] = ['sheet', 'tube', 'solid', 'stem', 'body', 'leaf'];
+/** The highest that the relief effects of a part can stand out, mm. */
+const raisedMost = (p?: Filled): number => reliefsOf(p?.f.effects).reduce((h, e) => h + (e.amount > 0 || e.field.make === 'waves' || e.field.make === 'bumps' ? Math.abs(e.amount) : 0), 0);
+
+function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number): ShapeResult {
   const frame = p.on && parent ? frameOn(parent, p.on.at, p.on.around, p.on.aside) : frameAt(p.base!.position, p.base!.direction);
   const plain = (filling: Filling): ShapeResult => {
     const made = build(filling);
     return made.status === 'ok'
-      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling) }) }, issues: [] }
+      ? { shape: { main: made.carrier, joined: !!parent, loose: [], layers: [], contacts: [], stalk: filling.bare, hidden: filling.hidden, frame, root: Math.min(filling.root, frame.girth), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
   };
   switch (p.type) {
@@ -66,23 +78,28 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe)
     case 'stem': return plain(stem(p, frame, recipe));
     case 'body': return plain(body(p, frame));
     case 'leaf': return plain(leaf(p, frame, recipe));
-    case 'resting-leaf': return restingLeaf(p, frame, parent!);
+    case 'resting-leaf': return restingLeaf(p, frame, parent!, under);
     case 'flower': return flower(p, frame, recipe);
   }
 }
 
-function restingLeaf({ name, f }: Filled, frame: Frame, parent: Carrier): ShapeResult {
+function restingLeaf(p: Filled, frame: Frame, parent: Carrier, under: number): ShapeResult {
+  // It lies on its back, so relief there and on the parent keeps the two that much further apart.
+  const { name, f } = p, room = under + raisedMost({ ...p, f: { effects: Object.fromEntries(Object.entries(f.effects as Record<string, any>).filter(([, e]) => e.where?.face !== 'front')) } });
   const h = f.heading * DEG, across = combine(Math.cos(h), frame.side, Math.sin(h), frame.along, 0, frame.out);
   // Its root line passes just above the surface, and it bends round from there.
-  const top = mad(frame.origin, frame.out, frame.depth + 0.3 + f.thickness / 2), position = mad(top, across, -f.approach);
+  const top = mad(frame.origin, frame.out, frame.depth + 0.3 + f.thickness / 2 + room), position = mad(top, across, -f.approach);
   const tight = Math.min(f.width / 8, frame.girth / 4);
   const got = makeLeaf({
     part: name, blade: { length: f.length, maxWidth: f.width, thickness: f.thickness, rootWidth: Math.max(1, 0.3 * f.width) }, base: { position, direction: across, facing: frame.out },
     controls: { cup: f.cup, tipBend: f.tipBend, looseTip: Math.min(30, 0.2 * f.length) }, route: { wrap: f.wrap },
-  }, carrierObstacle(parent, { edge: tight }));
+  }, room ? withRoom(carrierObstacle(parent, { edge: tight }), room) : carrierObstacle(parent, { edge: tight }));
   if (got.status !== 'ok' || !got.carrier) return { issues: got.issues };
-  return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [{ a: parent.part, b: name }], stalk: 0.1, frame, root: 0, tight, touch: { at: top, reach: 2 * frame.girth + f.width, edge: tight } }, issues: [] };
+  return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [{ a: parent.part, b: name }], stalk: 0.1, hidden: 0, frame, root: 0, tight, touch: { at: top, reach: 2 * frame.girth + f.width, edge: tight } }, issues: [] };
 }
+
+/** The same obstacle for something that has to stay this much further away from it, mm. */
+const withRoom = (o: CarrierObstacle, room: number): CarrierObstacle => Object.assign(Object.create(o) as CarrierObstacle, { facetError: o.facetError + room });
 
 // ---------------------------------------------------------------- flowers
 
@@ -100,10 +117,12 @@ const PUSH = 12;
 const GIVE = [0, 0.5, 1, 1.5, 2, 3, 4];
 /** Openings at which a bud has to work for its petals to have given way enough. Only the last part of closing is tight. */
 const CLOSING = [0, 0.1, 0.2];
+/** Share of a petal's length at its base without relief from effects; over as much again it fades in. */
+const FOOT = 0.1;
 /** Least mesh edges along a petal. */
 const LOOSE_EDGES = 16;
 
-function flower({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): ShapeResult {
+function flower({ name, f }: Filled, frame: Frame, { look, seed }: FilledRecipe): ShapeResult {
   const request = budRequest(f), scale = f.size / request.rings[0].petal.length, height = f.veins * 2 * look / scale;
   const layers: DetailLayer[] = [], inner: DetailLayer[] = [];
   if (height) for (const ring of request.rings) for (let i = 0; i < ring.count; i++) {
@@ -115,18 +134,26 @@ function flower({ name, f }: Filled, frame: Frame, { look }: FilledRecipe): Shap
     inner.push(layer(part, height));
     layers.push(layer(`${name}/${part}`, height * scale));
   }
+  const raise = reliefsOf(f.effects), unfit = fadeIssues(name, raise);
+  if (unfit.length) return { issues: unfit };
+  if (raise.length) for (const flat of petalsAtRest(request)) {
+    // Described on the petal as large as it gets, so that mm in the recipe are mm. Its foot is held fast between its neighbours and stays bare.
+    const rest = restScaled(flat, `${name}/${flat.part}`, scale), layer = layerOfEffects(rest, raise, { seed, off: [stretch(rest, [FOOT, 1], FOOT)] })!;
+    inner.push({ ...layer, id: `${flat.part}:effects`, part: flat.part, wavelength: layer.wavelength / scale, bound: (r) => layer.bound(r) / scale, height: (chart, u, v) => { const { h, slope } = layer.height(chart, u, v); return { h: h / scale, slope: [slope[0] / scale, slope[1] / scale] }; } });
+    layers.push(layer);
+  }
   const say = (issues: Issue[]): ShapeResult => ({ issues: issues.map((i) => ({ ...i, parts: [name, ...i.parts.map((q) => `${name}/${q}`)] })) });
-  const buds = budsOf(request, inner, height), pose = closing(buds, f.opening);
+  const buds = budsOf(request, inner, raise.length ? [height, raise, name, seed, scale] : height), pose = closing(buds, f.opening);
   if (!pose.carriers) return say(pose.issues);
 
-  const raised = (c: Carrier, chart: string, u: number, v: number): number => inner.find((l) => l.part === c.part)?.height(chart, u, v).h ?? 0;
+  const raised = (c: Carrier, chart: string, u: number, v: number): number => inner.reduce((sum, l) => (l.part === c.part ? sum + l.height(chart, u, v).h : sum), 0);
   // One seat for every opening, or it would change its shape while the flower opens.
   const seat = (buds.seats[pose.give] ??= { found: seatFor(request, `${buds.key} ${pose.give}`, () => [...pose.bud.pose(0).carriers, ...pose.bud.pose(0.5).carriers, ...pose.bud.pose(1).carriers], raised) }).found;
   if (!seat) return say([{ code: 'no-seat', message: 'The petals leave no room for the part of the flower that carries them.', parts: [], hint: 'Use fewer petals or another opening.' }]);
   const { ahead, above } = heading(frame, f.angle), under = frame.depth;
   const at = { origin: mad(frame.origin, ahead, under), x: above, y: cross(ahead, above), z: ahead, scale };
   const main = new Placed(name, seat.carrier, at), loose = pose.carriers.map((c) => new Placed(`${name}/${c.part}`, c, at));
-  return { shape: { main, joined: true, loose, layers, contacts: loose.map((c) => ({ a: name, b: c.part })), stalk: 0, frame, root: frame.girth, tight: f.size / LOOSE_EDGES }, issues: [] };
+  return { shape: { main, joined: true, loose, layers, contacts: loose.map((c) => ({ a: name, b: c.part })), stalk: 0, hidden: 0, frame, root: frame.girth, tight: f.size / LOOSE_EDGES }, issues: [] };
 }
 
 /**
@@ -172,8 +199,8 @@ function leastGive(buds: Buds): number {
 /** The last few flowers without their opening: a clip or a slider asks for the same one many times. */
 interface Buds { key: string; tries: (() => Bud | Refusal)[]; poses: Shelf<BudPose>; closes?: number; /** By place in GIVE. */ seats: { found: ReturnType<typeof seatFor> }[] }
 const budCache = new Map<string, Buds>(), BUDS = 8;
-function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailLayer[], height: number): Buds {
-  const key = JSON.stringify([request, height]), known = budCache.get(key);
+function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailLayer[], relief: unknown): Buds {
+  const key = JSON.stringify([request, relief]), known = budCache.get(key);
   if (known) return known;
   const made: Buds = { key, seats: [], poses: new Shelf(6), tries: GIVE.map((give) => { let bud: Bud | Refusal | undefined; return () => (bud ??= makeBud({ ...request, opening: 0, rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give } })) }, layers)); }) };
   budCache.set(key, made);
@@ -183,7 +210,7 @@ function budsOf({ opening: _, ...request }: BudRequest, layers: readonly DetailL
 
 /** The solver's own hints name settings that a flower in a recipe does not have. */
 const CROWDED = 'Use fewer or narrower petals in the ring named, make inner rings shorter, or open the flower more.';
-const FLOWER_HINTS: Record<string, string> = { 'too-thick-for-bend': CROWDED, 'tip-trapped': CROWDED, 'no-room': CROWDED, 'fit-not-converged': CROWDED, crossing: CROWDED, 'gap-too-small': 'Lower veins, or use fewer petals.', 'relief-at-root': 'Lower veins.' };
+const FLOWER_HINTS: Record<string, string> = { 'too-thick-for-bend': CROWDED, 'tip-trapped': CROWDED, 'no-room': CROWDED, 'fit-not-converged': CROWDED, crossing: CROWDED, 'gap-too-small': 'Lower veins or the amounts of the relief effects, or use fewer petals.', 'relief-at-root': 'Lower veins or the amounts of the relief effects.' };
 
 function budRequest(f: Record<string, any>): BudRequest {
   const base = defaultRequest(), given = f.rings as Record<string, number>[] | undefined;

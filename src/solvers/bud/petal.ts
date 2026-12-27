@@ -9,7 +9,7 @@
 // The attachment strip is a spline of its own. Joined into one with the rest, every opening would
 // move it a little, and it is the part that others hold on to.
 import { Remembered } from '../../math/remember.ts';
-import type { Carrier, Chart, Issue, Mesh, SurfacePoint, Vec3 } from '../../contract/types.ts';
+import type { Carrier, Chart, Issue, Mesh, RestShape, SurfacePoint, Vec3 } from '../../contract/types.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT } from '../../carriers/input.ts';
 import { principal } from '../../math/curvature.ts';
 import { falloff } from '../../math/interpolate.ts';
@@ -17,7 +17,7 @@ import { add, angle, combine, cross, dist, dot, len, mad, mul, reject, unit } fr
 import { PartBuilder } from '../../mesh/builder.ts';
 import { buildFacing } from '../../mesh/facing.ts';
 import { placeStations } from '../../mesh/stations.ts';
-import { BACK, FRONT, RIM, halfWidth, patternOf, type Pattern } from './pattern.ts';
+import { BACK, FRONT, RIM, halfWidth, patternOf, restOfPetal, rimPlace, type Pattern } from './pattern.ts';
 import { Lengthwise, secondDerivatives } from './spline.ts';
 import type { Skin } from './clearance.ts';
 import type { Petal, Ring } from './types.ts';
@@ -32,6 +32,7 @@ export class PetalCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
   readonly charts: readonly Chart[];
+  readonly rest: RestShape;
   private readonly pattern: Pattern;
   private readonly rows: number;
   private readonly columns: number;
@@ -50,6 +51,7 @@ export class PetalCarrier implements Carrier {
     const { NR, NC } = rg, from = p.i * NR * NC;
     this.part = p.id;
     this.pattern = patternOf(p);
+    this.rest = restOfPetal(p);
     this.rows = NR;
     this.columns = NC;
     this.strip = rg.a;
@@ -91,7 +93,7 @@ export class PetalCarrier implements Carrier {
 
   held(chart: string, u: number, v: number): number {
     const c = checkAddress(this, chart, u, v);
-    return falloff(c === 2 ? this.edgePlace(u).s : this.pattern.length * v, this.strip, this.fade);
+    return falloff(c === 2 ? rimPlace(this.pattern, u).s : this.pattern.length * v, this.strip, this.fade);
   }
 
   private readonly seen = new Remembered<Middle>((f, s) => this.middleOf(f, s));
@@ -135,16 +137,6 @@ export class PetalCarrier implements Carrier {
 
   // ---- the edge
 
-  /** Which piece of the outline a rim address lies on, and how far along it, 0..1. */
-  private edgePlace(u: number): { piece: string; t: number; f: number; s: number; span: number } {
-    const L = this.pattern.length, r = this.pattern.rim.find((x) => u <= x.to)!, span = r.to - r.from, t = Math.min(1, Math.max(0, (u - r.from) / span));
-    const [f, s] = {
-      'base-out': [t, 0], 'corner-0': [1, 0], 'side-0': [1, L * t], 'corner-1': [1, L], tip: [1 - 2 * t, L],
-      'corner-2': [-1, L], 'side-1': [-1, L * (1 - t)], 'corner-3': [-1, 0], 'base-in': [t - 1, 0],
-    }[r.piece];
-    return { piece: r.piece, t, f, s, span };
-  }
-
   /** Directions in which the outline arrives at a corner and leaves it, and the turn between them. */
   private corner(m: Middle, piece: string): { t: Vec3; turn: number } {
     const f = unit(m.f), s = unit(m.s), [a, b] = {
@@ -154,7 +146,7 @@ export class PetalCarrier implements Carrier {
   }
 
   private rim(u: number, v: number): SurfacePoint {
-    const h = this.pattern.half, L = this.pattern.length, e = this.edgePlace(u), m = this.middle(e.f, e.s);
+    const h = this.pattern.half, L = this.pattern.length, e = rimPlace(this.pattern, u), m = this.middle(e.f, e.s);
     const c = Math.cos(Math.PI * v), n = Math.sin(Math.PI * v), round = -1 / h;
     if (e.piece.startsWith('corner')) {
       const { t, turn } = this.corner(m, e.piece), a = e.t * turn, side = cross(m.n, t);

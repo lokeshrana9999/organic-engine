@@ -1,6 +1,6 @@
 // Raises a part's vertices by a detail layer, along the exact surface normal.
 import { NO_CHART, type Carrier, type DetailLayer, type Issue, type Mesh, type Vec2, type Vec3 } from '../contract/types.ts';
-import { mad } from '../math/vec.ts';
+import { cross, len, mad, sub } from '../math/vec.ts';
 import type { MeshResult } from './assemble.ts';
 
 /** Two charts may differ this much in height, mm, where they meet. More would tear the surface. */
@@ -68,7 +68,12 @@ export function applyRelief(mesh: Mesh, layer: DetailLayer, carrier: Carrier): M
       added.set(id, h);
     }
     bend[i] = bendTowards(relief[i], s.curvature);
+    const before = worst;
     worst = foldedRelief(worst, layer.part, chart, u, v, at, relief[i], bend[i]);
+    if (worst && worst !== before && layer.most && Math.abs(h) >= Math.abs(relief[i] - h)) {
+      const name = layer.most(chart, u, v);
+      worst = { ...worst, message: `${worst.message} Effect '${name}' adds most there.`, hint: `Lower the amount of '${name}', limit it to another place, or make the surface flatter.` };
+    }
   }
   if (worst) return { status: 'infeasible', issues: [worst] };
 
@@ -81,4 +86,50 @@ export function applyRelief(mesh: Mesh, layer: DetailLayer, carrier: Carrier): M
     }
   }
   return { status: 'ok', mesh: { ...mesh, positions, relief, bend }, issues: [] };
+}
+
+/** Triangles looked at to see how much of a layer a mesh carries. */
+const LOOKS = 6000;
+/**
+ * Share of a layer that is lost between the vertices, by the difference in the middle of the triangles: 0 when the mesh follows it
+ * closely, 1 when nothing of it is left. Lines finer than the triangles vanish without a trace in the mesh itself.
+ */
+export function lostBetween(mesh: Mesh, layer: DetailLayer): number {
+  const part = mesh.parts.findIndex((p) => p.name === layer.part), charts = mesh.parts[part].charts, own: number[] = [];
+  for (let t = 0; t < mesh.trianglePart.length; t++) if (mesh.trianglePart[t] === part) own.push(t);
+  const stride = Math.max(1, Math.floor(own.length / LOOKS));
+  let lost = 0, all = 0;
+  for (let k = 0; k < own.length; k += stride) {
+    const three = [0, 1, 2].map((i) => mesh.indices[3 * own[k] + i]), c = mesh.vertexChart[three[0]];
+    if (three.some((i) => mesh.vertexPart[i] !== part || mesh.vertexChart[i] !== c || c === NO_CHART)) continue;
+    const h = three.map((i) => layer.height(charts[c].id, mesh.uv[2 * i], mesh.uv[2 * i + 1]).h), middle = [0, 1].map((d) => three.reduce((s, i) => s + mesh.uv[2 * i + d], 0) / 3);
+    const [p, q, r] = three.map((i) => [mesh.positions[3 * i], mesh.positions[3 * i + 1], mesh.positions[3 * i + 2]] as Vec3), area = len(cross(sub(q, p), sub(r, p)));
+    const there = layer.height(charts[c].id, middle[0], middle[1]).h, flat = (h[0] + h[1] + h[2]) / 3;
+    lost += area * (there - flat) ** 2;
+    all += area * Math.max(there ** 2, h.reduce((s, x) => s + x * x, 0) / 3);
+  }
+  return all > 0 ? Math.sqrt(lost / all) : 0;
+}
+
+/** Least share of a sheet's thickness that must be left where relief is sunk into its two faces. */
+const LEFT = 0.1;
+/** Where relief sunk into both faces of a thin sheet meets in the middle, if it does. Applying each face by itself cannot see it. */
+export function sunkThrough(mesh: Mesh, layers: readonly DetailLayer[], carrier: Carrier): Issue | undefined {
+  const part = mesh.parts.findIndex((p) => p.name === carrier.part), front = carrier.charts.findIndex((c) => c.id === 'front'), back = carrier.charts.findIndex((c) => c.id === 'back');
+  if (carrier.kind !== 'sheet' || front < 0 || back < 0) return undefined;
+  let worst: { left: number; thick: number; u: number; v: number; at: Vec3 } | undefined;
+  for (let i = 0; i < mesh.pointId.length; i++) {
+    if (mesh.vertexPart[i] !== part || (mesh.vertexChart[i] !== front && mesh.vertexChart[i] !== back)) continue;
+    const [u, v] = [mesh.uv[2 * i], mesh.uv[2 * i + 1]], sunk = (['front', 'back'] as const).reduce((h, c) => h + layers.reduce((s, l) => s + l.height(c, u, v).h, 0), 0);
+    if (!(sunk < 0)) continue;
+    const at = carrier.evaluate('front', u, v).point, thick = Math.hypot(...sub(at, carrier.evaluate('back', u, v).point)), left = (thick + sunk) / thick;
+    if (left < (worst?.left ?? LEFT)) worst = { left, thick, u, v, at };
+  }
+  if (!worst) return undefined;
+  const { u, v, at, thick, left } = worst, name = layers.find((l) => l.most)?.most!('front', u, v);
+  return {
+    code: 'relief-through', parts: [carrier.part], at, observed: Math.max(0, left) * thick, limit: LEFT * thick, unit: 'mm',
+    message: `Relief sunk into the two faces of '${carrier.part}' leaves ${left > 0 ? `only ${(left * thick).toFixed(3)} mm` : 'nothing'} of its ${thick.toFixed(3)} mm at (${u.toFixed(3)}, ${v.toFixed(3)}).${name ? ` Effect '${name}' is there.` : ''}`,
+    hint: `Make the sheet thicker, or lower the amount${name ? ` of '${name}'` : ''}, or keep it on one face with where.face.`,
+  };
 }

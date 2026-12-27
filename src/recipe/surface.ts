@@ -1,0 +1,83 @@
+// Relief that effects raise on a finished surface: each is a pattern, limited to a place, and laid over the ones before it.
+import type { Carrier, DetailLayer, RestShape } from '../contract/types.ts';
+import { IssueError, SOFT } from '../carriers/index.ts';
+import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
+import { COUNT, REPEATS, type Pattern, type Relief } from './effects.ts';
+
+/** How much of a part's length its parent hides, as a share of the whole length. Everything written along it counts from there. */
+export type Hidden = number;
+
+const directionOf = ({ make, direction }: Pattern): number => direction ?? REPEATS[make];
+/** Whether a pattern is the same all the way around, so that it can run over the ends of a closed shape. */
+const level = ({ make, ...p }: Pattern): boolean => make === 'even' || (make !== 'bumps' && directionOf({ make, ...p }) % 180 === 0);
+
+/** An effect of a part whose start lies inside its parent, in shares of the whole length. Written like this on that length it raises the same relief. */
+export function inWhole(e: Relief, on: RestShape, hidden: Hidden): Relief {
+  const { field, where } = e, seen = 1 - hidden, at = (x: number): number => (x === 1 ? 1 : hidden + x * seen), { make } = field, direction = directionOf(field), c = Math.cos((direction * Math.PI) / 180);
+  if (make === 'even' && !hidden) return e;
+  // Counts go by the length that shows, and crests by where that starts.
+  const spacing = field.spacing ?? reach({ ...on, length: on.length * seen }, direction) / (field.count ?? COUNT), phase = (field.phase ?? 0) - (360 * c * hidden * on.length) / spacing;
+  const { count: _, ...rest } = field, own: Pattern = make === 'even' ? field : { ...rest, direction, spacing, ...(make === 'bumps' ? {} : { phase }) };
+  if (!hidden) return { ...e, field: own };
+  const [a, b] = where.along ?? [0, 1], ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends), asked = where.soft ?? Math.min(SOFT, room);
+  const soft = Array.isArray(asked) ? [asked[0] * seen, asked[1] * seen] as const : (asked as number) * seen;
+  return {
+    ...e, field: own, where: { ...where, along: [a === 0 ? 0 : at(a), at(b)], soft },
+    ...(e.profile ? { profile: [[0, e.profile[0][1]], ...e.profile.map(([x, y]) => [at(x), y] as const)] } : {}),
+  };
+}
+
+function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, stretch: long }: Pattern, seed: number, name: string): Field {
+  switch (make) {
+    case 'even': return constant(1);
+    case 'waves': return wave(on, { spacing, direction, phase });
+    case 'bumps': return noise(on, { seed, name, spacing: spacing!, stretch: long, direction });
+    default: return ridges(on, { spacing, direction, phase: phase + (make === 'rings' ? 180 : 0), share });
+  }
+}
+
+/** Where an effect holds, with a fade at every limit that is not the part's own end. */
+function placeOf(on: RestShape, { field, where, profile: rows }: Relief): Field {
+  const { along: [from, to] = [0, 1], soft, side: half, across, around, face: which, fromEdge, softAcross } = where, out: Field[] = [];
+  if (from > 0 || to < 1) {
+    const [near, far] = Array.isArray(soft) ? soft as readonly [number, number] : [soft as number | undefined, soft as number | undefined], room = (to - from) / (+(from > 0) + +(to < 1));
+    const first = near ?? Math.min(SOFT, room), last = far ?? Math.min(SOFT, room);
+    out.push(...(first === last ? [stretch(on, [from, to], first)] : [stretch(on, [from, 1], first), stretch(on, [0, to], last)]));
+  }
+  const fits = (room: number): number => softAcross ?? Math.min(SOFT, room);
+  if (half) out.push(side(on, half, fits(1)));
+  if (across) out.push(band(on, across, fits((across[1] - across[0]) / Math.max(1, +(across[0] > -1) + +(across[1] < 1)))));
+  if (around) out.push(turn(on, around, fits((around[1] - around[0]) / 720)));
+  if (which || on.sharp) out.push(face(on, which ?? 'both', fits(1)));
+  if (fromEdge !== undefined) out.push(nearEdge(on, fromEdge, fits(fromEdge)));
+  // Where every way around meets in one point there is no saying what lies around it.
+  if (!on.sheet && (around || !level(field))) out.push(offEnds(on, Math.min(on.wide / (2 * Math.PI), on.length / 4)));
+  if (rows) out.push(profile(on, 'along', rows));
+  return out.length ? product(...out) : everywhere;
+}
+
+/** Everything the relief effects of a part raise on it, as one layer, or nothing when it has none. `rest` is the shape it is described on. */
+export function layerOfEffects(rest: RestShape, effects: readonly Relief[], { seed, hidden = 0, off = [] }: { seed: number; hidden?: Hidden; /** Further regions that keep it off places such as joins, on a carrier. */ off?: readonly Field[] }, on?: Carrier): DetailLayer | undefined {
+  if (!effects.length) return undefined;
+  const all = effects.map((given) => {
+    try {
+      const e = inWhole(given, rest, hidden), pattern = strength(patternOf(rest, e.field, seed, `${rest.part}/${e.name}`), e.amount), place = placeOf(rest, e);
+      return { name: e.name, mode: e.mode, face: e.where.face, pattern, place, alone: product(pattern, place) };
+    } catch (error) {
+      if (!(error instanceof IssueError)) throw error;
+      throw new IssueError({ ...error.issue, message: `Effect '${given.name}': ${error.issue.message}` });
+    }
+  });
+  let field: Field = constant(0);
+  for (const { mode, pattern, place, alone } of all) field = mode === 'add' ? sum(field, alone) : replace(field, mode === 'larger' ? larger(field, pattern) : pattern, place);
+  const whole = off.length ? product(field, ...off) : field;
+  const spot = (chart: string, u: number, v: number) => (on ? spotOn(on, chart, u, v) : { chart, rest: rest.at(chart, u, v), get surface(): never { throw new Error('A shape at rest has no surface.'); } });
+  return {
+    id: `${rest.part}:effects`, part: rest.part, wavelength: Math.min(...all.map((e) => e.pattern.feature)),
+    height: (chart, u, v) => { const [h, hu, hv] = whole.at(spot(chart, u, v)); return { h, slope: [hu, hv] }; },
+    // What lies on one face raises nothing on the other, nor on the rim. A hair more, as rounding may carry a mix past its parts.
+    bound: ({ chart }) => all.reduce((most, e) => most + (e.face && e.face !== chart ? 0 : e.pattern.bound), 0) * (1 + 1e-12),
+    names: all.map((e) => e.name),
+    most: (chart, u, v) => { const at = spot(chart, u, v); return all.reduce((best, e) => { const size = Math.abs(e.alone.at(at)[0]); return size > best.size ? { name: e.name, size } : best; }, { name: all[0].name, size: 0 }).name; },
+  };
+}

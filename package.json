@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Programmable 3D engine for plants and creatures, driven by AI agents over MCP, with a live viewer.",
+  "description": "Programmable 3D engine for organic shapes, driven by AI agents over MCP, with a live viewer.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24"

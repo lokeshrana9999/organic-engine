@@ -8,8 +8,9 @@
 // u runs from the left edge to the right one and v from root to tip on both faces, as on a sheet.
 // On 'left' and 'right' u runs from front to back and v from root to tip; on 'root' and 'tip' u runs
 // from left to right and v from front to back.
-import type { Carrier, Chart, Mesh, SurfacePoint, Vec3 } from '../../contract/types.ts';
+import type { Carrier, Chart, Mesh, RestShape, SurfacePoint, Vec3 } from '../../contract/types.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Hold } from '../../carriers/input.ts';
+import { flatRest } from '../../fields/flat.ts';
 import { principal } from '../../math/curvature.ts';
 import { falloff } from '../../math/interpolate.ts';
 import { add, angle, cross, dist, dot, len, mad, mul, reject, unit } from '../../math/vec.ts';
@@ -82,6 +83,15 @@ export class LeafCarrier implements Carrier {
   held(chart: string, u: number, v: number): number {
     const c = checkAddress(this, chart, u, v);
     return falloff((c < 4 ? v : c - 4) * this.lattice.length, this.hold.length, this.hold.fade);
+  }
+
+  /** The blade before it was laid on anything. Widths run straight between stations. */
+  get rest(): RestShape {
+    const { widths, stations: S, length: L } = this.lattice, half = (v: number): number => { const i = Math.min(S - 1, Math.floor(v * S)), t = v * S - i; return (widths[i] * (1 - t) + widths[i + 1] * t) / 2; };
+    return flatRest(this.part, L, Math.max(...widths) / 2, (chart, u, v) => {
+      const c = CHARTS.indexOf(chart as (typeof CHARTS)[number]), [x, along] = c < 2 ? [u, v] : c < 4 ? [c - 2, v] : [u, c - 4], w = half(along), across = w * (1 - 2 * x);
+      return { along, across, edge: c < 2 ? Math.max(0, Math.min(w - Math.abs(across), along * L, (1 - along) * L)) : 0 };
+    }, true);
   }
 
   private on(c: number, u: number, v: number): SurfacePoint {

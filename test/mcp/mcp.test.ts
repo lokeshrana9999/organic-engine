@@ -76,7 +76,7 @@ test('an agent builds, changes one leaf, is refused, undoes and measures', async
 });
 
 test('an agent builds general parts with effects as the example shows, moves one, and reads what a preset stands for', async () => {
-  const { asset, head } = await start('lamp'), { ops } = await call('describe', { topic: 'general-example' });
+  const { asset, head } = await start('lamp'), { ops } = await call('describe', { topic: 'lamp' });
   const made = await call('apply_edit', { asset, baseRevision: head, ops: [...ops, STEM_ASIDE] });
   assert.equal(made.validity, 'valid', JSON.stringify(made.failing));
   const more = await call('apply_edit', { asset, baseRevision: made.revision, ops: [{ op: 'set', path: 'parts.fan.effects.tip.amount', value: -70 }] });

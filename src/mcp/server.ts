@@ -77,24 +77,24 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   server.registerTool('describe', {
     description: 'How to use this engine: the steps, the kinds of part with every field, its range and default, the operations, scripts and checks. Start here.',
-    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'leaf', 'recipe', 'effects', 'operations', 'scripts', 'sliders', 'clips', 'creature', 'checks', 'example' or 'general-example'.") }), annotations: { readOnlyHint: true },
+    inputSchema: z.object({ topic: z.string().default('start').describe("'start', 'parts', a kind of part such as 'sheet', 'recipe', 'effects', 'operations', 'scripts', 'sliders', 'clips', 'checks' or 'examples'.") }), annotations: { readOnlyHint: true },
   }, ({ topic }) => { const d = describe(topic); return say(d, undefined, typeof d === 'object' && d !== null && 'error' in d); });
 
   server.registerTool('open_project', {
     description: "Opens an asset, or starts it when it does not exist yet. All of its data goes in OUTPUT_FOLDER/NAME: recipe, meshes, pictures and every version. Returns the asset path for the other tools, the head revision, and the address of the live viewer for the person.",
     inputSchema: z.object({
       outputFolder: z.string().optional().describe('Full path of a folder outside the engine. There is no default: ask the person if they have not said where.'), name: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,59}$/).describe('Name of the asset; it gets a subfolder of its own.'),
-      kind: z.enum(['plant', 'creature']).default('plant'), create: z.boolean().default(true).describe('False: only open it if it exists.'),
+      create: z.boolean().default(true).describe('False: only open it if it exists.'),
     }),
-  }, ({ outputFolder: where, name, kind, create }) => answer(async () => {
+  }, ({ outputFolder: where, name, create }) => answer(async () => {
     const folder = join(outputFolder(where), name.replace(/[. ]+$/, '')), isNew = !Project.exists(folder);
     if (isNew && !create) throw new StoreError('no-project', `There is no asset '${name}' in ${where}.`);
-    const p = isNew ? Project.create(folder, name, { kind }) : Project.open(folder), { recipe } = p.resolve();
+    const p = isNew ? Project.create(folder, name) : Project.open(folder), { recipe } = p.resolve();
     return say({ asset: p.folder, created: isNew, ...p.state(), kind: recipe.kind, parts: Object.keys(recipe.parts), openNotes: readNotes(p.folder).filter((n) => !n.resolved).length, viewer: (await viewer).address(p.folder) });
   }));
 
   server.registerTool('inspect', {
-    description: 'What a revision holds: its recipe, and per part the vertex count, area and box. Name parts to get only those. With `expand`, each preset named (stem, leaf, body) also comes back as the general part it stands for, with all its numbers, ready to be used in its place.',
+    description: 'What a revision holds: its recipe, and per part the vertex count, area and box. Name parts to get only those. With `expand`, each preset named also comes back as the general part it stands for, with all its numbers, ready to be used in its place.',
     inputSchema: z.object({ asset, revision, parts: z.array(z.string()).optional().describe('Only these parts.'), expand: z.boolean().default(false).describe('Also give the parts named in `parts` as general parts.') }), annotations: { readOnlyHint: true },
   }, ({ asset: at, revision: ref, parts, expand }) => answer(async () => {
     const p = Project.open(at), r = p.resolve(ref), { parts: numbers, ...whole } = await studio.summary(p, r), { parts: specs, format: _, ...settings } = r.recipe, { name, branch, head, lastValid } = p.state();
@@ -185,7 +185,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20), moments = z.array(z.tuple([z.number(), z.number()])).min(2).max(60);
   server.registerTool('clips', {
-    description: "Movements the person can play in the viewer, such as a flower opening or a walk. A clip moves any number of recipe values over time. publish works out every frame, has the checker certify each one and the whole way from each to the next, and then makes a revision; a revision with clips is valid only if they hold. test does the same and keeps nothing. With about 8 frames a second a large plant can take half a minute per frame, so give `seconds` enough. See describe 'clips'.",
+    description: "Movements the person can play in the viewer, such as a lid opening or a ribbon that unrolls. A clip moves any number of recipe values over time. publish works out every frame, has the checker certify each one and the whole way from each to the next, and then makes a revision; a revision with clips is valid only if they hold. test does the same and keeps nothing. With about 8 frames a second a large object can take half a minute per frame, so give `seconds` enough. See describe 'clips'.",
     inputSchema: z.object({
       asset, action: z.enum(['publish', 'test', 'remove', 'list']), baseRevision: z.string().optional().describe('For publish, test and remove: the current head.'),
       clips: z.array(z.object({

@@ -45,7 +45,7 @@ export function frameOn(parent: Carrier, at: number, around: number, aside = 0):
     reach = Math.max(reach, Math.sign(aside) * (a1.side + aside));
     if ((a1.side > 0) !== (b1.side > 0)) depth = Math.max(depth, a1.out + ((b1.out - a1.out) * a1.side) / (a1.side - b1.side));
   }
-  if (!(depth > 0)) throw new IssueError({ code: 'beside-the-part', message: `A shift of ${aside} mm to the side leaves '${parent.part}', which reaches ${reach.toFixed(1)} mm there.`, parts: [parent.part], observed: Math.abs(aside), limit: reach, unit: 'mm' });
+  if (!(depth > 0)) throw new IssueError({ code: 'beside-the-part', message: `A shift of ${aside} mm to the side misses '${parent.part}', which reaches ${reach.toFixed(1)} mm there.`, parts: [parent.part], observed: Math.abs(aside), limit: reach, unit: 'mm' });
   return { ...frame, origin: mad(here, frame.side, aside), depth };
 }
 
@@ -56,6 +56,14 @@ export function heading(f: Frame, angle: number): { ahead: Vec3; above: Vec3 } {
 }
 
 export interface Placement { origin: Vec3; x: Vec3; y: Vec3; z: Vec3; scale: number }
+
+/** A shape at rest under a new name and resized evenly. */
+export const restScaled = (inner: RestShape, part: string, k: number): RestShape => ({
+  ...inner, part, length: inner.length * k, wide: inner.wide * k, at: (chart, u, v) => {
+    const p = inner.at(chart, u, v);
+    return { get along() { return p.along; }, get across() { return inner.sheet ? scaled(p.across, k) : p.across; }, get edge() { return scaled(p.edge, k); } };
+  },
+});
 
 /** A carrier under a new name, moved as a rigid whole and resized evenly. Addresses stay the same. */
 export class Placed implements Carrier {
@@ -83,14 +91,7 @@ export class Placed implements Carrier {
 
   held(chart: string, u: number, v: number): number { return this.inner.held(chart, u, v); }
 
-  get rest(): RestShape | undefined {
-    const inner = this.inner.rest, k = this.at.scale;
-    if (!inner) return undefined;
-    return { ...inner, part: this.part, length: inner.length * k, wide: inner.wide * k, at: (chart, u, v) => {
-      const p = inner.at(chart, u, v);
-      return { along: p.along, across: inner.sheet ? scaled(p.across, k) : p.across, edge: scaled(p.edge, k) };
-    } };
-  }
+  get rest(): RestShape | undefined { return this.inner.rest && restScaled(this.inner.rest, this.part, this.at.scale); }
 
   private back(p: Vec3): Vec3 {
     const d = mul(sub(p, this.at.origin), 1 / this.at.scale);
