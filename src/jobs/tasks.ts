@@ -5,6 +5,7 @@ import { exported, type About, type Format } from '../export/index.ts';
 import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { readFileSync } from 'node:fs';
 import { movement } from '../engine/moved.ts';
+import { faultsOf, mapOf, restingAll, type Fault, type MapKind, type ValueMap } from '../engine/maps.ts';
 import { AskError, distanceBetween, materialIn, nearPairs, placeOn, sectionOf, summarise, thicknessOf, wallsOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
 import { atTime } from '../motion/clip.ts';
 import { makeFilm } from '../motion/film.ts';
@@ -109,6 +110,24 @@ export const TASKS = {
         return nearPairs(b, q.within);
       } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }
     }) };
+  },
+  /** Numbers for every vertex, to be drawn over the asset, with its shape at rest where that is asked for. */
+  map({ recipe, kind, rest, only, moment }: { recipe: Recipe; kind?: MapKind; /** Parts that the numbers are for. */ only?: string[]; rest?: boolean; moment?: Moment }): { map?: ValueMap; rest?: Float32Array } | Refused | { error: string } {
+    const still = kind === 'strain' || rest, b = builtAt(still ? restingAll(recipe) : recipe, moment);
+    if (refused(b)) return b;
+    // At a moment of a clip the subject still speaks of the mesh at rest, so it gets the one that is played.
+    const now = moment ? { ...b, subject: { ...b.subject, mesh: b.mesh } } : b;
+    try {
+      const places = rest ? new Float32Array(b.mesh.positions.length).fill(NaN) : undefined;
+      if (places) for (const r of b.subject.rest ?? []) r.at.forEach((v, i) => places.set(r.places.subarray(3 * i, 3 * i + 3), 3 * v));
+      if (places?.every(Number.isNaN)) throw new AskError('No part has a shape at rest to show: sheets, tubes, solids and patches do.');
+      return { ...(kind ? { map: mapOf(now, kind, Object.values(recipe.parts).flatMap((p) => (p.material ? [p.material as { stretch?: number; squeeze?: number }] : [])), only) } : {}), ...(places ? { rest: places } : {}) };
+    } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }
+  },
+  /** The findings of a report with their places on the mesh. */
+  faults({ recipe, items }: { recipe: Recipe; items: CheckItem[] }): { faults: Fault[] } | Refused {
+    const b = built(recipe);
+    return refused(b) ? b : { faults: faultsOf(items, b.mesh) };
   },
   section({ recipe, point, normal, part, at, station, moment }: { recipe: Recipe; moment?: Moment } & CutAt): { point: Vec3; normal: Vec3; place?: Place; cuts: Cut[] } | Refused | { error: string } {
     const b = builtAt(recipe, moment);

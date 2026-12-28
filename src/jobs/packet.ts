@@ -3,6 +3,7 @@ import type { Mesh } from '../contract/types.ts';
 import { faced, insideOf } from '../recipe/faces.ts';
 import { along } from '../motion/curve.ts';
 import type { Film } from '../motion/film.ts';
+import type { ValueMap } from '../engine/maps.ts';
 
 export interface PacketHead { vertices: number; indices: number; triangles: number; parts: { name: string; owner: string }[]; min: number[]; max: number[] }
 
@@ -28,6 +29,12 @@ export function packMesh(mesh: Mesh, owns: ReadonlyMap<string, readonly string[]
   for (let i = 0; i < m.positions.length; i++) { min[i % 3] = Math.min(min[i % 3], m.positions[i]); max[i % 3] = Math.max(max[i % 3], m.positions[i]); }
   const head: PacketHead = { vertices: m.pointId.length, indices: m.indices.length, triangles: m.trianglePart.length, parts: m.parts.map((p) => ({ name: p.name, owner: owner.get(p.name) ?? p.name })), min, max };
   return Buffer.concat([...headed(head), raw(new Float32Array(m.positions)), raw(shadingNormals(m)), raw(m.indices), raw(m.vertexPart), raw(m.trianglePart)]);
+}
+
+/** Numbers for every vertex and places at rest, for the viewer: after the head the values f32, then the places f32x3, NaN where there are none. */
+export function packOverlay({ map, rest }: { map?: ValueMap; rest?: Float32Array }): Uint8Array {
+  const { values, ...about } = map ?? { values: new Float32Array() };
+  return Buffer.concat([...headed({ ...(map ? { map: about } : {}), values: values.length, rest: rest?.length ?? 0 }), raw(values), raw(rest ?? new Float32Array())]);
 }
 
 export interface FilmHead {

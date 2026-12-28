@@ -8,6 +8,8 @@ import type { AddressInfo } from 'node:net';
 import { basename, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addNote, readNotes, resolveNote } from '../engine/notes.ts';
+import { MAPS } from '../engine/maps.ts';
+import { packOverlay } from '../jobs/packet.ts';
 import { failing, type Studio } from '../engine/studio.ts';
 import { steps, type Op } from '../engine/edits.ts';
 import type { CheckReport, Vec3 } from '../contract/types.ts';
@@ -136,6 +138,13 @@ export class Viewer {
         const got = await this.studio.export(p, rev, way[4] === 'obj' ? 'obj' : 'glb');
         r.writeHead(200, { 'content-type': got.format === 'glb' ? 'model/gltf-binary' : 'text/plain; charset=utf-8', 'content-disposition': `attachment; filename="${basename(got.file)}"`, 'cache-control': 'no-store' });
         r.end(readFileSync(got.file));
+        return;
+      }
+      if (way[2] === 'faults') { json(await this.studio.faults(p, rev)); return; }
+      if (way[2] === 'overlay') {
+        const ask = url.searchParams, clip = ask.get('clip'), kind = MAPS.find((k) => k === ask.get('map')), got = await this.studio.map(p, rev, kind, { rest: ask.has('rest'), only: ask.getAll('part'), ...(clip === null ? {} : { at: { clip, time: Number(ask.get('time')) } }) });
+        r.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
+        r.end(packOverlay(got));
         return;
       }
       if (way[2] === 'mesh') { await this.mesh(p, rev, r); return; }

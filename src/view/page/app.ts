@@ -1,6 +1,7 @@
 // The page around the scene: it follows the asset's folder, and lets the person look, compare, cut, undo and leave notes.
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { atRest, FAULT_INK, inWords as faultInWords, label, legend, readOverlay, REST_INK, toFault, type Fault, type Overlay } from './maps.ts';
 import { boxOf, fit, INKS, LENGTH_INK, paint, pose, readFilm, readPacket, Stage, VIEWS, type Asset, type CutLine, type Film, type Look, type Outline, type Section, type View } from './scene.ts';
 
 interface Version { id: string; step: number; at: string; by: string; words: string; verdict: string; earlierVerdict?: string; place: 'ahead' | 'head' | 'behind'; saves: string[] }
@@ -62,7 +63,19 @@ function loadFilm(id: string, clip: string): Promise<Film> {
   return job;
 }
 
-interface Shot { /** With a clip: what the plane of `section` cuts at each of `times`. */ cutsAt?: CutLine[][]; /** With `compare`: what it cuts of that version. */ others?: CutLine[]; revision: string; compare?: string; clip?: string; times?: number[]; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
+const overlays = new Map<string, Promise<Overlay>>();
+/** What is drawn over a version, or over a moment of its clip: a map, the places at rest, or both. */
+function loadOverlay(id: string, map?: string, rest = false, moment?: { clip: string; time: number }, only: readonly string[] = []): Promise<Overlay> {
+  const key = `${id}?${new URLSearchParams([...(map ? [['map', map], ...only.map((p) => ['part', p])] : []), ...(rest ? [['rest', '1']] : []), ...(moment ? [['clip', moment.clip], ['time', String(moment.time)]] : [])])}`, known = overlays.get(key);
+  if (known) return known;
+  const job = fetch(`${api}/overlay/${key}`).then(async (r) => { if (!r.ok) throw new Error((await r.json()).error); return readOverlay(await r.arrayBuffer()); });
+  overlays.set(key, job);
+  job.catch(() => overlays.delete(key));
+  if (overlays.size > 16) overlays.delete(overlays.keys().next().value!);
+  return job;
+}
+
+interface Shot { map?: string; range?: [number, number]; rest?: 'beside' | 'over'; fault?: Fault; /** With a clip: what the plane of `section` cuts at each of `times`. */ cutsAt?: CutLine[][]; /** With `compare`: what it cuts of that version. */ others?: CutLine[]; revision: string; compare?: string; clip?: string; times?: number[]; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
 const round = (x: number): string => String(Number(x.toPrecision(5)));
 /** Parts of a cut that are named with their lengths, at most. */
 const NAMED = 5;
@@ -71,30 +84,53 @@ function inLengths({ name, cuts }: Outline): string[] {
   const all = cuts.map((c) => `${c.part}: ${round(c.perimeterMm)} mm ${c.closed ? `around, ${round(c.areaMm2)} mm²` : 'long, open'}`);
   return [name, ...all.slice(0, NAMED), ...(all.length > NAMED ? [`and ${all.length - NAMED} more lines`] : []), ...(all.length ? [] : ['nothing is cut here'])];
 }
+/** A text in lines that fit. */
+function folded(pen: CanvasRenderingContext2D, text: string, wide: number): string[] {
+  const out = [''];
+  for (const word of text.split(' ')) if (out.at(-1) && pen.measureText(`${out.at(-1)} ${word}`).width > wide) out.push(word); else out[out.length - 1] += `${out.at(-1) ? ' ' : ''}${word}`;
+  return out;
+}
 async function capture(shot: Shot): Promise<{ data: string; renderer: string }> {
-  const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), cells = shot.views.flatMap((v) => (shot.clip ? shot.times ?? [0] : [undefined]).flatMap((t, moment) => sides.map((s) => ({ v, s, t, moment }))));
+  const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), aside = shot.rest === 'beside' ? [true, false] : [false], cells = shot.views.flatMap((v) => (shot.clip ? shot.times ?? [0] : [undefined]).flatMap((t, moment) => sides.flatMap((s) => aside.map((resting) => ({ v, s, t, moment, resting })))));
   const film = shot.clip ? await loadFilm(shot.revision, shot.clip) : undefined;
-  const pairs = !!shot.compare || (!!shot.clip && shot.times?.length === 2), columns = Math.min(cells.length, pairs ? 2 * Math.ceil(Math.sqrt(cells.length / 4)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8))), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
+  // What is measured or lay at rest, for every version and moment that is shown.
+  const over = await Promise.all(cells.map(({ s, t, resting }) => (s.asset && (shot.map || shot.rest) ? loadOverlay(s.revision.id, resting ? undefined : shot.map, resting || shot.rest === 'over', shot.clip && t !== undefined && !resting ? { clip: shot.clip, time: t } : undefined, shot.isolate) : undefined))), rests = cells.map(({ s }, i) => { const places = over[i]?.rest; return places && atRest(s.asset!, places); });
+  // One scale for all, or two pictures side by side could not be compared.
+  const maps = over.flatMap((o) => (o?.map ? [o.map] : [])), scale = shot.range ? { from: shot.range[0], to: shot.range[1] } : maps.length ? { from: Math.min(...maps.map((m) => m.from)), to: Math.max(...maps.map((m) => m.to)) } : undefined;
+  maps.forEach((m) => Object.assign(m, scale));
+  const pairs = !!shot.compare || shot.rest === 'beside' || (!!shot.clip && shot.times?.length === 2), columns = Math.min(cells.length, pairs ? 2 * Math.ceil(Math.sqrt(cells.length / 4)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8))), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
   // Two versions, or two moments, stand side by side.
   stage.resize(shot.width, shot.height, 1);
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 1e5), sheet = document.createElement('canvas'), pen = sheet.getContext('2d')!;
-  cells.forEach(({ v, s, t, moment }, i) => {
+  const aimed = (v: View, s: Loaded, i: number): Asset | undefined => { const own = cells[i].resting ? rests[i] : sides.at(-1)!.asset ?? s.asset, rest = shot.rest === 'over' ? rests[i] : undefined, ground = own && rest ? { ...own, min: own.min.clone().min(rest.min), max: own.max.clone().max(rest.max) } : own, to = shot.fault && !v.from && ground && !v.name ? toFault(ground, shot.fault) : undefined; if (ground) stage.aim(camera, ground, to ?? v, w / h, shot.isolate); return ground; };
+  cells.forEach(({ v, s, t, moment, resting }, i) => {
     if (film && s.asset) pose(s.asset, film, t);
     // Both sides of a comparison are seen from the same place.
-    const ground = sides.at(-1)!.asset ?? s.asset;
-    if (ground) stage.aim(camera, ground, v, w / h, shot.isolate);
-    stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, moving: !!film, section: shot.section && { ...shot.section, ...(shot.cutsAt ? { cuts: shot.cutsAt[moment] } : shot.others && s !== sides.at(-1) ? { cuts: shot.others } : {}) } }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
+    aimed(v, s, i);
+    if (resting) { stage.draw(rests[i], { isolate: shot.isolate, lines: shot.lines }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h }); return; }
+    stage.draw(s.asset, { map: over[i]?.map, fault: shot.fault, rest: shot.rest === 'over' ? rests[i] : undefined, isolate: shot.isolate, lines: shot.lines, moving: !!film, section: shot.section && { ...shot.section, ...(shot.cutsAt ? { cuts: shot.cutsAt[moment] } : shot.others && s !== sides.at(-1) ? { cuts: shot.others } : {}) } }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
   });
   Object.assign(sheet, { width: shot.width, height: shot.height });
   pen.drawImage(canvas, 0, 0);
   pen.font = '600 13px "Segoe UI", system-ui, sans-serif';
-  cells.forEach(({ v, s, t }, i) => {
-    const x = (i % columns) * w, y = Math.floor(i / columns) * h, text = `${v.from ? 'camera' : v.name ?? 'three-quarter'}${v.focus ? ` on ${v.focus}` : ''}${t === undefined ? '' : `, ${t} s`}${shot.compare ? `, version ${s.revision.step} (${s.revision.id})` : ''}`;
+  cells.forEach(({ v, s, t, resting }, i) => {
+    const x = (i % columns) * w, y = Math.floor(i / columns) * h, text = `${resting ? 'at rest, ' : ''}${v.from ? 'camera' : v.name ?? (shot.fault ? 'at the finding' : 'three-quarter')}${v.focus ? ` on ${v.focus}` : ''}${t === undefined ? '' : `, ${t} s`}${shot.compare ? `, version ${s.revision.step} (${s.revision.id})` : ''}`;
     pen.fillStyle = '#20291d';
     pen.fillText(text, x + 10, y + h - 11);
     pen.strokeStyle = '#c3cabd';
     if (cells.length > 1) pen.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   });
+  // Numbers on every picture of a map. The shape stands there as it was drawn, so moments are put back one by one.
+  cells.forEach(({ v, s, t }, i) => {
+    const map = over[i]?.map;
+    if (!map || !s.asset) return;
+    if (film) pose(s.asset, film, t);
+    aimed(v, s, i);
+    const mine = shot.isolate?.length ? s.asset.parts.map((p) => shot.isolate!.includes(p.owner) || shot.isolate!.includes(p.name)) : undefined, own = s.asset;
+    label(pen, own, map, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h }, mine && ((t) => mine[own.trianglePart[t]]));
+  });
+  if (maps.length) legend(pen, maps[0], shot.width - 340, 16);
+  pen.font = '600 13px "Segoe UI", system-ui, sans-serif';
   const { outlines = [], lengths = [] } = shot.section ?? {};
   // How long each length is stands at its middle, on every picture.
   cells.forEach(({ v, s }, i) => {
@@ -113,6 +149,10 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
     pen.fillRect(12, line - 9, 18, 4);
     for (const text of inLengths(o)) { pen.fillText(text, 38, line); line += 18; }
   });
+  if (shot.rest === 'over') { pen.fillStyle = REST_INK; pen.fillRect(12, line - 9, 18, 3); pen.fillText('outline at rest', 38, line); line += 18; }
+  const about = shot.fault ? faultInWords(shot.fault, `${sides.at(-1)!.revision.step} (${shot.revision})`).flatMap((l) => folded(pen, l, shot.width - (maps.length ? 400 : 40))) : [];
+  if (about.length) { pen.fillStyle = 'rgb(247 248 245 / 0.85)'; pen.fillRect(4, line - 18, Math.max(...about.map((l) => pen.measureText(l).width)) + 18, 18 * about.length + 10); }
+  for (const [i, text] of about.entries()) { pen.fillStyle = i ? '#20291d' : FAULT_INK; pen.fillText(text, 12, line); line += 18; }
   const gl = stage.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
   return { data: sheet.toDataURL('image/png'), renderer: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) };
 }
@@ -123,6 +163,8 @@ function live(): void {
   let state: State, now: Loaded | undefined, other: Loaded | undefined, picked: string | undefined, isolate: string[] = [], section: Section | undefined, /** What the cut makes of the other side of a comparison. */ across: CutLine[] | undefined, waiting = 0, placed = false, dirty = true, comparing = false, pinning = false;
   /** What the sliders have made of the shown version. It lives only on this page until it is saved. */
   let variant: { asset?: Asset; summary?: Revision['summary']; verdict: string } | undefined;
+  /** The findings on the version shown, and the one chosen. */
+  let found: Fault[] = [], chosen: Fault | undefined;
   const look: Look = {}, controls = new OrbitControls(stage.camera, canvas);
   controls.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   controls.addEventListener('change', () => { dirty = true; });
@@ -137,9 +179,9 @@ function live(): void {
     advance();
     if (!dirty && !waiting) return;
     dirty = false;
-    const { w, h } = size(), mine = variant?.asset ?? now?.asset, full = { ...look, isolate, section, noise: waiting > 0, moving: !!film };
+    const { w, h } = size(), mine = variant?.asset ?? now?.asset, full = { ...look, ...(variant || running ? { map: undefined, fault: undefined, rest: undefined } : {}), isolate, section, noise: waiting > 0, moving: !!film };
     if (!w || !h) return;
-    if (comparing && other) { stage.draw(other.asset, { ...full, noise: false, ...(section ? { section: { ...section, cuts: across } } : {}) }, stage.camera, { x: 0, y: 0, w: w / 2, h }); stage.draw(mine, full, stage.camera, { x: w / 2, y: 0, w: w / 2, h }); }
+    if (comparing && other) { stage.draw(other.asset, { ...full, noise: false, map: undefined, fault: undefined, rest: undefined, ...(section ? { section: { ...section, cuts: across } } : {}) }, stage.camera, { x: 0, y: 0, w: w / 2, h }); stage.draw(mine, full, stage.camera, { x: w / 2, y: 0, w: w / 2, h }); }
     else stage.draw(mine, full, stage.camera, { x: 0, y: 0, w, h });
   };
   requestAnimationFrame(frame);
@@ -168,7 +210,7 @@ function live(): void {
       const got = await load(id);
       if (mine !== turn) return;
       const changed = now?.revision.id !== got.revision.id, twoMoments = changed && comparing && pairing();
-      if (changed) { still(); variant = undefined; values = {}; panel(got.revision.sliders ?? []); reel(got.revision.clips ?? []); }
+      if (changed) { chosen = undefined; found = []; still(); variant = undefined; values = {}; panel(got.revision.sliders ?? []); reel(got.revision.clips ?? []); }
       now = got;
       if (!placed && got.asset) { placed = true; resize(); aim('three-quarter'); }
       if (twoMoments) $('compare').click();
@@ -176,6 +218,8 @@ function live(): void {
       if (section) await cut();
     } finally { waiting--; dirty = true; }
     describe();
+    void overlay();
+    void findings();
   }
 
   /** In the list of what to compare with: the same version, at another moment of its clip. */
@@ -214,7 +258,7 @@ function live(): void {
       b.append(dot, name, count);
       b.ariaPressed = String(isolate.includes(name));
       b.title = 'Show only this part. Click again to show everything.';
-      b.onclick = () => { isolate = isolate.includes(name) ? isolate.filter((n) => n !== name) : [...isolate, name]; dirty = true; describe(); };
+      b.onclick = () => { isolate = isolate.includes(name) ? isolate.filter((n) => n !== name) : [...isolate, name]; dirty = true; describe(); void overlay(); };
       li.append(b);
       return li;
     }));
@@ -248,6 +292,50 @@ function live(): void {
     if ([...pick.options].some((o) => o.value === was)) pick.value = was;
     $<HTMLButtonElement>('compare').disabled = !pick.options.length;
     halves();
+  }
+
+  // ---- maps, the shape at rest, and what the checker found
+
+  let asking = 0;
+  async function overlay(): Promise<void> {
+    const mine = ++asking, map = $<HTMLSelectElement>('map').value, rest = $('at-rest').ariaPressed === 'true', c = clip(), asset = now?.asset;
+    const scale = $<HTMLCanvasElement>('scale'), clear = (): void => { look.map = look.rest = undefined; scale.hidden = true; dirty = true; };
+    if (!asset || (!map && !rest) || variant || running) { clear(); return; }
+    try {
+      const got = await loadOverlay(now!.revision.id, map || undefined, rest, film && c ? { clip: c.id, time: moment } : undefined, isolate);
+      if (mine !== asking) return;
+      look.map = got.map;
+      look.rest = got.rest && atRest(asset, got.rest);
+      scale.hidden = !got.map;
+      if (got.map) { const pen = scale.getContext('2d')!, { least, greatest } = got.map; pen.clearRect(0, 0, scale.width, scale.height); pen.setTransform(2, 0, 0, 2, 0, 0); legend(pen, got.map, 14, 8); scale.title = [least, greatest].map((e, i) => e && `${i ? 'Greatest' : 'Least'} ${e.value} at ${e.at.join(', ')} on ${e.address.part}`).join('. '); }
+    } catch (e) { if (mine === asking) { clear(); say((e as Error).message); } }
+    dirty = true;
+  }
+  $('map').onchange = () => void overlay();
+  $('at-rest').onclick = () => { $('at-rest').ariaPressed = String($('at-rest').ariaPressed !== 'true'); void overlay(); };
+
+  async function findings(): Promise<void> {
+    const home = now!, verdict = state.versions.find((v) => v.id === home.revision.id)?.verdict;
+    const list = verdict === 'invalid' || verdict === 'unresolved' ? await get<Fault[]>(`faults/${home.revision.id}`).catch(() => []) : [];
+    if (now !== home) return;
+    found = list;
+    chosen = chosen && found.find((f) => f.fault === chosen!.fault);
+    listed();
+  }
+  function listed(): void {
+    look.fault = chosen;
+    $('found-box').hidden = !found.length;
+    $('found').replaceChildren(...found.slice(0, 40).map((f) => {
+      const li = document.createElement('li'), b = document.createElement('button'), text = document.createElement('p');
+      b.textContent = `${f.fault}. ${f.message}`;
+      b.ariaPressed = String(f === chosen);
+      b.title = 'Show where it is. Click again to let it go.';
+      b.onclick = () => { chosen = chosen === f ? undefined : f; const to = chosen && now?.asset && toFault(now.asset, chosen); if (to) { stage.camera.position.fromArray(to.from); controls.target.fromArray(to.to); controls.update(); } listed(); };
+      li.append(b);
+      if (f === chosen) { text.textContent = faultInWords(f, `${now!.revision.step} (${now!.revision.id})`).filter((l) => l !== f.message).join('\n'); li.append(text); }
+      return li;
+    }));
+    dirty = true;
   }
 
   // ---- sliders: only the newest position is worked out, with noise on the shape meanwhile, and the check follows on release
@@ -335,7 +423,8 @@ function live(): void {
   let film: Film | undefined, moment = 0, running = false, active = false, before = 0, asked = 0;
   const clip = (): Clip | undefined => now?.revision.clips?.find((c) => c.id === $<HTMLSelectElement>('clip').value), body = (): Asset | undefined => variant?.asset ?? now?.asset;
   const buttons = (): void => { $('play').textContent = active && !film ? 'Preparing' : running ? 'Pause' : 'Play'; $('play').ariaPressed = String(running); $<HTMLButtonElement>('rest').disabled = !active; };
-  const put = (): void => { const a = body(), c = clip(); if (!a || !film || !c) return; pose(a, film, moment); if (comparing && pairing()) beside(); recut(); $<HTMLInputElement>('when').value = String(moment / c.seconds); dirty = true; };
+  let mapping = 0;
+  const put = (): void => { clearTimeout(mapping); look.map = look.rest = undefined; if (!running) mapping = window.setTimeout(() => void overlay(), 150); const a = body(), c = clip(); if (!a || !film || !c) return; pose(a, film, moment); if (comparing && pairing()) beside(); recut(); $<HTMLInputElement>('when').value = String(moment / c.seconds); dirty = true; };
   /** The same shape at the second moment, on a copy of its places so that both can be drawn. */
   function beside(): void {
     const a = body();
@@ -353,7 +442,7 @@ function live(): void {
   }
   let twin: Asset | undefined;
   function reel(clips: Clip[]): void { $('playing').hidden = !clips.length; $('clip').hidden = clips.length < 2; $('clip').replaceChildren(...clips.map((c) => new Option(c.label, c.id))); buttons(); }
-  function still(): void { asked++; for (const a of [now?.asset, variant?.asset, good?.asset]) if (a) pose(a); film = undefined; active = running = false; moment = 0; recut(); $<HTMLInputElement>('when').value = '0'; dirty = true; buttons(); }
+  function still(): void { asked++; for (const a of [now?.asset, variant?.asset, good?.asset]) if (a) pose(a); film = undefined; active = running = false; moment = 0; recut(); void overlay(); $<HTMLInputElement>('when').value = '0'; dirty = true; buttons(); }
   function advance(): void {
     const t = performance.now() / 1000, c = clip();
     if (running && film && c) { moment += Math.min(0.1, t - before); if (moment >= c.seconds) { if (c.loop) moment %= c.seconds; else { moment = c.seconds; running = false; buttons(); } } put(); }

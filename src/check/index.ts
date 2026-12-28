@@ -24,7 +24,7 @@ import { topologyItem } from './topology.ts';
 export { distanceBetween, distancesIn, type Apart } from './distance.ts';
 export { measureTouch } from './places.ts';
 export { measureMaterial, type MaterialMap } from './material.ts';
-export { coverOf, placesApart } from './rules.ts';
+export { coverOf, placesApart, regionTriangles } from './rules.ts';
 
 /** How two parts that may rest on each other lie, as the check of a still sees it. */
 export function measureContact(subject: CheckSubject, a: string, b: string): ContactFinding | undefined {

@@ -3,6 +3,7 @@ import * as T from 'three';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { coloursOf, FAULT_INK, LEVEL_INK, linesOf, outlineOf, REST_INK, type Fault, type ValueMap } from './maps.ts';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export interface Asset { name: string; vertices: number; triangles: number; parts: { name: string; owner: string }[]; min: T.Vector3; max: T.Vector3; geometry: T.BufferGeometry; vertexPart: Uint16Array; trianglePart: Uint16Array; /** Ways through what should be closed, drawn over everything. */ ways?: [number, number, number][][] }
@@ -13,7 +14,7 @@ export interface Outline { name: string; cuts: CutLine[] }
 export interface Length { from: [number, number, number]; to: [number, number, number]; mm: number }
 /** Colours of the first and the second outline, and of lengths. */
 export const INKS = ['#0b5cad', '#d1480f'] as const, LENGTH_INK = '#20291d';
-export interface Look { isolate?: string[]; lines?: boolean; section?: Section; noise?: boolean; /** In the middle of a clip, where a way worked out at rest means nothing. */ moving?: boolean }
+export interface Look { /** Numbers for every vertex, shown as colours with lines of equal value. */ map?: ValueMap; /** A finding whose triangles are marked. */ fault?: Fault; /** The shape at rest, drawn as an outline over everything. */ rest?: Asset; isolate?: string[]; lines?: boolean; section?: Section; noise?: boolean; /** In the middle of a clip, where a way worked out at rest means nothing. */ moving?: boolean }
 export interface View { name?: string; from?: [number, number, number]; to?: [number, number, number]; focus?: string }
 
 const BACKGROUND = '#e9ece6', FOV = 30;
@@ -105,6 +106,13 @@ export class Stage {
   private readonly noise: T.ShaderMaterial;
   private readonly cap: T.MeshStandardMaterial;
   private readonly inks = [...INKS, LENGTH_INK].map((color, i) => new LineMaterial({ color, linewidth: i ? 2.5 : 3.5, depthTest: false, transparent: true }));
+  private readonly mapped = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  private readonly level = new LineMaterial({ color: LEVEL_INK, linewidth: 1.3 });
+  private readonly restInk = new LineMaterial({ color: REST_INK, linewidth: 1.6, depthTest: false, transparent: true });
+  private readonly faultInk = new LineMaterial({ color: FAULT_INK, linewidth: 2.5, depthTest: false, transparent: true });
+  private readonly faultFill = new T.MeshBasicMaterial({ color: FAULT_INK, side: T.DoubleSide, depthTest: false, transparent: true, opacity: 0.55, toneMapped: false });
+  /** Colours and lines of the last maps drawn, which are the same from every side. */
+  private readonly drawn = new WeakMap<ValueMap, { colour: T.BufferAttribute; lines: LineSegmentsGeometry; triangles: number[] }>();
   private readonly group = new T.Group();
 
   constructor(canvas: HTMLCanvasElement) {
@@ -136,13 +144,13 @@ export class Stage {
   resize(width: number, height: number, ratio: number): void { this.renderer.setPixelRatio(ratio); this.renderer.setSize(width, height, false); }
 
   /** Puts one asset in the scene as told. Cheap to call again: geometry stays on the graphics card. */
-  private dress(asset: Asset | undefined, look: Look): void {
-    for (const x of this.group.children) if (x instanceof LineSegments2) x.geometry.dispose();
+  private dress(asset: Asset | undefined, look: Look, eye: T.Vector3): void {
+    for (const x of this.group.children) if (x instanceof LineSegments2 && x.material !== this.level) x.geometry.dispose();
     this.group.clear();
     if (!asset) return;
     const planes = look.section ? [new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(...look.section.normal).normalize().negate(), new T.Vector3(...look.section.point))] : [];
-    for (const m of [this.material, this.lines, this.cap]) m.clippingPlanes = m === this.cap ? null : planes;
-    this.material.side = planes.length ? T.DoubleSide : T.FrontSide;
+    for (const m of [this.material, this.lines, this.cap, this.mapped, this.level]) m.clippingPlanes = m === this.cap ? null : planes;
+    this.material.side = this.mapped.side = planes.length ? T.DoubleSide : T.FrontSide;
     let shape = asset.geometry;
     if (look.isolate?.length) {
       const mine = asset.parts.map((p) => look.isolate!.includes(p.owner) || look.isolate!.includes(p.name)), index = asset.geometry.getIndex()!, keep: number[] = [];
@@ -151,8 +159,22 @@ export class Stage {
       for (const name of ['position', 'normal', 'color']) if (asset.geometry.hasAttribute(name)) shape.setAttribute(name, asset.geometry.getAttribute(name));
       shape.setIndex(keep);
     }
-    const mesh = new T.Mesh(shape, look.noise ? this.noise : this.material);
-    mesh.castShadow = mesh.receiveShadow = !look.noise;
+    const map = !look.noise && look.map?.values.length === asset.vertices ? look.map : undefined;
+    if (map) {
+      let known = this.drawn.get(map);
+      if (!known) { const all = linesOf(asset, map); this.drawn.set(map, known = { colour: coloursOf(asset, map), lines: new LineSegmentsGeometry().setPositions(all.flatMap((l) => l.pairs).flat()), triangles: all.flatMap((l) => l.triangles) }); }
+      const plain = shape;
+      shape = new T.BufferGeometry();
+      for (const name of ['position', 'normal']) shape.setAttribute(name, plain.getAttribute(name));
+      shape.setAttribute('color', known.colour);
+      shape.setIndex(plain.getIndex());
+      // With some parts alone the lines on the others would float in the air.
+      const mine = look.isolate?.length ? asset.parts.map((p) => look.isolate!.includes(p.owner) || look.isolate!.includes(p.name)) : undefined, own = mine && linesOf(asset, map).flatMap((l) => l.triangles.flatMap((t, i) => (mine[asset.trianglePart[t]] ? [...l.pairs[2 * i], ...l.pairs[2 * i + 1]] : [])));
+      const lines = own ? new LineSegmentsGeometry().setPositions(own) : known.lines;
+      if (known.triangles.length && (!own || own.length)) { const drawn = new LineSegments2(lines, this.level); drawn.frustumCulled = false; this.group.add(drawn); }
+    }
+    const mesh = new T.Mesh(shape, look.noise ? this.noise : map ? this.mapped : this.material);
+    mesh.castShadow = mesh.receiveShadow = !look.noise && !map;
     this.group.add(mesh);
     if (look.lines && !look.noise) this.group.add(new T.Mesh(shape, this.lines));
     if (look.section?.cuts && !look.isolate?.length) for (const g of capsOf(look.section)) this.group.add(new T.Mesh(g, this.cap));
@@ -161,6 +183,13 @@ export class Stage {
     look.section?.outlines?.forEach(({ cuts }, i) => over(cuts.flatMap(({ points, closed }) => points.flatMap((p, k) => (k ? [points[k - 1], p] : closed ? [points.at(-1)!, p] : []))), this.inks[Math.min(i, 1)], 10 + i));
     over(look.section?.lengths?.flatMap(({ from, to }) => [from, to]) ?? [], this.inks[2], 20);
     if (!look.noise && !look.moving) over(asset.ways?.flatMap((way) => way.slice(1).flatMap((p, i) => [way[i], p])) ?? [], this.inks[1], 21);
+    if (look.rest) over(outlineOf(look.rest, eye), this.restInk, 9);
+    if (look.fault?.triangles?.length && !look.noise) {
+      const marked = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(look.fault.triangles.flat(2), 3)), this.faultFill);
+      marked.renderOrder = 30;
+      this.group.add(marked);
+      over(look.fault.triangles.flatMap(([a, b, c]) => [a, b, b, c, c, a]), this.faultInk, 31);
+    }
     const size = asset.max.distanceTo(asset.min), middle = asset.min.clone().add(asset.max).multiplyScalar(0.5), box = this.sun.shadow.camera;
     this.sun.target.position.copy(middle);
     Object.assign(box, { left: -size / 1.6, right: size / 1.6, top: size / 1.6, bottom: -size / 1.6, near: size * 0.1, far: size * 5 });
@@ -170,7 +199,7 @@ export class Stage {
 
   /** Draws into a rectangle of the canvas, in CSS pixels from the top left. */
   draw(asset: Asset | undefined, look: Look, camera: T.PerspectiveCamera, at: { x: number; y: number; w: number; h: number }): void {
-    this.dress(asset, look);
+    this.dress(asset, look, camera.position);
     const total = this.renderer.getSize(new T.Vector2()), y = total.y - at.y - at.h;
     camera.aspect = at.w / at.h;
     const size = asset ? asset.max.distanceTo(asset.min) : 100, far = camera.position.distanceTo(this.sun.target.position);
