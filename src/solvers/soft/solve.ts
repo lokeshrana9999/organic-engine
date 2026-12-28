@@ -192,7 +192,7 @@ export class Solver {
   }
 
   /** Steps of Newton's method from where the grid stands. Says how large the last step was, mm. */
-  run(steps: number, enough: number, down: number): number { return settle([this], undefined, steps, enough, down); }
+  run(steps: number, enough: number, down: number): number { return settle([this], undefined, steps, enough, down).last; }
 
   /** What pushes at it from outside, added up as arrows and as amounts. */
   pushed(): { sum: Vec3; amount: number; by: { sum: Vec3; amount: number; moved: Vec3 }[] } {
@@ -244,11 +244,13 @@ const along = (out: Vec3, d: Vec3): Vec3 => { const up = d[0] * out[0] + d[1] * 
 /** What presses between two soft shapes: how hard, by how much, and for each meeting that does. */
 export const pressingAt = (met: readonly Meeting[]): { m: Meeting; force: number }[] => met.flatMap((m) => { const over = apart(m, m.a.grid.moves, m.b.grid.moves); return over < 0 ? [{ m, force: -hardOf(m) * over }] : []; });
 
+/** `last`: how large the last step was, mm. `drag`: what holds two soft shapes back along each other, as it acts on the `a` of each meeting. */
+export interface Settled { last: number; drag: { m: Meeting; force: Vec3 }[] }
 /**
- * Steps of Newton's method for all bodies at once, from where their grids stand. Says how large the last step was, mm. `meet` lists the
+ * Steps of Newton's method for all bodies at once, from where their grids stand. `meet` lists the
  * places where two of them are close, and is asked again after every step: within one, the way out of a surface is taken as it was.
  */
-export function settle(bodies: readonly Solver[], meet: (() => Meeting[]) | undefined, steps: number, enough: number, /** How far the conjugate gradients go down, as a share. */ down: number): number {
+export function settle(bodies: readonly Solver[], meet: (() => Meeting[]) | undefined, steps: number, enough: number, /** How far the conjugate gradients go down, as a share. */ down: number): Settled {
   const xs = bodies.map((b) => b.grid.moves), index = new Map(bodies.map((b, k) => [b, k])), all = (of: (k: number) => number): number => { let s = 0; for (let k = 0; k < bodies.length; k++) s += of(k); return s; };
   for (const b of bodies) b.hold();
   let met = meet?.() ?? [];
@@ -260,6 +262,7 @@ export function settle(bodies: readonly Solver[], meet: (() => Meeting[]) | unde
     for (const h of held) sum += ((DRAG * hardOf(h.m)) / 2) * slides(h).reduce((s, y) => s + y * y, 0);
     return sum;
   };
+  const settled = (last: number): Settled => ({ last, drag: held.map((h) => { const d = slides(h), f = -DRAG * hardOf(h.m); return { m: h.m, force: [f * d[0], f * d[1], f * d[2]] }; }) });
   let cost = costOf(), last = 0;
   for (let n = 0; n < steps; n++) {
     const g = bodies.map((b, k) => b.gradient(xs[k])), D = bodies.map((b) => b.diagonal()), on = met.filter((m) => apart(m, xs[index.get(m.a)!], xs[index.get(m.b)!]) < 0);
@@ -273,7 +276,7 @@ export function settle(bodies: readonly Solver[], meet: (() => Meeting[]) | unde
     const step = xs.map((x) => new Float64Array(x.length)), r = g.map((y) => y.map((q) => -q)), z = r.map((y, k) => y.map((q, i) => q / D[k][i])), p = z.map((y) => y.slice()), Ap = xs.map((x) => new Float64Array(x.length));
     let rz = all((k) => dotOf(r[k], z[k]));
     const goal = rz * down * down;
-    if (!(rz > 0)) return 0;
+    if (!(rz > 0)) return settled(0);
     for (let c = 0; c < INNER; c++) {
       for (let k = 0; k < bodies.length; k++) bodies[k].bend(p[k], Ap[k]);
       for (const m of on) {
@@ -300,13 +303,13 @@ export function settle(bodies: readonly Solver[], meet: (() => Meeting[]) | unde
       const now = costOf();
       if (now <= cost + 1e-4 * share * falls) { cost = now; better = true; break; }
     }
-    if (!better) { xs.forEach((x, k) => x.set(was[k])); costOf(); return last; }
+    if (!better) { xs.forEach((x, k) => x.set(was[k])); costOf(); return settled(last); }
     last = 0;
     for (const s of step) for (let i = 0; i < s.length; i++) last = Math.max(last, Math.abs(share * s[i]));
-    if (last < enough) return last;
+    if (last < enough) return settled(last);
     if (meet) { met = meet(); cost = costOf(); }
   }
-  return last;
+  return settled(last);
 }
 const here = new Int32Array(ACTING), slope = new Float64Array(3 * ACTING);
 const dotOf = (a: Float64Array, b: Float64Array): number => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };

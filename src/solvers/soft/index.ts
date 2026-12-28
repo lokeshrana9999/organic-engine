@@ -7,7 +7,7 @@ import type { Support } from '../strip/obstacle.ts';
 import { supportOf, surfaceObstacle } from '../strip/surface.ts';
 import { SoftCarrier, yielding, type Rigid } from './carrier.ts';
 import { ACTING, ControlGrid } from './grid.ts';
-import { apart, pressingAt, settle, Solver, type Inside, type Meeting, type Outside, type Wall } from './solve.ts';
+import { apart, pressingAt, settle, Solver, type Inside, type Meeting, type Settled, type Outside, type Wall } from './solve.ts';
 
 export { SoftCarrier };
 
@@ -30,8 +30,8 @@ const LEFT = 0.3;
 
 /** Two soft shapes are looked at where they are closer than this, as a share of a cell. */
 const CLOSE_BY = 0.35;
-/** What pushes one side may miss what pushes the other by this share of it. */
-const BALANCED = 0.01;
+/** What pushes one side may miss what pushes the other by this share of it, and how often smaller last steps are tried for that. */
+const BALANCED = 0.01, CLOSER = 3;
 /** Two soft shapes may overlap by this much before the last bit is laid, mm. */
 const EVENLY = 2e-3;
 /** So much of an overlap the grids are left with, mm: laid against each other, the two then touch without gaps. */
@@ -179,7 +179,7 @@ function against(m: ArrayLike<number>, d: Vec3): Vec3 {
 const outward = (m: ArrayLike<number>, n: Vec3): Vec3 => { const [a, b, c] = [0, 1, 2].map((k): Vec3 => [m[k], m[3 + k], m[6 + k]]), [x, y, z] = [cross(b, c), cross(c, a), cross(a, b)]; return [n[0] * x[0] + n[1] * y[0] + n[2] * z[0], n[0] * x[1] + n[1] * y[1] + n[2] * z[1], n[0] * x[2] + n[1] * y[2] + n[2] * z[2]]; };
 
 /** How far the places where a mate presses a shape come towards those where everything else holds it, and what is left over of all pushes. */
-function sideOf(b: Body, here: readonly { m: Meeting; force: number }[], all: readonly { m: Meeting; force: number }[]): { gave: number; unbalanced: number } {
+function sideOf(b: Body, here: readonly { m: Meeting; force: number }[], all: readonly { m: Meeting; force: number }[], drag: Settled['drag']): { gave: number; unbalanced: number } {
   const { solver, grid } = b, walls = solver.pushed(), own = all.filter(({ m }) => m.a === solver || m.b === solver);
   const seen = ({ m, force }: { m: Meeting; force: number }): { force: number; way: Vec3; moved: Vec3 } => {
     if (m.a === solver) return { force, way: m.out, moved: sub(solver.placeOf(m.i, grid.moves), solver.restAt(m.i)) };
@@ -189,6 +189,7 @@ function sideOf(b: Body, here: readonly { m: Meeting; force: number }[], all: re
   };
   let sum = walls.sum, amount = walls.amount;
   for (const x of own) { const { force, way } = seen(x); sum = mad(sum, way, force); amount += force; }
+  for (const { m, force } of drag) if (m.a === solver) sum = add(sum, force); else if (m.b === solver) sum = sub(sum, force);
   if (!here.length) return { gave: 0, unbalanced: amount > 0 ? (2 * len(sum)) / amount : 0 };
   let push: Vec3 = [0, 0, 0], moved: Vec3 = [0, 0, 0], total = 0, far: Vec3 = [0, 0, 0], held = 0;
   for (const x of here) { const s = seen(x); push = mad(push, s.way, s.force); moved = mad(moved, s.moved, s.force); total += s.force; }
@@ -227,7 +228,8 @@ export function softenAll(given: readonly (Pressing & { plain: SweepCarrier })[]
   // `back`: the share of its way out that a part still has before it.
   const wallsAt = ({ by, on, known, ways, off }: Body, back: number): Wall[] => [...by.map((c, k): Wall => { const s = known.get(c)!, shift = mul(ways[k].way, back * ways[k].far); return (p) => wallOf(s, sub(p, shift), off); }), ...on.map((c): Wall => (p) => wallOf(known.get(c)!, p, off))];
   const meetAt = ({ a, b, on, off, back: { far, way }, more }: Couple, back: number): Meeting[] => { const shift = mul(way, back * far); return [...meetings(a, b, on.b, shift, off - LAPPED, more.a), ...meetings(b, a, on.a, mul(shift, -1), off - LAPPED, more.b)]; };
-  const run = (back: number, steps: number, down: number): void => { settle(solvers, couples.length ? () => couples.flatMap((c) => meetAt(c, back)) : undefined, steps, ENOUGH * least, down); };
+  let drag: Settled['drag'] = [];
+  const run = (back: number, steps: number, down: number, enough = ENOUGH): void => { ({ drag } = settle(solvers, couples.length ? () => couples.flatMap((c) => meetAt(c, back)) : undefined, steps, enough * least, down)); };
 
   // ---- pressing, step by step
   const steps = deepest > 0 ? Math.min(OFTEN, Math.max(FEWEST, Math.ceil(deepest / (STEP * least)))) : 1;
@@ -256,6 +258,13 @@ export function softenAll(given: readonly (Pressing & { plain: SweepCarrier })[]
     found = bodies.map((_, k) => drift(k));
   }
 
+  const balance = (c: Couple): { force: { m: Meeting; force: number }[]; sides: { gave: number; unbalanced: number }[]; off: number } => {
+    const pressing = pressingAt(couples.flatMap((x) => meetAt(x, 0))), force = pressing.filter(({ m }) => [m.a, m.b].every((s) => s === c.a.solver || s === c.b.solver)), sides = [c.a, c.b].map((b) => sideOf(b, force, pressing, drag));
+    return { force, sides, off: force.length ? Math.max(...sides.map((s) => s.unbalanced)) : 0 };
+  };
+  // A light push is small beside what a last step leaves over, so there it takes smaller ones.
+  for (let n = 1; n <= CLOSER && couples.some((c) => balance(c).off > BALANCED); n++) { run(0, LAST, FINELY, ENOUGH / 10 ** n); found = bodies.map((_, k) => drift(k)); }
+
   // ---- what lies on what: the softer one of two is laid against the stiffer
   const order = bodies.map((_, k) => k).sort((i, j) => bodies[j].mean - bodies[i].mean || i - j), carriers = new Map<Body, SoftCarrier>(), laid = new Map<Body, Support>();
   for (const k of order) {
@@ -267,7 +276,7 @@ export function softenAll(given: readonly (Pressing & { plain: SweepCarrier })[]
     if (couples.some((c) => (c.a === b && !laid.has(c.b)) || (c.b === b && !laid.has(c.a)))) laid.set(b, surfaceObstacle(carrier, { close: true, rough: true }));
   }
 
-  const out: Yielded[] = [], areas = new Map<string, number>(), key = (a: string, b: string): string => `${a} ${b}`, met = couples.flatMap((c) => meetAt(c, 0));
+  const out: Yielded[] = [], areas = new Map<string, number>(), key = (a: string, b: string): string => `${a} ${b}`;
   for (const [k, b] of bodies.entries()) {
     const { name, parts, grid, all, size, solver, fine, depth } = b, where = parts.slice(1).map((p) => `'${p}'`).join(', '), { places, mesh } = meshes[k], { cell } = grid, volume = found[k].share;
     if (Math.abs(volume) > DRIFT) return fault('soft-not-solved', `'${name}' has no room to give way between ${where}: its volume would change by ${(100 * volume).toFixed(2)}%, and ${100 * DRIFT}% is the most.`, 'Leave it a side on which it can bulge, or press it less.', parts, { observed: Math.abs(volume), limit: DRIFT, unit: 'ratio' });
@@ -296,16 +305,15 @@ export function softenAll(given: readonly (Pressing & { plain: SweepCarrier })[]
     }
     out.push({
       carrier: carriers.get(b)!, touches,
-      notes: [{ code: 'softened', parts, observed: share, unit: 'ratio', message: `'${name}' ${said.length ? said.join(', ') : `touches ${where}`}. It is pressed ${deepest.toFixed(2)} mm deep and squeezed by ${(100 * share).toFixed(0)}% where it gives most. Its volume changes by ${(100 * volume).toFixed(2)}%.`, numbers: { pressed: deepest, squeezed: share, volume } }],
+      notes: [{ code: 'softened', parts, observed: share, unit: 'ratio', message: `'${name}' ${said.length ? said.join(', ') : `touches ${where}`}. ${given.length > 1 ? `With '${others(b)}' it` : 'It'} is pressed ${deepest.toFixed(2)} mm deep and squeezed by ${(100 * share).toFixed(0)}% where it gives most. Its volume changes by ${(100 * volume).toFixed(2)}%.`, numbers: { pressed: deepest, squeezed: share, volume } }],
     });
   }
   // ---- what each side of a pair does, and whether the two balance
-  const pressing = pressingAt(met);
   for (const c of couples) {
-    const force = pressing.filter(({ m }) => [m.a, m.b].every((s) => s === c.a.solver || s === c.b.solver)), sides = [c.a, c.b].map((b) => sideOf(b, force, pressing));
-    const area = areas.get(key(c.a.name, c.b.name)) ?? areas.get(key(c.b.name, c.a.name)) ?? 0, off = Math.max(...sides.map((s) => s.unbalanced)), names = [c.a.name, c.b.name];
+    const { force, sides, off } = balance(c);
+    const area = areas.get(key(c.a.name, c.b.name)) ?? areas.get(key(c.b.name, c.a.name)) ?? 0, names = [c.a.name, c.b.name];
     if (off > BALANCED) return fault('soft-not-solved', `'${names[0]}' and '${names[1]}' did not come to rest: what pushes one side is ${(100 * off).toFixed(1)}% off what pushes the other, and ${100 * BALANCED}% is the most.`, 'Give each something to lean on, or press them less.', names, { observed: off, limit: BALANCED, unit: 'ratio' });
-    out[bodies.indexOf(c.a)].notes.push({ code: 'gave-way', parts: names, observed: sides[0].gave, unit: 'mm', message: force.length ? `'${names[0]}' gives way by ${sides[0].gave.toFixed(2)} mm and '${names[1]}' by ${sides[1].gave.toFixed(2)} mm where they lie against each other, over ${area.toFixed(1)} mm2. What pushes the two sides differs by ${(100 * off).toFixed(2)}%.` : `'${names[0]}' and '${names[1]}' do not press each other.`, numbers: { [names[0]]: sides[0].gave, [names[1]]: sides[1].gave, area, unbalanced: off } });
+    out[bodies.indexOf(c.a)].notes.push({ code: 'gave-way', parts: names, observed: sides[0].gave, unit: 'mm', message: force.length ? `'${names[0]}' gives way by ${sides[0].gave.toFixed(2)} mm and '${names[1]}' by ${sides[1].gave.toFixed(2)} mm where they lie against each other, over ${area.toFixed(1)} mm2 to within 0.02 mm. What pushes the two sides differs by ${(100 * off).toFixed(2)}%.` : `'${names[0]}' and '${names[1]}' do not press each other.`, numbers: { first: sides[0].gave, second: sides[1].gave, area, unbalanced: off } });
   }
   return out;
 }

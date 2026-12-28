@@ -84,7 +84,7 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
       const [name] = names[i].split('/');
       failed.add(p.name);
       // One that failed has said why.
-      if (!failed.has(name)) issues.push({ code: 'unknown-part', message: `'${p.name}' names '${names[i]}', and '${name}' has no such piece.`, parts: [p.name, name], hint: `Its pieces: ${[...carriers.keys()].filter((q) => q === name || q.startsWith(`${name}/`)).slice(0, 12).join(', ')}.` });
+      if (!failed.has(name)) issues.push({ code: 'unknown-part', message: `'${p.name}' names '${names[i]}', and '${name}' has no such piece.`, parts: [p.name, name], hint: soft.has(name) ? `Name '${name}' itself.` : `Its pieces: ${[...carriers.keys()].filter((q) => q === name || q.startsWith(`${name}/`)).slice(0, 12).join(', ')}.` });
       return;
     }
     if (group && !solved.has(p.name)) {

@@ -14,7 +14,7 @@ const plate = (z: number): object => ({ type: 'sheet', base: { position: [-60, 0
 const pad = (z: number, soft: object): object => ({ type: 'tube', base: { position: [-10, 0, z], direction: [1, 0, 0], facing: [0, 1, 0] }, length: 20, radius: 20, oval: 0.5, section: 'rounded', roundness: 0.3, material: { keepVolume: 0.03 }, soft });
 /** Two of them, one on the other, with 6 mm less room than they need. */
 const pads = (low: number, high: number, more: object = {}): Recipe => recipe({ table: plate(-2), lid: plate(36), low: pad(10, { by: ['high'], on: ['table'], stiffness: low, ...more }), high: pad(30, { by: ['lid', 'low'], stiffness: high }) });
-const notes = (r: Recipe): Record<string, number> => { const { ok, issues } = planRecipe(r); assert.ok(ok, JSON.stringify(issues)); return [...ok.shapes.values()].flatMap((s) => s.notes ?? []).find((n) => n.code === 'gave-way')!.numbers!; };
+const notes = (r: Recipe): Record<string, number> => { const { ok, issues } = planRecipe(r); assert.ok(ok, JSON.stringify(issues)); return [...ok.shapes.values()].flatMap((s) => s.notes ?? []).filter((n) => n.code === 'gave-way').map((n) => ({ ...n.numbers!, [n.parts[0]]: n.numbers!.first, [n.parts[1]]: n.numbers!.second }))[0]; };
 const sound = (r: Recipe): Built => { const { ok, issues } = buildRecipe(r); assert.ok(ok, JSON.stringify(issues)); const got = check(ok.subject); assert.ok(got.valid, JSON.stringify(got.items.filter((i) => !['pass', 'skipped'].includes(i.outcome)).map((i) => i.issues[0]))); return ok; };
 const near = (a: number, b: number, share: number): void => assert.ok(Math.abs(a / b - 1) < share, `${a} ${b}`);
 
@@ -39,6 +39,15 @@ test('the stiffer one gives less, and the numbers change places with the stiffne
   near(one.low, two.high, 0.01);
   near(one.high, two.low, 0.01);
   assert.ok(one.unbalanced < 0.01 && two.unbalanced < 0.01);
+});
+
+test('two that are off centre, just touch or stand clear come to rest as well', () => {
+  const two = (lid: number, high: number, aside = 0): Record<string, number> => notes(recipe({ table: plate(-2), lid: plate(lid), low: pad(10, { by: ['high'], on: ['table'] }), high: { ...pad(high, { by: ['lid'] }), base: { position: [-10, aside, high], direction: [1, 0, 0], facing: [0, 1, 0] } } }));
+  const aside = two(37, 30, 8), light = two(41.8, 30), clear = two(46, 33);
+  near(aside.low, aside.high, 0.02);
+  assert.ok(aside.low > 2 && aside.unbalanced < 0.01, JSON.stringify(aside));
+  near(light.low, 0.1, 0.1);
+  assert.deepEqual([clear.low, clear.high, clear.area], [0, 0, 0]);
 });
 
 test('a full tube between two plates is squeezed alike along its length', () => {
