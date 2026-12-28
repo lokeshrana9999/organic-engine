@@ -162,5 +162,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P125 | Soft parts | Between two soft parts the friction is made up as against rigid ones: a hold that starts anew at each step | A law of friction, with #67 |
 | P126 | Soft parts | Between two soft parts pressed by about 1 to 2 mm gaps of up to 0.05 mm stay in the middle, so the area on which they lie within 0.02 mm of each other is told too small | A finer grid at the contact, with #67 |
 | P127 | Bands | On a support that it crosses at a slant, or that is as round as a ball, a free band stays straight across its width: its edges stand off the support by the `edgesOff` of its notes and are longer than its middle by `edgesStretch`. A real strap would cup or lie on one edge | Let the band cup across its width as `strip` does, when an object needs a wide strap over a round shoulder |
+| P128 | Bands | A free band that goes round a support once or more and comes back to the same height winds into itself. The planner says nothing, and the checker then finds `self-crossing` | Say by how much to move the ends apart, from the width and the number of turns |
+| P129 | Bands | A free band lies on each part once, so a lacing that comes back to the same post is refused | Tell the beads of the first line apart by their order |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

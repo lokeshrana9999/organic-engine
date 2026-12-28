@@ -96,7 +96,7 @@ function band({ name, type, f }: Filled, by: readonly Leant[]): ShapeResult {
   });
   if (f.free) {
     const got = makeFreeBand({
-      part: name, from, to, across: f.across, width: f.width, thickness: f.thickness, over: f.over.map((o: { side: 'left' | 'right'; around?: number }, i: number) => ({ ...by[i], side: o.side, ...(o.around === undefined ? {} : { around: o.around }) })),
+      part: name, from, to, across: f.across, width: f.width, thickness: f.thickness, over: f.over.map((o: { side: 'left' | 'right'; around?: number; past?: Vec3 }, i: number) => ({ ...by[i], side: o.side, ...(o.around === undefined ? {} : { around: o.around }), ...(o.past === undefined ? {} : { past: o.past }) })),
       ...(f.length === undefined ? {} : { material: { length: f.length, stretch: f.material?.stretch ?? 0 } }), ...(f.material?.stretch === undefined ? {} : { most: f.material.stretch }),
     });
     if (Array.isArray(got)) return { issues: got };

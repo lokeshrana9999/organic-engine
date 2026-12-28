@@ -298,6 +298,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
         part: { is: 'name', of: 'part', help: "A part, or one piece of it such as 'row/3'." },
         side: { is: 'choice', values: ['left', 'right'], fallback: 'right', help: 'On which side of the band it lies as the band runs. Left is (the way it runs) x `across`: with a band that runs to +X and across [0, 1, 0], left is up, so it runs over what lies on its right and under what lies on its left.' },
         around: { is: 'number', optional: true, min: 1, max: 3600, unit: 'deg', help: 'With `free`: about how far it goes round this one, to pick a way that winds round it once or more. Pulled tight it goes as far as the shortest such way does. Left out: the short way past it.' },
+        past: { is: 'vector', optional: true, help: 'With `free`: the way out of this one where the band passes it, such as [0, 1, 0], for a long one that runs square to the width of the band as it comes there. Its left and right cannot be told then. `side` still says which face lies on it.' },
       } } },
       width: n('Width with its half round edges, mm.', 0.05, 5000, 6, 'mm'), thickness: n('Thickness, mm.', 0.005, 200, 0.8, 'mm'), keepWall: KEEP,
       colour: colour('#8a6f4d'),
@@ -649,7 +650,7 @@ function bandIssues(name: string, f: Record<string, any>): Issue[] {
   if (!f.closed && f.through !== undefined) say('unused-field', `'${name}' has \`through\` and is not closed. The plane it runs in goes through \`from\`.`, 'Leave it out.');
   if (count < least) say('out-of-range', `'${name}' lies over ${count} parts and needs ${least}${f.closed ? ' to be closed' : ' or a `length`'}.`);
   if (f.free) for (const key of ['closed', 'slack'] as const) if (f[key]) say('unused-field', `'${name}' is free and has \`${key}\`, which is only for a band in one plane.`, `Leave out one of the two.`);
-  if (!f.free) f.over.forEach((o: { around?: number }, i: number) => { if (o.around !== undefined) say('unused-field', `over[${i}] of '${name}' has \`around\`, which is only for a band with free: true.`, 'Leave it out, or set free.'); });
+  if (!f.free) f.over.forEach((o: { around?: number; past?: unknown }, i: number) => { for (const key of ['around', 'past'] as const) if (o[key] !== undefined) say('unused-field', `over[${i}] of '${name}' has \`${key}\`, which is only for a band with free: true.`, 'Leave it out, or set free.'); });
   if (f.length === undefined) for (const key of ['slack', 'material'] as const) if (f[key] && !(f.free && key === 'material')) say('missing', `'${name}' has \`${key}\` and no \`length\`: it is as long as its way, so nothing gives and nothing is left over.`, 'Give `length`: how long it is at rest.');
   if (f.slack && f.slack.span >= spans) say('out-of-range', `slack.span of '${name}' is ${f.slack.span}, and its free stretches go from 0 to ${spans - 1}.`);
   return issues;
