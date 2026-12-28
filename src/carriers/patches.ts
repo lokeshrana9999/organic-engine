@@ -569,6 +569,8 @@ export class PatchesCarrier implements Carrier {
   }
   /** Along a side, as functions of the way along it in the order of the patch: the normal of this patch, and where the front runs. */
   private walls(i: number, k: number, t: Jet2): { own: JV; front: JV } { const all = ((this.known[i] ??= [])[k] ??= kept((x) => this.wallsAt(i, k, x))); return { own: all(t, 'own'), front: all(t, 'front') }; }
+  /** What the corners of each patch are shifted by. */
+  private readonly spots: JV[][] = [];
   private readonly known: ReturnType<typeof kept<{ own: JV; front: JV }>>[][] = [];
   private wallsAt(i: number, k: number, t: Jet2): { own: JV; front: JV } {
     const { net } = this, p = net.patches[i], { curve, back } = p.sides[k], other = curve.uses.length === 2 && !curve.smooth ? curve.uses.find((u) => u.patch !== i || u.side !== k) : undefined;
@@ -588,7 +590,7 @@ export class PatchesCarrier implements Carrier {
   /** What the front is shifted by beside the normal, fading in from the sides that need it. */
   private shiftIn(i: number, u: number, v: number): JV {
     const { corners, sides } = this.net.patches[i], x: Jet2 = [u, 1, 0, 0, 0, 0], y: Jet2 = [v, 0, 1, 0, 0, 0], off = (k: number, t: Jet2): JV => { const { own, front } = this.walls(i, k, t); return minusV(front, own); };
-    const spot = corners.map((c, k): JV => { const s = this.shifts.get(c); return s ? stillV(sub(s, this.normalAt(i, ...corner(sides.length, k)))) : stillV([0, 0, 0]); });
+    const spot = (this.spots[i] ??= corners.map((c, k): JV => { const s = this.shifts.get(c); return s ? stillV(sub(s, this.normalAt(i, ...corner(sides.length, k)))) : stillV([0, 0, 0]); }));
     if (sides.length === 3) {
       const b = [plus(less(x), scaled(y, -1)), x, y];
       return [0, 1, 2].map((k) => { const s = b[(k + 1) % 3], t = b[(k + 2) % 3], weight = times(times(b[k], b[k]), plus(plus(still(3), scaled(b[k], -2)), scaled(times(s, t), 6))); return timesV(minusV(plusV(off(k, s), off((k + 2) % 3, less(t))), spot[k]), weight); }).reduce(plusV);

@@ -236,7 +236,7 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
    * The body counts, not the part: the two skins of a leaf may be two parts, and neither is thin by itself.
    */
   const touches = touchesOf(subject), touching: Map<number, ContactGroup> = new Map();
-  const resting = new Set([...[...contact].flatMap((key) => [Math.floor(key / np), key % np]), ...touches.map((x) => x.part)]);
+  const resting = new Set([...[...contact].flatMap((key) => [Math.floor(key / np), key % np]), ...touches.flatMap((x) => x.parts)]);
   const moved = new Map<number, MovedContact>();
   try {
     work.spend(0);
@@ -259,10 +259,10 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
         if (g) g.pairs.push(a, b); else groups.set(key, { partA: m.part[a], partB: m.part[b], pairs: [a, b] });
         return;
       }
-      const place = touches.length && m.part[i] === m.part[j] && !connected(i, j) ? pairIn(m, touches, i, j) : undefined;
+      const place = touches.length && !connected(i, j) ? pairIn(m, touches, i, j) : undefined;
       if (place) {
         const g = touching.get(place.touch);
-        if (g) g.pairs.push(place.a, place.b); else touching.set(place.touch, { partA: m.part[i], partB: m.part[i], pairs: [place.a, place.b] });
+        if (g) g.pairs.push(place.a, place.b); else touching.set(place.touch, { partA: m.part[place.a], partB: m.part[place.b], pairs: [place.a, place.b] });
         return;
       }
       const before = timeline.pieces;
@@ -305,7 +305,7 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
     for (const [k, group] of touching) {
       const { moved: free, stopped } = certifyContact(m, group, end, work, timeline, partners);
       if (free) continue;
-      const { a, b } = touches[k], parts = [names[group.partA]], { u, pair } = stopped!, breach = breachOf(subject, m, touches, k, stopped!, end);
+      const { a, b } = touches[k], parts = [...new Set([names[group.partA], names[group.partB]])], { u, pair } = stopped!, breach = breachOf(subject, m, touches, k, stopped!, end);
       if (breach) {
         record({ u: breach.u, clearUntil: u, certain: true, code: 'penetration', parts, at: breach.at, observed: breach.depth, limit: MARKS.restingDepth, unit: 'mm', triangles: breach.triangles.map((t) => m.source[t]), message: `The places '${a}' and '${b}' of ${list(parts)} overlap deeper than resting contact allows.` });
         end = Math.min(end, after(breach.u));

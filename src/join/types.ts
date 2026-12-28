@@ -23,6 +23,8 @@ export interface JoinInput {
   edge: number;
   /** Only the crossing nearest to this place is joined, and what b has behind it is cut away: for a that is thinner than what grows out of it. */
   at?: Vec3;
+  /** Past that crossing b may lie against a once more, and is left as it is there. */
+  again?: boolean;
   /**
    * The rounding of an opening. 'through': the inside of a hollow b, its chart, runs out through the face of a near `at`. 'hole': b is
    * the wall of a hole through a, facing into it, and both of its rims are rounded.

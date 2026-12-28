@@ -551,6 +551,8 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   'band-length': ({ parts }) => anySpec(parts, (s) => s.type === 'band' && (s.length !== undefined || s.closed === true || [s.from, s.to].some((x) => isRecord(x)))),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
+  // Two places on parts of which one grows on the other.
+  'rests-on-own': ({ rules, places = {}, parts }) => !!rules?.some((r) => { const [a, b] = [r.a, r.b].map((n) => (Object.hasOwn(places, n) ? places[n].part.split('/')[0] : undefined)); return r.is !== 'never' && a !== undefined && b !== undefined && [[a, b], [b, a]].some(([x, y]) => { const on = parts[x]?.on as { part?: string; join?: boolean } | undefined; return on?.part?.split('/')[0] === y && on.join !== false && parts[x].type !== 'hole'; }); }),
   'rules-in-time': ({ rules, seals }) => [...(rules ?? []), ...Object.values(seals ?? {})].some((r) => r.during !== undefined),
   material: ({ parts }) => anySpec(parts, (s) => s.material !== undefined),
   seals: ({ seals }) => !!seals && Object.keys(seals).length > 0,

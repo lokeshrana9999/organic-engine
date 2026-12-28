@@ -21,7 +21,7 @@ export const PLACE_FIELDS = {
   places: {
     is: 'named', most: 100, help: 'Named places on the surface of a part, for `touches`. The limits mean what they mean in `where` of an effect and hold together; left out: all of it.', of: { is: 'group', help: 'One place.', fields: {
       part: { is: 'name', of: 'part', help: "The part it is on. One of several pieces goes by its full name, such as 'row/3'; the name of a row stands for the same place on every copy." },
-      patch: { is: 'name', optional: true, help: 'On a part made of patches: the patch, or a piece of one. `along` and `across` are then shares of that patch, and the rim of a shell belongs to no place. Left out: every patch, whole.' },
+      patch: { is: 'name', optional: true, help: 'On a part made of patches: the patch, or a piece of one. `along` and `across` are then shares of that patch, and the rim of a shell belongs to no place on a patch. Left out: every patch, whole, and with face left out as well the rims.' },
       face: { is: 'choice', optional: true, values: ['front', 'back', 'outer', 'inner'], help: 'On a sheet: front or back. With `hollow`: outer or inner. The rim belongs to it wherever the place reaches that. Left out: every face.' },
       along: pair('[from, to] in shares of the length. The rounded ends belong to a place that reaches 0 or 1.', 0, 1),
       across: pair('On a sheet: [from, to] in shares of the widest half width, 1 the left edge and -1 the right.', -1, 1),
@@ -54,7 +54,7 @@ export function touchIssues(places: Readonly<Record<string, PlaceSpec>>, touches
     for (const [name, place] of [[a, p], [b, q]] as const) if (!place) say('unknown-place', `A touch names the place '${name}', which is not in the recipe.`, [], `Places: ${Object.keys(places).join(', ') || 'none'}.`);
     if (!p || !q) continue;
     if (a === b) say('bad-touch', `A touch names two different places, not '${a}' twice.`, [p.part]);
-    else if (p.part !== q.part) say('bad-touch', `The places '${a}' and '${b}' are on '${p.part}' and '${q.part}'. A touch is between two places of one part.`, [p.part, q.part], 'Two parts may rest on each other with the operation contact.');
+    else if (p.part !== q.part) say('bad-touch', `The places '${a}' and '${b}' are on '${p.part}' and '${q.part}'. A touch is between two places of one part.`, [p.part, q.part], 'Two parts may rest on each other in named places with a rule (may or must) between those, or anywhere with the operation contact.');
     else if (!(p.face && q.face && p.face !== q.face) && !(p.patch !== undefined && q.patch !== undefined && p.patch !== q.patch) && !apart(p.along, q.along) && !apart(p.across, q.across) && !apart(p.around, q.around, 360)) say('places-overlap', `The places '${a}' and '${b}' of '${p.part}' overlap, so they cannot be told apart.`, [p.part], 'Give them limits that keep them apart, or different faces.');
   }
   return issues;
@@ -92,6 +92,8 @@ function areasOnPatches(on: PatchesCarrier, { patch, face, along = [0, 1], acros
     const corners: Vec2[] = [[u[0], v[0]], [u[1], v[0]], [u[1], v[1]], [u[0], v[1]]], outline = three ? cutOff(corners) : corners;
     return outline.length < 3 ? [] : (on.wall ? (['front', 'back'] as const).filter((f) => !face || f === face) : ['front' as const]).map((f) => ({ chart: on.chartOf(k, f), outline }));
   });
+  // The whole surface takes in its rims, which lie on no patch.
+  if (patch === undefined && !face && on.wall) for (const { id } of on.charts) if (id.startsWith('rim.')) out.push({ chart: id, outline: [[0, 0], [1, 0], [1, 1], [0, 1]] });
   return out.length ? out : 'nothing of the patch lies within these limits. Widen them.';
 }
 /** What of an outline lies on a patch with three sides, where u and v add up to 1 at most. */

@@ -302,6 +302,26 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A surface with three openings is several patches round a point they share, each reaching down one of the branches.", "Out of one plane a ring's section is turned back evenly so that it closes; `turn: [[0, 0], [1, 360]]` twists it once round."],
   },
+  hatch: {
+    tool: 'apply_edit', note: 'A flap that lies down on the plate it grows from: up from its root, over, back down and flat. The rule lets the two rest on each other in the places it names, clear of where they are joined.',
+    ops: [
+      { op: 'add', part: 'plate', spec: {
+        type: 'patches', thickness: 2, points: { a: [-20, -10, 0], b: [24, -10, 0], c: [24, 10, 0], d: [-20, 10, 0] },
+        curves: { ab: { from: 'a', to: 'b' }, bc: { from: 'b', to: 'c' }, cd: { from: 'c', to: 'd' }, da: { from: 'd', to: 'a' } }, patches: { base: { sides: ['ab', 'bc', 'cd', 'da'] } },
+      } },
+      { op: 'split', part: 'plate', patch: 'base', by: 'across', at: 0.2, into: ['front', 'rest'], line: 'line1' },
+      { op: 'split', part: 'plate', patch: 'rest', by: 'across', at: 0.75, into: ['middle', 'rear'], line: 'line2' },
+      { op: 'split', part: 'plate', patch: 'middle', by: 'along', at: 0.75, into: ['near', 'far'], line: 'root' },
+      { op: 'add', part: 'flap', spec: {
+        type: 'sheet', on: { part: 'plate', curve: ['root'] }, angle: 90, length: 27.7135, thickness: 2, outline: 'smooth', width: [[0.5, 10], [0.95, 10]], tipRadius: 1.5,
+        effects: { over: { do: 'bend', amount: 140, where: { along: [0.1443, 0.3207], soft: 0.002 } }, back: { do: 'bend', amount: -50, where: { along: [0.4725, 0.567], soft: 0.002 } } },
+      } },
+      { op: 'set', path: 'places', value: { under: { part: 'plate' }, cover: { part: 'flap', along: [0.4, 1] } } },
+      { op: 'set', path: 'rules', value: [{ name: 'shut', a: 'cover', b: 'under', is: 'must', area: 100 }] },
+      { op: 'set', path: 'detail.vertices', value: 4000 },
+    ],
+    more: ['Its width counts without the round rims: 10 and a thickness of 2 go on as wide as a root line of 12.', 'What turns over and back by the same amount ends up flat again. Move the two amounts, or the stretch between them, until it lies 0.01 mm deep.', "A clip that lifts it moves `parts.flap.effects.over.amount`: ask for the rule only while it is shut, with `during`."],
+  },
   bracket: {
     tool: 'apply_edit', note: 'Parts that grow on patches: a bent plate of two patches, one of them cut up, a tab that stands on the line of a cut and a peg on the other patch.',
     ops: [

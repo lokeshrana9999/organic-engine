@@ -142,7 +142,7 @@ export function unite(sideA: Operand, sideB: Operand, within = false): Union {
  * Only the crossing nearest to a place counts: what the second side does beyond it, such as coming out behind a thin first side,
  * is cut away, and the first side stays whole there.
  */
-export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3, /** Triangles of the second side that take part. */ only?: Uint8Array, /** The second side goes on through everything it meets after the crossing. */ through = false): Union {
+export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3, /** Triangles of the second side that take part. */ only?: Uint8Array, /** The second side goes on through everything it meets after the crossing. */ through = false, /** The two may lie against each other again further on, so the second side goes on past that. */ again = false): Union {
   if (union.loops.length < 2 && !through) return union;
   const away = (loop: readonly Vec3[]): number => Math.min(...loop.map((p) => len(sub(p, place))));
   const middle = (loop: readonly Vec3[]): number => len(sub(mul(loop.reduce(add), 1 / loop.length), place));
@@ -151,7 +151,7 @@ export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3,
   const whole = [new Uint8Array(union.whole[0].length).fill(1), new Uint8Array(union.whole[1].length)] as [Uint8Array, Uint8Array];
   for (const t of spread(a, cutA, (t) => !union.whole[0][t])) whole[0][t] = 0;
   // The second side goes on from the crossing to its far end.
-  const cut = new Set(cutB), goes = (t: number): boolean => (!only || !!only[t]) && (through ? !cut.has(t) : !!union.whole[1][t]);
+  const cut = new Set(cutB), goes = (t: number): boolean => (!only || !!only[t]) && (through || again ? !cut.has(t) : !!union.whole[1][t]);
   const beyond = neighbours(b), starts = [...new Set(cutB.flatMap((t) => beyond(t)))].filter(goes), seen = new Set<number>();
   let far = -Infinity, kept: number[] = [];
   for (const t of starts) {

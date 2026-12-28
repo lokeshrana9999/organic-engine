@@ -176,8 +176,8 @@ export function frameOnPatches(c: PatchesCarrier, { at, around, aside, face = 'f
     if (on.type !== 'sheet') refuse('wrong-place', `on.curve is for a sheet, whose root follows the line, and '${on.part}' is a ${on.type}.`, { hint: 'Use on.patch, or on.loop for a tube.' });
     if (closed) refuse('closed-curve', `The line of on.curve on '${c.part}' is closed, and the root of a sheet has two ends.`, { hint: 'Grow a tube on it with on.loop, or cut the patch where the sheet is to grow.' });
     if (around !== 0 && around !== 180) refuse('wrong-place', `around turns a sheet away from the curve it follows, so with on.curve it is 0 or 180.`, { observed: around, unit: 'deg' });
-    // Its middle is halfway between the ends as seen from the front, so that both sides are as wide.
-    const chord = unit(sub(points.at(-1)!, points[0])), way = points.map((p) => dot(sub(p, points[0]), chord)), k = way.findIndex((w) => w >= way.at(-1)! / 2), s = spots[k], tangent = unit(reject(sub(points[k + 1], points[k - 1]), s.normal)), side = around ? mul(tangent, -1) : tangent;
+    // Its middle is halfway between the ends as seen from the front, so that both sides are as wide. A place that rounding puts a hair before it is the middle.
+    const chord = unit(sub(points.at(-1)!, points[0])), way = points.map((p) => dot(sub(p, points[0]), chord)), k = way.findIndex((w) => w >= way.at(-1)! / 2 - 1e-9 * way.at(-1)!), s = spots[k], tangent = unit(reject(sub(points[k + 1], points[k - 1]), s.normal)), side = around ? mul(tangent, -1) : tangent;
     // Behind the lowest place of the line, so that the whole root comes out of the surface.
     const low = Math.max(0, ...points.map((p) => dot(sub(s.point, p), s.normal))), depth = (shell ? c.wall / 2 : 1e-3) + low;
     return made(s, cross(s.normal, side), dist(points[0], points.at(-1)!), { depth, origin: mad(s.point, s.normal, -depth), round: undefined, line: { points: around ? points.toReversed() : points, closed: false } });

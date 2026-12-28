@@ -30,6 +30,8 @@ export interface Shape {
   main: Carrier;
   /** Joined to the parent, or only resting against it. */
   joined: boolean;
+  /** A rule lets it rest on its parent, away from where it is joined. */
+  rests?: boolean;
   /** Further carriers that touch `main` without growing into it, such as petals. */
   loose: Carrier[];
   layers: DetailLayer[];

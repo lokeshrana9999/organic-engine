@@ -47,7 +47,9 @@ export function closeTouch(recipe: Recipe, { a, b, path, from, to, gap = 0, dept
     : rules.filter((r) => r.name === rule!.name).map((r) => (rule!.a === a ? { a: r.a, b: r.b } : { a: r.b, b: r.a })));
   /** How the two lie: how far apart, and once they meet what the check of a still makes of it. */
   const lie = (subject: CheckSubject, t: Pair): { mm: number; at: Vec3; finding?: { depth: number; state: string } } | undefined => {
-    if (p === q) return measureTouch(subject, { a: t.a.places![0], b: t.b.places![0] });
+    // Of one surface, whether it is one part or two that are grown together.
+    const [one, two] = [t.a.places![0], t.b.places![0]];
+    if (p === q || (subject.touches ?? []).some((x) => (x.a === one && x.b === two) || (x.a === two && x.b === one))) return measureTouch(subject, { a: one, b: two });
     const got = placesApart(subject, t.a, t.b), on = (s: RuleSide): string[] => [...new Set(s.places!.map((id) => subject.places!.find((x) => x.id === id)!.part))];
     if (!got || got.mm > 0) return got && { mm: got.mm, at: got.at[0] };
     const met = on(t.a).flatMap((x) => on(t.b).flatMap((y) => measureContact(subject, x, y) ?? [])).sort((x, y) => y.depth - x.depth)[0];

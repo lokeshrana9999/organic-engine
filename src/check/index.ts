@@ -18,7 +18,7 @@ import { sealsItem } from './seal.ts';
 import { coarseItem } from './coarse.ts';
 import { wallsItem } from './walls.ts';
 import { rulesItem } from './rules.ts';
-import { prepare, structuralIssues, type Prepared } from './prepare.ts';
+import { centroidOf, prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
 
 export { distanceBetween, distancesIn, type Apart } from './distance.ts';
@@ -36,6 +36,14 @@ export { checkRules } from './interval-rules.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
 const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;
+
+/** Outcomes near some places alone, for whoever builds a mesh and can still choose another rounding. They say nothing about what the parts do elsewhere. */
+export function checkNear(subject: CheckSubject, places: readonly { at: Vec3; reach: number }[]): CheckItem['outcome'][] {
+  const m = prepare(subject.mesh), bodies = findBodies(m, subject), all = findHits(m), by: number[] = [], near = (t: number): boolean => { const p = centroidOf(m, t); return places.some(({ at, reach }) => Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]) < reach); };
+  for (let i = 0; i < all.data.length; i += 3) if (near(all.data[i]) || near(all.data[i + 1])) by.push(all.data[i], all.data[i + 1], all.data[i + 2]);
+  const hits = { ...all, data: by }, judged = judgeContacts(m, subject, bodies, hits);
+  return [topologyItem(m, bodies), selfCrossingItem(m, hits, judged, judgeTouches(m, subject, hits)), foldItem(m), judged.item, joinItem(m, subject), addressItem(m, subject), capsItem(m, subject)].map((i) => i.outcome);
+}
 
 /** Judges a subject. Never throws: whatever goes wrong inside comes out as 'unresolved', which is not valid. */
 export function check(subject: CheckSubject): CheckReport {
