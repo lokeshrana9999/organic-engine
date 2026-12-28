@@ -48,3 +48,12 @@ test('a clip that lifts it is certified all the way', () => {
   assert.ok(film.ok, JSON.stringify(film.issues));
   assert.deepEqual(film.ok.items.filter((i) => !['pass', 'skipped'].includes(i.outcome)).map((i) => [i.name, i.issues[0]?.message]), []);
 });
+
+test('a sheet on a line stands in the middle of it, whichever way the line runs', () => {
+  for (const turned of [false, true]) {
+    const recipe = hatch(), { points } = recipe.parts.plate as unknown as { points: Record<string, number[]> };
+    if (turned) for (const p of Object.values(points)) { p[0] = -p[0]; p[1] = -p[1]; }
+    const at = planRecipe(recipe).ok!.carriers.get('flap')!.evaluate('front', 0.5, 0.8).point;
+    assert.ok(Math.abs(at[1]) < 1e-6, `${at}`);
+  }
+});
