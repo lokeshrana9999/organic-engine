@@ -383,7 +383,7 @@ export function rulesItem(m: Prepared, subject: CheckSubject, hits: Hits, contac
     // ---- may, and what must rest may rest
     const ids = [r.a.places ?? [], r.b.places ?? []], met = contacts.filter((c) => (c.places ? ids.every((l, i) => l.includes(c.places![i])) || ids.every((l, i) => l.includes(c.places![1 - i])) : (one.includes(c.a) && two.includes(c.b)) || (one.includes(c.b) && two.includes(c.a))));
     const fault = met.find((c) => c.state === 'fault');
-    if (fault) broken(`'${r.a.name}' and '${r.b.name}' run into each other, at least ${say(fault.depth)} mm deep. Resting on each other goes no deeper than ${MARKS.restingDepth} mm. See the finding on ${fault.places ? 'these places' : 'these parts'} for where.`, { observed: fault.depth, limit: MARKS.restingDepth, unit: 'mm' });
+    if (fault) broken(`'${r.a.name}' and '${r.b.name}' ${fault.depth > MARKS.restingDepth ? `run into each other, at least ${say(fault.depth)} mm deep. Resting on each other goes no deeper than ${MARKS.restingDepth} mm.` : 'touch where or how they may not.'} See the finding on ${fault.places ? 'these places' : 'these parts'} for where.`, { observed: fault.depth, limit: MARKS.restingDepth, unit: 'mm' });
     if (r.only) {
       const [inA, inB, partA, partB] = [new Set(a.triangles), new Set(b.triangles), new Set(one.map((p) => m.partIndex.get(p))), new Set(two.map((p) => m.partIndex.get(p)))];
       // Another rule between the same parts may allow it there.

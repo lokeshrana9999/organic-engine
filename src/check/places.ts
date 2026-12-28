@@ -12,12 +12,13 @@ import { MARKS, NO_CHART } from '../contract/types.ts';
 import type { CheckSubject, ContactFinding, Issue, Mesh, PlaceArea, TouchDeclaration, Vec2, Vec3 } from '../contract/types.ts';
 import { closestOnTriangle } from '../../vendor/study/gasket/inspect/distance.js';
 import { winding as windingAt } from './bodies.ts';
+import { forEachNear } from '../../vendor/study/gasket/inspect/bvh.js';
 import { HIT, findHits, meetingPoint, type Hits } from './crossings.ts';
 import { distanceOfTriangles } from './distance.ts';
 import { buildMovingMesh, edgeLookup, pointAt, windingsOf, type MovingMesh, type Point } from './interval-body.ts';
 import { PARTNER_REACH, certifyContact, type ContactGroup, type ContactResult, type Work } from './interval-contact.ts';
 import { MovingBvh, PairTimeline, commonDirections, floorOf } from './interval-pair.ts';
-import { capWitnesses, corner, prepare, type Prepared } from './prepare.ts';
+import { NEAR_MM, capWitnesses, centroidOf, corner, normalOf, prepare, type Prepared } from './prepare.ts';
 import { commonLine, headingUnder, wayOut } from './through.ts';
 import { add, cross, distance, dot, scale, sub, unit } from './vec.ts';
 
@@ -219,6 +220,62 @@ export function touchDepth(m: Prepared, x: Touch, hits: Hits): Deepest {
   return best;
 }
 
+/**
+ * A rest speaks for the triangles that meet. What lies between those meets nothing, and may still be under the surface: a knob on one
+ * of the places that ends inside the other. Cut along the triangles that cross, the surface falls into patches that are wholly in or
+ * wholly out. Of one that is in, everything has to lie within the resting mark of what lies around the patch. Gives back the deepest
+ * point found that does not, with the triangle it is on.
+ */
+function buried(m: Prepared, touches: readonly Touch[], hits: Hits): { triangle: number; near: number; depth: number; at: Vec3 } | undefined {
+  const surface = new Set<number>(), whole = new Set<number>(), all: number[] = [], patch = new Int32Array(m.nt).fill(-1), CUT = -2;
+  for (let t = 0; t < m.nt; t++) if (touches.some((x) => sideOf(x, t))) surface.add(m.component[t]);
+  for (let t = 0; t < m.nt; t++) if (surface.has(m.component[t])) whole.add(m.part[t]);
+  for (let t = 0; t < m.nt; t++) if (whole.has(m.part[t])) all.push(t);
+  for (let i = 0; i < hits.data.length; i += 3) if (hits.data[i + 2] !== HIT.near) patch[hits.data[i]] = patch[hits.data[i + 1]] = CUT;
+  const wraps = windingsOf(all, (t, k) => corner(m, t, k) as unknown as Point), limit = MARKS.restingDepth + 1e-9;
+  /** Is there a triangle outside this patch as near to p as the mark? */
+  const within = (p: Vec3, own: number): boolean => {
+    let got = false;
+    for (const part of whole) {
+      if (got) break;
+      const { bvh, ids } = m.partTree(part);
+      forEachNear(bvh, p, p, limit, (i: number) => { const t = ids ? ids[i] : i; if (!got && patch[t] !== own && !m.degenerate[t]) got = distance(p, closestOnTriangle(p, corner(m, t, 0), corner(m, t, 1), corner(m, t, 2)) as Vec3) <= limit; });
+    }
+    return got;
+  };
+  const deep: [number, Vec3][] = [];
+  let now = 0;
+  for (const s of all) {
+    if (patch[s] !== -1 || m.degenerate[s]) continue;
+    const list = [s], own = now++;
+    patch[s] = own;
+    let largest = s;
+    for (let i = 0; i < list.length; i++) {
+      if (m.area[list[i]] > m.area[largest]) largest = list[i];
+      for (let k = 0; k < 3; k++) { const u = m.neighbour[3 * list[i] + k]; if (u >= 0 && patch[u] === -1 && !m.degenerate[u]) { patch[u] = own; list.push(u); } }
+    }
+    // A hair outside its own surface there is nothing, unless something else is around it.
+    if (wraps(add(centroidOf(m, largest), scale(normalOf(m, largest), NEAR_MM)) as unknown as Point) < 1) continue;
+    for (const t of list) for (const p of [centroidOf(m, t), corner(m, t, 0), corner(m, t, 1), corner(m, t, 2)]) if (!within(p, own)) deep.push([t, p]);
+  }
+  // How deep it is, from some of the points found.
+  let most: { triangle: number; near: number; depth: number; at: Vec3 } | undefined;
+  for (let i = 0; i < deep.length; i += Math.max(1, Math.ceil(deep.length / LINES))) {
+    const [t, p] = deep[i];
+    let near = -1, least = Infinity;
+    for (const u of all) {
+      if (patch[u] === patch[t] || m.degenerate[u]) continue;
+      let box = 0;
+      for (let k = 0; k < 3; k++) box += Math.max(0, m.boxes[6 * u + k] - p[k], p[k] - m.boxes[6 * u + 3 + k]) ** 2;
+      if (box >= least * least) continue;
+      const d = distance(p, closestOnTriangle(p, corner(m, u, 0), corner(m, u, 1), corner(m, u, 2)) as Vec3);
+      if (d < least) { least = d; near = u; }
+    }
+    if (!most || least > most.depth) most = { triangle: t, near, depth: Number.isFinite(least) ? least : 0, at: p };
+  }
+  return most;
+}
+
 /** The triangles of a welded mesh at one instant, for the checks of a still one. */
 export function stillAt(subject: CheckSubject, m: MovingMesh, touches: readonly Touch[], u: number): { mesh: Mesh; touches: Touch[] } {
   const nv = m.p0.length / 3, positions = new Float64Array(3 * nv);
@@ -262,7 +319,8 @@ export function judgeTouches(m: Prepared, subject: CheckSubject, hits: Hits): To
     findings.push(finding);
     if (!first) return;
     const deepest = touchDepth(m, x, hits), certified = !!results.get(k)?.moved, base = { parts: [...new Set([part, other])], at: deepest.at ?? meetingPoint(m, ...first), observed: deepest.depth, limit: MARKS.restingDepth, unit: 'mm' as const, witnesses: capWitnesses([...deepest.triangles, ...first]) };
-    finding.depth = deepest.depth;
+    // What is shown to rest lies no deeper than the mark. The depth is told to the nearest of the place, which may be further away.
+    finding.depth = certified ? Math.min(deepest.depth, MARKS.restingDepth) : deepest.depth;
     if (certified) { finding.state = 'resting'; rests.add(k); return; }
     if (deepest.depth > MARKS.restingDepth) {
       finding.state = 'fault';
@@ -273,6 +331,14 @@ export function judgeTouches(m: Prepared, subject: CheckSubject, hits: Hits): To
     undecided = true;
     issues.push({ ...base, code: 'contact-unresolved', message: `could not show that the places '${x.a}' and '${x.b}' only rest on each other, face to face` });
   });
+  const under = rests.size ? buried(m, touches.filter((_, k) => rests.has(k)), hits) : undefined;
+  if (under) {
+    const names = [...new Set([under.triangle, under.near].filter((t) => t >= 0).map((t) => m.names[m.part[t]]))];
+    // Which touch hides it can't be said where there are several, so none of that surface counts as a rest.
+    for (const k of rests) Object.assign(findings[k], { state: 'fault', depth: Math.max(findings[k].depth, under.depth) });
+    issues.push({ code: 'penetration', message: `Beside the places that rest on each other, ${names.map((n) => `'${n}'`).join(' and ')} ${names.length > 1 ? 'overlap' : 'overlaps itself'}: what lies there meets nothing, as it is wholly inside.`, parts: names, at: under.at, observed: under.depth, limit: MARKS.restingDepth, unit: 'mm', witnesses: capWitnesses([under.triangle, ...(under.near >= 0 ? [under.near] : [])]) });
+    rests.clear();
+  }
   return {
     findings, issues, undecided,
     covers: (s, t) => { const k = touchOf(m, touches, s, t); return k < 0 ? undefined : rests.has(k) ? 'resting' : 'judged'; },

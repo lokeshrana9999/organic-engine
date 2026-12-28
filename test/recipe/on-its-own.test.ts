@@ -27,6 +27,16 @@ test('a flap lies on the plate it grows from, and 0.1 mm deeper or without the r
   assert.deepEqual(failed({ ...built, subject: bare as Built['subject'] }).penetration, ['undeclared-contact']);
 });
 
+test('what grows on either and ends inside the other is found, though it meets nothing', () => {
+  for (const add of [
+    { op: 'add', part: 'knob', spec: { type: 'tube', angle: 90, on: { part: 'flap', at: 0.75, face: 'front' }, length: 1, radius: 0.8 } },
+    { op: 'add', part: 'peg', spec: { type: 'tube', angle: 90, on: { part: 'plate', patch: 'near', at: 0.5, across: 0 }, length: 1, radius: 0.8 } },
+  ]) {
+    const got = check(made(hatch(add)).subject), deep = got.items.find((i) => i.name === 'self-crossing')!.issues.find((i) => i.code === 'penetration');
+    assert.ok(!got.valid && deep && deep.observed! > 0.1, `${add.part}: ${JSON.stringify(deep)}`);
+  }
+});
+
 test('without two places the rule is refused', () => {
   const { issues } = buildRecipe(hatch({ op: 'set', path: 'rules', value: [{ name: 'shut', a: 'cover', b: 'plate', is: 'must' }] }));
   assert.equal(issues[0].code, 'grown-together');

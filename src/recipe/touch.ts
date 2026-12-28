@@ -54,7 +54,7 @@ export function touchIssues(places: Readonly<Record<string, PlaceSpec>>, touches
     for (const [name, place] of [[a, p], [b, q]] as const) if (!place) say('unknown-place', `A touch names the place '${name}', which is not in the recipe.`, [], `Places: ${Object.keys(places).join(', ') || 'none'}.`);
     if (!p || !q) continue;
     if (a === b) say('bad-touch', `A touch names two different places, not '${a}' twice.`, [p.part]);
-    else if (p.part !== q.part) say('bad-touch', `The places '${a}' and '${b}' are on '${p.part}' and '${q.part}'. A touch is between two places of one part.`, [p.part, q.part], 'Two parts may rest on each other with the operation contact.');
+    else if (p.part !== q.part) say('bad-touch', `The places '${a}' and '${b}' are on '${p.part}' and '${q.part}'. A touch is between two places of one part.`, [p.part, q.part], 'Two parts may rest on each other in named places with a rule (may or must) between those, or anywhere with the operation contact.');
     else if (!(p.face && q.face && p.face !== q.face) && !(p.patch !== undefined && q.patch !== undefined && p.patch !== q.patch) && !apart(p.along, q.along) && !apart(p.across, q.across) && !apart(p.around, q.around, 360)) say('places-overlap', `The places '${a}' and '${b}' of '${p.part}' overlap, so they cannot be told apart.`, [p.part], 'Give them limits that keep them apart, or different faces.');
   }
   return issues;

@@ -96,13 +96,13 @@ const OFF_LINE = 0.75;
 const partsOf = ({ a, b, join: j }: JoinInput): [number, number] => [a.mesh.parts.findIndex((p) => p.name === j.a), b.mesh.parts.findIndex((p) => p.name === j.b)];
 
 /** Unites the two meshes, or says why that cannot be. */
-function united({ a, b, join: j, at, opening }: JoinInput): Made<{ union: Union }> {
+function united({ a, b, join: j, at, opening, again }: JoinInput): Made<{ union: Union }> {
   const parts = [j.a, j.b], only = onlyOf(b);
   let union: Union;
   try {
     // What an opening takes away is a solid once it is turned, and what it goes through is one as it stands.
     union = unite({ mesh: opening ? turnedMesh(a.mesh) : a.mesh, lids: !!a.carrier?.rest?.open }, { mesh: b.mesh, only }, opening === 'hole');
-    if (at && opening !== 'hole') union = onlyAt(union, [a.mesh, b.mesh], at, only, opening === 'through');
+    if (at && opening !== 'hole') union = onlyAt(union, [a.mesh, b.mesh], at, only, opening === 'through', again);
   } catch (error) {
     return { status: 'invalid-input', issues: [{ code: 'not-a-solid', message: `The union could not be made: ${error instanceof Error ? error.message : String(error)}`, parts }] };
   }
