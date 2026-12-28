@@ -1,5 +1,6 @@
 // A clip worked out frame by frame. Every frame is solved from the recipe as it stands at that moment, on the triangles of the
-// still design. Parts that stand free keep that exact motion. Parts grown together follow bones that were taken from it.
+// still design. Parts that stand free keep that exact motion. Parts grown together follow bones that were taken from it, or, where
+// contact between them counts, the recipe itself (exact.ts).
 //
 // Between frames every vertex goes in a straight line, or along the curve of curve.ts. The viewer plays that very path, and the
 // checker certifies it.
@@ -13,6 +14,7 @@ import { bendTowards } from '../mesh/relief.ts';
 import { budgetOf, passagesIn, planRecipe, wallsIn, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
 import { atTime } from './clip.ts';
 import { controlsOf } from './curve.ts';
+import { follower } from './exact.ts';
 import { makeSkeleton, moves, poseOf, skin, stationsOf, type Skeleton } from './skeleton.ts';
 
 /** Frames to start with: this many a second within these limits. An interval that cannot be certified is halved this often. */
@@ -39,12 +41,16 @@ const within = (clip: ClipSpec, t: number, issues: readonly Issue[]): Issue[] =>
 
 export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSpec, { judge = true, progress = () => {} }: { judge?: boolean; progress?: (text: string) => void } = {}): FilmResult {
   // Plans are not kept: the petals of one moment of a plant can take 150 MB.
+  const spots = new Map(design.parts ? Object.entries(design.parts).map(([n, s]) => [n, JSON.stringify(s.on)]) : []);
   const planAt = (t: number): Plan | Issue[] => {
-    const { ok, issues } = planRecipe(atTime(design, clip, t));
+    const now = atTime(design, clip, t), slid = exact ? Object.entries(now.parts).find(([n, s]) => pinned.has(n) && JSON.stringify(s.on) !== spots.get(n))?.[0] : undefined;
+    if (slid) return within(clip, t, [{ code: 'place-moves', message: `'${slid}' grows in another place than in the design. In an exact clip a part stays where it has grown on.`, parts: [slid], hint: 'Move numbers of the parts, not of `on`, or set `exact: false` on the clip to use bones.' }]);
+    const { ok, issues } = planRecipe(now);
     if (!ok) return within(clip, t, issues);
     if ([...ok.carriers.keys()].join() !== [...still.carriers.keys()].join()) return within(clip, t, [{ code: 'parts-changed', message: 'the parts are not the same as in the design.', parts: [] }]);
     return ok;
   };
+  const joined = new Set(built.subject.joins.flatMap((j) => [j.a, j.b])), exact = clip.exact ?? counted(built.subject).some((n) => joined.has(n)), pinned = new Set(built.subject.joins.map((j) => j.b.split('/')[0]));
   const count = Math.min(MOST, Math.max(LEAST, Math.ceil(clip.seconds * RATE))), times = Array.from({ length: count + 1 }, (_, i) => (clip.seconds * i) / count);
   // ---- what follows bones, and how many it needs
   const joins = built.subject.joins, together = new Map<string, string>(), root = (n: string): string => { const up = together.get(n); return up === undefined ? n : root(up); };
@@ -58,8 +64,9 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   const poses: Map<string, Carrier>[] = [];
   for (const t of times) { const p = planAt(t); if (Array.isArray(p)) return { issues: p }; poses.push(new Map(grown.map((n) => [n, carrierAt(p, n)]))); }
   const moving = new Set(grown.filter((n) => poses.some((p) => apart(carrierAt(still, n), p.get(n)!) > STILL)).map(root)), chained = grown.filter((n) => moving.has(root(n)));
-  const counts = new Map(chained.map((n) => [n, chainFor(carrierAt(still, n), poses.map((p) => p.get(n)!))]));
-  const skeleton = chained.length ? makeSkeleton(built.mesh, still.carriers, joins.map((j) => ({ part: j.b, on: j.a, radius: j.radius })), counts) : undefined;
+  const follow = exact && chained.length ? follower(built.mesh, still.carriers, new Set(chained.filter((n) => !hole.has(n))), new Set(holes.filter((p) => moving.has(root(p.on!.part))).map((p) => p.name))) : undefined;
+  const counts = new Map((follow ? [] : chained).map((n) => [n, chainFor(carrierAt(still, n), poses.map((p) => p.get(n)!))]));
+  const skeleton = counts.size ? makeSkeleton(built.mesh, still.carriers, joins.map((j) => ({ part: j.b, on: j.a, radius: j.radius })), counts) : undefined;
   const loose = [...still.carriers.keys()].filter((n) => !grown.includes(n) && !hole.has(n));
 
   // ---- frames
@@ -91,6 +98,11 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
         track.exact.push(...mad(s.point, s.normal, mesh.relief[v]));
       }
       mesh = { ...mesh, positions, surfaceNormals, bend };
+    }
+    if (follow) {
+      const posed = new Map(chained.filter((n) => !hole.has(n)).map((n) => [n, carrierAt(plan, n)] as const).filter(([n, c]) => apart(carrierAt(still, n), c) > STILL));
+      for (const [n, c] of posed) if (c instanceof PatchesCarrier) patched.set(t, (patched.get(t) ?? new Map()).set(n, c));
+      if (posed.size) mesh = follow.pose(posed);
     }
     for (const n of loose) {
       const c = plan.carriers.get(n)!, was = still.carriers.get(n)!;
@@ -169,6 +181,12 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     }
   }
   return { ok: { clip, times, frames: made, ...(clip.motion === 'curve' ? { controls: controlsOf(times, made.map((m) => m.positions), clip.loop) } : {}), ...(skeleton ? { skeleton } : {}), bones: times.map((t) => motion.get(t) ?? new Float64Array()), items }, issues: [] };
+}
+
+/** Parts that a rule, a touch or a seal is about. */
+function counted({ places = [], touches = [], rules = [] }: CheckSubject): string[] {
+  const sides = rules.flatMap((r) => [r.a, r.b]), named = new Set([...touches.flatMap((t) => [t.a, t.b]), ...sides.flatMap((s) => s.places ?? [])]);
+  return [...sides.flatMap((s) => s.parts ?? []), ...places.filter((p) => named.has(p.id)).map((p) => p.part)];
 }
 
 /** Two frames may be the same while the curve between them swings out and back. */
