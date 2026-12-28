@@ -128,6 +128,16 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip moves a roller and the belt follows: drive 'parts.second.base.position.2'."],
   },
+  dent: {
+    tool: 'apply_edit', note: 'Contact: a ball pressed 4 mm deep into a soft block on a table. The dent has the shape of the ball, the sides bulge and the volume stays.',
+    ops: [
+      { op: 'add', part: 'table', spec: { type: 'sheet', base: { position: [-50, 0, -2], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.05, 80], [0.95, 80]], thickness: 4 } },
+      { op: 'add', part: 'ball', spec: { type: 'solid', base: { position: [-15, 0, 31], direction: [1, 0, 0] }, length: 30, sections: [{ at: 0.5, width: 30, height: 30 }] } },
+      { op: 'add', part: 'block', spec: { type: 'tube', base: { position: [-10, 0, 10], direction: [1, 0, 0], facing: [0, 1, 0] }, length: 20, radius: 20, oval: 0.5, section: 'rounded', roundness: 0.3, soft: { by: ['ball'], on: ['table'] }, material: { stretch: 0.4, squeeze: 0.4, keepVolume: 0.005 }, colour: '#c96f4a' } },
+      { op: 'set', path: 'detail.vertices', value: 15000 },
+    ],
+    more: ["A clip presses it and lets go: drive 'parts.ball.base.position.2' from 36 to 31 and back. Each moment takes some seconds."],
+  },
   drive: {
     tool: 'apply_edit', note: 'Contact: a closed belt 188 mm long round two rollers. Its way is a little shorter, so the lower stretch hangs. It may stretch by 3%.',
     ops: [

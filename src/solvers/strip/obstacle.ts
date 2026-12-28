@@ -39,6 +39,8 @@ export interface ObstacleOptions {
    * long can cut under the tightest curve of the surface. Left out, facetError is 0.
    */
   edge?: number;
+  /** Questions come close after each other, so that the last answer says how far to look for the next. Of two places equally close it may then find either. */
+  close?: boolean;
 }
 
 export interface CarrierObstacle extends Support {

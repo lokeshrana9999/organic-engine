@@ -108,7 +108,7 @@ export function press(plain: SweepCarrier, plate: Carrier, base: Carrier): Press
     const [none, some, all] = [0, 0.5, 1].map((k) => bulkOf(mesh, moved(k)).volume - rest.volume), two = 2 * (all - 2 * some + none), one = all - none - two;
     swell = (2 * -none) / (one + Math.sqrt(Math.max(0, one * one - 4 * two * none)));
   }
-  const made = share > 0 ? new PressedCarrier(plain, { middle, axis, half, reach, swell }) : plain, shape = share > 0 ? moved(swell) : mesh.positions;
+  const made = share > 0 ? new PressedCarrier(plain, (p) => pressed({ middle, axis, half, reach, swell }, p), swell) : plain, shape = share > 0 ? moved(swell) : mesh.positions;
 
   for (const [face, sheet, i] of [[bottom, base, 0], [top, plate, 1]] as const) if (over[i] > 0) {
     const wrong = under(face, sheet, name, shape, middle, axis);

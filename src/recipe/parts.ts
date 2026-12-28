@@ -13,6 +13,8 @@ import { hole } from './hole.ts';
 import type { Pocket } from './pocket.ts';
 import type { SweepCarrier } from '../carriers/sweep.ts';
 import { press } from '../solvers/press/index.ts';
+import { soften } from '../solvers/soft/index.ts';
+import { pressingOf } from './soft.ts';
 import { bandOff, makeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { patches } from './patches.ts';
@@ -79,7 +81,7 @@ export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRe
   // What lies against other parts has to know the relief on both beforehand.
   const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
   const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled(), ...by.map((b) => [numberOf(b.shape), b.raised, b.hidden])]);
-  return shapes.get(key, () => (p.type === 'band' ? band(p, by) : by.length ? between(p, shapeOf(unpressed(p), parent, recipe), by[0].shape, by[1].shape) : makeShape(p, parent, recipe, under, hidden)));
+  return shapes.get(key, () => (p.type === 'band' ? band(p, by) : p.f.soft ? yielded(p, shapeOf(unpressed(p), parent, recipe), by.map((b) => b.shape)) : by.length ? between(p, shapeOf(unpressed(p), parent, recipe), by[0].shape, by[1].shape) : makeShape(p, parent, recipe, under, hidden)));
 }
 
 /** A band over the parts it names. */
@@ -97,7 +99,14 @@ function band({ name, type, f }: Filled, by: readonly Leant[]): ShapeResult {
   return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [...new Set(by.map((b) => b.shape.part))].map((a) => ({ a, b: name })), stalk: 0, hidden: 0, frame: frameAt(got.carrier.pieces[0].on ? got.carrier.evaluate('front', 0.5, 0).point : from, f.across), root: 0, touches: got.touches, notes: got.notes }, issues: [] };
 }
 
-const unpressed = (p: Filled): Filled => { const { press: _, ...f } = p.f; return { ...p, f }; };
+const unpressed = (p: Filled): Filled => { const { press: _, soft: _s, ...f } = p.f; return { ...p, f }; };
+/** A soft shape among the rigid parts it names. */
+function yielded(p: Filled, plain: ShapeResult, rigid: readonly Carrier[]): ShapeResult {
+  if (!plain.shape) return plain;
+  const main = plain.shape.main as SweepCarrier, got = soften(main, pressingOf(p, main, rigid));
+  if (Array.isArray(got)) return { issues: got };
+  return { shape: { ...plain.shape, main: got.carrier, touches: got.touches, notes: [...(plain.shape.notes ?? []), ...got.notes], contacts: rigid.map((c) => ({ a: c.part, b: p.name })) }, issues: [] };
+}
 /** A shape pressed between two sheets. The same shape at rest serves for every place they stand at. */
 function between(p: Filled, plain: ShapeResult, plate: Carrier, base: Carrier): ShapeResult {
   if (!plain.shape) return plain;

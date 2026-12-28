@@ -20,7 +20,7 @@ const START = {
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   byError: "Or say how far the mesh may lie off the exact shape: { op: 'set', path: 'detail.error', value: 0.05 } in mm. Triangles are then small at tight curves, on raised patterns and round named places, and large where it is flat. detail.triangles limits their number; where they run out a note says too-coarse with the place and the error left. This takes longer than a vertex count.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'band-length', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'pictures', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'soft', 'band-length', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'pictures', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -163,6 +163,18 @@ const BAND_LENGTH = {
   clips: "Move a support in a clip and hanging, taut and stretched follow each other. The band slides over its supports freely: nothing says how it is driven. Example: describe('drive').",
 };
 
+const SOFT = {
+  what: 'A full solid or tube with `soft` gives way to other parts, of any shape and several at once: it is dented where they press, bulges where it can and keeps its volume. Those parts stay as they are. For a solid between two flat sheets `press` is quicker.',
+  how: "soft: { by: ['ball'], on: ['table'] }. `by` lists what presses it and `on` what it stands on or leans against. How deep it is pressed follows from where they stand: move them on their own base, also by a slider or in a clip. The contacts are declared by themselves.",
+  stiffness: 'stiffness: [[0, 4], [0.5, 4], [0.51, 1], [1, 1]] makes the first half four times as stiff as the second. With `where: { around: [-45, 45] }` it holds in that part alone, all the way in, and elsewhere it is 1. Only the ratios matter, as nothing is said about force.',
+  rest: 'It takes on the shape that costs least change of shape and of volume. Along what it lies on it slides, held back a little. It springs back completely when nothing presses it.',
+  report: 'The note `softened` gives the area on each part, how deep it is pressed and the greatest squeeze inside; `numbers` has pressed (mm), squeezed (share) and volume (share). With `material` the checker compares the surface with the shape at rest as well.',
+  refused: 'pressed-too-far: the material would be squeezed by more than soft.limit; the answer has the depth that fits. soft-not-solved: it has no room to bulge, or something thin or sharp went in further than it can follow; the answer says what was left over. soft-not-alone: it has something on it, is hollow, or grows on something.',
+  depth: 'soft.depth: 0.01 lets it overlap by that much with what it lies against, for a seal. The mesh is made finer there; raise detail.vertices when the checker still finds a gap.',
+  time: 'Working it out takes some seconds, and in a clip that for every moment. Write the design as deep as the clip will press it: the mesh is made fine where the parts touch in the design, and a clip keeps that mesh.',
+  fields: (explain(PARTS.tube.fields.soft) as { fields: unknown }).fields,
+};
+
 const SEALS = {
   what: 'A rule that says must is content with a gap of 0.02 mm. A seal asks for more: that no way through the air leads from one place to another, on the finished mesh.',
   example: "{ op: 'set', path: 'seals', value: { shut: { rule: 'on', from: [0, 0, 10], to: [0, 0, 40] } } }. The whole of it: describe('lid').",
@@ -273,6 +285,7 @@ const CHECKS = {
     'pressed-too-far, plate-too-small, press-not-flat or press-not-alone: a solid with `press` needs two flat, parallel sheets that reach past it on every side, and may lose 40% of its height. The answer says the distance or the size that works.',
     'support-not-reached, support-not-square or route-blocked: a band touches everything it lists, on the side asked for. Its supports run along `across` where it lies on them.',
     "band-too-short or band-too-long: the way of a band with a `length` asks for more stretch than it has, or has more left over than can hang. The answer has the numbers: describe('band-length').",
+    "pressed-too-far, soft-not-solved or soft-not-alone, on a part with `soft`: press it less, leave it a side to bulge to, or take off what is on it: describe('soft').",
     'crosses-again: a part runs into its parent a second time further on. The answer says where; make it shorter or turn it.',
     'relief-through: less than a tenth of a sheet or of a hollow wall is left behind a groove. Lower its amount or make the wall thicker.',
     'many-vertices, curl-held-back or pressed-from-one-side under notes: what costs the most vertices, how much of a curl found room, and which plate of a press misses the solid and by how much.',
@@ -299,7 +312,7 @@ function toOutline(f: Parameters<typeof explain>[0]): unknown {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'effects' ? withoutPattern(f) : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'soft' ? `optional. ${f.help}` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'effects' ? withoutPattern(f) : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default. A profile needs rows at exactly 0 and 1. The rows of stations lie between them, never at 0 or 1." };
@@ -313,6 +326,7 @@ export function describe(topic = 'start'): unknown {
     case 'rules': return RULES;
     case 'material': return MATERIAL;
     case 'band-length': return BAND_LENGTH;
+    case 'soft': return SOFT;
     case 'export': return EXPORT;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
