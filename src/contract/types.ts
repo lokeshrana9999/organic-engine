@@ -25,6 +25,8 @@ export interface Issue {
   unit?: 'mm' | 'deg' | 'mm3' | 'count' | 'ratio' | 's';
   /** Triangle ids that show the fault, at most 32. */
   witnesses?: number[];
+  /** Stretches of time it holds for: seconds of a clip, or shares of a single interval. */
+  during?: [number, number][];
   hint?: string;
 }
 

@@ -51,7 +51,7 @@ export type Drive = { path: string } & ({ to: [number, number][] } | { times: [n
 export interface SliderSpec { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number; drives: Drive[] }
 
 /** `loop`: the end runs on into the start, so both must be the same. Between times the values run smoothly and never overshoot. */
-export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
+export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; /** How every vertex goes from frame to frame: straight unless said. */ motion?: 'straight' | 'curve'; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
 export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole' | 'band' | 'patches';
@@ -479,6 +479,7 @@ export const RECIPE: Fields = {
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
   rules: ({ rules }) => !!rules?.length,
+  'curved-motion': ({ clips }) => !!clips?.some((c) => c.motion === 'curve'),
   patches: ({ parts }) => anySpec(parts, (s) => s.type === 'patches'),
   'changing-thickness': ({ parts }) => anySpec(parts, (s) => s.type === 'sheet' && (typeof s.thickness === 'object' || s.thicknessAcross !== undefined)),
 };

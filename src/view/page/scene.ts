@@ -33,7 +33,7 @@ export function readPacket(name: string, bytes: ArrayBuffer): Asset {
   return { name, vertices: head.vertices, triangles: head.triangles, parts: head.parts, min: new T.Vector3(...head.min), max: new T.Vector3(...head.max), geometry, vertexPart, trianglePart };
 }
 
-export interface Film { clip: string; seconds: number; loop: boolean; times: number[]; moving: Uint32Array; places: Float32Array; facing: Int16Array; min: T.Vector3; max: T.Vector3 }
+export interface Film { clip: string; seconds: number; loop: boolean; times: number[]; moving: Uint32Array; places: Float32Array; /** Inner control points of every step, when vertices follow a curve. */ inner?: Float32Array; facing: Int16Array; min: T.Vector3; max: T.Vector3 }
 
 export function readFilm(bytes: ArrayBuffer): Film {
   const long = new DataView(bytes).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, long))), n = head.moving, frames = head.times.length, bones = head.bones.length;
@@ -41,21 +41,26 @@ export function readFilm(bytes: ArrayBuffer): Film {
   const moving = new Uint32Array(bytes, at, n);
   at += 4 * n;
   const places = new Float32Array(bytes, at, 3 * n * frames);
-  at += 12 * n * frames + (bones ? 48 * bones * frames + 32 * head.vertices : 0);
-  return { ...head, moving, places, facing: new Int16Array(bytes, at, 3 * n * frames), min: new T.Vector3(...head.min), max: new T.Vector3(...head.max) };
+  at += 12 * n * frames;
+  const inner = head.curve ? new Float32Array(bytes, at, 6 * n * (frames - 1)) : undefined;
+  at += (inner?.byteLength ?? 0) + (bones ? 48 * bones * frames + 32 * head.vertices : 0);
+  return { ...head, moving, places, inner, facing: new Int16Array(bytes, at, 3 * n * frames), min: new T.Vector3(...head.min), max: new T.Vector3(...head.max) };
 }
 
+/** Where a cubic with these control points is at a share of its time. The page can't reach `motion/curve.ts`; a test holds the two against each other. */
+const along = (a: number, b: number, c: number, d: number, s: number): number => { const r = 1 - s; return r * r * r * a + 3 * r * r * s * b + 3 * r * s * s * c + s * s * s * d; };
+
 const rests = new WeakMap<Asset, { position: Float32Array; normal: Float32Array; min: T.Vector3; max: T.Vector3 }>();
-/** Puts an asset in the place it has at a moment of a clip, or back at rest. Between frames every vertex goes straight, as was checked. */
+/** Puts an asset in the place it has at a moment of a clip, or back at rest. Between frames every vertex goes the way that was checked. */
 export function pose(asset: Asset, film?: Film, t = 0): void {
   const position = asset.geometry.getAttribute('position') as T.BufferAttribute, normal = asset.geometry.getAttribute('normal') as T.BufferAttribute, p = position.array as Float32Array, q = normal.array as Float32Array;
   let rest = rests.get(asset);
   if (!rest) { if (!film) return; rests.set(asset, rest = { position: p.slice(), normal: q.slice(), min: asset.min, max: asset.max }); }
   if (film) {
-    const { times, moving, places, facing } = film, x = Math.min(film.seconds, Math.max(0, t)), k = Math.max(0, Math.min(times.length - 2, times.findLastIndex((a) => a <= x))), s = (x - times[k]) / (times[k + 1] - times[k]), n = 3 * moving.length;
+    const { times, moving, places, inner, facing } = film, x = Math.min(film.seconds, Math.max(0, t)), k = Math.max(0, Math.min(times.length - 2, times.findLastIndex((a) => a <= x))), s = (x - times[k]) / (times[k + 1] - times[k]), n = 3 * moving.length;
     for (let i = 0; i < moving.length; i++) for (let j = 0; j < 3; j++) {
-      const a = n * k + 3 * i + j, to = 3 * moving[i] + j;
-      p[to] = places[a] + s * (places[a + n] - places[a]);
+      const a = n * k + 3 * i + j, c = a + n * k, to = 3 * moving[i] + j;
+      p[to] = inner ? along(places[a], inner[c], inner[c + n], places[a + n], s) : places[a] + s * (places[a + n] - places[a]);
       q[to] = (facing[a] + s * (facing[a + n] - facing[a])) / 32767;
     }
   } else { p.set(rest.position); q.set(rest.normal); }

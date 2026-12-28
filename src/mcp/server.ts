@@ -204,6 +204,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
       asset, action: z.enum(['publish', 'test', 'remove', 'list']), baseRevision: z.string().optional().describe('For publish, test and remove: the current head.'),
       clips: z.array(z.object({
         id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/), label: z.string().min(1).max(40), seconds: z.number().positive().max(60), loop: z.boolean().default(false).describe('Every value must end where it starts.'),
+        motion: z.enum(['straight', 'curve']).optional().describe('How every vertex goes from frame to frame. A curve runs smoothly through the frames, straight is the default.'),
         drives: z.array(z.union([z.strictObject({ path: z.string(), to: moments }), z.strictObject({ path: z.string(), times: moments }), z.strictObject({ path: z.string(), plus: moments })])).min(1).max(400),
       })).max(20).default([]), ids: z.array(z.string()).default([]).describe('For remove.'), seconds: editing.seconds,
     }),

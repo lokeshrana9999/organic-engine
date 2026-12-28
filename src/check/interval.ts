@@ -50,7 +50,14 @@ const CLOCK_EVERY = 64;
 /** A breach found this soon after a certificate ends is the reason it ended. */
 const SAME_MOMENT = 2 ** -10;
 
-class OutOfWork extends Error {
+/** Stretches of time in order, those that meet as one. */
+function joined(all: readonly [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const [a, b] of [...all].sort((p, q) => p[0] - q[0])) { const last = out.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else out.push([a, b]); }
+  return out.slice(0, MAX_ISSUES);
+}
+
+export class OutOfWork extends Error {
   readonly code: 'out-of-time' | 'out-of-work';
   constructor(code: 'out-of-time' | 'out-of-work') {
     super(code);
@@ -58,16 +65,16 @@ class OutOfWork extends Error {
   }
 }
 
-const outcomeOnly = (outcome: 'fail' | 'unresolved', code: string, message: string): CheckItem =>
+export const outcomeOnly = (outcome: 'fail' | 'unresolved', code: string, message: string): CheckItem =>
   ({ name: 'interval', outcome, measured: { certifiedShare: 0 }, issues: [{ code, message, parts: [] }] });
 
 /** Limits as given or as usual. A limit that is not a number would never stop anything. */
-function limitsOf(options: IntervalOptions): { maxMs: number; maxPieces: number } | undefined {
+export function limitsOf(options: IntervalOptions): { maxMs: number; maxPieces: number } | undefined {
   const limits = { maxMs: options?.maxMs ?? Infinity, maxPieces: options?.maxPieces ?? MAX_PIECES };
   return Object.values(limits).every((x) => typeof x === 'number' && x >= 0) ? limits : undefined;
 }
 
-interface Finding {
+export interface Finding {
   u: number;
   /** Certified clear up to here, when that is earlier than u. */
   clearUntil?: number;
@@ -80,6 +87,8 @@ interface Finding {
   limit?: number;
   unit?: Issue['unit'];
   triangles: number[];
+  /** Every stretch of time this holds for, as shares of the interval. */
+  during?: [number, number][];
 }
 
 /**
@@ -135,7 +144,7 @@ export function checkClip(frames: readonly ClipFrame[], options: IntervalOptions
     if (item.outcome === 'pass') { measured.certifiedIntervals++; continue; }
     blocked ??= { from: a, to: b };
     if (item.outcome === 'fail' || outcome === 'pass') outcome = item.outcome;
-    for (const issue of item.issues) if (issues.length < MAX_ISSUES) issues.push({ ...issue, message: `Between ${a} and ${b}: ${issue.message}` });
+    for (const issue of item.issues) if (issues.length < MAX_ISSUES) issues.push({ ...issue, ...(issue.during ? { during: issue.during.map(([p, q]): [number, number] => [at(p), at(q)]) } : {}), message: `Between ${a} and ${b}: ${issue.message}` });
   }
   measured.certifiedShare = measured.certifiedIntervals === frames.length - 1 ? 1 : certified / total;
   return blocked ? { item: { name: 'interval', outcome, measured, issues }, blocked } : { item: { name: 'interval', outcome, measured, issues } };
@@ -153,7 +162,7 @@ function sameArray(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
 const declared = (list: readonly { a: string; b: string; radius?: number }[]) =>
   [...new Set(list.map((d) => JSON.stringify([...[d?.a, d?.b].sort(), d?.radius ?? 0])))].sort().join();
 
-function compare(from: CheckSubject, to: CheckSubject): Issue[] {
+export function compare(from: CheckSubject, to: CheckSubject): Issue[] {
   const issues: Issue[] = [];
   const fail = (code: string, message: string, parts: string[] = []) => issues.push({ code, message, parts });
   for (const s of [from, to]) {
@@ -199,6 +208,7 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
     if (!old) { findings.set(key, f); return; }
     const [keep, other] = f.u < old.u ? [f, old] : [old, f];
     if (f.clearUntil !== undefined || old.clearUntil !== undefined) keep.clearUntil = Math.min(f.clearUntil ?? f.u, old.clearUntil ?? old.u);
+    if (f.during || old.during) keep.during = joined([...(old.during ?? []), ...(f.during ?? [])]);
     keep.triangles = [...new Set([...keep.triangles, ...other.triangles])].slice(0, MAX_WITNESSES);
     findings.set(key, keep);
   };
@@ -268,7 +278,7 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
         end = Math.min(end, after(fault.a));
       }
       if (open) {
-        record({ u: open.a, certain: false, code: 'undecided-motion', message: `Could not decide whether ${list(parts)} ${parts.length > 1 ? 'stay' : 'stays'} clear (${open.code}).`, parts, at: timeline.pointOf(i, j, open, r.vertices), triangles });
+        record({ u: open.a, certain: false, during: r.segments.filter((s) => s.state === 'unresolved').map((s) => [s.a, s.b]), code: 'undecided-motion', message: `Could not decide whether ${list(parts)} ${parts.length > 1 ? 'stay' : 'stays'} clear (${open.code}).`, parts, at: timeline.pointOf(i, j, open, r.vertices), triangles });
       }
     });
 
@@ -287,7 +297,7 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
       }
       if (!breach || breach.u - stopped.u > SAME_MOMENT) {
         record({
-          u: stopped.u, certain: false, code: 'undecided-contact', parts, at: pointAt(m.p0, m.p1, m.indices[3 * stopped.pair[0]], stopped.u), triangles: stopped.pair.map((t) => m.source[t]),
+          u: stopped.u, certain: false, during: [[stopped.u, end]], code: 'undecided-contact', parts, at: pointAt(m.p0, m.p1, m.indices[3 * stopped.pair[0]], stopped.u), triangles: stopped.pair.map((t) => m.source[t]),
           message: `Could not certify that the declared contact between ${list(parts)} stays within the resting mark.`,
         });
       }
@@ -300,7 +310,7 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
         record({ u: breach.u, clearUntil: u, certain: true, code: 'penetration', parts, at: breach.at, observed: breach.depth, limit: MARKS.restingDepth, unit: 'mm', triangles: breach.triangles.map((t) => m.source[t]), message: `The places '${a}' and '${b}' of ${list(parts)} overlap deeper than resting contact allows.` });
         end = Math.min(end, after(breach.u));
       }
-      if (!breach || breach.u - u > SAME_MOMENT) record({ u, certain: false, code: 'undecided-contact', parts, at: pointAt(m.p0, m.p1, m.indices[3 * pair[0]], u), triangles: pair.map((t) => m.source[t]), message: `Could not certify that the places '${a}' and '${b}' of ${list(parts)} stay within the resting mark.` });
+      if (!breach || breach.u - u > SAME_MOMENT) record({ u, certain: false, during: [[u, end]], code: 'undecided-contact', parts, at: pointAt(m.p0, m.p1, m.indices[3 * pair[0]], u), triangles: pair.map((t) => m.source[t]), message: `Could not certify that the places '${a}' and '${b}' of ${list(parts)} stay within the resting mark.` });
     }
     if (![...findings.values()].some((f) => f.u === 0)) checkNesting(m, names, contact, groups, moved, record, work);
   } catch (error) {
@@ -309,7 +319,7 @@ function inspect(subject: CheckSubject, m: MovingMesh, limits: { maxMs: number; 
   }
   // Pairs that were never looked at could cross at any time, so nothing at all is certified.
   if (exhausted) {
-    record({ u: 0, certain: false, code: exhausted.code, message: `The check reached its ${exhausted.code === 'out-of-time' ? 'time' : 'work'} limit before every pair was examined.`, parts: [], triangles: [] });
+    record({ u: 0, certain: false, code: exhausted.code, message: `The check reached its ${exhausted.code === 'out-of-time' ? 'time' : 'work'} limit before every pair was examined.`, parts: [], triangles: [], during: [[0, 1]] });
   }
 
   const all = [...findings.values()].sort((p, q) => Number(q.certain) - Number(p.certain) || p.u - q.u);
@@ -334,9 +344,9 @@ function breachOf(subject: CheckSubject, m: MovingMesh, touches: ReturnType<type
   return undefined;
 }
 
-const list = (parts: string[]) => parts.map((p) => `"${p}"`).join(' and ');
+export const list = (parts: string[]) => parts.map((p) => `"${p}"`).join(' and ');
 
-function describe(state: string, code: string, parts: string[]): { code: string; message: string } {
+export function describe(state: string, code: string, parts: string[]): { code: string; message: string } {
   if (code === 'adjacent-inversion') return { code: 'self-crossing', message: `Neighbouring triangles of ${list(parts)} fold through each other.` };
   if (code === 'duplicate-same-orientation') return { code: 'self-crossing', message: `${list(parts)} has two triangles in the same place.` };
   const verb = state === 'crossing' ? 'cross' : 'touch';
@@ -344,9 +354,10 @@ function describe(state: string, code: string, parts: string[]): { code: string;
   return { code: 'penetration', message: `${list(parts)} ${verb}, and no contact is declared between them.` };
 }
 
-function toIssue(f: Finding): Issue {
+export function toIssue(f: Finding): Issue {
   const issue: Issue = { code: f.code, message: `${f.message} First at ${f.u.toFixed(4)} of the interval.`, parts: f.parts, witnesses: f.triangles };
   if (f.at) issue.at = f.at;
+  if (f.during) issue.during = f.during;
   if (f.observed !== undefined) { issue.observed = f.observed; issue.limit = f.limit; issue.unit = f.unit; }
   return issue;
 }
@@ -358,7 +369,7 @@ function toIssue(f: Finding): Issue {
  * are certified apart cannot change that during the interval, so the start decides for all of
  * it. Contacts are judged by the moved surfaces their certificate is about.
  */
-function checkNesting(m: MovingMesh, names: string[], contact: Set<number>, groups: Map<number, ContactGroup>, moved: Map<number, MovedContact>, record: (f: Finding) => void, work: { spend(n: number): void }): void {
+export function checkNesting(m: MovingMesh, names: string[], contact: Set<number>, groups: Map<number, ContactGroup>, moved: Map<number, MovedContact>, record: (f: Finding) => void, work: { spend(n: number): void }): void {
   const n = m.bodies.length, np = names.length;
   if (n < 2) return;
   const plain = (t: number, k: number) => pointAt(m.p0, m.p1, m.indices[3 * t + k], 0);

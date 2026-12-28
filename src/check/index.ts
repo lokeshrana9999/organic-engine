@@ -19,6 +19,7 @@ import { topologyItem } from './topology.ts';
 export { distanceBetween, distancesIn, type Apart } from './distance.ts';
 export { measureTouch } from './places.ts';
 export { coverOf, placesApart } from './rules.ts';
+export { checkCurve, type Controls } from './interval-curve.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
 const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;

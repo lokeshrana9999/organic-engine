@@ -156,7 +156,10 @@ const CLIPS = {
   what: 'A clip moves recipe values over time. The still design is untouched, and between the rows the value runs on smoothly without going past them.',
   clip: '{ id, label, seconds, loop, drives: [...] }. Each drive is { path, to }, { path, times } or { path, plus } as for sliders, with the second in place of the slider position: rows from exactly 0 to exactly `seconds`.',
   example: "{ id: 'unroll', label: 'Unroll', seconds: 4, drives: [{ path: 'parts.ribbon.effects.roll.amount', to: [[0, 300], [4, 0]] }] }",
+  curve: "{ id: 'swing', label: 'Swing', seconds: 2, loop: true, motion: 'curve', drives: [{ path: 'parts.arm.effects.lean.amount', to: [[0, 0], [0.5, 40], [1.5, -40], [2, 0]] }] }",
   joints: "A part that bends in a few places gets one bend effect per joint, each with its own short `where.along`; drive their amounts. With loop, the last row repeats the first value.",
+  motion: "The movement is worked out as frames, and between them every vertex goes straight. With motion: 'curve' it follows a smooth curve through the frames, without a jerk at each. Use it for fast or wide turns. The checker judges that same curve at every instant. Parts with a declared contact, or places made to touch, that move while they lie on each other stay undecided on a curve: leave those straight.",
+  undecided: 'An answer lists under `during` the stretches of seconds in which a pair crosses or could not be decided. Undecided is not valid.',
   rules: ['Only numbers and profiles of parts can move, not holes, on.passage, counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
 };
