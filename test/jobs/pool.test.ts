@@ -10,11 +10,11 @@ test('all pools together keep to the cores the owner allows, and the person come
   const many = new Pool(16), live = new Pool(1, true), order: string[] = [], working = (): number => (Pool as unknown as { working: number }).working;
   t.after(() => Promise.all([many.close(), live.close()]));
   // A thread that has just started spends its first second loading.
-  await live.run('shapes', { recipe: stem(10) });
+  await live.run('moved', { before: stem(10), after: stem(10) });
   let most = 0;
-  const jobs = Array.from({ length: 9 }, (_, i) => many.run('shapes', { recipe: stem(20 + i) }).then(() => { most = Math.max(most, working()); order.push('crew'); }));
+  const jobs = Array.from({ length: 9 }, (_, i) => many.run('moved', { before: stem(20 + i), after: stem(20 + i) }).then(() => { most = Math.max(most, working()); order.push('crew'); }));
   most = working();
-  await Promise.all([...jobs, live.run('shapes', { recipe: stem(50) }).then(() => { order.push('person'); })]);
+  await Promise.all([...jobs, live.run('moved', { before: stem(50), after: stem(50) }).then(() => { order.push('person'); })]);
   assert.equal(most, CREW);
   assert.ok(order.indexOf('person') < 6, order.join());
   assert.equal(working(), 0);

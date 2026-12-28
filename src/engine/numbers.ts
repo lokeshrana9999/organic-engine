@@ -1,7 +1,8 @@
 // Everything the tools can tell about a built asset in numbers. The checker is not involved: nothing here says "valid".
-import { BufferAttribute, BufferGeometry, Matrix4, Ray, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import type { Issue, Mesh, Vec3 } from '../contract/types.ts';
+import { distancesIn } from '../check/distance.ts';
+import type { Carrier, Issue, Mesh, Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, len, mad, mul, sub, unit } from '../math/vec.ts';
 import type { Built } from '../recipe/index.ts';
 import { faced } from '../recipe/faces.ts';
@@ -47,26 +48,6 @@ export function summarise({ recipe, mesh: m, owns, edge, vertices, triangles, no
   return { vertices, triangles, edgeMm: round(edge), min: near(all[0] as unknown as Vec3), max: near(all[1] as unknown as Vec3), parts, volumesMm3: Object.fromEntries(Object.entries(grouped).map(([k, v]) => [k, round(v)])), notes, ...(distances.length ? { distances: distances.map((d) => ({ ...d, measured: round(d.measured) })) } : {}) };
 }
 
-/** Points of the exact shapes, the same places for every revision, so a part that has not moved gives the same numbers. */
-export function fingerprint({ carriers }: Pick<Built, 'carriers'>): Record<string, number[]> {
-  const out: Record<string, number[]> = {};
-  for (const [name, c] of carriers) out[name] = c.charts.flatMap((chart) => [0.1, 0.35, 0.6, 0.85].flatMap((u) => [0, 0.2, 0.4, 0.6, 0.8, 1].flatMap((v) => [...c.evaluate(chart.id, u, v).point])));
-  return out;
-}
-
-/** How far each part has moved at most, mm. Parts that exist only once are left out. */
-export function movement(before: Record<string, number[]>, after: Record<string, number[]>): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const [name, now] of Object.entries(after)) {
-    const was = before[name], owner = name.split('/')[0];
-    if (!was || was.length !== now.length) continue;
-    let far = 0;
-    for (let i = 0; i < now.length; i += 3) far = Math.max(far, Math.hypot(now[i] - was[i], now[i + 1] - was[i + 1], now[i + 2] - was[i + 2]));
-    out[owner] = Math.max(out[owner] ?? 0, far);
-  }
-  return out;
-}
-
 // ---------------------------------------------------------------- measuring
 
 function geometryOf({ mesh, owns }: Built, part: string): { bvh: MeshBVH; geometry: BufferGeometry } {
@@ -84,11 +65,35 @@ function geometryOf({ mesh, owns }: Built, part: string): { bvh: MeshBVH; geomet
   return { bvh, geometry };
 }
 
-export function distanceBetween(built: Built, a: string, b: string): { mm: number; from: Vec3; to: Vec3; joined: boolean } {
-  const x = geometryOf(built, a), y = geometryOf(built, b), p = { point: new Vector3(), distance: 0, faceIndex: 0 }, q = { point: new Vector3(), distance: 0, faceIndex: 0 };
-  x.bvh.closestPointToGeometry(y.geometry, new Matrix4(), p, q);
-  const mine = new Set(built.owns.get(a) ?? [a]), others = new Set(built.owns.get(b) ?? [b]);
-  return { mm: round(p.distance), from: near(p.point.toArray()), to: near(q.point.toArray()), joined: built.subject.joins.some((j) => (mine.has(j.a) && others.has(j.b)) || (mine.has(j.b) && others.has(j.a))) };
+/** The mesh parts that a part, or one piece of it, came to. One copy of a row counts with all its pieces. */
+function piecesOf(built: Built, part: string): string[] {
+  const names = faced(built.mesh).parts.map((p) => p.name), own = (built.owns.get(part) ?? names.filter((p) => p === part || p.startsWith(`${part}/`))).filter((p) => names.includes(p));
+  if (!own.length) throw new AskError(`There is no part '${part}'. Parts: ${[...built.owns.keys()].join(', ')}.`);
+  return own;
+}
+/** Whether two mesh parts are one surface where they meet: grown together, or a hole and what it goes through. */
+const oneSurface = ({ subject, recipe }: Built, a: string, b: string): boolean => subject.joins.some((j) => (j.a === a && j.b === b) || (j.a === b && j.b === a)) || recipe.parts.some((p) => p.type === 'hole' && ((p.name === a && p.on!.part === b) || (p.name === b && p.on!.part === a)));
+
+export interface Gap { mm: number; from: Vec3; to: Vec3; joined: boolean }
+export function distanceBetween(built: Built, a: string, b: string): Gap {
+  const [mine, others] = [piecesOf(built, a), piecesOf(built, b)], shared = mine.filter((p) => others.includes(p));
+  if (shared.length) throw new AskError(a === b ? `'${a}' is asked for its distance to itself, which is always 0. For two of its pieces give their names${mine.length > 1 ? `, such as '${mine[0]}' and '${mine[1]}'` : ''}.` : `'${shared[0]}' belongs to both '${a}' and '${b}', so their distance is always 0.`);
+  const { mm, at } = distancesIn(faced(built.mesh))(mine, others)!;
+  return { mm: round(mm), from: near(at[0]), to: near(at[1]), joined: mine.some((x) => others.some((y) => oneSurface(built, x, y))) };
+}
+
+/** Pairs listed at most, the closest first. */
+const PAIRS = 60;
+/** Every two pieces that come closer than `within` mm and are not grown together. A sheet of `packed-rings` or a copy of a row is a piece of its own. */
+export function nearPairs(built: Built, within: number): { pairs: ({ a: string; b: string } & Gap)[]; more?: number } {
+  const mesh = faced(built.mesh), names = mesh.parts.map((p) => p.name), apart = distancesIn(mesh), pairs: ({ a: string; b: string } & Gap)[] = [];
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    if (oneSurface(built, names[i], names[j])) continue;
+    const got = apart([names[i]], [names[j]], within);
+    if (got) pairs.push({ a: names[i], b: names[j], mm: round(got.mm), from: near(got.at[0]), to: near(got.at[1]), joined: false });
+  }
+  pairs.sort((x, y) => x.mm - y.mm);
+  return { pairs: pairs.slice(0, PAIRS), ...(pairs.length > PAIRS ? { more: pairs.length - PAIRS } : {}) };
 }
 
 /** Wall thickness: from points of the surface straight through to the other side of the same part. */
@@ -106,19 +111,38 @@ export function thicknessOf(built: Built, part: string): { leastMm: number; at: 
   return { leastMm: round(found[0].mm), at: near(found[0].at), middleMm: round(found[found.length >> 1].mm), mostMm: round(found.at(-1)!.mm) };
 }
 
-/** Length of a part along its middle, and its width and thickness at a place. */
-export function placeOn({ recipe, carriers, owns }: Built, part: string, at: number, around = 0): { middle: Vec3; along: Vec3; surface: Vec3; normal: Vec3; acrossMm: number; lengthMm: number } {
+/**
+ * The share of its length that a place lies at as stations and effects count it: without its round ends, and on a parent from where
+ * it comes out. "at" counts over the outline with its round ends. Undefined on a shape that does not say.
+ */
+function stationOf(c: Carrier, hidden: number, at: number): number | undefined {
+  if (!c.rest) return undefined;
+  const chart = c.charts[0].id;
+  return (c.rest.at(chart, c.kind === 'sheet' ? 0.5 : 0, at).along[0] - hidden) / (1 - hidden);
+}
+/** The place on the outline that a station lies at. */
+function atStation(c: Carrier, hidden: number, station: number, part: string): number {
+  if (!c.rest) throw new AskError(`'${part}' does not say where its stations lie. Ask with \`at\`.`);
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 52; i++) { const m = (lo + hi) / 2; if (stationOf(c, hidden, m)! < station) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+export interface Place { at: number; station?: number; middle: Vec3; along: Vec3; surface: Vec3; normal: Vec3; acrossMm: number; lengthMm: number }
+/** Length of a part along its middle, and its width and thickness at a place: `at` over its whole outline, or `station` as its stations and effects count. */
+export function placeOn({ recipe, carriers, owns, hidden }: Built, part: string, { at: given = 0.5, station, around = 0 }: { at?: number; station?: number; around?: number }): Place {
   const hole = recipe.parts.find((p) => p.type === 'hole' && (p.name === part || p.copyOf === part));
   if (hole) throw new AskError(`'${part}' is a hole and has no places along it. Ask about '${hole.on!.part}', which it goes through.`);
   const c = carriers.get(owns.get(part)?.[0] ?? part);
   if (!c) throw new AskError(`There is no part '${part}'. Parts: ${[...owns.keys()].join(', ')}.`);
+  const under = hidden.get(c.part) ?? 0, at = station === undefined ? given : atStation(c, under, station, part), counted = stationOf(c, under, at);
   const id = c.charts[0].id, u = ((around / 360) % 1 + 1) % 1;
   const ring = (v: number): Vec3[] => (c.kind === 'sheet' ? [0, 0.5, 1].map((x) => c.evaluate(id, x, v).point) : [0, 0.25, 0.5, 0.75].map((x) => c.evaluate(id, x, v).point));
   const middle = (v: number): Vec3 => { const r = ring(v); return c.kind === 'sheet' ? r[1] : mul(r.reduce(add), 1 / r.length); };
   let lengthMm = 0;
   for (let i = 0, last = middle(0); i < 200; i++) { const next = middle((i + 1) / 200); lengthMm += dist(last, next); last = next; }
   const v = Math.min(0.99, Math.max(0.01, at)), s = c.evaluate(id, c.kind === 'sheet' ? 0.5 : u, at), r = ring(at);
-  return { middle: near(middle(at)), along: near(unit(sub(middle(v + 0.01), middle(v - 0.01)))), surface: near(s.point), normal: near(s.normal), acrossMm: round(c.kind === 'sheet' ? dist(r[0], r[2]) : dist(r[0], r[2])), lengthMm: round(lengthMm) };
+  return { at: round(at), ...(counted === undefined ? {} : { station: round(counted) }), middle: near(middle(at)), along: near(unit(sub(middle(v + 0.01), middle(v - 0.01)))), surface: near(s.point), normal: near(s.normal), acrossMm: round(c.kind === 'sheet' ? dist(r[0], r[2]) : dist(r[0], r[2])), lengthMm: round(lengthMm) };
 }
 
 // ---------------------------------------------------------------- cutting

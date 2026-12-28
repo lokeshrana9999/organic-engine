@@ -69,7 +69,7 @@ const free = (help: string, min: number, max: number, unit: 'mm' | 'deg' | 'rati
 const on = (help: string): Field => ({
   is: 'group', optional: true, help, fields: {
     part: { is: 'name', of: 'part', help: "The part it grows out of, of any kind. One of several pieces goes by its full name, such as 'row/3'." },
-    at: n('Place along that part, 0 its start and 1 its tip. 1 grows straight out of the tip. On a sheet it counts over the length that shows.', 0, 1, 0.5, 'ratio'),
+    at: n('Place along that part, 0 its start and 1 its tip, with its round ends counted in, which stations and effects leave out; measure answers with both as `at` and `station`. 1 grows straight out of the tip. On a sheet it counts over the length that shows.', 0, 1, 0.5, 'ratio'),
     around: n('Which way round that part it grows. On a tube 0 is its front and 90 its left, unless `seam` says otherwise. On an upright preset 0 is towards +X and 90 towards +Y. On the face of a sheet it is the way the part leans: 0 towards the tip, 90 to the left.', -3600, 3600, 0, 'deg'),
     aside: n('Shift of the root to the side, mm, seen the way it grows out: two parts stand side by side with the same around and opposite aside. Counts only between the ends of that part.', -2500, 2500, 0, 'mm'),
     face: { is: 'choice', optional: true, values: ['front', 'back', 'left', 'right', 'outer', 'inner'], help: 'On a part with `hollow`: outer or inner, the face of its wall. Left out: outer. An angle of 90 stands square to it, at its ends too. On a sheet: the face or the edge it grows out of. Left out: front. An angle of 90 stands square to the face, or goes on in the plane of the sheet from an edge, where a sheet lies flat with its front to the same side.' },
@@ -118,7 +118,7 @@ const turns = (when: string, cup: number): Fields => ({
 const hollow = (cut: boolean): Field => ({
   is: 'group', optional: true, help: 'Makes it hollow: a wall of set thickness, measured inwards and square to the outside, with a rounded rim at each open end. Left out: solid all through.', fields: {
     wall: { is: 'profile', min: 0.02, max: 500, unit: 'mm', help: 'Thickness of the wall, along the length. A wall that the outside bends too tightly for is refused, with the most that fits.' },
-    open: { is: 'choice', values: ['end', 'start', 'both'], fallback: 'end', help: 'Which ends are open. The other closes with a wall of its own. An open start on a hollow parent leads through its wall: see `on.passage`.' },
+    open: { is: 'choice', values: ['end', 'start', 'both'], fallback: 'end', help: 'Which ends are open. The other closes with a wall of its own. The round rim of an open end stands out beyond the length by half the wall. An open start on a hollow parent leads through its wall: see `on.passage`.' },
     ...(cut ? { cut: n('Share of its line that is cut off square at each open end.', 0.01, 0.9, 0.15, 'ratio') } : {}),
     colour: { is: 'colour', optional: true, help: 'Colour of the inner face. Left out: that of the part.' },
   },
@@ -286,7 +286,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       gap: free('Least distance between two sheets, mm.', 0, 100, 'mm'),
       single: { is: 'named', most: 96, help: 'Changes to single sheets by what they are called, such as R0P3. The others make room.', of: { is: 'group', help: 'One sheet.', fields: {
         length: n('Times the length of its ring.', 0.7, 1.3, 1, 'ratio'), width: n('Times the width of its ring.', 0.7, 1.3, 1, 'ratio'), thickness: free('Thickness, mm.', 0.01, 200, 'mm'),
-        bias: n('Above 0 its left side is wider, below 0 its right.', -1, 1, 0, 'ratio'), cup: n('Added to the cup.', -35, 35, 0, 'deg'), roll: n('Added to the turn of its edges.', -45, 45, 0, 'deg'), curl: n('Turn of its tip, above 0 towards the axis.', -60, 60, 0, 'deg'),
+        bias: n('Above 0 its left side is wider, below 0 its right.', -1, 1, 0, 'ratio'), cup: n('Added to the cup.', -35, 35, 0, 'deg'), roll: n('Added to the turn of its edges.', -45, 45, 0, 'deg'), curl: n('Turn of its tip, above 0 towards the axis. Between closed sheets there is room for part of it only; `notes` says how much came out.', -60, 60, 0, 'deg'),
         hold: n('How much of its own shape it keeps while closed. 0: it gives way. 1: the others go round it.', 0, 1, 0, 'ratio'), turn: n('Shift round the ring.', -60, 60, 0, 'deg'),
       } } },
       order: { is: 'list', optional: true, most: 24, help: 'Pairs of sheets that lie the other way round than their rings say.', of: { is: 'group', help: 'One pair.', fields: {

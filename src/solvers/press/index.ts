@@ -89,6 +89,13 @@ export function press(plain: SweepCarrier, plate: Carrier, base: Carrier): Press
     return fault('pressed-too-far', `'${name}' would lose ${(100 * share).toFixed(1)}% of its height between '${plate.part}' and '${base.part}', and ${100 * LIMIT}% is the most. Their faces are ${apart.toFixed(3)} mm apart and may come as close as ${least.toFixed(3)} mm.`, 'Move them further apart, or make the solid flatter.', { parts: [name, plate.part, base.part], observed: apart, limit: least, unit: 'mm' });
   }
 
+  // One face alone flattens nothing: the solid would only lie in it.
+  const gaps = reach.map((r) => half - r), missed = gaps.findIndex((g) => g > MARKS.restingDepth);
+  if (share > 0 && missed >= 0) {
+    const [far, near] = missed ? [plate, base] : [base, plate];
+    return fault('pressed-from-one-side', `'${name}' reaches ${over[1 - missed].toFixed(3)} mm into '${near.part}', and '${far.part}' is ${gaps[missed].toFixed(3)} mm away from it, so nothing presses it from that side.`, `Bring '${far.part}' closer by more than ${gaps[missed].toFixed(3)} mm, or move '${name}' away from '${near.part}' by ${over[1 - missed].toFixed(3)} mm so that it only rests there.`, { parts: [name, far.part, near.part], observed: gaps[missed], limit: MARKS.restingDepth, unit: 'mm' });
+  }
+
   // The volume grows with the square of what is added sideways, so three trials say all of it.
   const { mesh } = rest, moved = (swell: number): Float64Array => {
     const by: Press = { middle, axis, half, reach, swell }, out = mesh.positions.slice();

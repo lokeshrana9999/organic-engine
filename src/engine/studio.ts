@@ -1,17 +1,17 @@
 // What the agent tools and the viewer have in common: an asset's history, the jobs on it, and the checker's verdicts.
 import { existsSync } from 'node:fs';
 import { withItems } from '../check/index.ts';
-import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
+import type { CheckItem, CheckReport, Issue } from '../contract/types.ts';
 import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
-import type { Question, Tasks } from '../jobs/tasks.ts';
+import type { CutAt, Moment, Question, Tasks } from '../jobs/tasks.ts';
 import { clipIssues } from '../motion/clip.ts';
 import { shapeOnly, type ClipSpec, type From, type Recipe, type SliderSpec } from '../recipe/index.ts';
 import { sliderIssues, testSliders, vary, type TestResult, type Values } from '../sliders/index.ts';
 import { readVariations, saveVariation, type Variation } from '../sliders/variations.ts';
 import { runScript } from '../script/run.ts';
-import { compareRecipes, Project, recipeHash, type Revision, type Verdict } from '../store/index.ts';
+import { compareRecipes, Project, recipeHash, StoreError, type Revision, type Verdict } from '../store/index.ts';
 import { applyOps, blame, EditError, type CloseOp, type Op } from './edits.ts';
-import { movement, type Summary } from './numbers.ts';
+import type { Summary } from './numbers.ts';
 
 /** Failed tries in a row after which an agent should stop and report (D20): the first one and five repairs. */
 const TRIES = 6;
@@ -150,9 +150,9 @@ export class Studio {
   }
 
   private async difference(p: Project, a: Recipe, b: Recipe): Promise<Pick<Success, 'changed' | 'movedAtMostMm' | 'unmoved'>> {
-    const [x, y] = await Promise.all([a, b].map((recipe) => this.pool.run('shapes', { recipe }, { cache: p.cache }))), changed = compareRecipes(a, b);
-    if (isRefused(x) || isRefused(y)) return { changed, movedAtMostMm: {}, unmoved: [] };
-    const all = movement(x.places, y.places), moved = Object.entries(all).filter(([, d]) => d > UNMOVED);
+    const got = await this.pool.run('moved', { before: a, after: b }, { cache: p.cache }), changed = compareRecipes(a, b);
+    if (isRefused(got)) return { changed, movedAtMostMm: {}, unmoved: [] };
+    const all = got.moved, moved = Object.entries(all).filter(([, d]) => d > UNMOVED);
     return { changed, movedAtMostMm: Object.fromEntries(moved.map(([n, d]) => [n, Number(d.toPrecision(3))])), unmoved: Object.keys(all).filter((n) => all[n] <= UNMOVED) };
   }
 
@@ -171,8 +171,19 @@ export class Studio {
     return made.summary;
   }
 
-  measure(p: Project, r: Revision, questions: Question[]): Promise<ReturnType<Tasks['measure']>> { return this.pool.run('measure', { recipe: r.recipe, questions }, { cache: p.cache }); }
-  section(p: Project, r: Revision, cut: { point?: Vec3; normal?: Vec3; part?: string; at?: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut }, { cache: p.cache }); }
+  /** A moment of a clip of a revision, worked out if that has not been done. */
+  private async moment(p: Project, { recipe }: Revision, at?: { clip: string; time: number }): Promise<Moment | undefined> {
+    if (!at) return undefined;
+    const clip = recipe.clips?.find((c) => c.id === at.clip);
+    if (!clip) throw new StoreError('unknown-clip', `There is no clip '${at.clip}'. Clips: ${(recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
+    if (!(at.time >= 0 && at.time <= clip.seconds)) throw new StoreError('no-such-time', `Clip '${clip.id}' runs from 0 to ${clip.seconds} s, and ${at.time} s was asked for.`);
+    const file = p.film(recipe, clip);
+    if (!existsSync(file)) { const { items } = await this.film(p, recipe, clip); if (!existsSync(file)) throw new StoreError('no-film', items[0].issues[0].message); }
+    return { clip, time: at.time, file };
+  }
+  /** `at`: at a moment of a clip, on the shape as it is played there. */
+  async measure(p: Project, r: Revision, questions: Question[], at?: { clip: string; time: number }): Promise<ReturnType<Tasks['measure']>> { return this.pool.run('measure', { recipe: r.recipe, questions, moment: await this.moment(p, r, at) }, { cache: p.cache }); }
+  async section(p: Project, r: Revision, cut: CutAt, at?: { clip: string; time: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut, moment: await this.moment(p, r, at) }, { cache: p.cache }); }
   // ---------------------------------------------------------------- sliders
 
   /** Tries the ends of the sliders and a few mixes and, when they hold, publishes them as a new revision with the ranges that passed. */

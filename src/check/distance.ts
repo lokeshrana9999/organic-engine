@@ -8,11 +8,16 @@ import { add, cross, distance, dot, scale, sub } from './vec.ts';
 export interface Apart { mm: number; /** The two places that are this far from each other. */ at: readonly [Vec3, Vec3] }
 
 /** Least distance between two sets of mesh parts, by name. 0 where they touch or cross. Undefined when one of them has no triangles. */
-export function distanceBetween(mesh: Mesh, a: readonly string[], b: readonly string[]): Apart | undefined {
-  const m = prepare(mesh), best: { mm: number; at: readonly [Vec3, Vec3] | undefined } = { mm: Infinity, at: undefined };
-  const own = (names: readonly string[]): number[] => names.map((n) => m.partIndex.get(n)).filter((i) => i !== undefined);
-  for (const p of own(a)) for (const q of own(b)) between(m, m.partTree(p), m.partTree(q), best);
-  return best.at && { mm: best.mm, at: best.at };
+export function distanceBetween(mesh: Mesh, a: readonly string[], b: readonly string[]): Apart | undefined { return distancesIn(mesh)(a, b); }
+
+/** The same for many pairs of one mesh. With `within`, a pair that is further apart than that gives undefined, which is quicker to find out. */
+export function distancesIn(mesh: Mesh): (a: readonly string[], b: readonly string[], within?: number) => Apart | undefined {
+  const m = prepare(mesh), own = (names: readonly string[]): number[] => names.map((n) => m.partIndex.get(n)).filter((i) => i !== undefined);
+  return (a, b, within = Infinity) => {
+    const best: { mm: number; at: readonly [Vec3, Vec3] | undefined } = { mm: within * (1 + 1e-12) + 1e-12, at: undefined };
+    for (const p of own(a)) for (const q of own(b)) between(m, m.partTree(p), m.partTree(q), best);
+    return best.at && { mm: best.mm, at: best.at };
+  };
 }
 
 /** The same between two sets of triangles, by their numbers. */

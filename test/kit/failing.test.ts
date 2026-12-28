@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import { askNow, NAMES, readCase } from './failing.ts';
 import { sayFailed } from './fixture.ts';
 
-test('there are recipes to look at', () => { assert.ok(NAMES.length > 0); });
 for (const name of NAMES) test(`still wrong: ${name}`, () => {
   const c = readCase(name);
   assert.ok(c.what && c.wanted && c.issue > 0);

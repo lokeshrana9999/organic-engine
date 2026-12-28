@@ -39,6 +39,8 @@ export interface Built {
   trials: Record<string, number>;
   vertices: number;
   triangles: number;
+  /** Share of its length that the parent of a mesh part hides, where it hides any. */
+  hidden: ReadonlyMap<string, number>;
   /** Things worth knowing that are not faults, such as a vertex count that could not be met. */
   notes: Issue[];
   /** The distances the recipe asks for, as measured on the mesh. They have no say in what is valid. */
@@ -115,6 +117,9 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
 /** Share of a mesh part that its parent hides. Pieces that stand on a part hide nothing. */
 const hiddenOf = (home: ReadonlyMap<string, Shape>, piece = ''): number => { const s = home.get(piece); return s?.main.part === piece ? s.hidden : 0; };
 
+/** The same for every mesh part of a plan. */
+export const hiddenShares = ({ home }: Pick<Plan, 'home'>): ReadonlyMap<string, number> => new Map([...home.keys()].map((n) => [n, hiddenOf(home, n)]));
+
 /** Presets of a recipe written as the general parts they come to, with a reason for each part that has no such form. */
 export function expandParts(raw: unknown, names: readonly string[]): { ok: Record<string, PartSpec | string>; /** By part: what has to change on the parts that grow on it, whose places count over the length that shows. */ moved: Record<string, string>; issues: [] } | { ok?: undefined; moved?: undefined; issues: Issue[] } {
   const { ok: plan, issues } = planRecipe(raw);
@@ -184,6 +189,8 @@ function measured(built: Built): Built {
 const RUNG = 2 ** (1 / 16);
 /** Share by which the vertex count may miss what was asked for before another edge length is tried. */
 const NEAR = 0.08;
+/** A mesh with this many times the vertices of the default is worth a word. */
+const MANY = 3;
 /** Vertices a join adds, before one has been made. */
 const PER_JOIN = 1200;
 
@@ -223,6 +230,15 @@ function meshPlan(plan: Plan, from?: From): Built {
     best.notes.push({
       code: 'vertices-missed', parts: [], observed: vertices, limit: aim, unit: 'count', message: `${aim} vertices were asked for and the mesh has ${vertices}.`,
       hint: vertices > aim ? 'Joins and tight bends need this many whatever the edge length. Ask for more, or use fewer parts.' : 'Give detail.edge for full control.',
+    });
+  }
+  if (!detail.vertices && vertices > MANY * aim) {
+    const { mesh, owns } = best, count = new Map<string, number>(), owner = new Map([...owns].flatMap(([name, parts]) => parts.map((q) => [q, name] as const)));
+    for (const i of mesh.vertexPart) { const name = owner.get(mesh.parts[i].name)!; count.set(name, (count.get(name) ?? 0) + 1); }
+    const [name, most] = [...count].sort((a, b) => b[1] - a[1])[0];
+    best.notes.push({
+      code: 'many-vertices', parts: [name], observed: vertices, limit: aim, unit: 'count', message: `The mesh has ${vertices.toLocaleString('en')} vertices, where a design that names no count gets about ${aim.toLocaleString('en')}. '${name}' takes ${most.toLocaleString('en')} of them.`,
+      hint: `Sheets that lie close together, thin walls, sharp bends and joins need short edges whatever the count. Make '${name}' larger or simpler where it is tight, or set detail.vertices to what you want to spend, and the answer says when that is too few.`,
     });
   }
   return best!;
@@ -305,22 +321,25 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   const place = mad(frame.origin, frame.out, frame.depth), spot = { at: place, reach: 3 * root + (frame.from ? Math.min(root, frame.girth) : frame.girth) / 2, edge: 0.5 * root }, coarse = Math.max(spot.edge, frame.girth / 2);
   // A wall has to come out as one, so both its faces need a mesh about as fine as it is thick.
   const wall = frame.from === 'face' && a.rest?.open ? 4 * frame.depth : Infinity, pair = [rawMesh(a, Math.min(coarse, Math.max(wall, spot.edge / 2)), [spot]), rawMesh(b, Math.max(spot.edge, 2 * root), [spot])] as const;
-  const crossing = (kind: 'hole' | 'through' | undefined, place: Vec3): { loops: Vec3[][]; more: number } => {
+  const crossing = (kind: 'hole' | 'through' | undefined, place: Vec3): { loops: Vec3[][]; more: number; again?: Vec3 } => {
     const chart = hollow ? b.charts[kind === 'through' ? 1 : 0].id : undefined, only = chart === undefined ? undefined : chartOnly(pair[1], b, chart);
-    let loops, more = 0;
+    let loops, more = 0, again: Vec3 | undefined;
     try {
       const union = unite({ mesh: pair[0], lids: !!a.rest?.open }, { mesh: kind ? turnedMesh(pair[1]) : pair[1], only }, kind === 'hole');
       // What reaches through a sheet comes out behind as well, and only the near side is the join.
       more = union.loops.length - 2;
       ({ loops } = frame.from === 'face' && kind !== 'hole' ? onlyAt(union, pair, place, only, kind === 'through') : union);
+      // Of the other crossings the first one ahead, not the one behind the place it comes out of.
+      const ahead = union.loops.filter((l) => !loops!.includes(l)).map((l) => mul(l.reduce(add), 1 / l.length)).filter((p) => dot(sub(p, place), frame.out) > 0);
+      if (more > 0) again = ahead.sort((p, q) => dist(p, place) - dist(q, place))[0];
     } catch (error) {
       throw new Refused([{ code: 'not-a-solid', message: `'${b.part}' and '${a.part}' could not be united: ${error instanceof Error ? error.message : String(error)}`, parts: names }]);
     }
-    return { loops, more };
+    return { loops, more, again };
   };
   const depths = pocket && depthsOf(pocket, pair[0]), unfit = pocket && pocketIssue(pocket, depths!, b.part, a.part);
   if (unfit) throw new Refused([unfit]);
-  const { loops, more } = crossing(opening === 'hole' ? 'hole' : undefined, place);
+  const { loops, more, again } = crossing(opening === 'hole' ? 'hole' : undefined, place);
   if (pocket && loops.length !== 1) throw new Refused([{ code: 'not-one-rim', message: `The pocket '${b.part}' does not meet the surface of '${a.part}' once and with its whole outline.`, parts: names, at: place, hint: 'Move it to where that part is wide enough, turn it with angle, or make it smaller.' }]);
   if (opening === 'hole' && !pocket && loops.length !== 2) throw new Refused([{ code: 'not-through', message: loops.length < 2 ? `The hole '${b.part}' does not go through '${a.part}' and come out again with its whole outline.` : `The hole '${b.part}' meets '${a.part}' in ${loops.length} places instead of going through once.`, parts: names, at: place, hint: 'Move it to where that part is wide enough, turn it with angle, or make it smaller.' }]);
   if (!loops.length) throw new Refused([{ code: 'parts-do-not-cross', message: `'${b.part}' does not reach the surface of '${a.part}', or never comes out of it.`, parts: names, at: spot.at, hint: 'Make it longer, or thinner than the part it grows on.' }]);
@@ -332,7 +351,8 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   // The way from the middle of the place to its outline has to cross the seam, or the part stands out over it.
   const beside = (far: number): Issue => ({ code: 'beside-the-part', message: `'${b.part}' reaches ${far.toFixed(2)} mm to the side where it meets '${a.part}', and there are ${frame.girth.toFixed(2)} mm ${a.rest?.open ? 'of wall to that side: up to its open end, or as far as it is wide inside' : 'up to the outline'}.`, parts: names, at: place, observed: far, limit: frame.girth, unit: 'mm', hint: `Make its start thinner, move it further in with on.at${a.rest?.open ? '' : ' and on.across'}, or stand it up with angle.` });
   const reaches = loops.flat().map((p) => dist(p, place));
-  if (frame.from === 'face' && Math.min(...reaches) >= frame.girth) throw new Refused([beside(Math.max(...reaches))]);
+  const twice = (): Refused => { const far = again && dist(again, place); return new Refused([{ code: 'crosses-again', message: `'${b.part}' comes out of '${a.part}' and then runs into it again${far ? ` at [${again!.map((x) => Number(x.toFixed(1))).join(', ')}], ${far.toFixed(1)} mm from where it grows out` : ''}, so there is no room for the rounding between them.`, parts: names, at: again ?? place, ...(far ? { observed: far, unit: 'mm' as const } : {}), hint: a.rest?.open ? 'Make it shorter, or turn it so that it stays clear of the wall across from it.' : 'Turn it away from the sheet, or make it shorter.' }]); };
+  if (frame.from === 'face' && Math.min(...reaches) >= frame.girth) throw more > 0 && !opening && again ? twice() : new Refused([beside(Math.max(...reaches))]);
   const edgeMost = frame.from === 'edge' ? EDGE_BLEND * frame.depth : Infinity, exact = round !== undefined;
   /** The rounding of these loops, as wide as it may get, for one of the trials. */
   const cutOf = (loops: readonly Vec3[][], kind: Cut['opening'], place: Vec3): ((trial: number) => Cut) => {
@@ -374,7 +394,7 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   // The checker will say what is wrong with it; that tells more than a refusal here would.
   if (first) return first;
   if (frame.from === 'face' && why.every((i) => i.code === 'no-room-for-blend')) {
-    if (more > 0 && !opening && !a.rest?.open) throw new Refused([{ code: 'crosses-again', message: `'${b.part}' comes out of '${a.part}' and then runs into it again, so there is no room for the rounding between them.`, parts: names, at: place, hint: 'Turn it away from the sheet, or make it shorter.' }]);
+    if (more > 0 && !opening && (again || !a.rest?.open)) throw twice();
     if (Math.max(...reaches) > frame.girth) throw new Refused([beside(Math.max(...reaches))]);
   }
   throw new Refused(why);
@@ -577,7 +597,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     mesh, contacts, joins, resolve: surfaceLookup([...finished.values()], known),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
-  return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, notes: [...[...plan.shapes.values()].flatMap((s) => s.notes ?? []), ...apart(recipe, contacts), ...drawn.notes, ...lost] };
+  return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, hidden: hiddenShares(plan), notes: [...[...plan.shapes.values()].flatMap((s) => [...(s.notes ?? []), ...(s.asides?.() ?? [])]), ...apart(recipe, contacts), ...drawn.notes, ...lost] };
 }
 
 /** A layer that keeps off the joins on its part. */

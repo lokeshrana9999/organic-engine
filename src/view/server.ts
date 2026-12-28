@@ -201,7 +201,7 @@ export class Viewer {
       }
       case 'judge': return { why: await this.studio.tryVariation(p, p.resolve(String(given.revision)).recipe, numbers(given.values)) ?? null };
       case 'keep': return { name: this.studio.keepVariation(p, String(given.name ?? '').trim(), p.resolve(String(given.revision)), numbers(given.values), by).name };
-      case 'section': return this.studio.section(p, p.resolve(String(given.revision)), { point: given.point as Vec3, normal: given.normal as Vec3 });
+      case 'section': return this.studio.section(p, p.resolve(String(given.revision)), { point: given.point as Vec3, normal: given.normal as Vec3 }, given.clip === undefined ? undefined : { clip: String(given.clip), time: Number(given.time) });
       case 'note': {
         const text = String(given.text ?? '').trim().slice(0, 2000);
         if (!text) throw new StoreError('empty', 'Write something first.');

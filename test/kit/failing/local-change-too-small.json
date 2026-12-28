@@ -1,8 +1,0 @@
-{
- "what": "The radius of a tube grows by 5 mm at its middle, and the answer says 2.08 mm.",
- "issue": 78,
- "wanted": "Moved by 5 mm.",
- "ops": [{ "op": "add", "part": "t", "spec": { "type": "tube", "length": 80, "radius": 10 } }],
- "then": [{ "op": "set", "path": "parts.t.radius", "value": [[0, 10], [0.45, 10], [0.5, 15], [0.55, 10], [1, 10]] }],
- "today": {"outcome":"pass","codes":[],"moved":{"t":2.08}}
-}

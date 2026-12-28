@@ -84,6 +84,7 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'add', part: 'holes', spec: { type: 'hole', on: { part: 'plate' }, radius: 6, repeat: { make: 'along', count: 4, between: [0.17, 0.83] } } },
       { op: 'set', path: 'detail.vertices', value: 50000 },
     ],
+    more: ["Numbers: measure { questions: [{ ask: 'place', part: 'spout', station: 0.4 }, { ask: 'thickness', part: 'pipe' }, { ask: 'near', within: 20 }] } gives the place where the spout starts to turn, the wall of the pipe, and what stands close to what."],
   },
   sockets: {
     tool: 'apply_edit', note: 'Holes that stop inside: a round-ended socket and a row of shallow dimples in a thick plate, and a slot in the side of a full bar.',

@@ -53,6 +53,16 @@ export function packFilm(still: Mesh, { clip, times, frames, skeleton, bones }: 
   return Buffer.concat([...headed(head), raw(Uint32Array.from(moving)), raw(places), raw(motion), raw(skeleton?.weights ?? new Float32Array()), raw(facing), raw(skeleton?.joints ?? new Uint16Array())]);
 }
 
+/** The still mesh with its vertices where a packed clip has them at a moment. They are the very places the viewer shows, in single precision. */
+export function meshAt(still: Mesh, film: Uint8Array, t: number): Mesh {
+  const long = new DataView(film.buffer, film.byteOffset).getUint32(0, true), head = JSON.parse(Buffer.from(film.buffer, film.byteOffset + 4, long).toString()) as FilmHead, n = head.moving, body = new Uint8Array(film.subarray(4 + long));
+  if (head.vertices !== still.pointId.length) throw new Error('This clip was worked out on another mesh.');
+  const moving = new Uint32Array(body.buffer, 0, n), places = new Float32Array(body.buffer, 4 * n, 3 * n * head.times.length), { times } = head;
+  const k = Math.max(0, Math.min(times.length - 2, times.findLastIndex((a) => a <= t))), s = (t - times[k]) / (times[k + 1] - times[k]), positions = still.positions.slice();
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = 3 * (n * k + i) + j; positions[3 * moving[i] + j] = places[a] + s * (places[a + 3 * n] - places[a]); }
+  return { ...still, positions };
+}
+
 const raw = (a: Float32Array | Uint32Array | Uint16Array | Int16Array): Buffer => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
 function headed(head: object): Buffer[] {
   let text = JSON.stringify(head);

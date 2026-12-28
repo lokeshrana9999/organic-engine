@@ -224,4 +224,30 @@ test('clips: certified before they are published, played by the person, and work
   await page.close();
 });
 
+/** Colours of a picture, row by row, as the browser reads them. */
+const pixelsOf = async (png: Buffer): Promise<{ width: number; height: number; data: number[] }> => {
+  const page = await browser.newPage();
+  try {
+    return await page.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const p = c.getContext('2d')!; p.drawImage(i, 0, 0); return { width: i.width, height: i.height, data: [...p.getImageData(0, 0, i.width, i.height).data] }; }, `data:image/png;base64,${png.toString('base64')}`);
+  } finally { await page.close(); }
+};
+
+test('pictures: one view fills a wide picture, and a cut at a moment of a clip lies on the moved part', async () => {
+  const { asset, head } = await start('cuts'), post = { type: 'tube', length: 40, radius: 6 }, finish = async (a: Answer): Promise<Answer> => { while (a.status === 'working') a = await call('history', { job: a.job }); return a; };
+  const made = await call('apply_edit', { asset, baseRevision: head, ops: [{ op: 'add', part: 'fixed', spec: { ...post, base: { position: [-30, 0, 0] } } }, { op: 'add', part: 'post', spec: { ...post, base: { position: [0, 0, 0] } } }, { op: 'set', path: 'detail.vertices', value: 3000 }] });
+  assert.equal(made.validity, 'valid', JSON.stringify(made).slice(0, 600));
+  const wide = await pixelsOf((await call('render', { asset, views: [{ name: 'front', focus: 'post' }], width: 900, height: 300 })).picture!), at = (x: number, y: number): number[] => wide.data.slice(4 * (y * wide.width + x), 4 * (y * wide.width + x) + 3);
+  assert.notDeepEqual(at(450, 150), at(5, 5), 'the part stands in the middle of the picture');
+  const got = await finish(await call('clips', { asset, action: 'publish', baseRevision: made.revision, clips: [{ id: 'slide', label: 'Slide', seconds: 1, drives: [{ path: 'parts.post.base.position.0', to: [[0, 0], [1, 25]] }] }] }));
+  assert.equal(got.validity, 'valid', JSON.stringify(got).slice(0, 600));
+  await call('clips', { asset, action: 'remove', baseRevision: got.revision, ids: ['slide'] });
+  const there = await finish(await call('apply_edit', { asset, baseRevision: (await call('inspect', { asset })).revision, ops: [{ op: 'set', path: 'parts.post.base.position.0', value: 25 }] }));
+  assert.equal(there.validity, 'valid', JSON.stringify(there).slice(0, 600));
+  const look = { asset, views: [{ from: [0, -160, 30], to: [0, 0, 20] }], cut: { point: [0, 0, 0], normal: [0, -1, 0] }, width: 400, height: 300 };
+  const [moment, still, first] = await Promise.all([{ revision: got.revision, clip: 'slide', times: [1] }, { revision: there.revision }, { revision: made.revision }].map(async (r) => (await pixelsOf((await call('render', { ...look, ...r })).picture!)).data));
+  const off = (a: number[], b: number[]): number => a.filter((x, i) => Math.abs(x - b[i]) > 24).length / a.length;
+  assert.ok(off(moment, still) < 0.002, `${off(moment, still)} of the picture differs from the part standing there`);
+  assert.ok(off(moment, first) > 0.02, 'and it is not the picture of the start');
+});
+
 test('nothing was written into the engine', () => { assert.deepEqual(files(), inApp); });

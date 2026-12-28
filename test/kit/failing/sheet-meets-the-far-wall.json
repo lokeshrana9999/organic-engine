@@ -1,8 +1,0 @@
-{
- "what": "A sheet grown on the inside of a tube is too long and runs into the wall across from it. The refusal speaks of the rounding of the join, and its hint cannot help. With length 28 it is valid.",
- "issue": 78,
- "wanted": "A refusal that names the second crossing and its place.",
- "ops": [{ "op": "add", "part": "body", "spec": { "type": "tube", "length": 80, "radius": 18, "hollow": { "wall": 2.5, "open": "end" } } },
-  { "op": "add", "part": "flap", "spec": { "type": "sheet", "on": { "part": "body", "at": 0.5, "face": "inner" }, "angle": 90, "length": 34, "width": [[0.05, 10], [0.95, 10]], "thickness": 2 } }],
- "today": {"outcome":"refused","codes":["no-room-for-blend"]}
-}

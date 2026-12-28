@@ -1,5 +1,5 @@
 export { REPEAT } from './repeat.ts';
-export { buildRecipe, expandParts, planRecipe, type Built, type From, type BuildResult, type Plan } from './build.ts';
+export { buildRecipe, expandParts, hiddenShares, planRecipe, type Built, type From, type BuildResult, type Plan } from './build.ts';
 export { closeTouch, type CloseSpec } from './close.ts';
 export { budgetOf, coloursOf, DEFAULT_VERTICES, PARTS, RECIPE, emptyRecipe, readRecipe, shapeOnly, type FilledRecipe, type PartSpec, type PartType, type Drive, type Recipe, type SliderSpec, type ClipSpec } from './types.ts';
 export { explain, type Field, type Fields } from './schema.ts';

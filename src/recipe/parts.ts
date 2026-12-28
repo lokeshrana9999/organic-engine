@@ -43,6 +43,8 @@ export interface Shape {
   touches?: { part: string; zone: FineZone }[];
   /** Things worth knowing about it that are not faults. */
   notes?: Issue[];
+  /** The same where it takes work to find out: asked for once, with the finished mesh. */
+  asides?(): Issue[];
   /** Rough radius of the part where it leaves its parent, mm. */
   root: number;
   /** A hole through the parent, or a hollow part whose inside leads through the wall it grows on. */
@@ -128,7 +130,10 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
     // It starts on the surface, and is lifted until the lowest of it near there just clears the plane the surface lies in.
     const top = mad(frame.origin, frame.out, frame.depth), on: Frame = { ...frame, origin: top, depth: 0, girth: Infinity, from: undefined }, first = at(fill, on);
     if (!first.shape) return first;
-    const { root } = first.shape, lowest = lowestOf(first.shape.main, top, frame.out, NEAR_ROOT * root), got = at(fill, { ...on, origin: mad(top, frame.out, REST_GAP - lowest) });
+    // How far off it was told to stand stays, on top of that. Into the other part it cannot go: it only rests there.
+    const asked = p.base?.position[0] ?? 0;
+    if (asked < 0) return { issues: [{ code: 'rests-inside', message: `'${p.name}' only rests on '${parent!.part}', and base.position puts it ${-asked} mm into it.`, parts: [p.name, parent!.part], observed: asked, limit: 0, unit: 'mm', hint: 'The first number of base.position is the way out: make it 0 to lie on it, more to stand off it, or set on.join to true to grow into it.' }] };
+    const { root } = first.shape, lowest = lowestOf(first.shape.main, top, frame.out, NEAR_ROOT * root), got = at(fill, { ...on, origin: mad(top, frame.out, REST_GAP + asked - lowest) });
     return got.shape ? { shape: { ...got.shape, touch: { at: top, reach: NEAR_ROOT * root, edge: root / 2 } }, issues: [] } : got;
   };
   switch (p.type) {
