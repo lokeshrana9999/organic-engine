@@ -42,8 +42,12 @@ General code names no object: see the shared rules in any of the issues.
 `research/14-surface-capabilities-build.md` gives the order in nine steps and the rules; issue 46 is ticked off as the work goes. The owner approved it on 2026-12-27. Step 1 is done:
 
 - `research/15-first-trial.md`: what the engine could and couldn't do for the six objects before anything new was built. `tools/replay.ts` sends the operations in `demos/first-trial/` again.
-- `test/kit/` (read its README): fixtures, planted damage, sweeps, the record of a run, and recipes that go wrong today. Every later test uses it.
+- `test/kit/` (read its README): fixtures, planted damage, sweeps, the record of a run, and a place for recipes that go wrong. Every later test uses it.
 - `src/check/version.ts`: the version of the checker, for issue 39.
+
+Step 2 is under way:
+
+- Numbers (#78): `distancesIn` in `src/check/distance.ts` measures between any pieces, `src/engine/moved.ts` finds how far a part moved on the exact shapes, and `measure` and `section` know a place both as `at`, round ends counted in, and as `station`. `moment` in `src/jobs/tasks.ts` lets both ask about a moment of a clip. `asides` of a shape in `src/recipe/parts.ts` holds notes that take work to find out.
 
 ## open work
 

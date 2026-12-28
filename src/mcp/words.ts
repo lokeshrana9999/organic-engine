@@ -90,9 +90,9 @@ const COPIES = {
 
 const PLACES = {
   what: '`on` puts a part on any other part: a tube, a solid, either face or edge of a sheet, or one piece such as row/3. It keeps its place and its angle to the surface when that part is bent, displaced or moved.',
-  round: 'On tubes and solids: at (0 to 1 along) and around (degrees). At 1 it goes on from the tip.',
+  round: 'On tubes and solids: at (0 to 1 along) and around (degrees). At 1 it goes on from the tip. at counts the round ends in, and so does `at` in measure and section. Stations, where.along and `station` in measure and section leave them out: measure place gives both numbers for one place.',
   sheet: "On a sheet: face 'front' or 'back' with at and across, or face 'left' or 'right' for an edge. angle 90 stands square to the face. What grows out of an edge has to be thinner than the sheet there.",
-  joined: 'join true: grown into one surface. join false: it only rests there, and the contact is allowed by itself.',
+  joined: 'join true: grown into one surface. join false: it only rests there, and the contact is allowed by itself. The first number of its base.position lifts it off by that many mm.',
   fields: (explain(PARTS.tube.fields.on) as { fields: unknown }).fields,
 };
 
@@ -165,6 +165,9 @@ const CHECKS = {
     'pocket-too-deep or pocket-too-shallow: a tenth of the thickness has to stay behind the floor, and both roundings have to fit in the depth. The answer says the depth that works.',
     'pressed-too-far, plate-too-small, press-not-flat or press-not-alone: a solid with `press` needs two flat, parallel sheets that reach past it on every side, and may lose 40% of its height. The answer says the distance or the size that works.',
     'support-not-reached, support-not-square or route-blocked: a band touches everything it lists, on the side asked for. Its supports run along `across` where it lies on them.',
+    'crosses-again: a part runs into its parent a second time further on. The answer says where; make it shorter or turn it.',
+    'relief-through: less than a tenth of a sheet or of a hollow wall is left behind a groove. Lower its amount or make the wall thicker.',
+    'many-vertices, curl-held-back or pressed-from-one-side under notes: what costs the most vertices, how much of a curl found room, and which plate of a press misses the solid and by how much.',
     'surface-fold: a displace or move is too steep for its waves or stretch. Lower its amount, use fewer waves, or give it more room.',
     'relief-folds: relief is taller than the curve it goes into allows. Lower its amount or keep it off that place with where.',
     'pattern-too-fine or lines-too-fine under notes: the mesh is too coarse to show a pattern or the lines of a network. Raise detail.vertices or make them wider.',
@@ -182,7 +185,7 @@ export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
-    case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default." };
+    case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default. A profile needs rows at exactly 0 and 1. The rows of stations lie between them, never at 0 or 1." };
     case 'recipe': return { recipe: Object.fromEntries(Object.entries(RECIPE).map(([k, f]) => [k, explain(f)])), parts: "an object of named parts; see 'parts'" };
     case 'effects': return EFFECTS;
     case 'networks': return NETWORKS;

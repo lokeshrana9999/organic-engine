@@ -6,7 +6,7 @@ A valid revision was reached for all six. None of the six does yet what the docu
 
 - Operations as sent, with the answers: `demos/first-trial/*.json`. `node tools/replay.ts demos/first-trial/duct.json FOLDER` sends them again and compares status, verdict and codes. `lab` and `lab2` hold side experiments for the pouch and the gasket, `budgen` the bud made of general parts. Small projects that only narrowed a fault down (`lab3`, `probe`, `mini`, `m3` to `m5`) are not recorded; what they showed is in the notes and in `test/kit/failing/`.
 - Notes with every number, code and revision: `demos/first-trial/notes-*.md`.
-- What goes wrong, cut down to the least recipe: `test/kit/failing/`.
+- What went wrong, cut down to the least recipe: `test/engine/right-answers.test.ts`, since #78 put it right.
 
 "Refused" means nothing was built. "Fails the check" means it was built and the checker objected.
 
@@ -90,7 +90,7 @@ Waits for #53, #38, #63, #31 and #78 (#69).
 
 ## what was wrong rather than missing
 
-Each was run again apart from the agents, on the same code, and is kept in `test/kit/failing/` for #78.
+Each was run again apart from the agents, on the same code. #78 put them right, and `test/engine/right-answers.test.ts` keeps each recipe. The table says what the engine answered before.
 
 | Case | Answer | True |
 |---|---|---|

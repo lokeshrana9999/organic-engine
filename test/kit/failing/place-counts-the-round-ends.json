@@ -1,8 +1,0 @@
-{
- "what": "A place at 0.25 of a closed tube 80 mm long is measured 12 mm up. Its stations and effects put 0.25 at 20 mm.",
- "issue": 78,
- "wanted": "One meaning of `at`, or help that says that measure, section and on.at count the round ends.",
- "ops": [{ "op": "add", "part": "t", "spec": { "type": "tube", "length": 80, "radius": 10 } }],
- "ask": [{ "ask": "place", "part": "t", "at": 0.25 }],
- "today": {"outcome":"pass","codes":[],"answers":[{"middle":[0,0,12.1],"along":[0,0,1],"surface":[-10,0,12.1],"normal":[-1,0,0],"acrossMm":20,"lengthMm":100}]}
-}

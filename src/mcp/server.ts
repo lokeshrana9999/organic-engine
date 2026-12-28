@@ -130,11 +130,11 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   }, ({ asset: at, baseRevision: base, code, ...rest }) => answer(() => edit(at, { base, script: code, ...rest })));
 
   server.registerTool('measure', {
-    description: 'Numbers from the built mesh. distance: shortest gap between two parts. thickness: least, middle and greatest wall of a part. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined parts closer than `within` mm.',
+    description: 'Numbers from the built mesh. distance: shortest gap between two parts. thickness: least, middle and greatest wall of a part. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined pieces closer than `within` mm, the closest first; each sheet of packed-rings and each copy of a row is a piece. A place is `at`, which counts the round ends in as on.at does, or `station`, which counts as stations and effects do. The answer gives both.',
     inputSchema: z.object({
       asset, revision, questions: z.array(z.union([
         z.object({ ask: z.literal('distance'), a: z.string(), b: z.string() }), z.object({ ask: z.literal('thickness'), part: z.string() }),
-        z.object({ ask: z.literal('place'), part: z.string(), at: z.number().min(0).max(1), around: z.number().optional() }), z.object({ ask: z.literal('near'), within: z.number().min(0).max(1000) }),
+        z.object({ ask: z.literal('place'), part: z.string(), at: z.number().min(0).max(1).optional(), station: z.number().min(0).max(1).optional(), around: z.number().optional() }), z.object({ ask: z.literal('near'), within: z.number().min(0).max(1000) }),
       ])).min(1).max(20),
     }), annotations: { readOnlyHint: true },
   }, ({ asset: at, revision: ref, questions }) => answer(async () => {
@@ -153,12 +153,12 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   server.registerTool('section', {
     description: 'Cuts the asset with a plane and lists the outlines: part, perimeter, area, closed or not. Give a part and a place to cut across it there, or a point and a normal. The half the normal points to is taken away in the picture.',
-    inputSchema: z.object({ asset, revision, part: z.string().optional(), at: z.number().min(0).max(1).default(0.5), point: vector.optional(), normal: vector.optional(), picture: z.boolean().default(false), ...pixels }), annotations: { readOnlyHint: true },
-  }, ({ asset: at, revision: ref, part, at: place, point, normal, picture: wanted, width, height }) => answer(async () => {
+    inputSchema: z.object({ asset, revision, part: z.string().optional(), at: z.number().min(0).max(1).optional().describe('Along the part, round ends counted in. 0.5 when left out.'), station: z.number().min(0).max(1).optional().describe('Instead of `at`: counted as stations and effects count.'), point: vector.optional(), normal: vector.optional(), picture: z.boolean().default(false), ...pixels }), annotations: { readOnlyHint: true },
+  }, ({ asset: at, revision: ref, part, at: place, station, point, normal, picture: wanted, width, height }) => answer(async () => {
     if (!part && !(point && normal && normal.some((x) => x))) throw new StoreError('no-plane', 'Give either `part` (and `at`), or `point` and a `normal` that is not zero.');
-    const p = Project.open(at), r = p.resolve(ref), got = await studio.section(p, r, part ? { part, at: place } : { point: point as Vec3, normal: normal as Vec3 });
+    const p = Project.open(at), r = p.resolve(ref), got = await studio.section(p, r, part ? { part, ...(station === undefined ? { at: place ?? 0.5 } : { station }) } : { point: point as Vec3, normal: normal as Vec3 });
     if (!('cuts' in got)) return say(got, undefined, true);
-    const about = { point: got.point, normal: got.normal, cuts: got.cuts.slice(0, 40).map(({ points: _, ...c }) => c), ...(got.cuts.length > 40 ? { more: got.cuts.length - 40 } : {}) };
+    const about = { ...('place' in got && got.place ? { place: got.place } : {}), point: got.point, normal: got.normal, cuts: got.cuts.slice(0, 40).map(({ points: _, ...c }) => c), ...(got.cuts.length > 40 ? { more: got.cuts.length - 40 } : {}) };
     if (!wanted) return say(about);
     // Seen from the side that was taken away, a little from above.
     const { min, max } = await studio.summary(p, r), far = 2.2 * Math.hypot(...max.map((x, i) => x - min[i])), from = got.point.map((x, i) => x + far * (got.normal[i] + (i === 2 && Math.abs(got.normal[2]) < 0.9 ? 0.35 : 0)));
@@ -180,8 +180,8 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     if (clip && !r.recipe.clips?.some((c) => c.id === clip)) throw new StoreError('unknown-clip', `There is no clip '${clip}'. Clips: ${(r.recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
     if (clip && compare) throw new StoreError('not-both', 'Give either `clip` or `compare`.');
     if (views.length * (clip ? times.length : 1) > 16) throw new StoreError('too-many', 'At most 16 pictures on a sheet: fewer views or fewer times.');
-    const got = cut && await studio.section(p, r, cut);
-    return picture(p, { revision: r.id, ...(compare ? { compare: p.resolve(compare).id } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: got && 'cuts' in got ? got.cuts : [] } } : {}), width, height }, {});
+    const got = cut && !clip ? await studio.section(p, r, cut) : undefined, cutsAt = cut && clip ? await Promise.all(times.map(async (time) => { const s = await studio.section(p, r, cut, { clip, time: Math.min(time, r.recipe.clips!.find((c) => c.id === clip)!.seconds) }); return 'cuts' in s ? s.cuts : []; })) : undefined;
+    return picture(p, { revision: r.id, ...(compare ? { compare: p.resolve(compare).id } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: got && 'cuts' in got ? got.cuts : [] }, ...(cutsAt ? { cutsAt } : {}) } : {}), width, height }, {});
   }));
 
   const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20), moments = z.array(z.tuple([z.number(), z.number()])).min(2).max(60);

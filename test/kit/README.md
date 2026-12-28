@@ -9,7 +9,7 @@ What later tests share: fixed cases, faults planted from outside, sweeps, and on
 | `outcome.ts` | `expectFault(subject, { item, code, near })` demands the item, the reason and a triangle at the place. `expectNotYetFound(subject, issue)` holds a fault that today's checker lets through, and fails once it is found |
 | `sweep.ts` | `sweep({ settings, densities, ask })` builds each setting at three densities on at most 4 cores. `table` prints it, `poses` gives the moments of a movement |
 | `record.ts` | `node test/kit/record.ts --to FILE -- npm test` writes the run as one line of JSON |
-| `failing/` | Recipes that go wrong today, cut down. `failing.test.ts` notices when one changes |
+| `failing/` | Recipes that go wrong today, cut down. `failing.test.ts` notices when one changes. The folder is missing while there are none: the nine of the first trial are met and now in `test/engine/right-answers.test.ts` |
 
 `src/check/version.ts` names the checker by a hash of its code and marks.
 

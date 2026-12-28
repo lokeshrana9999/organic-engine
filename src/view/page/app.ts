@@ -58,19 +58,19 @@ function loadFilm(id: string, clip: string): Promise<Film> {
   return job;
 }
 
-interface Shot { revision: string; compare?: string; clip?: string; times?: number[]; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
+interface Shot { /** With a clip: what the plane of `section` cuts at each of `times`. */ cutsAt?: CutLine[][]; revision: string; compare?: string; clip?: string; times?: number[]; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
 async function capture(shot: Shot): Promise<{ data: string; renderer: string }> {
-  const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), cells = shot.views.flatMap((v) => (shot.clip ? shot.times ?? [0] : [undefined]).flatMap((t) => sides.map((s) => ({ v, s, t }))));
+  const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), cells = shot.views.flatMap((v) => (shot.clip ? shot.times ?? [0] : [undefined]).flatMap((t, moment) => sides.map((s) => ({ v, s, t, moment }))));
   const film = shot.clip ? await loadFilm(shot.revision, shot.clip) : undefined;
-  const columns = shot.compare ? 2 * Math.ceil(Math.sqrt(cells.length / 4)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8)), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
+  const columns = Math.min(cells.length, shot.compare ? 2 * Math.ceil(Math.sqrt(cells.length / 4)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8))), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
   stage.resize(shot.width, shot.height, 1);
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 1e5), sheet = document.createElement('canvas'), pen = sheet.getContext('2d')!;
-  cells.forEach(({ v, s, t }, i) => {
+  cells.forEach(({ v, s, t, moment }, i) => {
     if (film && s.asset) pose(s.asset, film, t);
     // Both sides of a comparison are seen from the same place.
     const ground = sides.at(-1)!.asset ?? s.asset;
     if (ground) stage.aim(camera, ground, v, w / h, shot.isolate);
-    stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, section: shot.section }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
+    stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, section: shot.section && { ...shot.section, ...(shot.cutsAt ? { cuts: shot.cutsAt[moment] } : {}) } }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
   });
   Object.assign(sheet, { width: shot.width, height: shot.height });
   pen.drawImage(canvas, 0, 0);
@@ -252,10 +252,10 @@ function live(): void {
         if (seen !== wanted) {
           seen = wanted;
           const unmoved = (home.revision.sliders ?? []).every((s) => (values[s.id] ?? s.start) === s.start);
-          if (unmoved) { variant = undefined; void refilm(); judge = false; why('', ''); continue; }
+          if (unmoved) { variant = undefined; recut(); void refilm(); judge = false; why('', ''); continue; }
           const got = await post<{ key?: string; issues?: Trouble[]; summary?: Revision['summary']; colours?: Record<string, string> }>('vary', { revision: home.revision.id, values });
           if (now !== home) return;
-          if (got.issues) { if (seen === wanted) { judge = false; variant = good; why(last, `Not possible here, so the last good shape is shown. ${got.issues[0].message}`); } continue; }
+          if (got.issues) { if (seen === wanted) { judge = false; variant = good; recut(); why(last, `Not possible here, so the last good shape is shown. ${got.issues[0].message}`); } continue; }
           const bytes = await (await fetch(`${api}/variation/${got.key}`)).arrayBuffer();
           if (now !== home || seen !== wanted) continue;
           const asset = readPacket('variation', bytes);
@@ -263,6 +263,7 @@ function live(): void {
           if (variant?.asset && variant !== good) variant.asset.geometry.dispose();
           film = undefined;
           variant = { asset, summary: got.summary, verdict: 'unchecked' };
+          recut();
           why('', '');
           describe();
           continue;
@@ -275,7 +276,7 @@ function live(): void {
         try {
           const mine = variant, { why: reason } = await post<{ why: string | null }>('judge', { revision: home.revision.id, values });
           if (seen !== wanted || now !== home || !mine || variant !== mine) continue;
-          if (reason) { variant = good; why(last, `Did not pass the check, so the last good shape is shown. ${reason}`); } else { mine.verdict = 'valid'; good = mine; }
+          if (reason) { variant = good; recut(); why(last, `Did not pass the check, so the last good shape is shown. ${reason}`); } else { mine.verdict = 'valid'; good = mine; }
           describe();
         } finally { waiting++; }
       }
@@ -288,9 +289,9 @@ function live(): void {
   let film: Film | undefined, moment = 0, running = false, active = false, before = 0, asked = 0;
   const clip = (): Clip | undefined => now?.revision.clips?.find((c) => c.id === $<HTMLSelectElement>('clip').value), body = (): Asset | undefined => variant?.asset ?? now?.asset;
   const buttons = (): void => { $('play').textContent = active && !film ? 'Preparing' : running ? 'Pause' : 'Play'; $('play').ariaPressed = String(running); $<HTMLButtonElement>('rest').disabled = !active; };
-  const put = (): void => { const a = body(), c = clip(); if (!a || !film || !c) return; pose(a, film, moment); $<HTMLInputElement>('when').value = String(moment / c.seconds); dirty = true; };
+  const put = (): void => { const a = body(), c = clip(); if (!a || !film || !c) return; pose(a, film, moment); recut(); $<HTMLInputElement>('when').value = String(moment / c.seconds); dirty = true; };
   function reel(clips: Clip[]): void { $('playing').hidden = !clips.length; $('clip').hidden = clips.length < 2; $('clip').replaceChildren(...clips.map((c) => new Option(c.label, c.id))); buttons(); }
-  function still(): void { asked++; for (const a of [now?.asset, variant?.asset, good?.asset]) if (a) pose(a); film = undefined; active = running = false; moment = 0; $<HTMLInputElement>('when').value = '0'; dirty = true; buttons(); }
+  function still(): void { asked++; for (const a of [now?.asset, variant?.asset, good?.asset]) if (a) pose(a); film = undefined; active = running = false; moment = 0; recut(); $<HTMLInputElement>('when').value = '0'; dirty = true; buttons(); }
   function advance(): void {
     const t = performance.now() / 1000, c = clip();
     if (running && film && c) { moment += Math.min(0.1, t - before); if (moment >= c.seconds) { if (c.loop) moment %= c.seconds; else { moment = c.seconds; running = false; buttons(); } } put(); }
@@ -317,7 +318,7 @@ function live(): void {
     buttons();
   }
   const begin = async (): Promise<void> => { if (!active) { active = true; await refilm(); } };
-  $('play').onclick = attempt(async () => { if (running) running = false; else { const c = clip(); if (c && moment >= c.seconds) moment = 0; running = true; await begin(); } buttons(); });
+  $('play').onclick = attempt(async () => { if (running) { running = false; recut(); } else { const c = clip(); if (c && moment >= c.seconds) moment = 0; running = true; await begin(); } buttons(); });
   $('when').oninput = attempt(async () => { const c = clip(), at = $<HTMLInputElement>('when').valueAsNumber; running = false; if (c) moment = at * c.seconds; await begin(); put(); buttons(); });
   $('rest').onclick = still;
   $('clip').onchange = attempt(async () => { moment = 0; if (active) await refilm(); });
@@ -344,10 +345,25 @@ function live(): void {
     const sign = axis === 1 ? -1 : 1, normal = [0, 0, 0] as [number, number, number], share = axis === 1 ? 1 - at : at;
     normal[axis] = sign;
     point[axis] = min.toArray()[axis] + (max.toArray()[axis] - min.toArray()[axis]) * (0.001 + 0.998 * share);
-    const mine = section = { point: point as [number, number, number], normal };
+    section = { point: point as [number, number, number], normal };
     dirty = true;
-    const { cuts } = await post<{ cuts: CutLine[] }>('section', { revision: now.revision.id, point, normal });
-    if (section === mine) { section = { ...mine, cuts }; dirty = true; }
+    await fill();
+  }
+  /** The face of the cut, for the shape as it is shown: at rest or at a moment of a clip. A variation and a clip that is running have none. */
+  async function fill(): Promise<void> {
+    const mine = section, c = clip();
+    if (!mine || !now?.asset || variant || running) return;
+    const { cuts } = await post<{ cuts: CutLine[] }>('section', { revision: now.revision.id, point: mine.point, normal: mine.normal, ...(film && c ? { clip: c.id, time: moment } : {}) });
+    if (section === mine && !variant && !running) { section = { ...mine, cuts }; dirty = true; }
+  }
+  let settling = 0;
+  /** The shape has moved, so the old face of the cut is taken away at once, and the new one follows when it has come to rest. */
+  function recut(): void {
+    if (!section) return;
+    section = { point: section.point, normal: section.normal };
+    dirty = true;
+    clearTimeout(settling);
+    settling = window.setTimeout(attempt(fill), 150);
   }
   const toggle = (id: string, to: (on: boolean) => unknown): void => { $(id).onclick = attempt(async () => { const on = $(id).ariaPressed !== 'true'; $(id).ariaPressed = String(on); await to(on); dirty = true; }); };
   toggle('lines', (on) => { look.lines = on; });

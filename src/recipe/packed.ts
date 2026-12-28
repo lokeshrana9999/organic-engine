@@ -91,8 +91,37 @@ export function packedRings({ name, f }: Filled, frame: Frame, joined: boolean, 
   const core = (set.cores[pose.give] ??= { found: coreFor(request, `${set.key} ${pose.give}`, () => [...pose.pack.pose(0).carriers, ...pose.pack.pose(0.5).carriers, ...pose.pack.pose(1).carriers], raised) }).found;
   if (!core) return say([{ code: 'no-core', message: 'The sheets leave no room for the core that carries them.', parts: [], hint: hints['no-core'] }]);
   const main = new Placed(name, core.carrier, at), loose = pose.carriers.map((c) => new Placed(`${name}/${c.part}`, c, at));
-  return { shape: { main, joined, loose, layers, contacts: loose.map((c) => ({ a: name, b: c.part })), stalk: 0, hidden: 0, frame, root: frame.girth, tight: size / LOOSE_EDGES }, issues: [] };
+  return { shape: { main, joined, loose, layers, contacts: loose.map((c) => ({ a: name, b: c.part })), stalk: 0, hidden: 0, frame, root: frame.girth, tight: size / LOOSE_EDGES, asides: () => curlsLeft(name, request, pose.pack, inner, pose.give, give, f.opening) }, issues: [] };
 }
+
+/** Share of the curl asked for that has to come out before nothing is said. */
+const CURLED = 0.8;
+/**
+ * Curls that come out as less than was asked for, mostly because the other sheets leave no room. How far each tip turns is measured against the same rings without any curl, so
+ * the bend that a sheet has anyway doesn't count.
+ */
+function curlsLeft(name: string, request: PackedRequest, pack: Packed, layers: readonly DetailLayer[], tried: number, give: readonly number[], opening: number): Issue[] {
+  const asked = Object.entries(request.petals).filter(([, p]) => p.tipCurl);
+  if (!asked.length) return [];
+  const flat = makePacked({ ...request, opening: 0, petals: Object.fromEntries(Object.entries(request.petals).map(([id, p]) => [id, { ...p, tipCurl: 0 }])), rings: request.rings.map((r) => ({ ...r, closed: { ...r.closed, tipRadius: r.closed.tipRadius + give[tried] } })) }, layers);
+  if (flat.status !== 'ok') return [];
+  const [now, plain] = [pack.pose(opening), flat.pose(opening)];
+  if (now.status !== 'ok' || plain.status !== 'ok') return [];
+  /** Lean of the middle line of a sheet at its tip against where its curl begins, towards the axis, degrees. */
+  const turn = (carriers: readonly Carrier[], id: string): number => {
+    const c = carriers.find((x) => x.part === id)!, chart = c.charts[0].id, [x, y] = c.evaluate(chart, 0.5, 0.2).point, out = Math.hypot(x, y) || 1, lean = (v: number): number => { const { dv } = c.evaluate(chart, 0.5, v); return Math.atan2(-(x * dv[0] + y * dv[1]) / out, dv[2]); };
+    let sum = 0;
+    for (let i = 0, last = lean(CURL_FROM); i < 40; i++) { const next = lean(CURL_FROM + ((0.98 - CURL_FROM) * (i + 1)) / 40), d = next - last; sum += d - 2 * Math.PI * Math.round(d / (2 * Math.PI)); last = next; }
+    return (sum * 180) / Math.PI;
+  };
+  return asked.flatMap(([id, { tipCurl }]): Issue[] => {
+    const want = tipCurl!, got = turn(now.carriers, id) - turn(plain.carriers, id);
+    if (got / want >= CURLED) return [];
+    return [{ code: 'curl-held-back', parts: [name, `${name}/${id}`], observed: Number(got.toFixed(1)), limit: want, unit: 'deg', message: `The tip of '${name}/${id}' was asked to curl by ${want} degrees and turns about ${got.toFixed(0)} further than it would without.`, hint: `Closed sheets leave each other little room: make closed.tip wider, raise single.${id}.hold so that the others give way, or open the rings further. An open one can be asked for more.` }];
+  });
+}
+/** Share of a sheet's length from which its tip curls. */
+const CURL_FROM = 0.5;
 
 /**
  * The pack at one opening, with sheets that give way to each other. The solver bends and slides them apart;

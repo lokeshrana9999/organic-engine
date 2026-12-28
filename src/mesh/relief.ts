@@ -134,22 +134,26 @@ export function lostBetween(mesh: Mesh, layer: DetailLayer): number {
 const LEFT = 0.1;
 /** Where relief sunk into both faces of a thin sheet meets in the middle, if it does. Applying each face by itself cannot see it. */
 export function sunkThrough(mesh: Mesh, layers: readonly DetailLayer[], carrier: Carrier): Issue | undefined {
-  const part = mesh.parts.findIndex((p) => p.name === carrier.part), front = carrier.charts.findIndex((c) => c.id === 'front'), back = carrier.charts.findIndex((c) => c.id === 'back');
-  if (carrier.kind !== 'sheet' || front < 0 || back < 0) return undefined;
+  const wall = !!carrier.rest?.open, [one, two] = wall ? [carrier.charts[0].id, 'inner'] : ['front', 'back'], part = mesh.parts.findIndex((p) => p.name === carrier.part), front = carrier.charts.findIndex((c) => c.id === one), back = carrier.charts.findIndex((c) => c.id === two);
+  if ((!wall && carrier.kind !== 'sheet') || front < 0 || back < 0) return undefined;
+  /** The place on the outside of a wall across from one on its inside, which begins later where the start is solid. */
+  const across = (u: number, v: number): number => { const { along } = carrier.rest!.at(two, u, v); let lo = 0, hi = 1; if (Math.abs(carrier.rest!.at(one, u, v).along[0] - along[0]) < 1e-9) return v; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (carrier.rest!.at(one, u, m).along[0] < along[0]) lo = m; else hi = m; } return (lo + hi) / 2; };
   const rise = (chart: string, u: number, v: number): number => layers.reduce((s, l) => s + l.height(chart, u, v).h, 0);
-  let worst: { left: number; thick: number; u: number; v: number; at: Vec3 } | undefined;
+  let worst: { left: number; thick: number; u: number; v: number; outer: number; at: Vec3 } | undefined;
   for (let i = 0; i < mesh.pointId.length; i++) {
     if (mesh.vertexPart[i] !== part || (mesh.vertexChart[i] !== front && mesh.vertexChart[i] !== back)) continue;
-    const [u, v] = [mesh.uv[2 * i], mesh.uv[2 * i + 1]], sunk = rise('front', u, v) + rise('back', u, v);
+    // From the outside of a wall what lies across is only known from inside, where both begin at different places.
+    if (wall && mesh.vertexChart[i] === front && carrier.rest!.at(one, mesh.uv[2 * i], mesh.uv[2 * i + 1]).along[0] !== carrier.rest!.at(two, mesh.uv[2 * i], mesh.uv[2 * i + 1]).along[0]) continue;
+    const u = mesh.uv[2 * i], v = mesh.uv[2 * i + 1], outer = wall && mesh.vertexChart[i] === back ? across(u, v) : v, sunk = rise(one, u, outer) + rise(two, u, v);
     if (!(sunk < 0)) continue;
-    const at = carrier.evaluate('front', u, v).point, thick = Math.hypot(...sub(at, carrier.evaluate('back', u, v).point)), left = (thick + sunk) / thick;
-    if (left < (worst?.left ?? LEFT)) worst = { left, thick, u, v, at };
+    const at = carrier.evaluate(one, u, outer).point, thick = Math.hypot(...sub(at, carrier.evaluate(two, u, v).point)), left = (thick + sunk) / thick;
+    if (left < (worst?.left ?? LEFT)) worst = { left, thick, u, v, outer, at };
   }
   if (!worst) return undefined;
-  const { u, v, at, thick, left } = worst, low = [rise('front', u, v), rise('back', u, v)], both = low[0] < 0 && low[1] < 0, name = layers.find((l) => l.most)?.most!(low[0] <= low[1] ? 'front' : 'back', u, v);
+  const { u, v, outer, at, thick, left } = worst, low = [rise(one, u, outer), rise(two, u, v)], both = low[0] < 0 && low[1] < 0, name = layers.find((l) => l.most)?.most!(low[0] <= low[1] ? one : two, u, v);
   return {
     code: 'relief-through', parts: [carrier.part], at, observed: Math.max(0, left) * thick, limit: LEFT * thick, unit: 'mm',
-    message: `Relief sunk into ${both ? 'the two faces of ' : ''}'${carrier.part}' has ${left > 0 ? `only ${(left * thick).toFixed(3)} mm` : 'nothing'} left of its ${thick.toFixed(3)} mm at (${u.toFixed(3)}, ${v.toFixed(3)}).${name ? ` Effect '${name}' is there.` : ''}`,
-    hint: `Make the sheet thicker, or lower the amount${name ? ` of '${name}'` : ''}${both ? ', or keep it on one face with where.face' : ''}.`,
+    message: `Relief sunk into ${both ? 'the two faces of ' : ''}${wall ? 'the wall of ' : ''}'${carrier.part}' has ${left > 0 ? `only ${(left * thick).toFixed(3)} mm` : 'nothing'} left of its ${thick.toFixed(3)} mm at (${u.toFixed(3)}, ${v.toFixed(3)}).${name ? ` Effect '${name}' is there.` : ''}`,
+    hint: `Make the ${wall ? 'wall' : 'sheet'} thicker, or lower the amount${name ? ` of '${name}'` : ''}${both ? ', or keep it on one face with where.face' : ''}.`,
   };
 }

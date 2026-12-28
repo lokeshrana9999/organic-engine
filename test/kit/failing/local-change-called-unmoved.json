@@ -1,8 +1,0 @@
-{
- "what": "A tube grows by 3 mm in a tenth of its length and is listed as not moved.",
- "issue": 78,
- "wanted": "Moved by 3 mm.",
- "ops": [{ "op": "add", "part": "t", "spec": { "type": "tube", "length": 80, "radius": 10 } }],
- "then": [{ "op": "set", "path": "parts.t.effects", "value": { "d": { "do": "displace", "amount": 3, "where": { "along": [0.45, 0.55] } } } }],
- "today": {"outcome":"pass","codes":[],"moved":{"t":0}}
-}

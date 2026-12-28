@@ -2,19 +2,24 @@
 // be stopped.
 import { check } from '../check/index.ts';
 import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
-import { AskError, distanceBetween, fingerprint, placeOn, sectionOf, summarise, thicknessOf, type Cut, type Summary } from '../engine/numbers.ts';
+import { readFileSync } from 'node:fs';
+import { movement } from '../engine/moved.ts';
+import { AskError, distanceBetween, nearPairs, placeOn, sectionOf, summarise, thicknessOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
+import { atTime } from '../motion/clip.ts';
 import { makeFilm } from '../motion/film.ts';
-import { buildRecipe, closeTouch, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type From, type Recipe } from '../recipe/index.ts';
+import { buildRecipe, closeTouch, hiddenShares, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type From, type Recipe } from '../recipe/index.ts';
 import { recipeHash } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
-import { packFilm, packMesh } from './packet.ts';
+import { meshAt, packFilm, packMesh } from './packet.ts';
 
 export type Question =
   | { ask: 'distance'; a: string; b: string }
   | { ask: 'thickness'; part: string }
-  | { ask: 'place'; part: string; at: number; around?: number }
+  | { ask: 'place'; part: string; at?: number; station?: number; around?: number }
   | { ask: 'near'; within: number };
 export type Refused = { issues: Issue[] };
+/** A moment of a clip that has been worked out and lies in a file. */
+export interface Moment { clip: ClipSpec; time: number; file: string }
 
 const KEPT = 3;
 const kept = new Map<string, Built>();
@@ -29,7 +34,17 @@ function built(recipe: Recipe, from?: From): Built | Refused {
   if (kept.size > KEPT) kept.delete(kept.keys().next().value!);
   return got.ok;
 }
+/** The built design, or what a clip makes of it at a moment: its mesh as it is played, and the exact shapes of that time. */
+function builtAt(recipe: Recipe, moment?: Moment): Built | Refused {
+  const b = built(recipe);
+  if (refused(b) || !moment) return b;
+  const { ok, issues } = planRecipe(atTime(recipe, moment.clip, moment.time));
+  return ok ? { ...b, mesh: meshAt(b.mesh, readFileSync(moment.file), moment.time), carriers: ok.carriers, hidden: hiddenShares(ok) } : { issues };
+}
 const refused = (x: object): x is Refused => 'issues' in x;
+
+/** Where to cut: across a part at a place along it, or by a plane. */
+export interface CutAt { point?: Vec3; normal?: Vec3; part?: string; at?: number; station?: number }
 
 export const TASKS = {
   /** Builds the mesh and writes it for the viewer. */
@@ -64,31 +79,29 @@ export const TASKS = {
     if (file) writeWhole(file, packFilm(b.mesh, ok));
     return { items: ok.items, frames: ok.times.length, bones: ok.skeleton?.bones.length ?? 0, ...(bytes ? { film: packFilm(b.mesh, ok) } : {}) };
   },
-  /** Where the exact shapes lie, without making a mesh. */
-  shapes({ recipe }: { recipe: Recipe }): { places: Record<string, number[]> } | Refused {
-    const got = planRecipe(recipe);
-    return got.ok ? { places: fingerprint(got.ok) } : { issues: got.issues };
+  /** How far the exact shape of each part lies from where it was, without making a mesh. */
+  moved({ before, after }: { before: Recipe; after: Recipe }): { moved: Record<string, number> } | Refused {
+    const [a, b] = [before, after].map(planRecipe);
+    return a.ok && b.ok ? { moved: movement(a.ok, b.ok) } : { issues: [...a.issues, ...b.issues] };
   },
-  measure({ recipe, questions }: { recipe: Recipe; questions: Question[] }): { answers: unknown[] } | Refused {
-    const b = built(recipe);
+  measure({ recipe, questions, moment }: { recipe: Recipe; questions: Question[]; moment?: Moment }): { answers: unknown[] } | Refused {
+    const b = builtAt(recipe, moment);
     if (refused(b)) return b;
     return { answers: questions.map((q) => {
       try {
         if (q.ask === 'distance') return distanceBetween(b, q.a, q.b);
         if (q.ask === 'thickness') return thicknessOf(b, q.part);
-        if (q.ask === 'place') return placeOn(b, q.part, q.at, q.around);
-        const names = [...b.owns.keys()], out: object[] = [];
-        for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) { const d = distanceBetween(b, names[i], names[j]); if (!d.joined && d.mm <= q.within) out.push({ a: names[i], b: names[j], ...d }); }
-        return { pairs: out };
+        if (q.ask === 'place') return placeOn(b, q.part, q);
+        return nearPairs(b, q.within);
       } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }
     }) };
   },
-  section({ recipe, point, normal, part, at }: { recipe: Recipe; point?: Vec3; normal?: Vec3; part?: string; at?: number }): { point: Vec3; normal: Vec3; cuts: Cut[] } | Refused | { error: string } {
-    const b = built(recipe);
+  section({ recipe, point, normal, part, at, station, moment }: { recipe: Recipe; moment?: Moment } & CutAt): { point: Vec3; normal: Vec3; place?: Place; cuts: Cut[] } | Refused | { error: string } {
+    const b = builtAt(recipe, moment);
     if (refused(b)) return b;
     try {
-      const on = part === undefined ? undefined : placeOn(b, part, at ?? 0.5), p = on?.middle ?? point!, n = on?.along ?? normal!;
-      return { point: p, normal: n, cuts: sectionOf(b, p, n) };
+      const on = part === undefined ? undefined : placeOn(b, part, { at, station }), p = on?.middle ?? point!, n = on?.along ?? normal!;
+      return { point: p, normal: n, ...(on ? { place: on } : {}), cuts: sectionOf(b, p, n) };
     } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }
   },
 };

@@ -14,7 +14,7 @@ import { judgeTouches } from './places.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
 
-export { distanceBetween, type Apart } from './distance.ts';
+export { distanceBetween, distancesIn, type Apart } from './distance.ts';
 export { measureTouch } from './places.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
