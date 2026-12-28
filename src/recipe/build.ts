@@ -25,7 +25,7 @@ import { softGroups, yieldsTo } from './soft.ts';
 import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom, type Field } from '../fields/index.ts';
 import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
-import { withZones } from './zones.ts';
+import { withZones, zoneIssues } from './zones.ts';
 import { fadeIssues } from './general.ts';
 import { facesAcross, wallsIn } from './walls.ts';
 import { reliefOnPatches } from './patches.ts';
@@ -128,7 +128,7 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
     if (!p.repeat) attempt(() => make(p, parent));
     else {
       const copies: Filled[] = [];
-      attempt(() => { const wrong: Issue[] = []; copies.push(...copiesOf(p, parent!, hiddenOf(home, p.on!.part), ofPiece.get(p.on!.part)!.f.networks, recipe.seed, wrong)); issues.push(...wrong); });
+      attempt(() => { const wrong: Issue[] = []; copies.push(...copiesOf(p, parent!, hiddenOf(home, p.on!.part), ofPiece.get(p.on!.part)!.f.networks, recipe.seed, wrong)); wrong.push(...copies.flatMap((c) => zoneIssues(c, read))); issues.push(...wrong); if (!wrong.length) copies.splice(0, Infinity, ...copies.map((c) => withZones(c, read))); });
       for (const c of copies) attempt(() => make(c, parent));
       // The same fault in every copy is said once.
       const said = new Set<string>();
@@ -159,11 +159,11 @@ export function expandParts(raw: unknown, names: readonly string[]): { ok: Recor
     const { type } = part;
     return [name, plan.shapes.get(name)!.general?.(part) ?? (GENERAL.includes(type) ? 'This is a general part already.' : `A ${type} has a shape of its own that a recipe of the general kind does not give exactly. Close to it comes ${LIKE[type]}.`)];
   })), moved: Object.fromEntries(names.flatMap((name) => {
-    const shape = plan.shapes.get(name), on = plan.recipe.parts.filter((p) => p.on?.part === name);
-    if (!shape?.hidden || !shape.general || shape.main.kind !== 'sheet' || !on.length) return [];
+    const shape = plan.shapes.get(name), on = plan.recipe.parts.filter((p) => p.on?.part === name), laid = Object.entries(plan.recipe.places ?? {}).filter(([, p]) => p.part === name && p.along);
+    if (!shape?.hidden || !shape.general || shape.main.kind !== 'sheet' || !(on.length || laid.length)) return [];
     // The general form starts inside its parent and shows all of its length there.
     const whole = (at: number): number => Number((shape.hidden + at * (1 - shape.hidden)).toPrecision(6));
-    return [[name, `The general form counts its length from inside its parent. To keep their places, set ${[...on.filter((p) => !p.copyOf).map((p) => `${p.name}: on.at ${whole(p.on!.at)}`), ...new Set(on.flatMap((p) => (p.copyOf ? [`${p.copyOf}: on.at, between and the places of its line to ${whole(0)} + ${whole(1) - whole(0)} times what they are`] : [])))].join(', ')}.`]];
+    return [[name, `The general form counts its length from inside its parent. To keep their places, set ${[...on.filter((p) => !p.copyOf).map((p) => `${p.name}: on.at ${whole(p.on!.at)}`), ...laid.map(([n, p]) => `places.${n}.along ${JSON.stringify(p.along!.map((x) => (x === 0 ? 0 : whole(x))))}`), ...new Set(on.flatMap((p) => (p.copyOf ? [`${p.copyOf}: on.at, between and the places of its line to ${whole(0)} + ${whole(1) - whole(0)} times what they are`] : [])))].join(', ')}.`]];
   })), issues: [] };
 }
 

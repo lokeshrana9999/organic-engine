@@ -46,6 +46,15 @@ export function stretch(on: RestShape, where: readonly [number, number], soft: S
   return region([10, 0, 1, 0, ...where, wide, 0, 1], wide * on.length, ({ rest }) => between(rest.along, where, wide, [0, 1]));
 }
 
+/** A stretch of the length of a shape that closes on itself, from one share of it on to the other; it may run over the place where it closes. */
+export function arc(on: RestShape, [from, to]: readonly [number, number], soft: Soft): Field {
+  range(on, [from, to]);
+  const long = to - from, wide = width(on, soft, on.length);
+  if (long >= 1) return everywhere;
+  roomy(on, wide, long / 2);
+  return region(undefined, wide * on.length, ({ rest: { along } }) => { const x = along[0] - from; return between([x - Math.floor(x), ...along.slice(1)] as unknown as Jet2, [0, long], wide, [-1, 2]); });
+}
+
 /** A band across a sheet, in shares of its widest half width: 0 is the middle line, 1 the side of u = 0, -1 the other. */
 export function band(on: RestShape, where: readonly [number, number], soft: Soft): Field {
   if (!on.sheet) refuse(on, 'no-width', `'${on.part}' is not a sheet, so it has no band across. Use a turn around it.`);

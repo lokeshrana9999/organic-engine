@@ -42,35 +42,48 @@ function angles(on: RestShape, rows: Directions): (share: number) => Jet {
   const x = rows.map((r) => r[0]), y = rows.map((r) => r[1] * DEG), end = x.length - 1, fn = x.length === 1 ? undefined : steady([x[0] - 1, ...x, x[end] + 1], [y[0], ...y, y[end]]);
   return (at) => (!fn || at <= x[0] ? [y[0], 0, 0] : at >= x[end] ? [y[end], 0, 0] : fn(at));
 }
-const flat = (on: RestShape, rows: Directions, least: (degrees: number) => number, what: string): void => {
-  const worst = rows.reduce((a, r) => (Math.abs(least(r[1])) < Math.abs(least(a[1])) ? r : a));
-  if (Math.abs(least(worst[1])) < FLATTEST || rows.some((r) => Math.sign(least(r[1])) !== Math.sign(least(rows[0][1])))) refuse(on, 'bad-direction', `Around '${on.part}' ${what}, and a direction of ${worst[1]} degrees does not allow that.`, { observed: worst[1], unit: 'deg' });
+const flat = (on: RestShape, rows: Directions, least: (degrees: number) => number, what: string, hint: string): void => {
+  const worst = rows.reduce((a, r) => (Math.abs(least(r[1])) < Math.abs(least(a[1])) ? r : a)), turned = rows.find((r) => Math.sign(least(r[1])) !== Math.sign(least(rows[0][1])));
+  if (Math.abs(least(worst[1])) >= FLATTEST && !turned) return;
+  refuse(on, 'bad-direction', `Around '${on.part}' ${what}, and ${turned ? `on the way from ${rows[0][1]} to ${turned[1]} degrees they would` : `a direction of ${worst[1]} degrees does not allow that`}.`, { observed: (turned ?? worst)[1], unit: 'deg', hint });
 };
+/** How many times closer than asked for lines may come where the direction changes. */
+const CLOSER = 5;
+/** Lines or bumps per mm where they are closest, by a look all over the shape. */
+function steepest(on: RestShape, at: (X: number, Y: number) => Jet2, asked: number): number {
+  let most = 0, where = 0;
+  for (let i = 0; i <= 64; i++) for (const y of on.sheet ? [-1, -0.5, 0, 0.5, 1] : [0]) { const [, x1, y1] = at((i / 64) * on.length, y * on.wide), k = Math.hypot(x1, y1); if (k > most) { most = k; where = i / 64; } }
+  if (most > CLOSER * asked) refuse(on, 'bad-direction', `The direction changes so fast on '${on.part}' that its lines come within ${+(1 / most).toPrecision(2)} mm of each other at ${+where.toFixed(2)} of the length, and they are to be ${+(1 / asked).toPrecision(3)} mm apart.`, { observed: 1 / most, limit: 1 / (CLOSER * asked), unit: 'mm', hint: 'Let it change over a longer stretch, or by less.' });
+  return most;
+}
 
 /** Millimetres the way a pattern repeats, by those along and across, with slopes by both. On a sheet it is exact on the middle line. Around a closed shape as many lines go round everywhere, so there the distance between them changes instead. */
-export function along(on: RestShape, rows: Directions, long: number): { round: number; at(X: number, Y: number): Jet2 } {
+export function along(on: RestShape, rows: Directions, long: number): { round: number; steepest: number; at(X: number, Y: number): Jet2 } {
   const angle = angles(on, rows);
   if (on.sheet) {
     const way = summed(on, (x) => { const [t, t1] = angle(x); return [Math.cos(t), -Math.sin(t) * t1]; });
-    return { round: 0, at: (X, Y) => {
+    const at = (X: number, Y: number): Jet2 => {
       const [w, w1, w2] = way(X), [t, d, d2] = angle(X / on.length), [t1, t2] = [d / on.length, d2 / on.length ** 2], [c, s] = [Math.cos(t), Math.sin(t)];
       return [(w + s * Y) / long, (w1 + c * t1 * Y) / long, s / long, (w2 + (c * t2 - s * t1 * t1) * Y) / long, (c * t1) / long, 0];
-    } };
+    };
+    return { round: 0, steepest: steepest(on, at, 1 / long), at };
   }
-  flat(on, rows, (a) => Math.sin(a * DEG), 'as many lines have to go round everywhere, so they cannot turn to run right around it');
+  flat(on, rows, (a) => Math.sin(a * DEG), 'as many lines have to go round everywhere, so they cannot turn to run right around it', 'Keep the direction between 12 and 168 degrees, for bumps between 57 and 123.');
   const mean = rows.reduce((s, r) => s + Math.sin(r[1] * DEG), 0) / rows.length, round = Math.sign(mean) * Math.max(1, Math.round((Math.abs(mean) * on.wide) / long)), y = round / on.wide;
   const way = summed(on, (x) => { const [t, t1] = angle(x), s = Math.sin(t); return [Math.cos(t) / s, -t1 / (s * s)]; });
-  return { round: Math.abs(round), at: (X, Y) => { const [w, w1, w2] = way(X); return [y * (w + Y), y * w1, y, y * w2, 0, 0]; } };
+  const at = (X: number, Y: number): Jet2 => { const [w, w1, w2] = way(X); return [y * (w + Y), y * w1, y, y * w2, 0, 0]; };
+  return { round: Math.abs(round), steepest: steepest(on, at, 1 / long), at };
 }
 
 /** The place in the lattice of noise that is stretched along a direction that changes, and how the lattice closes around a closed shape. */
-export function lattice(on: RestShape, rows: Directions, cell: number, stretch: number): { turn?: [number, number]; at(X: number, Y: number): [Jet2, Jet2] } {
+export function lattice(on: RestShape, rows: Directions, cell: number, stretch: number): { turn?: [number, number]; steepest: number; at(X: number, Y: number): [Jet2, Jet2] } {
   const angle = angles(on, rows);
   if (on.sheet) {
     const p = along(on, rows, cell * stretch), q = along(on, rows.map(([x, a]) => [x, a + 90] as const), cell);
-    return { at: (X, Y) => [p.at(X, Y), q.at(X, Y)] };
+    return { steepest: Math.max(p.steepest, q.steepest), at: (X, Y) => [p.at(X, Y), q.at(X, Y)] };
   }
-  flat(on, rows, (a) => Math.cos(a * DEG), 'the streaks have to meet where it closes, so they cannot turn to run right around it');
+  flat(on, rows, (a) => Math.cos(a * DEG), 'the streaks have to meet where it closes, so they cannot turn to run right around it', 'Keep the direction of noise within 78 degrees of the length.');
   const round = Math.max(1, Math.round(on.wide / cell)), y = round / on.wide, way = summed(on, (x) => { const [t, t1] = angle(x), c = Math.cos(t); return [-Math.tan(t), -t1 / (c * c)]; });
-  return { turn: [0, round], at: (X, Y) => { const [w, w1, w2] = way(X); return [[X / (cell * stretch), 1 / (cell * stretch), 0, 0, 0, 0], [y * (w + Y), y * w1, y, y * w2, 0, 0]]; } };
+  const at = (X: number, Y: number): Jet2 => { const [w, w1, w2] = way(X); return [y * (w + Y), y * w1, y, y * w2, 0, 0]; };
+  return { turn: [0, round], steepest: Math.max(1 / (cell * stretch), steepest(on, at, 1 / cell)), at: (X, Y) => [[X / (cell * stretch), 1 / (cell * stretch), 0, 0, 0, 0], at(X, Y)] };
 }

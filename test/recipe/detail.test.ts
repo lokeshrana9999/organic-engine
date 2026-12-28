@@ -6,7 +6,7 @@ import type { Carrier, DetailLayer, Issue, Mesh } from '../../src/contract/types
 import { applyOps, type Op } from '../../src/engine/edits.ts';
 import { EXAMPLES } from '../../src/mcp/examples.ts';
 import { applyRelief } from '../../src/mesh/index.ts';
-import { buildRecipe, emptyRecipe, needsOf, planRecipe, type Built, type Recipe } from '../../src/recipe/index.ts';
+import { buildRecipe, emptyRecipe, expandParts, needsOf, planRecipe, type Built, type Recipe } from '../../src/recipe/index.ts';
 import { reliefsOf } from '../../src/recipe/effects.ts';
 import { layerOfEffects } from '../../src/recipe/surface.ts';
 
@@ -80,7 +80,6 @@ test('detail is only in its place, not in those it is kept off, and stays below 
   const other = { type: 'solid', base: { position: [0, 40, 0] }, length: 5, sections: [{ at: 0.5, width: 5, height: 5 }] }, given = { parts: { a: tube(relief({ make: 'even' }, { amount: 2, clear: 3 })), b: other }, places };
   const clear = at(recipe({}, { ...given, rules: [{ name: 'r', a: 'q', b: 'b', is: 'may' }, { name: 'n', a: 'far', b: 'b', is: 'never', gap: 1 }] })), long = detail(recipe(tube(relief(noise)))).on.rest!.length, mm = (x: number): number => 0.6 + x / long;
   assert.ok(clear(0, 0.5) < 1e-12 && clear(0, mm(-0.01)) < 1e-12 && clear(0, mm(1.5)) > 0.2 && most(clear, [0], [0.6, mm(2.99)]) <= 0.9 + 1e-9 && Math.abs(clear(0, mm(6.01)) - 2) < 1e-9);
-  assert.equal(refused(recipe(tube(relief(noise, { clear: 3 })), { places })).code, 'nothing-to-clear');
   assert.equal(refused(recipe(tube(relief(noise, { where: { place: 'x' } })), { places })).code, 'unknown-place');
   assert.equal(refused(recipe(tube(relief({ make: 'rings', direction: [[0, 0], [1, 45]] })))).code, 'bad-direction');
 });
@@ -110,4 +109,32 @@ test('the worked example, a pad with wrinkles clamped between two plates, is val
   assert.ok(needs.includes('uneven-detail') && needs.includes('relief-on-soft'), String(needs));
   const b = built(r); passes(b, 'pad ');
   assert.ok(b.subject.mesh.relief.some((h) => Math.abs(h) > 0.2));
+});
+
+test('places hold on copies, on rings, round the ends, for a displace and in a preset written out', () => {
+  const heights = (b: Built, inside: (part: string, along: number, around: number) => boolean, part: (n: string) => boolean): number => {
+    const { mesh } = b.subject; let most = 0;
+    for (let i = 0; i < mesh.pointId.length; i++) { const { name, charts } = mesh.parts[mesh.vertexPart[i]]; if (charts[mesh.vertexChart[i]]?.id === 'side' && part(name) && inside(name, mesh.uv[2 * i + 1], 360 * mesh.uv[2 * i])) most = Math.max(most, Math.abs(mesh.relief[i])); }
+    return most;
+  };
+  // Copies of a part, and one of them alone.
+  const row = built(recipe({}, { parts: { stem: { type: 'tube', base: { position: [0, 0, 0] }, length: 120, radius: 8 }, a: { type: 'tube', on: { part: 'stem', at: 0.2 }, angle: 90, length: 40, radius: 4, repeat: { make: 'along', count: 3, between: [0.2, 0.8] }, effects: relief({ make: 'even' }, { where: { except: ['q', 'one'] } }) } }, places: { q: { part: 'a', along: [0.5, 0.7] }, one: { part: 'a/1', along: [0.2, 1] } } }, 12000)), copy = (n: string): boolean => n.startsWith('a/');
+  assert.ok(heights(row, (_, v) => v > 0.58 && v < 0.66, copy) < 1e-9 && heights(row, (n, v) => n !== 'a/1' && v > 0.85 && v < 0.95, copy) > 0.5 && heights(row, (n, v) => n === 'a/1' && v > 0.85 && v < 0.95, copy) < 1e-9);
+  // A stretch of the way round, up to both ends, where all ways round meet.
+  passes(built(recipe(tube(relief({ make: 'rings', spacing: 6 }, { where: { except: ['q'] } })), { places: { q: { part: 'a', around: [-45, 45] } } })), 'ends ');
+  // Over the place where a ring closes.
+  const ring = { type: 'tube', closed: true, points: Array.from({ length: 8 }, (_, i) => [30 * Math.cos((i * Math.PI) / 4), 30 * Math.sin((i * Math.PI) / 4), 0].map((x) => +x.toFixed(6))), radius: 6 };
+  for (const where of [{ except: ['q'] }, { place: 'q' }]) passes(built(recipe({ ...ring, effects: relief({ make: 'waves', count: 20, uneven: 0.8 }, { where }) }, { places: { q: { part: 'a', along: [0, 0.2] } } }, 8000)), `ring ${JSON.stringify(where)} `);
+  // A displace takes both faces along, so it keeps off a place on either.
+  const { ok } = planRecipe(recipe(sheet({ d: { do: 'displace', amount: 3, where: { except: ['q'] } } }), { places: { q: { part: 'a', face: 'back', along: [0.3, 0.6] } } })), flat = ok!.carriers.get('a')!, z = (v: number): number[] => flat.evaluate('back', 0.5, v).point as unknown as number[], bare = planRecipe(recipe(sheet({}))).ok!.carriers.get('a')!;
+  assert.ok(Math.hypot(...z(0.45).map((x, i) => x - bare.evaluate('back', 0.5, 0.45).point[i])) < 1e-9 && Math.hypot(...z(0.85).map((x, i) => x - bare.evaluate('back', 0.5, 0.85).point[i])) > 2.9);
+  // Two effects together stay below the gap.
+  const parts = { a: tube({ x: { do: 'relief', amount: 3, clear: 5 }, y: { do: 'relief', amount: 3, clear: 5 } }), b: { type: 'solid', base: { position: [0, 60, 0] }, length: 5, sections: [{ at: 0.5, width: 5, height: 5 }] } }, two = detail(recipe({}, { parts, places: { q: { part: 'a', along: [0.4, 0.6] }, far: { part: 'a', along: [0.9, 1] } }, rules: [{ name: 'r', a: 'q', b: 'b', is: 'may' }, { name: 'n', a: 'far', b: 'b', is: 'never', gap: 1 }] }));
+  let most = 0; for (let v = 0; v < 1; v += 0.002) { const x = two.on.rest!.at('side', 0, v).along[0]; if (x > 0.6 && x < 0.6 + 4.9 / two.on.rest!.length) most = Math.max(most, two.layer.height('side', 0, v).h); }
+  assert.ok(most > 0.8 && most <= 0.9 + 1e-9, String(most));
+  // Written out as a general part, it still says what it keeps clear of.
+  const stem = expandParts(recipe({ type: 'stem', effects: relief({ make: 'even' }, { clear: 3, where: { except: ['q'] } }) }, { places: { q: { part: 'a', along: [0.4, 0.6] } } }), ['a']).ok!.a as unknown as { effects: Record<string, { clear?: number; where?: { except?: string[] } }> };
+  assert.ok(stem.effects.d.clear === 3 && stem.effects.d.where?.except?.[0] === 'q', JSON.stringify(stem.effects));
+  assert.equal(refused(recipe(sheet(relief({ make: 'waves', spacing: 6, direction: [[0.45, 0], [0.55, 90]] })))).code, 'bad-profile');
+  assert.equal(refused(recipe(sheet(relief({ make: 'waves', spacing: 6, direction: [[0, 0], [0.45, 0], [0.55, 90], [1, 90]] })))).code, 'bad-direction');
 });

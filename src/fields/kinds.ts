@@ -55,12 +55,14 @@ function pace(on: RestShape, { count, spacing, direction = 0, least = 0 }: WaveS
   return [x, y];
 }
 
+/** After how many lines the same one comes again on a shape that closes: around, along or both. */
+const shared = (a: number, b: number): number => (b ? shared(b, a % b) : Math.abs(a));
 /** The number of a line at each place, in turns of the wave, where the direction changes or the lines are uneven, and how much closer than even two may come. */
 function counted(on: RestShape, { direction = 0, uneven = 0, seed = 0, name = 'lines', ...spec }: WaveSpec, start: number): { spacing: number; at(spot: Spot): [Jet2, Jet2, Jet2] } {
   const own = typeof direction === 'number' ? pace(on, { ...spec, direction }) : undefined, long = own ? 1 / Math.hypot(...own) : spec.spacing ?? reach(on, (direction as Directions)[0][1]) / (spec.count ?? NaN);
   if (!(long > 0)) refuse(on, 'bad-wave', 'A wave needs either a count or a spacing in mm, above 0.');
-  const way = own ? { round: on.sheet ? 0 : Math.abs(Math.round(own[1] * on.wide)), at: (X: number, Y: number): Jet2 => [own[0] * X + own[1] * Y, own[0], own[1], 0, 0, 0] } : run(on, direction as Directions, long);
-  return { spacing: long / (uneven ? 1 + uneven : 1), at: (spot) => {
+  const way = own ? { round: shared(on.sheet ? 0 : Math.round(own[1] * on.wide), on.round ? Math.round(own[0] * on.length) : 0), at: (X: number, Y: number): Jet2 => [own[0] * X + own[1] * Y, own[0], own[1], 0, 0, 0] } : run(on, direction as Directions, long);
+  return { spacing: ('steepest' in way ? 1 / way.steepest : long) / (uneven ? 1 + uneven : 1), at: (spot) => {
     const [X, Y] = inMm(on, spot), [a, ...slopes] = way.at(X[0], Y[0]), all = [a + start, ...slopes] as unknown as Jet2;
     return [uneven ? moved(all, unevenly(all[0], uneven, seed, name, way.round)) : all, X, Y];
   } };
@@ -111,7 +113,7 @@ function oneNoise(on: RestShape, { seed, name = 'noise', spacing, stretch = 1, d
   if (!(spacing > 0 && stretch > 0)) refuse(on, 'bad-noise', 'Noise needs a spacing and a stretch above 0.');
   if (typeof direction !== 'number') {
     const net = lattice(on, direction, spacing / 2, stretch), start = seedOf(name, seed);
-    return { bound: 1, feature: spacing * Math.min(1, stretch), smooth: true, at: (spot) => { const [X, Y] = inMm(on, spot), [p, q] = net.at(X[0], Y[0]); return through2(through2(gradientNoise(p[0], q[0], start, net.turn), p, q), X, Y); } };
+    return { bound: 1, feature: 2 / net.steepest, smooth: true, at: (spot) => { const [X, Y] = inMm(on, spot), [p, q] = net.at(X[0], Y[0]); return through2(through2(gradientNoise(p[0], q[0], start, net.turn), p, q), X, Y); } };
   }
   // One bump and one hollow take two cells of the lattice.
   const cell = spacing / 2, [c, s] = heading(direction), ax = c / (cell * stretch), bx = -s / cell;

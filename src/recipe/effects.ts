@@ -244,9 +244,9 @@ export const writtenChanges = (displaces: readonly Displace[], moves: readonly M
   ...displaces.map(({ mode: _, amount, ...e }): [string, unknown] => { const [name, own] = asWritten(e); return [name, { do: 'displace', ...(e.longer === undefined ? { amount } : {}), ...own }]; }),
   ...moves.map(({ name, along, soft, ...e }): [string, unknown] => [name, { do: 'move', ...e, where: { along, soft } }]),
 ]);
-function asWritten({ name, zones: _, where: { soft, ...where }, ...e }: Omit<Relief, 'mode' | 'amount'>): [string, Record<string, unknown>] {
-  const two = Array.isArray(soft) ? { soft: soft[0], softEnd: soft[1] } : soft === undefined ? {} : { soft }, limits = { ...where, ...(where.along ? two : {}) };
-  return [name, { ...e, ...(Object.keys(limits).length ? { where: limits } : {}) }];
+function asWritten({ name, zones, where: { soft, ...where }, ...e }: Omit<Relief, 'mode' | 'amount'>): [string, Record<string, unknown>] {
+  const two = Array.isArray(soft) ? { soft: soft[0], softEnd: soft[1] } : soft === undefined ? {} : { soft }, { place, except, clear } = zones?.written ?? {}, limits = { ...where, ...(where.along ? two : {}), ...defined({ place, except }) };
+  return [name, { ...e, ...defined({ clear }), ...(Object.keys(limits).length ? { where: limits } : {}) }];
 }
 
 /** How much higher than one line a place gets where a few of them cross. */

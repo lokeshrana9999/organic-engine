@@ -173,5 +173,6 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P133 | Surface detail | Uneven lines and directions that change are worked out in TypeScript. On a displace, where the shape itself needs them, that takes several times as long | Give them a twin in `native/src/field.rs` |
 | P134 | Surface detail | On patches detail still stops before the edges of its patch, so one pattern doesn't run on from patch to patch | Carry addresses over smooth edges, as strokes do |
 | P135 | Surface detail | `clear` goes by the places that the rules name. On a soft part that is what the recipe says and not how far it is pressed against the other | Work the pressed area out and keep clear of it by itself |
+| P136 | Surface detail | `clear` says nothing when no rule names a place on the part, or when nothing of an effect is left. It doesn't hold a displace with `longer` below a gap, as its height is only known later | A note for each, and the height worked out first |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

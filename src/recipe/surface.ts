@@ -2,9 +2,9 @@
 import type { Carrier, DetailLayer, RestShape, Vec3 } from '../contract/types.ts';
 import { IssueError, SOFT, type Change, type Move, type Push } from '../carriers/index.ts';
 import { CompiledField, compiledUnder } from '../compiled/index.ts';
-import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, skin, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
+import { arc, band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, skin, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
 import { makeNetwork, wholeNetworks, type Network } from '../networks/index.ts';
-import { inPlaces, zoneOf } from './zones.ts';
+import { goesRound, inPlaces, zoneOf } from './zones.ts';
 import { COUNT, REPEATS, type Displace, type MoveEnd, type Pattern, type Relief } from './effects.ts';
 
 /** How much of a part's length its parent hides, as a share of the whole length. Everything written along it counts from there. */
@@ -46,7 +46,7 @@ function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, 
 }
 
 /** Where an effect holds, with a fade at every limit that is not the part's own end. */
-export function placeOf(on: RestShape, { field, where, profile: rows, zones, amount }: Relief, /** Whether it grows all the way from where `fromEdge` begins to the edge. */ grows = false): Field {
+export function placeOf(on: RestShape, { field, where, profile: rows, zones }: Relief, /** Whether it grows all the way from where `fromEdge` begins to the edge. */ grows = false): Field {
   const { along: [from, to] = [0, 1], soft, side: half, across, around, face: which, fromEdge, softAcross } = where, out: Field[] = [];
   if (from > 0 || to < 1) {
     const [near, far] = Array.isArray(soft) ? soft as readonly [number, number] : [soft as number | undefined, soft as number | undefined], room = (to - from) / (+(from > 0) + +(to < 1));
@@ -62,12 +62,13 @@ export function placeOf(on: RestShape, { field, where, profile: rows, zones, amo
   else if (which || on.sharp) out.push(face(on, which ?? 'both', fits(1)));
   if (fromEdge !== undefined) out.push(nearEdge(on, fromEdge, softAcross ?? (grows ? fromEdge : Math.min(SOFT, fromEdge))));
   // Where every way around meets in one point there is no saying what lies around it.
-  if (!on.sheet && (around || !level(field))) out.push(offEnds(on, Math.min(on.wide / (2 * Math.PI), on.length / 4)));
+  if (!on.sheet && (around || !level(field) || (zones && goesRound(zones)))) out.push(offEnds(on, Math.min(on.wide / (2 * Math.PI), on.length / 4)));
   if (rows) out.push(profile(on, 'along', rows));
   if (zones) {
     const { only } = zones, own = Array.isArray(soft) ? Math.min(...soft) : soft as number | undefined;
-    if (only) out.push(placeOf(on, { name: '', amount, mode: 'add', field: { make: 'even' }, where: { ...(only.along ? { along: only.along, ...(own === undefined ? {} : { soft: own }) } : {}), ...(only.across ? { across: only.across } : {}), ...(only.around ? { around: only.around } : {}), ...(only.face ? { face: only.face } : {}), ...(softAcross === undefined ? {} : { softAcross }) } }));
-    out.push(zoneOf(on, zones, amount, { along: own, across: softAcross }));
+    if (only?.along && on.round) out.push(arc(on, only.along, own ?? Math.min(SOFT, (only.along[1] - only.along[0]) / 2)));
+    if (only) out.push(placeOf(on, { name: '', amount: 1, mode: 'add', field: { make: 'even' }, where: { ...(only.along && !on.round ? { along: only.along, ...(own === undefined ? {} : { soft: own }) } : {}), ...(only.across ? { across: only.across } : {}), ...(only.around ? { around: only.around } : {}), ...(only.face ? { face: only.face } : {}), ...(softAcross === undefined ? {} : { softAcross }) } }));
+    out.push(zoneOf(on, zones, { along: own, across: softAcross }));
   }
   return out.length ? product(...out) : everywhere;
 }
