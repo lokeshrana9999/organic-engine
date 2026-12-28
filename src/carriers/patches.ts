@@ -1,0 +1,678 @@
+// One surface made of several patches with three or four sides. Two patches meet because both name the same curve, never because
+// their points happen to lie together.
+//
+//   curve    a cubic spline through its places. Where a smooth curve ends, the ways out of that point are laid into one plane.
+//   side     along a side a patch knows the curve and the way it leaves it. On a smooth curve both patches leave within one plane,
+//            which stands square to the mean of the two normals they would have had by themselves.
+//   patch    four sides: a Coons patch with cubic blending. Three sides: Gregory's blend of three corners. In both, the two ways a
+//            corner may twist are mixed by how close each side is, so sides that disagree there are still met exactly.
+//   shell    with a thickness each patch has a front and a back, half of it to each side. Along a crease both faces run to the
+//            places where the two walls meet, and that shift fades towards the far side of the patch. A round bead closes each outline.
+//
+// Points and slopes are exact. Curvature is too, but for shells with creases and patches that are displaced, where it comes from differences.
+import type { Carrier, Chart, Issue, Jet2, Mesh, RestShape, SharedEdge, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
+import type { Field, Spot } from '../fields/index.ts';
+import { PartBuilder } from '../mesh/builder.ts';
+import { principal } from '../math/curvature.ts';
+import { hermite, naturalSlopes, type Fn, type Jet } from '../math/interpolate.ts';
+import { inverse, plus, root, scaled, still, through, times } from '../math/jet.ts';
+import { TurningSpine, type Frame } from '../math/spine.ts';
+import { DEG, add, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
+import { turningOf, type Effect, type Turn } from './effects.ts';
+import { IssueError, type Made } from './input.ts';
+
+export interface CurveSpec { from: string; to: string; through?: readonly Vec3[]; /** The way it runs at its start and at its end. Left out, the shape decides. */ start?: Vec3; end?: Vec3; join?: 'smooth' | 'crease' }
+export interface PatchSpec { /** Names of curves in order round it, with '-' in front of one that is run through backwards. */ sides: readonly string[]; /** Divisions of each of its sides. */ rows?: number }
+export interface PatchesSpec {
+  part: string;
+  points: Readonly<Record<string, Vec3>>;
+  curves: Readonly<Record<string, CurveSpec>>;
+  patches: Readonly<Record<string, PatchSpec>>;
+  /** Makes a shell of an open surface. */
+  thickness?: number;
+  /** The line that the effects turn the whole about, and what its front faces. */
+  axis?: { from: Vec3; to: Vec3; facing?: Vec3 };
+  effects?: readonly Effect[];
+  /** By patch: how far its surface is moved along its normal, mm. It has to be 0 and level at the edges. */
+  pushes?: Readonly<Record<string, (rest: RestOfPatch) => Field>>;
+}
+/** Its faces go by 'front' and 'back' there; a full solid has the front alone. */
+export type RestOfPatch = RestShape;
+
+// ---------------------------------------------------------------- vectors with derivatives
+
+type JV = readonly [Jet2, Jet2, Jet2];
+const each = (f: (d: 0 | 1 | 2) => Jet2): JV => [f(0), f(1), f(2)];
+const plusV = (a: JV, b: JV): JV => each((d) => plus(a[d], b[d]));
+const minusV = (a: JV, b: JV): JV => each((d) => plus(a[d], scaled(b[d], -1)));
+const timesV = (a: JV, k: Jet2): JV => each((d) => times(a[d], k));
+const scaledV = (a: JV, k: number): JV => each((d) => scaled(a[d], k));
+const stillV = (a: Vec3): JV => each((d) => still(a[d]));
+const dotV = (a: JV, b: JV): Jet2 => plus(plus(times(a[0], b[0]), times(a[1], b[1])), times(a[2], b[2]));
+const crossV = (a: JV, b: JV): JV => each((d) => { const e = ((d + 1) % 3) as 0, f = ((d + 2) % 3) as 0; return plus(times(a[e], b[f]), scaled(times(a[f], b[e]), -1)); });
+const powered = (x: Jet2, f: (x: number) => Jet): Jet2 => through(f(x[0]), x);
+const unitV = (a: JV): JV => timesV(a, powered(powered(dotV(a, a), root), inverse));
+/** One of the six numbers of each coordinate: 0 the value, 1 the slope by u, 2 by v and so on. */
+const read = (a: JV, i: number): Vec3 => [a[0][i], a[1][i], a[2][i]];
+/** A place on a line, given with its derivatives there, as a function of the surface's coordinates. */
+const along = (f: readonly Vec3[], x: Jet2): JV => each((d) => through([f[0][d], f[1][d], f[2][d]], x));
+/** A function of one coordinate alone, worked out once for each place: a mesh asks for the same rows again and again. */
+function kept<T extends Record<string, JV>>(f: (t: Jet2) => T): (t: Jet2) => T {
+  const known = new Map<number, Record<string, readonly Vec3[]>>();
+  return (t) => {
+    let got = known.get(t[0]);
+    if (!got) {
+      if (known.size >= KEPT) known.clear();
+      got = Object.fromEntries(Object.entries(f([t[0], 1, 0, 0, 0, 0])).map(([k, a]) => [k, [read(a, 0), read(a, 1), read(a, 3)]]));
+      known.set(t[0], got);
+    }
+    return Object.fromEntries(Object.entries(got).map(([k, a]) => [k, along(a, t)])) as T;
+  };
+}
+/** Most places kept for each side of a patch. */
+const KEPT = 4096;
+const one = still(1), less = (x: Jet2): Jet2 => plus(one, scaled(x, -1));
+/** Cubic blends: 1 to 0 with level ends, and 0 to 0 with slope 1 at the start. */
+const near = (x: Jet2): Jet2 => powered(x, (t) => [(1 - t) * (1 - t) * (1 + 2 * t), -6 * t * (1 - t), 12 * t - 6]);
+const lift = (x: Jet2): Jet2 => powered(x, (t) => [t * (1 - t) * (1 - t), (1 - t) * (1 - 3 * t), 6 * t - 4]);
+/** The slopes of a surface as vectors of their own. What lies beyond the second derivative is left out as 0. */
+const slopes = (s: JV): [JV, JV] => [each((d) => [s[d][1], s[d][3], s[d][4], 0, 0, 0]), each((d) => [s[d][2], s[d][4], s[d][5], 0, 0, 0])];
+
+// ---------------------------------------------------------------- the net of curves
+
+interface Curve { name: string; from: string; to: string; smooth: boolean; ends: [Vec3 | undefined, Vec3 | undefined]; points: Vec3[]; at: number[]; long: number; fn: Fn[]; uses: { patch: number; side: number; back: boolean }[] }
+interface Side { curve: Curve; back: boolean }
+interface Patch { name: string; sides: Side[]; corners: string[]; rows?: number; /** 1 where its normal by the order of its sides points out, -1 where in. */ sign: 1 | -1 }
+interface Edge { patch: number; side: number }
+
+/** Least sine of the angle between two sides at a corner, and least cosine between the normals on both sides of a crease in a shell. */
+const LEAST_CORNER = 0.08, SHARPEST = -0.8;
+/** Sides whose ways at a corner differ less than this, as a sine, run straight on there. */
+const STRAIGHT_ON = 1e-6;
+/** How far inside a chart differences are taken, and their step. */
+const STEP = 1e-4;
+/** Most the surface may turn over one mesh edge, degrees, and the least rows across the bead of a rim. */
+const TURN = 18, BEAD = 6;
+
+const spline = (c: Curve, start?: Vec3, end?: Vec3): Fn[] => [0, 1, 2].map((d) => {
+  const y = c.points.map((p) => p[d]);
+  return hermite(c.at, y, clamped(c.at, y, start?.[d], end?.[d]));
+});
+/** Slopes of a cubic spline whose second derivative doesn't jump, with the slope given at none, one or both ends. */
+function clamped(x: readonly number[], y: readonly number[], start?: number, end?: number): number[] {
+  if (start === undefined && end === undefined) return naturalSlopes(x, y);
+  const n = x.length, d = (k: number): number => (y[k + 1] - y[k]) / (x[k + 1] - x[k]), c: number[] = [], r: number[] = [];
+  c.push(start === undefined ? 0.5 : 0); r.push(start ?? 1.5 * d(0));
+  for (let k = 1; k < n; k++) {
+    const last = k === n - 1;
+    if (last && end !== undefined) { c.push(0); r.push(end); continue; }
+    const a = last ? 1 : 1 / (x[k] - x[k - 1]), b = last ? 0 : 1 / (x[k + 1] - x[k]), rhs = 3 * a * d(k - 1) + (last ? 0 : 3 * b * d(k)), pivot = 2 * (a + b) - a * c[k - 1];
+    c.push(b / pivot); r.push((rhs - a * r[k - 1]) / pivot);
+  }
+  for (let k = n - 2; k >= 0; k--) r[k] -= c[k] * r[k + 1];
+  return r;
+}
+const pointOf = (c: Curve, t: number): Vec3 => c.fn.map((f) => f(t)[0]) as unknown as Vec3;
+const wayOf = (c: Curve, t: number): Vec3 => c.fn.map((f) => f(t)[1]) as unknown as Vec3;
+
+/** A list of names in a message. */
+const listed = (names: readonly string[]): string => names.map((n) => `'${n}'`).join(', ');
+
+interface Net { points: Map<string, Vec3>; curves: Curve[]; patches: Patch[]; loops: Edge[][] }
+
+/** Names, order, and which patch lies on which side of each curve. Everything here is found from the names alone. */
+function netOf(spec: PatchesSpec, refuse: (code: string, message: string, more?: Partial<Issue>) => void, failed: () => boolean): Net | undefined {
+  const { part } = spec, points = new Map(Object.entries(spec.points)), curves = new Map<string, Curve>();
+  for (const [name, c] of Object.entries(spec.curves)) {
+    const ends = [c.from, c.to].map((p) => points.get(p));
+    for (const [i, p] of [c.from, c.to].entries()) if (!ends[i]) refuse('unknown-point', `Curve '${name}' of '${part}' ${i ? 'ends' : 'starts'} at '${p}', which is none of its points.`, { hint: `Its points: ${[...points.keys()].slice(0, 30).join(', ')}.` });
+    if (c.from === c.to) { refuse('closed-curve', `Curve '${name}' of '${part}' starts and ends at '${c.from}'. A curve runs from one point to another.`, { hint: 'Cut it in two with another point.' }); continue; }
+    if (!ends[0] || !ends[1]) continue;
+    const through = [ends[0], ...(c.through ?? []), ends[1]], at = [0];
+    for (let i = 1; i < through.length; i++) at.push(at[i - 1] + dist(through[i - 1], through[i]));
+    const long = at.at(-1)!;
+    if (at.some((x, i) => i > 0 && !(x - at[i - 1] > 1e-6))) { refuse('points-coincide', `Curve '${name}' of '${part}' passes through one place twice in a row.`, { at: through[at.findIndex((x, i) => i > 0 && !(x - at[i - 1] > 1e-6))] }); continue; }
+    const given = (v?: Vec3): Vec3 | undefined => (v && len(v) > 0 ? unit(v) : undefined);
+    curves.set(name, { name, from: c.from, to: c.to, smooth: (c.join ?? 'smooth') === 'smooth', ends: [given(c.start), given(c.end)], points: through, at: at.map((x) => x / long), long, fn: [], uses: [] });
+  }
+  if (failed()) return undefined;
+  const patches: Patch[] = [];
+  for (const [name, p] of Object.entries(spec.patches)) {
+    if (p.sides.length < 3 || p.sides.length > 4) { refuse('bad-patch', `Patch '${name}' of '${part}' has ${p.sides.length} sides, and takes three or four.`, { observed: p.sides.length, limit: 4, unit: 'count' }); continue; }
+    const sides = p.sides.map((s): Side | undefined => { const back = s.startsWith('-'), curve = curves.get(back ? s.slice(1) : s); if (!curve) refuse('unknown-curve', `Patch '${name}' of '${part}' names '${s}', which is none of its curves.`, { hint: `Its curves: ${[...curves.keys()].slice(0, 30).join(', ')}.` }); return curve && { curve, back }; });
+    if (sides.some((s) => !s)) continue;
+    const start = ({ curve, back }: Side): string => (back ? curve.to : curve.from), end = ({ curve, back }: Side): string => (back ? curve.from : curve.to), all = sides as Side[];
+    const gap = all.findIndex((s, i) => end(s) !== start(all[(i + 1) % all.length]));
+    if (gap >= 0) { const a = p.sides[gap], b = p.sides[(gap + 1) % all.length]; refuse('sides-apart', `Patch '${name}' of '${part}': '${a}' ends at '${end(all[gap])}' and the next side '${b}' starts at '${start(all[(gap + 1) % all.length])}'.`, { hint: `List the curves in order round the patch, each from where the last one ended. '-name' runs through one backwards.` }); continue; }
+    if (new Set(all.map((s) => s.curve)).size < all.length) { refuse('closed-patch', `Patch '${name}' of '${part}' has one curve on two of its sides.`, { hint: 'Cut it into two patches.' }); continue; }
+    all.forEach((s, side) => s.curve.uses.push({ patch: patches.length, side, back: s.back }));
+    patches.push({ name, sides: all, corners: all.map(start), rows: p.rows, sign: 1 });
+  }
+  if (failed()) return undefined;
+  if (!patches.length) { refuse('no-patches', `'${part}' has no patches.`); return undefined; }
+  const list = [...curves.values()].filter((c) => c.uses.length), often = list.filter((c) => c.uses.length > 2), open = list.filter((c) => c.uses.length === 1), idle = [...curves.values()].filter((c) => !c.uses.length);
+  if (idle.length) refuse('unused-curve', `'${part}' has curves that belong to no patch: ${listed(idle.map((c) => c.name))}.`, { hint: 'Leave them out, or name them in a patch.' });
+  for (const c of often) refuse('branching', `Curve '${c.name}' of '${part}' is a side of ${c.uses.length} patches: ${listed(c.uses.map((u) => patches[u.patch].name))}. At most two can meet along a curve.`, { observed: c.uses.length, limit: 2, unit: 'count' });
+  if (!spec.thickness && open.length) refuse('open-surface', `'${part}' has no thickness, so its patches have to close all round, and ${listed(open.map((c) => c.name))} ${open.length > 1 ? 'are sides' : 'is a side'} of one patch only.`, { hint: 'Give it `thickness`, or add the patches that are missing.' });
+  if (spec.thickness && !open.length) refuse('closed-shell', `'${part}' closes all round, so with a thickness its inside would be cut off from the outside.`, { hint: 'Leave out `thickness` for a full solid, or leave out a patch.' });
+  if (failed()) return undefined;
+  // Neighbours run through their curve in opposite ways, or one of them counts the other way round.
+  const known = new Set([0]), queue = [0];
+  for (const p of queue) for (const { curve } of patches[p].sides) {
+    const [mine, other] = curve.uses[0].patch === p ? curve.uses : [curve.uses[1], curve.uses[0]];
+    if (!other) continue;
+    const sign = (patches[p].sign * (mine.back === other.back ? -1 : 1)) as 1 | -1;
+    if (!known.has(other.patch)) { known.add(other.patch); patches[other.patch].sign = sign; queue.push(other.patch); }
+    else if (patches[other.patch].sign !== sign) { refuse('one-sided', `The patches of '${part}' join up with a half turn at '${curve.name}', so the surface has no front and back.`); return undefined; }
+  }
+  if (known.size < patches.length) { refuse('two-pieces', `The patches of '${part}' don't hang together: ${listed(patches.filter((_, i) => !known.has(i)).map((p) => p.name))} ${patches.length - known.size > 1 ? 'share' : 'shares'} no curve with the others.`, { hint: 'Make a part of its own for each piece.' }); return undefined; }
+  // Outlines, each run through with the surface on its left as seen from the front.
+  const starts = new Map<string, Edge[]>(), loops: Edge[][] = [];
+  const from = ({ patch, side }: Edge): string => { const p = patches[patch], n = p.corners.length; return p.corners[(side + (p.sign > 0 ? 0 : 1)) % n]; }, to = ({ patch, side }: Edge): string => { const p = patches[patch], n = p.corners.length; return p.corners[(side + (p.sign > 0 ? 1 : 0)) % n]; };
+  for (const c of open) { const e = c.uses[0], at = from(e); starts.set(at, [...(starts.get(at) ?? []), e]); }
+  for (const [at, list] of starts) if (list.length > 1) refuse('pinched', `Two outlines of '${part}' meet in the point '${at}' alone.`, { at: points.get(at) });
+  if (failed()) return undefined;
+  for (const c of open) {
+    if (loops.some((l) => l.some((e) => e.patch === c.uses[0].patch && e.side === c.uses[0].side))) continue;
+    const loop: Edge[] = [], first = c.uses[0];
+    for (let e: Edge = first; ;) { loop.push({ patch: e.patch, side: e.side }); e = starts.get(to(e))![0]; if (e === first) break; }
+    loops.push(loop);
+  }
+  return { points, curves: list, patches, loops };
+}
+
+/** The way out of a point along a side. */
+const outAt = (s: Side, start: boolean): Vec3 => { const first = s.back !== start, w = unit(wayOf(s.curve, first ? 0 : 1)); return first ? w : mul(w, -1); };
+
+/** Gives every curve its shape. Around a point, what is smooth has to lie in one plane: the ways of creases, outlines and curves that were told their way say which. */
+function shapeCurves({ part }: PatchesSpec, { points, curves, patches }: Net, refuse: (code: string, message: string, more?: Partial<Issue>) => void): void {
+  for (const c of curves) c.fn = spline(c, c.ends[0] && mul(c.ends[0], c.long), c.ends[1] && mul(c.ends[1], c.long));
+  const wanted = new Map<Curve, [Vec3?, Vec3?]>();
+  for (const [name, at] of points) {
+    const corners = patches.flatMap((p, patch) => p.corners.flatMap((q, k) => (q === name ? [{ patch, k }] : []))), sectors: (typeof corners)[] = corners.map((c) => [c]);
+    const sidesAt = ({ patch, k }: { patch: number; k: number }): [Side, Side] => { const { sides } = patches[patch]; return [sides[k], sides[(k + sides.length - 1) % sides.length]]; };
+    for (const c of curves) if (c.smooth && c.uses.length === 2 && (c.from === name || c.to === name)) {
+      const mine = sectors.filter((s) => s.some((x) => sidesAt(x).some((q) => q.curve === c)));
+      if (mine.length === 2) { mine[0].push(...mine[1]); sectors.splice(sectors.indexOf(mine[1]), 1); }
+    }
+    for (const sector of sectors) {
+      const ways = new Map<Curve, Vec3>();
+      let mean: Vec3 = [0, 0, 0];
+      for (const x of sector) {
+        const [leave, arrive] = sidesAt(x), a = outAt(leave, true), b = outAt(arrive, false), n = cross(a, b), { sign, name: patch } = patches[x.patch];
+        if (!(len(n) > LEAST_CORNER)) refuse('corner-too-flat', `The sides '${arrive.curve.name}' and '${leave.curve.name}' of patch '${patch}' of '${part}' run ${dot(a, b) > 0 ? 'the same way' : 'straight on'} at '${name}', so the patch has no corner there.`, { at, observed: Math.asin(Math.min(1, len(n))) / DEG, limit: Math.asin(LEAST_CORNER) / DEG, unit: 'deg', hint: 'Give one of them another way with `start` or `end`, or a place in `through`.' });
+        else mean = mad(mean, n, sign / len(n));
+        ways.set(leave.curve, a); ways.set(arrive.curve, b);
+      }
+      if (sector.length === 1 || !(len(mean) > 0)) continue;
+      const told = (c: Curve): boolean => !!c.ends[c.from === name ? 0 : 1], plane = (fixed: readonly [Curve, Vec3][]): { n: Vec3 } | { why: string; more: Partial<Issue> } => {
+        if (!fixed.length) return { n: unit(mean) };
+        const [first, way] = fixed[0], second = fixed.slice(1).map((f) => ({ f, n: cross(way, f[1]) })).sort((x, y) => len(y.n) - len(x.n))[0];
+        if (second && len(second.n) > STRAIGHT_ON) {
+          const n = mul(unit(second.n), dot(second.n, mean) < 0 ? -1 : 1), off = fixed.find(([, w]) => Math.abs(dot(w, n)) > 1e-6);
+          if (off || dot(n, unit(mean)) < 0.3) return { why: `'${part}' is to be smooth at '${name}' between ${listed([first.name, second.f[0].name])}, and these ${off ? `and '${off[0].name}' ` : ''}don't run in one plane with the patches between them.`, more: { at, hint: 'Give the curves another way there with `start` or `end`, or let one of those between them be a crease.' } };
+          return { n };
+        }
+        const n = reject(unit(mean), way);
+        return len(n) > 0.05 ? { n: unit(n) } : { why: `'${part}' is to be smooth at '${name}', and '${first.name}' runs square to its patches there.`, more: { at } };
+      };
+      // An outline that nobody told its way gives way as well, but only where the surface could not be smooth otherwise.
+      const strict = (c: Curve): boolean => c.smooth && c.uses.length === 2 && !told(c), soft = (c: Curve): boolean => strict(c) || (c.uses.length === 1 && c.smooth && !told(c)), held = (free: (c: Curve) => boolean) => [...ways].filter(([c]) => !free(c));
+      let free = strict, fixed = held(free), found = plane(fixed);
+      if ('why' in found && held(soft).length < fixed.length) { free = soft; fixed = held(free); found = plane(fixed); }
+      if ('why' in found) { refuse('no-common-plane', found.why, found.more); continue; }
+      const { n } = found;
+      if (!fixed.length && !spread(ways, n)) { refuse('corner-too-flat', `Only two curves meet at '${name}' of '${part}', and both are smooth, so the patches between them have no corner there.`, { at, hint: "Make one of them a crease, or lead another curve there." }); continue; }
+      for (const [c, w] of ways) if (free(c)) {
+        const flat = reject(w, n);
+        if (!(len(flat) > 0.05)) { refuse('no-common-plane', `Curve '${c.name}' of '${part}' sets off from '${name}' square to the smooth surface around it.`, { at, hint: "Set its join to 'crease', or give it another way with `start` or `end`." }); continue; }
+        const own = wanted.get(c) ?? [], first = c.from === name;
+        own[first ? 0 : 1] = mul(unit(flat), first ? 1 : -1);
+        ways.set(c, unit(flat));
+        wanted.set(c, own);
+      }
+      for (const x of sector) {
+        const [leave, arrive] = sidesAt(x).map((q) => q.curve), { sign, name: patch } = patches[x.patch];
+        if (!(sign * dot(cross(ways.get(leave)!, ways.get(arrive)!), n) > LEAST_CORNER)) refuse('corner-too-flat', `Patch '${patch}' of '${part}' has no corner left at '${name}', where the surface is to be smooth: '${arrive.name}' runs straight on into '${leave.name}' there.`, { at, hint: "Make one of the two a crease, lead them there at a sharper angle, or give them another way with `start` or `end`." });
+      }
+    }
+  }
+  for (const [c, [start, end]] of wanted) {
+    // As long as for an arc that turns this far from its chord.
+    const reach = (w: Vec3, a: Vec3, b: Vec3): Vec3 => mul(w, (c.long * 2) / (1 + Math.max(-0.5, dot(w, unit(sub(b, a)))))), n = c.points.length, s = start ?? c.ends[0], e = end ?? c.ends[1];
+    c.fn = spline(c, s && reach(s, c.points[0], c.points[1]), e && reach(e, c.points[n - 2], c.points[n - 1]));
+  }
+}
+
+/** Widest angle a corner of a patch may get where a point is smooth all round, degrees. */
+const WIDEST = 140;
+/** Lays the ways out of a point into its plane. Where that leaves one corner almost straight, all of them give way evenly. False where there are only two. */
+function spread(ways: Map<Curve, Vec3>, n: Vec3): boolean {
+  if (ways.size < 3) return false;
+  const x = unit(reject([...ways.values()].find((w) => len(reject(w, n)) > 0.05) ?? leastAligned(n), n)), y = cross(n, x), list = [...ways].map(([c, w]) => ({ c, a: Math.atan2(dot(w, y), dot(w, x)) })).sort((p, q) => p.a - q.a), k = list.length;
+  const gaps = list.map(({ a }, i) => (i + 1 < k ? list[i + 1].a : list[0].a + 2 * Math.PI) - a), wide = Math.max(...gaps), most = WIDEST * DEG, even = (2 * Math.PI) / k;
+  if (wide <= most) return true;
+  const share = (wide - most) / (wide - even), next = [0];
+  for (let i = 0; i + 1 < k; i++) next.push(next[i] + gaps[i] * (1 - share) + even * share);
+  const turn = list.reduce((s, p, i) => s + p.a - next[i], 0) / k;
+  list.forEach(({ c }, i) => ways.set(c, add(mul(x, Math.cos(next[i] + turn)), mul(y, Math.sin(next[i] + turn)))));
+  return true;
+}
+
+// ---------------------------------------------------------------- bending the whole
+
+/** A map of space that turns everything about a line, and how much room it leaves there: 1 far away, 0 where it would fold over. */
+interface Bending { to(p: JV): JV; room(p: Vec3): number }
+function bendingOf(part: string, axis: NonNullable<PatchesSpec['axis']>, effects: readonly Effect[]): Bending {
+  const way = sub(axis.to, axis.from), long = len(way), T = unit(way), steep = Math.abs(T[2]) > 0.95, asked = axis.facing && len(reject(axis.facing, T)) > 1e-6 ? axis.facing : steep ? [-1, 0, 0] as const : [0, 0, 1] as const, N = unit(reject(asked, T)), B = cross(N, T);
+  const none = { x: [0, 1], y: [0, 0] }, [bend, sway, twist] = (['bend', 'sway', 'twist'] as const satisfies Turn[]).map((w) => turningOf(part, w, none, effects)), k = DEG / long;
+  const rate = ({ at }: typeof bend): Fn => (s) => { if (s < 0 || s > long) return [0, 0, 0]; const [r, r1, r2] = at(s / long); return [r * k, (r1 * k) / long, (r2 * k) / long / long]; };
+  const rates = { bend: rate(bend), sway: rate(sway), twist: rate(twist) }, spine = new TurningSpine(long, { P: axis.from, T, B, N }, rates, [bend, sway, twist].flatMap((r) => r.stations.map((x) => x * long))), start = spine.at(0), end = spine.at(long);
+  const frame = (s: number): Frame => (s < 0 ? { ...start, P: mad(start.P, start.T, s) } : s > long ? { ...end, P: mad(end.P, end.T, s - long) } : spine.at(s));
+  const mixed = (a: number, f: Vec3, b: number, g: Vec3): Vec3 => add(mul(f, a), mul(g, b));
+  return {
+    to(p) {
+      const from = minusV(p, stillV(axis.from)), [s, x, y] = [T, N, B].map((d) => dotV(from, stillV(d))), f = frame(s[0]), [b, b1] = rates.bend(s[0]), [w, w1] = rates.sway(s[0]), [t, t1] = rates.twist(s[0]);
+      const T1 = mixed(b, f.N, w, f.B), B1 = mixed(t, f.N, -w, f.T), N1 = mixed(-b, f.T, -t, f.B);
+      const B2 = add(mixed(t1, f.N, -w1, f.T), mixed(t, N1, -w, T1)), N2 = add(mixed(-b1, f.T, -t1, f.B), mixed(-b, T1, -t, B1));
+      return plusV(along([f.P, f.T, T1], s), plusV(timesV(along([f.N, N1, N2], s), x), timesV(along([f.B, B1, B2], s), y)));
+    },
+    room(p) { const d = sub(p, axis.from), s = dot(d, T); return 1 - rates.bend(s)[0] * dot(d, N) - rates.sway(s)[0] * dot(d, B); },
+  };
+}
+
+// ---------------------------------------------------------------- the carrier
+
+/** What a side gives a patch: the curve, the way along it and the way in, as functions of the way along. */
+interface Ribbon { p(t: Jet2): JV; way(t: Jet2): JV; into(t: Jet2): JV }
+interface Bead { edges: { patch: number; side: number; from: number; to: number; /** What the way out needs at both ends to meet the next curve. */ off: [Vec3, Vec3] }[] }
+type Where = { kind: 'full' | 'front' | 'back'; patch: number } | { kind: 'rim'; loop: number };
+
+export class PatchesCarrier implements Carrier {
+  readonly part: string;
+  readonly kind: Carrier['kind'];
+  readonly charts: readonly Chart[];
+  readonly rest: undefined = undefined;
+  /** Which charts share which edges, for the checker. */
+  readonly edges: readonly SharedEdge[];
+  private readonly net: Net;
+  private readonly half: number;
+  private readonly bending?: Bending;
+  private readonly where: Where[];
+  private readonly ribbons: Ribbon[][] = [];
+  private readonly corners: { P: Vec3; A: Vec3; B: Vec3; X: Vec3; Y: Vec3 }[][] = [];
+  private readonly sizes: Vec2[];
+  private readonly turns: number[];
+  /** Offset of the front at each point where it isn't the normal, for each mm of half the thickness. */
+  private readonly shifts = new Map<string, Vec3>();
+  private readonly shifted: boolean[] = [];
+  /** Where the front runs at both ends of a side before the points have their say. */
+  private readonly ends: [Vec3, Vec3][][] = [];
+  private readonly beads: Bead[] = [];
+  private readonly pushes: (Field | undefined)[];
+
+  constructor(spec: PatchesSpec, net: Net) {
+    this.part = spec.part; this.net = net; this.half = (spec.thickness ?? 0) / 2; this.kind = this.half ? 'sheet' : 'bulk';
+    if (spec.effects?.length) this.bending = bendingOf(spec.part, spec.axis!, spec.effects);
+    for (const p of net.patches) this.ribbons.push(p.sides.map((_, k) => { const { p: at, way, into } = this.ribbon(p, k), all = kept((t) => ({ p: at(t), into: into(t) })); return { p: (t) => all(t).p, way, into: (t) => all(t).into }; }));
+    net.patches.forEach((p, i) => this.corners.push(this.cornersOf(p, this.ribbons[i])));
+    this.sizes = net.patches.map((p) => { const l = p.sides.map((s) => s.curve.long); return l.length === 4 ? [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2] : [(l[0] + l[1] / 2), (l[2] + l[1] / 2)].map((x) => x / 1.25) as unknown as Vec2; });
+    this.pushes = net.patches.map((p, i) => spec.pushes?.[p.name]?.(this.restOf(i)));
+    if (!this.half && this.volume() < 0) for (const p of net.patches) p.sign = -p.sign as 1 | -1;
+    this.turns = net.patches.map((_, i) => this.turnOf(i));
+    const names = net.patches.map((p) => p.name), chart = (id: string, restSize: Vec2, round = false): Chart => ({ id, periodic: [round, false], restSize });
+    if (this.half) {
+      this.findShifts();
+      this.where = [...names.flatMap((_, patch): Where[] => [{ kind: 'front', patch }, { kind: 'back', patch }]), ...net.loops.map((_, loop): Where => ({ kind: 'rim', loop }))];
+      this.charts = [...names.flatMap((n, i) => [chart(`${n}.front`, this.sizes[i]), chart(`${n}.back`, this.sizes[i])]), ...net.loops.map((l, i) => chart(`rim.${i}`, [l.reduce((s, e) => s + net.patches[e.patch].sides[e.side].curve.long, 0), Math.PI * this.half], true))];
+    } else {
+      this.where = names.map((_, patch) => ({ kind: 'full', patch }));
+      this.charts = names.map((n, i) => chart(n, this.sizes[i]));
+    }
+    this.edges = net.curves.filter((c) => c.uses.length === 2).flatMap((c) => (this.half ? ['.front', '.back'] : ['']).map((face): SharedEdge => {
+      const [a, b] = c.uses.map(({ patch, side, back }) => { const n = net.patches[patch].sides.length, ends = [corner(n, side), corner(n, side + 1)]; return { chart: `${names[patch]}${face}`, from: ends[back ? 1 : 0], to: ends[back ? 0 : 1] }; });
+      return { part: spec.part, name: c.name, a, b, smooth: c.smooth };
+    }));
+  }
+
+  /** A patch at rest, for patterns on it: along is u, across runs from v = 0 to v = 1, and the edge is that of the patch. */
+  restOf(patch: number): RestOfPatch {
+    const [length, across] = this.sizes[patch], wide = across / 2, three = this.net.patches[patch].sides.length === 3;
+    // Nothing can be raised or moved across its edges, where the neighbour would not follow.
+    return { part: this.part, sheet: true, sharp: true, length, wide, at: (_, a, b) => {
+      const [u, v] = this.within(patch, a, b), x: Jet2 = [u, 1, 0, 0, 0, 0], y: Jet2 = [v, 0, 1, 0, 0, 0], from = three ? [scaled(x, length), scaled(y, across), scaled(plus(less(x), scaled(y, -1)), Math.min(length, across))] : [scaled(x, length), scaled(less(x), length), scaled(y, across), scaled(less(y), across)];
+      const edge = from.some((d) => d[0] < 1e-9 * length) ? still(0) : powered(from.map((d) => powered(d, (q) => [q ** -4, -4 * q ** -5, 20 * q ** -6])).reduce(plus), (q) => [q ** -0.25, -0.25 * q ** -1.25, 0.3125 * q ** -2.25]);
+      return { along: x, across: plus(still(wide), scaled(y, -across)), edge };
+    } };
+  }
+  /** The patch and face that a chart shows, with the address there. Nothing on a rim. `folded`: it lay past the third side. */
+  placeIn(chart: string, u: number, v: number): { patch: string; face: 'front' | 'back'; u: number; v: number; folded: boolean } | undefined {
+    const at = this.where[this.charts.findIndex((c) => c.id === chart)];
+    if (!at || at.kind === 'rim') return undefined;
+    const [x, y] = this.within(at.patch, u, v);
+    return { patch: this.net.patches[at.patch].name, face: at.kind === 'back' ? 'back' : 'front', u: x, v: y, folded: x !== u };
+  }
+  patchNamed(name: string): number { return this.net.patches.findIndex((p) => p.name === name); }
+
+  evaluate(chart: string, u: number, v: number): SurfacePoint {
+    const at = this.where[this.charts.findIndex((c) => c.id === chart)];
+    if (!at || !(u >= 0 && u <= 1 && v >= 0 && v <= 1)) throw new IssueError({ code: 'bad-address', message: `'${this.part}' has no place ${chart} (${u}, ${v}).`, parts: [this.part], hint: `Its charts: ${this.charts.map((c) => c.id).slice(0, 40).join(', ')}.` });
+    if (at.kind === 'rim') return this.rimAt(at.loop, u, v);
+    const [x, y] = this.within(at.patch, u, v), folded = x !== u;
+    const s = this.face(at.kind, at.patch, x, y);
+    // Past the third side of a patch with three, addresses run back in.
+    return folded ? { ...s, du: mul(s.dv, -1), dv: mul(s.du, -1), get curvature() { return s.curvature; } } : s;
+  }
+  held(): number { return 0; }
+
+  private within(patch: number, u: number, v: number): [number, number] { return this.net.patches[patch].sides.length === 3 && u + v > 1 + 1e-12 ? [1 - v, 1 - u] : [u, v]; }
+
+  // ---- one patch
+
+  private ribbon(patch: Patch, k: number): Ribbon {
+    const { sides } = patch, n = sides.length, side = sides[k];
+    const jets = (s: Side, t: number, from: 0 | 1): Vec3[] => {
+      // The curve is a cubic between stations, so its third derivative comes from the second.
+      const x = s.back ? 1 - t : t, q = s.curve.fn.map((f) => f(x)), sign = s.back ? -1 : 1;
+      if (from === 0) return [0, 1, 2].map((i) => mul([q[0][i], q[1][i], q[2][i]], i === 1 ? sign : 1));
+      const { at } = s.curve, i = Math.max(1, at.findIndex((a, j) => j > 0 && x <= a)), a = at[i - 1], b = at[i], third = s.curve.fn.map((f) => (f(b - 1e-9 * (b - a))[2] - f(a + 1e-9 * (b - a))[2]) / ((b - a) * (1 - 2e-9)));
+      return [mul([q[0][1], q[1][1], q[2][1]], sign), [q[0][2], q[1][2], q[2][2]], mul(third as unknown as Vec3, sign)];
+    };
+    const end = (s: Side, t: 0 | 1): Vec3 => jets(s, t, 0)[1], before = mul(end(sides[(k + n - 1) % n], 1), -1), after = end(sides[(k + 1) % n], 0), last = n === 3 ? add(after, end(side, 1)) : after;
+    const p = (t: Jet2): JV => along(jets(side, t[0], 0), t), way = (t: Jet2): JV => along(jets(side, t[0], 1), t);
+    const plain = (t: Jet2): JV => plusV(timesV(stillV(before), less(t)), timesV(stillV(last), t));
+    const { curve } = side;
+    if (!curve.smooth || curve.uses.length < 2) return { p, way, into: plain };
+    const here = this.net.patches.indexOf(patch), other = curve.uses.find((u) => u.patch !== here)!;
+    const normal = (q: Patch, at: number, t: Jet2): JV => {
+      const m = q.sides.length, s = q.sides[at], b = mul(end(q.sides[(at + m - 1) % m], 1), -1), a = end(q.sides[(at + 1) % m], 0), l = m === 3 ? add(a, end(s, 1)) : a;
+      return scaledV(unitV(crossV(along(jets(s, t[0], 1), t), plusV(timesV(stillV(b), less(t)), timesV(stillV(l), t)))), q.sign);
+    };
+    const others = this.net.patches[other.patch], same = side.back === others.sides[other.side].back;
+    return { p, way, into: (t) => { const mean = unitV(plusV(normal(patch, k, t), normal(others, other.side, same ? t : less(t)))), own = plain(t); return minusV(own, timesV(mean, dotV(own, mean))); } };
+  }
+
+  /** What the corners need: the point, the ways along both sides, and the two ways the patch may twist there. */
+  private cornersOf(p: Patch, ribbons: readonly Ribbon[]): { P: Vec3; A: Vec3; B: Vec3; X: Vec3; Y: Vec3 }[] {
+    const n = p.sides.length, start: Jet2 = [0, 1, 0, 0, 0, 0], end: Jet2 = [1, 1, 0, 0, 0, 0];
+    return ribbons.map((next, k) => {
+      const last = ribbons[(k + n - 1) % n], into = next.into(start), way = last.way(end), back = last.into(end);
+      // By the way along the side that leaves (A) and back along the one that arrives (B). X: how A changes along B; Y: how B changes along A.
+      return { P: read(next.p(start), 0), A: read(next.way(start), 0), B: mul(read(way, 0), -1), X: mul(n === 3 ? sub(read(back, 1), read(way, 1)) : read(back, 1), -1), Y: read(into, 1) };
+    });
+  }
+
+  /** The patch itself with first and second derivatives, before anything is bent. */
+  private plain(i: number, u: number, v: number): JV {
+    const r = this.ribbons[i], c = this.corners[i], x: Jet2 = [u, 1, 0, 0, 0, 0], y: Jet2 = [v, 0, 1, 0, 0, 0];
+    /** The twist of a corner, by the distances along both of its sides. */
+    const twist = (k: number, a: Jet2, b: Jet2): JV => {
+      const all = plus(a, b), w = all[0] < 1e-9 ? still(0.5) : times(a, powered(all, inverse));
+      return plusV(timesV(stillV(c[k].X), w), timesV(stillV(c[k].Y), less(w)));
+    };
+    if (r.length === 3) {
+      const b = [plus(less(x), scaled(y, -1)), x, y];
+      return [0, 1, 2].map((k): JV => {
+        const s = b[(k + 1) % 3], t = b[(k + 2) % 3], back = less(t), a = r[k], z = r[(k + 2) % 3];
+        const one = plusV(a.p(s), timesV(a.into(s), t)), two = plusV(z.p(back), timesV(minusV(z.into(back), z.way(back)), s));
+        const both = plusV(plusV(stillV(c[k].P), timesV(stillV(c[k].B), t)), plusV(timesV(stillV(c[k].A), s), timesV(twist(k, s, t), times(s, t))));
+        const weight = times(times(b[k], b[k]), plus(plus(still(3), scaled(b[k], -2)), scaled(times(s, t), 6)));
+        return timesV(minusV(plusV(one, two), both), weight);
+      }).reduce(plusV);
+    }
+    const X = less(x), Y = less(y);
+    const one = plusV(plusV(timesV(r[0].p(x), near(y)), timesV(r[2].p(X), near(Y))), plusV(timesV(r[0].into(x), lift(y)), timesV(r[2].into(X), lift(Y))));
+    const two = plusV(plusV(timesV(r[3].p(Y), near(x)), timesV(r[1].p(y), near(X))), plusV(timesV(r[3].into(Y), lift(x)), timesV(r[1].into(y), lift(X))));
+    // At each corner: distance along the side that leaves it, and along the one that arrives.
+    const both = ([[x, y], [y, X], [X, Y], [Y, x]] as const).map(([a, b], k): JV => plusV(plusV(timesV(stillV(c[k].P), times(near(a), near(b))), timesV(stillV(c[k].A), times(lift(a), near(b)))), plusV(timesV(stillV(c[k].B), times(near(a), lift(b))), timesV(twist(k, a, b), times(lift(a), lift(b)))))).reduce(plusV);
+    return minusV(plusV(one, two), both);
+  }
+  /** The middle surface with its normal, whose slopes are right and whose second derivatives are missing. */
+  private middle(i: number, u: number, v: number): { S: JV; N: JV } {
+    const flat = this.plain(i, u, v), S = this.bending ? this.bending.to(flat) : flat, [a, b] = slopes(S);
+    return { S, N: scaledV(unitV(crossV(a, b)), this.net.patches[i].sign) };
+  }
+
+  private face(kind: 'full' | 'front' | 'back', i: number, u: number, v: number): SurfacePoint {
+    const { S, N } = this.middle(i, u, v), side = kind === 'back' ? -1 : 1, off = side * this.half, push = this.pushes[i], moved = push?.at({ chart: 'front', u, v, rest: this.restOf(i).at('', u, v) } as Spot);
+    const shift = this.half && this.shifted[i] ? this.shiftIn(i, u, v) : undefined, far = moved ? plus(moved, still(off)) : still(off);
+    let F = plusV(S, timesV(N, far));
+    if (shift) F = plusV(F, scaledV(shift, off));
+    const du = read(F, 1), dv = read(F, 2), { sign } = this.net.patches[i], n = mul(unit(cross(du, dv)), side * sign), simple = !moved && !shift, own = this;
+    return { point: read(F, 0), normal: n, du, dv, get curvature(): Vec2 {
+      if (!simple) return own.bentAt((x, y) => own.face(kind, i, x, y), u, v, own.net.patches[i].sides.length === 3);
+      const m = read(N, 0), [a, b] = principal(read(S, 1), read(S, 2), dot(read(S, 3), m), dot(read(S, 4), m), dot(read(S, 5), m)).map((k) => (side * k) / (1 - k * off)) as unknown as Vec2;
+      return a >= b ? [a, b] : [b, a];
+    } };
+  }
+  /** Principal curvatures by how the normal turns, a hair inside the chart. */
+  private bentAt(at: (u: number, v: number) => { du: Vec3; dv: Vec3; normal: Vec3 }, u: number, v: number, three = false): Vec2 {
+    const h = STEP, inside = (x: number): number => Math.min(1 - 2 * h, Math.max(2 * h, x));
+    let [x, y] = [inside(u), inside(v)];
+    if (three && x + y > 1 - 3 * h) { const over = (x + y - 1 + 3 * h) / 2; x = Math.max(h, x - over); y = Math.max(h, y - over); }
+    const s = at(x, y), turn = (a: Vec3, b: Vec3): Vec3 => mul(sub(a, b), -1 / (2 * h)), nu = turn(at(x + h, y).normal, at(x - h, y).normal), nv = turn(at(x, y + h).normal, at(x, y - h).normal);
+    return principal(s.du, s.dv, dot(nu, s.du), (dot(nu, s.dv) + dot(nv, s.du)) / 2, dot(nv, s.dv));
+  }
+
+  // ---- walls that meet along a crease
+
+  private normalAt(i: number, u: number, v: number): Vec3 { return read(this.middle(i, u, v).N, 0); }
+  /** Finds where the front of a shell runs at points where several walls meet. */
+  private findShifts(): void {
+    const { net } = this, n = (e: Edge): number => net.patches[e.patch].sides.length;
+    for (const name of net.points.keys()) {
+      const normals = net.patches.flatMap((p, i) => p.corners.flatMap((q, k) => (q === name ? [this.normalAt(i, ...corner(p.sides.length, k))] : [])));
+      if (!normals.length || normals.every((x) => dot(x, normals[0]) > 1 - 1e-12)) continue;
+      this.shifts.set(name, meeting(normals));
+    }
+    net.patches.forEach((p) => this.shifted.push(p.corners.some((c) => this.shifts.has(c)) || p.sides.some((s) => !s.curve.smooth && s.curve.uses.length === 2)));
+    for (const loop of net.loops) {
+      const total = loop.reduce((s, e) => s + net.patches[e.patch].sides[e.side].curve.long, 0);
+      let from = 0;
+      const outs = loop.map((e) => [0, 1].map((t) => { const { O } = this.border(e, t); return read(O, 0); }));
+      this.beads.push({ edges: loop.map((e, j) => {
+        const start = from, long = net.patches[e.patch].sides[e.side].curve.long, before = outs[(j + loop.length - 1) % loop.length][1], after = outs[(j + 1) % loop.length][0], to = j === loop.length - 1 ? 1 : (from * total + long) / total;
+        const mitre = (a: Vec3, b: Vec3, at: string): Vec3 => {
+          if (1 + dot(a, b) < 1 + SHARPEST) throw new IssueError({ code: 'corner-too-sharp', parts: [this.part], at: net.points.get(at), message: `The outline of '${this.part}' turns too sharply at '${at}' for a round rim.`, observed: Math.acos(Math.max(-1, dot(a, b))) / DEG, limit: Math.acos(SHARPEST) / DEG, unit: 'deg', hint: 'Cut the corner off with another curve.' });
+          return mul(add(a, b), 1 / (1 + dot(a, b)));
+        };
+        const p = net.patches[e.patch], k = (s: 0 | 1): string => p.corners[(e.side + (p.sign > 0 ? s : 1 - s)) % n(e)];
+        from = to;
+        return { ...e, from: start, to, off: [sub(mitre(before, outs[j][0], k(0)), outs[j][0]), sub(mitre(outs[j][1], after, k(1)), outs[j][1])] };
+      }) });
+    }
+  }
+  /** Along a side, as functions of the way along it in the order of the patch: the normal of this patch, and where the front runs. */
+  private walls(i: number, k: number, t: Jet2): { own: JV; front: JV } { return ((this.known[i] ??= [])[k] ??= kept((x) => this.wallsAt(i, k, x)))(t); }
+  private readonly known: ((t: Jet2) => { own: JV; front: JV })[][] = [];
+  private wallsAt(i: number, k: number, t: Jet2): { own: JV; front: JV } {
+    const { net } = this, p = net.patches[i], { curve, back } = p.sides[k], other = curve.uses.length === 2 && !curve.smooth ? curve.uses.find((u) => u.patch !== i) : undefined;
+    const normal = (patch: number, side: number, x: number, sign: number): JV => { const [u, v, du, dv] = onSide(net.patches[patch].sides.length, side, x), { N } = this.middle(patch, u, v); return each((d) => through([N[d][0], sign * (N[d][1] * du + N[d][2] * dv), 0], t)); };
+    const meets = (x: number, jets: boolean): { own: JV; both: JV } => {
+      const own = normal(i, k, x, jets ? 1 : 0);
+      if (!other) return { own, both: own };
+      const far = normal(other.patch, other.side, other.back === back ? x : 1 - x, jets ? (other.back === back ? 1 : -1) : 0);
+      return { own, both: timesV(plusV(own, far), powered(plus(one, dotV(own, far)), inverse)) };
+    };
+    const ends = (this.ends[i] ??= [])[k] ??= [read(meets(0, false).both, 0), read(meets(1, false).both, 0)], { own, both } = meets(t[0], true), n = p.corners.length, [a, b] = [this.shifts.get(p.corners[k]), this.shifts.get(p.corners[(k + 1) % n])];
+    let front = both;
+    if (a) front = plusV(front, timesV(stillV(sub(a, ends[0])), near(t)));
+    if (b) front = plusV(front, timesV(stillV(sub(b, ends[1])), near(less(t))));
+    return { own, front };
+  }
+  /** What the front is shifted by beside the normal, fading in from the sides that need it. */
+  private shiftIn(i: number, u: number, v: number): JV {
+    const { corners, sides } = this.net.patches[i], x: Jet2 = [u, 1, 0, 0, 0, 0], y: Jet2 = [v, 0, 1, 0, 0, 0], off = (k: number, t: Jet2): JV => { const { own, front } = this.walls(i, k, t); return minusV(front, own); };
+    const spot = corners.map((c, k): JV => { const s = this.shifts.get(c); return s ? stillV(sub(s, this.normalAt(i, ...corner(sides.length, k)))) : stillV([0, 0, 0]); });
+    if (sides.length === 3) {
+      const b = [plus(less(x), scaled(y, -1)), x, y];
+      return [0, 1, 2].map((k) => { const s = b[(k + 1) % 3], t = b[(k + 2) % 3], weight = times(times(b[k], b[k]), plus(plus(still(3), scaled(b[k], -2)), scaled(times(s, t), 6))); return timesV(minusV(plusV(off(k, s), off((k + 2) % 3, less(t))), spot[k]), weight); }).reduce(plusV);
+    }
+    const X = less(x), Y = less(y);
+    return minusV([timesV(off(0, x), near(y)), timesV(off(1, y), near(X)), timesV(off(2, X), near(Y)), timesV(off(3, Y), near(x))].reduce(plusV), ([[x, y], [y, X], [X, Y], [Y, x]] as const).map(([a, b], k) => timesV(spot[k], times(near(a), near(b)))).reduce(plusV));
+  }
+
+  // ---- the bead at an outline
+
+  /** An outline at a share of one of its curves: the middle, where the front runs and the way out, by the way along the outline. */
+  private border(e: Edge, x: number): { S: JV; V: JV; O: JV } {
+    const p = this.net.patches[e.patch], forth = p.sign > 0, t: Jet2 = [forth ? x : 1 - x, forth ? 1 : -1, 0, 0, 0, 0], [u, v, du, dv] = onSide(p.sides.length, e.side, t[0]), { S } = this.middle(e.patch, u, v), k = t[1];
+    const at = each((d) => [S[d][0], k * (S[d][1] * du + S[d][2] * dv), 0, S[d][3] * du * du + 2 * S[d][4] * du * dv + S[d][5] * dv * dv, 0, 0]), way = each((d) => [at[d][1], at[d][3], 0, 0, 0, 0]);
+    const { own, front } = this.walls(e.patch, e.side, t);
+    return { S: at, V: front, O: unitV(crossV(way, own)) };
+  }
+  private rimAt(loop: number, u: number, v: number): SurfacePoint {
+    const { edges } = this.beads[loop], round = u === 1 ? 0 : u, e = edges.find((q) => round < q.to) ?? edges.at(-1)!, wide = e.to - e.from, own = this;
+    const at = (x: number, w: number): { point: Vec3; du: Vec3; dv: Vec3; normal: Vec3 } => {
+      const { S, V, O } = this.border(e, x), t: Jet2 = [x, 1, 0, 0, 0, 0], out = plusV(O, plusV(timesV(stillV(e.off[0]), near(t)), timesV(stillV(e.off[1]), near(less(t)))));
+      const c = this.half * (w === 0.5 ? 0 : Math.cos(Math.PI * w)), s = this.half * (w === 0 || w === 1 ? 0 : Math.sin(Math.PI * w)), P = plusV(S, plusV(scaledV(V, c), scaledV(out, s))), du = mul(read(P, 1), 1 / wide), dv = mul(add(mul(read(V, 0), -s), mul(read(out, 0), c)), Math.PI);
+      return { point: read(P, 0), du, dv, normal: unit(cross(dv, du)) };
+    };
+    const x = Math.min(1, Math.max(0, (round - e.from) / wide)), s = at(x, v);
+    return { ...s, get curvature() { return own.bentAt((a, w) => { const q = at(a, w); return { ...q, du: mul(q.du, wide) }; }, x, v); } };
+  }
+
+  // ---- looking at the whole
+
+  private volume(): number {
+    let all = 0;
+    const n = 8;
+    this.net.patches.forEach((p, i) => { for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const u = (a + 0.5) / n, v = (b + 0.5) / n; if (p.sides.length === 3 && u + v >= 1) continue; const { S, N } = this.middle(i, u, v); all += dot(read(S, 0), read(N, 0)) * len(cross(read(S, 1), read(S, 2))); } });
+    return all;
+  }
+  /** Most that a patch turns along one of its two ways, degrees. */
+  private turnOf(i: number): number {
+    const n = 6, three = this.net.patches[i].sides.length === 3, normals = Array.from({ length: n + 1 }, (_, a) => Array.from({ length: n + 1 }, (_, b) => (three && a + b > n ? undefined : this.normalAt(i, a / n, b / n))));
+    let most = 0;
+    for (let a = 0; a <= n; a++) for (const line of [normals[a], normals.map((r) => r[a])]) { let sum = 0; for (let b = 1; b <= n; b++) if (line[b] && line[b - 1]) sum += Math.acos(Math.min(1, Math.max(-1, dot(line[b]!, line[b - 1]!)))); most = Math.max(most, sum / DEG); }
+    return most;
+  }
+  /** Everything that would make a mesh of it fold over or cut into itself close by. */
+  faults(): Issue[] {
+    const { net, part, half } = this, out: Issue[] = [], n = 12, say = (code: string, message: string, more: Partial<Issue> = {}): void => { out.push({ code, message, parts: [part], ...more }); };
+    if (half) for (const c of net.curves) if (!c.smooth && c.uses.length === 2) for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const [a, b] = c.uses.map(({ patch, side, back }) => { const [u, v] = onSide(net.patches[patch].sides.length, side, back ? 1 - t : t); return this.normalAt(patch, u, v); });
+      if (dot(a, b) < SHARPEST) { say('crease-too-sharp', `The crease '${c.name}' of '${part}' folds back on itself by ${(Math.acos(Math.max(-1, dot(a, b))) / DEG).toFixed(0)} degrees, which its walls can't follow.`, { at: pointOf(c, t), observed: Math.acos(Math.max(-1, dot(a, b))) / DEG, limit: Math.acos(SHARPEST) / DEG, unit: 'deg', hint: 'Open it, or run a narrow patch along the fold.' }); break; }
+    }
+    net.patches.forEach((p, i) => {
+      const three = p.sides.length === 3;
+      let folded: Vec3 | undefined, tight: { at: Vec3; radius: number } | undefined, crossed: Vec3 | undefined, room = Infinity, there: Vec3 = [0, 0, 0];
+      const grid = new Map<string, Vec3>();
+      for (let a = 0; a <= n; a++) for (let b = 0; b <= (three ? n - a : n); b++) {
+        const [u, v] = [a / n, b / n], { S, N } = this.middle(i, u, v), m = read(N, 0), at = read(S, 0);
+        if (this.bending) { const r = this.bending.room(read(this.plain(i, u, v), 0)); if (r < room) { room = r; there = at; } }
+        if (!m.every(Number.isFinite) || [`${a - 1} ${b}`, `${a} ${b - 1}`].some((k) => grid.has(k) && dot(grid.get(k)!, m) < 0)) folded ??= at;
+        grid.set(`${a} ${b}`, m);
+        if (!half || folded) continue;
+        const k = Math.max(...principal(read(S, 1), read(S, 2), dot(read(S, 3), m), dot(read(S, 4), m), dot(read(S, 5), m)).map(Math.abs));
+        if (k * half > 0.95 && 1 / k < (tight?.radius ?? Infinity)) tight = { at, radius: 1 / k };
+        for (const [kind, sign] of [['front', 1], ['back', -1]] as const) if (this.shifted[i] && !(dot(this.face(kind, i, u, v).normal, m) * sign > 0.1)) crossed ??= at;
+      }
+      if (room < 0.05) say('too-tight-to-bend', `The effects of '${part}' bend it more tightly than patch '${p.name}' reaches from the axis.`, { at: there, hint: 'Lower their amounts, spread them over a longer stretch, or move `axis` closer to the inside of the bend.' });
+      else if (folded) say('patch-folds', `Patch '${p.name}' of '${part}' folds over itself.`, { at: folded, hint: 'Its sides turn in too far, or its corners are not in order. Cut it into several patches.' });
+      else if (tight) say('too-thick-for-bend', `Patch '${p.name}' of '${part}' bends with a radius of ${tight.radius.toFixed(3)} mm, and half its thickness is ${half} mm.`, { at: tight.at, observed: half, limit: tight.radius, unit: 'mm', hint: 'Make it thinner, or its curves flatter.' });
+      else if (crossed) say('too-thick-for-crease', `The walls of patch '${p.name}' of '${part}' have no room between its creases.`, { at: crossed, hint: 'Make it thinner, or the patch wider.' });
+    });
+    return out;
+  }
+
+  // ---- the mesh
+
+  tessellate(edge: number): Mesh { return this.laid(edge, (chart, u, v) => this.evaluate(chart, u, v)).finish(); }
+  /** Vertices of such a mesh, without working out where they are. */
+  verticesAt(edge: number): number { let n = 0; this.laid(edge, () => { n++; return NOWHERE; }); return n; }
+  private laid(edge: number, place: (chart: string, u: number, v: number) => SurfacePoint): PartBuilder {
+    const { net, half, charts } = this, b = new PartBuilder(this.part, this.kind, charts), asks = net.patches.map((p) => p.rows ?? 0);
+    // The points on a curve are made once, for what both patches ask for together.
+    const steps = new Map<Curve, number[]>();
+    const wished = (i: number, k: number): number => asks[i] || Math.max(2, Math.ceil(net.patches[i].sides[k].curve.long * this.stretch(i, k) / edge), Math.ceil(this.turns[i] / TURN));
+    for (const c of net.curves) {
+      const all = [0, 1];
+      for (const { patch, side } of c.uses) { const n = wished(patch, side); for (let j = 1; j < n; j++) all.push(j / n); }
+      steps.set(c, all.sort((x, y) => x - y).filter((x, j) => !j || x - all[j - 1] > 1e-9));
+    }
+    const faces = half ? [0, 1] as const : [0] as const, welds = faces.map(() => new Map<string, number>());
+    const key = (c: Curve, t: number): string => (t === 0 ? c.from : t === 1 ? c.to : `${c.name} ${t}`);
+    net.patches.forEach((p, i) => {
+      const n = p.sides.length, chart = (f: number): number => (half ? 2 * i + f : i);
+      for (const f of faces) {
+        const put = (u: number, v: number, name?: string): number => { const at = name === undefined ? undefined : welds[f].get(name), id = b.vertex(chart(f), u, v, place(charts[chart(f)].id, u, v), at); if (name !== undefined && at === undefined) welds[f].set(name, id); return id; };
+        const outward = (p.sign > 0) === (f === 0), three = (x: number, y: number, z: number): void => { if (outward) b.triangle(x, y, z); else b.triangle(x, z, y); };
+        // Each side with its first point and without its last.
+        const rim = p.sides.map(({ curve, back }, k) => { const list = steps.get(curve)!, own = back ? list.map((_, j) => list[list.length - 1 - j]) : list; return own.map((t) => ({ t: back ? 1 - t : t, name: key(curve, t) })).map(({ t, name }) => { const [u, v] = onSide(n, k, t); return { t, uv: [u, v] as Vec2, name }; }); });
+        const ids = new Map<string, number>(), line = rim.map((side) => side.map(({ uv, name, t }) => { if (!ids.has(name)) ids.set(name, put(uv[0], uv[1], name)); return { t, id: ids.get(name)! }; }));
+        if (n === 4) {
+          const nu = Math.max(2, wished(i, 0), wished(i, 2)), nv = Math.max(2, wished(i, 1), wished(i, 3)), inner = Array.from({ length: nu - 1 }, (_, a) => Array.from({ length: nv - 1 }, (_, c) => put((a + 1) / nu, (c + 1) / nv)));
+          for (let a = 0; a + 1 < nu - 1; a++) for (let c = 0; c + 1 < nv - 1; c++) { const [q, r, s, t] = [inner[a][c], inner[a + 1][c], inner[a + 1][c + 1], inner[a][c + 1]]; if ((a + c) % 2) { three(q, r, s); three(q, s, t); } else { three(q, r, t); three(r, s, t); } }
+          const near = [inner.map((r, a) => ({ t: (a + 1) / nu, id: r[0] })), inner.at(-1)!.map((id, c) => ({ t: (c + 1) / nv, id })), inner.map((r, a) => ({ t: 1 - (a + 1) / nu, id: r.at(-1)! })).reverse(), inner[0].map((id, c) => ({ t: 1 - (c + 1) / nv, id })).reverse()];
+          line.forEach((side, k) => zip(side, near[k], three));
+        } else {
+          const m = Math.max(3, wished(i, 0), wished(i, 1), wished(i, 2)), id = new Map<string, number>(), at = (x: number, y: number): number => id.get(`${x} ${y}`)!;
+          for (let x = 1; x < m; x++) for (let y = 1; x + y < m; y++) id.set(`${x} ${y}`, put(x / m, y / m));
+          for (let x = 1; x < m; x++) for (let y = 1; x + y < m; y++) { if (x + y + 1 < m) three(at(x, y), at(x + 1, y), at(x, y + 1)); if (x + y + 2 < m) three(at(x + 1, y), at(x + 1, y + 1), at(x, y + 1)); }
+          const count = m - 2, near = [Array.from({ length: count }, (_, j) => ({ t: (j + 1.5) / m, id: at(j + 1, 1) })), Array.from({ length: count }, (_, j) => ({ t: (j + 1.5) / m, id: at(m - 2 - j, j + 1) })), Array.from({ length: count }, (_, j) => ({ t: (j + 1.5) / m, id: at(1, m - 2 - j) }))];
+          line.forEach((side, k) => zip(side, near[k], three));
+        }
+      }
+    });
+    net.loops.forEach((loop, l) => {
+      const chart = 2 * net.patches.length + l, across = Math.max(BEAD, Math.ceil((Math.PI * half) / edge)), { edges } = this.beads[l], columns: number[][] = [];
+      loop.forEach((e, j) => {
+        const p = net.patches[e.patch], { curve, back } = p.sides[e.side], list = steps.get(curve)!, forth = (p.sign > 0) !== back;
+        for (let q = 0; q < list.length - 1; q++) {
+          const t = forth ? list[q] : list[list.length - 1 - q], x = forth ? t : 1 - t, u = edges[j].from + x * (edges[j].to - edges[j].from), name = key(curve, t);
+          columns.push(Array.from({ length: across + 1 }, (_, w) => b.vertex(chart, u, w / across, place(charts[chart].id, u, w / across), w === 0 ? welds[0].get(name)! : w === across ? welds[1].get(name)! : -1)));
+        }
+      });
+      // The seam has its own vertices at u = 1.
+      columns.push(columns[0].map((id, w) => b.vertex(chart, 1, w / across, place(charts[chart].id, 1, w / across), id)));
+      for (let q = 0; q + 1 < columns.length; q++) for (let w = 0; w < across; w++) { const [a, c, d, e] = [columns[q][w], columns[q + 1][w], columns[q + 1][w + 1], columns[q][w + 1]]; b.triangle(a, e, c); b.triangle(c, e, d); }
+    });
+    return b;
+  }
+  /** How much longer a side is than the sum of the straight ways between its places. */
+  private readonly stretched = new Map<string, number>();
+  private stretch(i: number, k: number): number {
+    const p = this.net.patches[i], { curve } = p.sides[k];
+    if (!this.stretched.has(curve.name)) { let sum = 0, last: Vec3 | undefined; for (let j = 0; j <= 24; j++) { const [u, v] = onSide(p.sides.length, k, j / 24), at = read(this.middle(i, u, v).S, 0); if (last) sum += dist(at, last); last = at; } this.stretched.set(curve.name, sum / curve.long); }
+    return this.stretched.get(curve.name)!;
+  }
+}
+
+const NOWHERE: SurfacePoint = { point: [0, 0, 0], normal: [0, 0, 1], du: [1, 0, 0], dv: [0, 1, 0], curvature: [0, 0] };
+/** The address of a corner, and of a place on a side with how u and v change along it. */
+const corner = (n: number, k: number): [number, number] => { const [u, v] = onSide(n, k % n, 0); return [u, v]; };
+function onSide(n: number, k: number, t: number): [number, number, number, number] {
+  if (n === 3) return k === 0 ? [t, 0, 1, 0] : k === 1 ? [1 - t, t, -1, 1] : [0, 1 - t, 0, -1];
+  return k === 0 ? [t, 0, 1, 0] : k === 1 ? [1, t, 0, 1] : k === 2 ? [1 - t, 1, -1, 0] : [0, 1 - t, 0, -1];
+}
+/** The shortest way out of a point that is 1 along each of these normals, or as nearly as they allow. */
+function meeting(normals: readonly Vec3[]): Vec3 {
+  const e = 1e-7, rows = [0, 1, 2].map((r) => [0, 1, 2].map((c) => normals.reduce((s, n) => s + n[r] * n[c], r === c ? e : 0))) as unknown as [Vec3, Vec3, Vec3], b = normals.reduce(add), det = dot(rows[0], cross(rows[1], rows[2]));
+  return mul(add(add(mul(cross(rows[1], rows[2]), b[0]), mul(cross(rows[2], rows[0]), b[1])), mul(cross(rows[0], rows[1]), b[2])), 1 / det);
+}
+/** Fills the strip between a side of a patch and the first row inside it, by how far along both are. The side lies to the right of its way. */
+function zip(side: readonly { t: number; id: number }[], row: readonly { t: number; id: number }[], three: (a: number, b: number, c: number) => void): void {
+  let i = 0, j = 0;
+  while (i < side.length - 1 || j < row.length - 1) {
+    const next = i < side.length - 1 ? (side[i].t + side[i + 1].t) / 2 : Infinity, over = j < row.length - 1 ? (row[j].t + row[j + 1].t) / 2 : Infinity;
+    if (next <= over) { three(side[i].id, side[i + 1].id, row[j].id); i++; } else { three(side[i].id, row[j + 1].id, row[j].id); j++; }
+  }
+}
+
+/** The shape, or every reason there is none. */
+export function makePatches(spec: PatchesSpec): Made {
+  const issues: Issue[] = [], refuse = (code: string, message: string, more: Partial<Issue> = {}): void => { if (issues.length < 24) issues.push({ code, message, parts: [spec.part], ...more }); }, failed = (): boolean => issues.length > 0;
+  try {
+    const net = netOf(spec, refuse, failed);
+    if (net) shapeCurves(spec, net, refuse);
+    if (spec.effects?.length && !(spec.axis && dist(spec.axis.from, spec.axis.to) > 1e-6)) refuse('missing', `'${spec.part}' has effects that turn it and no \`axis\` to turn about.`, { hint: 'Give axis: { from: [x, y, z], to: [x, y, z] }.' });
+    if (!net || failed()) return { status: 'invalid-input', issues };
+    const carrier = new PatchesCarrier(spec, net);
+    issues.push(...carrier.faults());
+    return failed() ? { status: 'infeasible', issues } : { status: 'ok', carrier, issues: [] };
+  } catch (error) {
+    if (!(error instanceof IssueError)) throw error;
+    return { status: 'invalid-input', issues: [error.issue] };
+  }
+}

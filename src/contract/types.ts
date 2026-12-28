@@ -196,6 +196,18 @@ export interface TouchDeclaration {
   b: string;
 }
 
+/** One side of a chart, from one address to another in a straight line of u and v. */
+export interface ChartSide { chart: string; from: Vec2; to: Vec2 }
+/** Two charts of one part that meet along a named curve: `from` of one lies at `from` of the other. */
+export interface SharedEdge {
+  part: string;
+  name: string;
+  a: ChartSide;
+  b: ChartSide;
+  /** The surface runs on without a crease. Otherwise it may have one, and need not. */
+  smooth: boolean;
+}
+
 /** Two parts that are meant to be one surface. */
 export interface JoinDeclaration {
   a: string;
@@ -283,6 +295,25 @@ export const MARKS = {
   boneError: 0.01,
 } as const;
 
+/** One side of a rule: named places by their ids, or whole parts of the mesh. */
+export interface RuleSide { /** What the recipe calls it. */ name: string; places?: readonly string[]; parts?: readonly string[] }
+/** What two places, or whole parts, may, must and must not do. Lengths in mm. */
+export interface RuleDeclaration {
+  name: string;
+  is: 'never' | 'may' | 'must';
+  a: RuleSide;
+  b: RuleSide;
+  /** never: the least room between them. must: how far off `b` may lie and still cover `a`. */
+  gap?: number;
+  /** must: least width of what is covered, everywhere along `a`, and least area of it in mm2. */
+  width?: number;
+  area?: number;
+  /** must: how far the two faces may be from facing each other squarely, degrees. */
+  facing?: number;
+  /** The two parts may rest on each other because of this rule alone, so only between these places. */
+  only?: true;
+}
+
 /** Everything the checker is given. Plain data plus one lookup; no solver objects. */
 export interface CheckSubject {
   mesh: Mesh;
@@ -291,6 +322,12 @@ export interface CheckSubject {
   /** Named places, and the pairs of them that may rest on each other. */
   places?: readonly PlaceArea[];
   touches?: readonly TouchDeclaration[];
+  /** What two places may, must and must not do. */
+  rules?: readonly RuleDeclaration[];
+  /** How far along its part an address lies: as a share of the length that shows, and in mm. For the widths and stretches of rules. */
+  along?: (part: string, chart: string, u: number, v: number) => readonly [share: number, mm: number] | undefined;
+  /** Where charts of one part share an edge because both are made on the same curve. */
+  edges?: readonly SharedEdge[];
   /** Set when the asset is marked finished. */
   caps?: Caps;
   /** What the finished asset has of each. Left out means it has none. */
@@ -298,6 +335,8 @@ export interface CheckSubject {
   textureSize?: number;
   /** The surface point an address names, relief included. Without it, addresses are only range-checked. */
   resolve?: (part: string, chart: string, u: number, v: number) => Vec3 | undefined;
+  /** The same while something moves, for places beside shared edges only: nothing else is held to it. */
+  beside?: (part: string, chart: string, u: number, v: number) => Vec3 | undefined;
 }
 
 export interface CheckItem {
@@ -328,11 +367,33 @@ export interface ContactFinding {
   depth: number;
 }
 
+/** A stretch along a place where it is not covered as its rule asks: from and to as shares of the length, and how long it is. */
+export interface OpenStretch { from: number; to: number; mm: number }
+export interface RuleFinding {
+  rule: string;
+  is: RuleDeclaration['is'];
+  a: string;
+  b: string;
+  state: 'kept' | 'broken';
+  /** never: the least distance between the two, mm. */
+  apartMm?: number;
+  /** must: how far off still counted as covered, mm; what is covered, mm2; and the size of the place itself. */
+  withinMm?: number;
+  coveredMm2?: number;
+  ofMm2?: number;
+  /** must, on a part that runs along its length: the least width of what is covered, and where. */
+  leastWidth?: { mm: number; along: number; at: Vec3 };
+  /** must: the stretches along `a` that are left open. */
+  open?: OpenStretch[];
+}
+
 export interface CheckReport {
   /** True only when every item is 'pass' or 'skipped'. */
   valid: boolean;
   items: CheckItem[];
   contacts: ContactFinding[];
+  /** What became of each rule. Missing when the subject has none. */
+  rules?: RuleFinding[];
   /** Hash of the mesh bytes and declarations this verdict belongs to. */
   subjectHash: string;
   ms: number;

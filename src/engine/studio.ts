@@ -1,7 +1,7 @@
 // What the agent tools and the viewer have in common: an asset's history, the jobs on it, and the checker's verdicts.
 import { existsSync } from 'node:fs';
 import { withItems } from '../check/index.ts';
-import type { CheckItem, CheckReport, Issue } from '../contract/types.ts';
+import type { CheckItem, CheckReport, Issue, OpenStretch } from '../contract/types.ts';
 import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
 import type { CutAt, Moment, Question, Tasks } from '../jobs/tasks.ts';
 import { clipIssues } from '../motion/clip.ts';
@@ -24,7 +24,7 @@ export interface EditRequest { base: string; ops?: Op[]; script?: string; dryRun
 export interface Failure { status: 'rejected'; base: string; lastValid: string | null; issues: (Issue & { operation?: number })[]; advice?: string; output?: string }
 export interface Success {
   status: 'committed' | 'dry-run' | 'already-done'; revision?: string; base: string; validity: Verdict; lastValid: string | null;
-  /** What the operation close found. */ closed?: { path: string; value: number; depthMm: number };
+  /** What the operation close found. */ closed?: { path: string; value: number; depthMm: number; gapMm?: number; coveredMm2: number; open: OpenStretch[] };
   changed: ReturnType<typeof compareRecipes>; movedAtMostMm: Record<string, number>; unmoved: string[]; summary: Summary; failing: Verdictless[]; advice?: string; output?: string; slidersToRepublish?: string[];
 }
 export type Verdictless = { check: string; outcome: string; issues: Issue[] };
@@ -71,9 +71,9 @@ export class Studio {
       return { ...this.refuse(p, request, [{ ...error.issue, operation: error.index } as Issue]), output };
     }
     if (close) {
-      const { a, b, path, from: start, to } = close, got = await this.pool.run('close', { recipe: shapeOnly(recipe), close: { a, b, path, from: start, to } }, { limit, cache: p.cache });
+      const { a, b, path, from: start, to, gap } = close, got = await this.pool.run('close', { recipe: shapeOnly(recipe), close: { a, b, path, from: start, to, ...(gap ? { gap } : {}) } }, { limit, cache: p.cache });
       if (isRefused(got)) return { ...this.refuse(p, request, got.issues.map((i) => ({ ...i, message: `Operation ${ops.length - 1}: ${i.message}`, operation: ops.length - 1 }))), output };
-      closed = { path, value: got.value, depthMm: Number(got.depth.toPrecision(3)) };
+      closed = { path, value: got.value, depthMm: Number(got.depth.toPrecision(3)), ...(got.gapMm === undefined ? {} : { gapMm: Number(got.gapMm.toPrecision(5)) }), coveredMm2: Number(got.coveredMm2.toPrecision(4)), open: got.open.map((o) => ({ from: Number(o.from.toFixed(3)), to: Number(o.to.toFixed(3)), mm: Number(o.mm.toPrecision(3)) })) };
       recipe = applyOps(recipe, [{ op: 'set', path, value: got.value }]);
       ops = [...ops.slice(0, -1), { ...close, value: got.value } satisfies CloseOp];
     }

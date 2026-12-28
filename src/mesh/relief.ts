@@ -134,8 +134,15 @@ export function lostBetween(mesh: Mesh, layer: DetailLayer): number {
 const LEFT = 0.1;
 /** Where relief sunk into both faces of a thin sheet meets in the middle, if it does. Applying each face by itself cannot see it. */
 export function sunkThrough(mesh: Mesh, layers: readonly DetailLayer[], carrier: Carrier): Issue | undefined {
-  const wall = !!carrier.rest?.open, [one, two] = wall ? [carrier.charts[0].id, 'inner'] : ['front', 'back'], part = mesh.parts.findIndex((p) => p.name === carrier.part), front = carrier.charts.findIndex((c) => c.id === one), back = carrier.charts.findIndex((c) => c.id === two);
-  if ((!wall && carrier.kind !== 'sheet') || front < 0 || back < 0) return undefined;
+  if (carrier.rest?.open) return thinnest(mesh, layers, carrier, carrier.charts[0].id, 'inner');
+  if (carrier.kind !== 'sheet') return undefined;
+  // One sheet, or one of several patches, whose charts go by the name of the patch as well.
+  for (const { id } of carrier.charts) if (/(^|\.)front$/.test(id)) { const found = thinnest(mesh, layers, carrier, id, id.replace(/front$/, 'back')); if (found) return found; }
+  return undefined;
+}
+function thinnest(mesh: Mesh, layers: readonly DetailLayer[], carrier: Carrier, one: string, two: string): Issue | undefined {
+  const wall = !!carrier.rest?.open, part = mesh.parts.findIndex((p) => p.name === carrier.part), front = carrier.charts.findIndex((c) => c.id === one), back = carrier.charts.findIndex((c) => c.id === two);
+  if (front < 0 || back < 0) return undefined;
   /** The place on the outside of a wall across from one on its inside, which begins later where the start is solid. */
   const across = (u: number, v: number): number => { const { along } = carrier.rest!.at(two, u, v); let lo = 0, hi = 1; if (Math.abs(carrier.rest!.at(one, u, v).along[0] - along[0]) < 1e-9) return v; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (carrier.rest!.at(one, u, m).along[0] < along[0]) lo = m; else hi = m; } return (lo + hi) / 2; };
   const rise = (chart: string, u: number, v: number): number => layers.reduce((s, l) => s + l.height(chart, u, v).h, 0);

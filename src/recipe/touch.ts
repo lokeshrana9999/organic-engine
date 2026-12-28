@@ -1,6 +1,7 @@
 // Named places on the surface of a part, and the pairs of them that may rest on each other. The checker gets each place as
 // outlines in u and v of the part's charts, taken from its exact shape.
-import type { Carrier, Issue, PlaceArea, TouchDeclaration, Vec2 } from '../contract/types.ts';
+import type { Carrier, Issue, PlaceArea, RestShape, TouchDeclaration, Vec2 } from '../contract/types.ts';
+import { BandCarrier } from '../solvers/band/index.ts';
 import type { Field, Fields } from './schema.ts';
 
 /** Limits as in `where` of an effect, without soft edges. */
@@ -32,7 +33,7 @@ export const PLACE_FIELDS = {
 } as const satisfies Fields;
 
 const LIMITS = ['along', 'across', 'around'] as const;
-const apart = (a: readonly [number, number] | undefined, b: readonly [number, number] | undefined, whole?: number): boolean => !!a && !!b && (whole ? [-2, -1, 0, 1, 2] : [0]).every((k) => a[1] + k * (whole ?? 0) <= b[0] || b[1] <= a[0] + k * (whole ?? 0));
+export const apart = (a: readonly [number, number] | undefined, b: readonly [number, number] | undefined, whole?: number): boolean => !!a && !!b && (whole ? [-2, -1, 0, 1, 2] : [0]).every((k) => a[1] + k * (whole ?? 0) <= b[0] || b[1] <= a[0] + k * (whole ?? 0));
 
 /** What is wrong with places and touches as they are written. */
 export function touchIssues(places: Readonly<Record<string, PlaceSpec>>, touches: readonly TouchSpec[], /** The type of a part, by its own name. */ typeOf: (part: string) => string | undefined): Issue[] {
@@ -59,9 +60,12 @@ const COLUMNS = 256, ROWS = 128, HALVINGS = 34;
 /** How far beyond a limit still counts as on it. */
 const HAIR = 1e-9;
 
+/** Where places of a shape lie along and across it. */
+export const layOf = (on: Carrier): RestShape | undefined => on.rest ?? (on instanceof BandCarrier ? on.laid : undefined);
+
 /** The outlines of a place on one shape. `hidden` is the share of its length that its parent hides: places count over what shows. */
 export function areasOf(on: Carrier, { face, along = [0, 1], across, around }: PlaceSpec, hidden: number): PlaceArea['areas'] {
-  const rest = on.rest!, shown = (x: number): number => (x === 0 ? -Infinity : x === 1 ? Infinity : hidden + x * (1 - hidden)), [from, to] = along.map(shown);
+  const rest = layOf(on)!, shown = (x: number): number => (x === 0 ? -Infinity : x === 1 ? Infinity : hidden + x * (1 - hidden)), [from, to] = along.map(shown);
   const holds = (chart: string, u: number, v: number): boolean => {
     const at = rest.at(chart, u, v), x = at.across[0], turn = 360 * u;
     if (at.along[0] < from - HAIR || at.along[0] > to + HAIR) return false;
@@ -117,8 +121,9 @@ export function declaredPlaces(places: Readonly<Record<string, PlaceSpec>>, touc
     for (const piece of pieces(p.part)) {
       const on = carriers.get(piece);
       if (!on) { issues.push({ code: 'unknown-part', message: `The place '${name}' is on '${piece}', and there is no such piece.`, parts: [p.part] }); break; }
-      if (!on.rest) { say('this kind of part cannot say where its places are.'); break; }
-      const { sheet, open } = on.rest;
+      const lay = layOf(on);
+      if (!lay) { say('this kind of part cannot say where its places are.'); break; }
+      const { sheet, open } = lay;
       if (sheet && p.around) say('`around` is for tubes and solids.', 'Use across on a sheet.');
       if (!sheet && p.across) say('`across` is for sheets.', 'Use around, in degrees.');
       if (p.face && (sheet ? p.face === 'outer' || p.face === 'inner' : !open || p.face === 'front' || p.face === 'back')) say(`it has no face '${p.face}'.`, sheet ? 'A sheet has front and back.' : open ? 'A hollow part has outer and inner.' : 'Leave out face on a part that is full.');

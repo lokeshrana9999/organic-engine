@@ -63,6 +63,12 @@ function placeOf(on: RestShape, { field, where, profile: rows }: Relief, /** Whe
   return out.length ? product(...out) : everywhere;
 }
 
+/** The pattern of an effect in its place, on a shape that is neither hidden nor has networks. */
+export function patternOn(on: RestShape, given: Relief, seed: number, name: string): Field {
+  const e = inWhole(given, on, 0);
+  return product(patternOf(on, e.field, seed, `${name}/${e.name}`, () => { throw new Error('There are no networks here.'); }), placeOf(on, e, true));
+}
+
 /** What of a part has to stay where it is, as shares of the whole length: where it comes out of its parent or stands fast, and how far around that. */
 export interface Kept { hidden: Hidden; start: number; end: number }
 

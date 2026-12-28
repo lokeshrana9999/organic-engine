@@ -2,15 +2,16 @@
 //
 // A step is only taken when the places cannot have met and parted on the way: they would have had to come across the gap
 // before it and the gap after it. Once a step ends where they meet, the first contact lies inside it and is closed in on.
-import type { CheckSubject, Issue, TouchDeclaration, Vec3 } from '../contract/types.ts';
+import type { CheckSubject, Issue, OpenStretch, TouchDeclaration, Vec3 } from '../contract/types.ts';
 import { MARKS, NO_CHART } from '../contract/types.ts';
-import { measureTouch } from '../check/index.ts';
+import { coverOf, measureTouch, placesApart } from '../check/index.ts';
 import type { Built, BuildResult } from './build.ts';
 import { valueAt, writeAt } from './paths.ts';
 import type { Recipe } from './types.ts';
 
-export interface CloseSpec { a: string; b: string; path: string; from: number; to: number }
-export type Closed = { ok: { value: number; depth: number; builds: number }; issues: Issue[] } | { ok?: undefined; issues: Issue[] };
+export interface CloseSpec { a: string; b: string; path: string; from: number; to: number; /** Room to leave between them, mm. */ gap?: number }
+export interface Found { value: number; depth: number; builds: number; /** How far apart they are left, mm. */ gapMm?: number; /** What of `a` lies against `b`, and the stretches of it that do not. */ coveredMm2: number; open: OpenStretch[] }
+export type Closed = { ok: Found; issues: Issue[] } | { ok?: undefined; issues: Issue[] };
 
 /** Steps the way is divided into at first, and how often one may be halved. */
 const STEPS = 8, HALVES = 14;
@@ -20,17 +21,22 @@ const TRIES = 60;
 const FOLLOWED = 40;
 /** How deep the places may lie, as a share of the mark: the rest is left for a change that moves them by a hair. */
 const DEEP = 0.5;
+/** How much wider than asked a gap may be left, as a share of it. It is never left narrower. */
+const WIDER = 1e-3;
 
-interface Moment { x: number; built: Built; /** The closest pair of all copies that this touch stands for. */ mm: number; at: Vec3; touch: TouchDeclaration; depth?: number; rests?: boolean }
+interface Moment { x: number; built: Built; /** The closest pair of all copies that this touch stands for. */ mm: number; at: Vec3; touch: TouchDeclaration; depth?: number; rests?: boolean; /** The distance itself, where room is left. */ apart?: number }
 
-export function closeTouch(recipe: Recipe, { a, b, path, from, to }: CloseSpec, build: (r: Recipe) => BuildResult): Closed {
+export function closeTouch(recipe: Recipe, { a, b, path, from, to, gap = 0 }: CloseSpec, build: (r: Recipe) => BuildResult): Closed {
   const part = recipe.places?.[a]?.part ?? '', refuse = (code: string, message: string, more: Partial<Issue> = {}): Closed => ({ issues: [{ code, message, parts: part ? [part] : [], ...more }] });
   for (const name of [a, b]) if (!recipe.places || !Object.hasOwn(recipe.places, name)) return refuse('unknown-place', `there is no place '${name}'. Places: ${Object.keys(recipe.places ?? {}).join(', ') || 'none'}.`, { hint: 'Set them under `places` first, in the same edit if you like.' });
-  if (!recipe.touches?.some((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a))) return refuse('not-declared', `the places '${a}' and '${b}' may not touch yet.`, { hint: "Set `touches` to a list with { a, b } first, in the same edit if you like." });
+  const [p, q] = [a, b].map((name) => recipe.places![name].part);
+  if (p !== q) return refuse('two-parts', `the places '${a}' and '${b}' are on '${p}' and '${q}'. close works on two places of one part.`);
+  if (!gap && ![...(recipe.touches ?? []), ...(recipe.rules ?? []).filter((r) => r.is !== 'never')].some((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a))) return refuse('not-declared', `the places '${a}' and '${b}' may not touch yet.`, { hint: "Set `touches` to a list with { a, b } first, in the same edit if you like." });
   if (typeof valueAt(recipe, path) !== 'number') return refuse('bad-path', `'${path}' holds no number in this recipe.`, { hint: 'Set it first, so that there is something to move.' });
   if (from === to) return refuse('bad-range', `from and to are both ${from}.`);
   let builds = 0;
-  const wanted = (t: TouchDeclaration): boolean => { const [x, y] = [t.a, t.b].map((id) => id.split(':').at(-1)); return (x === a && y === b) || (x === b && y === a); };
+  // The two places on each copy, `a` first.
+  const pairsIn = ({ places = [] }: CheckSubject): TouchDeclaration[] => places.filter((x) => x.id === a || x.id.endsWith(`:${a}`)).map((x) => ({ a: x.id, b: `${x.id.slice(0, x.id.length - a.length)}${b}` }));
   const at = (x: number): Moment | Issue[] => {
     const r = structuredClone(recipe), wrong = writeAt(r, path, x);
     if (wrong) return [{ code: 'bad-path', message: wrong, parts: [] }];
@@ -38,7 +44,13 @@ export function closeTouch(recipe: Recipe, { a, b, path, from, to }: CloseSpec, 
     const { ok, issues } = build(r);
     if (!ok) return issues.map((i) => ({ ...i, message: `At ${path} = ${x}: ${i.message}` }));
     let best: Moment | undefined;
-    for (const touch of ok.subject.touches!.filter(wanted)) {
+    for (const touch of pairsIn(ok.subject)) {
+      if (gap) {
+        const got = placesApart(ok.subject, { name: a, places: [touch.a] }, { name: b, places: [touch.b] });
+        // Counted from the room to leave, so that the search is the same as for contact.
+        if (got && (!best || got.mm < best.mm)) best = { x, built: ok, mm: Math.max(0, got.mm - gap), at: got.at[0], touch, apart: got.mm };
+        continue;
+      }
       const got = measureTouch(ok.subject, touch);
       if (got && (!best || got.mm < best.mm || (got.finding && got.finding.depth > (best.depth ?? 0)))) best = { x, built: ok, mm: got.mm, at: got.at, touch, ...(got.finding ? { depth: got.finding.depth, rests: got.finding.state === 'resting' } : {}) };
     }
@@ -48,7 +60,7 @@ export function closeTouch(recipe: Recipe, { a, b, path, from, to }: CloseSpec, 
 
   let now = at(from);
   if (Array.isArray(now)) return { issues: now };
-  if (now.mm === 0) return refuse('already-closed', `the places '${a}' and '${b}' touch already at ${path} = ${from}, near ${place(now)}.`, { at: now.at, hint: 'Start from a number at which they are apart. Two places side by side always touch: leave room between them.' });
+  if (now.mm === 0) return refuse('already-closed', gap ? `the places '${a}' and '${b}' are only ${Number(now.apart!.toPrecision(4))} mm apart at ${path} = ${from}, near ${place(now)}.` : `the places '${a}' and '${b}' touch already at ${path} = ${from}, near ${place(now)}.`, { at: now.at, hint: 'Start from a number at which they are apart. Two places side by side always touch: leave room between them.' });
   const most = (to - from) / STEPS;
   let step = most, least = now, met: Moment | undefined;
   while (!met && now.x !== to) {
@@ -62,17 +74,32 @@ export function closeTouch(recipe: Recipe, { a, b, path, from, to }: CloseSpec, 
     if (next.mm < least.mm) least = next;
     if (next.mm === 0) met = next; else { now = next; step = Math.abs(2 * step) < Math.abs(most) ? 2 * step : most; }
   }
-  if (!met) return refuse('does-not-close', `the places '${a}' and '${b}' do not meet from ${path} = ${from} to ${to}. The least gap found is ${Number(least.mm.toPrecision(4))} mm, at ${least.x}, near ${place(least)}.`, { at: least.at, observed: least.mm, limit: 0, unit: 'mm', hint: 'Widen the range, move the places to where the part meets itself, or change its shape.' });
+  if (!met) return refuse('does-not-close', `the places '${a}' and '${b}' do not meet from ${path} = ${from} to ${to}. The least gap found is ${Number((least.apart ?? least.mm).toPrecision(4))} mm, at ${least.x}, near ${place(least)}.`, { at: least.at, observed: least.mm, limit: 0, unit: 'mm', hint: 'Widen the range, move the places to where the part meets itself, or change its shape.' });
+  const found = (m: Moment): Closed => {
+    const { mm2, open } = coverOf(m.built.subject, { a: { name: a, places: [m.touch.a] }, b: { name: b, places: [m.touch.b] }, ...(gap ? { gap: gap * (1 + WIDER) + MARKS.restingDepth } : {}) });
+    return { ok: { value: m.x, depth: m.depth ?? 0, builds, ...(gap ? { gapMm: m.apart! } : {}), coveredMm2: mm2, open }, issues: [] };
+  };
+  if (gap) {
+    // The number is taken from the open side, so the room is never less than asked.
+    for (let i = 0; i < TRIES && !(now.mm <= gap * WIDER); i++) {
+      const x = between(now.x, met.x);
+      if (x === undefined) break;
+      const next = at(x);
+      if (Array.isArray(next)) return { issues: next };
+      if (next.mm > 0) now = next; else met = next;
+    }
+    return now.mm <= gap * WIDER ? found(now) : refuse('cannot-settle', `the places '${a}' and '${b}' come from ${Number(now.apart!.toPrecision(4))} mm apart to ${Number(met.apart!.toPrecision(4))} mm between ${path} = ${now.x} and ${met.x}, and no number in between gives ${gap} mm.`, { at: now.at });
+  }
   let last = met;
   for (let i = 0; i < TRIES; i++) {
-    if (met.rests && met.depth! > 0 && met.depth! <= DEEP * MARKS.restingDepth) return { ok: { value: met.x, depth: met.depth!, builds }, issues: [] };
+    if (met.rests && met.depth! > 0 && met.depth! <= DEEP * MARKS.restingDepth) return found(met);
     const x = between(now.x, met.x);
     if (x === undefined) break;
     const next = at(x);
     if (Array.isArray(next)) return { issues: next };
     if (next.mm > 0) now = next; else last = met = next;
   }
-  if (last.rests) return { ok: { value: last.x, depth: last.depth!, builds }, issues: [] };
+  if (last.rests) return found(last);
   return refuse('cannot-settle', `the places '${a}' and '${b}' meet between ${path} = ${now.x} and ${last.x}, near ${place(last)}, but do not come to rest on each other there.`, { at: last.at, ...(last.depth === undefined ? {} : { observed: last.depth, limit: MARKS.restingDepth, unit: 'mm' as const }), hint: 'The mesh may change from one number to the next: set detail.edge instead of detail.vertices. Or let them meet more squarely.' });
 }
 

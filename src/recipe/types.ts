@@ -7,9 +7,11 @@ import { FOLLOW } from '../carriers/index.ts';
 import { networkIssues, networksField } from '../networks/spec.ts';
 import { effectIssues, effectsField } from './effects.ts';
 import { insideOf } from './faces.ts';
+import { patchIssues, PATCH_FIELDS } from './patches-spec.ts';
 import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
+import { RULE_FIELDS, ruleIssues, type RuleSpec } from './rules.ts';
 import { PLACE_FIELDS, touchIssues, type PlaceSpec, type TouchSpec } from './touch.ts';
 
 export interface Recipe {
@@ -34,6 +36,8 @@ export interface Recipe {
   places?: Record<string, PlaceSpec>;
   /** Pairs of places on one part that may rest on each other. */
   touches?: TouchSpec[];
+  /** What two places, or whole parts, may, must and must not do. */
+  rules?: RuleSpec[];
   /** Controls published for the person (D34). They never change the design by themselves. */
   sliders?: SliderSpec[];
   /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
@@ -50,11 +54,11 @@ export interface SliderSpec { id: string; label: string; unit: string; group: st
 export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
-export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole' | 'band';
+export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole' | 'band' | 'patches';
 /** Length of a tube that is given none, mm. */
 export const LENGTH = 60;
 /** The general kinds, which the others are settings of. */
-export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 'packed-rings', 'hole', 'band'];
+export const GENERAL: readonly PartType[] = ['sheet', 'tube', 'solid', 'strip', 'packed-rings', 'hole', 'band', 'patches'];
 
 /** Kinds whose sheets lie against each other or against another part, which is worked out for them as they are. */
 export const PACKED: readonly PartType[] = ['flower', 'resting-leaf', 'strip', 'packed-rings'];
@@ -377,6 +381,10 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       colour: colour('#c9b458', 'Colour of the seat the petals stand on. Petals take the colour of their ring.'),
     },
   },
+  patches: {
+    help: 'One surface made of patches with three or four sides, each between curves that you name. Two patches meet because both name the same curve, smoothly or with a crease. With `thickness` it is a shell with rounded rims, without it a full solid that closes all round. A cushion of panels, a hull, a folded cover, a faceted or pillowed shape.',
+    fields: { ...PATCH_FIELDS, effects: effectsField(['bend', 'sway', 'twist'], 'patches'), colour: colour('#7d8b96') },
+  },
   body: {
     help: 'Rounded solid along a spine: a torso, a head, a bulb, a pod.',
     fields: {
@@ -461,6 +469,7 @@ export const RECIPE: Fields = {
     },
   },
   ...PLACE_FIELDS,
+  ...RULE_FIELDS,
   kind: { is: 'choice', optional: true, values: ['plant', 'creature'], help: 'Only in older recipes: 15,000 or 25,000 vertices to aim for and 30,000 or 50,000 triangles when finished, where the recipe names none. New ones leave it out and use `detail` and `limits`.' },
 };
 
@@ -469,6 +478,8 @@ export const RECIPE: Fields = {
  * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
+  rules: ({ rules }) => !!rules?.length,
+  patches: ({ parts }) => anySpec(parts, (s) => s.type === 'patches'),
   'changing-thickness': ({ parts }) => anySpec(parts, (s) => s.type === 'sheet' && (typeof s.thickness === 'object' || s.thicknessAcross !== undefined)),
 };
 /** Whether a part, or what a row sets on its copies, is written in a certain way. */
@@ -511,9 +522,10 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   const f = read({ is: 'group', help: '', fields: PARTS[type].fields }, fields, `parts.${name}`, [name], issues) as Record<string, any>;
   if (issues.length > before) return undefined;
   issues.push(...effectIssues(name, f.effects, { packed: PACKED.includes(type), on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
+  if (type === 'patches') issues.push(...patchIssues(name, f));
   const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
   if (grows && stands && (!GENERAL.includes(type) || type === 'packed-rings')) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
-  if (!grows && type !== 'band' && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
+  if (!grows && type !== 'band' && type !== 'patches' && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
   if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
   if (type === 'hole' && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a hole, which is always one with what it goes through.`, parts: [name], hint: 'Leave out on.join.' });
@@ -588,6 +600,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     if (a === b) issues.push({ code: 'bad-distance', message: `A distance names two different parts, not '${a}' twice.`, parts: [a] });
   }
   if (!issues.length) issues.push(...touchIssues(top.places ?? {}, top.touches ?? [], (name) => filled.get(name)?.type));
+  if (!issues.length && top.rules) issues.push(...ruleIssues({ ...top, contacts: pairs as ContactDeclaration[] }, (name) => filled.get(name)));
 
   for (const p of filled.values()) issues.push(...pressIssues(p, filled, given));
 

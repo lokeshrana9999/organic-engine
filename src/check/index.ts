@@ -3,19 +3,22 @@
 // the only code that may call a revision valid. It imports the contract, the inspection half of the
 // vendored gasket code and node built-ins; test/check/imports.test.ts walks the imports to prove it.
 import { createHash } from 'node:crypto';
-import type { CheckItem, CheckReport, CheckSubject, ContactFinding, Issue, Vec3 } from '../contract/types.ts';
+import type { CheckItem, CheckReport, CheckSubject, ContactFinding, Issue, RuleFinding, Vec3 } from '../contract/types.ts';
 import { addressItem } from './address.ts';
 import { findBodies } from './bodies.ts';
 import { judgeContacts } from './contact.ts';
 import { findHits, selfCrossingItem } from './crossings.ts';
 import { foldItem } from './fold.ts';
 import { joinItem } from './join.ts';
+import { patchesItem } from './patches.ts';
 import { judgeTouches } from './places.ts';
+import { rulesItem } from './rules.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
 
 export { distanceBetween, distancesIn, type Apart } from './distance.ts';
 export { measureTouch } from './places.ts';
+export { coverOf, placesApart } from './rules.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
 const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;
@@ -24,7 +27,7 @@ const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'addr
 export function check(subject: CheckSubject): CheckReport {
   const start = performance.now();
   const items: CheckItem[] = [];
-  let contacts: ContactFinding[] = [], inside: ContactFinding[] = [];
+  let contacts: ContactFinding[] = [], inside: ContactFinding[] = [], rules: RuleFinding[] | undefined;
   const names = partNames(subject);
 
   /** Runs one item. An exception inside it must never read as a pass. */
@@ -54,7 +57,7 @@ export function check(subject: CheckSubject): CheckReport {
 
   if (!m) {
     if (structural.length) items.push({ name: 'topology', outcome: 'fail', measured: {}, issues: structural });
-    for (const name of NAMES) {
+    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.rules === undefined ? [] : ['rules'])]) {
       if (name === 'topology' && structural.length) continue;
       items.push(undecided(name, names, broken ? 'internal-error' : 'not-checked', broken || 'the mesh cannot be read, see topology'));
     }
@@ -77,6 +80,9 @@ export function check(subject: CheckSubject): CheckReport {
     run('join', () => joinItem(mesh, subject));
     run('address', () => addressItem(mesh, subject));
     run('caps', () => capsItem(mesh, subject));
+    // Only where edges are declared, so that every other verdict reads as it always has.
+    if (subject.edges !== undefined) run('patches', () => patchesItem(mesh, subject));
+    if (subject.rules !== undefined) run('rules', () => { const got = rulesItem(mesh, subject, hits(), [...contacts, ...inside]); rules = got.findings; return got.item; });
   }
 
   let subjectHash = '';
@@ -89,6 +95,7 @@ export function check(subject: CheckSubject): CheckReport {
     valid: subjectHash !== '' && items.length >= NAMES.length && items.every((i) => i.outcome === 'pass' || i.outcome === 'skipped'),
     items,
     contacts: [...contacts, ...inside],
+    ...(rules ? { rules } : {}),
     subjectHash,
     ms: performance.now() - start,
   };
@@ -175,6 +182,8 @@ export function hashSubject(subject: CheckSubject): string {
   field('header', text([mesh?.units, mesh?.parts, subject.contacts, subject.joins, subject.caps, subject.bones, subject.textureSize, typeof subject.resolve]));
   // Only when present, so that a subject without places keeps the hash it always had.
   if (subject.places !== undefined || subject.touches !== undefined) field('places', text([subject.places, subject.touches]));
+  if (subject.edges !== undefined) field('edges', text([subject.edges, typeof subject.beside]));
+  if (subject.rules !== undefined) field('rules', text([subject.rules, typeof subject.along]));
   for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
     const array: unknown = mesh?.[name];
     if (ArrayBuffer.isView(array)) field(name, new Uint8Array(array.buffer, array.byteOffset, array.byteLength));

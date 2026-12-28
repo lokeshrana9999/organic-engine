@@ -3,6 +3,7 @@
 //
 // Between frames every vertex goes in a straight line. That is what the viewer plays, and what the checker certifies.
 import { NO_CHART, type Carrier, type CheckItem, type CheckSubject, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
+import { PatchesCarrier } from '../carriers/index.ts';
 import { check, checkInterval } from '../check/index.ts';
 import { checkBones, type Track } from '../check/bones.ts';
 import { dist, mad } from '../math/vec.ts';
@@ -88,6 +89,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     for (const n of loose) {
       const c = plan.carriers.get(n)!, was = still.carriers.get(n)!;
       if (apart(was, c) <= STILL) continue;
+      if (c instanceof PatchesCarrier) patched.set(t, (patched.get(t) ?? new Map()).set(n, c));
       const got = repose(mesh, c);
       if (got.status !== 'ok') return within(clip, t, got.issues);
       mesh = got.mesh;
@@ -95,9 +97,12 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     frames.set(t, mesh);
     return mesh;
   };
-  const subject = (mesh: Mesh): CheckSubject => {
-    const { contacts, joins, places, touches } = built.subject;
-    return { mesh, contacts, joins, ...(places ? { places, touches } : {}) };
+  const patched = new Map<number, Map<string, Carrier>>();
+  /** What shares edges says where it lies at that moment, so that a coarse mesh leaves nothing open there. */
+  const beside = (t: number) => (part: string, chart: string, u: number, v: number): Vec3 | undefined => (patched.get(t)?.get(part) ?? still.carriers.get(part))?.evaluate(chart, u, v).point;
+  const subject = (mesh: Mesh, t: number): CheckSubject => {
+    const { contacts, joins, places, touches, edges, rules, along } = built.subject;
+    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}) };
   };
 
   // ---- the checker: every frame by itself, then the way from each to the next
@@ -109,7 +114,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     const mesh = frameAt(t);
     if (Array.isArray(mesh)) return { issues: mesh };
     if (mesh === built.mesh) continue;
-    for (const item of check(subject(mesh)).items) add(item, t);
+    for (const item of check(subject(mesh, t)).items) add(item, t);
     progress(`frame at ${t.toFixed(2)} s`);
     if (items.length) break;
   }
@@ -117,13 +122,13 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     const [a, b] = [times[i], times[i + 1]], [from, to] = [frameAt(a), frameAt(b)];
     if (Array.isArray(from)) return { issues: from };
     if (Array.isArray(to)) return { issues: to };
-    const item = from === to ? undefined : checkInterval(subject(from), subject(to));
+    const item = from === to ? undefined : checkInterval(subject(from, a), subject(to, b));
     progress(`motion up to ${b.toFixed(2)} s`);
     if (!item || item.outcome === 'pass') { i++; certified += b - a; continue; }
     if (b - a < (1.5 * clip.seconds) / count / 2 ** HALVES) { add(item, a); break; }
     const middle = (a + b) / 2, half = frameAt(middle);
     if (Array.isArray(half)) return { issues: half };
-    for (const q of check(subject(half)).items) add(q, middle);
+    for (const q of check(subject(half, middle)).items) add(q, middle);
     if (items.length) break;
     times.splice(i + 1, 0, middle);
   }

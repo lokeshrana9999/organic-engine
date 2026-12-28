@@ -10,7 +10,7 @@ const START = {
   what: 'You build a 3D object from named parts: thin sheets, tubes and rounded solids, joined into one surface where they grow out of each other. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
   steps: [
     '1. open_project with an output folder (a full path outside the engine; ask the person where if they have not said) and a name for the asset. Keep the returned `asset` path and `head`.',
-    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it; with 'openings' they become hollow, and a hole goes through them or stops inside. A solid with `press` is squashed between two flat sheets. strip lies on another part and winds round it, a band is pulled tight over several, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
+    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it; with 'openings' they become hollow, and a hole goes through them or stops inside. A solid with `press` is squashed between two flat sheets. patches is one surface of several patches that share named curves, for shapes that no single sheet or tube makes: describe('panels'). strip lies on another part and winds round it, a band is pulled tight over several, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid shape can still look wrong.',
@@ -18,7 +18,7 @@ const START = {
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -30,7 +30,7 @@ const OPERATIONS = {
     rename: "{ op: 'rename', part: 'fan', to: 'lowFan' }",
     copy: "{ op: 'copy', part: 'fan', to: 'fan2', set: { 'on.at': 0.6, 'on.around': 210 } }",
     contact: "{ op: 'contact', a: 'fan', b: 'post', allow: true } lets two parts rest on each other; joined parts need none",
-    close: "{ op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 } moves that number until two places of one part rest on each other, and writes down what it finds. It comes last in its edit: describe('touches')",
+    close: "{ op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 } moves that number until two places of one part rest on each other, and writes down what it finds. With gap: 0.2 it stops with that much room left. It comes last in its edit: describe('touches')",
     distances: "{ op: 'set', path: 'distances', value: [{ a: 'fan', b: 'post', least: 2 }] } asks for room between two parts. `distances` in the answer says what was measured, whatever the verdict",
   },
 };
@@ -115,8 +115,23 @@ const TOUCHES = {
   places: 'Make a place wider than the contact: a triangle that lies partly outside it has no permission. outside-place in the answer says which one to widen. Two places of a touch must not overlap.',
   rows: "A place on a row of copies stands for the same place on each of them, and its touch for each copy with itself. Name one copy, such as 'row/3', for that one alone.",
   clips: 'A clip that drives the same number from open to the one close found, and back, is certified like any other. It must not go past that number.',
-  twoParts: "For two different parts use the operation contact.",
+  gap: "{ op: 'close', ..., gap: 0.2 } stops with that much room left, never less, and needs no entry in `touches`. measure { ask: 'distance', a: 'tip', b: 'root' } gives the distance of two places.",
+  open: 'close stops at the first point that touches, which may be one corner. `closed` in its answer has the area of the first place that lies against the second, and `open`: the stretches along it that do not. To hold a place to more than that, write a rule.',
+  twoParts: "For two different parts use the operation contact, or a rule: describe('rules').",
   fields: { places: (explain(RECIPE.places) as { each: { fields: unknown } }).each.fields },
+};
+
+const RULES = {
+  what: 'A rule says what two places, or whole parts, never, may or must do. The checker judges each one and says which failed, where and by how much. `places` and `touches` are described under touches; here places may also lie on two different parts.',
+  example: "{ op: 'set', path: 'places', value: { lying: { part: 'strap', face: 'back', along: [0.3, 0.4] } } }, { op: 'set', path: 'rules', value: [{ name: 'lies', a: 'lying', b: 'roller', is: 'must', width: 10 }, { name: 'free', a: 'roller', b: 'cover', is: 'never', gap: 1 }] }",
+  never: 'They do not touch, and at least `gap` mm of room stays between them. On one part, places less than three walls apart along the surface do not count, and neither does the wall between its two faces.',
+  may: 'They may rest on each other, at most 0.02 mm deep and face to face. On two parts that no contact covers, only in these places.',
+  must: '`b` rests on `a`. A point of `a` is covered when `b` lies square across from it within 0.02 mm, or within `gap`, facing it. `area` is the least covered area, `width` the least width of the covered strip everywhere along `a`. Without them one covered spot is enough. What must rest may rest, so it needs no contact or touch of its own.',
+  answer: 'validate gives `rules`: for each its state, and for never `apartMm`, the least distance; for must `coveredMm2` out of `ofMm2`, `leastWidth` with its place, and `open`, the stretches along `a` left open, in shares of its length and in mm. rule-broken names the rule, the two sides, the place and the amount, and the part that covers `a` instead if there is one.',
+  width: 'Let `a` reach no further than what has to be covered: a rounded end is narrow, and counts. `a` needs a length, which every part but one made of patches has.',
+  disagree: 'rules-disagree is said before anything is built, when one rule keeps apart what another, a contact or a touch lets rest.',
+  clips: 'In a clip never and must are judged at every frame, not in between. That nothing runs into each other is certified all the way, as always.',
+  fields: (explain(RECIPE.rules) as { each: { fields: unknown } }).each.fields,
 };
 
 const SCRIPTS = {
@@ -151,10 +166,11 @@ const CHECKS = {
   checks: {
     topology: 'closed, consistent surfaces', 'self-crossing': 'no part runs through itself, or touches itself outside the places named in `touches`', fold: 'no turned-over triangles, no relief taller than its bend allows',
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
-    interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
+    rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
     'penetration between two parts on one parent: turn one with on.around, move it with on.at, or change its angle or bend.',
+    "rule-broken: a rule of the recipe does not hold. It names the two sides, the place and the amount: describe('rules').",
     "outside-place: a part touches itself beside a named place. Widen that place, or see describe('touches').",
     'thicker-than-the-edge: only something thinner than a sheet can grow out of its edge. Use a face, or make its start thinner.',
     'joins-too-close: copies in a row need room for their rounding. Use fewer, make them thinner, or lower on.blend.',
@@ -170,6 +186,7 @@ const CHECKS = {
     'many-vertices, curl-held-back or pressed-from-one-side under notes: what costs the most vertices, how much of a curl found room, and which plate of a press misses the solid and by how much.',
     'surface-fold: a displace or move is too steep for its waves or stretch. Lower its amount, use fewer waves, or give it more room.',
     'relief-folds: relief is taller than the curve it goes into allows. Lower its amount or keep it off that place with where.',
+    'patch-folds, corner-too-flat or no-common-plane: a part of `patches` where a smooth join asks too much. Make that curve a crease, lead it another way with `through`, `start` or `end`, or cut the patch up with another curve.',
     'pattern-too-fine or lines-too-fine under notes: the mesh is too coarse to show a pattern or the lines of a network. Raise detail.vertices or make them wider.',
   ],
 };
@@ -193,6 +210,7 @@ export function describe(topic = 'start'): unknown {
     case 'places': return PLACES;
     case 'openings': return OPENINGS;
     case 'touches': return TOUCHES;
+    case 'rules': return RULES;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;

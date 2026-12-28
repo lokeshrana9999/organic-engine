@@ -44,32 +44,38 @@ const FIELD: Field = {
 };
 
 /** The field of a part that takes effects that turn it in these ways, and relief. */
-export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed'): Field {
-  const across = ways.some((w) => w === 'cup' || w === 'curl'), sheet = surface === 'sheet';
+export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed' | 'patches'): Field {
+  const across = ways.some((w) => w === 'cup' || w === 'curl'), sheet = surface === 'sheet', patch = surface === 'patches';
   const where: Fields = {
-    along: { is: 'list', optional: true, least: 2, most: 2, help: 'Stretch of the length, [from, to] in shares of the middle line. Left out: all of it.', of: { is: 'number', help: 'Place.', min: 0, max: 1 } },
-    ...(sheet ? {
+    ...(patch ? { patch: { is: 'name', optional: true, help: 'For relief and displace: the patch it is on. It fades out before the edges of that patch.' } as Field } : {}),
+    along: { is: 'list', optional: true, least: 2, most: 2, help: patch ? 'Stretch of `axis`, [from, to] in shares of it. On a patch: of its first side. Left out: all of it.' : 'Stretch of the length, [from, to] in shares of the middle line. Left out: all of it.', of: { is: 'number', help: 'Place.', min: 0, max: 1 } },
+    ...(patch ? {
+      across: pair('For relief and displace: a band across the patch, [from, to]. 1 is its first side, -1 the side across from it.', -1, 1),
+      face: { is: 'choice', optional: true, values: ['front', 'back', 'both'], help: 'For relief on a part with `thickness`: the face it is on. Left out: both.' } as Field,
+    } : sheet ? {
       side: { is: 'choice', values: ['both', 'left', 'right'], fallback: 'both', help: `For ${across ? 'a cup, a curl, ' : ''}relief and displace: the side it is on.` } as Field,
       across: pair('For relief and displace: a band across, [from, to] in shares of the widest half width. 0 is the middle line, 1 the left side, -1 the right.', -1, 1),
       face: { is: 'choice', optional: true, values: ['front', 'back', 'both'], help: 'For relief: the face it is on. On one face it fades out towards the rim. Left out: both, and the rim with them.' } as Field,
     } : {
       face: { is: 'choice', optional: true, values: ['outer', 'inner'], help: 'For relief on a part with `hollow`: the face it is on. It fades out before an open end. Left out: outer.' } as Field,
        around: pair('For relief and displace: a stretch of the way around, [from, to] in degrees. 0 is its front and 90 its left; it may run across 0.', -360, 720) }),
-    fromEdge: optional(sheet ? 'For relief and displace: only within this distance of the outline, a share of the widest half width.' : 'For relief and displace: only within this distance of either end, a share of the length.', 0.001, sheet ? 1 : 0.5, 'ratio'),
+    fromEdge: optional(patch ? 'For relief and displace: only within this distance of the edges of the patch, a share of half its width.' : sheet ? 'For relief and displace: only within this distance of the outline, a share of the widest half width.' : 'For relief and displace: only within this distance of either end, a share of the length.', 0.001, sheet || patch ? 1 : 0.5, 'ratio'),
     soft: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: `Share of the length over which it fades in and out at the ends of its stretch. The ends of the part itself don't fade. Left out: ${SOFT}, or what fits.` },
     softEnd: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: 'The same for the far end alone, which otherwise fades like the near one. Give `soft` as well.' },
-    softAcross: optional(`For relief and displace: the same for the other limits, a share of ${sheet ? 'the widest half width' : 'the way around, or for fromEdge of the length'}. Left out: ${SOFT}, or what fits; for displace with fromEdge all of that, so that it grows towards the edge.`, LEAST_SOFT, 1, 'ratio'),
+    softAcross: optional(`For relief and displace: the same for the other limits, a share of ${patch ? 'half the width of the patch' : sheet ? 'the widest half width' : 'the way around, or for fromEdge of the length'}. Left out: ${SOFT}, or what fits; for displace with fromEdge all of that, so that it grows towards the edge.`, LEAST_SOFT, 1, 'ratio'),
   };
   return {
     is: 'named', most: 24, help: 'What changes the shape or its surface in a place. Name each as you like. Those of one kind add up.', of: {
       is: 'group', help: 'One effect.', fields: {
-        do: { is: 'choice', values: [...ways, 'relief', 'displace', 'move'], help: `${[...ways.map((w) => TURN_WORDS[w]), 'relief raises the finished surface, or sinks it', `displace moves the surface itself by a pattern${sheet ? ', its whole thickness with it' : ''}`, 'move shifts, turns or widens one end as a whole and falls to nothing towards the rest'].join('; ')}.` },
+        do: { is: 'choice', values: [...ways, 'relief', 'displace', ...(patch ? [] : ['move'])], help: `${[...ways.map((w) => TURN_WORDS[w]), 'relief raises the finished surface, or sinks it', `displace moves the surface itself by a pattern${sheet || patch ? ', its whole thickness with it' : ''}`, ...(patch ? [] : ['move shifts, turns or widens one end as a whole and falls to nothing towards the rest'])].join('; ')}.` },
         amount: { is: 'number', optional: true, min: -MOST, max: MOST, help: `${ways.length ? `For bend, sway and twist the total turn in degrees${across ? ', for cup and curl the turn where it is at full strength' : ''}. ` : ''}For relief the height in mm where it is at full strength, up to ${TALLEST}; below 0 it is sunk in. For displace the way in mm along the normal, up to ${FARTHEST}; below 0 the other way. For move how much of it is carried out, 1 when left out; write it down for a slider or clip to move it. It is taken as it is, whatever \`look\` says.` },
         ...(sheet ? { longer: optional('Only for displace, instead of amount: how many times longer the edge gets over the stretch it is on, such as 1.3 for a ruffle. The height of the waves is worked out from it.', 1.001, 4, 'ratio') } : {}),
-        shift: { is: 'vector', optional: true, help: 'Only for move: how far the end goes, mm, in the axes of the world, or [out, sideways, along the parent] for a part that grows on another.' },
-        turn: { is: 'vector', optional: true, help: 'Only for move: how far the end turns about its own middle, as a vector in the same axes: its direction is the axis and its length the angle in degrees. [0, 0, 30] is 30 degrees about the third; more than one number makes one turn about a slanting axis.' },
-        widen: optional('Only for move: size of the end across its middle line, 1 as it was.', 0.1, 10, 'ratio'),
-        fall: optional('Only for move: how it falls off. 1 evenly, above 1 it stays closer to the end, below 1 it reaches further. Left out: 1.', 0.2, 5, 'ratio'),
+        ...(patch ? {} : {
+          shift: { is: 'vector', optional: true, help: 'Only for move: how far the end goes, mm, in the axes of the world, or [out, sideways, along the parent] for a part that grows on another.' },
+          turn: { is: 'vector', optional: true, help: 'Only for move: how far the end turns about its own middle, as a vector in the same axes: its direction is the axis and its length the angle in degrees. [0, 0, 30] is 30 degrees about the third; more than one number makes one turn about a slanting axis.' },
+          widen: optional('Only for move: size of the end across its middle line, 1 as it was.', 0.1, 10, 'ratio'),
+          fall: optional('Only for move: how it falls off. 1 evenly, above 1 it stays closer to the end, below 1 it reaches further. Left out: 1.', 0.2, 5, 'ratio'),
+        } as Fields),
         where: { is: 'group', optional: true, help: 'The place it is limited to.', fields: where },
         profile: { is: 'profile', min: 0, max: 1, unit: 'ratio', fallback: 1, help: `How strong it is along the length.${ways.length ? ' A bend that grows towards the end: [[0, 0], [1, 1]]. The total turn stays the amount.' : ''}` },
         field: FIELD,

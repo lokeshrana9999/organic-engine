@@ -1,8 +1,10 @@
 // Everything the tools can tell about a built asset in numbers. The checker is not involved: nothing here says "valid".
+import { PatchesCarrier } from '../carriers/index.ts';
 import { BufferAttribute, BufferGeometry, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { distancesIn } from '../check/distance.ts';
-import type { Carrier, Issue, Mesh, Vec3 } from '../contract/types.ts';
+import { placesApart } from '../check/index.ts';
+import type { Carrier, Issue, Mesh, RuleSide, Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, len, mad, mul, sub, unit } from '../math/vec.ts';
 import type { Built } from '../recipe/index.ts';
 import { faced } from '../recipe/faces.ts';
@@ -76,6 +78,13 @@ const oneSurface = ({ subject, recipe }: Built, a: string, b: string): boolean =
 
 export interface Gap { mm: number; from: Vec3; to: Vec3; joined: boolean }
 export function distanceBetween(built: Built, a: string, b: string): Gap {
+  const { places = [] } = built.subject, spots = [a, b].map((name) => (built.owns.has(name) ? [] : places.filter((p) => p.id === name || p.id.endsWith(`:${name}`)).map((p) => p.id)));
+  if (spots.some((s) => s.length)) {
+    if (a === b) throw new AskError(`'${a}' is asked for its distance to itself, which is always 0.`);
+    const [one, two] = [a, b].map((name, i): RuleSide => (spots[i].length ? { name, places: spots[i] } : { name, parts: piecesOf(built, name) })), got = placesApart({ mesh: built.mesh, places }, one, two);
+    if (!got) throw new AskError(`Between '${a}' and '${b}' there is no room to measure: they run into each other along the surface, or a wall lies between them.`);
+    return { mm: round(got.mm, 6), from: near(got.at[0]), to: near(got.at[1]), joined: false };
+  }
   const [mine, others] = [piecesOf(built, a), piecesOf(built, b)], shared = mine.filter((p) => others.includes(p));
   if (shared.length) throw new AskError(a === b ? `'${a}' is asked for its distance to itself, which is always 0. For two of its pieces give their names${mine.length > 1 ? `, such as '${mine[0]}' and '${mine[1]}'` : ''}.` : `'${shared[0]}' belongs to both '${a}' and '${b}', so their distance is always 0.`);
   const { mm, at } = distancesIn(faced(built.mesh))(mine, others)!;
@@ -177,6 +186,7 @@ export function placeOn({ recipe, carriers, owns, hidden }: Built, part: string,
   if (hole) throw new AskError(`'${part}' is a hole and has no places along it. Ask about '${hole.on!.part}', which it goes through.`);
   const c = carriers.get(owns.get(part)?.[0] ?? part);
   if (!c) throw new AskError(`There is no part '${part}'. Parts: ${[...owns.keys()].join(', ')}.`);
+  if (c instanceof PatchesCarrier) throw new AskError(`'${part}' is made of patches and has no places along it. Ask for the distance, thickness or a section.`);
   const under = hidden.get(c.part) ?? 0, at = station === undefined ? given : atStation(c, under, station, part), counted = stationOf(c, under, at);
   const id = c.charts[0].id, u = ((around / 360) % 1 + 1) % 1;
   const ring = (v: number): Vec3[] => (c.kind === 'sheet' ? [0, 0.5, 1].map((x) => c.evaluate(id, x, v).point) : [0, 0.25, 0.5, 0.75].map((x) => c.evaluate(id, x, v).point));

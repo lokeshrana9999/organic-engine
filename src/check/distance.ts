@@ -28,6 +28,34 @@ export function distanceOfTriangles(m: Prepared, a: readonly number[], b: readon
   return best.at && { mm: best.mm, at: best.at };
 }
 
+/** A triangle by its corners, with the triangle of the mesh it is, or is cut from. */
+export interface Piece { t: number; p: readonly [Vec3, Vec3, Vec3] }
+
+/** Pairs that are turned down before a search for the distance between pieces gives up, once it looks further than it must. */
+const TURNED_DOWN = 200_000;
+
+/**
+ * The same between two sets of pieces. A pair that `skip` turns down does not count. Where many are turned down nothing found
+ * bounds the search, so it looks `within` first, which is certain, and then ever further until it has looked at too many.
+ */
+export function distanceOfPieces(a: readonly Piece[], b: readonly Piece[], within = Infinity, skip?: (t: number, u: number, at: readonly [Vec3, Vec3]) => boolean): (Apart & { triangles: readonly [number, number] }) | undefined {
+  const all = [...a, ...b], P = all.flatMap((x) => x.p), boxes = new Float64Array(6 * all.length);
+  all.forEach(({ p }, i) => { for (let k = 0; k < 3; k++) { boxes[6 * i + k] = Math.min(p[0][k], p[1][k], p[2][k]); boxes[6 * i + 3 + k] = Math.max(p[0][k], p[1][k], p[2][k]); } });
+  const m = { P, tp: Int32Array.from(P, (_, i) => i), boxes };
+  const tree = (from: number, to: number): Branch => ({ bvh: buildTree(boxes.slice(6 * from, 6 * to)), ids: Int32Array.from({ length: to - from }, (_, i) => from + i) });
+  if (!a.length || !b.length) return undefined;
+  const [one, two] = [tree(0, a.length), tree(a.length, all.length)], everything = 2 * boxes.reduce((x, y) => Math.max(x, Math.abs(y)), 0) * Math.sqrt(3), tired = new Error('enough');
+  let left = Infinity;
+  // Without anything to turn down, the first pair found bounds the search.
+  for (let far = skip ? Math.min(within, everything) : everything;; far = Math.min(4 * far, everything)) {
+    const best: Best = { mm: far * (1 + 1e-12) + 1e-9, at: undefined };
+    try { between(m, one, two, best, skip && ((i, j, at) => { if (i < 0) { if ((left -= 0.1) < 0) throw tired; return true; } const no = skip(all[i].t, all[j].t, at); if (no && --left < 0) throw tired; return no; })); } catch (error) { if (error !== tired) throw error; return undefined; }
+    if (best.at) return { mm: best.mm, at: best.at, triangles: [all[best.of![0]].t, all[best.of![1]].t] };
+    if (far >= everything) return undefined;
+    left = TURNED_DOWN;
+  }
+}
+
 /** Distance between two boxes of two trees. */
 const gap = (s: Float64Array, i: number, t: Float64Array, j: number): number => {
   let sum = 0;
@@ -36,7 +64,9 @@ const gap = (s: Float64Array, i: number, t: Float64Array, j: number): number => 
 };
 
 type Branch = ReturnType<Prepared['partTree']>;
-function between(m: Prepared, one: Branch, two: Branch, best: { mm: number; at: readonly [Vec3, Vec3] | undefined }): void {
+interface Best { mm: number; at: readonly [Vec3, Vec3] | undefined; /** The two triangles it is found on. */ of?: readonly [number, number] }
+/** `skip` is asked about every pair that could be the closest, and told with -1 of each that has solid between it, for the count. */
+function between(m: Pick<Prepared, 'P' | 'tp' | 'boxes'>, one: Branch, two: Branch, best: Best, skip?: (t: number, u: number, at: readonly [Vec3, Vec3]) => boolean): void {
   const S = one.bvh, T = two.bvh;
   if (!S.nt || !T.nt) return;
   const stack: [number, number, number][] = [[0, 0, gap(S.bounds, 0, T.bounds, 0)]];
@@ -54,9 +84,24 @@ function between(m: Prepared, one: Branch, two: Branch, best: { mm: number; at: 
     for (let x = S.first[i]; x < S.first[i] + S.count[i]; x++) for (let y = T.first[j]; y < T.first[j] + T.count[j]; y++) {
       if (gap(S.boxes, S.order[x], T.boxes, T.order[y]) >= best.mm) continue;
       const t = one.ids ? one.ids[S.order[x]] : S.order[x], u = two.ids ? two.ids[T.order[y]] : T.order[y];
-      triangles([0, 1, 2].map((k) => corner(m, t, k)), [0, 1, 2].map((k) => corner(m, u, k)), best);
+      if (skip && behind(m, t, u)) { skip(-1, -1, NOWHERE); continue; }
+      const own: Best = { mm: best.mm, at: undefined };
+      triangles([0, 1, 2].map((k) => corner(m, t, k)), [0, 1, 2].map((k) => corner(m, u, k)), own);
+      if (own.at && !skip?.(t, u, own.at)) { best.mm = own.mm; best.at = own.at; best.of = [t, u]; }
     }
   }
+}
+
+const NOWHERE: readonly [Vec3, Vec3] = [[0, 0, 0], [0, 0, 0]];
+/** Whether each of two triangles lies wholly behind the other: then what is between them is solid, and quicker to see than to measure. */
+function behind(m: Pick<Prepared, 'P' | 'tp' | 'boxes'>, t: number, u: number): boolean {
+  const { P, tp } = m;
+  for (const [i, j] of [[t, u], [u, t]]) {
+    const a = P[tp[3 * i]], b = P[tp[3 * i + 1]], c = P[tp[3 * i + 2]];
+    const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], fx = c[0] - a[0], fy = c[1] - a[1], fz = c[2] - a[2], x = ey * fz - ez * fy, y = ez * fx - ex * fz, z = ex * fy - ey * fx, least = -1e-6 * Math.sqrt(x * x + y * y + z * z);
+    for (let k = 0; k < 3; k++) { const p = P[tp[3 * j + k]]; if (!((p[0] - a[0]) * x + (p[1] - a[1]) * y + (p[2] - a[2]) * z < least)) return false; }
+  }
+  return true;
 }
 
 function triangles(a: readonly Vec3[], b: readonly Vec3[], best: { mm: number; at: readonly [Vec3, Vec3] | undefined }): void {

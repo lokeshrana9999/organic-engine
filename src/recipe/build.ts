@@ -1,7 +1,7 @@
 // Turns a recipe into one mesh, its declarations, and the lookup the checker needs. Whatever it says
 // about its own work, only the checker can call the result valid.
 import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
-import { IssueError } from '../carriers/index.ts';
+import { IssueError, PatchesCarrier } from '../carriers/index.ts';
 import { HollowCarrier } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
@@ -17,13 +17,15 @@ import { meanRadius } from './place.ts';
 import { depthsOf, pocketIssue, tooShallow, wallOf } from './pocket.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
+import { declaredRules } from './rules.ts';
 import { shapeOf, type Shape } from './parts.ts';
 import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
-import { awayFrom } from '../fields/index.ts';
+import { awayFrom, type Field } from '../fields/index.ts';
 import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
+import { reliefOnPatches } from './patches.ts';
 import { layerOfEffects } from './surface.ts';
-import { declaredPlaces } from './touch.ts';
+import { declaredPlaces, layOf } from './touch.ts';
 
 export interface Built {
   recipe: FilledRecipe;
@@ -83,7 +85,7 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
     const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, [...raise, ...displacesOf(p.f.effects)]);
     if (unfit.length) { issues.push(...unfit); return; }
     // Tried here so that an effect that fits nowhere is refused together with the shapes. It is made for good when the joins are known.
-    if (raise.length) layerOfEffects(shape.main.rest!, raise, { seed: recipe.seed, hidden: shape.hidden, networks: p.f.networks }, shape.main);
+    if (raise.length) raisedOn(p, shape, recipe.seed);
     shapes.set(p.name, shape);
     parts.push(p);
     for (const c of [shape.main, ...shape.loose]) { carriers.set(c.part, c); home.set(c.part, shape); ofPiece.set(c.part, p); }
@@ -114,6 +116,8 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
   if (!issues.length) for (const c of recipe.contacts) for (const q of [c.a, c.b]) if (rows.has(q.split('/')[0]) && q.includes('/') && !carriers.has(q)) issues.push({ code: 'unknown-part', message: `A contact names '${q}', and '${q.split('/')[0]}' has no such copy.`, parts: [q.split('/')[0]] });
   return issues.length ? { issues } : { ok: { recipe: { ...recipe, parts, contacts: contactsOf(recipe.contacts, parts) }, shapes, carriers, home }, issues: [] };
 }
+/** What the relief effects of a part raise on it, kept off the places in `off`. */
+const raisedOn = ({ f }: Filled, { main, hidden }: Shape, seed: number, off?: readonly Field[]): DetailLayer | undefined => (main instanceof PatchesCarrier ? reliefOnPatches(main, f, seed) : layerOfEffects(main.rest!, reliefsOf(f.effects), { seed, hidden, networks: f.networks, ...(off ? { off } : {}) }, main));
 /** Share of a mesh part that its parent hides. Pieces that stand on a part hide nothing. */
 const hiddenOf = (home: ReadonlyMap<string, Shape>, piece = ''): number => { const s = home.get(piece); return s?.main.part === piece ? s.hidden : 0; };
 
@@ -151,7 +155,7 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
   if (!plan) return { issues };
   try {
     const places = placesIn(plan);
-    return { ok: measured(withPlaces(meshPlan(plan, from), places)), issues: [] };
+    return { ok: measured(withRules(plan, withPlaces(meshPlan(plan, from), places))), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
@@ -170,6 +174,20 @@ function placesIn({ recipe, carriers, home }: Plan): Pick<CheckSubject, 'places'
   return { places: got.places, touches: got.touches };
 }
 const withPlaces = (built: Built, places: ReturnType<typeof placesIn>): Built => (places.places ? { ...built, subject: { ...built.subject, ...places } } : built);
+
+/** The rules of the recipe, as sides of the mesh, with what they allow. */
+function withRules({ recipe, carriers, home }: Plan, built: Built): Built {
+  if (!recipe.rules?.length) return built;
+  const { subject, owns } = built, got = declaredRules(recipe, subject, owns);
+  if (got.issues.length) throw new Refused(got.issues);
+  const along = (part: string, chart: string, u: number, v: number): readonly [number, number] | undefined => {
+    const c = carriers.get(part), lay = c && layOf(c), hidden = hiddenOf(home, part);
+    if (!lay || !c.charts.some((x) => x.id === chart)) return undefined;
+    const shown = lay.at(chart, u, v).along[0] - hidden;
+    return [shown / (1 - hidden), shown * lay.length];
+  };
+  return { ...built, subject: { ...subject, contacts: got.contacts, ...(got.touches.length ? { touches: got.touches } : {}), rules: got.rules, along } };
+}
 
 /** The mesh with the distances the recipe asks for. */
 function measured(built: Built): Built {
@@ -205,7 +223,7 @@ function meshPlan(plan: Plan, from?: From): Built {
     if (made.triangles <= budgetOf(recipe).limits.triangles && made.vertices >= (1 - NEAR) * aim) return settled(plan, joints, made);
   }
   const bare = (rung: number): number => {
-    if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + bareMesh(plan, joints, name, RUNG ** rung).pointId.length + s.loose.reduce((m, c) => m + meshOf(c, Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
+    if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + (s.main instanceof PatchesCarrier ? s.main.verticesAt(RUNG ** rung) : bareMesh(plan, joints, name, RUNG ** rung).pointId.length) + s.loose.reduce((m, c) => m + meshOf(c, Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
     return counts.get(rung)!;
   };
   let extra = [...plan.shapes.values()].filter((s) => s.joined).length * PER_JOIN, best: Built | undefined;
@@ -564,7 +582,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
   const layers: DetailLayer[] = [];
   for (const p of recipe.parts) {
     const s = shapes.get(p.name)!;
-    const near = bare.get(s.main.part) ?? [], effects = s.loose.length ? undefined : layerOfEffects(s.main.rest!, reliefsOf(p.f.effects), { seed: recipe.seed, hidden: s.hidden, networks: p.f.networks, off: near.map((q) => awayFrom(s.main, q)) }, s.main);
+    const near = bare.get(s.main.part) ?? [], effects = s.loose.length ? undefined : raisedOn(p, s, recipe.seed, near.map((q) => awayFrom(s.main, q)));
     layers.push(...s.layers.map((l) => clearOf(l, carriers.get(l.part)!, bare.get(l.part))), ...(p.relief ?? []).filter((r) => r.height && recipe.look).map((r, i) => reliefLayer(r, i, s.main, recipe.seed, 2 * recipe.look, quiet.get(p.name) ?? [], s.stalk)), ...(effects ? [effects] : []));
   }
   const drawn = finerLines(mesh, layers, carriers, owns, budgetOf(recipe).vertices, !!recipe.detail.edge, from);
@@ -593,8 +611,9 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
   const known = layers.map((l): DetailLayer => (holes.has(l.part) ? { ...l, height: (chart, u, v) => (carriers.get(l.part)!.charts.some((c) => c.id === chart) ? l.height(chart, u, v) : { h: 0, slope: [0, 0] }) } : l));
 
   const vertices = mesh.pointId.length;
+  const edges = [...finished.values()].flatMap((c) => (c instanceof PatchesCarrier ? c.edges : []));
   const subject: CheckSubject = {
-    mesh, contacts, joins, resolve: surfaceLookup([...finished.values()], known),
+    mesh, contacts, joins, ...(edges.length ? { edges } : {}), resolve: surfaceLookup([...finished.values()], known),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
   return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, hidden: hiddenShares(plan), notes: [...[...plan.shapes.values()].flatMap((s) => [...(s.notes ?? []), ...(s.asides?.() ?? [])]), ...apart(recipe, contacts), ...drawn.notes, ...lost] };

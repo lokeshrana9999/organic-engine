@@ -76,7 +76,7 @@ export function touchesOf({ mesh, places = [], touches = [] }: Pick<CheckSubject
 }
 
 /** Does a closed polygon hold a point, its border included? */
-function holds(outline: readonly Vec2[], u: number, v: number): boolean {
+export function holds(outline: readonly Vec2[], u: number, v: number): boolean {
   let odd = false;
   for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
     const [a, b] = outline[i], [c, d] = outline[j], x = c - a, y = d - b, l = x * x + y * y, s = l > 0 ? Math.min(1, Math.max(0, ((u - a) * x + (v - b) * y) / l)) : 0;
