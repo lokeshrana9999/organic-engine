@@ -40,6 +40,7 @@ const EFFECTS = {
   kinds: {
     bend: 'towards the front, along the length', sway: 'to the left side, along the length', twist: 'about the middle line; the front turns with it',
     cup: 'thin parts only: both sides up from the middle line, or one with where.side', curl: 'thin parts only: gathered at the edges, on one side with where.side',
+    fold: 'general sheets only: bends it over at one place, `at`, round the inside radius `radius`, over as much of the length as that takes; crease: true instead is as tight as the material goes. It counts as a bend and adds to the others',
     relief: 'raises the finished surface, or sinks it below 0, by a pattern: `field`. It works on every kind of part.',
     displace: 'moves the surface itself along its normal by a pattern: waves, dents (network of stamps), lumps (bumps, noise). A sheet keeps its thickness, and what grows on the part follows.',
     move: 'takes one end as a whole: shift [x, y, z] mm, turn [x, y, z], one turn about that direction by its length in degrees, widen. It falls to nothing at the other limit of where.along, and nothing beyond that limit moves.',
@@ -50,6 +51,7 @@ const EFFECTS = {
   where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. On a parent, places count from its surface. A bend in a short stretch is a joint; at the end of a sheet it curls the tip. Relief and displace also take on a sheet: side, across: [from, to] in shares of the half width, face: front or back (relief only); on other parts around: [from, to] in degrees; and on both fromEdge. All limits given hold together.",
   adding: 'Effects that turn in one way add up, whatever order they are written in. Displaces add up on top of the turns, then the moves come in order of their names, then relief. Relief is laid on by `order`, then by name: mode add, larger or replace. Limits go by the sum, and a refusal names the effect that adds most.',
   ruffle: "{ do: 'displace', longer: 1.3, field: { make: 'waves', count: 7 }, where: { side: 'left', along: [0.1, 0.9] } }. With fromEdge the waves grow from nothing at that distance to their full height at the edge.",
+  folding: "{ do: 'fold', at: 0.79, amount: 265, radius: 8 } rolls the end of a sheet into a hem. Let `close` find the amount at which its lip rests on the sheet: describe('touches'). `leastRadius` on a sheet refuses whatever curves more tightly, and `keepWall`: 0.9 has the checker measure that nine tenths of the thickness are left everywhere.",
   moving: "{ do: 'move', shift: [6, 8, 0], turn: [25, 0, 20], where: { along: [0.5, 1], soft: 0.4 } }: from 0.9 on the end goes as one piece, up to 0.5 nothing moves. Directions are those of the world, or [out, sideways, along the parent] on a part that grows on another.",
   height: 'Relief sunk into a curve must be shallower than the radius of the curve, and into a sheet clearly less deep than its thickness. It fades out by itself before joins, and where it varies around a part also before the ends.',
   driving: "Sliders can move 'parts.a.effects.tip.amount' of any effect. Clips can move those that turn, displace and move, not relief. The amount has to be in the recipe, also for a move.",
@@ -181,6 +183,7 @@ const CHECKS = {
   checks: {
     topology: 'closed, consistent surfaces', 'self-crossing': 'no part runs through itself, or touches itself outside the places named in `touches`', fold: 'no turned-over triangles, no relief taller than its bend allows',
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
+    walls: 'parts with `keepWall` have at least that share of their wall everywhere, measured between places across from each other and round the rims; the ends are also given by themselves',
     rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
@@ -191,6 +194,9 @@ const CHECKS = {
     'joins-too-close: copies in a row need room for their rounding. Use fewer, make them thinner, or lower on.blend.',
     'join unresolved or failed: the angle is too shallow or the child too thick for its parent. Use an angle of 40 to 90 and a child at most about two thirds as thick as the parent.',
     'too-thick-for-bend: make it thinner or bend it less.',
+    'fold-too-tight: a sheet curves more tightly than its leastRadius. The answer says where, and the radius or the turn that fits.',
+    'fold-past-the-end or fold-in-the-join: a fold needs more length than there is there. The answer says the nearest place that has it.',
+    'wall-thin or rim-crushed: less of a wall is left than `keepWall` asks for. Relief sunk into it, or a displace on patches, takes it away; raise the thickness or lower the amount.',
     'wall-too-thick: the inside would fold in a bend or close up. The answer says where and the most that fits.',
     'rounding-too-wide: a hole or passage has no room for that radius. The answer says what fits.',
     'pocket-too-deep or pocket-too-shallow: a tenth of the thickness has to stay behind the floor, and both roundings have to fit in the depth. The answer says the depth that works.',

@@ -23,6 +23,7 @@ import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledR
 import { awayFrom, type Field } from '../fields/index.ts';
 import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
+import { wallsIn } from './walls.ts';
 import { reliefOnPatches } from './patches.ts';
 import { layerOfEffects } from './surface.ts';
 import { declaredPlaces, layOf } from './touch.ts';
@@ -159,7 +160,7 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
   if (!plan) return { issues };
   try {
     const places = placesIn(plan);
-    return { ok: measured(withPassages(plan, withRules(plan, withPlaces(meshPlan(plan, from), places)))), issues: [] };
+    return { ok: measured(withWalls(withPassages(plan, withRules(plan, withPlaces(meshPlan(plan, from), places))))), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
@@ -189,6 +190,7 @@ export function passagesIn(recipe: FilledRecipe, carriers: ReadonlyMap<string, C
   });
   return passages.length ? { passages } : {};
 }
+function withWalls(built: Built): Built { const got = wallsIn(built.recipe, built.carriers, built.mesh); return got.walls ? { ...built, subject: { ...built.subject, ...got } } : built; }
 function withPassages({ recipe }: Plan, built: Built): Built { const got = passagesIn(recipe, built.carriers); return got.passages ? { ...built, subject: { ...built.subject, ...got } } : built; }
 
 /** The rules of the recipe, as sides of the mesh, with what they allow. */

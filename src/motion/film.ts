@@ -10,7 +10,7 @@ import { checkBones, type Track } from '../check/bones.ts';
 import { dist, mad } from '../math/vec.ts';
 import { repose } from '../mesh/index.ts';
 import { bendTowards } from '../mesh/relief.ts';
-import { budgetOf, passagesIn, planRecipe, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
+import { budgetOf, passagesIn, planRecipe, wallsIn, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
 import { atTime } from './clip.ts';
 import { controlsOf } from './curve.ts';
 import { makeSkeleton, moves, poseOf, skin, stationsOf, type Skeleton } from './skeleton.ts';
@@ -70,6 +70,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     if (known) return known;
     const plan = planAt(t);
     if (Array.isArray(plan)) return plan;
+    if (built.subject.walls) walls.set(t, wallsIn(plan.recipe, plan.carriers, built.mesh));
     if (built.subject.passages) passages.set(t, { passages: passagesIn(plan.recipe, plan.carriers).passages?.map((p, i) => ({ ...built.subject.passages![i], ...p })) });
     let mesh = built.mesh;
     if (skeleton) {
@@ -102,12 +103,12 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     frames.set(t, mesh);
     return mesh;
   };
-  const patched = new Map<number, Map<string, Carrier>>(), passages = new Map<number, Pick<CheckSubject, 'passages'>>();
+  const patched = new Map<number, Map<string, Carrier>>(), passages = new Map<number, Pick<CheckSubject, 'passages'>>(), walls = new Map<number, Pick<CheckSubject, 'walls'>>();
   /** What shares edges says where it lies at that moment, so that a coarse mesh leaves nothing open there. */
   const beside = (t: number) => (part: string, chart: string, u: number, v: number): Vec3 | undefined => (patched.get(t)?.get(part) ?? still.carriers.get(part))?.evaluate(chart, u, v).point;
   const subject = (mesh: Mesh, t: number): CheckSubject => {
     const { contacts, joins, places, touches, edges, rules, along } = built.subject;
-    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}), ...(passages.get(t) ?? {}) };
+    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}), ...(passages.get(t) ?? {}), ...(walls.get(t) ?? {}) };
   };
 
   // ---- the checker: every frame by itself, then the way from each to the next

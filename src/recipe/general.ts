@@ -1,10 +1,10 @@
 // The general parts of a recipe. The named kinds of part are settings that fill these in.
 import type { Issue, RestShape, Vec3 } from '../contract/types.ts';
-import { SOFT, makeBulk, makeHollow, makeSheet, makeTube, SweepCarrier, type BulkSpec, type Effect, type EndKind, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
+import { IssueError, SOFT, makeBulk, makeHollow, makeSheet, makeTube, SweepCarrier, type BulkSpec, type Effect, type EndKind, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
 import { Route } from '../math/curve.ts';
-import { monotone } from '../math/interpolate.ts';
+import { monotone, steady } from '../math/interpolate.ts';
 import { DEG, add, combine, cross, dot, leastAligned, mad, mul, reject, sub, unit } from '../math/vec.ts';
-import { displacesOf, effectsOf, movesOf, reliefsOf, writtenChanges, writtenEffects, writtenReliefs } from './effects.ts';
+import { displacesOf, effectsOf, foldsOf, movesOf, reliefsOf, writtenChanges, writtenEffects, writtenReliefs } from './effects.ts';
 import { heading, sagOf, type Frame } from './place.ts';
 import { wholeNetworks, writtenNetworks } from '../networks/spec.ts';
 import { changesInWhole, inWhole, type Kept } from './surface.ts';
@@ -217,12 +217,17 @@ export function sheet(p: Filled, frame: Frame): Filling {
   /** Radius of the outline at an end that names none: as round as the nearest width gives. */
   const round = (rows: (w: Stations) => Stations): number => (2 * (even ? first(rows(width), 2) : Math.min(first(rows(width.left), 1), first(rows(width.right), 1))) ** 2) / length;
   const natural = [round((w) => w), round((w) => w.slice(-1))], known = even && !f.slant;
+  // Folds are placed by the length that shows, like all effects. Where the sheet grows on something, its first stretch belongs to the join.
+  const thick = isList(f.thickness) ? steady(f.thickness.map((r) => r[0]), f.thickness.map((r) => r[1])) : (): readonly number[] => [f.thickness], most = f.thicknessAcross ? Math.max(...f.thicknessAcross.map((r: readonly [number, number]) => r[1])) : 1, root = ((f.baseRadius || natural[0]) * 2) / 3;
+  let folds: Effect[] = [];
+  const wrong = fadeIssues(name, effectsOf(f.effects));
+  try { folds = foldsOf(name, f.effects, f.length, (t) => thick(t)[0] * most, p.on && p.on.join !== false ? Math.min(0.2, root / length) : 0); } catch (error) { if (!(error instanceof IssueError)) throw error; wrong.push(error.issue); }
   const baseRadius = f.baseRadius || (known ? natural[0] : undefined), tipRadius = f.tipRadius || (known ? natural[1] : undefined);
   return {
-    wrong: fadeIssues(name, effectsOf(f.effects)), bare: f.bare && (under + f.bare * f.length) / length, hidden: under / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
+    wrong, bare: f.bare && (under + f.bare * f.length) / length, hidden: under / length, root,
     shape: { type: 'sheet', spec: {
       part: name, length, width, thickness: by.level(f.thickness), ...(f.thicknessAcross ? { thicknessAcross: f.thicknessAcross } : {}), outline: f.outline, ...(f.slant ? { slant: sides(f.slant) } : {}), ...(baseRadius ? { baseRadius } : {}), ...(tipRadius ? { tipRadius } : {}),
-      base: { position, direction, facing }, bend: by.turn(f.bend), sway: by.turn(f.sway), twist: by.turn(f.twist), cup: by.level(f.cup), effects: by.effects(effectsOf(f.effects)),
+      base: { position, direction, facing }, bend: by.turn(f.bend), sway: by.turn(f.sway), twist: by.turn(f.twist), cup: by.level(f.cup), effects: [...by.effects(effectsOf(f.effects)), ...by.effects(folds)],
     } },
   };
 }

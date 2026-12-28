@@ -172,6 +172,17 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ['With `thickness` the patches may leave openings: { type: \'patches\', thickness: 2, points: { a: [0, 0, 10], b: [40, 0, 0], c: [40, 30, 0], d: [0, 30, 10], ... }, ... } is a shell with rounded rims.', "One patch finer than the others: { op: 'set', path: 'parts.pillow.patches.top1.rows', value: 24 }."],
   },
+  hem: {
+    tool: 'apply_edit', note: 'A thick sheet whose end is rolled over until its lip rests on it, at a turn that `close` finds, with its wall measured everywhere; and one with a sharp crease.',
+    ops: [
+      { op: 'add', part: 'hem', spec: { type: 'sheet', length: 140, width: [[0.03, 60], [0.97, 60]], thickness: 3, keepWall: 0.9, leastRadius: 7, effects: { roll: { do: 'fold', at: 0.794, amount: 255, radius: 8 } } } },
+      { op: 'add', part: 'flap', spec: { type: 'sheet', base: { position: [0, 90, 0] }, length: 100, width: [[0.03, 50], [0.97, 50]], thickness: 3, keepWall: 0.9, effects: { crease: { do: 'fold', at: 0.6, amount: 100, crease: true } } } },
+      { op: 'set', path: 'detail.vertices', value: 12000 },
+      { op: 'set', path: 'places', value: { lip: { part: 'hem', along: [0.94, 1] }, face: { part: 'hem', along: [0.3, 0.8] } } },
+      { op: 'set', path: 'touches', value: [{ a: 'lip', b: 'face' }] },
+      { op: 'close', a: 'lip', b: 'face', path: 'parts.hem.effects.roll.amount', from: 255, to: 276 },
+    ],
+  },
   sleeves: {
     tool: 'apply_edit', note: 'A sleeve of one patch that closes on itself along a seam, and a closed ring with twelve waves round it lying inside.',
     ops: [

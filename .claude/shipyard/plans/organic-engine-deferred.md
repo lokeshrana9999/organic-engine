@@ -135,5 +135,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P98 | Band | A support in the way that is not listed is found by the checker, without a word about the route | List it, or move it |
 | P99 | Rings | Bones along a ring start and end at its seam, so a clip that bends a ring with something grown on it can be refused with `bones-stray` | Move it as a whole, or let it stand free |
 | P100 | Rings | Hollow rings, rings on a parent, and strips and bands over a ring are refused | Two tubes that meet, or patches |
+| P101 | Folds | In a clip a crease keeps the mesh rows of the design, so one whose place or thickness moves is only as sharp as those rows allow | Let the rows of a clip follow its creases |
+| P102 | Folds | A coarse mesh cuts the corner of a tight fold, which `walls` counts as wall that is lost | Give more vertices, or a lower `keepWall` |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

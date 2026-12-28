@@ -3,7 +3,7 @@
 // the only code that may call a revision valid. It imports the contract, the inspection half of the
 // vendored gasket code and node built-ins; test/check/imports.test.ts walks the imports to prove it.
 import { createHash } from 'node:crypto';
-import type { CheckItem, CheckReport, CheckSubject, ContactFinding, Issue, RuleFinding, Vec3 } from '../contract/types.ts';
+import type { CheckItem, CheckReport, CheckSubject, ContactFinding, Issue, RuleFinding, Vec3, WallDeclaration } from '../contract/types.ts';
 import { addressItem } from './address.ts';
 import { findBodies } from './bodies.ts';
 import { judgeContacts } from './contact.ts';
@@ -13,6 +13,7 @@ import { joinItem } from './join.ts';
 import { patchesItem } from './patches.ts';
 import { judgeTouches } from './places.ts';
 import { passageItem } from './passage.ts';
+import { wallsItem } from './walls.ts';
 import { rulesItem } from './rules.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
@@ -59,7 +60,7 @@ export function check(subject: CheckSubject): CheckReport {
 
   if (!m) {
     if (structural.length) items.push({ name: 'topology', outcome: 'fail', measured: {}, issues: structural });
-    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.passages === undefined ? [] : ['passage']), ...(subject?.rules === undefined ? [] : ['rules'])]) {
+    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.passages === undefined ? [] : ['passage']), ...(subject?.walls === undefined ? [] : ['walls']), ...(subject?.rules === undefined ? [] : ['rules'])]) {
       if (name === 'topology' && structural.length) continue;
       items.push(undecided(name, names, broken ? 'internal-error' : 'not-checked', broken || 'the mesh cannot be read, see topology'));
     }
@@ -85,6 +86,7 @@ export function check(subject: CheckSubject): CheckReport {
     // Only where edges are declared, so that every other verdict reads as it always has.
     if (subject.edges !== undefined) run('patches', () => patchesItem(mesh, subject));
     if (subject.passages !== undefined) run('passage', () => passageItem(mesh, subject));
+    if (subject.walls !== undefined) run('walls', () => wallsItem(mesh, subject));
     if (subject.rules !== undefined) run('rules', () => { const got = rulesItem(mesh, subject, hits(), [...contacts, ...inside]); rules = got.findings; return got.item; });
   }
 
@@ -187,6 +189,10 @@ export function hashSubject(subject: CheckSubject): string {
   if (subject.places !== undefined || subject.touches !== undefined) field('places', text([subject.places, subject.touches]));
   if (subject.edges !== undefined) field('edges', text([subject.edges, typeof subject.beside]));
   if (subject.passages !== undefined) field('passages', text(subject.passages));
+  if (subject.walls !== undefined) {
+    field('walls', text(Array.isArray(subject.walls) ? subject.walls.map((w) => [w?.part, w?.keep]) : subject.walls));
+    if (Array.isArray(subject.walls)) for (const w of subject.walls as readonly WallDeclaration[]) for (const name of ['at', 'across', 'uv', 'mm', 'rim', 'radius'] as const) { const a: unknown = w?.[name]; field(name, ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : text(a)); }
+  }
   if (subject.rules !== undefined) field('rules', text([subject.rules, typeof subject.along]));
   for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
     const array: unknown = mesh?.[name];

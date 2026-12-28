@@ -141,12 +141,15 @@ interface SheetShape {
   curls?: readonly [Fn, Fn];
   /** A cup of one side only, by position 0..1, radians: on the side of u = 0 and on the other. */
   lifts?: readonly [Fn, Fn];
+  effects?: readonly Effect[];
   turnings: { bend: Turning; sway: Turning; twist: Turning; cup: Turning; lift: readonly [Turning, Turning]; curl: readonly [Turning, Turning] };
   hold: Hold;
   /** Positions 0..1 at which the width, a turning rate or the cup has a station. */
   stations: readonly number[];
   /** The same surface in the compiled library, which is faster. */
   compiled?: Compiled;
+  /** Positions 0..1 on both sides of a crease, along which mesh points have to lie. */
+  creases?: readonly number[];
   /** Whether it may be sent to the library as tables. Sheets that were there before the library could read them keep their own formulas, and with them every digit. */
   tables?: boolean;
   /** What was done to the finished sheet, and that sheet. */
@@ -644,6 +647,27 @@ class SheetCarrier implements Carrier {
     return found;
   }
 
+  /** The place whose curve is tightest against what is allowed inside it there, mm by the share of the length, when it is too tight. */
+  tooTight(least: (t: number) => number): Issue | undefined {
+    const { length: L, half, thick, stations } = this.shape, rows = [...new Set([...between([0, 1], 128), ...between([0, ...stations.filter((t) => t > 0 && t < 1), 1].sort((a, b) => a - b), 8)])].sort((a, b) => a - b);
+    let worst = 0, found: { s: number; w: number; radius: number; limit: number; half: number; at: Vec3 } | undefined;
+    for (const t of rows) for (let j = -8; j <= 8; j++) {
+      const [s, w] = this.flat((2 * Math.sqrt(t * (1 - t)) * j) / 8, t), limit = least(Math.min(1, Math.max(0, s / L)));
+      if (!(limit > 0)) continue;
+      const m = this.middle(s, w), bent = Math.max(...principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)).map(Math.abs)), h = thick?.(s, w)[0] ?? half, over = bent * (limit + h);
+      if (over > worst) { worst = over; found = { s, w, radius: 1 / bent - h, limit, half: h, at: m.point }; }
+    }
+    // As much more than allowed as rounding may bring.
+    if (!found || worst <= 1 + 1e-9) return undefined;
+    const { s, w, radius, limit, half: h, at } = found, all = this.sharesAt(s, w, false), top = all.reduce((a, b) => (b.size > a.size ? b : a)), others = all.reduce((sum, x) => sum + x.size, 0) - top.size, effect = this.shape.effects?.find((e) => e.name === top.name), fits = Math.max(0, 1 / (limit + h) - others) / top.size;
+    const angle = effect && !effect.fold && fits < 1 ? ` Of '${effect.name}', ${+(effect.amount * fits).toPrecision(3)} degrees fit over the same stretch.` : '';
+    return {
+      code: 'fold-too-tight', parts: [this.part], at, observed: radius, limit, unit: 'mm',
+      message: `'${this.part}' curves with a radius of ${radius.toFixed(3)} mm inside, ${(s / L).toFixed(3)} of its length along, and leastRadius asks for ${+limit.toFixed(4)} mm there.${angle}`,
+      hint: effect?.fold ? `Give the fold '${effect.name}' a radius of ${+limit.toFixed(4)} mm or more.` : 'Turn it by less there, or spread the turn over a longer stretch.',
+    };
+  }
+
   /** Where the thickness changes, how thick it is at its tightest curve and how tight that is. */
   private localTight(fill: number, s: number, w: number): string {
     const h = this.shape.thick?.(s, w)[0];
@@ -788,7 +812,16 @@ class SheetCarrier implements Carrier {
       const { x, y } = this.onRing(r, g);
       return [...this.flat(x, (1 + y) / 2), 0];
     };
-    const cuts = rings.map((r, i) => placeStations(r ? [0, PI, 2 * PI] : [0, PI], 3, (a, b) => {
+    // Where a ring crosses the sides of a crease, on its way to the tip.
+    const { creases = [], length: L } = this.shape, crossed = (r: number): number[] => creases.flatMap((t) => {
+      const along = (g: number): number => flat(r, g)[0] - t * L;
+      if (!(along(0) < 0 && along(PI) > 0)) return [];
+      let lo = 0, hi = PI;
+      for (let i = 0; i < 52; i++) { const mid = (lo + hi) / 2; if (along(mid) < 0) lo = mid; else hi = mid; }
+      return [(lo + hi) / 2];
+    }).sort((a, b) => a - b);
+    const least = creases.length ? 1 : 3;
+    const cuts = rings.map((r, i, _, on = crossed(r)) => placeStations(r ? [0, ...on, PI, ...on.map((g) => 2 * PI - g).reverse(), 2 * PI] : [0, ...on, PI], least, (a, b) => {
       const p = front(r, a), q = front(r, b), ahead = (g: number) => sub(flat(r, g + 1e-4), flat(r, g - 1e-4));
       const mid = (a + b) / 2, here = flat(r, mid), along = unit(ahead(mid));
       const gap = [i - 1, i + 1].filter((k) => k >= 0 && k < rings.length)
@@ -999,7 +1032,9 @@ export function makeSheet(spec: SheetSpec): Made {
   const carrier = new SheetCarrier({
     part: read.part, length: L, half: level ? full / 2 : (Math.max(...thickness.y) * Math.max(1e-9, ...(shares ?? [[0, 1]]).map(([, y]) => y))) / 2, ...(thick ? { thick } : {}), spans: [spans[0], spans[1]], ...(slants ? { slants: [slants[0], slants[1]] as const } : {}), widest, widths: [widths[0], widths[1]], hold, turnings,
     stations: [...new Set([...width, ...(slant ?? [])])].flatMap((r) => r.x).concat(level ? [] : thickness.x.slice(1, -1), turns, [turnings.cup, ...turnings.lift, ...turnings.curl].flatMap((t) => t.stations)),
+    ...(effects.length ? { effects } : {}),
     spine: new TurningSpine(L, { P: position, T, B, N }, { bend: rate(turnings.bend), sway: rate(turnings.sway), twist: rate(turnings.twist) }, turns.map((t) => t * L)),
+    ...(effects.some((e) => e.fold?.crease && e.amount) ? { creases: effects.filter((e) => e.fold?.crease && e.amount).flatMap((e) => e.where!.along!) } : {}),
     cup: across(turnings.cup), ...(lifted ? { lifts: [across(turnings.lift[0]), across(turnings.lift[1])] as const } : {}), ...(curled ? { curls: [across(turnings.curl[0]), across(turnings.curl[1])] as const } : {}),
     tables: uneven || !!slants || lifted || (even && width[0].x.length > 1) || effects.some((e) => e.amount !== 0),
     compiled: level && baseRadius && tipRadius && !curled && !lifted && !uneven && !slants && !(even && width[0].x.length > 1) && listed.every((r) => r)
