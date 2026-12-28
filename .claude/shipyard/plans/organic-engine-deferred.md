@@ -167,5 +167,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P130 | Brush strokes | A stroke that is to fade out before a crease between patches is still counted there with a small rest of its strength when its radius reaches over it | Say in a note how much is cut off |
 | P131 | Brush strokes | `flatten` on a solid that tapers fits its plane to the surface as it is, so the flat place leans with the taper | Let the plane be given |
 | P132 | Brush strokes | When the mirrored copy of a stroke is what can't be made, the refusal names the stroke and not which of its copies | Name the copy |
+| P137 | Seals | `seal-leaks` names the tightest place on the way out, which can be the rim of the mouth and not the damage; only the end of the line shows that | Name the place where the line comes out beside it |
+| P138 | Sheets | The tip of a wide sheet with `outline: 'smooth'` and a `tipRadius` is a shallow V with a small lump in its middle (the long flap of the short pouch) | A tip that stays straight |
+| P139 | Patches | Four `smooth` curves around an opening still meet in corners, so the mouth of the short pouch isn't round | One closed curve as the edge, as #51 allows, and a net around it |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
