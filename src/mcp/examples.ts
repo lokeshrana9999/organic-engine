@@ -128,6 +128,23 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip moves a roller and the belt follows: drive 'parts.second.base.position.2'."],
   },
+  sculpt: {
+    tool: 'apply_edit', note: 'Brush strokes: a groove and a raised corner drawn on a panel, in a layer of their own, and a smooth stroke over the groove in a layer above.',
+    ops: [
+      { op: 'add', part: 'panel', spec: {
+        type: 'sheet', base: { position: [0, 0, 20], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.05, 60], [0.95, 60]], baseRadius: 8, tipRadius: 8, thickness: 1.5,
+        layers: { shape: { order: 1 }, finish: { order: 2, strength: 0.8 } },
+        strokes: {
+          groove: { brush: 'push', path: [[0.2, -15], [0.4, 10], [0.65, 10]], radius: 9, amount: 3, layer: 'shape' },
+          corner: { brush: 'grab', path: [[0.9, -20]], radius: 22, shift: [0, 0, 8], layer: 'shape' },
+          even: { brush: 'smooth', path: [[0.4, 10]], radius: 12, amount: 0.7, layer: 'finish' },
+        },
+        colour: '#7f9fb5',
+      } },
+      { op: 'set', path: 'detail.vertices', value: 6000 },
+    ],
+    more: ["{ op: 'set', path: 'parts.panel.layers.shape.on', value: false } shows the panel without them. 'parts.panel.strokes.groove.amount' can go on a slider or into a clip."],
+  },
   dent: {
     tool: 'apply_edit', note: 'Contact: a ball pressed 4 mm deep into a soft block on a table. The dent has the shape of the ball, the sides bulge and the volume stays.',
     ops: [

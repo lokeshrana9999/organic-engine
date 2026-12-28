@@ -39,6 +39,7 @@ const op = z.union([
 const editing = {
   asset, baseRevision: z.string().describe('The revision the edit starts from: the current head. The edit is refused if someone else has moved it.'),
   dryRun: z.boolean().default(false).describe('Build and check, but keep nothing.'), check: z.boolean().default(true).describe('Run the checker straight away. Without it the revision stays unchecked until you call validate.'),
+  keepInvalid: z.boolean().default(false).describe('Keep new brush strokes that the checker does not pass, instead of refusing them with the amount that fits.'),
   key: z.string().max(80).optional().describe('Any text of your own. A repeated call with the same key is answered and not carried out twice.'),
   seconds: z.number().min(1).max(7200).default(300).describe('A job that takes longer is stopped and counts as failed.'),
 };

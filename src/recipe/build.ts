@@ -1,7 +1,7 @@
 // Turns a recipe into one mesh, its declarations, and the lookup the checker needs. Whatever it says
 // about its own work, only the checker can call the result valid.
 import type { Carrier, CheckItem, CheckSubject, CoarsePlace, DetailLayer, FineZone, Issue, JoinDeclaration, MaterialDeclaration, Mesh, PassageDeclaration, Vec3 } from '../contract/types.ts';
-import { IssueError, PatchesCarrier, notClosed, openAt } from '../carriers/index.ts';
+import { IssueError, nearStroke, PatchesCarrier, notClosed, openAt, type Stroked } from '../carriers/index.ts';
 import type { BandCarrier } from '../solvers/band/index.ts';
 import { HollowCarrier, INNER } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
@@ -43,6 +43,8 @@ export interface Built {
   /** The trial each joined part ended up with, see TRIALS. */
   trials: Record<string, number>;
   vertices: number;
+  /** How many of them only strokes asked for, on top of the count to aim for. */
+  added: number;
   triangles: number;
   /** Share of its length that the parent of a mesh part hides, where it hides any. */
   hidden: ReadonlyMap<string, number>;
@@ -270,7 +272,7 @@ function meshPlan(plan: Plan, from?: From): Built {
   const aim = budgetOf(recipe).vertices, counts = new Map<number, number>();
   if (from) {
     const made = meshAt(plan, joints, from.edge);
-    if (made.triangles <= budgetOf(recipe).limits.triangles && made.vertices >= (1 - NEAR) * aim) return settled(plan, joints, made);
+    if (made.triangles <= budgetOf(recipe).limits.triangles && made.vertices - made.added >= (1 - NEAR) * aim) return settled(plan, joints, made);
   }
   const bare = (rung: number): number => {
     if (!counts.has(rung)) counts.set(rung, [...plan.shapes].reduce((n, [name, s]) => n + (s.main instanceof PatchesCarrier && !plan.recipe.parts.some((p) => p.on?.part === name && joints.has(p.name)) ? s.main.verticesAt(RUNG ** rung) : bareMesh(plan, joints, name, RUNG ** rung).pointId.length) + s.loose.reduce((m, c) => m + meshOf(c, Math.min(RUNG ** rung, s.tight ?? Infinity)).pointId.length, 0), 0));
@@ -287,13 +289,13 @@ function meshPlan(plan: Plan, from?: From): Built {
     while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (roughly(plan, RUNG ** mid) > 4 * aim || bare(mid) + extra > aim) lo = mid; else hi = mid; }
     if (tried.has(hi)) break;
     tried.add(hi);
-    const built = meshAt(plan, joints, RUNG ** hi, lines), miss = (b: Built): number => Math.abs(b.vertices - aim);
+    const built = meshAt(plan, joints, RUNG ** hi, lines), miss = (b: Built): number => Math.abs(b.vertices - b.added - aim);
     if (!best || miss(built) < miss(best)) best = built;
     if (miss(built) <= NEAR * aim) break;
-    extra = built.vertices - bare(hi);
+    extra = built.vertices - built.added - bare(hi);
   }
   best = settled(plan, joints, best!);
-  const { vertices } = best;
+  const vertices = best.vertices - best.added;
   if (detail.vertices && Math.abs(vertices - aim) > 0.15 * aim) {
     best.notes.push({
       code: 'vertices-missed', parts: [], observed: vertices, limit: aim, unit: 'count', message: `${aim} vertices were asked for and the mesh has ${vertices}.`,
@@ -332,7 +334,7 @@ function settled(plan: Plan, joints: Map<string, Joint>, first: Built): Built {
 /** Vertices from areas alone, to keep the search away from edge lengths that would take minutes to try. */
 function roughly({ carriers }: Plan, edge: number): number {
   let area = 0;
-  for (const c of carriers.values()) for (const { restSize } of c.charts) area += restSize[0] * restSize[1];
+  for (const c of carriers.values()) for (const { restSize } of (strokedOn(c)?.from() ?? c).charts) area += restSize[0] * restSize[1];
   return (0.7 * area) / (edge * edge);
 }
 
@@ -576,11 +578,42 @@ const RIM_START = 1;
 const meshOf = (c: Carrier, edge: number, fine: readonly FineZone[] = []): Mesh => meshes.get(JSON.stringify([numberOf(c), edge, fine]), () => rawMesh(c, edge, fine));
 /** The mesh of a shape, finer near the places given. Shapes that make even meshes only are made finer there afterwards. */
 function rawMesh(c: Carrier, edge: number, fine: readonly FineZone[]): Mesh {
+  // With strokes it is the mesh of the shape without them, moved: so they change nothing about the vertices beside them, nor about
+  // how fine other parts come out. Where a stroke moved the place of a join, that place counts as it is now.
+  const by = strokedOn(c);
+  if (by && !fine.some((z) => nearStroke(by.strokes, z.at, z.reach))) return laidOn(meshOf(by.from(), edge, fine), c);
   if (!c.even || !fine.length) return c.tessellate(edge, fine);
   const wanted = (chart: string, u: number, v: number): number => { const { point } = c.evaluate(chart, u, v); return Math.min(...fine.map((z) => z.edge + LOOSER * Math.max(0, dist(point, z.at) - z.reach))); };
   // Cutting long narrow triangles across a round rim turns some of them over, so it starts from ones not much longer than the rim is thick.
   const start = c instanceof PatchesCarrier && c.wall ? Math.min(edge, RIM_START * c.wall) : edge;
   return refine(c.tessellate(start), c, wanted, Math.min(...fine.map((z) => z.reach)) / 2, Infinity)!.mesh;
+}
+
+/** What strokes made of a shape, for those that can be drawn on. */
+const strokedOn = (c: Carrier): Stroked<Carrier> | undefined => (c instanceof PiercedCarrier ? undefined : (c as Carrier & { stroked?: Stroked<Carrier> }).stroked);
+/** The same mesh at the same addresses of another shape. */
+function laidOn(mesh: Mesh, c: Carrier): Mesh {
+  const positions = mesh.positions.slice(), surfaceNormals = mesh.surfaceNormals.slice();
+  for (let i = 0; i < mesh.pointId.length; i++) {
+    const { point, normal } = c.evaluate(c.charts[mesh.vertexChart[i]].id, mesh.uv[2 * i], mesh.uv[2 * i + 1]);
+    for (let d = 0; d < 3; d++) { positions[3 * i + d] = point[d]; surfaceNormals[3 * i + d] = normal[d]; }
+  }
+  return { ...mesh, positions, surfaceNormals, parts: [{ ...mesh.parts[0], charts: c.charts }] };
+}
+/** Makes the mesh fine enough for the strokes where they are, on top of the vertices asked for, and says how many that took. */
+function finerStrokes(mesh: Mesh, carriers: ReadonlyMap<string, Carrier>): { mesh: Mesh; added: number; notes: Issue[] } {
+  let added = 0;
+  const notes: Issue[] = [];
+  for (const c of carriers.values()) {
+    const by = strokedOn(c);
+    if (!by) continue;
+    const got = finer(mesh, c, { wanted: by.edgeAt, probe: Math.min(...by.strokes.map((s) => s.falloff)) / 2 }, Infinity)!;
+    if (!got.added) continue;
+    ({ mesh } = got);
+    added += got.added;
+    notes.push({ code: 'finer-for-strokes', parts: [c.part], observed: got.added, unit: 'count', message: `The strokes on '${c.part}' took ${got.added} vertices on top of those asked for, so that the mesh shows them.` });
+  }
+  return { mesh, added, notes };
 }
 
 /** The mesh of one part by itself, fine wherever something is joined to it. */
@@ -658,7 +691,8 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     layers.push(...s.layers.map((l) => clearOf(l, carriers.get(l.part)!, bare.get(l.part))), ...(p.relief ?? []).filter((r) => r.height && recipe.look).map((r, i) => reliefLayer(r, i, s.main, recipe.seed, 2 * recipe.look, quiet.get(p.name) ?? [], s.stalk)), ...(effects ? [effects] : []));
   }
   const drawn = recipe.detail.error ? byError(plan, mesh, layers, owns) : { places: [], ...finerLines(mesh, layers, carriers, owns, budgetOf(recipe).vertices, !!recipe.detail.edge, from) };
-  mesh = drawn.mesh;
+  const forStrokes = finerStrokes(drawn.mesh, carriers);
+  ({ mesh } = forStrokes);
   // Only what effects raise is looked at: the older lists stay on one face, or are as they were.
   for (const layer of layers) if (layer.names) {
     const through = sunkThrough(mesh, layers.filter((l) => l.part === layer.part), carriers.get(layer.part)!);
@@ -688,7 +722,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     mesh, contacts, joins, ...(edges.length ? { edges } : {}), ...(drawn.places.length ? { coarse: drawn.places.map((c) => ({ ...c, part: into.get(c.part) ?? c.part })) } : {}), resolve: surfaceLookup([...finished.values()], known),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
-  return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, hidden: hiddenShares(plan), notes: [...[...plan.shapes.values()].flatMap((s) => [...(s.notes ?? []), ...(s.asides?.() ?? [])]), ...apart(recipe, contacts), ...drawn.notes, ...lost] };
+  return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, added: forStrokes.added, triangles: mesh.indices.length / 3, hidden: hiddenShares(plan), notes: [...[...plan.shapes.values()].flatMap((s) => [...(s.notes ?? []), ...(s.asides?.() ?? [])]), ...apart(recipe, contacts), ...drawn.notes, ...forStrokes.notes, ...lost] };
 }
 
 /** A layer that keeps off the joins on its part. */

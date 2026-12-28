@@ -15,6 +15,7 @@ import type { SweepCarrier } from '../carriers/sweep.ts';
 import { press } from '../solvers/press/index.ts';
 import { soften } from '../solvers/soft/index.ts';
 import { pressingOf } from './soft.ts';
+import { drawn, strokeKey, strokesOf } from './strokes.ts';
 import { bandOff, makeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { patches } from './patches.ts';
@@ -79,8 +80,8 @@ export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRe
   if (p.type === 'strip' && on?.type === 'strip') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot rest on '${on.name}': a strip lies on any kind of part but another strip.`, parts: [p.name, on.name], hint: 'Rest it on the part below, or use a general sheet.' }] };
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
-  const { colour: _, effects, networks, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
-  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled(), ...by.map((b) => [numberOf(b.shape), b.raised, b.hidden])]);
+  const { colour: _, effects, networks, strokes: _s, layers: _l, ...f } = p.f, packed = PACKED.includes(p.type), under = p.type === 'resting-leaf' || p.type === 'strip' ? raisedMost(on) : 0;
+  const key = JSON.stringify([p.name, p.type, p.on && { ...p.on, blend: 0 }, p.base, { ...f, ...strokeKey(p.f), effects: packed ? effects : withoutRelief(effects), ...([...(packed ? reliefsOf(effects) : []), ...displacesOf(effects)].some((e) => e.field.make === 'network') ? { networks } : {}) }, recipe.seed, recipe.look, parent && numberOf(parent), under, hidden, usesCompiled(), ...by.map((b) => [numberOf(b.shape), b.raised, b.hidden])]);
   return shapes.get(key, () => (p.type === 'band' ? band(p, by) : p.f.soft ? yielded(p, shapeOf(unpressed(p), parent, recipe), by.map((b) => b.shape)) : by.length ? between(p, shapeOf(unpressed(p), parent, recipe), by[0].shape, by[1].shape) : makeShape(p, parent, recipe, under, hidden)));
 }
 
@@ -195,10 +196,11 @@ function gentle({ name, f }: Filled, made: Made, hidden: number): Made {
 
 /** The shape with what its effects do to it as a whole. */
 function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number, pushes = true): Made {
-  const displaces = pushes ? displacesOf(p.f.effects) : [], moves = movesOf(p.f.effects);
-  if (made.status !== 'ok' || !(displaces.length || moves.length)) return made;
+  const displaces = pushes ? displacesOf(p.f.effects) : [], moves = movesOf(p.f.effects), strokes = strokesOf(p.f);
+  if (made.status !== 'ok' || !(displaces.length || moves.length || strokes.length)) return made;
   try {
-    const change = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned: (v) => (p.on ? inFrame(frame, v) : v) });
+    // A stroke takes the whole wall along, so it is on the inside as well.
+    const turned = (v: Vec3): Vec3 => (p.on ? inFrame(frame, v) : v), effects = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned }), change = strokes.length ? { ...effects, strokes: drawn(made.carrier, strokes, kept, turned) } : effects;
     return (made.carrier as Carrier & { changedBy(change: Change): Made }).changedBy(change);
   } catch (error) {
     if (!(error instanceof IssueError)) throw error;

@@ -42,7 +42,7 @@ function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, 
 }
 
 /** Where an effect holds, with a fade at every limit that is not the part's own end. */
-function placeOf(on: RestShape, { field, where, profile: rows }: Relief, /** Whether it grows all the way from where `fromEdge` begins to the edge. */ grows = false): Field {
+export function placeOf(on: RestShape, { field, where, profile: rows }: Relief, /** Whether it grows all the way from where `fromEdge` begins to the edge. */ grows = false): Field {
   const { along: [from, to] = [0, 1], soft, side: half, across, around, face: which, fromEdge, softAcross } = where, out: Field[] = [];
   if (from > 0 || to < 1) {
     const [near, far] = Array.isArray(soft) ? soft as readonly [number, number] : [soft as number | undefined, soft as number | undefined], room = (to - from) / (+(from > 0) + +(to < 1));

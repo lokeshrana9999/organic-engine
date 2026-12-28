@@ -6,6 +6,7 @@
 import type { Vec3 } from '../contract/types.ts';
 import { fade } from '../fields/regions.ts';
 import type { Field, Spot } from '../fields/field.ts';
+import type { Stroke } from './strokes.ts';
 import type { Jet } from '../math/interpolate.ts';
 import { DEG, add, combine, cross, dot, len, mad, mul, sub } from '../math/vec.ts';
 
@@ -13,7 +14,7 @@ import { DEG, add, combine, cross, dot, len, mad, mul, sub } from '../math/vec.t
 export interface Push { name: string; amount: number; field: Field; /** Instead of an amount: how many times longer the edge of a sheet gets over the stretch, on one side or both together. */ longer?: { times: number; along: readonly [number, number]; side?: 'left' | 'right' } }
 /** One end moved as one piece. Places are shares of the length: nothing moves up to `held`, everything from `free` on does. */
 export interface Move { name: string; /** How much of it is carried out; 1 is all of it. */ amount: number; shift: Vec3; /** Degrees about an axis through the middle of the moved end, as a vector along that axis. */ turn: Vec3; /** Size across the middle line at the moved end, 1 as it was. */ widen: number; held: number; free: number; /** 1 falls evenly; above 1 the movement stays closer to the end, below 1 it reaches further towards the held place. */ fall: number }
-export interface Change { pushes: readonly Push[]; moves: readonly Move[] }
+export interface Change { pushes: readonly Push[]; moves: readonly Move[]; /** Laid on after the pushes and before the movements. */ strokes?: readonly Stroke[] }
 
 /** A place of a surface with two directions along it: how the point moves with each of two coordinates. */
 export interface First { point: Vec3; a: Vec3; b: Vec3; /** The way out before it was pushed, carried along. */ out: Vec3 }
@@ -27,17 +28,17 @@ const EDGES = 6;
 /** Least share of its area that a patch may keep. */
 export const LEAST_LEFT = 0.1;
 
-export const featureOf = ({ pushes }: Change): number => Math.min(...pushes.map((p) => p.field.feature), Infinity);
-/** Longest mesh edge that still shows what a change does. */
-export const edgeOf = (change: Change): number => featureOf(change) / EDGES;
+export const featureOf = ({ pushes, strokes = [] }: Change): number => Math.min(...pushes.map((p) => p.field.feature), ...strokes.map((s) => s.falloff), Infinity);
+/** Longest mesh edge that still shows what a change does. Strokes get a finer mesh where they are, afterwards. */
+export const edgeOf = ({ pushes }: Change): number => featureOf({ pushes, moves: [] }) / EDGES;
 /** The change without one of its effects. */
-export const without = ({ pushes, moves }: Change, name: string): Change => ({ pushes: pushes.filter((p) => p.name !== name), moves: moves.filter((m) => m.name !== name) });
-export const namesOf = ({ pushes, moves }: Change): string[] => [...pushes, ...moves].map((e) => e.name);
+export const without = ({ pushes, moves, strokes }: Change, name: string): Change => ({ pushes: pushes.filter((p) => p.name !== name), moves: moves.filter((m) => m.name !== name), ...(strokes ? { strokes: strokes.filter((s) => s.name !== name) } : {}) });
+export const namesOf = ({ pushes, moves, strokes = [] }: Change): string[] => [...pushes, ...moves, ...strokes].map((e) => e.name);
 
 /** The change as numbers for the compiled library, or undefined where a field in it has none. `centres`: what its movements turn about. */
 export function listOfChange(change: Change, centres: readonly Vec3[]): number[] | undefined {
   const { pushes, moves } = change;
-  if (pushes.some((p) => !p.field.list)) return undefined;
+  if (change.strokes?.length || pushes.some((p) => !p.field.list)) return undefined;
   return [featureOf(change), pushes.length].concat(
     ...pushes.map((p) => [p.amount, ...p.field.list!]), [moves.length],
     ...moves.map((m, i) => [m.amount, ...m.shift, ...m.turn, m.widen, m.held, m.free, m.fall, ...centres[i]]),

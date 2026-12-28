@@ -11,6 +11,7 @@ import { patchIssues, PATCH_FIELDS } from './patches-spec.ts';
 import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
+import { strokeFields, strokeIssues } from './strokes.ts';
 import { rigidOf, softIssues, SOFTNESS } from './soft.ts';
 import { MATERIAL, materialSpecIssues } from './material.ts';
 import { RULE_FIELDS, ruleIssues, sealIssues, type RuleSpec, type SealSpec } from './rules.ts';
@@ -183,7 +184,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       bend: turning('Turn towards its front.', 1080, TOTAL), sway: turning('Turn sideways, towards the left side.', 1080, TOTAL), twist: turning('Turn about its middle line.', 1080, TOTAL),
       cup: turning('Sides turned up towards the front.', 150, 'the turn at the edge of the widest place, everywhere.'),
       leastRadius: { is: 'profile', min: 0, max: 2500, unit: 'mm', optional: true, help: 'Tightest curve the material takes, the radius on its inside, mm. A tighter one is refused, with the place and what fits.' },
-      keepWall: KEEP, material: MATERIAL, effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet', true), networks: networksField('sheet'),
+      keepWall: KEEP, material: MATERIAL, effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet', true), networks: networksField('sheet'), ...strokeFields(true),
       bare: n('Share of the length at the base that `relief` keeps clear of.', 0, 0.9, 0, 'ratio'),
       relief: relief(['veins', 'bumps'], true), colour: colour('#8fa3b0'),
     },
@@ -222,7 +223,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       bulge: { is: 'group', optional: true, help: 'How far each side is pushed out, as a share of the radius; below 0 in. The left is the side it sways to above 0.', fields: Object.fromEntries(SIDES.map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
       keep: { is: 'choice', values: ['none', 'outline', 'area'], fallback: 'none', help: 'Size the section so that its outline length, or its area, is that of a circle of the radius, whatever its shape.' },
       turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
-      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'), ...strokeFields(false),
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
       hollow: hollow(false, true), soft: SOFTNESS, material: MATERIAL, relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
@@ -242,7 +243,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'The way the width of its sections runs at the start, which is also where the place 0 around it lies; [0, 0, 0] picks one.' },
-      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'), ...strokeFields(false),
       hollow: hollow(true),
       press: { is: 'group', optional: true, help: 'Two flat `sheet` parts that press it between them. It flattens against both, swells at the sides and keeps its volume. How far follows from where they stand on their own `base`: move one, also by a slider or in a clip, and it is pressed more or less, up to 40% of its height. For a full solid with nothing on it, at a `base` of its own. Both contacts are declared by themselves.', fields: {
         plate: { is: 'name', of: 'part', help: 'The sheet on one side.' }, base: { is: 'name', of: 'part', help: 'The sheet on the other side.' },
@@ -459,7 +460,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
         },
       },
       up: { is: 'vector', help: 'Direction the sections\' width runs in; [0, 0, 0] picks one.', fallback: [0, 0, 0] },
-      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
+      effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'), ...strokeFields(false),
       hollow: hollow(true), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#b08d62'),
     },
   },
@@ -544,6 +545,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   folds: ({ parts }) => anySpec(parts, (s) => Object.values((s.effects ?? {}) as Record<string, { do?: string }>).some((e) => e?.do === 'fold')),
   'kept-walls': ({ parts }) => anySpec(parts, (s) => s.keepWall !== undefined || s.leastRadius !== undefined || (s.hollow as Record<string, unknown> | undefined)?.keepWall !== undefined),
   rings: ({ parts }) => anySpec(parts, (s) => s.closed === true && s.type !== 'band'),
+  strokes: ({ parts }) => anySpec(parts, (s) => s.strokes !== undefined || s.layers !== undefined),
   soft: ({ parts }) => anySpec(parts, (s) => s.soft !== undefined),
   'band-length': ({ parts }) => anySpec(parts, (s) => s.type === 'band' && (s.length !== undefined || s.closed === true || [s.from, s.to].some((x) => isRecord(x)))),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
@@ -602,6 +604,7 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   if (issues.length > before) return undefined;
   issues.push(...effectIssues(name, f.effects, { packed: PACKED.includes(type), on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
   issues.push(...materialSpecIssues(name, f));
+  if (f.strokes) issues.push(...strokeIssues(name, f, f.soft ? 'is `soft`' : f.press ? 'has `press`' : undefined));
   if (type === 'patches') issues.push(...patchIssues(name, f));
   if (type === 'band') issues.push(...bandIssues(name, f));
   const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
