@@ -89,12 +89,13 @@ export function press(plain: SweepCarrier, plate: Carrier, base: Carrier): Press
     return fault('pressed-too-far', `'${name}' would lose ${(100 * share).toFixed(1)}% of its height between '${plate.part}' and '${base.part}', and ${100 * LIMIT}% is the most. Their faces are ${apart.toFixed(3)} mm apart and may come as close as ${least.toFixed(3)} mm.`, 'Move them further apart, or make the solid flatter.', { parts: [name, plate.part, base.part], observed: apart, limit: least, unit: 'mm' });
   }
 
-  // One face alone flattens nothing: the solid would only lie in it.
-  const gaps = reach.map((r) => half - r), missed = gaps.findIndex((g) => g > MARKS.restingDepth);
-  if (share > 0 && missed >= 0) {
-    const [far, near] = missed ? [plate, base] : [base, plate];
-    return fault('pressed-from-one-side', `'${name}' reaches ${over[1 - missed].toFixed(3)} mm into '${near.part}', and '${far.part}' is ${gaps[missed].toFixed(3)} mm away from it, so nothing presses it from that side.`, `Bring '${far.part}' closer by more than ${gaps[missed].toFixed(3)} mm, or move '${name}' away from '${near.part}' by ${over[1 - missed].toFixed(3)} mm so that it only rests there.`, { parts: [name, far.part, near.part], observed: gaps[missed], limit: MARKS.restingDepth, unit: 'mm' });
-  }
+  // One face alone doesn't press: the solid only gives way to it. That is built, since a plate on its way down gets there first, and said.
+  const gaps = reach.map((r) => half - r), missed = share > 0 ? gaps.findIndex((g) => g > MARKS.restingDepth) : -1, [far, near] = missed ? [plate, base] : [base, plate];
+  const alone: Issue[] = missed < 0 ? [] : [{
+    code: 'pressed-from-one-side', parts: [name, far.part, near.part], observed: gaps[missed], limit: MARKS.restingDepth, unit: 'mm',
+    message: `'${name}' is flattened by ${over[1 - missed].toFixed(3)} mm where it meets '${near.part}', and '${far.part}' is ${gaps[missed].toFixed(3)} mm away from it, so nothing holds it on that side.`,
+    hint: `Bring '${far.part}' closer by more than ${gaps[missed].toFixed(3)} mm to press it, or move '${name}' away from '${near.part}' by ${over[1 - missed].toFixed(3)} mm so that it only rests there.`,
+  }];
 
   // The volume grows with the square of what is added sideways, so three trials say all of it.
   const { mesh } = rest, moved = (swell: number): Float64Array => {
@@ -114,7 +115,7 @@ export function press(plain: SweepCarrier, plate: Carrier, base: Carrier): Press
     if (wrong) return [wrong];
   }
   const flat = [0, 1].map((i) => (over[i] > 0 ? flatOf(mesh, shape, middle, mul(axis, i ? 1 : -1), half) : 0));
-  return { carrier: made, touched: share > 0, notes: [{
+  return { carrier: made, touched: share > 0, notes: [...alone, {
     code: 'pressed', parts: [name, plate.part, base.part], observed: share, unit: 'ratio',
     message: share > 0 ? `'${name}' is pressed by ${(100 * share).toFixed(1)}% of its height of ${height.toFixed(2)} mm and is ${(1 + swell).toFixed(3)} times as wide in the middle. It lies flat against '${plate.part}' over ${flat[1].toFixed(1)} mm2 and against '${base.part}' over ${flat[0].toFixed(1)} mm2.` : `'${name}' isn't pressed: '${plate.part}' and '${base.part}' are ${apart.toFixed(2)} mm apart and it is ${height.toFixed(2)} mm high.`,
   }] };

@@ -22,10 +22,12 @@ test('distance is measured past what lies between two parts, and has a place on 
   assert.ok(Math.abs(d.from[2] - 2) < 0.02 && Math.abs(d.to[2] - 14) < 0.02, JSON.stringify(d));
 });
 
-test('a solid that only one plate touches is not pressed', () => {
-  const no = refusal(padBetween(20));
-  assert.equal(no.code, 'pressed-from-one-side');
-  assert.ok(no.parts.includes('upper') && no.observed! > 4 && no.observed! < 5, JSON.stringify(no));
+test('a solid that only one plate touches is said to be, with the gap to the other', () => {
+  const said = made(padBetween(20)).notes.find((n) => n.code === 'pressed-from-one-side');
+  assert.ok(said && said.parts[1] === 'upper' && said.observed! > 4 && said.observed! < 5, JSON.stringify(said));
+  assert.equal(made(padBetween(16)).notes.some((n) => n.code === 'pressed-from-one-side'), false);
+  // The distance looks past what lies between the plates, pressed or not.
+  assert.ok(Math.abs(ask(padBetween(20), { ask: 'distance', a: 'lower', b: 'upper' })[0].mm - 16) < 0.02);
 });
 
 test('a change in a tenth of a part counts as moved, with its true height', () => {
