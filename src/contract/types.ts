@@ -27,6 +27,8 @@ export interface Issue {
   witnesses?: number[];
   /** Stretches of time it holds for: seconds of a clip, or shares of a single interval. */
   during?: [number, number][];
+  /** More numbers by name, where one is not enough to say what was found. */
+  numbers?: Readonly<Record<string, number>>;
   hint?: string;
 }
 

@@ -222,3 +222,4 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-28 surface capabilities, issue 59: where a part is joined on across a shared edge of patches, the checker lets the declared rounding take the place of that stretch of the edge
 - 2026-12-28 surface capabilities, issue 61: a clip with rules or seals gets frames at its key times as well as at even ones, so that no turn of a value falls between two frames. Clips without rules keep their frames
 - 2026-12-28 surface capabilities, issue 61: what is proved between frames is proved to 0.001 mm: a seal or a wall that keeps its limit by less stays undecided
+- 2026-12-28 surface capabilities, issue 34: the limits that a band hands the checker are a millionth wider than written, for rounding: it is made to reach them exactly

@@ -151,5 +151,6 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P114 | Patches | A part right at a crease between patches is refused, and a line that ends on the outline of a shell was not finished in 100 seconds | Join across creases |
 | P115 | Rules in time | Two places that slide far over each other within one step can stay undecided between frames | Follow the place of contact instead of the pair of triangles |
 | P116 | Rules in time | Contact that rests along a curved motion is slow to prove, some seconds for a step of a thousand triangles | Sort the pairs by how much each needs |
+| P117 | Bands | An end held on a part may point through that part; the checker finds it, the build does not. A band hangs by a rule, not by its weight, and in one stretch only | Look along the band from the held end; share the slack among stretches |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

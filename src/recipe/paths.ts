@@ -53,6 +53,7 @@ export function fieldAt(recipe: Recipe, path: string): Field | undefined {
     else if (at.is === 'copies') { const { repeat: _, ...own } = fields; at = { is: 'group', help: '', fields: own }; }
     else if (at.is === 'stations' && at.sides && (key === 'left' || key === 'right')) { const { sides, ...one }: Extract<Field, { is: 'stations' }> = at; at = { ...one, min: sides!.min, max: sides!.max }; }
     else if (at.is === 'stations' && !/^\d+$/.test(key)) return undefined;
+    else if (at.is === 'vector' && at.or && Object.hasOwn(at.or, key)) at = at.or[key];
     else if (at.is === 'vector') at = { is: 'number', help: '', min: -1e6, max: 1e6 };
     else if (at.is !== 'profile' && at.is !== 'stations') return undefined;
   }

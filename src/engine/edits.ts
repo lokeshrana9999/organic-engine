@@ -1,7 +1,7 @@
 // Edits as plain data. The same paths into a recipe are used by edits, sliders and clips.
 import type { Issue } from '../contract/types.ts';
 import type { PartSpec, Recipe } from '../recipe/index.ts';
-import { leansOn } from '../recipe/types.ts';
+import { endsOf, leansOn } from '../recipe/types.ts';
 import { pieceOf, removePiece, renamePiece, split, type Piece, type SplitOp } from './patch-edits.ts';
 import { steps, valueAt, writeAt } from '../recipe/paths.ts';
 
@@ -65,7 +65,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         // A piece such as 'row/3' keeps its own end.
         const renamed = (piece: string): string => (partOf(piece) === o.part ? `${o.to}${piece.slice(o.part.length)}` : piece);
         r.parts = Object.fromEntries(Object.entries(r.parts).map(([k, v]) => [k === o.part ? o.to : k, v]));
-        for (const p of Object.values(r.parts)) { const on = p.on as { part: string } | undefined; if (on?.part && partOf(on.part) === o.part) on.part = renamed(on.part); if (leansOn(p).length) for (const by of (p.type === 'band' ? p.over : [p.press]) as Record<string, unknown>[]) for (const key of ['plate', 'base', 'part']) if (typeof by[key] === 'string') by[key] = renamed(by[key]); }
+        for (const p of Object.values(r.parts)) { const on = p.on as { part: string } | undefined; if (on?.part && partOf(on.part) === o.part) on.part = renamed(on.part); if (leansOn(p).length) for (const by of (p.type === 'band' ? [...((p.over ?? []) as unknown[]), ...endsOf(p)] : [p.press]) as Record<string, unknown>[]) for (const key of ['plate', 'base', 'part']) if (typeof by[key] === 'string') by[key] = renamed(by[key]); }
         for (const c of [...r.contacts, ...(r.distances ?? [])]) { c.a = renamed(c.a); c.b = renamed(c.b); }
         for (const p of Object.values(r.places ?? {})) p.part = renamed(p.part);
         for (const q of r.rules ?? []) for (const k of ['a', 'b'] as const) if (!Object.hasOwn(r.places ?? {}, q[k])) q[k] = renamed(q[k]);

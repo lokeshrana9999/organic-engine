@@ -92,6 +92,15 @@ const on = (help: string): Field => ({
     join: { is: 'flag', fallback: true, help: 'true: it grows into the other part, and the two are one surface. false: it only rests on it, and the two may touch.' },
   },
 });
+/** A place just off another part, where an end of a band is held. */
+const onPart: Fields = {
+  part: { is: 'name', of: 'part', help: 'The part that holds the end, or one piece of it.' },
+  at: n('Place along that part, 0 its start and 1 its tip.', 0, 1, 0.5, 'ratio'),
+  around: n('Which way round that part, as in `on`.', -3600, 3600, 0, 'deg'),
+  face: { is: 'choice', optional: true, values: ['front', 'back', 'left', 'right', 'outer', 'inner'], help: 'On a sheet or a hollow part: the face, as in `on`.' },
+  across: { is: 'number', optional: true, min: -1, max: 1, unit: 'ratio', help: 'On the face of a sheet: how far beside its middle line, as in `on`.' },
+  off: { is: 'number', optional: true, min: 0, max: 1000, unit: 'mm', help: 'How far the middle of the end lies off the surface. Left out: half the thickness and a hair, so that the end just does not touch however it is turned.' },
+};
 const base: Field = {
   is: 'group', optional: true, help: 'Where the part starts when it grows out of nothing.', fields: {
     position: { is: 'vector', help: 'Start, mm.', fallback: [0, 0, 0] },
@@ -270,11 +279,19 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
     },
   },
   band: {
-    help: 'General band pulled tight over several supports: a strap, a belt over rollers, a sling. It runs in one plane, in the order and on the sides that are listed, straight between supports and flat against each. It is as long as that takes, and a note says how long. For something that winds round one part use `strip`.',
+    help: 'General band pulled tight over several supports: a strap, a belt over rollers, a sling. It runs in one plane, in the order and on the sides that are listed, straight between supports and flat against each. It is as long as that takes, and a note says how long. With `length` it is a piece of material that is as long as you say, and gives or hangs when a support moves: describe(\'band-length\'). For something that winds round one part use `strip`.',
     fields: {
-      from: { is: 'vector', help: 'Where the middle of one end lies, mm. It is held there.' }, to: { is: 'vector', help: 'Where the middle of the other end lies, mm, in the plane through `from` square to `across`.' },
+      from: { is: 'vector', optional: true, or: onPart, help: 'Where the middle of one end lies, mm. It is held there. Needed unless `closed`.' }, to: { is: 'vector', optional: true, or: onPart, help: 'Where the middle of the other end lies, mm, in the plane through `from` square to `across`. Needed unless `closed`.' },
+      closed: { is: 'flag', optional: true, help: 'true: a belt without ends, once round its supports and back to the first. `from` and `to` are left out.' },
+      through: { is: 'vector', optional: true, help: 'With `closed`: a place in the plane it runs in, mm. Left out: the middle of its first support.' },
+      length: { is: 'number', optional: true, min: 0.5, max: 100000, unit: 'mm', help: 'How long its middle is at rest. Left out: as long as its way, with nothing to spare. If the way is longer it stretches evenly, as far as material.stretch allows; if it is shorter, `slack` takes what is left over.' },
+      slack: { is: 'group', optional: true, help: 'With `length`: where it hangs when it is longer than its way.', fields: {
+        span: { is: 'number', whole: true, min: 0, max: 16, fallback: 0, unit: 'count', help: 'Which free stretch hangs. 0 is the one from `from` to the first support, or on a closed band the one from the first support to the second, 1 the next, and so on.' },
+        towards: { is: 'vector', fallback: [0, 0, -1], help: 'The way it hangs.' },
+      } },
+      material: MATERIAL,
       across: { is: 'vector', fallback: [0, 1, 0], help: 'The way its width runs. Every support has to run along it where the band lies on it, like a roller, and be wider than the band.' },
-      over: { is: 'list', least: 1, most: 16, help: 'What it lies on, in the order it gets there. Each has to be reached. The contacts are declared by themselves.', of: { is: 'group', help: 'One support.', fields: {
+      over: { is: 'list', most: 16, help: 'What it lies on, in the order it gets there: at least one part, two if it is `closed`, and none only with a `length` of its own. Each has to be reached. The contacts are declared by themselves.', of: { is: 'group', help: 'One support.', fields: {
         part: { is: 'name', of: 'part', help: "A part, or one piece of it such as 'row/3'." },
         side: { is: 'choice', values: ['left', 'right'], fallback: 'right', help: 'On which side of the band it lies as the band runs. Left is (the way it runs) x `across`: with a band that runs to +X and across [0, 1, 0], left is up, so it runs over what lies on its right and under what lies on its left.' },
       } } },
@@ -525,7 +542,8 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   'mesh-by-error': ({ detail }) => detail?.error !== undefined,
   folds: ({ parts }) => anySpec(parts, (s) => Object.values((s.effects ?? {}) as Record<string, { do?: string }>).some((e) => e?.do === 'fold')),
   'kept-walls': ({ parts }) => anySpec(parts, (s) => s.keepWall !== undefined || s.leastRadius !== undefined || (s.hollow as Record<string, unknown> | undefined)?.keepWall !== undefined),
-  rings: ({ parts }) => anySpec(parts, (s) => s.closed === true),
+  rings: ({ parts }) => anySpec(parts, (s) => s.closed === true && s.type !== 'band'),
+  'band-length': ({ parts }) => anySpec(parts, (s) => s.type === 'band' && (s.length !== undefined || s.closed === true || [s.from, s.to].some((x) => isRecord(x)))),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
   'rules-in-time': ({ rules, seals }) => [...(rules ?? []), ...Object.values(seals ?? {})].some((r) => r.during !== undefined),
@@ -583,6 +601,7 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   issues.push(...effectIssues(name, f.effects, { packed: PACKED.includes(type), on: !!f.on }), ...networkIssues(name, f.networks, fields.networks as Record<string, unknown> | undefined, f.effects));
   issues.push(...materialSpecIssues(name, f));
   if (type === 'patches') issues.push(...patchIssues(name, f));
+  if (type === 'band') issues.push(...bandIssues(name, f));
   const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
   if (grows && stands && (!GENERAL.includes(type) || type === 'packed-rings')) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
   if (type === 'tube' && others.hollow) {
@@ -609,6 +628,20 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   return { ...part, repeat, spec: once as PartSpec, own };
 }
 
+/** What does not go together on a band. */
+function bandIssues(name: string, f: Record<string, any>): Issue[] {
+  const issues: Issue[] = [], say = (code: string, message: string, hint?: string): void => { issues.push({ code, message, parts: [name], ...(hint ? { hint } : {}) }); }, count = f.over.length, least = f.closed ? 2 : f.length === undefined ? 1 : 0, spans = f.closed ? count : count + 1;
+  for (const key of ['from', 'to'] as const) {
+    if (f.closed && f[key] !== undefined) say('unused-field', `'${name}' is closed and has no ends, so \`${key}\` says nothing.`, `Leave out \`${key}\`, or closed.`);
+    if (!f.closed && f[key] === undefined) say('missing', `parts.${name}.${key} is missing: where that end is held, as [x, y, z] or { part, at, around }.`, 'For a belt without ends set closed: true.');
+  }
+  if (!f.closed && f.through !== undefined) say('unused-field', `'${name}' has \`through\` and is not closed. The plane it runs in goes through \`from\`.`, 'Leave it out.');
+  if (count < least) say('out-of-range', `'${name}' lies over ${count} parts and needs ${least}${f.closed ? ' to be closed' : ' or a `length`'}.`);
+  if (f.length === undefined) for (const key of ['slack', 'material'] as const) if (f[key]) say('missing', `'${name}' has \`${key}\` and no \`length\`: it is as long as its way, so nothing gives and nothing is left over.`, 'Give `length`: how long it is at rest.');
+  if (f.slack && f.slack.span >= spans) say('out-of-range', `slack.span of '${name}' is ${f.slack.span}, and its free stretches go from 0 to ${spans - 1}.`);
+  return issues;
+}
+
 /** What only a pocket can have, and what does not go together there. */
 function pocketFields(name: string, f: Record<string, any>): Issue[] {
   const issues: Issue[] = [], say = (code: string, message: string, hint: string): void => { issues.push({ code, message, parts: [name], hint }); }, rows = (f.sections ?? []) as { at: number; oval?: number; roundness?: number }[];
@@ -633,8 +666,11 @@ export function merged(under: Record<string, unknown>, over: Record<string, unkn
 /** Parts that a part names besides the one it grows on, and that are made before it: what presses it, or what it lies over. */
 export function leansOn(p: { type: string; f?: Record<string, any>; over?: unknown; press?: unknown }): string[] {
   const over = p.f?.over ?? p.over;
-  return p.type === 'band' && Array.isArray(over) ? over.map((o) => o?.part).filter((name) => typeof name === 'string') : pressersOf(p);
+  return p.type === 'band' ? [...(Array.isArray(over) ? over : []), ...endsOf(p)].map((o) => o?.part).filter((name) => typeof name === 'string') : pressersOf(p);
 }
+
+/** The ends of a band that are held on a part, `from` first. */
+export const endsOf = (p: { type?: string; f?: Record<string, any>; from?: unknown; to?: unknown }): { part: string }[] => [p.f?.from ?? p.from, p.f?.to ?? p.to].filter((x): x is { part: string } => isRecord(x));
 
 /** The two parts that press a part, if any do. */
 export const pressersOf = (p: { type: string; f?: Record<string, any>; press?: unknown }): string[] => { const by = (p.f?.press ?? p.press) as { plate?: string; base?: string } | undefined; return p.type === 'solid' && by ? [by.plate, by.base].filter((name) => typeof name === 'string') : []; };
