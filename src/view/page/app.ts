@@ -449,6 +449,15 @@ function live(): void {
   $('compare-at').oninput = () => { beside(); recut(); dirty = true; };
   toggle('compare', async (on) => { comparing = on; $('comparing').hidden = !on; other = undefined; if (on) await against(); else { twin = undefined; describe(); aim('three-quarter'); recut(); } });
   $('compare-with').onchange = attempt(against);
+  $('export').onclick = attempt(async () => {
+    const r = await fetch(`${api}/export/${now!.revision.id}/${$<HTMLSelectElement>('format').value}`);
+    if (!r.ok) throw new Error((await r.json()).error);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(await r.blob());
+    link.download = /filename="(.*)"/.exec(r.headers.get('content-disposition') ?? '')?.[1] ?? 'export';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  });
   $('undo').onclick = attempt(async () => { picked = undefined; await post('undo'); });
   $('redo').onclick = attempt(async () => { picked = undefined; await post('redo'); });
   $('branch').onchange = attempt(async () => { picked = undefined; await post('switch', { branch: $<HTMLSelectElement>('branch').value }); });

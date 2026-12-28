@@ -26,7 +26,7 @@
 <aside id="side">
   <section id="shape" hidden><div class="row"><h2>Shape</h2><span class="group"><button id="reset">Reset</button><button id="keep">Save as</button></span></div><select id="variation" aria-label="Saved variations" hidden></select><div id="sliders"></div></section>
   <section><h2>Parts</h2><ul id="parts"></ul></section>
-  <section><div class="row"><h2>Versions</h2><span class="group"><button id="undo">Undo</button><button id="redo">Redo</button></span></div><select id="branch" aria-label="Branch" hidden></select><ol id="versions"></ol></section>
+  <section><div class="row"><h2>Versions</h2><span class="group"><button id="undo">Undo</button><button id="redo">Redo</button></span></div><div class="row" id="exporting"><label for="format">Export</label><span class="group"><select id="format" aria-label="Kind of file"><option value="glb">GLB, for 3D programs</option><option value="obj">OBJ, in millimetres</option></select><button id="export">Save file</button></span></div><select id="branch" aria-label="Branch" hidden></select><ol id="versions"></ol></section>
   <section id="notes-box" hidden><h2>Notes</h2><ul id="notes"></ul></section>
 </aside>
 <dialog id="ask"><form method="dialog"><h2 id="ask-title"></h2><textarea id="ask-text" rows="3" maxlength="2000"></textarea><div class="row"><button value="no" formnovalidate>Cancel</button><button value="yes" class="main">Save</button></div></form></dialog>
