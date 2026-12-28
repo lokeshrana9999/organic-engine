@@ -284,6 +284,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
     help: 'General band pulled tight over several supports: a strap, a belt over rollers, a sling. It runs in one plane, in the order and on the sides that are listed, straight between supports and flat against each. It is as long as that takes, and a note says how long. With `length` it is a piece of material that is as long as you say, and gives or hangs when a support moves: describe(\'band-length\'). For something that winds round one part use `strip`.',
     fields: {
       from: { is: 'vector', optional: true, or: onPart, help: 'Where the middle of one end lies, mm. It is held there. Needed unless `closed`.' }, to: { is: 'vector', optional: true, or: onPart, help: 'Where the middle of the other end lies, mm, in the plane through `from` square to `across`. Needed unless `closed`.' },
+      free: { is: 'flag', optional: true, help: 'true: its way may leave the plane, so that supports can stand at any angle or be round like a ball. It then takes the shortest way in space, turns about its middle between supports and lies on each along its middle. `across` is the way its width runs at the start.' },
       closed: { is: 'flag', optional: true, help: 'true: a belt without ends, once round its supports and back to the first. `from` and `to` are left out.' },
       through: { is: 'vector', optional: true, help: 'With `closed`: a place in the plane it runs in, mm. Left out: the middle of its first support.' },
       length: { is: 'number', optional: true, min: 0.5, max: 100000, unit: 'mm', help: 'How long its middle is at rest. Left out: as long as its way, with nothing to spare. If the way is longer it stretches evenly, as far as material.stretch allows; if it is shorter, `slack` takes what is left over.' },
@@ -296,6 +297,8 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       over: { is: 'list', most: 16, help: 'What it lies on, in the order it gets there: at least one part, two if it is `closed`, and none only with a `length` of its own. Each has to be reached. The contacts are declared by themselves.', of: { is: 'group', help: 'One support.', fields: {
         part: { is: 'name', of: 'part', help: "A part, or one piece of it such as 'row/3'." },
         side: { is: 'choice', values: ['left', 'right'], fallback: 'right', help: 'On which side of the band it lies as the band runs. Left is (the way it runs) x `across`: with a band that runs to +X and across [0, 1, 0], left is up, so it runs over what lies on its right and under what lies on its left.' },
+        around: { is: 'number', optional: true, min: 1, max: 3600, unit: 'deg', help: 'With `free`: about how far it goes round this one, to pick a way that winds round it once or more. Pulled tight it goes as far as the shortest such way does. Left out: the short way past it.' },
+        past: { is: 'vector', optional: true, help: 'With `free`: the way out of this one where the band passes it, such as [0, 1, 0], for a long one that runs square to the width of the band as it comes there. Its left and right cannot be told then. `side` still says which face lies on it.' },
       } } },
       width: n('Width with its half round edges, mm.', 0.05, 5000, 6, 'mm'), thickness: n('Thickness, mm.', 0.005, 200, 0.8, 'mm'), keepWall: KEEP,
       colour: colour('#8a6f4d'),
@@ -549,6 +552,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   soft: ({ parts }) => anySpec(parts, (s) => s.soft !== undefined),
   'soft-together': ({ parts }) => anySpec(parts, (s) => s.soft !== undefined && (s.closed === true || yieldsTo(s as { soft?: unknown }).some((name) => parts[name.split('/')[0]]?.soft !== undefined))),
   'band-length': ({ parts }) => anySpec(parts, (s) => s.type === 'band' && (s.length !== undefined || s.closed === true || [s.from, s.to].some((x) => isRecord(x)))),
+  'free-bands': ({ parts }) => anySpec(parts, (s) => s.type === 'band' && s.free === true),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
   // Two places on parts of which one grows on the other.
@@ -645,7 +649,9 @@ function bandIssues(name: string, f: Record<string, any>): Issue[] {
   }
   if (!f.closed && f.through !== undefined) say('unused-field', `'${name}' has \`through\` and is not closed. The plane it runs in goes through \`from\`.`, 'Leave it out.');
   if (count < least) say('out-of-range', `'${name}' lies over ${count} parts and needs ${least}${f.closed ? ' to be closed' : ' or a `length`'}.`);
-  if (f.length === undefined) for (const key of ['slack', 'material'] as const) if (f[key]) say('missing', `'${name}' has \`${key}\` and no \`length\`: it is as long as its way, so nothing gives and nothing is left over.`, 'Give `length`: how long it is at rest.');
+  if (f.free) for (const key of ['closed', 'slack'] as const) if (f[key]) say('unused-field', `'${name}' is free and has \`${key}\`, which is only for a band in one plane.`, `Leave out one of the two.`);
+  if (!f.free) f.over.forEach((o: { around?: number; past?: unknown }, i: number) => { for (const key of ['around', 'past'] as const) if (o[key] !== undefined) say('unused-field', `over[${i}] of '${name}' has \`${key}\`, which is only for a band with free: true.`, 'Leave it out, or set free.'); });
+  if (f.length === undefined) for (const key of ['slack', 'material'] as const) if (f[key] && !(f.free && key === 'material')) say('missing', `'${name}' has \`${key}\` and no \`length\`: it is as long as its way, so nothing gives and nothing is left over.`, 'Give `length`: how long it is at rest.');
   if (f.slack && f.slack.span >= spans) say('out-of-range', `slack.span of '${name}' is ${f.slack.span}, and its free stretches go from 0 to ${spans - 1}.`);
   return issues;
 }

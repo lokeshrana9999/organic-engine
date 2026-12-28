@@ -322,6 +322,16 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ['Its width counts without the round rims: 10 and a thickness of 2 go on as wide as a root line of 12.', 'What turns over and back by the same amount ends up flat again. Move the two amounts, or the stretch between them, until it lies 0.01 mm deep.', "A clip that lifts it moves `parts.flap.effects.over.amount`: ask for the rule only while it is shut, with `during`."],
   },
+  ribbon: {
+    tool: 'apply_edit', note: 'A ribbon threaded through three guides that point different ways: free lets its way leave the plane, and it turns about its middle from one guide to the next.',
+    ops: [
+      { op: 'add', part: 'one', spec: { type: 'tube', length: 40, radius: 6, base: { position: [50, -14.12, 3.04], direction: [0, 0.866, -0.5] } } },
+      { op: 'add', part: 'two', spec: { type: 'tube', length: 40, radius: 6, base: { position: [100, -7.5, -9.75], direction: [0, 1, 0] } } },
+      { op: 'add', part: 'three', spec: { type: 'tube', length: 40, radius: 6, base: { position: [150, 4.48, -23.66], direction: [0, 0.866, 0.5] } } },
+      { op: 'add', part: 'ribbon', spec: { type: 'band', free: true, from: [0, 0, 0], to: [200, 25, -13.4], across: [0, 1, 0], width: 8, thickness: 0.8, length: 207, material: { stretch: 0.02 }, over: [{ part: 'one', side: 'left' }, { part: 'two', side: 'right' }, { part: 'three', side: 'left' }], colour: '#b5483a' } },
+    ],
+    more: ['Nothing holds it sideways: it takes the shortest way, so on a guide that stands at a slant to its pull it slides along until the pull is square to that guide, or off its end.', "over: [{ part: 'post', side: 'left', around: 400 }] winds it once round a post.", 'Left out, `length` is as long as its way. material.stretch limits its edges too, which get longer where it turns about its middle.'],
+  },
   bracket: {
     tool: 'apply_edit', note: 'Parts that grow on patches: a bent plate of two patches, one of them cut up, a tab that stands on the line of a cut and a peg on the other patch.',
     ops: [

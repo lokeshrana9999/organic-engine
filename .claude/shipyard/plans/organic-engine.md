@@ -231,3 +231,4 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-28 surface capabilities, issue 100: a part may rest on the one it grows from, between a place on each. This was not in the plan for the build order; the closed flap needs it, so it came as a change of its own before the object
 - 2026-12-28 surface capabilities, issue 100: a place on the whole of a shell of patches, with neither patch nor face named, now takes in the rims of its openings. What rests across an opening rests on the rim's edge as well
 - 2026-12-28 surface capabilities, issue 100: the checker now also looks for surface that lies wholly inside beside two places at rest. For one part that rests on itself this was missed before, so a verdict of an earlier checker no longer counts
+- 2026-12-28 surface capabilities, issue 62: a free band is straight across its width everywhere, so it touches a ball or a support crossed at a slant along its middle line and not over its whole width (P127)
