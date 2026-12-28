@@ -3,7 +3,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boxOf, fit, paint, pose, readFilm, readPacket, Stage, VIEWS, type Asset, type CutLine, type Film, type Look, type Section, type View } from './scene.ts';
 
-interface Version { id: string; step: number; at: string; by: string; words: string; verdict: string; place: 'ahead' | 'head' | 'behind'; saves: string[] }
+interface Version { id: string; step: number; at: string; by: string; words: string; verdict: string; earlierVerdict?: string; place: 'ahead' | 'head' | 'behind'; saves: string[] }
 interface Trouble { code: string; message: string; hint?: string }
 interface State {
   name: string; branch: string; branches: Record<string, string>; head: string; shown: string; lastValid: string | null; verdict: string; canUndo: number; canRedo: number; warning?: string;
@@ -12,7 +12,7 @@ interface State {
 }
 interface Slider { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number }
 interface Clip { id: string; label: string; seconds: number; loop: boolean }
-interface Revision { sliders?: Slider[]; clips?: Clip[]; id: string; step: number; verdict: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
+interface Revision { sliders?: Slider[]; clips?: Clip[]; id: string; step: number; verdict: string; earlierVerdict?: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
 interface Loaded { revision: Revision; asset?: Asset }
 
 const $ = <E extends HTMLElement>(id: string): E => document.getElementById(id) as E;
@@ -20,6 +20,8 @@ const api = `/api${location.pathname.replace(/^\/a/, '')}`, capturing = new URLS
 const get = async <V>(path: string): Promise<V> => { const r = await fetch(`${api}/${path}`), v = await r.json(); if (!r.ok) throw new Error(v.error); return v; };
 const post = async <V>(path: string, value: object = {}): Promise<V> => { const r = await fetch(`${api}/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(value) }), v = await r.json(); if (!r.ok) throw new Error(v.error); return v; };
 const VERDICT: Record<string, string> = { valid: 'Checked and valid', invalid: 'Failed the check', unresolved: 'Check could not decide', unchecked: 'Not checked yet' };
+/** A verdict in words. One that an earlier checker gave says so. */
+const inWords = ({ verdict, earlierVerdict: was }: { verdict: string; earlierVerdict?: string }): string => (was ? `${VERDICT[was]}, by an earlier checker` : VERDICT[verdict]);
 
 const canvas = $<HTMLCanvasElement>('canvas'), stage = new Stage(canvas);
 
@@ -146,9 +148,9 @@ function live(): void {
   }
 
   function describe(): void {
-    const { revision } = now!, verdict = state.versions.find((v) => v.id === revision.id)?.verdict ?? revision.verdict;
+    const { revision } = now!, said = state.versions.find((v) => v.id === revision.id) ?? revision, { verdict } = said;
     $('name').textContent = document.title = state.name;
-    $('verdict').textContent = revision.empty ? 'Nothing built yet' : variant ? `Variation: ${VERDICT[variant.verdict].toLowerCase()}` : VERDICT[verdict];
+    $('verdict').textContent = revision.empty ? 'Nothing built yet' : variant ? `Variation: ${VERDICT[variant.verdict].toLowerCase()}` : inWords(said);
     $('verdict').className = `pill ${variant?.verdict ?? verdict}`;
     const s = variant?.summary ?? revision.summary, kept = state.variations.filter((v) => v.revision === revision.id), saved = $<HTMLSelectElement>('variation');
     saved.hidden = !kept.length;
@@ -175,13 +177,13 @@ function live(): void {
     $('versions').replaceChildren(...state.versions.map((v) => {
       const li = document.createElement('li'), b = document.createElement('button'), dot = document.createElement('span'), words = document.createElement('span'), when = document.createElement('small');
       dot.className = `dot ${v.verdict}`;
-      dot.title = VERDICT[v.verdict];
+      dot.title = inWords(v);
       words.className = 'words';
       words.textContent = v.saves.length ? `${v.saves.join(', ')}: ${v.words}` : v.words;
       when.textContent = v.place === 'head' ? 'newest' : String(v.step);
       if (v.place === 'ahead') li.className = 'ahead';
       b.append(dot, words, when);
-      b.title = `${v.words}. ${VERDICT[v.verdict]}. ${new Date(v.at).toLocaleString()}`;
+      b.title = `${v.words}. ${inWords(v)}. ${new Date(v.at).toLocaleString()}`;
       b.ariaPressed = String(v.id === shown);
       b.onclick = attempt(async () => { picked = v.id === state.shown ? undefined : v.id; await show(v.id); });
       li.append(b);

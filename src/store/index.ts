@@ -21,8 +21,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkerVersion } from '../check/version.ts';
 import type { CheckReport, Issue } from '../contract/types.ts';
-import { emptyRecipe, shapeOnly, type ClipSpec, type Recipe } from '../recipe/types.ts';
+import { ABILITIES, emptyRecipe, needsOf, shapeOnly, type ClipSpec, type Recipe } from '../recipe/types.ts';
 import { appendLine, locked, readLines, writeWhole } from './files.ts';
 
 export interface Revision {
@@ -37,7 +38,8 @@ export interface Revision {
   at: string;
 }
 export type Verdict = 'unchecked' | 'valid' | 'invalid' | 'unresolved';
-export interface Attestation { revision: string; verdict: Exclude<Verdict, 'unchecked'>; report: Pick<CheckReport, 'items' | 'contacts' | 'subjectHash' | 'ms'>; at: string }
+/** `checker` and `rules`: the version of the checker and a hash of what the recipe let touch, when the verdict was given. Older verdicts have neither. */
+export interface Attestation { revision: string; checker?: string; rules?: string; verdict: Exclude<Verdict, 'unchecked'>; report: Pick<CheckReport, 'items' | 'contacts' | 'subjectHash' | 'ms'>; at: string }
 interface Branch { head: string; lastValid: string | null; redo: string[]; undone: number }
 interface Refs { format: 1; name: string; mode: 'full' | 'save-only'; current: string; branches: Record<string, Branch>; saves: Record<string, string> }
 export interface LogEntry { at: string; by: string; what: string; branch: string; revision?: string; base?: string; ops?: unknown[]; issues?: Issue[]; note?: string; /** Given by the caller, so a repeated request is answered and not carried out twice. */ key?: string }
@@ -69,7 +71,13 @@ export function outputFolder(folder: unknown): string {
 
 const sorted = (x: unknown): unknown => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, sorted(v)])) : x);
 /** The same for two recipes that say the same, whatever the order of their fields. Parts keep their order: it decides the order of joins. */
-export const recipeHash = (r: Recipe): string => createHash('sha256').update(JSON.stringify([sorted({ ...r, parts: null }), Object.entries(r.parts).map(([k, v]) => [k, sorted(v)])])).digest('hex').slice(0, 24);
+export const recipeHash = (r: Recipe): string => createHash('sha256').update(JSON.stringify([sorted({ ...r, parts: null, needs: undefined }), Object.entries(r.parts).map(([k, v]) => [k, sorted(v)])])).digest('hex').slice(0, 24);
+
+/** What a recipe says about which surfaces may meet. */
+export const rulesHash = ({ contacts, places, touches }: Recipe): string => createHash('sha256').update(JSON.stringify(sorted({ contacts, places, touches }))).digest('hex').slice(0, 12);
+let version: string | undefined;
+/** The checker of this engine. It is read once: a file changed on disk is not the one that runs. */
+const checker = (): string => (version ??= checkerVersion());
 
 export class Project {
   readonly folder: string;
@@ -118,12 +126,17 @@ export class Project {
     const path = join(this.folder, 'reports', `${id}.json`);
     return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Attestation) : undefined;
   }
-  verdict(id: string): Verdict { return this.report(id)?.verdict ?? 'unchecked'; }
+  /** The verdict on a revision, as far as it was given by the checker of today under the rules of its recipe. */
+  verdict(id: string): Verdict { const known = this.report(id); return known && known.checker === checker() && known.rules === rulesHash(this.revision(id).recipe) ? known.verdict : 'unchecked'; }
+  /** What an earlier checker said of a revision that today's has not looked at. */
+  earlier(id: string): Exclude<Verdict, 'unchecked'> | undefined { return this.verdict(id) === 'unchecked' ? this.report(id)?.verdict : undefined; }
 
-  state(): { name: string; mode: Refs['mode']; branch: string; head: string; step: number; lastValid: string | null; verdict: Verdict; canUndo: number; canRedo: number; branches: Record<string, string>; saves: Record<string, string>; bytes: number; warning?: string } {
+  private outdated(id: string): { earlierVerdict?: Verdict } { const was = this.earlier(id); return was ? { earlierVerdict: was } : {}; }
+
+  state(): { name: string; mode: Refs['mode']; branch: string; head: string; step: number; lastValid: string | null; verdict: Verdict; earlierVerdict?: Verdict; canUndo: number; canRedo: number; branches: Record<string, string>; saves: Record<string, string>; bytes: number; warning?: string } {
     const refs = this.refs(), b = refs.branches[refs.current], bytes = this.size();
     return {
-      name: refs.name, mode: refs.mode, branch: refs.current, head: b.head, step: this.revision(b.head).step, lastValid: b.lastValid, verdict: this.verdict(b.head),
+      name: refs.name, mode: refs.mode, branch: refs.current, head: b.head, step: this.revision(b.head).step, lastValid: b.lastValid, verdict: this.verdict(b.head), ...this.outdated(b.head),
       canUndo: this.undoable(refs, b), canRedo: b.redo.length, branches: Object.fromEntries(Object.entries(refs.branches).map(([k, v]) => [k, v.head])), saves: refs.saves, bytes,
       ...(bytes > SIZE_WARNING ? { warning: `The history takes ${(bytes / 1024 ** 3).toFixed(1)} GB. Save-only mode keeps every save and the last ${UNDO_STEPS} undo steps.` } : {}),
     };
@@ -144,10 +157,10 @@ export class Project {
   }
 
   /** The versions of the current branch, newest first: what can be redone, the head, and everything behind it. */
-  versions(limit = 200): { id: string; step: number; at: string; by: string; ops: unknown[]; verdict: Verdict; place: 'ahead' | 'head' | 'behind'; saves: string[] }[] {
+  versions(limit = 200): { id: string; step: number; at: string; by: string; ops: unknown[]; verdict: Verdict; earlierVerdict?: Verdict; place: 'ahead' | 'head' | 'behind'; saves: string[] }[] {
     const refs = this.refs(), b = refs.branches[refs.current], ahead = b.redo.filter((id) => this.has(id)).map((id) => this.revision(id));
     return [...ahead, ...this.line(b.head, limit)].map((r) => ({
-      id: r.id, step: r.step, at: r.at, by: r.by, ops: r.ops, verdict: this.verdict(r.id), place: r.id === b.head ? 'head' as const : ahead.includes(r) ? 'ahead' as const : 'behind' as const,
+      id: r.id, step: r.step, at: r.at, by: r.by, ops: r.ops, verdict: this.verdict(r.id), ...this.outdated(r.id), place: r.id === b.head ? 'head' as const : ahead.includes(r) ? 'ahead' as const : 'behind' as const,
       saves: Object.entries(refs.saves).filter(([, id]) => id === r.id).map(([name]) => name),
     }));
   }
@@ -156,7 +169,9 @@ export class Project {
 
   private log(entry: Omit<LogEntry, 'at'>): void { appendLine(join(this.folder, 'log.jsonl'), { at: new Date().toISOString(), ...entry }); }
 
-  private snapshot(parent: Revision | null, recipe: Recipe, ops: unknown[], by: string): Revision {
+  private snapshot(parent: Revision | null, { needs: had = [], ...bare }: Recipe, ops: unknown[], by: string): Revision {
+    // What this engine doesn't know stays named, or a copy made here would look readable.
+    const needs = [...new Set([...needsOf(bare), ...had.filter((x) => !Object.hasOwn(ABILITIES, x))])].sort(), recipe: Recipe = { ...bare, ...(needs.length ? { needs } : {}) };
     const step = parent ? parent.step + 1 : 0, at = new Date().toISOString();
     const id = createHash('sha256').update(JSON.stringify([parent?.id ?? null, step, recipeHash(recipe), ops, at, process.pid, Math.random()])).digest('hex').slice(0, 12);
     const revision: Revision = { id, parent: parent?.id ?? null, step, recipe, ops, by, at };
@@ -195,11 +210,15 @@ export class Project {
   attest(id: string, report: CheckReport): Attestation {
     const outcomes = report.items.map((i) => i.outcome), sound = report.valid && report.items.length > 0 && outcomes.every((o) => o === 'pass' || o === 'skipped');
     const verdict = sound ? 'valid' : outcomes.includes('fail') ? 'invalid' : 'unresolved';
-    const out: Attestation = { revision: id, verdict, report: { items: report.items, contacts: report.contacts, subjectHash: report.subjectHash, ms: report.ms }, at: new Date().toISOString() };
+    const out: Attestation = { revision: id, checker: checker(), rules: rulesHash(this.revision(id).recipe), verdict, report: { items: report.items, contacts: report.contacts, subjectHash: report.subjectHash, ms: report.ms }, at: new Date().toISOString() };
     this.change((refs) => {
       const r = this.revision(id);
       writeWhole(join(this.folder, 'reports', `${id}.json`), JSON.stringify(out));
-      if (verdict !== 'valid') return;
+      if (verdict !== 'valid') {
+        // Another checker may have passed it once. Then the last valid one is further back.
+        for (const b of Object.values(refs.branches)) if (b.lastValid === id) { b.lastValid = null; this.settle(b); }
+        return;
+      }
       for (const b of Object.values(refs.branches)) {
         const known = b.lastValid && this.has(b.lastValid) ? this.revision(b.lastValid).step : -1;
         if (r.step > known && this.line(b.head).some((x) => x.id === id)) b.lastValid = id;
@@ -248,8 +267,8 @@ export class Project {
     return r;
   }
 
-  /** After the head has moved: its last valid revision is the nearest one behind it. */
-  private settle(b: Branch): void { b.lastValid = this.line(b.head).find((r) => this.verdict(r.id) === 'valid')?.id ?? (b.lastValid && this.has(b.lastValid) && this.revision(b.lastValid).step <= this.revision(b.head).step ? b.lastValid : null); }
+  /** After the head has moved: its last valid revision is the nearest one behind it. One that an earlier checker passed counts until today's says otherwise. */
+  private settle(b: Branch): void { b.lastValid = this.line(b.head).find((r) => this.report(r.id)?.verdict === 'valid')?.id ?? (b.lastValid && this.has(b.lastValid) && this.revision(b.lastValid).step <= this.revision(b.head).step ? b.lastValid : null); }
 
   /** Goes on from an older revision by adding it again on top, so nothing after it is lost. */
   restore(ref: string, by = 'agent'): Revision {
@@ -326,7 +345,7 @@ export function compareRecipes(a: Recipe, b: Recipe): { added: string[]; removed
   const same = (x: unknown, y: unknown): boolean => JSON.stringify(sorted(x)) === JSON.stringify(sorted(y));
   const fields = (x: Record<string, unknown>, y: Record<string, unknown>) => Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => !same(x[k], y[k])).map((k) => [k, { from: x[k] ?? null, to: y[k] ?? null }]));
   const names = (r: Recipe): string[] => Object.keys(r.parts), both = names(a).filter((n) => Object.hasOwn(b.parts, n) && !same(a.parts[n], b.parts[n]));
-  const { parts: _, ...top } = a, { parts: __, ...other } = b;
+  const { parts: _, needs: _a, ...top } = a, { parts: __, needs: _b, ...other } = b;
   return {
     added: names(b).filter((n) => !Object.hasOwn(a.parts, n)), removed: names(a).filter((n) => !Object.hasOwn(b.parts, n)),
     changed: Object.fromEntries(both.map((n) => [n, fields(a.parts[n], b.parts[n])])), settings: fields(top as Record<string, unknown>, other as Record<string, unknown>),

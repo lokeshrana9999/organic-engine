@@ -38,6 +38,8 @@ export interface Recipe {
   sliders?: SliderSpec[];
   /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
   clips?: ClipSpec[];
+  /** Abilities the recipe can't be built without, worked out by `needsOf` whenever it is stored. Missing when there are none. */
+  needs?: string[];
 }
 
 /** How a slider changes one value of the recipe: `to` sets it, `times` and `plus` start from the design's own value. Between positions it runs straight. */
@@ -419,7 +421,7 @@ export function coloursOf(recipe: FilledRecipe, owns: ReadonlyMap<string, readon
 export const RINGS = [{ count: 5, length: 1, width: 0.5, spread: 74, recurve: 42, cup: 20, colour: '#e58aa6' }, { count: 7, length: 0.69, width: 0.39, spread: 50, recurve: 38, cup: 20, colour: '#f0b3c4' }] as const;
 
 /** The recipe without what cannot change its mesh. */
-export function shapeOnly({ sliders, clips, parts, ...rest }: Recipe): Recipe {
+export function shapeOnly({ sliders, clips, needs, parts, ...rest }: Recipe): Recipe {
   // Colours go by part, as a part may itself be called 'colour', and so may an effect, which has none.
   const bare = Object.entries(parts).map(([name, { effects, ...part }]) => [name, { ...JSON.parse(JSON.stringify(part, (key, value) => (key === 'colour' ? undefined : value))), ...(effects === undefined ? {} : { effects }) }]);
   return { ...rest, parts: Object.fromEntries(bare) } as Recipe;
@@ -460,6 +462,13 @@ export const RECIPE: Fields = {
   ...PLACE_FIELDS,
   kind: { is: 'choice', optional: true, values: ['plant', 'creature'], help: 'Only in older recipes: 15,000 or 25,000 vertices to aim for and 30,000 or 50,000 triangles when finished, where the recipe names none. New ones leave it out and use `detail` and `limits`.' },
 };
+
+/**
+ * What a recipe may ask for that came after format 1 was fixed, each with the way to see that it does. An engine that doesn't know a
+ * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
+ */
+export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {};
+export const needsOf = (recipe: Recipe, known = ABILITIES): string[] => Object.keys(known).filter((name) => known[name](recipe)).sort();
 
 export const emptyRecipe = (kind?: Recipe['kind']): Recipe =>
   ({ format: 1, ...(kind ? { kind } : {}), seed: 1, look: 0.5, detail: {}, finished: false, parts: {}, contacts: [] });
@@ -551,7 +560,8 @@ function pressIssues(p: Filled, all: ReadonlyMap<string, Filled>, given: Record<
 export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | { ok?: undefined; issues: Issue[] } {
   const issues: Issue[] = [];
   if (!isRecord(recipe) || recipe.format !== 1) return { issues: [{ code: 'not-a-recipe', message: 'This is not a recipe of format 1.', parts: [] }] };
-  const { format: _, parts: given, contacts, sliders: __, clips: ___, ...rest } = recipe;
+  const { format: _, parts: given, contacts, sliders: __, clips: ___, needs, ...rest } = recipe, foreign = (Array.isArray(needs) ? needs : needs === undefined ? [] : [needs]).filter((x) => !Object.hasOwn(ABILITIES, String(x)));
+  if (foreign.length) return { issues: [{ code: 'unknown-ability', message: `This recipe needs ${foreign.map((x) => `'${String(x)}'`).join(', ')}, which this version of the engine doesn't know.`, parts: [], hint: 'Open it with the newer engine it was made with.' }] };
   const top = read({ is: 'group', help: '', fields: RECIPE }, rest, 'recipe', [], issues) as FilledRecipe;
   if (!isRecord(given)) return { issues: [...issues, { code: 'not-an-object', message: 'recipe.parts must be an object of named parts.', parts: [] }] };
   const filled = new Map<string, Filled>();

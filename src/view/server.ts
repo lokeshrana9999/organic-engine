@@ -150,7 +150,7 @@ export class Viewer {
 
   /** A failed version is never shown by itself: the last one that passed stays on the screen. */
   private state(p: Project): object {
-    const s = p.state(), failed = s.verdict === 'invalid' || s.verdict === 'unresolved', last = p.history(20).findLast((e) => ['edit', 'rejected', 'undo', 'redo', 'restore', 'switch'].includes(e.what));
+    const s = p.state(), said = s.earlierVerdict ?? s.verdict, failed = said === 'invalid' || said === 'unresolved', last = p.history(20).findLast((e) => ['edit', 'rejected', 'undo', 'redo', 'restore', 'switch'].includes(e.what));
     return {
       ...s, shown: failed && s.lastValid ? s.lastValid : s.head, headFailed: failed, failing: failed ? failing(p.report(s.head)?.report as CheckReport) : [],
       rejected: last?.what === 'rejected' ? last.issues : undefined, notes: readNotes(p.folder),
@@ -163,7 +163,7 @@ export class Viewer {
     const got = Object.keys(r.recipe.parts).length ? await this.studio.build(p, r.recipe) : undefined;
     if (got && 'issues' in got) return { id: r.id, issues: got.issues };
     const recipe = readRecipe(r.recipe).ok;
-    return { id: r.id, step: r.step, verdict: p.verdict(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got, sliders: r.recipe.sliders ?? [], clips: (r.recipe.clips ?? []).map(({ drives: _, ...c }) => c) };
+    return { id: r.id, step: r.step, verdict: p.verdict(r.id), earlierVerdict: p.earlier(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got, sliders: r.recipe.sliders ?? [], clips: (r.recipe.clips ?? []).map(({ drives: _, ...c }) => c) };
   }
 
   private async mesh(p: Project, rev: Revision, r: ServerResponse): Promise<void> {
