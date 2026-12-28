@@ -1,13 +1,14 @@
 // The slow work, one function per kind of job. They run in a thread of their own (`worker.ts`), so a job that never ends can
 // be stopped.
-import { check } from '../check/index.ts';
+import { check, hashSubject } from '../check/index.ts';
+import { exported, type About, type Format } from '../export/index.ts';
 import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { readFileSync } from 'node:fs';
 import { movement } from '../engine/moved.ts';
 import { AskError, distanceBetween, materialIn, nearPairs, placeOn, sectionOf, summarise, thicknessOf, wallsOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
 import { atTime } from '../motion/clip.ts';
 import { makeFilm } from '../motion/film.ts';
-import { buildRecipe, closeTouch, hiddenShares, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type Found, type From, type Recipe } from '../recipe/index.ts';
+import { buildRecipe, closeTouch, coloursOf, hiddenShares, planRecipe, readRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type Found, type From, type Recipe } from '../recipe/index.ts';
 import { recipeHash } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
 import { meshAt, packFilm, packMesh } from './packet.ts';
@@ -55,6 +56,15 @@ export const TASKS = {
     if (refused(b)) return b;
     if (file) writeWhole(file, packMesh(b.mesh, b.owns));
     return { summary: summarise(b), from: { edge: b.edge, trials: b.trials }, owns: [...b.owns], ...(bytes ? { mesh: packMesh(b.mesh, b.owns) } : {}) };
+  },
+  /** Writes the mesh as a file for other programs. `judged` is the hash of what the checker passed: another shape is never written in its name. */
+  export({ recipe, format, about, file, judged }: { recipe: Recipe; format: Format; about: About; file: string; judged?: string }): { bytes: number; vertices: number; triangles: number } | Refused {
+    const b = built(recipe), known = readRecipe(recipe).ok;
+    if (refused(b)) return b;
+    if (judged !== undefined && hashSubject(b.subject) !== judged) return { issues: [{ code: 'another-shape', message: 'The shape built now is not the one that the checker passed.', parts: [], hint: 'Run validate on this revision, then export it again.' }] };
+    const data = exported(b.mesh, format, coloursOf(known!, b.owns), about);
+    writeWhole(file, data);
+    return { bytes: data.length, vertices: b.mesh.pointId.length, triangles: b.mesh.trianglePart.length };
   },
   check({ recipe }: { recipe: Recipe }): CheckReport | Refused {
     const b = built(recipe);

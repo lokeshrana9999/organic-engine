@@ -1,7 +1,9 @@
 // What the agent tools and the viewer have in common: an asset's history, the jobs on it, and the checker's verdicts.
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { withItems } from '../check/index.ts';
 import type { CheckItem, CheckReport, Issue, OpenStretch } from '../contract/types.ts';
+import { LOSSES, type Format } from '../export/index.ts';
 import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
 import type { CutAt, Moment, Question, Tasks } from '../jobs/tasks.ts';
 import { clipIssues } from '../motion/clip.ts';
@@ -36,6 +38,7 @@ export const failing = (report: Pick<CheckReport, 'items'> | undefined, most = 5
 export interface Filmed { items: CheckItem[]; frames: number; bones: number }
 const FILMS = 200;
 /** The findings of a clip carry its name. One that cannot even be worked out counts as failed. */
+export interface Export { file: string; format: Format; status: 'valid' | 'draft'; revision: string; bytes: number; vertices: number; triangles: number; losses: readonly string[] }
 const filmed = (clip: ClipSpec, got: ReturnType<Tasks['film']>): Filmed => ('issues' in got ? { items: [{ name: `clip (${clip.id})`, outcome: 'fail', measured: {}, issues: got.issues }], frames: 0, bones: 0 } : { items: got.items.map((i) => ({ ...i, name: `${i.name} (${clip.id})` })), frames: got.frames, bones: got.bones });
 
 const isRefused = <T extends object>(x: T): x is Extract<T, { issues: Issue[] }> => 'issues' in x;
@@ -111,6 +114,21 @@ export class Studio {
     const report = await this.judge(p, revision.recipe, limit);
     if (isRefused(report)) throw new Error(`The recipe no longer builds: ${report.issues[0]?.message}`);
     return p.attest(revision.id, report).verdict;
+  }
+
+  /**
+   * Writes a revision as a file into the `exports` folder of its asset. Only one with a verdict that still counts, unless a draft is
+   * asked for: that says so in its name and inside. Whatever goes wrong, no file is left behind and an older one stays as it was.
+   */
+  async export(p: Project, r: Revision, format: Format, { draft = false, name, seconds = 300 }: { draft?: boolean; name?: string; seconds?: number } = {}): Promise<Export> {
+    const { clips: _, sliders: __, ...recipe } = r.recipe, verdict = p.verdict(r.id), earlier = p.earlier(r.id);
+    if (!Object.keys(recipe.parts).length) throw new StoreError('nothing-to-export', 'This revision has no parts yet.');
+    if (!draft && verdict !== 'valid') throw new StoreError('not-valid', `Revision ${r.id} is ${verdict}${earlier ? `: it was ${earlier} by an earlier checker or under other rules, and that no longer counts` : ''}, so it is not exported. ${verdict === 'unchecked' ? 'Run validate on it first' : 'Repair it first'}, or ask for a draft.`);
+    const status = verdict === 'valid' ? 'valid' as const : 'draft' as const, asset = p.state().name, plain = (name ?? asset).replace(/[^A-Za-z0-9 _.-]/g, '-').replace(/^[^A-Za-z0-9]+/, '') || 'asset';
+    const file = join(p.folder, 'exports', `${plain}-${r.step}-${r.id}${status === 'draft' ? '-draft' : ''}.${format}`);
+    const got = await this.pool.run('export', { recipe, format, about: { asset, revision: r.id, status }, file, ...(status === 'valid' ? { judged: p.report(r.id)!.report.subjectHash } : {}) }, { limit: seconds * 1000, cache: p.cache });
+    if (isRefused(got)) throw new StoreError(got.issues[0].code, got.issues[0].message);
+    return { file, format, status, revision: r.id, ...got, losses: LOSSES[format] };
   }
 
   /** The checker on the still shape and on every clip. */

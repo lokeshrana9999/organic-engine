@@ -33,7 +33,7 @@ const STEM_ASIDE = { op: 'add', part: 'post', spec: { type: 'stem', base: { posi
 
 test('the tools explain themselves', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'clips', 'describe', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'sliders', 'validate']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['apply_edit', 'checkout', 'clips', 'describe', 'export', 'history', 'human_notes', 'inspect', 'measure', 'open_project', 'render', 'run_script', 'section', 'sliders', 'validate']);
   for (const topic of (await call('describe')).topics) assert.ok(!(await call('describe', { topic })).isError, topic);
 });
 

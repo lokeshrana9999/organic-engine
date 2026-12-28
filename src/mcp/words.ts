@@ -1,4 +1,5 @@
 // What `describe` answers. Fields come straight from the recipe's own description, so help and behaviour cannot drift apart.
+import { LOSSES } from '../export/index.ts';
 import { explain, PARTS, RECIPE, REPEAT } from '../recipe/index.ts';
 import { GENERAL, PACKED } from '../recipe/types.ts';
 import { EXAMPLES } from './examples.ts';
@@ -19,7 +20,7 @@ const START = {
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   byError: "Or say how far the mesh may lie off the exact shape: { op: 'set', path: 'detail.error', value: 0.05 } in mm. Triangles are then small at tight curves, on raised patterns and round named places, and large where it is flat. detail.triangles limits their number; where they run out a note says too-coarse with the place and the error left. This takes longer than a vertex count.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -138,6 +139,14 @@ const MATERIAL = {
   answer: "validate gives `material` for each part: longest and shortest, thickest and thinnest as shares of 1 with their places, and length, area and volume at rest and now. measure { ask: 'material', part, place or box } gives the same for a part of it: so much of it lies there.",
   bend: 'What only bends keeps its length. Gather cloth with bends that turn one way and back, not with displace, which pulls.',
   clips: 'In a clip it is judged at every frame, against the shape at rest of the design.',
+};
+
+const EXPORT = {
+  what: 'export writes a revision as a file for other programs, into the folder `exports` of the asset. The person has a button for it in the viewer.',
+  example: "export { asset, format: 'glb' }. With format: 'obj' in millimetres. describe('lamp') makes something to export.",
+  valid: 'Only a revision that the checker of today passed is written, and only the very shape it passed. draft: true writes any other as a draft: its name ends in -draft and it says so inside. When it is refused or fails, no file is left, and an earlier one stays as it was.',
+  parts: 'One node, or object, for each part by its name. Parts grown together are closed only together: weld points at the same place, as most programs offer.',
+  lacks: LOSSES,
 };
 
 const SEALS = {
@@ -267,6 +276,7 @@ export function describe(topic = 'start'): unknown {
     case 'touches': return TOUCHES;
     case 'rules': return RULES;
     case 'material': return MATERIAL;
+    case 'export': return EXPORT;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;

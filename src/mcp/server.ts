@@ -274,6 +274,11 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     return say({ revision: r.id, validity, checks: Object.fromEntries(report.items.map((i) => [i.name, { outcome: i.outcome, ...i.measured }])), failing: failing(report), resting: report.contacts.filter((c) => c.state !== 'apart').slice(0, 20), ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), ...(report.material ? { material: report.material } : {}), subjectHash: report.subjectHash });
   }));
 
+  server.registerTool('export', {
+    description: "Writes a valid revision as a file that other programs open, into the `exports` folder of the asset, and gives its path. glb: metres, +Y up, one node for each part, with normals and colours, for viewers, game engines and 3D tools. obj: millimetres, +Z up, for programs that measure. A revision that is not valid, or whose verdict no longer counts, is refused unless `draft` is true; then the file says so in its name and inside. The answer lists what the file lacks.",
+    inputSchema: z.object({ asset, revision, format: z.enum(['glb', 'obj']).default('glb'), draft: z.boolean().default(false).describe('Also write a revision that is not valid.'), name: z.string().min(1).max(60).optional().describe('Start of the file name. Default: the name of the asset.'), seconds: editing.seconds }),
+  }, ({ asset: at, revision: ref, format, draft, name, seconds }) => answer(async () => { const p = Project.open(at); return say(await studio.export(p, p.resolve(ref), format, { draft, name, seconds })); }));
+
   server.registerTool('history', {
     description: 'The versions of the asset and what was tried, newest first. With `from` and `to`, what differs between two revisions. With `job`, the result of work that took longer than one call.',
     inputSchema: z.object({ asset: asset.optional(), limit: z.number().int().min(1).max(200).default(20), from: z.string().optional(), to: z.string().optional(), job: z.string().optional() }), annotations: { readOnlyHint: true },

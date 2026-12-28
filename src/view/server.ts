@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { stripTypeScriptTypes } from 'node:module';
 import type { AddressInfo } from 'node:net';
-import { join, normalize } from 'node:path';
+import { basename, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addNote, readNotes, resolveNote } from '../engine/notes.ts';
 import { failing, type Studio } from '../engine/studio.ts';
@@ -130,6 +130,12 @@ export class Viewer {
         if (!existsSync(at)) { const { items } = await this.studio.film(p, rev.recipe, clip); if (!existsSync(at)) throw new Error(items[0].issues[0].message); }
         r.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
         r.end(readFileSync(at));
+        return;
+      }
+      if (way[2] === 'export') {
+        const got = await this.studio.export(p, rev, way[4] === 'obj' ? 'obj' : 'glb');
+        r.writeHead(200, { 'content-type': got.format === 'glb' ? 'model/gltf-binary' : 'text/plain; charset=utf-8', 'content-disposition': `attachment; filename="${basename(got.file)}"`, 'cache-control': 'no-store' });
+        r.end(readFileSync(got.file));
         return;
       }
       if (way[2] === 'mesh') { await this.mesh(p, rev, r); return; }
