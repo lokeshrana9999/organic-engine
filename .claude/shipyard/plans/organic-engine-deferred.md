@@ -152,5 +152,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P115 | Rules in time | Two places that slide far over each other within one step can stay undecided between frames | Follow the place of contact instead of the pair of triangles |
 | P116 | Rules in time | Contact that rests along a curved motion is slow to prove, some seconds for a step of a thousand triangles | Sort the pairs by how much each needs |
 | P117 | Bands | An end held on a part may point through that part; the checker finds it, the build does not. A band hangs by a rule, not by its weight, and in one stretch only | Look along the band from the held end; share the slack among stretches |
+| P118 | Soft parts | Slow: some seconds for a shape and as long again to mesh it, for every moment of a clip | Start each moment from the one before; a quicker search for the closest place on a sheet |
+| P119 | Soft parts | Something much smaller than the part, thin or sharp, goes in further than the grid can follow and is refused | A finer grid only near it |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

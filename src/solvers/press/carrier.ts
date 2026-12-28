@@ -1,9 +1,9 @@
-// A shape as the map of a press leaves it. It keeps the addresses of the shape at rest.
+// A shape as a map of space leaves it, such as that of a press. It keeps the addresses of the shape at rest.
 import type { SweepCarrier } from '../../carriers/sweep.ts';
 import type { Carrier, FineZone, Mesh, SurfacePoint, Vec3 } from '../../contract/types.ts';
 import { principal } from '../../math/curvature.ts';
 import { cross, dot, mul, unit } from '../../math/vec.ts';
-import { pressed, type Press } from './map.ts';
+import type { pressed } from './map.ts';
 
 export class PressedCarrier implements Carrier {
   readonly part: string;
@@ -11,17 +11,20 @@ export class PressedCarrier implements Carrier {
   readonly charts: Carrier['charts'];
   readonly rest: Carrier['rest'];
   readonly plain: SweepCarrier;
-  readonly press: Press;
+  /** Where a place goes. */
+  private readonly map: (p: Vec3) => ReturnType<typeof pressed>;
+  /** How much longer its surface gets at most, as a share. */
+  private readonly wider: number;
 
-  constructor(plain: SweepCarrier, press: Press) {
-    this.plain = plain; this.press = press;
+  constructor(plain: SweepCarrier, map: (p: Vec3) => ReturnType<typeof pressed>, wider: number) {
+    this.plain = plain; this.map = map; this.wider = wider;
     this.part = plain.part; this.kind = plain.kind; this.charts = plain.charts; this.rest = plain.rest;
   }
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {
     // Turns down an address the shape doesn't have.
     this.plain.held(chart, u, v);
-    const { point, normal: was, a, b, wide, by, forms: [ring, mixed, long] } = this.plain.formsAt(u, v), to = pressed(this.press, point), [A, B] = [a, b].map(to.carry), normal = unit(cross(A, B));
+    const { point, normal: was, a, b, wide, by, forms: [ring, mixed, long] } = this.plain.formsAt(u, v), to = this.map(point), [A, B] = [a, b].map(to.carry), normal = unit(cross(A, B));
     return {
       point: to.point, normal, du: mul(A, wide), dv: B,
       get curvature() {
@@ -35,7 +38,7 @@ export class PressedCarrier implements Carrier {
   held(chart: string, u: number, v: number): number { return this.plain.held(chart, u, v); }
 
   tessellate(edge: number, fine?: readonly FineZone[]): Mesh {
-    const mesh = this.plain.tessellate(edge / (1 + this.press.swell), fine), positions = mesh.positions.slice(), surfaceNormals = mesh.surfaceNormals.slice(), bend = mesh.bend.slice(), known = new Map<number, Vec3>();
+    const mesh = this.plain.tessellate(edge / (1 + this.wider), fine), positions = mesh.positions.slice(), surfaceNormals = mesh.surfaceNormals.slice(), bend = mesh.bend.slice(), known = new Map<number, Vec3>();
     for (let v = 0; v < mesh.pointId.length; v++) {
       const s = this.evaluate(this.charts[mesh.vertexChart[v]].id, mesh.uv[2 * v], mesh.uv[2 * v + 1]), id = mesh.pointId[v];
       if (!known.has(id)) known.set(id, s.point);

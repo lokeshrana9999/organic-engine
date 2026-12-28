@@ -131,7 +131,7 @@ export function supportOf(carrier: Carrier, options: ObstacleOptions = {}): Supp
   return surfaceObstacle(carrier, options);
 }
 
-export function surfaceObstacle(carrier: Carrier, { edge }: ObstacleOptions = {}): Support & { address(p: Vec3): { chart: string; u: number; v: number } } {
+export function surfaceObstacle(carrier: Carrier, { edge, close }: ObstacleOptions = {}): Support & { address(p: Vec3): { chart: string; u: number; v: number } } {
   const size = Math.max(...carrier.charts.flatMap((c) => c.restSize)), grids = carrier.charts.map((c) => gridOf(carrier, c.id, c.periodic[0], CLOSE * size));
   const s = new Float64Array(18), settled = SETTLED * size;
   let X: Vec3 = [NaN, NaN, NaN], N: Vec3 = [NaN, NaN, NaN], distance = NaN, chart = '', U = NaN, V = NaN, asked: Vec3 = [NaN, NaN, NaN];
@@ -171,7 +171,7 @@ export function surfaceObstacle(carrier: Carrier, { edge }: ObstacleOptions = {}
     if (p[0] === asked[0] && p[1] === asked[1] && p[2] === asked[2]) return;
     asked = [p[0], p[1], p[2]];
     // The closest point is at most as far as the furthest place of any patch.
-    let most = Infinity;
+    let most = close && Number.isFinite(X[0]) ? Math.hypot(X[0] - p[0], X[1] - p[1], X[2] - p[2]) + 1e-6 * size : Infinity;
     for (const { blocks } of grids) for (let k = 0; k < blocks.length; k += 4) most = Math.min(most, Math.hypot(blocks[k] - p[0], blocks[k + 1] - p[1], blocks[k + 2] - p[2]) + blocks[k + 3]);
     const near: { g: Grid; i: number; j: number; d: number; low: number }[] = [];
     for (const g of grids) {

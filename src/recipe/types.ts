@@ -11,6 +11,7 @@ import { patchIssues, PATCH_FIELDS } from './patches-spec.ts';
 import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
+import { rigidOf, softIssues, SOFTNESS } from './soft.ts';
 import { MATERIAL, materialSpecIssues } from './material.ts';
 import { RULE_FIELDS, ruleIssues, sealIssues, type RuleSpec, type SealSpec } from './rules.ts';
 import { PLACE_FIELDS, touchIssues, type PlaceSpec, type TouchSpec } from './touch.ts';
@@ -223,7 +224,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
-      hollow: hollow(false, true), material: MATERIAL, relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
+      hollow: hollow(false, true), soft: SOFTNESS, material: MATERIAL, relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
   },
   solid: {
@@ -246,7 +247,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       press: { is: 'group', optional: true, help: 'Two flat `sheet` parts that press it between them. It flattens against both, swells at the sides and keeps its volume. How far follows from where they stand on their own `base`: move one, also by a slider or in a clip, and it is pressed more or less, up to 40% of its height. For a full solid with nothing on it, at a `base` of its own. Both contacts are declared by themselves.', fields: {
         plate: { is: 'name', of: 'part', help: 'The sheet on one side.' }, base: { is: 'name', of: 'part', help: 'The sheet on the other side.' },
       } },
-      material: MATERIAL, relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
+      soft: SOFTNESS, material: MATERIAL, relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#a39382'),
     },
   },
   hole: {
@@ -543,6 +544,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   folds: ({ parts }) => anySpec(parts, (s) => Object.values((s.effects ?? {}) as Record<string, { do?: string }>).some((e) => e?.do === 'fold')),
   'kept-walls': ({ parts }) => anySpec(parts, (s) => s.keepWall !== undefined || s.leastRadius !== undefined || (s.hollow as Record<string, unknown> | undefined)?.keepWall !== undefined),
   rings: ({ parts }) => anySpec(parts, (s) => s.closed === true && s.type !== 'band'),
+  soft: ({ parts }) => anySpec(parts, (s) => s.soft !== undefined),
   'band-length': ({ parts }) => anySpec(parts, (s) => s.type === 'band' && (s.length !== undefined || s.closed === true || [s.from, s.to].some((x) => isRecord(x)))),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
@@ -663,10 +665,10 @@ export function merged(under: Record<string, unknown>, over: Record<string, unkn
   return out;
 }
 
-/** Parts that a part names besides the one it grows on, and that are made before it: what presses it, or what it lies over. */
+/** Parts that a part names besides the one it grows on, and that are made before it: what it gives way to, or what it lies over. */
 export function leansOn(p: { type: string; f?: Record<string, any>; over?: unknown; press?: unknown }): string[] {
   const over = p.f?.over ?? p.over;
-  return p.type === 'band' ? [...(Array.isArray(over) ? over : []), ...endsOf(p)].map((o) => o?.part).filter((name) => typeof name === 'string') : pressersOf(p);
+  return p.type === 'band' ? [...(Array.isArray(over) ? over : []), ...endsOf(p)].map((o) => o?.part).filter((name) => typeof name === 'string') : [...pressersOf(p), ...rigidOf(p)];
 }
 
 /** The ends of a band that are held on a part, `from` first. */
@@ -722,7 +724,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   if (!issues.length && top.rules) issues.push(...ruleIssues({ ...top, contacts: pairs as ContactDeclaration[] }, (name) => filled.get(name)));
   if (!issues.length && top.seals) issues.push(...sealIssues(top, (name) => filled.get(name)));
 
-  for (const p of filled.values()) issues.push(...pressIssues(p, filled, given));
+  for (const p of filled.values()) issues.push(...pressIssues(p, filled, given), ...softIssues(p, filled, given));
 
   const order: Filled[] = [], state = new Map<string, 'open' | 'done'>();
   const visit = (p: Filled): void => {
