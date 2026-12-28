@@ -16,18 +16,22 @@ const STEPS = 30, SETTLED = 1e-9;
 const SQUARE = 1e-7;
 /** Vertices of each chart a search may start from. */
 const STARTS = 3;
+/** The same on a shape of many small charts, each of which has one closest place. */
+const STARTS_EACH = 1;
 
 export class Shape {
   readonly carrier: Carrier;
   private readonly mesh: Mesh;
   private readonly cells = new Map<string, number[]>();
   private readonly cell: number;
+  private readonly most: number;
 
   /** `part` is the index of the carrier's part in the mesh; its vertices are where a search starts. */
   constructor(carrier: Carrier, mesh: Mesh, part: number, edge: number, /** The only chart it goes by. */ only?: string) {
     this.carrier = carrier;
     this.mesh = mesh;
     this.cell = 2 * edge;
+    this.most = carrier.even && carrier.charts.length > 3 ? STARTS_EACH : STARTS;
     for (let i = 0; i < mesh.vertexPart.length; i++) {
       if (mesh.vertexPart[i] !== part || !carrier.charts[mesh.vertexChart[i]] || (only !== undefined && carrier.charts[mesh.vertexChart[i]].id !== only)) continue;
       const key = this.key([mesh.positions[3 * i], mesh.positions[3 * i + 1], mesh.positions[3 * i + 2]], 0, 0, 0), list = this.cells.get(key);
@@ -66,7 +70,7 @@ export class Shape {
       const used = new Map<number, number>(), out: number[] = [];
       for (const { i, d } of found) {
         const n = used.get(vertexChart[i]) ?? 0;
-        if (n === STARTS || d > found[0].d + this.cell) continue;
+        if (n === this.most || d > found[0].d + this.cell) continue;
         used.set(vertexChart[i], n + 1);
         out.push(i);
       }

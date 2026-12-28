@@ -1,5 +1,6 @@
 // What a recipe says about a part made of patches, and what of it can be told to be wrong before any shape is tried.
 import type { Issue } from '../contract/types.ts';
+import { inOrder, type CutSpec } from '../carriers/index.ts';
 import { MATERIAL } from './material.ts';
 import type { Fields } from './schema.ts';
 
@@ -23,6 +24,16 @@ export const PATCH_FIELDS: Fields = {
       },
     },
   },
+  cuts: {
+    is: 'named', most: 200, help: "Patches cut in two, mostly made by the operation `split`. The surface stays exactly as it is; each half has a name for `on.patch` and places, and the name of the cut is a line that `on.curve` can follow. A half can be cut again. Effects go on by the name of the whole patch.", of: {
+      is: 'group', help: 'One cut.', fields: {
+        patch: { is: 'name', help: 'The patch, or a piece of one, that is cut.' },
+        by: { is: 'choice', values: ['along', 'across'], help: 'along: the line lies at one place along it, from one long side to the other. across: it runs along it.' },
+        at: { is: 'number', min: 0.001, max: 0.999, unit: 'ratio', help: 'Where, as a share of the piece: for along from its start, for across from its left side.' },
+        into: { is: 'list', least: 2, most: 2, help: 'Names of the two halves, the one before the line first.', of: { is: 'name', help: 'A name no patch or piece has yet.' } },
+      },
+    },
+  },
   thickness: { is: 'number', optional: true, min: 0.05, max: 200, unit: 'mm', help: 'Makes a shell of an open surface, half of it to each side. Left out: every curve needs two patches, and what they enclose is full.' },
   keepWall: { is: 'number', min: 0.05, max: 1, unit: 'ratio', optional: true, help: 'With `thickness`: share of it that has to be left everywhere on the finished mesh, such as 0.9. The checker measures it between places across from each other, and round the rims; less is not valid.' },
   material: MATERIAL,
@@ -36,7 +47,13 @@ export const PATCH_FIELDS: Fields = {
 
 /** What effects of patches need, besides what holds for all effects. */
 export function patchIssues(part: string, f: Record<string, any>): Issue[] {
-  const issues: Issue[] = [], names = Object.keys(f.patches ?? {});
+  const issues: Issue[] = [], names = Object.keys(f.patches ?? {}), taken = new Set(names), cuts = Object.entries((f.cuts ?? {}) as Record<string, CutSpec>), done = new Set(inOrder(f.cuts ?? {}, names));
+  for (const [name, c] of cuts) {
+    const say = (code: string, message: string, hint: string): void => { issues.push({ code, message: `parts.${part}.cuts.${name}: ${message}`, parts: [part], hint }); };
+    if (Object.hasOwn(f.curves ?? {}, name)) say('exists', `'${name}' is already the name of a curve.`, 'Give the cut another name.');
+    for (const half of c.into) { if (taken.has(half)) say('exists', `there is already a patch or a piece '${half}'.`, 'Give each half a name of its own.'); taken.add(half); }
+    if (!done.has(c)) say('unknown-patch', `'${part}' has no patch or uncut piece '${c.patch}'.`, `Its patches: ${names.slice(0, 40).join(', ')}.`);
+  }
   if (f.keepWall !== undefined && !f.thickness) issues.push({ code: 'unused-field', message: `'${part}' has keepWall and no thickness, so it is full and has no wall.`, parts: [part], hint: 'Give `thickness` as well, or leave out `keepWall`.' });
   for (const [name, e] of Object.entries((f.effects ?? {}) as Record<string, any>)) {
     const say = (code: string, message: string, hint: string): void => { issues.push({ code, message: `parts.${part}.effects.${name}: ${message}`, parts: [part], hint }); }, on = e.where?.patch, known = `Its patches: ${names.slice(0, 40).join(', ')}.`;
@@ -44,7 +61,7 @@ export function patchIssues(part: string, f: Record<string, any>): Issue[] {
       if (on !== undefined) say('wrong-setting', `where.patch is for relief and displace, and a ${e.do} turns the whole part.`, 'Leave it out.');
       if (!f.axis) say('missing', `a ${e.do} needs \`axis\`: the line it turns the part about.`, 'Such as axis: { from: [0, 0, 0], to: [100, 0, 0] }.');
     } else if (on === undefined) say('missing', `where.patch is missing. A ${e.do} works on one patch and fades out before its edges.`, known);
-    else if (!names.includes(on)) say('unknown-patch', `'${part}' has no patch '${on}'.`, known);
+    else if (!names.includes(on)) say('unknown-patch', taken.has(on) ? `'${on}' is a piece of a patch, and a ${e.do} works on the whole one.` : `'${part}' has no patch '${on}'.`, known);
     if (e.do === 'relief' && !f.thickness && e.where?.face) say('wrong-setting', `where.face is for a part with \`thickness\`. '${part}' is full and has only its outside.`, 'Leave it out.');
     if (e.field?.make === 'network') say('wrong-setting', 'patches have no networks.', 'Use another pattern.');
   }

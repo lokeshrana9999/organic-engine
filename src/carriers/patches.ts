@@ -25,6 +25,10 @@ import { IssueError, type Made } from './input.ts';
 
 export interface CurveSpec { from: string; to: string; through?: readonly Vec3[]; /** The way it runs at its start and at its end. Left out, the shape decides. */ start?: Vec3; end?: Vec3; join?: 'smooth' | 'crease' }
 export interface PatchSpec { /** Names of curves in order round it, with '-' in front of one that is run through backwards. */ sides: readonly string[]; /** Divisions of each of its sides. */ rows?: number }
+/** Cuts a patch, or a piece of one, where `along` or `across` has a value: `at` is the share of the way, `into` the names below and above it. */
+export interface CutSpec { patch: string; by: 'along' | 'across'; at: number; into: readonly [string, string] }
+/** A patch or a piece of one: a window of the chart of that patch. */
+export interface Piece { patch: number; u: Vec2; v: Vec2 }
 export interface PatchesSpec {
   part: string;
   points: Readonly<Record<string, Vec3>>;
@@ -35,6 +39,8 @@ export interface PatchesSpec {
   /** The line that the effects turn the whole about, and what its front faces. */
   axis?: { from: Vec3; to: Vec3; facing?: Vec3 };
   effects?: readonly Effect[];
+  /** Pieces of patches under names of their own: the surface stays what it is, and so does every address on it. In order, as a piece can be cut again. */
+  cuts?: Readonly<Record<string, CutSpec>>;
   /** By patch: how far its surface is moved along its normal, mm. It has to be 0 and level at the edges. */
   pushes?: Readonly<Record<string, (rest: RestOfPatch) => Field>>;
 }
@@ -45,11 +51,14 @@ export type RestOfPatch = RestShape;
 
 type JV = readonly [Jet2, Jet2, Jet2];
 const each = (f: (d: 0 | 1 | 2) => Jet2): JV => [f(0), f(1), f(2)];
-const plusV = (a: JV, b: JV): JV => each((d) => plus(a[d], b[d]));
+// Written out: a mesh and its joins ask for millions of places.
+const plusV = (a: JV, b: JV): JV => [plus(a[0], b[0]), plus(a[1], b[1]), plus(a[2], b[2])];
 const minusV = (a: JV, b: JV): JV => each((d) => plus(a[d], scaled(b[d], -1)));
-const timesV = (a: JV, k: Jet2): JV => each((d) => times(a[d], k));
-const scaledV = (a: JV, k: number): JV => each((d) => scaled(a[d], k));
-const stillV = (a: Vec3): JV => each((d) => still(a[d]));
+const timesV = (a: JV, k: Jet2): JV => [times(a[0], k), times(a[1], k), times(a[2], k)];
+/** `timesV` of a vector that stays. */
+const timesS = (a: Vec3, k: Jet2): JV => [scaled(k, a[0]), scaled(k, a[1]), scaled(k, a[2])];
+const scaledV = (a: JV, k: number): JV => [scaled(a[0], k), scaled(a[1], k), scaled(a[2], k)];
+const stillV = (a: Vec3): JV => [still(a[0]), still(a[1]), still(a[2])];
 const dotV = (a: JV, b: JV): Jet2 => plus(plus(times(a[0], b[0]), times(a[1], b[1])), times(a[2], b[2]));
 const crossV = (a: JV, b: JV): JV => each((d) => { const e = ((d + 1) % 3) as 0, f = ((d + 2) % 3) as 0; return plus(times(a[e], b[f]), scaled(times(a[f], b[e]), -1)); });
 const powered = (x: Jet2, f: (x: number) => Jet): Jet2 => through(f(x[0]), x);
@@ -57,32 +66,48 @@ const unitV = (a: JV): JV => timesV(a, powered(powered(dotV(a, a), root), invers
 /** One of the six numbers of each coordinate: 0 the value, 1 the slope by u, 2 by v and so on. */
 const read = (a: JV, i: number): Vec3 => [a[0][i], a[1][i], a[2][i]];
 /** A place on a line, given with its derivatives there, as a function of the surface's coordinates. */
-const along = (f: readonly Vec3[], x: Jet2): JV => each((d) => through([f[0][d], f[1][d], f[2][d]], x));
+const along = ([f, g, h]: readonly Vec3[], x: Jet2): JV => [through([f[0], g[0], h[0]], x), through([f[1], g[1], h[1]], x), through([f[2], g[2], h[2]], x)];
 /** A function of one coordinate alone, worked out once for each place: a mesh asks for the same rows again and again. */
-function kept<T extends Record<string, JV>>(f: (t: Jet2) => T): (t: Jet2) => T {
+function kept<T extends Record<string, JV>>(f: (t: Jet2) => T): { (t: Jet2, key: keyof T): JV; raw(t: number): Record<keyof T, readonly Vec3[]> } {
   const known = new Map<number, Record<string, readonly Vec3[]>>();
-  return (t) => {
-    let got = known.get(t[0]);
+  const raw = (t: number): Record<string, readonly Vec3[]> => {
+    let got = known.get(t);
     if (!got) {
       if (known.size >= KEPT) known.clear();
-      got = Object.fromEntries(Object.entries(f([t[0], 1, 0, 0, 0, 0])).map(([k, a]) => [k, [read(a, 0), read(a, 1), read(a, 3)]]));
-      known.set(t[0], got);
+      got = Object.fromEntries(Object.entries(f([t, 1, 0, 0, 0, 0])).map(([k, a]) => [k, [read(a, 0), read(a, 1), read(a, 3)]]));
+      known.set(t, got);
     }
-    return Object.fromEntries(Object.entries(got).map(([k, a]) => [k, along(a, t)])) as T;
+    return got;
   };
+  return Object.assign((t: Jet2, key: keyof T): JV => along(raw(t[0])[key as string], t), { raw: raw as (t: number) => Record<keyof T, readonly Vec3[]> });
 }
 /** Most places kept for each side of a patch. */
 const KEPT = 4096;
 const one = still(1), less = (x: Jet2): Jet2 => plus(one, scaled(x, -1));
 /** Cubic blends: 1 to 0 with level ends, and 0 to 0 with slope 1 at the start. */
-const near = (x: Jet2): Jet2 => powered(x, (t) => [(1 - t) * (1 - t) * (1 + 2 * t), -6 * t * (1 - t), 12 * t - 6]);
-const lift = (x: Jet2): Jet2 => powered(x, (t) => [t * (1 - t) * (1 - t), (1 - t) * (1 - 3 * t), 6 * t - 4]);
-/** The slopes of a surface as vectors of their own. What lies beyond the second derivative is left out as 0. */
-const slopes = (s: JV): [JV, JV] => [each((d) => [s[d][1], s[d][3], s[d][4], 0, 0, 0]), each((d) => [s[d][2], s[d][4], s[d][5], 0, 0, 0])];
+const nearAt = (t: number): Jet => [(1 - t) * (1 - t) * (1 + 2 * t), -6 * t * (1 - t), 12 * t - 6];
+const near = (x: Jet2): Jet2 => powered(x, nearAt);
+const liftAt = (t: number): Jet => [t * (1 - t) * (1 - t), (1 - t) * (1 - 3 * t), 6 * t - 4];
+/** One coordinate of a line along u, or along 1 - u with `way` -1, times a blend along v; and the other way round. */
+const byOne = ([f, g, h]: readonly Vec3[], d: 0 | 1 | 2, way: 1 | -1, b: Jet): Jet2 => [f[d] * b[0], g[d] * way * b[0], f[d] * b[1], h[d] * b[0], g[d] * way * b[1], f[d] * b[2]];
+const byOther = ([f, g, h]: readonly Vec3[], d: 0 | 1 | 2, way: 1 | -1, b: Jet): Jet2 => [f[d] * b[0], f[d] * b[1], g[d] * way * b[0], f[d] * b[2], g[d] * way * b[1], h[d] * b[0]];
+/** A blend along u times one along v, or `swapped`. */
+const byBoth = (a: Jet, b: Jet, swapped: boolean): Jet2 => (swapped ? byBoth(b, a, false) : [a[0] * b[0], a[1] * b[0], a[0] * b[1], a[2] * b[0], a[1] * b[1], a[0] * b[2]]);
+/** A value with its first derivatives alone, as normals need. */
+type J3 = readonly number[];
+const times3 = (a: J3, b: J3): J3 => [a[0] * b[0], a[1] * b[0] + a[0] * b[1], a[2] * b[0] + a[0] * b[2]], plus3 = (a: J3, b: J3): J3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], minus3 = (a: J3, b: J3): J3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 // ---------------------------------------------------------------- the net of curves
 
 interface Curve { name: string; from: string; to: string; smooth: boolean; ends: [Vec3 | undefined, Vec3 | undefined]; points: Vec3[]; at: number[]; long: number; fn: Fn[]; uses: { patch: number; side: number; back: boolean }[] }
+/** The third derivative of a curve between its stations i - 1 and i, where it is a cubic. */
+const thirds = new WeakMap<Curve, (readonly number[])[]>();
+const thirdOf = (c: Curve, i: number): readonly number[] => {
+  let own = thirds.get(c);
+  if (!own) thirds.set(c, (own = []));
+  const a = c.at[i - 1], b = c.at[i];
+  return (own[i] ??= c.fn.map((f) => (f(b - 1e-9 * (b - a))[2] - f(a + 1e-9 * (b - a))[2]) / ((b - a) * (1 - 2e-9))));
+};
 interface Side { curve: Curve; back: boolean }
 interface Patch { name: string; sides: Side[]; corners: string[]; rows?: number; /** 1 where its normal by the order of its sides points out, -1 where in. */ sign: 1 | -1 }
 interface Edge { patch: number; side: number }
@@ -298,7 +323,7 @@ function bendingOf(part: string, axis: NonNullable<PatchesSpec['axis']>, effects
 // ---------------------------------------------------------------- the carrier
 
 /** What a side gives a patch: the curve, the way along it and the way in, as functions of the way along. */
-interface Ribbon { p(t: Jet2): JV; way(t: Jet2): JV; into(t: Jet2): JV }
+interface Ribbon { p(t: Jet2): JV; way(t: Jet2): JV; into(t: Jet2): JV; /** The place and the way in with two derivatives each by the way along the side alone. */ raw(t: number): Record<'p' | 'into', readonly Vec3[]> }
 interface Bead { edges: { patch: number; side: number; from: number; to: number; /** What the way out needs at both ends to meet the next curve. */ off: [Vec3, Vec3] }[] }
 type Where = { kind: 'full' | 'front' | 'back'; patch: number } | { kind: 'rim'; loop: number };
 
@@ -307,6 +332,13 @@ export class PatchesCarrier implements Carrier {
   readonly kind: Carrier['kind'];
   readonly charts: readonly Chart[];
   readonly rest: undefined = undefined;
+  /** Its mesh is made finer near a place afterwards. */
+  readonly even = true as const;
+  /** Every patch and every piece of one by name, a patch that was cut included. */
+  readonly pieces: ReadonlyMap<string, Piece>;
+  /** Names of patches and pieces that were cut, each with those of its halves. */
+  readonly halves: ReadonlyMap<string, readonly [string, string]>;
+  private readonly cuts: NonNullable<PatchesSpec['cuts']>;
   /** Which charts share which edges, for the checker. */
   readonly edges: readonly SharedEdge[];
   private readonly net: Net;
@@ -327,8 +359,16 @@ export class PatchesCarrier implements Carrier {
 
   constructor(spec: PatchesSpec, net: Net) {
     this.part = spec.part; this.net = net; this.half = (spec.thickness ?? 0) / 2; this.kind = this.half ? 'sheet' : 'bulk';
+    this.cuts = spec.cuts ?? {};
+    const pieces = new Map(net.patches.map((p, patch): [string, Piece] => [p.name, { patch, u: [0, 1], v: [0, 1] }])), halves = new Map<string, readonly [string, string]>();
+    for (const { patch, by, at, into } of inOrder(this.cuts, pieces.keys())) {
+      const p = pieces.get(patch)!, key = by === 'along' ? 'u' : 'v', [a, b] = p[key], x = a + at * (b - a);
+      pieces.set(into[0], { ...p, [key]: [a, x] }); pieces.set(into[1], { ...p, [key]: [x, b] });
+      halves.set(patch, into);
+    }
+    this.pieces = pieces; this.halves = halves;
     if (spec.effects?.length) this.bending = bendingOf(spec.part, spec.axis!, spec.effects);
-    for (const p of net.patches) this.ribbons.push(p.sides.map((_, k) => { const { p: at, way, into } = this.ribbon(p, k), all = kept((t) => ({ p: at(t), into: into(t) })); return { p: (t) => all(t).p, way, into: (t) => all(t).into }; }));
+    for (const p of net.patches) this.ribbons.push(p.sides.map((_, k) => { const { p: at, way, into } = this.ribbon(p, k), all = kept((t) => ({ p: at(t), into: into(t) })); return { p: (t) => all(t, 'p'), way, into: (t) => all(t, 'into'), raw: all.raw }; }));
     net.patches.forEach((p, i) => this.corners.push(this.cornersOf(p, this.ribbons[i])));
     this.sizes = net.patches.map((p) => { const l = p.sides.map((s) => s.curve.long); return l.length === 4 ? [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2] : [(l[0] + l[1] / 2), (l[2] + l[1] / 2)].map((x) => x / 1.25) as unknown as Vec2; });
     this.pushes = net.patches.map((p, i) => spec.pushes?.[p.name]?.(this.restOf(i)));
@@ -368,6 +408,30 @@ export class PatchesCarrier implements Carrier {
   }
   patchNamed(name: string): number { return this.net.patches.findIndex((p) => p.name === name); }
 
+  /** The address of a place on a patch or a piece: `at` along it and `across` from 1 to -1. Undefined beside a patch with three sides. */
+  addressIn({ patch, u: [a, b], v: [c, d] }: Piece, at: number, across: number): Vec2 | undefined {
+    const u = a + at * (b - a), v = c + ((1 - across) / 2) * (d - c);
+    return this.net.patches[patch].sides.length === 3 && u + v > 1 + 1e-9 ? undefined : [u, v];
+  }
+  /** Charts of a patch, by face. */
+  chartOf(patch: number, face: 'front' | 'back'): string { const { name } = this.net.patches[patch]; return this.half ? `${name}.${face}` : name; }
+  get wall(): number { return 2 * this.half; }
+  /** The addresses along a curve of the net, or along the line of a cut, as a function of the way along it. Undefined for a name it doesn't have. */
+  lineOf(name: string): ((t: number) => { patch: number; u: number; v: number }) | undefined {
+    const curve = this.net.curves.find((c) => c.name === name), cut = Object.hasOwn(this.cuts, name) ? this.cuts[name] : undefined;
+    if (curve) { const { patch, side, back } = curve.uses[0], n = this.net.patches[patch].sides.length; return (t) => { const [u, v] = onSide(n, side, back ? 1 - t : t); return { patch, u, v }; }; }
+    if (!cut) return undefined;
+    const { patch, u, v } = this.pieces.get(cut.into[0])!, three = this.net.patches[patch].sides.length === 3;
+    return cut.by === 'along' ? (t) => ({ patch, u: u[1], v: v[0] + t * (Math.min(v[1], three ? 1 - u[1] : 1) - v[0]) }) : (t) => ({ patch, u: u[0] + t * (Math.min(u[1], three ? 1 - v[1] : 1) - u[0]), v: v[1] });
+  }
+  get lines(): string[] { return [...this.net.curves.map((c) => c.name), ...Object.keys(this.cuts)]; }
+  /** Room from a place on the surface to the nearest outline or crease, where a rounding would have to stop. */
+  roomAt(at: Vec3): number {
+    let least = Infinity;
+    for (const c of this.net.curves) if (c.uses.length === 1 || !c.smooth) { const line = this.lineOf(c.name)!; for (let i = 0; i <= 48; i++) { const { patch, u, v } = line(i / 48); least = Math.min(least, dist(at, read(this.middle(patch, u, v).S, 0))); } }
+    return least;
+  }
+
   evaluate(chart: string, u: number, v: number): SurfacePoint {
     const at = this.where[this.charts.findIndex((c) => c.id === chart)];
     if (!at || !(u >= 0 && u <= 1 && v >= 0 && v <= 1)) throw new IssueError({ code: 'bad-address', message: `'${this.part}' has no place ${chart} (${u}, ${v}).`, parts: [this.part], hint: `Its charts: ${this.charts.map((c) => c.id).slice(0, 40).join(', ')}.` });
@@ -383,13 +447,13 @@ export class PatchesCarrier implements Carrier {
 
   // ---- one patch
 
-  private ribbon(patch: Patch, k: number): Ribbon {
+  private ribbon(patch: Patch, k: number): Omit<Ribbon, 'raw'> {
     const { sides } = patch, n = sides.length, side = sides[k];
     const jets = (s: Side, t: number, from: 0 | 1): Vec3[] => {
       // The curve is a cubic between stations, so its third derivative comes from the second.
       const x = s.back ? 1 - t : t, q = s.curve.fn.map((f) => f(x)), sign = s.back ? -1 : 1;
       if (from === 0) return [0, 1, 2].map((i) => mul([q[0][i], q[1][i], q[2][i]], i === 1 ? sign : 1));
-      const { at } = s.curve, i = Math.max(1, at.findIndex((a, j) => j > 0 && x <= a)), a = at[i - 1], b = at[i], third = s.curve.fn.map((f) => (f(b - 1e-9 * (b - a))[2] - f(a + 1e-9 * (b - a))[2]) / ((b - a) * (1 - 2e-9)));
+      const { at } = s.curve, i = Math.max(1, at.findIndex((a, j) => j > 0 && x <= a)), third = thirdOf(s.curve, i);
       return [mul([q[0][1], q[1][1], q[2][1]], sign), [q[0][2], q[1][2], q[2][2]], mul(third as unknown as Vec3, sign)];
     };
     const end = (s: Side, t: 0 | 1): Vec3 => jets(s, t, 0)[1], before = mul(end(sides[(k + n - 1) % n], 1), -1), after = end(sides[(k + 1) % n], 0), last = n === 3 ? add(after, end(side, 1)) : after;
@@ -398,12 +462,12 @@ export class PatchesCarrier implements Carrier {
     const { curve } = side;
     if (!curve.smooth || curve.uses.length < 2) return { p, way, into: plain };
     const here = this.net.patches.indexOf(patch), other = curve.uses.find((u) => u.patch !== here || u.side !== k)!;
-    const normal = (q: Patch, at: number, t: Jet2): JV => {
+    const normalOf = (q: Patch, at: number): ((t: Jet2) => JV) => {
       const m = q.sides.length, s = q.sides[at], b = mul(end(q.sides[(at + m - 1) % m], 1), -1), a = end(q.sides[(at + 1) % m], 0), l = m === 3 ? add(a, end(s, 1)) : a;
-      return scaledV(unitV(crossV(along(jets(s, t[0], 1), t), plusV(timesV(stillV(b), less(t)), timesV(stillV(l), t)))), q.sign);
+      return (t) => scaledV(unitV(crossV(along(jets(s, t[0], 1), t), plusV(timesS(b, less(t)), timesS(l, t)))), q.sign);
     };
-    const others = this.net.patches[other.patch], same = side.back === others.sides[other.side].back;
-    return { p, way, into: (t) => { const mean = unitV(plusV(normal(patch, k, t), normal(others, other.side, same ? t : less(t)))), own = plain(t); return minusV(own, timesV(mean, dotV(own, mean))); } };
+    const others = this.net.patches[other.patch], same = side.back === others.sides[other.side].back, mine = normalOf(patch, k), theirs = normalOf(others, other.side);
+    return { p, way, into: (t) => { const mean = unitV(plusV(mine(t), theirs(same ? t : less(t)))), own = plain(t); return minusV(own, timesV(mean, dotV(own, mean))); } };
   }
 
   /** What the corners need: the point, the ways along both sides, and the two ways the patch may twist there. */
@@ -434,17 +498,24 @@ export class PatchesCarrier implements Carrier {
         return timesV(minusV(plusV(one, two), both), weight);
       }).reduce(plusV);
     }
-    const X = less(x), Y = less(y);
-    const one = plusV(plusV(timesV(r[0].p(x), near(y)), timesV(r[2].p(X), near(Y))), plusV(timesV(r[0].into(x), lift(y)), timesV(r[2].into(X), lift(Y))));
-    const two = plusV(plusV(timesV(r[3].p(Y), near(x)), timesV(r[1].p(y), near(X))), plusV(timesV(r[3].into(Y), lift(x)), timesV(r[1].into(y), lift(X))));
-    // At each corner: distance along the side that leaves it, and along the one that arrives.
-    const both = ([[x, y], [y, X], [X, Y], [Y, x]] as const).map(([a, b], k): JV => plusV(plusV(timesV(stillV(c[k].P), times(near(a), near(b))), timesV(stillV(c[k].A), times(lift(a), near(b)))), plusV(timesV(stillV(c[k].B), times(near(a), lift(b))), timesV(twist(k, a, b), times(lift(a), lift(b)))))).reduce(plusV);
-    return minusV(plusV(one, two), both);
+    // Every term but the twists is a function of u times one of v, so its derivatives are products too.
+    const X = 1 - u, Y = 1 - v, blends = ([u, v, X, Y] as const).map((t, i): [Jet, Jet] => { const [n, l] = [nearAt(t), liftAt(t)]; return i < 2 ? [n, l] : [[n[0], -n[1], n[2]], [l[0], -l[1], l[2]]]; }), [[nx, lx], [ny, ly], [nX, lX], [nY, lY]] = blends;
+    const [a, z, d, e] = [r[0].raw(u), r[2].raw(X), r[3].raw(Y), r[1].raw(v)], corners = [[nx, ny, lx, ly, false], [ny, nX, ly, lX, true], [nX, nY, lX, lY, false], [nY, nx, lY, lx, true]] as const;
+    const X2: Jet2 = [X, -1, 0, 0, 0, 0], Y2: Jet2 = [Y, 0, -1, 0, 0, 0], twists = ([[x, y], [y, X2], [X2, Y2], [Y2, x]] as const).map(([p, q], k) => timesV(twist(k, p, q), byBoth(corners[k][2], corners[k][3], corners[k][4])));
+    const flats = corners.map(([na, nb, la, lb, swapped]) => [byBoth(na, nb, swapped), byBoth(la, nb, swapped), byBoth(na, lb, swapped)]);
+    return each((k) => {
+      const one = plus(plus(byOne(a.p, k, 1, ny), byOne(z.p, k, -1, nY)), plus(byOne(a.into, k, 1, ly), byOne(z.into, k, -1, lY)));
+      const two = plus(plus(byOther(d.p, k, -1, nx), byOther(e.p, k, 1, nX)), plus(byOther(d.into, k, -1, lx), byOther(e.into, k, 1, lX)));
+      const [p, q, s, t] = c.map((at, j) => plus(plus(scaled(flats[j][0], at.P[k]), scaled(flats[j][1], at.A[k])), plus(scaled(flats[j][2], at.B[k]), twists[j][k])));
+      return plus(plus(one, two), scaled(plus(plus(plus(p, q), s), t), -1));
+    });
   }
   /** The middle surface with its normal, whose slopes are right and whose second derivatives are missing. */
   private middle(i: number, u: number, v: number): { S: JV; N: JV } {
-    const flat = this.plain(i, u, v), S = this.bending ? this.bending.to(flat) : flat, [a, b] = slopes(S);
-    return { S, N: scaledV(unitV(crossV(a, b)), this.net.patches[i].sign) };
+    const flat = this.plain(i, u, v), S = this.bending ? this.bending.to(flat) : flat, [a, b] = [1, 2].map((d) => [0, 1, 2].map((k) => (d === 1 ? [S[k][1], S[k][3], S[k][4]] : [S[k][2], S[k][4], S[k][5]]))), { sign } = this.net.patches[i];
+    const n = [0, 1, 2].map((k) => { const e = (k + 1) % 3, f = (k + 2) % 3; return minus3(times3(a[e], b[f]), times3(a[f], b[e])); }), q = plus3(plus3(times3(n[0], n[0]), times3(n[1], n[1])), times3(n[2], n[2]));
+    const r = Math.sqrt(q[0]), g = 1 / (2 * r), h = -1 / (r * r), k: J3 = [1 / r, h * (g * q[1]), h * (g * q[2])];
+    return { S, N: each((d) => { const m = times3(n[d], k); return [m[0] * sign, m[1] * sign, m[2] * sign, 0, 0, 0]; }) };
   }
 
   private face(kind: 'full' | 'front' | 'back', i: number, u: number, v: number): SurfacePoint {
@@ -497,8 +568,8 @@ export class PatchesCarrier implements Carrier {
     }
   }
   /** Along a side, as functions of the way along it in the order of the patch: the normal of this patch, and where the front runs. */
-  private walls(i: number, k: number, t: Jet2): { own: JV; front: JV } { return ((this.known[i] ??= [])[k] ??= kept((x) => this.wallsAt(i, k, x)))(t); }
-  private readonly known: ((t: Jet2) => { own: JV; front: JV })[][] = [];
+  private walls(i: number, k: number, t: Jet2): { own: JV; front: JV } { const all = ((this.known[i] ??= [])[k] ??= kept((x) => this.wallsAt(i, k, x))); return { own: all(t, 'own'), front: all(t, 'front') }; }
+  private readonly known: ReturnType<typeof kept<{ own: JV; front: JV }>>[][] = [];
   private wallsAt(i: number, k: number, t: Jet2): { own: JV; front: JV } {
     const { net } = this, p = net.patches[i], { curve, back } = p.sides[k], other = curve.uses.length === 2 && !curve.smooth ? curve.uses.find((u) => u.patch !== i || u.side !== k) : undefined;
     const normal = (patch: number, side: number, x: number, sign: number): JV => { const [u, v, du, dv] = onSide(net.patches[patch].sides.length, side, x), { N } = this.middle(patch, u, v); return each((d) => through([N[d][0], sign * (N[d][1] * du + N[d][2] * dv), 0], t)); };
@@ -672,6 +743,13 @@ function zip(side: readonly { t: number; id: number }[], row: readonly { t: numb
     const next = i < side.length - 1 ? (side[i].t + side[i + 1].t) / 2 : Infinity, over = j < row.length - 1 ? (row[j].t + row[j + 1].t) / 2 : Infinity;
     if (next <= over) { three(side[i].id, side[i + 1].id, row[j].id); i++; } else { three(side[i].id, row[j + 1].id, row[j].id); j++; }
   }
+}
+
+/** Cuts so that each comes after the one that made the piece it cuts. What no patch leads to is left out. */
+export function inOrder<T extends CutSpec>(cuts: Readonly<Record<string, T>>, patches: Iterable<string>): T[] {
+  const known = new Set(patches), left = Object.values(cuts), out: T[] = [];
+  for (let i = 0; i >= 0;) { i = left.findIndex((c) => known.has(c.patch)); if (i >= 0) { const [c] = left.splice(i, 1); out.push(c); known.delete(c.patch); c.into.forEach((n) => known.add(n)); } }
+  return out;
 }
 
 /** The shape, or every reason there is none. */

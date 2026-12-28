@@ -70,7 +70,6 @@ const LEAF_HINTS: Record<string, string> = {
 const shapes = new Shelf<ShapeResult>(400);
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0, /** The parts it names besides that, see `leansOn`, with how far relief stands out on them. */ by: readonly { shape: Carrier; raised: number }[] = []): ShapeResult {
   if (on?.type === 'hole') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot stand on '${on.name}', which is a hole.`, parts: [p.name, on.name], hint: 'Let it grow on the part the hole goes through.' }] };
-  if (on?.type === 'patches') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot stand on '${on.name}': nothing grows on a part made of patches yet.`, parts: [p.name, on.name], hint: 'Give it a `base` beside it, or use a sheet, tube or solid there.' }] };
   const ring = p.type === 'strip' || p.type === 'resting-leaf' ? (parent?.rest?.round ? parent : undefined) : p.type === 'band' ? by.find((b) => b.shape.rest?.round)?.shape : undefined;
   if (ring) return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot lie on '${ring.part}': nothing is laid over a ring yet.`, parts: [p.name, ring.part], hint: 'Lay it on a tube with ends of the same shape, or let a part grow on the ring.' }] };
   if (p.type === 'strip' && on?.type === 'strip') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot rest on '${on.name}': a strip lies on any kind of part but another strip.`, parts: [p.name, on.name], hint: 'Rest it on the part below, or use a general sheet.' }] };
@@ -116,7 +115,7 @@ const FLATTEST = 0.35;
 const REST_GAP = 0.01;
 
 function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, under: number, hidden: number): ShapeResult {
-  const frame = p.on && parent ? frameOf(parent, p.on, hidden) : frameAt(p.base!.position, p.base!.direction), rests = !!parent && p.on?.join === false;
+  const frame = p.on && parent ? frameOf(parent, p.on, hidden, { part: p.name, type: p.type }) : frameAt(p.base!.position, p.base!.direction), rests = !!parent && p.on?.join === false;
   if (frame.from && !rests && !p.base && !p.f.points && Math.sin(p.f.angle * DEG) < FLATTEST) return { issues: [{ code: 'too-shallow', message: `At an angle of ${p.f.angle} degrees '${p.name}' would run along the surface of '${parent!.part}' instead of out of it.`, parts: [p.name, parent!.part], observed: p.f.angle, limit: 21, unit: 'deg', hint: '90 stands square to the surface. Bend the part to lay it over, or let it rest there with on.join false.' }] };
   const leads = !!p.on && !!p.f.hollow && p.f.hollow.open !== 'end' && !rests;
   if (leads) {

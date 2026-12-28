@@ -136,6 +136,8 @@ export interface FineZone {
   at: Vec3;
   reach: number;
   edge: number;
+  /** Longest edge across the rim of a sheet, mm, all the way round. Left out, the rim goes by the edge of the whole. */
+  rim?: number;
 }
 
 // ---------------------------------------------------------------- detail

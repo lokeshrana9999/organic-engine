@@ -50,7 +50,8 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     if ([...ok.carriers.keys()].join() !== [...still.carriers.keys()].join()) return within(clip, t, [{ code: 'parts-changed', message: 'the parts are not the same as in the design.', parts: [] }]);
     return ok;
   };
-  const joined = new Set(built.subject.joins.flatMap((j) => [j.a, j.b])), exact = clip.exact ?? counted(built.subject).some((n) => joined.has(n)), pinned = new Set(built.subject.joins.map((j) => j.b.split('/')[0]));
+  const joined = new Set(built.subject.joins.flatMap((j) => [j.a, j.b])), onPatches = built.subject.joins.find((j) => still.carriers.get(j.a) instanceof PatchesCarrier), exact = clip.exact ?? (!!onPatches || counted(built.subject).some((n) => joined.has(n))), pinned = new Set(built.subject.joins.map((j) => j.b.split('/')[0]));
+  if (onPatches && !exact) return { issues: [{ code: 'no-bones', message: `'${onPatches.b}' grows on '${onPatches.a}', which is made of patches and has no bones to follow.`, parts: [onPatches.b, onPatches.a], hint: 'Leave out `exact`: the clip then goes by the recipe itself.' }] };
   const count = Math.min(MOST, Math.max(LEAST, Math.ceil(clip.seconds * RATE))), times = Array.from({ length: count + 1 }, (_, i) => (clip.seconds * i) / count);
   // ---- what follows bones, and how many it needs
   const joins = built.subject.joins, together = new Map<string, string>(), root = (n: string): string => { const up = together.get(n); return up === undefined ? n : root(up); };

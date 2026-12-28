@@ -28,8 +28,9 @@ const revision = z.string().default('head').describe("A revision id, a save's or
 const op = z.union([
   z.object({ op: z.literal('add'), part: z.string(), spec: z.looseObject({ type: z.string() }) }),
   z.object({ op: z.literal('set'), path: z.string(), value: z.unknown() }),
-  z.object({ op: z.literal('remove'), part: z.string(), withGrowth: z.boolean().optional() }),
-  z.object({ op: z.literal('rename'), part: z.string(), to: z.string() }),
+  z.object({ op: z.literal('remove'), part: z.string(), withGrowth: z.boolean().optional(), patch: z.string().optional(), curve: z.string().optional() }),
+  z.object({ op: z.literal('rename'), part: z.string(), to: z.string(), patch: z.string().optional(), curve: z.string().optional(), point: z.string().optional() }),
+  z.object({ op: z.literal('split'), part: z.string(), patch: z.string(), side: z.string().optional(), by: z.enum(['along', 'across']).optional(), at: z.number().gt(0).lt(1), into: z.tuple([z.string(), z.string()]), line: z.string().optional() }),
   z.object({ op: z.literal('copy'), part: z.string(), to: z.string(), set: z.record(z.string(), z.unknown()).optional() }),
   z.object({ op: z.literal('contact'), a: z.string(), b: z.string(), allow: z.boolean().default(true) }),
   z.object({ op: z.literal('close'), a: z.string(), b: z.string(), path: z.string(), from: z.number(), to: z.number(), gap: z.number().positive().max(5000).optional(), depth: z.number().min(0).max(0.015).optional() }),
@@ -120,7 +121,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   };
 
   server.registerTool('apply_edit', {
-    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, copy, contact, close (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part's exact shape moved at most, relief left out, and the checker's verdict. Unmoved parts keep their shape to 1e-6 mm but may get other triangles, because all parts share the vertex count; set detail.edge instead to keep them.",
+    description: "Changes the asset by a list of operations, all or none, then builds and checks it. Operations: add, set, remove, rename, split, copy, contact, close (see describe 'operations'). An impossible edit is refused with the part, the place and the amount, and changes nothing. The answer lists what changed, how far each part's exact shape moved at most, relief left out, and the checker's verdict. Unmoved parts keep their shape to 1e-6 mm but may get other triangles, because all parts share the vertex count; set detail.edge instead to keep them.",
     inputSchema: z.object({ ...editing, ops: z.array(op).min(1).max(200) }),
   }, ({ asset: at, baseRevision: base, ops, ...rest }) => answer(() => edit(at, { base, ops: ops as Op[], ...rest })));
 

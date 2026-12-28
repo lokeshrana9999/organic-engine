@@ -11,7 +11,7 @@ const patchOf = (f: Filled['f'], effect: string): string => f.effects[effect].wh
 export function patches({ name, f }: Filled, seed: number): { carrier: PatchesCarrier; issues?: undefined } | { carrier?: undefined; issues: Issue[] } {
   const pushed = displacesOf(f.effects), on = [...new Set(pushed.map((d) => patchOf(f, d.name)))];
   const got = makePatches({
-    part: name, points: f.points, curves: f.curves, patches: f.patches, thickness: f.thickness, axis: f.axis, effects: effectsOf(f.effects),
+    part: name, points: f.points, curves: f.curves, patches: f.patches, thickness: f.thickness, axis: f.axis, effects: effectsOf(f.effects), cuts: f.cuts,
     pushes: Object.fromEntries(on.map((patch) => [patch, (rest) => pushed.filter((d) => patchOf(f, d.name) === patch).map((d) => strength(patternOn(rest, d, seed, `${name}/${patch}`), d.amount)).reduce((a, b) => sum(a, b))])),
   });
   return got.status === 'ok' ? { carrier: got.carrier as PatchesCarrier } : { issues: got.issues };

@@ -156,7 +156,7 @@ export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3,
   let far = -Infinity, kept: number[] = [];
   for (const t of starts) {
     if (seen.has(t)) continue;
-    const piece = [...spread(b, [t], goes, beyond)], reach = Math.max(...piece.map((x) => { const v = b.indices[3 * x]; return b.vertexChart[v] < 2 ? b.uv[2 * v + 1] : 0; }));
+    const piece = [...spread(b, [t], goes, beyond)], reach = piece.reduce((most, x) => { const v = b.indices[3 * x]; return Math.max(most, b.vertexChart[v] < 2 ? b.uv[2 * v + 1] : 0); }, -Infinity);
     for (const x of piece) seen.add(x);
     if (reach > far) { far = reach; kept = piece; }
   }

@@ -220,7 +220,7 @@ interface Meeting { a: number; b: number; parts: string[]; seam: readonly SeamEd
 
 /** The creases along a seam and in the blend around it. `undecided` is 1 where the mesh is too coarse to tell. */
 function creasesAt(m: Prepared, subject: CheckSubject, { a, b, parts, seam, rings, near, rim }: Meeting): { issues: Issue[]; worst: number; undecided: number } {
-  const measure = (edge: SeamEdge, zones: (p: number) => Zone[]): Crease => creaseAt(m, edge, MARKS.joinAngleDeg, BLUR * radiusNear(m, rings, edge), zones);
+  const measure = (edge: SeamEdge, zones: (p: number) => Zone[]): Crease => creaseAt(m, edge, MARKS.joinAngleDeg, BLUR * radiusNear(m, rings, edge, true), zones);
   const seamZones = (): Zone[] => [ownPart(m)], from = distances(m, seam);
   const slant = (e: SeamEdge): number => slantOf(m, e, seam, STRETCH * radiusNear(m, rings, e));
   /** Does this piece of a line get out of the part of the surface that belongs to the join? */
@@ -602,7 +602,11 @@ function zonesOf(m: Prepared, edge: SeamEdge, a: number, b: number, mayCross: (p
   return (p) => [...(outline ? [own] : []), ownPart(m), ...(mayCross(p) ? [either] : [])];
 }
 
-interface Ring { points: Set<number>; radius: number }
+/** `narrow` is set where a closed ring is so long for its width that its radius says nothing about its roundings. */
+interface Ring { points: Set<number>; radius: number; narrow?: number }
+
+/** A closed ring narrower than this share of its radius has its roundings measured by its width: none can be much wider than that. */
+const LONG = 0.5;
 
 /**
  * The connected pieces of a seam and the local radius of each: the mean distance of a closed seam from its
@@ -634,20 +638,39 @@ function ringsOf(m: Prepared, seam: readonly SeamEdge[]): Ring[] {
     const closed = list.every((p) => (at.get(p) as SeamEdge[]).length === 2);
     const far = (from: Vec3): number => list.reduce((x, p) => (distance(m.P[p], from) > distance(m.P[x], from) ? p : x), list[0]);
     const end = m.P[far(m.P[list[0]])];
-    out.push({ points: new Set(list), radius: closed ? sum / total : distance(end, m.P[far(end)]) / 2 });
+    const radius = closed ? sum / total : distance(end, m.P[far(end)]) / 2;
+    // Twice the area by the way round: the radius of a circle, and the width of a long slot.
+    const narrow = closed ? length(scale(aroundIt(m, edges, middle), 1 / total)) : Infinity;
+    out.push({ points: new Set(list), radius, ...(narrow < LONG * radius ? { narrow } : {}) });
   }
   return out;
 }
 
-/** Radius of the seam nearest to an edge. */
-function radiusNear(m: Prepared, rings: readonly Ring[], edge: SeamEdge): number {
-  if (rings.length === 1) return rings[0].radius;
-  let best = Infinity, radius = rings[0].radius;
+/** Twice the area inside a closed ring, as a vector across it. The edges are put in order, for each may be given either way round. */
+function aroundIt(m: Prepared, edges: ReadonlySet<SeamEdge>, middle: Vec3): Vec3 {
+  const left = new Set(edges), first = [...edges][0];
+  let sum: Vec3 = [0, 0, 0], p = first.p;
+  const beside = new Map<number, SeamEdge[]>();
+  for (const e of edges) for (const q of [e.p, e.q]) beside.set(q, [...(beside.get(q) ?? []), e]);
+  for (let e: SeamEdge | undefined = first; e; e = beside.get(p)!.find((x) => left.has(x))) {
+    left.delete(e);
+    const q = e.p === p ? e.q : e.p;
+    sum = add(sum, cross(sub(m.P[p], middle), sub(m.P[q], middle)));
+    p = q;
+  }
+  return sum;
+}
+
+/** Radius of the seam nearest to an edge, or its width where it is a long slot and `bends` are what is measured. */
+function radiusNear(m: Prepared, rings: readonly Ring[], edge: SeamEdge, bends = false): number {
+  const of = (r: Ring): number => (bends ? r.narrow : undefined) ?? r.radius;
+  if (rings.length === 1) return of(rings[0]);
+  let best = Infinity, radius = of(rings[0]);
   for (const r of rings) for (const p of r.points) {
     const d = distance(m.P[p], m.P[edge.p]);
     if (d < best) {
       best = d;
-      radius = r.radius;
+      radius = of(r);
     }
   }
   return radius;

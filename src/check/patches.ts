@@ -4,7 +4,9 @@
 // same order, with one triangle on each side of every step. Lying in the same place is not enough. Where the edge is declared
 // smooth, the surface may turn there no more than a smooth joint may, once curvature is taken out. Where the mesh is too coarse
 // to tell the two apart, the places it names beside the edge decide, which `address` holds the mesh to. A declared crease may be as sharp or as flat as it likes.
-import { MARKS } from '../contract/types.ts';
+// Where another part is joined on across an edge, its rounding takes the place of a stretch of it, or of all of it. Such a stretch has to
+// begin and end at that rounding on both sides alike; that the surface is closed there is for `topology` to say, and its smoothness for `joins`.
+import { MARKS, NO_CHART } from '../contract/types.ts';
 import type { ChartSide, CheckItem, CheckSubject, Issue, SharedEdge, Vec2, Vec3 } from '../contract/types.ts';
 import { creaseAt, type Edge, type Zone } from './crease.ts';
 import { capWitnesses, normalOf, type Prepared } from './prepare.ts';
@@ -59,14 +61,19 @@ export function patchesItem(m: Prepared, subject: CheckSubject): CheckItem {
     for (let i = m.fanStart[p]; i < m.fanStart[p + 1]; i++) { const t = m.fan[i]; if (own.has(t) && [0, 1, 2].some((k) => m.tp[3 * t + k] === q)) { if (found !== undefined && found !== t) return undefined; found = t; } }
     return found;
   };
-  let shared = 0, sharpest = 0, undecided = 0;
+  const joined = new Set(subject.joins.flatMap((j) => [j.a, j.b]));
+  /** Does a rounding begin at a point? */
+  const rounded = (p: number): boolean => { for (let i = m.fanStart[p]; i < m.fanStart[p + 1]; i++) if ([0, 1, 2].some((k) => mesh.vertexChart[mesh.indices[3 * m.fan[i] + k]] === NO_CHART)) return true; return false; };
+  let shared = 0, sharpest = 0, undecided = 0, taken = 0;
   for (const e of subject.edges ?? []) {
     const part = m.partIndex.get(e.part)!, round = e.a.chart === e.b.chart, [a, b] = round ? halves(m, e, along(part, e.a), along(part, e.b)) : [along(part, e.a), along(part, e.b)], names = round ? `both ends of '${e.a.chart}'` : `'${e.a.chart}' and '${e.b.chart}'`, before = issues.length;
     const say = (code: string, message: string, at: Vec3 | undefined, witnesses: number[] = [], more: Partial<Issue> = {}): void => { issues.push({ code, message: `${message} along '${e.name}'`, parts: [e.part], ...(at ? { at } : {}), ...(witnesses.length ? { witnesses: capWitnesses(witnesses) } : {}), ...more }); };
     const around = (points: readonly number[]): number[] => points.flatMap((p) => Array.from(m.fan.subarray(m.fanStart[p], m.fanStart[p + 1])));
+    const may = joined.has(e.part), cutAt = (s: Step | undefined): boolean => may && !!s && rounded(s.point);
+    if (may && !a.steps.length && !b.steps.length) { taken++; continue; }
     for (const [side, { steps }] of [[e.a, a], [e.b, b]] as const) {
       const twice = steps.findIndex((s, i) => i > 0 && (s.point === steps[i - 1].point || distance(m.P[s.point], m.P[steps[i - 1].point]) <= SAME || s.at - steps[i - 1].at <= ON_LINE));
-      if (steps.length < 2 || steps[0].at > ON_LINE || steps.at(-1)!.at < 1 - ON_LINE) say('edge-missing', `'${side.chart}' has no points from end to end`, steps[0] && m.P[steps[0].point], [], { observed: steps.length, limit: 2, unit: 'count' });
+      if (steps.length < 2 || (steps[0].at > ON_LINE && !cutAt(steps[0])) || (steps.at(-1)!.at < 1 - ON_LINE && !cutAt(steps.at(-1)))) say('edge-missing', `'${side.chart}' has no points from end to end`, steps[0] && m.P[steps[0].point], [], { observed: steps.length, limit: 2, unit: 'count' });
       else if (twice >= 0) say('edge-doubled', `'${side.chart}' has a point twice`, m.P[steps[twice].point], around([steps[twice].point, steps[twice - 1].point]));
     }
     if (issues.length > before) continue;
@@ -78,10 +85,11 @@ export function patchesItem(m: Prepared, subject: CheckSubject): CheckItem {
       else say('edge-points-differ', `${names} don't have the same points`, at, around(alone.length ? alone : [p[Math.max(0, off)]]), { observed: Math.max(alone.length, q.filter((y) => !p.includes(y)).length), limit: 0, unit: 'count' });
       continue;
     }
-    const steps: Edge[] = [], open: number[] = [];
+    const steps: Edge[] = [], place: number[] = [], open: number[] = [];
     for (let i = 0; i + 1 < p.length; i++) {
       const from = between(a.own, p[i], p[i + 1]), to = between(b.own, p[i], p[i + 1]);
-      if (from === undefined || to === undefined) open.push(i); else steps.push({ from, to, p: p[i], q: p[i + 1] });
+      if (from !== undefined && to !== undefined) { steps.push({ from, to, p: p[i], q: p[i + 1] }); place.push(i); }
+      else if (from !== undefined || to !== undefined || !cutAt(a.steps[i]) || !cutAt(a.steps[i + 1])) open.push(i);
     }
     if (open.length) { say('edge-open', `${names} are not joined by triangles on both sides`, middleOf(m, p[open[0]], p[open[0] + 1]), around(open.flatMap((i) => [p[i], p[i + 1]])), { observed: open.length, limit: 0, unit: 'count' }); continue; }
     shared += steps.length;
@@ -90,7 +98,8 @@ export function patchesItem(m: Prepared, subject: CheckSubject): CheckItem {
     // ends. The ends of the edge itself are left to the first, as a corner of a patch has too little of it around for the second.
     const mark = MARKS.joinAngleDeg, zones = (): Zone[] => [(start) => { const own = a.own.has(start) ? a.own : b.own; return (t) => own.has(t); }];
     const kinks = a.steps.map((one, i) => (i && i + 1 < a.steps.length ? kinkAt(m, one, b.steps[i], a.own, b.own) : undefined));
-    const seen = steps.map((edge, i) => {
+    const seen = steps.map((edge, n) => {
+      const i = place[n];
       const c = creaseAt(m, edge, mark, 0, zones), fits = [kinks[i], kinks[i + 1]].filter((k) => k !== undefined), beside = { least: c.angle - c.error, most: c.doubted ? Infinity : c.angle + c.error };
       const fitted = fits.length ? { least: Math.min(...fits.map((k) => k.least)), most: Math.max(...fits.map((k) => k.most)) } : { least: 0, most: Infinity }, best = fitted.most < beside.most ? fitted : beside;
       if (best.most <= mark) return { edge, ...best, smooth: true, creased: false };
@@ -105,7 +114,7 @@ export function patchesItem(m: Prepared, subject: CheckSubject): CheckItem {
     if (sure.length) report('edge-creased', `the surface is to run on smoothly from '${e.a.chart}' to '${e.b.chart}' and has a crease`, sure);
     else if (unsure.length > SOME * seen.length) { undecided++; report('edge-unresolved', `the mesh is too coarse to tell a crease from curvature between ${names}: ask for more vertices`, unsure); }
   }
-  return { name: 'patches', outcome: issues.length > undecided ? 'fail' : undecided ? 'unresolved' : 'pass', measured: { edges: subject.edges?.length ?? 0, sharedSteps: shared, largestCreaseDeg: sharpest }, issues };
+  return { name: 'patches', outcome: issues.length > undecided ? 'fail' : undecided ? 'unresolved' : 'pass', measured: { edges: subject.edges?.length ?? 0, sharedSteps: shared, largestCreaseDeg: sharpest, ...(taken ? { edgesUnderJoins: taken } : {}) }, issues };
 }
 
 interface Along { steps: Step[]; own: ReadonlySet<number> }

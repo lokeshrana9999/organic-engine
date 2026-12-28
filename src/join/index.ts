@@ -91,6 +91,8 @@ const noRoom = ({ join: j }: JoinInput, { seams }: Layout, why: string): Issue =
   code: 'no-room-for-blend', message: `No rounding of any width fits here: ${why}.`, parts: [j.a, j.b], at: seams[0].at(0)?.p, observed: j.radius, limit: j.radius, unit: 'mm', hint: 'Use shorter edges, or keep other joins and tight bends further away.',
 });
 
+/** How far off the exact crossing that of the meshes may lie where a part follows a line, as a share of the radius. */
+const OFF_LINE = 0.75;
 const partsOf = ({ a, b, join: j }: JoinInput): [number, number] => [a.mesh.parts.findIndex((p) => p.name === j.a), b.mesh.parts.findIndex((p) => p.name === j.b)];
 
 /** Unites the two meshes, or says why that cannot be. */
@@ -148,7 +150,7 @@ export function layOut(asked: JoinInput): Made<{ layout: Layout }> {
   const shapes = sides.map(({ mesh, carrier }, i) => new Shape(carrier as NonNullable<typeof carrier>, mesh, parts[i], edge, sides[i].chart)) as [Shape, Shape];
   const seams: Seam[] = [];
   for (const loop of got.union.loops) {
-    const seam = Seam.from(loop, shapes, j.radius, edge);
+    const seam = Seam.from(loop, shapes, j.radius, input.along ? Math.max(edge, OFF_LINE * j.radius) : edge);
     if (seam) seams.push(seam);
     else refuse('no-clean-crossing', 'The surfaces only graze each other here, or cross where another part is in the way.', { at: loop[0], hint: 'Let one reach deeper into the other, or meet it at a steeper angle.' });
   }

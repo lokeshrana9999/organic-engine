@@ -6,4 +6,4 @@ export { IssueError, type Hold, type Made, type Profile } from './input.ts';
 export { type Change, type Move, type Push } from './reshape.ts';
 export { HollowCarrier, INNER, RIM, RIM_START, makeHollow, type EndKind, type Hollow } from './hollow.ts';
 export { SweepCarrier, notClosed, openAt } from './sweep.ts';
-export { PatchesCarrier, makePatches, type CurveSpec, type PatchSpec, type PatchesSpec, type RestOfPatch } from './patches.ts';
+export { inOrder, PatchesCarrier, makePatches, type CutSpec, type Piece, type CurveSpec, type PatchSpec, type PatchesSpec, type RestOfPatch } from './patches.ts';

@@ -140,7 +140,7 @@ test('nets that make no surface are refused by name and place', () => {
   assert.equal(net((s) => { s.effects = { b: { do: 'bend', amount: 30 } }; }), 'missing');
   assert.equal(net((s) => { s.effects = { b: { do: 'relief', amount: 1, where: { patch: 'nope' } } }; }), 'unknown-patch');
   const { issues } = buildRecipe(applyOps(recipeOf(pair(0, 'smooth')), [{ op: 'add', part: 'pipe', spec: { type: 'tube', on: { part: 'skin' }, length: 20 } }] as Op[]));
-  assert.equal(issues[0].code, 'cannot-rest-here');
+  assert.equal(issues[0].code, 'missing');
 });
 
 test('the same recipe gives the same mesh, and names what it needs', () => {

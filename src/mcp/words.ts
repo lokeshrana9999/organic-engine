@@ -28,8 +28,9 @@ const OPERATIONS = {
   operations: {
     add: "{ op: 'add', part: 'fan', spec: { type: 'sheet', on: { part: 'pipe', at: 0.4, around: 90 }, length: 45, width: [[0.1, 5], [0.8, 30]] } }",
     set: "{ op: 'set', path: 'parts.fan.length', value: 60 }; value null puts a field back to its default",
-    remove: "{ op: 'remove', part: 'branch', withGrowth: true } also removes what grows on it",
-    rename: "{ op: 'rename', part: 'fan', to: 'lowFan' }",
+    remove: "{ op: 'remove', part: 'branch', withGrowth: true } also removes what grows on it. { op: 'remove', part: 'skin', patch: 'lid' } takes one patch away with the curves only it has, and { ..., curve: 'cut1' } the line of a cut. What is in use is refused with its users",
+    rename: "{ op: 'rename', part: 'fan', to: 'lowFan' }. With patch, curve or point it renames that on a part made of patches: { op: 'rename', part: 'skin', patch: 'lid', to: 'top' }. Everything that names it follows",
+    split: "{ op: 'split', part: 'skin', patch: 'lid', side: 'ab', at: 0.4, into: ['left', 'right'], line: 'cut1' } cuts a patch in two at a share of one of its sides, or with by: 'along' or 'across' instead of `side`. The surface stays exactly as it is. What lies on one half goes by the name of that half, what lies on both keeps the old name, which stands for both. A sheet can grow along the line: on: { part: 'skin', curve: ['cut1'] }",
     copy: "{ op: 'copy', part: 'fan', to: 'fan2', set: { 'on.at': 0.6, 'on.around': 210 } }",
     contact: "{ op: 'contact', a: 'fan', b: 'post', allow: true } lets two parts rest on each other; joined parts need none",
     close: "{ op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 } moves that number until two places of one part, or of a rule that says must, rest on each other, and writes down what it finds. With gap: 0.2 it stops with that much room left, with depth: 0.01 pressed in that deep. It comes last in its edit: describe('touches')",
@@ -174,7 +175,7 @@ const RULES = {
 
 const SCRIPTS = {
   what: 'run_script takes JavaScript (an ES module) for edits that need loops or arithmetic. It gives back edits, which are built, checked and undone like any other.',
-  names: "recipe (a copy to read), add(part, spec), set(path, value), remove(part, withGrowth), rename(part, to), copy(part, to, { path: value }), contact(a, b, allow). Math.random is seeded by the recipe's seed. console.log comes back to you.",
+  names: "recipe (a copy to read), add(part, spec), set(path, value), remove(part, withGrowth), rename(part, to), split(part, patch, { by: 'along', at: 0.5, into: ['one', 'two'] }), copy(part, to, { path: value }), contact(a, b, allow). On a part made of patches remove(part, { patch: 'lid' }) and rename(part, to, { patch: 'lid' }) go for that alone. Math.random is seeded by the recipe's seed. console.log comes back to you.",
   limits: "It runs in a separate process: it may write only in the asset's `files` folder, starts no other process, has no network, and is stopped after 5 minutes unless you give `seconds`.",
   example: "for (let i = 0; i < 6; i++) add(`arm${i}`, { type: 'tube', on: { part: 'post', at: 0.2 + 0.1 * i, around: 137.5 * i }, angle: 70, length: 50 - 4 * i, radius: 2 });",
 };
