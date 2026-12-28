@@ -38,11 +38,12 @@ function way(m: Prepared, p: PassageDeclaration, own: readonly number[], line: r
   // ---- free along its middle
   for (let i = 0; i + 1 < line.length; i++) for (const t of own) {
     const at = pierced(m, line[i], line[i + 1], t);
-    if (at) say('passage-blocked', `The inside of '${p.part}' is closed off: something lies across its middle.`, at, { witnesses: [t] });
+    if (at) say('passage-blocked', `${p.blind ? `The pocket '${p.inner.split(':')[0]}' in '${p.part}'` : `The inside of '${p.part}'`} is closed off: something lies across its middle.`, at, { witnesses: [t] });
   }
   // ---- one outline all round it
   const inside = line.slice(p.out?.[0] ? 1 : 0, p.out?.[1] ? -1 : undefined), long = inside.map((_, i) => (i ? distance(inside[i - 1], inside[i]) : 0)), whole = long.reduce((a, b) => a + b, 0);
   const charts = m.mesh.parts[m.partIndex.get(p.part)!].charts.map((c) => c.id), holed = new Set((p.holes ?? []).map((id) => charts.indexOf(id)));
+  if (inside.length < 2 || !(whole > 0)) return issues;
   let i = 1, before = 0;
   for (let k = 0; k < CUTS; k++) {
     const to = ((k + 0.5) / CUTS) * whole;
@@ -50,12 +51,15 @@ function way(m: Prepared, p: PassageDeclaration, own: readonly number[], line: r
     const at = add(inside[i - 1], scale(sub(inside[i], inside[i - 1]), (to - before) / (long[i] || 1))), { facing, behind, open } = ringsAt(m, own, at, unit(sub(inside[i], inside[i - 1])), holed);
     measured.cuts = (measured.cuts ?? 0) + 1;
     if (facing === 1) continue;
-    if (facing > 1) say('second-lining', `The inside of '${p.part}' has ${facing} faces round its middle, one within the other.`, at, { observed: facing, limit: 1, unit: 'count' });
+    if (facing > 1) say('second-lining', `${p.blind ? `The pocket '${p.inner.split(':')[0]}' in '${p.part}'` : `The inside of '${p.part}'`} has ${facing} faces round its middle, one within the other.`, at, { observed: facing, limit: 1, unit: 'count' });
     // Where another part is joined on, its surface goes on there, and what the cut shows of this part alone is no ring.
     else if (open) measured.cutsAtJoins = (measured.cutsAtJoins ?? 0) + 1;
-    else if (behind) say('passage-blocked', `The inside of '${p.part}' is full here.`, at);
+    else if (behind) say('passage-blocked', `${p.blind ? `The pocket '${p.inner.split(':')[0]}' in '${p.part}'` : `The inside of '${p.part}'`} is full here.`, at);
+    // Beside the edge of a pocket in a curved surface a cut runs from its wall out onto the surface.
+    else if (p.blind) measured.cutsAtEdges = (measured.cutsAtEdges ?? 0) + 1;
     else say('wall-open', `The wall of '${p.part}' has an opening here that it isn't meant to have.`, at);
   }
+  if (p.blind) return issues;
   // ---- the openings it is meant to have. Closed at both ends it is two spheres; each opening joins them once more.
   const points = new Set<number>();
   let edges = 0, joined = false;

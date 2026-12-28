@@ -64,6 +64,8 @@ export interface TubeSpec {
   open?: { start?: boolean; end?: boolean };
   /** The start closes flat and square to the route instead of in a cap: with this radius between floor and side, where the section is narrowest, mm. As wide as that, the end is round. The deepest place then lies this far before the start of the route. */
   floor?: number;
+  /** Without `floor`: the stretch of the line at the start, mm, that closes what this shape takes away, such as a cone. */
+  tip?: number;
   /** Radii at both ends that the line is laid out for, when it has to be the line of another tube. Default: its own. */
   lead?: readonly [number, number];
   /** How far the section lies beside the line, mm along the length: towards its front, and to its left. */
@@ -122,7 +124,7 @@ function meeting(read: Reader, { points, mark }: NonNullable<TubeSpec['meet']>, 
 
 export function makeTube(spec: TubeSpec): Made {
   const read = new Reader(spec?.part);
-  if (!read.fields(spec, ['part', 'points', 'closed', 'ends', 'line', 'wander', 'facing', 'effects', 'radius', 'oval', 'twist', 'up', 'section', 'roundness', 'bulge', 'keep', 'meet', 'open', 'floor', 'lead', 'shift', 'hold'])) return read.failed();
+  if (!read.fields(spec, ['part', 'points', 'closed', 'ends', 'line', 'wander', 'facing', 'effects', 'radius', 'oval', 'twist', 'up', 'section', 'roundness', 'bulge', 'keep', 'meet', 'open', 'floor', 'tip', 'lead', 'shift', 'hold'])) return read.failed();
   const ways = [spec.points, spec.ends, spec.line].filter((x) => x !== undefined).length;
   if (ways > 1) read.refuse('two-routes', `'${read.part}' takes one of points, ends and line, and got ${ways}.`);
   let first: Vec3 | undefined;
@@ -290,7 +292,7 @@ export function makeTube(spec: TubeSpec): Made {
   const carrier = new SweepCarrier({
     part: read.part, kind: 'tube', route, section, roll: (s) => roll(Math.min(Math.max(s, 0), L)), outline, compiled: round ? compiledTube({ points: spec.points!, up: up ?? route.at(0).side, radius }) : undefined, tables: newer,
     places: [...radius.x, ...oval.x, ...twist.x, ...(spec.shift ? aside.flatMap((p) => p.x) : []), ...at, ...(added ? bent.stations : [])].map((t) => t * L),
-    ...(corner === undefined ? {} : { floor: start.reach / total }),
+    ...(corner === undefined ? spec.tip === undefined ? {} : { floor: (start.reach + flank.upTo(Math.min(spec.tip, L))) / total } : { floor: start.reach / total }),
     breaks: [...new Set([0, ...(level ? [level / total] : []), start.reach / total, 1 - end.reach / total, 1])],
     stations: [...route.stations, ...[radius, oval, twist, ...(free ? [roundness, ...bulge] : []), ...(spec.meet ? [{ x: [0, before, 1] }] : []), ...(spec.shift ? aside : []), ...(added ? [{ x: bent.stations }] : [])].flatMap((p) => between(p.x, 16).map((t) => t * L))]
       .map((s) => Math.min(1, (start.reach + flank.upTo(Math.min(s, L))) / total)).concat(corner === undefined ? [] : between([level, start.reach], 16).map((d) => d / total)),

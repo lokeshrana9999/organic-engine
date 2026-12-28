@@ -1,6 +1,6 @@
 // Turns a recipe into one mesh, its declarations, and the lookup the checker needs. Whatever it says
 // about its own work, only the checker can call the result valid.
-import type { Carrier, CheckItem, CheckSubject, CoarsePlace, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
+import type { Carrier, CheckItem, CheckSubject, CoarsePlace, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, PassageDeclaration, Vec3 } from '../contract/types.ts';
 import { IssueError, PatchesCarrier, notClosed, openAt } from '../carriers/index.ts';
 import { HollowCarrier, INNER } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
@@ -182,13 +182,16 @@ function placesIn({ recipe, carriers, home }: Plan): Pick<CheckSubject, 'places'
 const withPlaces = (built: Built, places: ReturnType<typeof placesIn>): Built => (places.places ? { ...built, subject: { ...built.subject, ...places } } : built);
 
 /** What the insides of hollow parts are held to, where the recipe asks for it. */
-export function passagesIn(recipe: FilledRecipe, carriers: ReadonlyMap<string, Carrier>): Pick<CheckSubject, 'passages'> {
-  const passages = recipe.parts.flatMap(({ name, f }) => {
+export function passagesIn(recipe: FilledRecipe, carriers: ReadonlyMap<string, Carrier>, home: Plan['home']): Pick<CheckSubject, 'passages'> {
+  const passages: PassageDeclaration[] = recipe.parts.flatMap(({ name, f }) => {
     const whole = carriers.get(name), c = whole instanceof PiercedCarrier ? whole.own : whole, { inside, least, check: asked } = f.hollow ?? {};
     if (!(c instanceof HollowCarrier) || !(inside || asked || least !== undefined)) return [];
     const { start, end } = c.hollow, own = new Set(c.charts.map((x) => x.id)), holes = whole!.charts.map((x) => x.id).filter((id) => !own.has(id)), through = recipe.parts.filter((h) => h.type === 'hole' && h.on?.part === name && h.f.depth === undefined).length;
     return [{ part: name, inner: INNER, outer: c.charts[0].id, openings: +(start !== 'closed') + +(end !== 'closed') + through, ...(holes.length ? { holes } : {}), ...(least === undefined ? {} : { least }), ...(inside || asked ? { line: c.middle(), out: [start === 'open', end === 'open'] as const } : {}) }];
   });
+  // A pocket is a way in without a way out.
+  const pockets = recipe.parts.flatMap(({ name, on }) => { const line = home.get(name)?.pocket?.line, c = on && carriers.get(on.part); return line && c?.charts.some((x) => x.id === `${name}:side`) ? [{ part: on!.part, inner: `${name}:side`, outer: c.charts[0].id, openings: 0, blind: true as const, line, out: [true, false] as const }] : []; });
+  passages.push(...pockets);
   return passages.length ? { passages } : {};
 }
 function withWalls(built: Built): Built { const got = wallsIn(built.recipe, built.carriers, built.mesh); return got.walls ? { ...built, subject: { ...built.subject, ...got } } : built; }
@@ -201,7 +204,7 @@ function withRest({ recipe, carriers, home }: Plan, built: Built): Built {
   });
   return rest.length ? { ...built, subject: { ...built.subject, rest } } : built;
 }
-function withPassages({ recipe }: Plan, built: Built): Built { const got = passagesIn(recipe, built.carriers); return got.passages ? { ...built, subject: { ...built.subject, ...got } } : built; }
+function withPassages({ recipe, home }: Plan, built: Built): Built { const got = passagesIn(recipe, built.carriers, home); return got.passages ? { ...built, subject: { ...built.subject, ...got } } : built; }
 
 /** The rules of the recipe, as sides of the mesh, with what they allow. */
 function withRules({ recipe, carriers, home }: Plan, built: Built): Built {
@@ -361,7 +364,7 @@ function orRefuse<T extends object>(x: T | Issue[]): T { if (Array.isArray(x)) t
  */
 function jointOf(parent: Carrier, child: Shape, blend: number, order: readonly number[]): Joint {
   const { frame, root } = child;
-  return orRefuse(found.get(JSON.stringify([numberOf(parent), numberOf(child.main), blend, frame, root, order]), () => {
+  return orRefuse(found.get(JSON.stringify([numberOf(parent), numberOf(child.main), blend, frame, root, order, ...(child.pocket?.shaped ? [child.pocket.shaped.least] : [])]), () => {
     try { return findJoint(parent, child, blend, order); } catch (error) { if (error instanceof Refused) return error.issues; throw error; }
   }));
 }
@@ -371,7 +374,7 @@ const WITHIN_EDGE = 0.88, EDGE_BLEND = 0.6;
 
 function findJoint(a: Carrier, child: Shape, blend: number, order: readonly number[]): Joint {
   const b = child.main, names = [a.part, b.part], { frame, root, opening, round, pocket } = child, hollow = !!b.rest?.open;
-  const place = mad(frame.origin, frame.out, frame.depth), spot = { at: place, reach: 3 * root + (frame.from ? Math.min(root, frame.girth) : frame.girth) / 2, edge: 0.5 * root }, coarse = Math.max(spot.edge, frame.girth / 2);
+  const place = mad(frame.origin, frame.out, frame.depth), spot = { at: place, reach: (pocket?.shaped ? pocket.depth : 0) + 3 * root + (frame.from ? Math.min(root, frame.girth) : frame.girth) / 2, edge: 0.5 * root }, coarse = Math.max(spot.edge, frame.girth / 2);
   // A wall has to come out as one, so both its faces need a mesh about as fine as it is thick.
   const wall = frame.from === 'face' && a.rest?.open ? 4 * frame.depth : Infinity, pair = [rawMesh(a, Math.min(coarse, Math.max(wall, spot.edge / 2)), [spot]), rawMesh(b, Math.max(spot.edge, 2 * root), [spot])] as const;
   const crossing = (kind: 'hole' | 'through' | undefined, place: Vec3): { loops: Vec3[][]; more: number; again?: Vec3 } => {

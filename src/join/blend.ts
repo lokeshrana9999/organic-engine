@@ -60,6 +60,8 @@ const SAMPLES = 48;
 const EVEN = 0.4;
 /** Length of the mean way out below which a side counts as a hole in something large, and above which as slender. */
 const SPOKES = 0.3, SLENDER = 0.6;
+/** From this mean cosine between that way and the normals on, a wall is a funnel. */
+const FUNNEL = 0.3;
 /** Least a column sets out away from the seam, as a cosine. */
 const LEAST_OUT = 0.4;
 
@@ -93,7 +95,7 @@ interface Plan {
  */
 export function layStrip(seam: Seam, shapes: readonly [Shape, Shape], reach: number, edge: number, /** How far the rows on side b may go. */ room = Infinity, /** An even round in place of the blend whose bend sets in gently: tighter nowhere, so that it needs the least room. It is a surface with addresses, in the chart of this number. */ chart?: number): Strip | undefined {
   if (reach > room) return undefined;
-  const ways = waysOut(seam, EVEN * reach);
+  const ways = waysOut(seam, EVEN * reach, chart !== undefined);
   if (!ways) return undefined;
   const stops = Array.from({ length: STEPS }, (_, i) => ((i + 1) * reach) / STEPS);
   const legs = new Map<string, Leg>();
@@ -328,7 +330,7 @@ function evenedOut<T extends readonly number[]>(seam: Seam, wide: number, at: (t
  * all go the same way, along it. The mean of the straight ways tells the two apart: spokes cancel out. Along it means square
  * to all its normals, as nearly as that goes; the mean way itself leans to one side where the seam is slanted.
  */
-function waysOut(seam: Seam, wide: number): Ways | undefined {
+function waysOut(seam: Seam, wide: number, opening = false): Ways | undefined {
   const [a, b] = [0, 1].map((side) => {
     const straight = (t: number): Vec3 | undefined => {
       const c = seam.at(t);
@@ -342,7 +344,9 @@ function waysOut(seam: Seam, wide: number): Ways | undefined {
       mean = mad(mean, straight(t) ?? [0, 0, 0], 1 / count);
       if (c) normals.push((side ? c.b : c.a).s.normal);
     }
-    const x = Math.min(1, Math.max(0, (len(mean) - SPOKES) / (SLENDER - SPOKES))), share = x * x * (3 - 2 * x), common = share ? squareTo(normals, mean) : mean;
+    const x = Math.min(1, Math.max(0, (len(mean) - SPOKES) / (SLENDER - SPOKES))), slender = x * x * (3 - 2 * x), common = slender ? squareTo(normals, mean) : mean;
+    // The wall of a funnel has no way along it that is square to all its normals. There the straight ways do not cross.
+    const share = opening && side && slender && Math.sqrt(normals.reduce((s, n) => s + dot(n, common) ** 2, 0) / normals.length) > FUNNEL ? 0 : slender;
     return evenedOut(seam, wide, (t) => {
       const own = straight(t);
       if (!own) return undefined;

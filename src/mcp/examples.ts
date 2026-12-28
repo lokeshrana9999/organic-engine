@@ -97,6 +97,16 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'set', path: 'detail.vertices', value: 40000 },
     ],
   },
+  funnels: {
+    tool: 'apply_edit', note: 'Pockets with a shape of their own in a block: one with a mouth like a funnel, a wider middle and a pointed end, one that bends by 45 degrees and ends round, and a slot that turns on its way in.',
+    ops: [
+      { op: 'add', part: 'block', spec: { type: 'sheet', length: 120, width: [[0.05, 60], [0.95, 60]], thickness: 30 } },
+      { op: 'add', part: 'socket', spec: { type: 'hole', on: { part: 'block', at: 0.22 }, radius: 6, depth: 22, mouth: { wider: 3, over: 5 }, sections: [{ at: 0.5, radius: 9 }, { at: 0.75, radius: 6 }], end: 'cone', least: 3, colour: '#c96f4a' } },
+      { op: 'add', part: 'bent', spec: { type: 'hole', on: { part: 'block', at: 0.52 }, radius: 4, depth: 22, bend: 45, end: 'round', colour: '#4a8ac9' } },
+      { op: 'add', part: 'slot', spec: { type: 'hole', on: { part: 'block', at: 0.8 }, radius: 8, oval: 0.5, section: 'rounded', depth: 16, sections: [{ at: 1, turn: 60 }], colour: '#7da05a' } },
+      { op: 'set', path: 'detail.vertices', value: 30000 },
+    ],
+  },
   pressed: {
     tool: 'apply_edit', note: 'Contact: a soft solid pressed between two flat sheets by a quarter of its height. It lies flat against both and swells at the sides.',
     ops: [

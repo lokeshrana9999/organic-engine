@@ -78,7 +78,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     const plan = planAt(t);
     if (Array.isArray(plan)) return plan;
     if (built.subject.walls) walls.set(t, wallsIn(plan.recipe, plan.carriers, built.mesh));
-    if (built.subject.passages) passages.set(t, { passages: passagesIn(plan.recipe, plan.carriers).passages?.map((p, i) => ({ ...built.subject.passages![i], ...p })) });
+    if (built.subject.passages) passages.set(t, { passages: passagesIn(plan.recipe, plan.carriers, plan.home).passages?.map((p, i) => ({ ...built.subject.passages![i], ...p })) });
     let mesh = built.mesh;
     if (skeleton) {
       const move = moves(skeleton, skeleton.bones.map((b) => poseOf(carrierAt(plan, b.part), b.station)));
