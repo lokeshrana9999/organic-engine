@@ -150,8 +150,8 @@ export function onlyAt(union: Union, [a, b]: readonly [Mesh, Mesh], place: Vec3,
   const best = union.loops.reduce((x, loop, i) => (middle(loop) + away(loop) < middle(union.loops[x]) + away(union.loops[x]) ? i : x), 0), [cutA, cutB] = union.beside[best];
   const whole = [new Uint8Array(union.whole[0].length).fill(1), new Uint8Array(union.whole[1].length)] as [Uint8Array, Uint8Array];
   for (const t of spread(a, cutA, (t) => !union.whole[0][t])) whole[0][t] = 0;
-  // The second side goes on from the crossing to its far end.
-  const cut = new Set(cutB), goes = (t: number): boolean => (!only || !!only[t]) && (through ? !cut.has(t) : !!union.whole[1][t]);
+  // The second side goes on from the crossing to its far end, also where it lies against the first one again further on.
+  const cut = new Set(cutB), goes = (t: number): boolean => (!only || !!only[t]) && !cut.has(t);
   const beyond = neighbours(b), starts = [...new Set(cutB.flatMap((t) => beyond(t)))].filter(goes), seen = new Set<number>();
   let far = -Infinity, kept: number[] = [];
   for (const t of starts) {

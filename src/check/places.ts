@@ -1,6 +1,6 @@
-// Two named places of one part that rest on each other.
+// Two named places of one part, or of two parts grown together, that rest on each other.
 //
-// Everywhere else a part may not touch itself. A pair of triangles is excused only when one lies wholly in the first
+// Everywhere else one surface may not touch itself. A pair of triangles is excused only when one lies wholly in the first
 // place of a touch and the other wholly in the second, and when the two places are shown to be a rest: by the argument
 // of interval-contact.ts, which needs no inside and so does not mind that both belong to one closed surface. The
 // triangles of both can be moved apart by no more than the resting mark in total, are then strictly clear of each
@@ -14,7 +14,7 @@ import { closestOnTriangle } from '../../vendor/study/gasket/inspect/distance.js
 import { winding as windingAt } from './bodies.ts';
 import { HIT, findHits, meetingPoint, type Hits } from './crossings.ts';
 import { distanceOfTriangles } from './distance.ts';
-import { buildMovingMesh, edgeLookup, pointAt, winding, type MovingMesh, type Point } from './interval-body.ts';
+import { buildMovingMesh, edgeLookup, pointAt, windingsOf, type MovingMesh, type Point } from './interval-body.ts';
 import { PARTNER_REACH, certifyContact, type ContactGroup, type ContactResult, type Work } from './interval-contact.ts';
 import { MovingBvh, PairTimeline, commonDirections, floorOf } from './interval-pair.ts';
 import { capWitnesses, corner, prepare, type Prepared } from './prepare.ts';
@@ -32,8 +32,8 @@ const PIECES = 2_000_000;
 export interface Touch {
   a: string;
   b: string;
-  /** Index of the part both places are on. */
-  part: number;
+  /** Index of the part each place is on. Two that differ are grown together. */
+  parts: readonly [number, number];
   /** For each triangle of the mesh, how many of its corners lie in the first and in the second place. */
   inA: Uint8Array;
   inB: Uint8Array;
@@ -43,7 +43,7 @@ export interface Touch {
 export const sideOf = (x: Touch, t: number): 0 | 1 | 2 => (x.inA[t] === 3 ? (x.inB[t] === 3 ? 0 : 1) : x.inB[t] === 3 ? 2 : 0);
 
 /** Faults in what the subject says about places. */
-export function placeIssues({ mesh, places, touches }: Pick<CheckSubject, 'mesh' | 'places' | 'touches'>): Issue[] {
+export function placeIssues({ mesh, places, touches, joins }: Pick<CheckSubject, 'mesh' | 'places' | 'touches' | 'joins'>): Issue[] {
   if (places === undefined && touches === undefined) return [];
   const issues: Issue[] = [], fail = (message: string, parts: string[] = []): void => { issues.push({ code: 'bad-declaration', message, parts }); };
   if ((places !== undefined && !Array.isArray(places)) || (touches !== undefined && !Array.isArray(touches))) { fail('places and touches must be lists'); return issues; }
@@ -55,8 +55,15 @@ export function placeIssues({ mesh, places, touches }: Pick<CheckSubject, 'mesh'
     const sound = Array.isArray(p.areas) && p.areas.every((a: PlaceArea['areas'][number]) => part.charts.some((c) => c.id === a?.chart) && (a.outline === undefined || (Array.isArray(a.outline) && a.outline.length > 2 && a.outline.every((q: Vec2) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)))));
     if (!sound) fail(`place '${p.id}' has an area that is no closed outline on a chart of its part`, [p.part]);
   }
-  for (const t of touches ?? []) if (!t || t.a === t.b || !known.has(t.a) || known.get(t.a) !== known.get(t.b)) fail(`a touch must name two different places of one part, got '${String(t?.a)}' and '${String(t?.b)}'`);
+  for (const t of touches ?? []) if (!t || t.a === t.b || !known.has(t.a) || !oneSurface(joins, known.get(t.a), known.get(t.b))) fail(`a touch must name two different places of one part, or of two that are grown together, got '${String(t?.a)}' and '${String(t?.b)}'`);
   return issues;
+}
+
+/** Are two parts one surface, by themselves or through others they are grown together with? */
+function oneSurface(joins: CheckSubject['joins'], a?: string, b?: string): boolean {
+  const found = new Set([a]);
+  for (const x of found) for (const j of Array.isArray(joins) ? joins : []) if (j?.a === x) found.add(j.b); else if (j?.b === x) found.add(j.a);
+  return b !== undefined && found.has(b);
 }
 
 /** The touches of a subject whose places have no faults, with the triangles in each place. */
@@ -72,7 +79,8 @@ export function touchesOf({ mesh, places = [], touches = [] }: Pick<CheckSubject
     count.set(id, out);
     return out;
   };
-  return touches.map(({ a, b }) => ({ a, b, part: mesh.parts.findIndex((p) => p.name === places.find((q) => q.id === a)!.part), inA: within(a), inB: within(b) }));
+  const partOf = (id: string): number => mesh.parts.findIndex((p) => p.name === places.find((q) => q.id === id)!.part);
+  return touches.map(({ a, b }) => ({ a, b, parts: [partOf(a), partOf(b)], inA: within(a), inB: within(b) }));
 }
 
 /** Does a closed polygon hold a point, its border included? */
@@ -103,11 +111,12 @@ export function pairIn(m: MovingMesh, touches: readonly Touch[], i: number, j: n
  * left out unless there is solid between them at either end of the motion.
  */
 export function partnersIn(m: MovingMesh, bvh: InstanceType<typeof MovingBvh>, resting: ReadonlySet<number>, touches: readonly Touch[]): Map<number, number[]> {
-  const partners = new Map<number, number[]>();
+  const partners = new Map<number, number[]>(), known = new Map<number, (p: Point) => number>();
+  const wraps = (body: number, u: 0 | 1): ((p: Point) => number) => { const key = 2 * body + u; let got = known.get(key); if (!got) known.set(key, got = windingsOf(m.bodies[body].triangles, (t, k) => pointAt(m.p0, m.p1, m.indices[3 * t + k], u))); return got; };
   bvh.forEachPair(PARTNER_REACH + 1.25 * floorOf(m.p0, m.p1), (i, j) => {
     if (m.part[i] !== m.part[j] && m.bodyOf[i] !== m.bodyOf[j]) return;
     if (!resting.has(m.part[i]) && !resting.has(m.part[j])) return;
-    if (touches.length && pairIn(m, touches, i, j) && !solidBetween(m, i, j, 0) && !solidBetween(m, i, j, 1)) return;
+    if (touches.length && pairIn(m, touches, i, j) && !solidBetween(m, i, j, 0, wraps) && !solidBetween(m, i, j, 1, wraps)) return;
     for (const [t, x] of [[i, j], [j, i]]) {
       const near = partners.get(t);
       if (near) near.push(x); else partners.set(t, [x]);
@@ -121,7 +130,7 @@ export function partnersIn(m: MovingMesh, bvh: InstanceType<typeof MovingBvh>, r
  * other? Between two that rest on each other there is none, and where they sink in there are two. Where neither lies across
  * from the other no wall runs from one to the other, and those that the wall does run between say so.
  */
-function solidBetween(m: MovingMesh, i: number, j: number, u: 0 | 1): boolean {
+function solidBetween(m: MovingMesh, i: number, j: number, u: 0 | 1, wraps: (body: number, u: 0 | 1) => (p: Point) => number): boolean {
   const at = (t: number, k: number): Point => pointAt(m.p0, m.p1, m.indices[3 * t + k], u), [A, B] = [i, j].map((t) => [at(t, 0), at(t, 1), at(t, 2)] as [Vec3, Vec3, Vec3]);
   const n = unit(cross(sub(A[1], A[0]), sub(A[2], A[0]))), k = unit(cross(sub(B[1], B[0]), sub(B[2], B[0])));
   if (dot(n, k) >= 0) return true;
@@ -145,18 +154,18 @@ function solidBetween(m: MovingMesh, i: number, j: number, u: 0 | 1): boolean {
     const x: [number, number] = [middle[0] + 0.9 * (c[0] - middle[0]), middle[1] + 0.9 * (c[1] - middle[1])], [g, h] = [height(A[0], n, x), height(B[0], k, x)];
     if (Math.abs(g - h) > most) { most = Math.abs(g - h); spot = add(add(scale(side, x[0]), scale(other, x[1])), scale(way, (g + h) / 2)); }
   }
-  return Math.round(winding(spot as unknown as Point, m.bodies[m.bodyOf[i]].triangles, at)) === 1;
+  return wraps(m.bodyOf[i], u)(spot as unknown as Point) === 1;
 }
 
 /** Judges one touch on a mesh that stands still. */
 function certifyStill(m: MovingMesh, touches: readonly Touch[], wanted: ReadonlySet<number>): Map<number, ContactResult | undefined> {
   const directions = commonDirections(m.p0, m.p1, m.indices), bvh = new MovingBvh(m.p0, m.p1, m.indices, directions), groups = new Map<number, ContactGroup>(), out = new Map<number, ContactResult | undefined>();
-  const own = touches.filter((_, k) => wanted.has(k)), partners = partnersIn(m, bvh, new Set(own.map((x) => x.part)), touches);
+  const own = touches.filter((_, k) => wanted.has(k)), partners = partnersIn(m, bvh, new Set(own.flatMap((x) => x.parts)), touches);
   bvh.forEachPair(MARKS.restingDepth + 1.25 * floorOf(m.p0, m.p1), (i, j) => {
-    const p = m.part[i] === m.part[j] ? pairIn(m, touches, i, j) : undefined;
+    const p = pairIn(m, touches, i, j);
     if (!p || !wanted.has(p.touch)) return;
-    const g = groups.get(p.touch), { part } = touches[p.touch];
-    if (g) g.pairs.push(p.a, p.b); else groups.set(p.touch, { partA: part, partB: part, pairs: [p.a, p.b] });
+    const g = groups.get(p.touch), [partA, partB] = touches[p.touch].parts;
+    if (g) g.pairs.push(p.a, p.b); else groups.set(p.touch, { partA, partB, pairs: [p.a, p.b] });
   });
   const timeline = new PairTimeline(m.p0, m.p1, m.indices, directions, edgeLookup(m.indices, m.p0.length / 3));
   for (const [k, group] of groups) {
@@ -177,6 +186,11 @@ export function touchDepth(m: Prepared, x: Touch, hits: Hits): Deepest {
   for (let i = 0; i < hits.data.length; i += 3) { const [s, t] = [hits.data[i], hits.data[i + 1]], one = sideOf(x, s), two = one && sideOf(x, t); if (one && two && one !== two && hits.data[i + 2] !== HIT.near) lines.push([s, t]); }
   if (!lines.length) return best;
   for (let t = 0; t < m.nt; t++) { const s = sideOf(x, t); if (s && !m.degenerate[t]) triangles[s - 1].push(t); }
+  // Inside and outside belong to the whole surface that the two places are on.
+  const surface = new Set<number>(), whole = new Set<number>();
+  for (let t = 0; t < m.nt; t++) if (sideOf(x, t)) surface.add(m.component[t]);
+  for (let t = 0; t < m.nt; t++) if (surface.has(m.component[t])) whole.add(m.part[t]);
+  const parts = [...whole];
   /** Distance to the surface of a place, or 0 as soon as it is no more than what is known already. */
   const under = (p: Vec3, side: 1 | 2): number => {
     let least = Infinity;
@@ -195,7 +209,7 @@ export function touchDepth(m: Prepared, x: Touch, hits: Hits): Deepest {
     const way = headingUnder(m, t, u, line.along), { end } = wayOut(m, t, line.start, way), other = sideOf(x, u) as 1 | 2;
     for (let step = FIRST_STEP * MARKS.restingDepth, last = false; !last; step *= 2) {
       last = step >= end;
-      const p = add(line.start, scale(way, last ? end * (1 - 1e-9) : step)), w = windingAt(m, [x.part], p, t);
+      const p = add(line.start, scale(way, last ? end * (1 - 1e-9) : step)), w = windingAt(m, parts, p, t);
       if (typeof w !== 'number') continue;
       if (w < 1) break; // out again on the far side, or never under
       const depth = under(p, other);
@@ -229,23 +243,25 @@ export interface Touched {
 }
 const NOTHING: Touched = { findings: [], issues: [], undecided: false, covers: () => undefined, missed: () => undefined };
 
+/** The touch that a pair of triangles of a still mesh belongs to, or -1. */
+export const touchOf = (m: Prepared, touches: readonly Touch[], s: number, t: number): number => touches.findIndex((x) => { const a = sideOf(x, s), b = a && sideOf(x, t); return !!a && !!b && a !== b && !shares(m, s, t); });
+
 /** Judges every declared touch of a mesh that stands still. */
 export function judgeTouches(m: Prepared, subject: CheckSubject, hits: Hits): Touched {
   const wrong = placeIssues(subject);
   if (wrong.length) return { ...NOTHING, issues: wrong };
   const touches = touchesOf(subject);
   if (!touches.length) return NOTHING;
-  const touchOf = (s: number, t: number): number => touches.findIndex((x) => { const a = sideOf(x, s), b = a && sideOf(x, t); return !!a && !!b && a !== b && !shares(m, s, t); });
   const met = new Map<number, [number, number]>();
-  for (let i = 0; i < hits.data.length; i += 3) { const k = touchOf(hits.data[i], hits.data[i + 1]); if (k >= 0 && !met.has(k)) met.set(k, [hits.data[i], hits.data[i + 1]]); }
+  for (let i = 0; i < hits.data.length; i += 3) { const k = touchOf(m, touches, hits.data[i], hits.data[i + 1]); if (k >= 0 && !met.has(k)) met.set(k, [hits.data[i], hits.data[i + 1]]); }
   const results = met.size ? certifyStill(buildMovingMesh(subject, subject), touches, new Set(met.keys())) : new Map<number, ContactResult | undefined>();
   const findings: ContactFinding[] = [], issues: Issue[] = [], rests = new Set<number>();
   let undecided = false;
   touches.forEach((x, k) => {
-    const part = m.names[x.part], finding: ContactFinding = { a: part, b: part, places: [x.a, x.b], state: 'apart', declared: true, depth: 0 }, first = met.get(k);
+    const [part, other] = x.parts.map((p) => m.names[p]), finding: ContactFinding = { a: part, b: other, places: [x.a, x.b], state: 'apart', declared: true, depth: 0 }, first = met.get(k);
     findings.push(finding);
     if (!first) return;
-    const deepest = touchDepth(m, x, hits), certified = !!results.get(k)?.moved, base = { parts: [part], at: deepest.at ?? meetingPoint(m, ...first), observed: deepest.depth, limit: MARKS.restingDepth, unit: 'mm' as const, witnesses: capWitnesses([...deepest.triangles, ...first]) };
+    const deepest = touchDepth(m, x, hits), certified = !!results.get(k)?.moved, base = { parts: [...new Set([part, other])], at: deepest.at ?? meetingPoint(m, ...first), observed: deepest.depth, limit: MARKS.restingDepth, unit: 'mm' as const, witnesses: capWitnesses([...deepest.triangles, ...first]) };
     finding.depth = deepest.depth;
     if (certified) { finding.state = 'resting'; rests.add(k); return; }
     if (deepest.depth > MARKS.restingDepth) {
@@ -259,10 +275,11 @@ export function judgeTouches(m: Prepared, subject: CheckSubject, hits: Hits): To
   });
   return {
     findings, issues, undecided,
-    covers: (s, t) => { const k = touchOf(s, t); return k < 0 ? undefined : rests.has(k) ? 'resting' : 'judged'; },
+    covers: (s, t) => { const k = touchOf(m, touches, s, t); return k < 0 ? undefined : rests.has(k) ? 'resting' : 'judged'; },
     missed: (s, t) => {
       let best: { place: string; other: string } | undefined, most = -1;
-      for (const x of touches) if (x.part === m.part[s] && x.part === m.part[t]) for (const [p, q] of [[s, t], [t, s]]) {
+      for (const x of touches) for (const [p, q] of [[s, t], [t, s]]) {
+        if (x.parts[0] !== m.part[p] || x.parts[1] !== m.part[q]) continue;
         const a = x.inA[p], b = x.inB[q];
         if (a + b > most) { most = a + b; best = a <= b ? { place: x.a, other: x.b } : { place: x.b, other: x.a }; }
       }

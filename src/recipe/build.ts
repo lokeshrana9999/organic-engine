@@ -4,7 +4,7 @@ import type { Carrier, CheckItem, CheckSubject, CoarsePlace, DetailLayer, FineZo
 import { IssueError, nearStroke, PatchesCarrier, notClosed, openAt, type Stroked } from '../carriers/index.ts';
 import type { BandCarrier } from '../solvers/band/index.ts';
 import { HollowCarrier, INNER } from '../carriers/hollow.ts';
-import { check, checkJoins, distanceBetween } from '../check/index.ts';
+import { check, checkJoins, checkNear, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
 import type { JoinInput } from '../join/types.ts';
 import { onlyAt, unite } from '../join/union.ts';
@@ -361,6 +361,8 @@ const found = new Shelf<Joint | Issue[]>(2000), outcomes = new Shelf<CheckItem['
 
 /** Where a part grows out, how wide the crossing is, and how fine both meshes have to be there. */
 interface Joint extends Cut {
+  /** Whether the two meet once more further on. */
+  again?: boolean;
   /** The rounding on the inside of a part that leads through a wall. */
   inner?: Cut;
   /** What the checker is told: one join of two parts, as wide as the wider of its roundings. */
@@ -468,7 +470,7 @@ function findJoint(a: Carrier, child: Shape, blend: number, order: readonly numb
   }
   let first: Joint | undefined, why: Issue[] = [];
   for (const trial of exact ? order.filter((t) => TRIALS[t][0] === 1) : order) {
-    const one = outer(trial), two = inner?.(trial), zones = [...one.zones, ...(two ? two.zones : [])], rounds = one.rounds && [...one.rounds, ...(two?.rounds ?? [])], joint: Joint = { ...one, zones, ...(rounds ? { rounds } : {}), trial, declared: { ...one.join, radius: Math.max(one.join.radius, two?.join.radius ?? 0) }, ...(two ? { inner: { ...two, zones, ...(rounds ? { rounds } : {}) } } : {}) };
+    const one = outer(trial), two = inner?.(trial), zones = [...one.zones, ...(two ? two.zones : [])], rounds = one.rounds && [...one.rounds, ...(two?.rounds ?? [])], joint: Joint = { ...one, zones, ...(rounds ? { rounds } : {}), ...(more > 0 && frame.from === 'face' && !opening ? { again: true } : {}), trial, declared: { ...one.join, radius: Math.max(one.join.radius, two?.join.radius ?? 0) }, ...(two ? { inner: { ...two, zones, ...(rounds ? { rounds } : {}) } } : {}) };
     const outcome = tryJoint(a, b, joint);
     if (outcome === 'pass') return joint;
     if (typeof outcome === 'string') first ??= joint; else why = why.length ? why : outcome;
@@ -544,7 +546,8 @@ const tryJoint = (a: Carrier, b: Carrier, joint: Joint): CheckItem['outcome'] | 
   try {
     const { mesh, why } = putTogether(pair, cutsOf(joint).map((cut) => patchFor(cut, [a, b], pair, cut.zone.edge)));
     if (!mesh) return [{ code: 'no-room-for-blend', message: `No rounding fits here: ${why}.`, parts: [a.part, b.part] }];
-    const got = check(joint.opening === 'hole' ? { mesh: fused(mesh, new Map([[b.part, a.part]])), contacts: [], joins: [] } : { mesh, contacts: [], joins: [joint.declared] }).items.map((i) => i.outcome);
+    // Further on the two may lie against each other, which is for the check of the finished mesh.
+    const subject = joint.opening === 'hole' ? { mesh: fused(mesh, new Map([[b.part, a.part]])), contacts: [], joins: [] } : { mesh, contacts: [], joins: [joint.declared] }, got = joint.again ? checkNear(subject, joint.zones) : check(subject).items.map((i) => i.outcome);
     return got.includes('fail') ? 'fail' : got.includes('unresolved') ? 'unresolved' : 'pass';
   } catch (error) {
     if (error instanceof Refused) return error.issues;

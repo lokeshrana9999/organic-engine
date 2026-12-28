@@ -17,6 +17,7 @@ import { closestOnTriangle } from '../../vendor/study/gasket/inspect/distance.js
 import { ON_SURFACE, nearest, winding, type Bodies } from './bodies.ts';
 import { HIT, meetingPoint, type Hits } from './crossings.ts';
 import { liftsApart, type Corners, type Lift } from './lift.ts';
+import { placeIssues, touchOf, touchesOf } from './places.ts';
 import { NEAR_MM, capWitnesses, centroidOf, corner, normalOf, type Prepared } from './prepare.ts';
 import { commonLine, goesThrough, headingUnder, wayOut, type Through } from './through.ts';
 import { add, centroid, cross, distance, dot, mid, scale, sub } from './vec.ts';
@@ -120,9 +121,11 @@ export function judgeContacts(m: Prepared, subject: CheckSubject, bodies: Bodies
     pairOf(a, b);
   }
 
+  // Two parts that are one surface and may rest on each other in places: places.ts judges what they do there.
+  const touches = placeIssues(subject).length ? [] : touchesOf(subject);
   for (let i = 0; i < hits.data.length; i += 3) {
     const s = hits.data[i], t = hits.data[i + 1];
-    if (m.part[s] === m.part[t]) continue;
+    if (m.part[s] === m.part[t] || touchOf(m, touches, s, t) >= 0) continue;
     const p = pairOf(m.part[s], m.part[t]);
     if (m.part[s] === p.a) p.hits.push(s, t, hits.data[i + 2]);
     else p.hits.push(t, s, hits.data[i + 2]);

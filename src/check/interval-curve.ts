@@ -86,7 +86,7 @@ function judge(from: CheckSubject, to: CheckSubject, { second, third }: Controls
         work.spend(1);
         const [a, b] = shared ? [0, 1] : [k / cuts, (k + 1) / cuts], key = Math.min(m.part[i], m.part[j]) * np + Math.max(m.part[i], m.part[j]);
         if (pair.clear(a, b)) return;
-        const resting = !shared && (contact.has(key) || (touches.length > 0 && m.part[i] === m.part[j] && !!pairIn(m, touches, i, j)));
+        const resting = !shared && (contact.has(key) || (touches.length > 0 && !!pairIn(m, touches, i, j)));
         // What does not move at all was judged with the mesh itself.
         if (resting && contact.has(key)) { const g = groups.get(key); if (g) g.pairs.push(i, j); else groups.set(key, { partA: Math.floor(key / np), partB: key % np, pairs: [i, j] }); }
         if (quiet) {

@@ -194,7 +194,7 @@ const TEXT: Record<number, [string, string]> = {
   [HIT.near]: ['self-touching', 'triangles are too close to tell apart from touching'],
 };
 
-/** What the check of declared touches (places.ts) says about pairs inside one part. */
+/** What the check of declared touches (places.ts) says about pairs of one surface. */
 export interface Inside {
   issues: readonly Issue[];
   undecided: boolean;
@@ -222,18 +222,18 @@ export function selfCrossingItem(
     const a = hits.data[i], b = hits.data[i + 1], kind = hits.data[i + 2];
     const pa = m.part[a], pb = m.part[b];
     const folded = shareEdge(m, a, b);
+    // What a touch was judged by is reported once, by the touch.
+    if (!folded && inside.covers(a, b)) continue;
     if (pa !== pb && !folded && contacts.allowed(pa, pb)) continue;
     if (pa !== pb && !folded && contacts.undecided(pa, pb)) {
       waiting ??= [a, b];
       waitingCount++;
       continue;
     }
-    // What the touch itself was judged by is reported once, by the touch.
-    if (pa === pb && !folded && inside.covers(a, b)) continue;
     if (kind === HIT.cross) crossings++;
     else if (kind === HIT.overlap) overlaps++;
     else touches++;
-    const missed = pa === pb && !folded ? inside.missed(a, b) : undefined;
+    const missed = !folded ? inside.missed(a, b) : undefined;
     const [code, text] = missed ? ['outside-place', `triangles meet outside the places '${missed.place}' and '${missed.other}', which alone may touch, and '${missed.place}' is what does not reach them`] : TEXT[kind];
     const key = `${code}/${missed?.place}/${Math.min(pa, pb)}/${Math.max(pa, pb)}`;
     let g = groups.get(key);

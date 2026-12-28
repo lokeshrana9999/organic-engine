@@ -126,10 +126,14 @@ export function declaredRules({ rules = [], places = {}, parts }: { rules?: read
       if (r.is !== 'never' && inside) { const t = { a: a.places![0], b: b.places![0] }; if (!touches.some((x) => same(x, t.a, t.b))) touches.push(t); }
       else if (r.is !== 'never') {
         const pairs = joinOf(a).flatMap((x) => facingIt.flatMap((s) => joinOf(s).map((y) => [x, y] as const)));
-        const grown = pairs.find(([x, y]) => joins.some((j) => same(j, x, y)));
-        if (grown) { issues.push({ code: 'grown-together', message: `Rule '${r.name}': '${grown[0]}' and '${grown[1]}' are grown together, so they are one surface and cannot rest on each other.`, parts: [...grown], hint: "Set `join` in the part's `on` to false to have it stand there on its own, or take the rule away." }); break; }
-        only = !pairs.some(([x, y]) => before.some((c) => same(c, x, y)));
-        for (const [x, y] of pairs) if (!contacts.some((c) => same(c, x, y))) contacts.push({ a: x, b: y });
+        const isGrown = ([x, y]: readonly [string, string]): boolean => joins.some((j) => same(j, x, y)), grown = pairs.find(isGrown);
+        // What is one surface may rest on itself only where two places say so.
+        const named = grown && a.places && facingIt.every((s) => s.places);
+        if (named) for (const s of facingIt) if (isGrown([a.on, s.on]) && !touches.some((x) => same(x, a.places![0], s.places![0]))) touches.push({ a: a.places![0], b: s.places![0] });
+        if (grown && !named) { issues.push({ code: 'grown-together', message: `Rule '${r.name}': '${grown[0]}' and '${grown[1]}' are grown together, so they are one surface, which may rest on itself only between two places.`, parts: [...grown], hint: "Name a place on each, clear of where they are joined, or set `join` in the part's `on` to false to have it stand there on its own." }); break; }
+        const apartFrom = pairs.filter((p) => !isGrown(p));
+        only = !!apartFrom.length && !apartFrom.some(([x, y]) => before.some((c) => same(c, x, y)));
+        for (const [x, y] of apartFrom) if (!contacts.some((c) => same(c, x, y))) contacts.push({ a: x, b: y });
       }
       const { on: _, ...side } = a;
       out.push({ name: r.name, is: r.is, a: side, b, ...own, ...(only && (side.places || b.places) ? { only } : {}) });
