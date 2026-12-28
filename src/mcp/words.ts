@@ -110,9 +110,10 @@ const OPENINGS = {
   outline: "to: { outline: { points: [[x, y, z], ...] } } on a tube: its section turns into that flat closed outline and passes through every point. `mark` says which point its front meets.",
   hole: "{ type: 'hole', on: { part: 'panel', at: 0.5 }, radius: 6 } goes through a sheet, one wall of a hollow part, or right through a full tube or solid. `round` is the radius of its rims, `repeat` makes a row. Its wall is part of what it goes through; colours, measure and distances still know it by its own name. Nothing grows on it.",
   pocket: "With `depth` a hole stops inside: { type: 'hole', on: { part: 'block' }, radius: 6, depth: 5 } is a pocket with a flat floor. `floor` is the radius between its wall and its floor; as large as `radius` the end is round, as in a socket. It has one rim, and its floor goes by its name too.",
+  shapedPocket: "A pocket may change on its way in: { radius: 6, depth: 20, mouth: { wider: 3, over: 5 }, sections: [{ at: 0.5, radius: 9 }, { at: 0.8, radius: 6 }], end: 'cone' } opens like a funnel, widens and ends in a point; bend: 45 turns it towards the way its parent runs, sway to the side. `at` and `depth` count along its middle. `least` is the wall that has to be left beside it and behind it; pocket-near-side says how much there would be and where. The item `passage` looks at every pocket: free down to its floor, and one lining.",
   passage: "A tube with `hollow` and an open start, on a sheet or a hollow part, opens into it by itself: on: { part: 'panel', at: 0.5, passage: 2 }, hollow: { wall: 2, open: 'both' }. Outside and inside run over smoothly, each with that radius in mm where it is tightest. No hole is needed.",
   fields: { hollow: (explain(PARTS.solid.fields.hollow) as { fields: unknown }).fields, cutOnly: 'cut is for solids, whose open end is a cut; a tube is open right at its end.', insideOnly: "inside is for tubes. Fields: describe('tube').", outline: (explain(PARTS.tube.fields.to) as { fields: { outline: unknown } }).fields.outline },
-  notYet: 'Pockets that widen or bend on the way in, pockets from the inside of a hollow part, holes through a rim or an edge, and hollow parts with no open end are not made.',
+  notYet: 'Pockets from the inside of a hollow part, holes through a rim or an edge, and hollow parts with no open end are not made.',
 };
 
 const TOUCHES = {

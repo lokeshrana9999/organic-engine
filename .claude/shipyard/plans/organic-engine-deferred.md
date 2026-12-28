@@ -144,5 +144,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P107 | Material | Rims and the blends of joins are not compared with rest; a full part with something grown on it has no volume to compare | Give blends a rest place |
 | P108 | Material | The volume is that of the mesh, which cuts the corners of tight curves: 1.6% too low for five tight waves at 12,000 vertices | Add what the curves hold |
 | P109 | Exact clips | The wall of an opening in a part that bends goes along with the faces beside it, where the still design would cut it anew, and a part may not slide along what it grows on | Pose the wall by its own shape |
+| P110 | Pockets | `least` is held by the builder on the bare part: another hole or pocket nearby is only noticed when the two run into each other, and the checker doesn't measure it again | Measure the wall between linings on the finished mesh, in `passage` |
+| P111 | Pockets | A tight `round` (0.5 mm) on a deep pocket takes half a minute and can end undecided at the rim, plain ones as before | Finer rows at the rim only |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

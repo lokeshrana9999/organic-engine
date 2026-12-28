@@ -237,7 +237,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
     },
   },
   hole: {
-    help: 'General hole: through a sheet, through one wall of a part with `hollow`, or right through a tube or solid that is full. With `depth` it stops inside: a pocket, a socket, a dimple. Its rims are rounded. To lead one into a tube, leave the hole out and give the tube `hollow` with an open start: see `on.passage`.',
+    help: 'General hole: through a sheet, through one wall of a part with `hollow`, or right through a tube or solid that is full. With `depth` it stops inside: a pocket, a socket, a dimple, which may widen, bend and end as you like. Its rims are rounded. To lead one into a tube, leave the hole out and give the tube `hollow` with an open start: see `on.passage`.',
     fields: {
       on: on('What it goes through, and where its middle is. Required.'),
       angle: n('Angle between its axis and the way the parent runs. 90 goes straight through.', 21, 159, 90, 'deg'),
@@ -250,6 +250,18 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       round: { is: 'number', optional: true, min: 0.02, max: 500, unit: 'mm', help: 'Radius of the rounding of its rims where it is tightest. Left out: `on.blend` of what fits in the wall.' },
       depth: { is: 'number', optional: true, min: 0.05, max: 5000, unit: 'mm', help: 'Makes it a pocket: how deep it is along its axis, from the surface at its middle to the deepest place of its floor. A tenth of the thickness has to be left behind it. Left out: it goes through.' },
       floor: { is: 'number', optional: true, min: 0.02, max: 2500, unit: 'mm', help: 'With `depth`: radius of the rounding between its wall and its floor. The floor inside that is flat; as large as the least half width, the end is round. Left out: a quarter of the least half width, or half the depth if that is less.' },
+      end: { is: 'choice', optional: true, values: ['flat', 'round', 'cone'], help: 'With `depth`: how it ends. flat: a flat floor with a rounding beside it. round: as round as it is wide there. cone: a point of 90 degrees, rounded by `floor`. Left out: flat.' },
+      sections: { is: 'list', optional: true, least: 1, most: 16, help: 'With `depth`: other sizes on the way in, in order. The numbers of the hole itself hold at the mouth, and it runs smoothly from one to the next.', of: { is: 'group', help: 'One place.', fields: {
+        at: n('Place on the way in along its middle: 0 the mouth, 1 the deepest place.', 0, 1, undefined, 'ratio'),
+        radius: { is: 'number', optional: true, min: 0.05, max: 2500, unit: 'mm', help: 'Radius there, mm. With `outline`: how far its furthest place is from the middle. Left out: as at the place before.' },
+        oval: { is: 'number', optional: true, min: 0.1, max: 10, unit: 'ratio', help: 'As for the hole itself. Left out: as at the place before.' },
+        roundness: { is: 'number', optional: true, min: 0.05, max: 1, unit: 'ratio', help: 'As for the hole itself. Left out: as at the place before.' },
+        turn: { is: 'number', optional: true, min: -360, max: 360, unit: 'deg', help: 'How far the section is turned about the middle there. Left out: as at the place before, 0 at the mouth.' },
+      } } },
+      mouth: { is: 'group', optional: true, help: 'With `depth`: a mouth that opens wider, like a funnel.', fields: { wider: n('How much larger its radius is at the surface, mm.', 0.02, 1000, undefined, 'mm'), over: n('How deep in that ends, mm.', 0.05, 5000, undefined, 'mm') } },
+      bend: { is: 'number', optional: true, min: -170, max: 170, unit: 'deg', help: 'With `depth`: how far it turns on the way in, above 0 towards the way the parent runs. `depth` is then measured along its middle.' },
+      sway: { is: 'number', optional: true, min: -170, max: 170, unit: 'deg', help: 'With `depth`: the same to the side, above 0 to the left of a bend above 0.' },
+      least: { is: 'number', optional: true, min: 0.05, max: 1000, unit: 'mm', help: 'With `depth`: wall that has to be left between it and every other face of the part, beside it and behind it. Left out: 0.05, and a tenth of the thickness behind it.' },
       colour: colour('#8f9aa3', 'Colour of the wall and the floor of the hole.'),
     },
   },
@@ -513,6 +525,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   rules: ({ rules }) => !!rules?.length,
   material: ({ parts }) => anySpec(parts, (s) => s.material !== undefined),
   seals: ({ seals }) => !!seals && Object.keys(seals).length > 0,
+  'shaped-pockets': ({ parts }) => anySpec(parts, (s) => s.type === 'hole' && SHAPED.some((k) => s[k] !== undefined)),
   'exact-clips': ({ clips }) => !!clips?.some((c) => c.exact !== undefined),
   'curved-motion': ({ clips }) => !!clips?.some((c) => c.motion === 'curve'),
   passages: ({ parts }) => anySpec(parts, (s) => { const h = s.hollow as Record<string, unknown> | undefined; return !!h && (h.inside !== undefined || h.least !== undefined || h.check !== undefined); }),
@@ -576,6 +589,7 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
   if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });
   if (type === 'hole' && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a hole, which is always one with what it goes through.`, parts: [name], hint: 'Leave out on.join.' });
+  if (type === 'hole') issues.push(...pocketFields(name, others));
   if (type === 'hole' && others.floor !== undefined && others.depth === undefined) issues.push({ code: 'unused-field', message: `'${name}' has a floor and no depth, so it goes through and has no floor.`, parts: [name], hint: 'Give `depth` as well, or leave out `floor`.' });
   if (grows?.passage !== undefined && !(others.hollow && others.hollow.open !== 'end' && grows.join)) issues.push({ code: 'unused-field', message: `'${name}' has on.passage, which is for a part with \`hollow\` and an open start that grows into another.`, parts: [name], hint: "Set hollow.open to 'both' or 'start', or leave out on.passage." });
   const part: Filled = { name, type, on: grows, base: stands ?? (grows ? undefined : { position: [0, 0, 0], direction: [0, 0, 1] }), relief: layers, f: others };
@@ -588,6 +602,20 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   for (const [number, change] of Object.entries((repeat as Repeat).each)) { const copy = readPart(`${name}/${number}`, merged(once, change) as PartSpec, issues); if (copy) own.set(Number(number), copy); }
   return { ...part, repeat, spec: once as PartSpec, own };
 }
+
+/** What only a pocket can have, and what does not go together there. */
+function pocketFields(name: string, f: Record<string, any>): Issue[] {
+  const issues: Issue[] = [], say = (code: string, message: string, hint: string): void => { issues.push({ code, message, parts: [name], hint }); }, rows = (f.sections ?? []) as { at: number; oval?: number; roundness?: number }[];
+  if (f.depth === undefined) { for (const key of SHAPED) if (f[key] !== undefined) say('unused-field', `'${name}' has \`${key}\` and no depth, so it goes straight through.`, `Give \`depth\` as well, or leave out \`${key}\`.`); return issues; }
+  if (f.end === 'round' && f.floor !== undefined) say('unused-field', `'${name}' ends round, as wide as it is there, and has a \`floor\` as well.`, "Leave out one of the two, or use end: 'cone'.");
+  rows.forEach((r, i) => { if (i && !(r.at > rows[i - 1].at)) say('stations-order', `The sections of '${name}' have to go from the mouth inwards: ${r.at} comes after ${rows[i - 1].at}.`, 'List them by `at`, each place once.'); });
+  if (f.outline && rows.some((r) => r.oval !== undefined || r.roundness !== undefined)) say('unused-field', `'${name}' has an outline, and its sections set \`oval\` or \`roundness\`.`, 'With an outline a section can set `radius` and `turn`.');
+  else if (f.section !== 'rounded' && rows.some((r) => r.roundness !== undefined)) say('unused-field', `The sections of '${name}' set \`roundness\`, and it is an oval.`, "Set section to 'rounded'.");
+  if (f.mouth && !(f.mouth.over < f.depth)) say('out-of-range', `The mouth of '${name}' would open over ${f.mouth.over} mm, and it is ${f.depth} mm deep.`, 'Lower mouth.over, or make it deeper.');
+  return issues;
+}
+/** Fields with which a pocket is more than a straight one with a flat floor. */
+const SHAPED = ['end', 'sections', 'mouth', 'bend', 'sway', 'least'] as const;
 
 /** One object laid over another: fields by name, everything else as a whole. null takes a field out. */
 export function merged(under: Record<string, unknown>, over: Record<string, unknown>): Record<string, unknown> {

@@ -178,7 +178,12 @@ export function layOut(asked: JoinInput): Made<{ layout: Layout }> {
 /** Least way along the wall of a pocket from where it comes out to the rounding of its floor. */
 function wallTo(c: Carrier, seams: readonly Seam[]): number {
   const { id, floor = 0 } = c.charts[0], { point, dv } = c.evaluate(id, 0, floor), way = mul(dv, 1 / len(dv));
-  return Math.max(0, Math.min(...seams.flatMap((seam) => Array.from({ length: 48 }, (_, i) => { const at = seam.at((i * seam.length) / 48); return at ? dot(sub(at.p, point), way) : Infinity; }))));
+  const places = seams.flatMap((seam) => Array.from({ length: 48 }, (_, i) => seam.at((i * seam.length) / 48)?.p ?? [])) as Vec3[];
+  // One that bends or widens has no one way: there the nearest place of the ring where its end begins counts, which on a straight one is right below.
+  const plain = [0, 0.25, 0.5, 0.75].every((u) => [floor, (floor + 1) / 2].every((v) => { const s = c.evaluate(id, u, v).dv; return dot(s, way) >= (1 - 1e-12) * len(s); }));
+  if (plain) return Math.max(0, Math.min(...seams.flatMap((seam) => Array.from({ length: 48 }, (_, i) => { const at = seam.at((i * seam.length) / 48); return at ? dot(sub(at.p, point), way) : Infinity; }))));
+  const ring = Array.from({ length: 256 }, (_, i) => c.evaluate(id, i / 256, floor).point);
+  return Math.min(...places.map((p) => Math.min(...ring.map((q) => dist(p, q)))));
 }
 
 /** The widest patch that fits, at the reach numbered `from` or a narrower one. */

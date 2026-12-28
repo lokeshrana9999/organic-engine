@@ -339,6 +339,8 @@ export interface PassageDeclaration {
   out?: readonly [boolean, boolean];
   /** Openings from the inside to the outside, holes through its wall included. */
   openings: number;
+  /** It stops inside the part, with one way in: the first stretch of the line. */
+  blind?: true;
   /** Charts of holes through its wall. A cut that meets one shows no whole outline, and needn't. */
   holes?: readonly string[];
 }
