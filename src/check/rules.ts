@@ -87,6 +87,9 @@ export function regionOf(m: Prepared, subject: Pick<CheckSubject, 'places'>, sid
   return { triangles, partly, has: (t, w) => { if (!partly.has(t)) return true; const [a, b, c] = [uv(t, 0), uv(t, 1), uv(t, 2)]; return inside(listOf(t)!, w[0] * a[0] + w[1] * b[0] + w[2] * c[0], w[0] * a[1] + w[1] * b[1] + w[2] * c[1]); } };
 }
 
+/** Triangles that lie in a named place, whole or in part. */
+export const regionTriangles = (subject: Pick<CheckSubject, 'mesh' | 'places'>, id: string): readonly number[] => regionOf(prepare(subject.mesh), subject, { name: id, places: [id] }).triangles;
+
 /** The region as pieces, with any piece that reaches into it. */
 function piecesOf(m: Prepared, { triangles, partly, has }: Region): Piece[] {
   const out: Piece[] = [], cut = (t: number, w: readonly [Bary, Bary, Bary], left: number): void => {

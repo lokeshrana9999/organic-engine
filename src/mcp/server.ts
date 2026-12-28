@@ -7,10 +7,11 @@ import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { Vec3 } from '../contract/types.ts';
 import { readNotes, resolveNote } from '../engine/notes.ts';
+import { MAPS, type MapKind } from '../engine/maps.ts';
 import { failing, Studio, type EditRequest } from '../engine/studio.ts';
 import type { Op } from '../engine/edits.ts';
 import { JobStopped } from '../jobs/pool.ts';
-import { compareRecipes, outputFolder, Project, StoreError } from '../store/index.ts';
+import { compareRecipes, outputFolder, Project, StoreError, type Revision } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
 import { Camera, type Shot } from '../view/capture.ts';
 import { inWords, Viewer } from '../view/server.ts';
@@ -153,6 +154,11 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     writeWhole(file, png);
     return say({ ...about, revision: shot.revision, validity: p.verdict(shot.revision), file, renderer }, png);
   };
+  /** The ends of a map in numbers, once or for each moment. */
+  const extremes = async (p: Project, r: Revision, kind: MapKind, only: string[] | undefined, moments: ({ clip: string; time: number } | undefined)[]): Promise<object> => {
+    const all = await Promise.all(moments.map(async (at) => { const { values: _, from: _f, to: _t, ...map } = (await studio.map(p, r, kind, { at, only })).map!; return { ...(at ? { time: at.time } : {}), ...map }; }));
+    return all.length === 1 ? all[0] : all;
+  };
   const pixels = { width: z.number().int().min(200).max(2000).default(1092), height: z.number().int().min(200).max(2000).default(1092) };
 
   server.registerTool('section', {
@@ -179,24 +185,32 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   }));
 
   server.registerTool('render', {
-    description: "Pictures of a revision, all on one sheet, from the same scene the person sees in the viewer. Views: front, back, left, right, top, bottom, three-quarter, each with an optional `focus` part to fill the frame, or your own camera with from and to in mm. `compare` shows another revision to the left of it, from the same place; two `times` of a `clip` stand side by side in the same way. With `cut` the outlines of both are drawn over each, with their lengths.",
+    description: "Pictures of a revision, all on one sheet, from the same scene the person sees in the viewer. Views: front, back, left, right, top, bottom, three-quarter, each with an optional `focus` part to fill the frame, or your own camera with from and to in mm. `compare` shows another revision to the left of it, from the same place; two `times` of a `clip` stand side by side in the same way. `map` colours it by a measure, `fault` shows a finding of the checker where it is, `rest` adds the shape at rest. With `cut` the outlines of both are drawn over each, with their lengths.",
     inputSchema: z.object({
       asset, revision, compare: z.string().optional().describe('Another revision.'),
-      views: z.array(z.object({ name: z.enum(['front', 'back', 'left', 'right', 'top', 'bottom', 'three-quarter']).optional(), focus: z.string().optional(), from: vector.optional(), to: vector.optional() })).min(1).max(9).default([{ name: 'three-quarter' }, { name: 'front' }, { name: 'right' }, { name: 'top' }]),
+      views: z.array(z.object({ name: z.enum(['front', 'back', 'left', 'right', 'top', 'bottom', 'three-quarter']).optional(), focus: z.string().optional(), from: vector.optional(), to: vector.optional() })).min(1).max(9).optional().describe('Default: three-quarter, front, right and top, or with `fault` one view of the finding.'),
       clip: z.string().optional().describe('Show moments of this clip.'), times: z.array(z.number().min(0).max(60)).min(1).max(12).default([0]).describe('With `clip`: the moments in seconds; every view is shown at each.'),
-      isolate: z.array(z.string()).optional().describe('Show only these parts.'), lines: z.boolean().default(false).describe('Draw the mesh lines.'), cut: z.object({ point: vector, normal: vector }).optional().describe('Take away the half the normal points to.'), ...pixels,
+      isolate: z.array(z.string()).optional().describe('Show only these parts.'), lines: z.boolean().default(false).describe('Draw the mesh lines.'),
+      map: z.enum(MAPS).optional().describe("Numbers as colours, with lines of equal value and their numbers: 'contact' (up to 0.1 mm from what it rests on), 'gap' (to the nearest other surface), 'thickness' (through to the other side), 'strain' (longer or shorter than at rest)."),
+      range: z.tuple([z.number(), z.number()]).refine(([a, b]) => a < b, 'The first has to be the smaller.').optional().describe('With `map`: the values at both ends of the scale, mm, or a ratio for strain. Default: the least and the greatest; with `isolate` those of these parts.'),
+      fault: z.number().int().min(1).optional().describe('The number of a finding, as `validate` lists them: marks its triangles and flies to them, unless a view says where to look from.'), rest: z.enum(['beside', 'over']).optional().describe('Also show the shape at rest: in a picture of its own beside each, or as an outline over it.'), cut: z.object({ point: vector, normal: vector }).optional().describe('Take away the half the normal points to.'), ...pixels,
     }), annotations: { readOnlyHint: true },
-  }, ({ asset: at, revision: ref, compare, views, clip, times, isolate, lines, cut, width, height }) => answer(async () => {
+  }, ({ asset: at, revision: ref, compare, views: given, clip, times, isolate, lines, cut, map, range, fault, rest, width, height }) => answer(async () => {
+    // A finding is looked at from where it shows best, and from all round only when that is asked for.
+    const views = given ?? (fault ? [{}] : [{ name: 'three-quarter' }, { name: 'front' }, { name: 'right' }, { name: 'top' }]) as NonNullable<typeof given>;
     const p = Project.open(at), r = p.resolve(ref), names = Object.keys(r.recipe.parts), wrong = [...(isolate ?? []), ...views.flatMap((v) => v.focus ?? [])].filter((n) => !names.includes(n.split('/')[0]));
     if (!names.length) throw new StoreError('nothing-to-show', 'This revision has no parts yet.');
     if (wrong.length) throw new StoreError('unknown-part', `No part ${wrong.join(', ')}. Parts: ${names.join(', ')}.`);
     if (clip && !r.recipe.clips?.some((c) => c.id === clip)) throw new StoreError('unknown-clip', `There is no clip '${clip}'. Clips: ${(r.recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
     if (clip && compare) throw new StoreError('not-both', 'Give either `clip` or `compare`.');
-    if (views.length * (clip ? times.length : 1) > 16) throw new StoreError('too-many', 'At most 16 pictures on a sheet: fewer views or fewer times.');
+    if (rest === 'beside' && compare) throw new StoreError('not-both', 'Give either `compare` or `rest: beside`.');
+    const faults = fault ? await studio.faults(p, r) : [], shown = faults.find((f) => f.fault === fault);
+    if (fault && !shown) throw new StoreError('unknown-fault', faults.length ? `There is no finding ${fault}: this revision has ${faults.length}.` : 'The checker found nothing on this revision, or has not looked yet: run validate.');
+    if (views.length * (clip ? times.length : 1) * (rest === 'beside' ? 2 : 1) > 16) throw new StoreError('too-many', 'At most 16 pictures on a sheet: fewer views or fewer times.');
     const got = cut && !clip ? await studio.section(p, r, cut) : undefined, q = compare ? p.resolve(compare) : undefined, that = cut && q ? await studio.section(p, q, cut) : undefined, cutsAt = cut && clip ? await Promise.all(times.map(async (time) => { const s = await studio.section(p, r, cut, { clip, time: Math.min(time, r.recipe.clips!.find((c) => c.id === clip)!.seconds) }); return 'cuts' in s ? s.cuts : []; })) : undefined;
     const first = got && 'cuts' in got ? got.cuts : [], second = that && 'cuts' in that ? that.cuts : undefined;
     const outlines = second ? [{ name: `version ${q!.step} (${q!.id})`, cuts: second }, { name: `version ${r.step} (${r.id})`, cuts: first }] : cutsAt?.length === 2 ? cutsAt.map((cuts, i) => ({ name: `at ${times[i]} s`, cuts })) : undefined;
-    return picture(p, { revision: r.id, ...(q ? { compare: q.id } : {}), ...(second ? { others: second } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: first, ...(outlines ? { outlines } : {}) }, ...(cutsAt ? { cutsAt } : {}) } : {}), width, height }, {});
+    return picture(p, { revision: r.id, ...(q ? { compare: q.id } : {}), ...(second ? { others: second } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: first, ...(outlines ? { outlines } : {}) }, ...(cutsAt ? { cutsAt } : {}) } : {}), map, range, rest, ...(shown ? { fault: shown } : {}), width, height }, { ...(shown ? { fault: { ...shown, triangles: shown.triangles?.length } } : {}), ...(map ? { map: await extremes(p, r, map, isolate, clip ? times.map((time) => ({ clip, time })) : [undefined]) } : {}) });
   }));
 
   const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20), moments = z.array(z.tuple([z.number(), z.number()])).min(2).max(60);
@@ -267,13 +281,13 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   }));
 
   server.registerTool('validate', {
-    description: 'Has the separate checker judge a revision, or gives its earlier verdict. Only this verdict makes a revision valid. Failures name the parts, the place, the amount found and the limit.',
+    description: 'Has the separate checker judge a revision, or gives its earlier verdict. Only this verdict makes a revision valid. Failures name the parts, the place, the amount found and the limit, and `faults` numbers every finding and says where its first triangle lies; render shows one with `fault`.',
     inputSchema: z.object({ asset, revision, seconds: editing.seconds }),
   }, ({ asset: at, revision: ref, seconds }) => answer(async () => {
     const p = Project.open(at), r = p.resolve(ref);
     if (!Object.keys(r.recipe.parts).length) throw new StoreError('nothing-to-check', 'This revision has no parts yet.');
     const validity = await studio.check(p, r, seconds * 1000), { report } = p.report(r.id)!;
-    return say({ revision: r.id, validity, checks: Object.fromEntries(report.items.map((i) => [i.name, { outcome: i.outcome, ...i.measured }])), failing: failing(report), resting: report.contacts.filter((c) => c.state !== 'apart').slice(0, 20), ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), ...(report.material ? { material: report.material } : {}), subjectHash: report.subjectHash });
+    return say({ revision: r.id, validity, checks: Object.fromEntries(report.items.map((i) => [i.name, { outcome: i.outcome, ...i.measured }])), failing: failing(report), ...(validity === 'valid' ? {} : { faults: (await studio.faults(p, r)).slice(0, 20).map(({ fault, check, code, first }) => ({ fault, check, code, ...(first ? { first } : {}) })) }), resting: report.contacts.filter((c) => c.state !== 'apart').slice(0, 20), ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), ...(report.material ? { material: report.material } : {}), subjectHash: report.subjectHash });
   }));
 
   server.registerTool('export', {

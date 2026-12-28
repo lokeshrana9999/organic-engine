@@ -13,6 +13,7 @@ import { readVariations, saveVariation, type Variation } from '../sliders/variat
 import { runScript } from '../script/run.ts';
 import { compareRecipes, Project, recipeHash, StoreError, type Revision, type Verdict } from '../store/index.ts';
 import { applyOps, blame, EditError, type CloseOp, type Op } from './edits.ts';
+import type { Fault, MapKind, ValueMap } from './maps.ts';
 import type { Summary } from './numbers.ts';
 
 /** Failed tries in a row after which an agent should stop and report (D20): the first one and five repairs. */
@@ -201,6 +202,20 @@ export class Studio {
   }
   /** `at`: at a moment of a clip, on the shape as it is played there. */
   async measure(p: Project, r: Revision, questions: Question[], at?: { clip: string; time: number }): Promise<ReturnType<Tasks['measure']>> { return this.pool.run('measure', { recipe: r.recipe, questions, moment: await this.moment(p, r, at) }, { cache: p.cache }); }
+  /** Numbers for every vertex of a revision, or of a moment of its clip, and its shape at rest. */
+  async map(p: Project, r: Revision, kind: MapKind | undefined, { rest = false, only, at }: { rest?: boolean; only?: string[]; at?: { clip: string; time: number } } = {}): Promise<{ map?: ValueMap; rest?: Float32Array }> {
+    const got = await this.pool.run('map', { recipe: r.recipe, kind, rest, only, moment: await this.moment(p, r, at) }, { cache: p.cache });
+    if ('error' in got) throw new StoreError('no-map', got.error);
+    if (isRefused(got)) throw new StoreError('not-built', got.issues[0].message);
+    return got;
+  }
+  /** What the checker found on a revision, each finding with its number and its place on the mesh. */
+  async faults(p: Project, r: Revision): Promise<Fault[]> {
+    const items = (p.report(r.id)?.report as CheckReport | undefined)?.items.filter((i) => (i.outcome === 'fail' || i.outcome === 'unresolved') && i.issues.length);
+    if (!items?.length) return [];
+    const got = await this.pool.run('faults', { recipe: r.recipe, items }, { cache: p.cache });
+    return isRefused(got) ? [] : got.faults;
+  }
   async section(p: Project, r: Revision, cut: CutAt, at?: { clip: string; time: number }): Promise<ReturnType<Tasks['section']>> { return this.pool.run('section', { recipe: r.recipe, ...cut, moment: await this.moment(p, r, at) }, { cache: p.cache }); }
   // ---------------------------------------------------------------- sliders
 

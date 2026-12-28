@@ -20,7 +20,7 @@ const START = {
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   byError: "Or say how far the mesh may lie off the exact shape: { op: 'set', path: 'detail.error', value: 0.05 } in mm. Triangles are then small at tight curves, on raised patterns and round named places, and large where it is flat. detail.triangles limits their number; where they run out a note says too-coarse with the place and the error left. This takes longer than a vertex count.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'pictures', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -180,6 +180,15 @@ const SCRIPTS = {
   example: "for (let i = 0; i < 6; i++) add(`arm${i}`, { type: 'tube', on: { part: 'post', at: 0.2 + 0.1 * i, around: 137.5 * i }, angle: 70, length: 50 - 4 * i, radius: 2 });",
 };
 
+const PICTURES = {
+  what: 'render shows a revision, or moments of a clip, from any side. Three settings draw numbers and findings over it. The person has the same in the viewer: Show, At rest and the list Findings.',
+  map: "map: 'gap' colours every place by the distance to the nearest surface it isn't grown together with, 'contact' does so up to 0.1 mm only, 'thickness' by the way straight through to the other side, 'strain' by how much longer or shorter it is than at rest. Lines of equal value carry their numbers, and the answer gives the least and the greatest with place and address. `isolate` keeps to some parts, each still measured to everything; `range` sets the ends of the scale, which two pictures that are to be compared need.",
+  strain: 'Sheets, tubes, solids and patches have a shape at rest, with or without `material`. A sheet lies flat there. The limits of `material` stand in the scale as red marks.',
+  fault: 'fault: 2 shows the second finding of validate: its triangles in red, seen from in front of them, with part, chart, u and v, amount and limit. A finding without triangles is shown at its place, and one about a movement on the still shape.',
+  rest: "rest: 'over' draws the outline of the shape at rest over the finished one, 'beside' puts a picture of it next to each.",
+  example: { tool: 'render', arguments: { asset: '...', map: 'gap', isolate: ['low'], range: [0, 2], views: [{ name: 'top' }, { name: 'bottom' }] } },
+};
+
 const SLIDERS = {
   what: 'A slider lets the person try variations in the viewer. It never changes your design; they can reset it or save a variation under a name, which you can open.',
   slider: "{ id, label, unit, group, min, max, start, step, drives: [...] }. `start` is the position at which the design is unchanged.",
@@ -286,6 +295,7 @@ export function describe(topic = 'start'): unknown {
     case 'sliders': return SLIDERS;
     case 'clips': return CLIPS;
     case 'comparing': return COMPARING;
+    case 'pictures': return PICTURES;
     case 'checks': return CHECKS;
     case 'examples': return { what: 'Objects of different kinds, each as one call of apply_edit. describe with a name gives its operations.', examples: Object.fromEntries(Object.entries(EXAMPLES).map(([k, { note }]) => [k, note])) };
     default: return { error: `There is no topic '${topic}'.`, topics: START.topics };

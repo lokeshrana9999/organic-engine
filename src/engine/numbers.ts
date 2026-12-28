@@ -74,7 +74,7 @@ function piecesOf(built: Built, part: string): string[] {
   return own;
 }
 /** Whether two mesh parts are one surface where they meet: grown together, or a hole and what it goes through. */
-const oneSurface = ({ subject, recipe }: Built, a: string, b: string): boolean => subject.joins.some((j) => (j.a === a && j.b === b) || (j.a === b && j.b === a)) || recipe.parts.some((p) => p.type === 'hole' && ((p.name === a && p.on!.part === b) || (p.name === b && p.on!.part === a)));
+export const oneSurface = ({ subject, recipe }: Built, a: string, b: string): boolean => subject.joins.some((j) => (j.a === a && j.b === b) || (j.a === b && j.b === a)) || recipe.parts.some((p) => p.type === 'hole' && ((p.name === a && p.on!.part === b) || (p.name === b && p.on!.part === a)));
 
 export interface Gap { mm: number; from: Vec3; to: Vec3; joined: boolean }
 export function distanceBetween(built: Built, a: string, b: string): Gap {

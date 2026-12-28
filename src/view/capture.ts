@@ -5,6 +5,7 @@ import { chromium, type Browser, type Page } from 'playwright-core';
 export interface Shot {
   revision: string; compare?: string; views: { name?: string; from?: number[]; to?: number[]; focus?: string }[]; isolate?: string[]; lines?: boolean;
   section?: { point: readonly number[]; normal: readonly number[]; cuts?: unknown[]; outlines?: { name: string; cuts: unknown[] }[]; lengths?: { from: readonly number[]; to: readonly number[]; mm: number }[] }; cutsAt?: unknown[][]; others?: unknown[]; width: number; height: number; clip?: string; times?: number[];
+  map?: string; range?: readonly number[]; rest?: 'beside' | 'over'; fault?: unknown;
 }
 const IDLE_MS = 60_000;
 
