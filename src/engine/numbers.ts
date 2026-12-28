@@ -3,8 +3,8 @@ import { INNER, PatchesCarrier } from '../carriers/index.ts';
 import { BufferAttribute, BufferGeometry, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { distancesIn } from '../check/distance.ts';
-import { placesApart } from '../check/index.ts';
-import type { Carrier, Issue, Mesh, RuleSide, Vec3 } from '../contract/types.ts';
+import { measureMaterial, placesApart } from '../check/index.ts';
+import type { Carrier, Issue, MaterialMeasure, Mesh, RuleSide, Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, len, mad, mul, sub, unit } from '../math/vec.ts';
 import type { Built } from '../recipe/index.ts';
 import { faced } from '../recipe/faces.ts';
@@ -118,6 +118,17 @@ export function thicknessOf(built: Built, part: string): { leastMm: number; at: 
   if (!found.length) throw new AskError(built.recipe.parts.some((p) => p.type === 'hole' && (p.name === part || p.copyOf === part)) ? `'${part}' is a hole. Ask for the thickness of what it goes through.` : `'${part}' has no other side to measure to: joined parts are open where they meet.`);
   found.sort((x, y) => x.mm - y.mm);
   return { leastMm: round(found[0].mm), at: near(found[0].at), middleMm: round(found[found.length >> 1].mm), mostMm: round(found.at(-1)!.mm) };
+}
+
+/** How a part differs from its shape at rest, all of it, in a named place or in a box. */
+export function materialIn(built: Built, part: string, { place, box }: { place?: string; box?: { from: Vec3; to: Vec3 } }): Omit<MaterialMeasure, 'part'> {
+  const { subject } = built, places = place === undefined ? undefined : (subject.places ?? []).filter((p) => p.part === part && (p.id === place || p.id.endsWith(`:${place}`))).map((p) => p.id);
+  if (!subject.rest?.some((r) => r.part === part)) throw new AskError(`'${part}' has no \`material\`, so its shape at rest isn't worked out. Set parts.${part}.material, such as { stretch: 0.02 }.`);
+  if (places && !places.length) throw new AskError(`'${part}' has no place '${place}'.`);
+  const { part: _, ...got } = measureMaterial(subject, part, { ...(places ? { places } : {}), ...(box ? { box } : {}) })!.measure;
+  if (!got.known) throw new AskError(`nothing of '${part}' that has a shape at rest lies there.`);
+  const two = (x: { rest: number; now: number } | undefined): { rest: number; now: number } | undefined => x && { ...x, rest: round(x.rest), now: round(x.now) };
+  return { ...got, area: two(got.area)!, ...(got.length ? { length: two(got.length)! } : {}), ...(got.volume ? { volume: { ...got.volume, ...two(got.volume)! } } : {}) };
 }
 
 /** Rows along the length that `walls` answers with. */

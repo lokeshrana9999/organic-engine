@@ -107,8 +107,8 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   /** What shares edges says where it lies at that moment, so that a coarse mesh leaves nothing open there. */
   const beside = (t: number) => (part: string, chart: string, u: number, v: number): Vec3 | undefined => (patched.get(t)?.get(part) ?? still.carriers.get(part))?.evaluate(chart, u, v).point;
   const subject = (mesh: Mesh, t: number): CheckSubject => {
-    const { contacts, joins, places, touches, edges, rules, seals, along, coarse } = built.subject;
-    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}), ...(seals ? { seals } : {}), ...(coarse ? { coarse } : {}), ...(passages.get(t) ?? {}), ...(walls.get(t) ?? {}) };
+    const { contacts, joins, places, touches, edges, rules, seals, rest, along, coarse } = built.subject;
+    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}), ...(seals ? { seals } : {}), ...(rest ? { rest } : {}), ...(coarse ? { coarse } : {}), ...(passages.get(t) ?? {}), ...(walls.get(t) ?? {}) };
   };
 
   // ---- the checker: every frame by itself, then the way from each to the next

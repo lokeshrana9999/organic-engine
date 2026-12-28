@@ -131,11 +131,12 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
 
   const moment = { clip: z.string().optional().describe('At a moment of this clip instead of at rest.'), time: z.number().min(0).max(60).default(0).describe('With `clip`: the moment, in seconds.') };
   server.registerTool('measure', {
-    description: 'Numbers from the built mesh. distance: shortest gap between two parts, or two of the `places` of the recipe. thickness: least, middle and greatest wall of a part. walls: the same for a sheet or a hollow part between places across from each other, in rows along the length, with the place of the least. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined pieces closer than `within` mm, the closest first; each sheet of packed-rings and each copy of a row is a piece. A place is `at`, which counts the round ends in as on.at does, or `station`, which counts as stations and effects do. The answer gives both. With `clip` and `time` everything is measured at that moment of a movement.',
+    description: 'Numbers from the built mesh. distance: shortest gap between two parts, or two of the `places` of the recipe. thickness: least, middle and greatest wall of a part. walls: the same for a sheet or a hollow part between places across from each other, in rows along the length, with the place of the least. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. material: how a part with `material` differs from its shape at rest, all of it, in one of the `places` or in a box: longest and shortest stretch and wall as shares of 1, and length, area and volume at rest and now. near: every pair of unjoined pieces closer than `within` mm, the closest first; each sheet of packed-rings and each copy of a row is a piece. A place is `at`, which counts the round ends in as on.at does, or `station`, which counts as stations and effects do. The answer gives both. With `clip` and `time` everything is measured at that moment of a movement.',
     inputSchema: z.object({
       asset, revision, questions: z.array(z.union([
         z.object({ ask: z.literal('distance'), a: z.string(), b: z.string() }), z.object({ ask: z.literal('thickness'), part: z.string() }), z.object({ ask: z.literal('walls'), part: z.string() }),
         z.object({ ask: z.literal('place'), part: z.string(), at: z.number().min(0).max(1).optional(), station: z.number().min(0).max(1).optional(), around: z.number().optional() }), z.object({ ask: z.literal('near'), within: z.number().min(0).max(1000) }),
+        z.object({ ask: z.literal('material'), part: z.string(), place: z.string().optional(), box: z.object({ from: vector, to: vector }).optional() }),
       ])).min(1).max(20),
       ...moment,
     }), annotations: { readOnlyHint: true },
@@ -270,7 +271,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     const p = Project.open(at), r = p.resolve(ref);
     if (!Object.keys(r.recipe.parts).length) throw new StoreError('nothing-to-check', 'This revision has no parts yet.');
     const validity = await studio.check(p, r, seconds * 1000), { report } = p.report(r.id)!;
-    return say({ revision: r.id, validity, checks: Object.fromEntries(report.items.map((i) => [i.name, { outcome: i.outcome, ...i.measured }])), failing: failing(report), resting: report.contacts.filter((c) => c.state !== 'apart').slice(0, 20), ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), subjectHash: report.subjectHash });
+    return say({ revision: r.id, validity, checks: Object.fromEntries(report.items.map((i) => [i.name, { outcome: i.outcome, ...i.measured }])), failing: failing(report), resting: report.contacts.filter((c) => c.state !== 'apart').slice(0, 20), ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), ...(report.material ? { material: report.material } : {}), subjectHash: report.subjectHash });
   }));
 
   server.registerTool('history', {

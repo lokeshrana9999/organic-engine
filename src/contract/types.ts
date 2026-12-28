@@ -358,6 +358,25 @@ export interface WallDeclaration {
   radius: Float64Array;
 }
 
+/** The shape a part had before anything pulled at it, and what of it may change. Shares of 1, all optional. */
+export interface MaterialDeclaration {
+  part: string;
+  /** How much longer or thicker, and how much shorter or thinner, any place may have become. */
+  stretch?: number;
+  squeeze?: number;
+  /** How far the whole area and the whole volume may have drifted. */
+  area?: number;
+  volume?: number;
+  /** Vertices with their places at rest, mm, and the chart across the wall from each: its own where there is no wall. */
+  at: Uint32Array;
+  places: Float64Array;
+  /** Normals of the surface there. */
+  normals: Float64Array;
+  across: Uint16Array;
+  /** The middle line: stations along the part, each the middle of a few addresses. Empty where a part has none. */
+  line: readonly (readonly { chart: number; u: number; v: number }[])[];
+}
+
 export interface CheckSubject {
   mesh: Mesh;
   contacts: readonly ContactDeclaration[];
@@ -367,6 +386,8 @@ export interface CheckSubject {
   touches?: readonly TouchDeclaration[];
   /** What two places may, must and must not do. */
   rules?: readonly RuleDeclaration[];
+  /** Shapes at rest, for parts whose material may only give so much. */
+  rest?: readonly MaterialDeclaration[];
   /** Contacts that have to close a space off. */
   seals?: readonly SealDeclaration[];
   /** How far along its part an address lies: as a share of the length that shows, and in mm. For the widths and stretches of rules. */
@@ -453,6 +474,28 @@ export interface SealFinding {
   roomMm?: number;
 }
 
+/** A share of what a place was at rest, and where. */
+export interface Extreme { share: number; at: Vec3 }
+export interface Total { rest: number; now: number }
+/** What a part became, compared with its shape at rest. */
+export interface MaterialMeasure {
+  part: string;
+  /** Largest and least of the two stretches of any place, as shares of what it was at rest: 1 is unchanged. */
+  longest?: Extreme;
+  shortest?: Extreme;
+  /** The same for the thickness of its wall. */
+  thickest?: Extreme;
+  thinnest?: Extreme;
+  /** Of the middle line, mm. */
+  length?: Total;
+  /** Of the middle of the wall, or of the surface where there is none, mm2. */
+  area: Total;
+  /** mm3. Of the closed mesh; `sections` where it is added up from the wall instead, which leaves out rims and joins. */
+  volume?: Total & { from: 'mesh' | 'sections' };
+  /** Share of its triangles that have a place at rest. The others belong to joins and holes. */
+  known: number;
+}
+
 export interface CheckReport {
   /** True only when every item is 'pass' or 'skipped'. */
   valid: boolean;
@@ -462,6 +505,8 @@ export interface CheckReport {
   rules?: RuleFinding[];
   /** What became of each seal. Missing when the subject has none. */
   seals?: SealFinding[];
+  /** What became of the material of each part that has limits for it. */
+  material?: MaterialMeasure[];
   /** Hash of the mesh bytes and declarations this verdict belongs to. */
   subjectHash: string;
   ms: number;

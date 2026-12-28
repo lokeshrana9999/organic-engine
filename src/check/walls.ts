@@ -34,11 +34,11 @@ export function wallsItem(m: Prepared, subject: CheckSubject): CheckItem {
   if (issues.length) return { name: 'walls', outcome: 'fail', measured, issues };
   let pairs = 0, lost = 0, least = Infinity, atEnds = Infinity, open = false;
   for (const w of subject.walls ?? []) {
-    const part = m.partIndex.get(w.part)!, find = finder(m, part), { positions, uv } = m.mesh, place = (v: number): Vec3 => [positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]];
+    const part = m.partIndex.get(w.part)!, find = acrossFrom(m, part), { positions, uv } = m.mesh, place = (v: number): Vec3 => [positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]];
     let own = 0, thin: { share: number; mm: number; asked: number; at: Vec3; v: number } | undefined, crushed: typeof thin;
     const seen = (share: number, v: number): void => { least = Math.min(least, share); if (uv[2 * v + 1] < ENDS || uv[2 * v + 1] > 1 - ENDS) atEnds = Math.min(atEnds, share); };
     w.at.forEach((v, i) => {
-      const p = place(v), other = find(p, w.across[i], w.uv[2 * i], w.uv[2 * i + 1]);
+      const p = place(v), other = find(p, w.across[i], w.uv[2 * i], w.uv[2 * i + 1])?.nearest;
       if (!other) { lost++; return; }
       const mm = distance(p, other), share = mm / w.mm[i];
       own++;
@@ -62,8 +62,8 @@ export function wallsItem(m: Prepared, subject: CheckSubject): CheckItem {
   return { name: 'walls', outcome: issues.some((i) => i.code !== 'no-pairs') ? 'fail' : open ? 'unresolved' : 'pass', measured: { ...measured, pairs, ...(lost ? { withoutPair: lost } : {}), ...(least < Infinity ? { leastShare: least } : {}), ...(atEnds < Infinity ? { leastShareAtEnds: atEnds } : {}) }, issues };
 }
 
-/** The place of a face nearest to `p`, looked for from an address on, or undefined where the face leaves that address out. */
-function finder({ mesh, nt, part: partOf, neighbour }: Prepared, part: number): (p: Vec3, chart: number, u: number, v: number) => Vec3 | undefined {
+/** The place of a face that holds an address, and the one nearest to `p`, looked for from there on. Undefined where the face leaves that address out. */
+export function acrossFrom({ mesh, nt, part: partOf, neighbour }: Prepared, part: number): (p: Vec3, chart: number, u: number, v: number) => { nearest: Vec3; /** The triangle each of the two lies in, and where the address lies in its own. */ on: number; from: number; at: Vec3 } | undefined {
   const { indices, uv, vertexChart, positions } = mesh, faces = new Map<number, Map<number, number[]>>(), cell = (x: number): number => Math.min(CELLS - 1, Math.max(0, Math.floor(x * CELLS)));
   for (let t = 0; t < nt; t++) {
     const [a, b, c] = [indices[3 * t], indices[3 * t + 1], indices[3 * t + 2]], chart = vertexChart[a];
@@ -76,18 +76,19 @@ function finder({ mesh, nt, part: partOf, neighbour }: Prepared, part: number): 
   const corner = (i: number): Vec3 => [positions[3 * indices[i]], positions[3 * indices[i] + 1], positions[3 * indices[i] + 2]];
   return (p, chart, u, v) => {
     // Of several that hold it to rounding, the one that holds it best.
-    let best = -BESIDE, at = -1;
+    let best = -BESIDE, at = -1, w: Vec3 = [0, 0, 0];
     for (const t of faces.get(chart)?.get(cell(u) * CELLS + cell(v)) ?? []) {
       const [a, b, c] = [indices[3 * t], indices[3 * t + 1], indices[3 * t + 2]], bu = uv[2 * b] - uv[2 * a], bv = uv[2 * b + 1] - uv[2 * a + 1], cu = uv[2 * c] - uv[2 * a], cv = uv[2 * c + 1] - uv[2 * a + 1], du = u - uv[2 * a], dv = v - uv[2 * a + 1];
       const all = bu * cv - cu * bv, x = (du * cv - cu * dv) / all, y = (bu * dv - du * bv) / all, inside = Math.min(x, y, 1 - x - y);
       if (!(inside >= best)) continue;
       best = inside;
       at = t;
+      w = [1 - x - y, x, y];
     }
     if (at < 0) return undefined;
     // Triangle by triangle to nearer ones, as long as there are any.
     const on = (t: number): Vec3 => closestOnTriangle(p, corner(3 * t), corner(3 * t + 1), corner(3 * t + 2)) as Vec3, seen = new Set([at]);
-    let found = on(at), mm = distance(p, found);
+    let found = on(at), where = at, mm = distance(p, found);
     for (const queue = [at]; queue.length;) {
       const t = queue.pop()!;
       for (let k = 0; k < 3; k++) {
@@ -97,10 +98,10 @@ function finder({ mesh, nt, part: partOf, neighbour }: Prepared, part: number): 
         const q = on(next), far = distance(p, q);
         // As near as this one is enough to go on: the place may lie on a corner that several share.
         if (far > mm + 1e-9) continue;
-        if (far < mm) { mm = far; found = q; }
+        if (far < mm) { mm = far; found = q; where = next; }
         queue.push(next);
       }
     }
-    return found;
+    return { nearest: found, on: where, from: at, at: w };
   };
 }

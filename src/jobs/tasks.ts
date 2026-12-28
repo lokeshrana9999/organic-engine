@@ -4,7 +4,7 @@ import { check } from '../check/index.ts';
 import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { readFileSync } from 'node:fs';
 import { movement } from '../engine/moved.ts';
-import { AskError, distanceBetween, nearPairs, placeOn, sectionOf, summarise, thicknessOf, wallsOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
+import { AskError, distanceBetween, materialIn, nearPairs, placeOn, sectionOf, summarise, thicknessOf, wallsOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
 import { atTime } from '../motion/clip.ts';
 import { makeFilm } from '../motion/film.ts';
 import { buildRecipe, closeTouch, hiddenShares, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type Found, type From, type Recipe } from '../recipe/index.ts';
@@ -17,7 +17,8 @@ export type Question =
   | { ask: 'thickness'; part: string }
   | { ask: 'walls'; part: string }
   | { ask: 'place'; part: string; at?: number; station?: number; around?: number }
-  | { ask: 'near'; within: number };
+  | { ask: 'near'; within: number }
+  | { ask: 'material'; part: string; place?: string; box?: { from: Vec3; to: Vec3 } };
 export type Refused = { issues: Issue[] };
 /** A moment of a clip that has been worked out and lies in a file. */
 export interface Moment { clip: ClipSpec; time: number; file: string }
@@ -94,6 +95,7 @@ export const TASKS = {
         if (q.ask === 'thickness') return thicknessOf(b, q.part);
         if (q.ask === 'walls') return wallsOf(b, q.part);
         if (q.ask === 'place') return placeOn(b, q.part, q);
+        if (q.ask === 'material') return materialIn(b, q.part, q);
         return nearPairs(b, q.within);
       } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }
     }) };

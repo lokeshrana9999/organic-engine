@@ -196,6 +196,15 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ['validate gives under `seals` that it is closed. Raise `parts.lid.base.position.2` to 22.004 and it leaks: the answer has the place, the room there and a line from the inside to the outside, which `render` draws in orange.'],
   },
+  gathered: {
+    tool: 'apply_edit', note: 'Material: a sheet 100 mm long gathered into five waves by bends, held to 2% of stretch and squeeze everywhere.',
+    ops: [
+      { op: 'add', part: 'cloth', spec: { type: 'sheet', base: { position: [0, 0, 0], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.03, 60], [0.97, 60]], thickness: 1, colour: '#7a5c8e', material: { stretch: 0.02, squeeze: 0.02, keepArea: 0.03, keepVolume: 0.03 },
+        effects: { w0: { do: 'bend', amount: 70, where: { along: [0, 0.05] } }, w1: { do: 'bend', amount: -140, where: { along: [0.05, 0.15] } }, w2: { do: 'bend', amount: 140, where: { along: [0.15, 0.25] } }, w3: { do: 'bend', amount: -140, where: { along: [0.25, 0.35] } }, w4: { do: 'bend', amount: 140, where: { along: [0.35, 0.45] } }, w5: { do: 'bend', amount: -140, where: { along: [0.45, 0.55] } }, w6: { do: 'bend', amount: 140, where: { along: [0.55, 0.65] } }, w7: { do: 'bend', amount: -140, where: { along: [0.65, 0.75] } }, w8: { do: 'bend', amount: 140, where: { along: [0.75, 0.85] } }, w9: { do: 'bend', amount: -140, where: { along: [0.85, 0.95] } }, w10: { do: 'bend', amount: 70, where: { along: [0.95, 1] } } } } },
+      { op: 'set', path: 'detail.vertices', value: 12000 },
+    ],
+    more: ["measure { ask: 'material', part: 'cloth', box: { from: [0, -40, -20], to: [30, 40, 20] } } says how much length and area at rest lies in the first 30 mm.", "The same waves made by one displace, { do: 'displace', amount: 6, field: { make: 'waves', count: 5 } }, pull the sheet to twice its length in places, and validate says where."],
+  },
   scroll: {
     tool: 'apply_edit', note: 'A strip rolled into three turns with thin, narrow ends, and a flat plate with one fold, meshed by the error that is allowed: small triangles in the curves and large ones where it is flat.',
     ops: [

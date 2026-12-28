@@ -141,5 +141,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P104 | Mesh by error | Named places and tight outlines ask for more triangles than a count would; a strip of three turns took about 40 s at 0.075 mm on 4 cores | Measure the error itself instead of going by curvature |
 | P105 | Seals | A gap below about 0.000002 mm counts as closed, and `roomMm` is measured straight off the surface along the way, so it can be more than the narrowest passage | Search the widest way through |
 | P106 | Seals | A rounded rim touches along a line too narrow for a rule with the usual 15 degrees, so its rule needs `facing: 30` or a fine mesh | Flat rims |
+| P107 | Material | Rims and the blends of joins are not compared with rest; a full part with something grown on it has no volume to compare | Give blends a rest place |
+| P108 | Material | The volume is that of the mesh, which cuts the corners of tight curves: 1.6% too low for five tight waves at 12,000 vertices | Add what the curves hold |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

@@ -3,7 +3,7 @@
 // the only code that may call a revision valid. It imports the contract, the inspection half of the
 // vendored gasket code and node built-ins; test/check/imports.test.ts walks the imports to prove it.
 import { createHash } from 'node:crypto';
-import type { CheckItem, CheckReport, CheckSubject, ContactFinding, Issue, RuleFinding, SealFinding, Vec3, WallDeclaration } from '../contract/types.ts';
+import type { CheckItem, CheckReport, CheckSubject, ContactFinding, Issue, MaterialDeclaration, MaterialMeasure, RuleFinding, SealFinding, Vec3, WallDeclaration } from '../contract/types.ts';
 import { addressItem } from './address.ts';
 import { findBodies } from './bodies.ts';
 import { judgeContacts } from './contact.ts';
@@ -13,6 +13,7 @@ import { joinItem } from './join.ts';
 import { patchesItem } from './patches.ts';
 import { judgeTouches } from './places.ts';
 import { passageItem } from './passage.ts';
+import { materialItem } from './material.ts';
 import { sealsItem } from './seal.ts';
 import { coarseItem } from './coarse.ts';
 import { wallsItem } from './walls.ts';
@@ -22,6 +23,7 @@ import { topologyItem } from './topology.ts';
 
 export { distanceBetween, distancesIn, type Apart } from './distance.ts';
 export { measureTouch } from './places.ts';
+export { measureMaterial, type MaterialMap } from './material.ts';
 export { coverOf, placesApart } from './rules.ts';
 
 /** How two parts that may rest on each other lie, as the check of a still sees it. */
@@ -38,7 +40,7 @@ const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'addr
 export function check(subject: CheckSubject): CheckReport {
   const start = performance.now();
   const items: CheckItem[] = [];
-  let contacts: ContactFinding[] = [], inside: ContactFinding[] = [], rules: RuleFinding[] | undefined, seals: SealFinding[] | undefined;
+  let contacts: ContactFinding[] = [], inside: ContactFinding[] = [], rules: RuleFinding[] | undefined, seals: SealFinding[] | undefined, material: MaterialMeasure[] | undefined;
   const names = partNames(subject);
 
   /** Runs one item. An exception inside it must never read as a pass. */
@@ -68,7 +70,7 @@ export function check(subject: CheckSubject): CheckReport {
 
   if (!m) {
     if (structural.length) items.push({ name: 'topology', outcome: 'fail', measured: {}, issues: structural });
-    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.passages === undefined ? [] : ['passage']), ...(subject?.walls === undefined ? [] : ['walls']), ...(subject?.coarse === undefined ? [] : ['fineness']), ...(subject?.rules === undefined ? [] : ['rules']), ...(subject?.seals === undefined ? [] : ['seals'])]) {
+    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.passages === undefined ? [] : ['passage']), ...(subject?.walls === undefined ? [] : ['walls']), ...(subject?.coarse === undefined ? [] : ['fineness']), ...(subject?.rules === undefined ? [] : ['rules']), ...(subject?.seals === undefined ? [] : ['seals']), ...(subject?.rest === undefined ? [] : ['material'])]) {
       if (name === 'topology' && structural.length) continue;
       items.push(undecided(name, names, broken ? 'internal-error' : 'not-checked', broken || 'the mesh cannot be read, see topology'));
     }
@@ -97,6 +99,7 @@ export function check(subject: CheckSubject): CheckReport {
     if (subject.walls !== undefined) run('walls', () => wallsItem(mesh, subject));
     if (subject.coarse !== undefined) run('fineness', () => coarseItem(mesh, subject));
     if (subject.rules !== undefined) run('rules', () => { const got = rulesItem(mesh, subject, hits(), [...contacts, ...inside]); rules = got.findings; return got.item; });
+    if (subject.rest !== undefined) run('material', () => { const got = materialItem(mesh, subject); material = got.findings; return got.item; });
     if (subject.seals !== undefined) run('seals', () => { const got = sealsItem(mesh, subject); seals = got.findings; return got.item; });
   }
 
@@ -112,6 +115,7 @@ export function check(subject: CheckSubject): CheckReport {
     contacts: [...contacts, ...inside],
     ...(rules ? { rules } : {}),
     ...(seals ? { seals } : {}),
+    ...(material ? { material } : {}),
     subjectHash,
     ms: performance.now() - start,
   };
@@ -206,6 +210,10 @@ export function hashSubject(subject: CheckSubject): string {
   }
   if (subject.coarse !== undefined) field('coarse', text(Array.isArray(subject.coarse) ? subject.coarse.map((c) => [c?.part, c?.mm, c?.at, Array.from(c?.triangles ?? [])]) : subject.coarse));
   if (subject.rules !== undefined) field('rules', text([subject.rules, typeof subject.along]));
+  if (subject.rest !== undefined) {
+    field('rest', text(Array.isArray(subject.rest) ? subject.rest.map((r) => [r?.part, r?.stretch, r?.squeeze, r?.area, r?.volume, r?.line]) : subject.rest));
+    if (Array.isArray(subject.rest)) for (const r of subject.rest as readonly MaterialDeclaration[]) for (const name of ['at', 'places', 'normals', 'across'] as const) { const a: unknown = r?.[name]; field(name, ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : text(a)); }
+  }
   if (subject.seals !== undefined) field('seals', text(subject.seals));
   for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
     const array: unknown = mesh?.[name];
