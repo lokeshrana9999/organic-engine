@@ -4,14 +4,14 @@
 //
 // Between frames every vertex goes in a straight line, or along the curve of curve.ts. The viewer plays that very path, and the
 // checker certifies it.
-import { NO_CHART, type Carrier, type CheckItem, type CheckSubject, type During, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
+import { NO_CHART, type Carrier, type CheckItem, type CheckSubject, type During, type Issue, type MaterialDeclaration, type Mesh, type Vec3 } from '../contract/types.ts';
 import { PatchesCarrier } from '../carriers/index.ts';
 import { check, checkCurve, checkInterval, checkRules, coverOf, type Controls } from '../check/index.ts';
 import { checkBones, type Track } from '../check/bones.ts';
 import { dist, mad } from '../math/vec.ts';
 import { repose } from '../mesh/index.ts';
 import { bendTowards } from '../mesh/relief.ts';
-import { budgetOf, passagesIn, planRecipe, wallsIn, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
+import { budgetOf, passagesIn, planRecipe, restIn, wallsIn, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
 import { rowsOf } from '../sliders/index.ts';
 import { atTime } from './clip.ts';
 import { controlsOf } from './curve.ts';
@@ -91,6 +91,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     const plan = planAt(t);
     if (Array.isArray(plan)) return plan;
     if (built.subject.walls) walls.set(t, wallsIn(plan.recipe, plan.carriers, built.mesh));
+    if (sliding.size) slid.set(t, new Map(restIn(plan, built.mesh, (p) => sliding.has(p.name)).map((r) => [r.part, r])));
     if (built.subject.passages) passages.set(t, { passages: passagesIn(plan.recipe, plan.carriers, plan.home).passages?.map((p, i) => ({ ...built.subject.passages![i], ...p })) });
     let mesh = built.mesh;
     if (skeleton) {
@@ -128,6 +129,8 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     frames.set(t, mesh);
     return mesh;
   };
+  /** Bands with a length: they slide over what they lie on, so at every moment another piece of the material lies at a place. */
+  const sliding = new Set(built.recipe.parts.filter((p) => p.type === 'band' && p.f.material).map((p) => p.name)), slid = new Map<number, Map<string, MaterialDeclaration>>();
   const patched = new Map<number, Map<string, Carrier>>(), passages = new Map<number, Pick<CheckSubject, 'passages'>>(), walls = new Map<number, Pick<CheckSubject, 'walls'>>();
   /** What shares edges says where it lies at that moment, so that a coarse mesh leaves nothing open there. */
   const beside = (t: number) => (part: string, chart: string, u: number, v: number): Vec3 | undefined => (patched.get(t)?.get(part) ?? still.carriers.get(part))?.evaluate(chart, u, v).point;
@@ -135,7 +138,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   const due = <T extends { during?: During }>(list: readonly T[], when: number): T[] => list.map((r) => { const { during: d, ...rest } = r; return d && d.clip === clip.id && when >= d.from - STILL && when <= d.to + STILL ? (rest as T) : r; });
   const subject = (mesh: Mesh, t: number, when = t): CheckSubject => {
     const { contacts, joins, places, touches, edges, rules, seals, rest, along, coarse } = built.subject;
-    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules: due(rules, when), along } : {}), ...(seals ? { seals: due(seals, when) } : {}), ...(rest ? { rest } : {}), ...(coarse ? { coarse } : {}), ...(passages.get(t) ?? {}), ...(walls.get(t) ?? {}) };
+    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules: due(rules, when), along } : {}), ...(seals ? { seals: due(seals, when) } : {}), ...(rest ? { rest: rest.map((r) => slid.get(t)?.get(r.part) ?? r) } : {}), ...(coarse ? { coarse } : {}), ...(passages.get(t) ?? {}), ...(walls.get(t) ?? {}) };
   };
 
   // ---- the checker: every frame by itself, then the way from each to the next

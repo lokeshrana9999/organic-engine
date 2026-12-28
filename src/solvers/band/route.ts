@@ -7,7 +7,7 @@ import { Loop, turnTo } from './loop.ts';
 export type Side = 'left' | 'right';
 export interface Stop { loop: Loop; side: Side }
 /** `length`, and by the share of it: place, way on, and bend, 1/mm, positive to the left. */
-export interface Piece { length: number; on?: Stop; /** How far it turns, radians, positive to the left. */ turn: number; at(share: number): { p: Vec2; way: Vec2; bend: number } }
+export interface Piece { length: number; on?: Stop; /** A free stretch that may hang, so it gets rows for that even while it is straight. */ loose?: true; /** How far it turns, radians, positive to the left. */ turn: number; at(share: number): { p: Vec2; way: Vec2; bend: number } }
 
 /** An end is a stop without any size. */
 type Body = Stop | { point: Vec2 };
@@ -35,7 +35,21 @@ export const roomBeside = ({ loop, side }: Stop, { angle, from }: Straight): num
   return side === 'left' ? left : -left;
 };
 
-export type Route = { pieces: Piece[] } | { blocked: readonly Loop[] } | { missed: Loop; by: number };
+export type Route = { pieces: Piece[]; /** The free stretches, in order. */ lines: Straight[] } | { blocked: readonly Loop[] } | { missed: Loop; by: number };
+
+const straight = ({ angle, from: a, to: b }: Straight): Piece => ({ length: Math.hypot(b[0] - a[0], b[1] - a[1]), turn: 0, at: (s) => ({ p: [a[0] + s * (b[0] - a[0]), a[1] + s * (b[1] - a[1])], way: [Math.cos(angle), Math.sin(angle)], bend: 0 }) });
+
+/** A line without ends: round the first support, on to the next, and from the last back to the first. */
+export function ringOf(stops: readonly Stop[]): Route {
+  const n = stops.length, lines: Straight[] = [];
+  for (let i = 0; i < n; i++) { const got = tangent(stops[i], stops[(i + 1) % n]); if (!got) return { blocked: [stops[i].loop, stops[(i + 1) % n].loop] }; lines.push(got); }
+  if (n > 2) {
+    let missed: { missed: Loop; by: number } | undefined;
+    for (let i = 0; i < n; i++) { const past = tangent(stops[(i + n - 1) % n], stops[(i + 1) % n]), by = past && roomBeside(stops[i], past); if (by !== undefined && by >= 0 && !(missed && missed.by >= by)) missed = { missed: stops[i].loop, by }; }
+    if (missed) return missed;
+  }
+  return { pieces: stops.flatMap((s, i) => [round(s, lines[(i + n - 1) % n], lines[i]), straight(lines[i])]), lines };
+}
 
 export function routeOf(from: Vec2, stops: readonly Stop[], to: Vec2): Route {
   const bodies: Body[] = [{ point: from }, ...stops, { point: to }], loops = (list: readonly Body[]): Loop[] => list.flatMap((b) => ('loop' in b ? [b.loop] : []));
@@ -49,8 +63,7 @@ export function routeOf(from: Vec2, stops: readonly Stop[], to: Vec2): Route {
     if (by !== undefined && by >= 0 && !(missed && missed.by >= by)) missed = { missed: stop.loop, by };
   }
   if (missed) return missed;
-  const straight = ({ angle, from: a, to: b }: Straight): Piece => ({ length: Math.hypot(b[0] - a[0], b[1] - a[1]), turn: 0, at: (s) => ({ p: [a[0] + s * (b[0] - a[0]), a[1] + s * (b[1] - a[1])], way: [Math.cos(angle), Math.sin(angle)], bend: 0 }) });
-  return { pieces: lines.flatMap((line, i) => (i ? [round(stops[i - 1], lines[i - 1], line), straight(line)] : [straight(line)])) };
+  return { pieces: lines.flatMap((line, i) => (i ? [round(stops[i - 1], lines[i - 1], line), straight(line)] : [straight(line)])), lines };
 }
 
 function round(stop: Stop, before: Straight, after: Straight): Piece {

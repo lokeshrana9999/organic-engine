@@ -20,7 +20,7 @@ const START = {
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   byError: "Or say how far the mesh may lie off the exact shape: { op: 'set', path: 'detail.error', value: 0.05 } in mm. Triangles are then small at tight curves, on raised patterns and round named places, and large where it is flat. detail.triangles limits their number; where they run out a note says too-coarse with the place and the error left. This takes longer than a vertex count.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'pictures', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'band-length', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'pictures', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -151,6 +151,18 @@ const EXPORT = {
   lacks: LOSSES,
 };
 
+const BAND_LENGTH = {
+  what: 'A `band` with a `length` is a piece of material. Its way is the shortest line over its supports. What the way has more than the length is taken by stretching, what it has less hangs, and what neither can take is refused with numbers.',
+  report: 'The note band-length has under `numbers`: atRest, now, stretch as a share, and slack in mm. All are lengths of its middle. now = atRest x (1 + stretch), and its way = now - slack.',
+  short: 'band-too-short: the way is longer than length x (1 + material.stretch). `needed` is the way and `reach` the most it can come to. Without `material` it does not stretch at all.',
+  long: 'band-too-long: there is no `slack`, or what is left over does not fit where it should hang, because the bend gets too tight for its thickness or it meets something. `fits` is the greatest length that has room.',
+  slack: "slack: { span: 1, towards: [0, 0, -1] } lets one free stretch hang in one smooth wave to that side. It sets off from both supports the way the band runs. This is a shape with the right length and not one that weight gives.",
+  closed: "closed: true with two or more supports is a belt without ends. List the supports in the order it goes round, the outer ones on the same `side`. The free stretches count from the first support: 0 leads to the second.",
+  ends: "from: { part: 'arm', at: 1 } holds an end just off that part, and it goes where the part goes. Both ends have to lie in the one plane that the band runs in.",
+  material: "`material` as on a sheet: describe('material'). At rest it is the straight band of its `length`, so that stretch and squeeze are what was done to it.",
+  clips: "Move a support in a clip and hanging, taut and stretched follow each other. The band slides over its supports freely: nothing says how it is driven. Example: describe('drive').",
+};
+
 const SEALS = {
   what: 'A rule that says must is content with a gap of 0.02 mm. A seal asks for more: that no way through the air leads from one place to another, on the finished mesh.',
   example: "{ op: 'set', path: 'seals', value: { shut: { rule: 'on', from: [0, 0, 10], to: [0, 0, 40] } } }. The whole of it: describe('lid').",
@@ -260,6 +272,7 @@ const CHECKS = {
     'pocket-too-deep or pocket-too-shallow: a tenth of the thickness has to stay behind the floor, and both roundings have to fit in the depth. The answer says the depth that works.',
     'pressed-too-far, plate-too-small, press-not-flat or press-not-alone: a solid with `press` needs two flat, parallel sheets that reach past it on every side, and may lose 40% of its height. The answer says the distance or the size that works.',
     'support-not-reached, support-not-square or route-blocked: a band touches everything it lists, on the side asked for. Its supports run along `across` where it lies on them.',
+    "band-too-short or band-too-long: the way of a band with a `length` asks for more stretch than it has, or has more left over than can hang. The answer has the numbers: describe('band-length').",
     'crosses-again: a part runs into its parent a second time further on. The answer says where; make it shorter or turn it.',
     'relief-through: less than a tenth of a sheet or of a hollow wall is left behind a groove. Lower its amount or make the wall thicker.',
     'many-vertices, curl-held-back or pressed-from-one-side under notes: what costs the most vertices, how much of a curl found room, and which plate of a press misses the solid and by how much.',
@@ -299,6 +312,7 @@ export function describe(topic = 'start'): unknown {
     case 'touches': return TOUCHES;
     case 'rules': return RULES;
     case 'material': return MATERIAL;
+    case 'band-length': return BAND_LENGTH;
     case 'export': return EXPORT;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;

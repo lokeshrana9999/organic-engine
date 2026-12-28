@@ -1,7 +1,8 @@
 // Turns a recipe into one mesh, its declarations, and the lookup the checker needs. Whatever it says
 // about its own work, only the checker can call the result valid.
-import type { Carrier, CheckItem, CheckSubject, CoarsePlace, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, PassageDeclaration, Vec3 } from '../contract/types.ts';
+import type { Carrier, CheckItem, CheckSubject, CoarsePlace, DetailLayer, FineZone, Issue, JoinDeclaration, MaterialDeclaration, Mesh, PassageDeclaration, Vec3 } from '../contract/types.ts';
 import { IssueError, PatchesCarrier, notClosed, openAt } from '../carriers/index.ts';
+import type { BandCarrier } from '../solvers/band/index.ts';
 import { HollowCarrier, INNER } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
@@ -82,7 +83,7 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
       if (!failed.has(name)) issues.push({ code: 'unknown-part', message: `'${p.name}' names '${names[i]}', and '${name}' has no such piece.`, parts: [p.name, name], hint: `Its pieces: ${[...carriers.keys()].filter((q) => q === name || q.startsWith(`${name}/`)).slice(0, 12).join(', ')}.` });
       return;
     }
-    const { shape, issues: found } = shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part), by.map((shape, i) => ({ shape: shape!, raised: raisedMost(ofPiece.get(names[i])) })));
+    const { shape, issues: found } = shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part), by.map((shape, i) => ({ shape: shape!, raised: raisedMost(ofPiece.get(names[i])), hidden: hiddenOf(home, names[i]) })));
     if (!shape) { issues.push(...found.map((i) => (i.parts.includes(p.name) ? i : { ...i, parts: [p.name, ...i.parts] }))); return; }
     const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, [...raise, ...displacesOf(p.f.effects)]);
     if (unfit.length) { issues.push(...unfit); return; }
@@ -195,14 +196,24 @@ export function passagesIn(recipe: FilledRecipe, carriers: ReadonlyMap<string, C
   return passages.length ? { passages } : {};
 }
 function withWalls(built: Built): Built { const got = wallsIn(built.recipe, built.carriers, built.mesh); return got.walls ? { ...built, subject: { ...built.subject, ...got } } : built; }
+/** What rounding may add to the stretch and the squeeze of a band, as a share. */
+const ROUNDING = 1e-6;
 /** Where every place of a part with `material` lies at rest. */
-function withRest({ recipe, carriers, home }: Plan, built: Built): Built {
-  const of = new Map(recipe.parts.map((p) => [p.name, p])), rest = recipe.parts.filter((p) => p.f.material).map((p) => {
+function withRest(plan: Plan, built: Built): Built { const rest = restIn(plan, built.mesh); return rest.length ? { ...built, subject: { ...built.subject, rest } } : built; }
+/** The same for some of the parts. */
+export function restIn({ recipe, carriers, home }: Plan, mesh: Built['mesh'], only: (p: Filled) => boolean = () => true): MaterialDeclaration[] {
+  const of = new Map(recipe.parts.map((p) => [p.name, p]));
+  return recipe.parts.filter((p) => p.f.material && only(p)).map((p) => {
+    // Laid out straight, each place where it now is on it: what slides over a support is another piece of the material.
+    if (p.type === 'band') {
+      const got = materialOf(p, (carriers.get(p.name) as BandCarrier).straight(p.f.length), mesh);
+      // It is made to reach its limit exactly, 0 as well, so rounding needs room.
+      return { ...got, ...(got.stretch === undefined ? {} : { stretch: got.stretch + ROUNDING }), ...(got.squeeze === undefined ? {} : { squeeze: got.squeeze + ROUNDING }) };
+    }
     const { shape, issues } = shapeOf(atRest(p), p.on && carriers.get(p.on.part), recipe, p.on && of.get(p.on.part), hiddenOf(home, p.on?.part));
     if (!shape) throw new Refused(issues.map((i) => ({ ...i, message: `At rest: ${i.message}` })));
-    return materialOf(p, shape.main, built.mesh);
+    return materialOf(p, shape.main, mesh);
   });
-  return rest.length ? { ...built, subject: { ...built.subject, rest } } : built;
 }
 function withPassages({ recipe, home }: Plan, built: Built): Built { const got = passagesIn(recipe, built.carriers, home); return got.passages ? { ...built, subject: { ...built.subject, ...got } } : built; }
 

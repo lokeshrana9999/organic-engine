@@ -128,6 +128,16 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip moves a roller and the belt follows: drive 'parts.second.base.position.2'."],
   },
+  drive: {
+    tool: 'apply_edit', note: 'Contact: a closed belt 188 mm long round two rollers. Its way is a little shorter, so the lower stretch hangs. It may stretch by 3%.',
+    ops: [
+      { op: 'add', part: 'first', spec: { type: 'tube', base: { position: [0, -12, 0], direction: [0, 1, 0] }, length: 24, radius: 10 } },
+      { op: 'add', part: 'second', spec: { type: 'tube', base: { position: [60, -12, 0], direction: [0, 1, 0] }, length: 24, radius: 10 } },
+      { op: 'add', part: 'belt', spec: { type: 'band', closed: true, across: [0, 1, 0], width: 12, thickness: 1.5, over: [{ part: 'first' }, { part: 'second' }], length: 188, slack: { span: 1, towards: [0, 0, -1] }, material: { stretch: 0.03, squeeze: 0.01 }, colour: '#a0522d' } },
+      { op: 'set', path: 'detail.vertices', value: 12000 },
+    ],
+    more: ["Drive 'parts.second.base.position.0' in a clip from 60 to 57 and on to 62: the belt hangs lower, then goes taut and stretches. At 64 it is refused with band-too-short."],
+  },
   tongue: {
     tool: 'apply_edit', note: 'Movement: a wide open pipe with a tongue that grows on its inner wall and is rolled up by half a turn.',
     ops: [

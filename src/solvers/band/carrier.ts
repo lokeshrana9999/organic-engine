@@ -18,6 +18,8 @@ import type { Piece } from './route.ts';
 
 /** A stretch on a support gets rows for this much more turn than it has, radians, as it may grow in a clip, which keeps its triangles. Rows lie at least this far apart for that, mm. */
 const SPARE = Math.PI / 3, LEAST_ROW = 0.05;
+/** Rows of a stretch that may hang. */
+const LOOSE = 64;
 
 const CHARTS = ['front', 'back', 'left', 'right', 'start', 'end'] as const;
 
@@ -35,11 +37,14 @@ export class BandCarrier implements Carrier {
   /** Most that a straight mesh edge may leave the line, mm. */
   private readonly sag: number;
 
-  constructor(part: string, plane: Plane, pieces: readonly Piece[], width: number, thickness: number, sag: number) {
+  /** Its two ends are one place. */
+  private readonly closed: boolean;
+  constructor(part: string, plane: Plane, pieces: readonly Piece[], width: number, thickness: number, sag: number, closed = false) {
+    this.closed = closed;
     this.part = part; this.plane = plane; this.pieces = pieces; this.half = thickness / 2; this.flat = width / 2 - thickness / 2; this.sag = sag;
     this.length = pieces.reduce((s, p) => s + p.length, 0);
     const face = [2 * this.flat, this.length] as const, edge = [Math.PI * this.half, this.length] as const, end = [width, thickness] as const;
-    this.charts = CHARTS.map((id, i) => ({ id, periodic: [false, false], restSize: i < 2 ? face : i < 4 ? edge : end }));
+    this.charts = CHARTS.slice(0, closed ? 4 : 6).map((id, i) => ({ id, periodic: [false, closed], restSize: i < 2 ? face : i < 4 ? edge : end }));
   }
 
   held(chart: string, u: number, v: number): number { checkAddress(this, chart, u, v); return 0; }
@@ -78,6 +83,13 @@ export class BandCarrier implements Carrier {
     }, true);
   }
 
+  /** The same band as it was before anything pulled at it: straight, `length` long, with every place under the address it has here. */
+  straight(length: number): BandCarrier {
+    let far = 0;
+    const share = length / this.length, pieces = this.pieces.map((p): Piece => { const from = far; far += p.length * share; return { length: p.length * share, turn: 0, at: (s) => ({ p: [from + s * p.length * share, 0], way: [1, 0], bend: 0 }) }; });
+    return new BandCarrier(this.part, this.plane, pieces, 2 * (this.flat + this.half), 2 * this.half, this.sag, this.closed);
+  }
+
   /** How far around half an end each of its roundings goes, by u. */
   private get turned(): number { const round = (Math.PI / 2) * this.half; return round / (2 * round + 2 * this.flat); }
   /** The outline of an end at u, from +Y to -Y: how far across, half the height there, and how both change. */
@@ -103,18 +115,22 @@ export class BandCarrier implements Carrier {
     const rows = placeStations(marks, 1, (a, b) => {
       const p = this.line(a), q = this.line(b), far = dist(p.point, q.point), turn = angle(p.way, q.way);
       const own = this.pieces[Math.min(n - 1, Math.floor(((a + b) / 2) * n))], needed = Math.max(turn / maxTurn, Math.sqrt((far * turn) / 8 / this.sag));
-      return Math.max(far / edge, needed, own.on ? Math.min(needed * (1 + SPARE / Math.max(1e-9, Math.abs(own.turn))), far / LEAST_ROW) : 0);
+      return Math.max(far / edge, needed, own.loose ? LOOSE * ((b - a) * n) : own.on ? Math.min(needed * (1 + SPARE / Math.max(1e-9, Math.abs(own.turn))), far / LEAST_ROW) : 0);
     });
     const columns = 2 * Math.max(1, Math.ceil(this.flat / edge - 1e-6)), layers = 2 * Math.max(1, Math.ceil(Math.max(Math.PI / 2 / maxTurn, ((Math.PI / 2) * this.half) / edge) - 1e-6));
     const out = new PartBuilder(this.part, this.kind, this.charts), put = (c: number, u: number, v: number, weld = -1): number => out.vertex(c, u, v, this.on(c, u, v), weld);
-    const sheets = rows.map((v) => {
-      const front = Array.from({ length: columns + 1 }, (_, k) => put(0, k / columns, v)), back = front.map((_, k) => put(1, k / columns, v));
-      const [left, right] = [0, 1].map((s) => Array.from({ length: layers + 1 }, (_, k) => put(2 + s, k / layers, v, k === 0 ? front[s * columns] : k === layers ? back[s * columns] : -1)));
-      return { front, back, left, right };
-    });
+    interface Row { front: number[]; back: number[]; left: number[]; right: number[] }
+    const sheets: Row[] = [];
+    for (const v of rows) {
+      // The last row of a closed band is its first once more.
+      const same = this.closed && v === 1 ? sheets[0] : undefined;
+      const front = Array.from({ length: columns + 1 }, (_, k) => put(0, k / columns, v, same?.front[k])), back = front.map((_, k) => put(1, k / columns, v, same?.back[k]));
+      const [left, right] = [0, 1].map((s) => Array.from({ length: layers + 1 }, (_, k) => put(2 + s, k / layers, v, k === 0 ? front[s * columns] : k === layers ? back[s * columns] : same?.[s ? 'right' : 'left'][k])));
+      sheets.push({ front, back, left, right });
+    }
     const cells = (a: readonly number[], b: readonly number[], turned: boolean): void => { for (let k = 0; k + 1 < a.length; k++) { const [p, q, r, s] = turned ? [a[k + 1], a[k], b[k], b[k + 1]] : [a[k], a[k + 1], b[k + 1], b[k]]; out.triangle(p, q, r); out.triangle(p, r, s); } };
     for (let i = 0; i + 1 < rows.length; i++) { const a = sheets[i], b = sheets[i + 1]; cells(a.front, b.front, false); cells(a.back, b.back, true); cells(a.left, b.left, true); cells(a.right, b.right, false); }
-    for (const [c, { front, back, left, right }] of [[4, sheets[0]], [5, sheets.at(-1)!]] as const) {
+    if (!this.closed) for (const [c, { front, back, left, right }] of [[4, sheets[0]], [5, sheets.at(-1)!]] as const) {
       const mid = layers / 2, e = this.turned, half = (s: readonly number[], u: (k: number) => number): { u: number; top: number; low: number }[] => Array.from({ length: mid }, (_, k) => ({ u: u(k), top: s[mid - k], low: s[mid + k] }));
       const line = [...half(left, (k) => (e * k) / mid), ...front.map((top, k) => ({ u: e + (1 - 2 * e) * (k / columns), top, low: back[k] })), ...half(right, (k) => 1 - (e * k) / mid).reverse()];
       const made = line.map(({ u, top, low }, k) => { const a = put(c, Math.min(1, Math.max(0, u)), 0, top); return k === 0 || k === line.length - 1 ? [a, a] : [a, put(c, u, 1, low)]; });

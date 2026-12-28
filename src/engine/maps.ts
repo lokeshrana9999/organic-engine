@@ -39,7 +39,7 @@ export function addressOf(m: Mesh, v: number): Address {
 }
 
 /** The same recipe with every part asked for its shape at rest. The limits are out of reach, so none is broken. */
-export const restingAll = (recipe: Recipe): Recipe => ({ ...recipe, parts: Object.fromEntries(Object.entries(recipe.parts).map(([name, p]) => [name, ['sheet', 'tube', 'solid', 'patches'].includes(p.type) && !p.material ? { ...p, material: { stretch: 10 } } : p])) as Recipe['parts'] });
+export const restingAll = (recipe: Recipe): Recipe => ({ ...recipe, parts: Object.fromEntries(Object.entries(recipe.parts).map(([name, p]) => [name, ['sheet', 'tube', 'solid', 'patches'].includes(p.type) && !p.material || (p.type === 'band' && p.length !== undefined && !p.material) ? { ...p, material: { stretch: 10 } } : p])) as Recipe['parts'] });
 
 /** Triangles as a tree to ask for the nearest place. */
 function treeOf(m: Mesh, triangles: readonly number[]): MeshBVH | undefined {

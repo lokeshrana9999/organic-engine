@@ -10,7 +10,8 @@ export type Field =
   | { is: 'name'; help: string; fallback?: string; optional?: true; of?: 'part' | 'field' | 'side' }
   /** '#rrggbb'. Never changes the shape. */
   | { is: 'colour'; help: string; fallback?: string; optional?: true }
-  | { is: 'vector'; help: string; fallback?: readonly [number, number, number]; optional?: true }
+  /** `or`: the fields of an object that says the place in another way. */
+  | { is: 'vector'; help: string; fallback?: readonly [number, number, number]; optional?: true; or?: Fields }
   /** One value, or [position 0..1, value] stations. */
   | { is: 'profile'; help: string; min: number; max: number; unit?: Unit; fallback?: number; optional?: true; /** Rows from one edge of a sheet to the other, at 1 and -1, and never one number. */ across?: true }
   /** [position, value] stations between the ends of a shape, which are left out. With `sides` also one list each for left and right. */
@@ -59,7 +60,8 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
       return typeof value === 'string' && NAME.test(value) ? value : refuse('bad-name', `${path} must be a name: a letter, then up to 39 letters, digits, - or _. Got ${show(value)}.`);
     case 'colour': return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : refuse('not-a-colour', `${path} must be a colour such as '#4f8f3e', got ${show(value)}.`);
     case 'vector':
-      if (!Array.isArray(value) || value.length !== 3) return refuse('not-a-vector', `${path} must be [x, y, z] in mm, got ${show(value)}.`);
+      if (field.or && isRecord(value)) return read({ is: 'group', help: '', fields: field.or }, value, path, parts, issues);
+      if (!Array.isArray(value) || value.length !== 3) return refuse('not-a-vector', `${path} must be [x, y, z] in mm${field.or ? `, or an object with the fields ${Object.keys(field.or).join(', ')}` : ''}, got ${show(value)}.`);
       return value.map((x, i) => number(x, `${path}[${i}]`, { min: -1e6, max: 1e6 }));
     case 'profile': {
       if (field.across) {
@@ -121,7 +123,7 @@ export function explain(field: Field): unknown {
     case 'flag': return `true | false, ${field.optional ? 'optional' : `default ${field.fallback}`}. ${help}`;
     case 'name': return `name, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'colour': return `'#rrggbb', default ${field.fallback}. ${help}`;
-    case 'vector': return `[x, y, z], ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${JSON.stringify(field.fallback)}`}. ${help}`;
+    case 'vector': if (field.or) { const { or, ...own } = field; return { help: explain(own), or: explain({ is: 'group', help: 'The same place on a part, which it then follows.', fields: or }) }; } return `[x, y, z], ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${JSON.stringify(field.fallback)}`}. ${help}`;
     case 'group': return { help: field.optional ? `optional. ${help}` : help, fields: Object.fromEntries(Object.entries(field.fields).map(([k, f]) => [k, explain(f)])) };
     case 'stations': return `[[position between 0 and 1, value], ...] ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}${field.sides ? `, or { left: [...], right: [...] } ${field.sides.help}, ${field.sides.min}..${field.sides.max}` : ''}, ${field.optional ? 'optional' : 'required'}. ${field.help}`;
     case 'named': return { help: `optional, up to ${field.most} entries under names of your own. ${field.help}`, each: explain(field.of) };
