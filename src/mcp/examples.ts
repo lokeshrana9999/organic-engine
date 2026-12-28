@@ -155,6 +155,17 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip presses it and lets go: drive 'parts.ball.base.position.2' from 36 to 31 and back. Each moment takes some seconds."],
   },
+  pads: {
+    tool: 'apply_edit', note: 'Contact: two soft pads between two plates that leave 4 mm less than they need. The upper one is half as stiff and gives more; the note `gave-way` says by how much each.',
+    ops: [
+      { op: 'add', part: 'table', spec: { type: 'sheet', base: { position: [-50, 0, -2], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.05, 80], [0.95, 80]], thickness: 4 } },
+      { op: 'add', part: 'lid', spec: { type: 'sheet', base: { position: [-50, 0, 38], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.05, 80], [0.95, 80]], thickness: 4 } },
+      { op: 'add', part: 'lower', spec: { type: 'tube', base: { position: [-10, 0, 10], direction: [1, 0, 0], facing: [0, 1, 0] }, length: 20, radius: 20, oval: 0.5, section: 'rounded', roundness: 0.3, soft: { by: ['upper'], on: ['table'], stiffness: 2 }, material: { keepVolume: 0.01 }, colour: '#7f9fb5' } },
+      { op: 'add', part: 'upper', spec: { type: 'tube', base: { position: [-10, 0, 30], direction: [1, 0, 0], facing: [0, 1, 0] }, length: 20, radius: 20, oval: 0.5, section: 'rounded', roundness: 0.3, soft: { by: ['lid', 'lower'], stiffness: 1 }, material: { keepVolume: 0.01 }, colour: '#c96f4a' } },
+      { op: 'set', path: 'detail.vertices', value: 8000 },
+    ],
+    more: ["Swap the two stiffnesses and the two amounts change places."],
+  },
   drive: {
     tool: 'apply_edit', note: 'Contact: a closed belt 188 mm long round two rollers. Its way is a little shorter, so the lower stretch hangs. It may stretch by 3%.',
     ops: [

@@ -12,7 +12,7 @@ import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
 import { strokeFields, strokeIssues } from './strokes.ts';
-import { rigidOf, softIssues, SOFTNESS } from './soft.ts';
+import { softGroups, softIssues, SOFTNESS, yieldsTo } from './soft.ts';
 import { MATERIAL, materialSpecIssues } from './material.ts';
 import { RULE_FIELDS, ruleIssues, sealIssues, type RuleSpec, type SealSpec } from './rules.ts';
 import { PLACE_FIELDS, touchIssues, type PlaceSpec, type TouchSpec } from './touch.ts';
@@ -547,6 +547,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   rings: ({ parts }) => anySpec(parts, (s) => s.closed === true && s.type !== 'band'),
   strokes: ({ parts }) => anySpec(parts, (s) => s.strokes !== undefined || s.layers !== undefined),
   soft: ({ parts }) => anySpec(parts, (s) => s.soft !== undefined),
+  'soft-together': ({ parts }) => anySpec(parts, (s) => s.soft !== undefined && (s.closed === true || yieldsTo(s as { soft?: unknown }).some((name) => parts[name.split('/')[0]]?.soft !== undefined))),
   'band-length': ({ parts }) => anySpec(parts, (s) => s.type === 'band' && (s.length !== undefined || s.closed === true || [s.from, s.to].some((x) => isRecord(x)))),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
@@ -671,7 +672,7 @@ export function merged(under: Record<string, unknown>, over: Record<string, unkn
 /** Parts that a part names besides the one it grows on, and that are made before it: what it gives way to, or what it lies over. */
 export function leansOn(p: { type: string; f?: Record<string, any>; over?: unknown; press?: unknown }): string[] {
   const over = p.f?.over ?? p.over;
-  return p.type === 'band' ? [...(Array.isArray(over) ? over : []), ...endsOf(p)].map((o) => o?.part).filter((name) => typeof name === 'string') : [...pressersOf(p), ...rigidOf(p)];
+  return p.type === 'band' ? [...(Array.isArray(over) ? over : []), ...endsOf(p)].map((o) => o?.part).filter((name) => typeof name === 'string') : [...pressersOf(p), ...yieldsTo(p)];
 }
 
 /** The ends of a band that are held on a part, `from` first. */
@@ -729,9 +730,17 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
 
   for (const p of filled.values()) issues.push(...pressIssues(p, filled, given), ...softIssues(p, filled, given));
 
-  const order: Filled[] = [], state = new Map<string, 'open' | 'done'>();
+  const order: Filled[] = [], state = new Map<string, 'open' | 'done'>(), groups = new Map(softGroups([...filled.values()]).flatMap((g) => g.map((p) => [p.name, g] as const)));
   const visit = (p: Filled): void => {
     if (state.get(p.name) === 'done') return;
+    const group = groups.get(p.name);
+    if (group && state.get(p.name) !== 'open') {
+      // Soft parts that press each other come one after the other, behind everything rigid that any of them names.
+      for (const q of group) state.set(q.name, 'open');
+      for (const q of group) for (const name of yieldsTo(q)) { const by = filled.get(name.split('/')[0]); if (by && (by === q || !group.includes(by))) visit(by); }
+      for (const q of group) { state.set(q.name, 'done'); order.push(q); }
+      return;
+    }
     if (state.get(p.name) === 'open') { issues.push({ code: 'grows-in-a-circle', message: `'${p.name}' grows out of itself or rests on itself, by way of the parts it names.`, parts: [p.name] }); return; }
     state.set(p.name, 'open');
     for (const full of leansOn(p)) {

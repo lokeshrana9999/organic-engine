@@ -7,6 +7,7 @@ export const ACTING = EACH ** 3;
 
 export class ControlGrid {
   readonly low: Vec3;
+  readonly high: Vec3;
   readonly cell: number;
   /** Control points each way. */
   readonly count: readonly [number, number, number];
@@ -14,7 +15,7 @@ export class ControlGrid {
   readonly moves: Float64Array;
 
   constructor(low: Vec3, high: Vec3, cell: number) {
-    this.low = low; this.cell = cell;
+    this.low = low; this.high = high; this.cell = cell;
     this.count = [0, 1, 2].map((d) => Math.max(1, Math.ceil((high[d] - low[d]) / cell - 1e-9)) + EACH - 1) as unknown as [number, number, number];
     this.moves = new Float64Array(3 * this.count[0] * this.count[1] * this.count[2]);
   }

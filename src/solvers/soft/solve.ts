@@ -1,5 +1,6 @@
 // How a soft shape gives way. The control points of a grid around it are moved until a sum is least: what changing its shape costs,
-// what changing its volume costs, and what it costs to stand inside a part that is rigid.
+// what changing its volume costs, and what it costs to stand inside a part that is rigid. Soft shapes that press each other are
+// moved together, each by its own grid, and what it costs that two of them overlap pushes both sides by the same amount.
 //
 // Newton's method, with conjugate gradients for each step. Every count is fixed and nothing is random, so the same shape gives the
 // same answer.
@@ -39,7 +40,7 @@ export class Solver {
   /** At the present place: the nine numbers F, the nine of its cofactors, and J, for each inner place. */
   private readonly F: Float64Array; private readonly C: Float64Array; private readonly J: Float64Array;
   /** What each place of the surface stands in: cost and way out, for each wall. */
-  private touching: { i: number; over: number; out: Vec3 }[] = [];
+  private touching: { i: number; over: number; out: Vec3; wall: number }[] = [];
   /** Where the surface lay against something when this run began. */
   private held: { i: number; at: Vec3; out: Vec3 }[] = [];
 
@@ -61,8 +62,19 @@ export class Solver {
     return p;
   }
 
+  /** The area round a place of the surface. */
+  areaAt(i: number): number { return this.outside.areas[i]; }
+  get places(): number { return this.outside.areas.length; }
+  restAt(i: number): Vec3 { const { places: p } = this.outside; return [p[3 * i], p[3 * i + 1], p[3 * i + 2]]; }
+  /** How far moves `x` take a place of the surface along `way`. */
+  along(i: number, way: Vec3, x: Float64Array): number { let s = 0; for (let n = i * ACTING, e = n + ACTING; n < e; n++) { const q = 3 * this.on[n]; s += this.w[n] * (way[0] * x[q] + way[1] * x[q + 1] + way[2] * x[q + 2]); } return s; }
+  /** A push of size `f` at a place of the surface, shared out to the control points. */
+  spread(i: number, f: number, way: Vec3, out: Float64Array): void { for (let n = i * ACTING, e = n + ACTING; n < e; n++) { const q = 3 * this.on[n], w = f * this.w[n]; out[q] += w * way[0]; out[q + 1] += w * way[1]; out[q + 2] += w * way[2]; } }
+  /** What a push along `way` that grows by `hard` for each mm adds to the diagonal. */
+  stiffen(i: number, hard: number, way: Vec3, out: Float64Array): void { for (let n = i * ACTING, e = n + ACTING; n < e; n++) for (let d = 0; d < 3; d++) out[3 * this.on[n] + d] += hard * (this.w[n] * way[d]) ** 2; }
+
   /** The sum for these moves, infinite where something is turned inside out. Leaves what the gradient needs. */
-  private cost(x: Float64Array): number {
+  cost(x: Float64Array): number {
     const { F, C, J, at, slopes, inside: { volumes, stiffness }, target } = this;
     let sum = 0;
     for (let i = 0; i < volumes.length; i++) {
@@ -82,7 +94,7 @@ export class Solver {
     const hard = HARD / this.grid.cell, { areas } = this.outside;
     for (let i = 0; i < areas.length; i++) {
       const p = this.placeOf(i, x);
-      for (const wall of this.walls) { const { over, out } = wall(p); if (over < 0) { this.touching.push({ i, over, out }); sum += (hard / 2) * areas[i] * over * over; } }
+      for (let k = 0; k < this.walls.length; k++) { const { over, out } = this.walls[k](p); if (over < 0) { this.touching.push({ i, over, out, wall: k }); sum += (hard / 2) * areas[i] * over * over; } }
     }
     for (const h of this.held) sum += ((DRAG * hard) / 2) * areas[h.i] * this.slid(h, this.placeOf(h.i, x)).reduce((s, y) => s + y * y, 0);
     let still = 0;
@@ -103,7 +115,7 @@ export class Solver {
   private slid({ at, out }: { at: Vec3; out: Vec3 }, p: Vec3): Vec3 { const d = [p[0] - at[0], p[1] - at[1], p[2] - at[2]], up = d[0] * out[0] + d[1] * out[1] + d[2] * out[2]; return [d[0] - up * out[0], d[1] - up * out[1], d[2] - up * out[2]]; }
   private get stay(): number { return STAY * this.grid.cell ** 3 / this.size ** 2; }
 
-  private gradient(x: Float64Array): Float64Array {
+  gradient(x: Float64Array): Float64Array {
     const { F, C, J, at, slopes, inside: { volumes, stiffness }, target } = this, out = new Float64Array(x.length);
     for (let i = 0; i < volumes.length; i++) {
       const o = 9 * i, m = volumes[i] * stiffness[i], c = m * (FIRM * (J[i] - target) - 1 / J[i]);
@@ -121,7 +133,7 @@ export class Solver {
   }
 
   /** How the gradient changes along `x`. */
-  private bend(x: Float64Array, out: Float64Array): void {
+  bend(x: Float64Array, out: Float64Array): void {
     const { F, C, J, at, slopes, inside: { volumes, stiffness }, target } = this;
     out.fill(0);
     for (let i = 0; i < volumes.length; i++) {
@@ -160,7 +172,7 @@ export class Solver {
   }
 
   /** What stands on the diagonal of that, near enough to start each step evenly. */
-  private diagonal(): Float64Array {
+  diagonal(): Float64Array {
     const { C, at, slopes, inside: { volumes, stiffness } } = this, out = new Float64Array(this.grid.moves.length).fill(this.stay + 6 * EVEN * this.grid.cell);
     for (let i = 0; i < volumes.length; i++) for (let n = i * ACTING, end = n + ACTING; n < end; n++) {
       const q = 3 * at[n], m = volumes[i] * stiffness[i], s = slopes[3 * n], t = slopes[3 * n + 1], r = slopes[3 * n + 2], plain = s * s + t * t + r * r;
@@ -171,43 +183,29 @@ export class Solver {
     return out;
   }
 
-  /** Steps of Newton's method from where the grid stands. Says how large the last step was, mm. */
-  run(steps: number, enough: number, /** How far the conjugate gradients go down, as a share. */ down: number): number {
-    const x = this.grid.moves, size = x.length;
+  /** From here on what lies against a rigid part is held back where it lies now. */
+  hold(): void {
+    const x = this.grid.moves;
     this.held = [];
     this.cost(x);
     this.held = this.touching.map(({ i, out }) => ({ i, at: this.placeOf(i, x), out }));
-    let cost = this.cost(x), last = 0;
-    for (let n = 0; n < steps; n++) {
-      const g = this.gradient(x), D = this.diagonal(), step = new Float64Array(size), r = g.map((y) => -y), z = r.map((y, i) => y / D[i]), p = z.slice(), Ap = new Float64Array(size);
-      let rz = dotOf(r, z);
-      const goal = rz * down * down;
-      if (!(rz > 0)) return 0;
-      for (let k = 0; k < INNER; k++) {
-        this.bend(p, Ap);
-        const pAp = dotOf(p, Ap);
-        // Along a way that gets no steeper only the way down so far counts.
-        if (!(pAp > 0)) { if (!k) step.set(p); break; }
-        const a = rz / pAp;
-        for (let i = 0; i < size; i++) { step[i] += a * p[i]; r[i] -= a * Ap[i]; z[i] = r[i] / D[i]; }
-        const next = dotOf(r, z);
-        if (next < goal) break;
-        for (let i = 0; i < size; i++) p[i] = z[i] + (next / rz) * p[i];
-        rz = next;
-      }
-      const falls = dotOf(g, step), was = x.slice();
-      let share = 1, better = false;
-      for (let k = 0; k < 14; k++, share /= 2) {
-        for (let i = 0; i < size; i++) x[i] = was[i] + share * step[i];
-        const now = this.cost(x);
-        if (now <= cost + 1e-4 * share * falls) { cost = now; better = true; break; }
-      }
-      if (!better) { x.set(was); this.cost(x); return last; }
-      last = 0;
-      for (let i = 0; i < size; i++) last = Math.max(last, Math.abs(share * step[i]));
-      if (last < enough) return last;
+  }
+
+  /** Steps of Newton's method from where the grid stands. Says how large the last step was, mm. */
+  run(steps: number, enough: number, down: number): number { return settle([this], undefined, steps, enough, down); }
+
+  /** What pushes at it from outside, added up as arrows and as amounts. */
+  pushed(): { sum: Vec3; amount: number; by: { sum: Vec3; amount: number; moved: Vec3 }[] } {
+    const hard = HARD / this.grid.cell, x = this.grid.moves, by = this.walls.map(() => ({ sum: [0, 0, 0] as [number, number, number], amount: 0, moved: [0, 0, 0] as [number, number, number] }));
+    for (const { i, over, out, wall } of this.touching) {
+      const f = -hard * this.outside.areas[i] * over, p = this.placeOf(i, x), own = by[wall];
+      own.amount += f;
+      for (let d = 0; d < 3; d++) { own.sum[d] += f * out[d]; own.moved[d] += f * (p[d] - this.outside.places[3 * i + d]); }
     }
-    return last;
+    const sum: [number, number, number] = [0, 0, 0];
+    for (const w of by) for (let d = 0; d < 3; d++) sum[d] += w.sum[d];
+    for (const h of this.held) { const f = DRAG * hard * this.outside.areas[h.i], d = this.slid(h, this.placeOf(h.i, x)); for (let k = 0; k < 3; k++) sum[k] -= f * d[k]; }
+    return { sum, amount: by.reduce((s, w) => s + w.amount, 0), by };
   }
 
   /** The most that any inner place is squeezed one way, as a share, and where that is at rest. */
@@ -216,6 +214,99 @@ export class Solver {
     for (let k = 0; k < this.J.length; k++) { const s = shortest(this.F.subarray(9 * k, 9 * k + 9)); if (s < least) { least = s; i = k; } }
     return { share: 1 - least, i };
   }
+}
+
+/** A place `i` on the surface of `a` that lies near the surface of `b`: the control points and weights of the place there, where that lies when `b` is at rest, and the way out of `b`. */
+export interface Meeting { a: Solver; i: number; b: Solver; ids: Int32Array; w: Float64Array; at: Vec3; out: Vec3; /** How far it has to stay off, mm. */ off: number }
+/** What overlaps, seen from both sides, counts half for each. */
+const HALF = 0.5;
+const hardOf = ({ a, i, b }: Meeting): number => (HALF * HARD * a.areaAt(i)) / Math.min(a.grid.cell, b.grid.cell);
+
+/** How far the place lies off the other surface, less what it has to keep. */
+export function apart(m: Meeting, xa: Float64Array, xb: Float64Array): number {
+  const p = m.a.placeOf(m.i, xa), q = [m.at[0], m.at[1], m.at[2]];
+  for (let n = 0; n < ACTING; n++) { const k = 3 * m.ids[n], w = m.w[n]; q[0] += w * xb[k]; q[1] += w * xb[k + 1]; q[2] += w * xb[k + 2]; }
+  return (p[0] - q[0]) * m.out[0] + (p[1] - q[1]) * m.out[1] + (p[2] - q[2]) * m.out[2] - m.off;
+}
+/** Adds a push of size `f` along the way out to what acts on `a`, and the same the other way to what acts on `b`. */
+function push({ a, i, ids, w, out }: Meeting, f: number, onA: Float64Array, onB: Float64Array): void {
+  a.spread(i, f, out, onA);
+  for (let n = 0; n < ACTING; n++) { const k = 3 * ids[n], g = f * w[n]; onB[k] -= g * out[0]; onB[k + 1] -= g * out[1]; onB[k + 2] -= g * out[2]; }
+}
+/** How far moves of both take the two places of a meeting apart. */
+function moved({ a, i, ids, w }: Meeting, xa: Float64Array, xb: Float64Array): Vec3 {
+  const d: [number, number, number] = [a.along(i, [1, 0, 0], xa), a.along(i, [0, 1, 0], xa), a.along(i, [0, 0, 1], xa)];
+  for (let n = 0; n < ACTING; n++) for (let k = 0; k < 3; k++) d[k] -= w[n] * xb[3 * ids[n] + k];
+  return d;
+}
+/** What of a way runs along a surface. */
+const along = (out: Vec3, d: Vec3): Vec3 => { const up = d[0] * out[0] + d[1] * out[1] + d[2] * out[2]; return [d[0] - up * out[0], d[1] - up * out[1], d[2] - up * out[2]]; };
+/** What presses between two soft shapes: how hard, by how much, and for each meeting that does. */
+export const pressingAt = (met: readonly Meeting[]): { m: Meeting; force: number }[] => met.flatMap((m) => { const over = apart(m, m.a.grid.moves, m.b.grid.moves); return over < 0 ? [{ m, force: -hardOf(m) * over }] : []; });
+
+/**
+ * Steps of Newton's method for all bodies at once, from where their grids stand. Says how large the last step was, mm. `meet` lists the
+ * places where two of them are close, and is asked again after every step: within one, the way out of a surface is taken as it was.
+ */
+export function settle(bodies: readonly Solver[], meet: (() => Meeting[]) | undefined, steps: number, enough: number, /** How far the conjugate gradients go down, as a share. */ down: number): number {
+  const xs = bodies.map((b) => b.grid.moves), index = new Map(bodies.map((b, k) => [b, k])), all = (of: (k: number) => number): number => { let s = 0; for (let k = 0; k < bodies.length; k++) s += of(k); return s; };
+  for (const b of bodies) b.hold();
+  let met = meet?.() ?? [];
+  // What lies against another soft shape is held back too, by how far the two slide along each other.
+  const held = pressingAt(met).map(({ m }) => ({ m, from: moved(m, m.a.grid.moves, m.b.grid.moves) })), slides = ({ m, from }: { m: Meeting; from: Vec3 }): Vec3 => { const d = moved(m, xs[index.get(m.a)!], xs[index.get(m.b)!]); return along(m.out, [d[0] - from[0], d[1] - from[1], d[2] - from[2]]); };
+  const costOf = (): number => {
+    let sum = all((k) => bodies[k].cost(xs[k]));
+    for (const m of met) { const over = apart(m, xs[index.get(m.a)!], xs[index.get(m.b)!]); if (over < 0) sum += (hardOf(m) / 2) * over * over; }
+    for (const h of held) sum += ((DRAG * hardOf(h.m)) / 2) * slides(h).reduce((s, y) => s + y * y, 0);
+    return sum;
+  };
+  let cost = costOf(), last = 0;
+  for (let n = 0; n < steps; n++) {
+    const g = bodies.map((b, k) => b.gradient(xs[k])), D = bodies.map((b) => b.diagonal()), on = met.filter((m) => apart(m, xs[index.get(m.a)!], xs[index.get(m.b)!]) < 0);
+    for (const m of on) {
+      const [a, b] = [index.get(m.a)!, index.get(m.b)!], hard = hardOf(m);
+      push(m, hard * apart(m, xs[a], xs[b]), g[a], g[b]);
+      m.a.stiffen(m.i, hard, m.out, D[a]);
+      for (let j = 0; j < ACTING; j++) for (let d = 0; d < 3; d++) D[b][3 * m.ids[j] + d] += hard * (m.w[j] * m.out[d]) ** 2;
+    }
+    for (const h of held) push({ ...h.m, out: slides(h) }, DRAG * hardOf(h.m), g[index.get(h.m.a)!], g[index.get(h.m.b)!]);
+    const step = xs.map((x) => new Float64Array(x.length)), r = g.map((y) => y.map((q) => -q)), z = r.map((y, k) => y.map((q, i) => q / D[k][i])), p = z.map((y) => y.slice()), Ap = xs.map((x) => new Float64Array(x.length));
+    let rz = all((k) => dotOf(r[k], z[k]));
+    const goal = rz * down * down;
+    if (!(rz > 0)) return 0;
+    for (let c = 0; c < INNER; c++) {
+      for (let k = 0; k < bodies.length; k++) bodies[k].bend(p[k], Ap[k]);
+      for (const m of on) {
+        const [a, b] = [index.get(m.a)!, index.get(m.b)!];
+        let s = m.a.along(m.i, m.out, p[a]);
+        for (let j = 0; j < ACTING; j++) { const q = 3 * m.ids[j]; s -= m.w[j] * (m.out[0] * p[b][q] + m.out[1] * p[b][q + 1] + m.out[2] * p[b][q + 2]); }
+        push(m, hardOf(m) * s, Ap[a], Ap[b]);
+      }
+      for (const { m } of held) { const [a, b] = [index.get(m.a)!, index.get(m.b)!], d = moved(m, p[a], p[b]); push({ ...m, out: along(m.out, d) }, DRAG * hardOf(m), Ap[a], Ap[b]); }
+      const pAp = all((k) => dotOf(p[k], Ap[k]));
+      // Along a way that gets no steeper only the way down so far counts.
+      if (!(pAp > 0)) { if (!c) step.forEach((s, k) => s.set(p[k])); break; }
+      const a = rz / pAp;
+      for (let k = 0; k < bodies.length; k++) for (let i = 0; i < step[k].length; i++) { step[k][i] += a * p[k][i]; r[k][i] -= a * Ap[k][i]; z[k][i] = r[k][i] / D[k][i]; }
+      const next = all((k) => dotOf(r[k], z[k]));
+      if (next < goal) break;
+      for (let k = 0; k < bodies.length; k++) for (let i = 0; i < p[k].length; i++) p[k][i] = z[k][i] + (next / rz) * p[k][i];
+      rz = next;
+    }
+    const falls = all((k) => dotOf(g[k], step[k])), was = xs.map((x) => x.slice());
+    let share = 1, better = false;
+    for (let c = 0; c < 14; c++, share /= 2) {
+      for (let k = 0; k < bodies.length; k++) for (let i = 0; i < xs[k].length; i++) xs[k][i] = was[k][i] + share * step[k][i];
+      const now = costOf();
+      if (now <= cost + 1e-4 * share * falls) { cost = now; better = true; break; }
+    }
+    if (!better) { xs.forEach((x, k) => x.set(was[k])); costOf(); return last; }
+    last = 0;
+    for (const s of step) for (let i = 0; i < s.length; i++) last = Math.max(last, Math.abs(share * s[i]));
+    if (last < enough) return last;
+    if (meet) { met = meet(); cost = costOf(); }
+  }
+  return last;
 }
 const here = new Int32Array(ACTING), slope = new Float64Array(3 * ACTING);
 const dotOf = (a: Float64Array, b: Float64Array): number => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };

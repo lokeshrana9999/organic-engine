@@ -41,6 +41,8 @@ export interface ObstacleOptions {
   edge?: number;
   /** Questions come close after each other, so that the last answer says how far to look for the next. Of two places equally close it may then find either. */
   close?: boolean;
+  /** Close enough to lay something against it, and quicker to set up for a surface that takes long to ask. */
+  rough?: boolean;
 }
 
 export interface CarrierObstacle extends Support {
