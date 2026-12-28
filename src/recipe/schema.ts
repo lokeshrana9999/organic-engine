@@ -6,8 +6,8 @@ export type Field =
   | { is: 'number'; help: string; min: number; max: number; unit?: Unit; fallback?: number; whole?: true; /** May be left out, and then something else decides. */ optional?: true }
   | { is: 'choice'; help: string; values: readonly string[]; fallback?: string; optional?: true }
   | { is: 'flag'; help: string; fallback?: boolean }
-  /** `part`: also a piece of a part, such as 'row/3'. `field`: a path to a field of a part, such as 'radius[0][1]'. */
-  | { is: 'name'; help: string; fallback?: string; optional?: true; of?: 'part' | 'field' }
+  /** `part`: also a piece of a part, such as 'row/3'. `side`: with '-' in front for backwards. `field`: a path to a field of a part, such as 'radius[0][1]'. */
+  | { is: 'name'; help: string; fallback?: string; optional?: true; of?: 'part' | 'field' | 'side' }
   /** '#rrggbb'. Never changes the shape. */
   | { is: 'colour'; help: string; fallback?: string; optional?: true }
   | { is: 'vector'; help: string; fallback?: readonly [number, number, number]; optional?: true }
@@ -17,8 +17,8 @@ export type Field =
   | { is: 'stations'; help: string; min: number; max: number; unit?: Unit; optional?: true; sides?: { help: string; min: number; max: number } }
   | { is: 'group'; help: string; fields: Fields; optional?: true }
   | { is: 'list'; help: string; of: Field; least?: number; most: number; optional?: true }
-  /** Entries under names of the agent's own, each a group. Their order never matters. */
-  | { is: 'named'; help: string; of: Extract<Field, { is: 'group' }>; most: number }
+  /** Entries under names of the agent's own. Their order never matters. */
+  | { is: 'named'; help: string; of: Field; most: number }
   /** Changes to single copies under their numbers, each with the fields of the part itself. They are read with the part. */
   | { is: 'copies'; help: string };
 export type Fields = Readonly<Record<string, Field>>;
@@ -54,6 +54,7 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
     case 'choice': return field.values.includes(value as string) ? value : refuse('unknown-choice', `${path} must be one of ${field.values.join(', ')}, got ${show(value)}.`);
     case 'flag': return typeof value === 'boolean' ? value : refuse('not-a-flag', `${path} must be true or false, got ${show(value)}.`);
     case 'name':
+      if (field.of === 'side') return typeof value === 'string' && NAME.test(value.replace(/^-/, '')) ? value : refuse('bad-name', `${path} must be the name of a curve, with - in front to run through it backwards. Got ${show(value)}.`);
       if (field.of) return typeof value === 'string' && (field.of === 'part' ? PIECE : FIELD).test(value) ? value : refuse('bad-name', field.of === 'part' ? `${path} must name a part, or a piece of one such as 'row/3'. Got ${show(value)}.` : `${path} must lead to a field, such as 'length' or 'radius[0][1]'. Got ${show(value)}.`);
       return typeof value === 'string' && NAME.test(value) ? value : refuse('bad-name', `${path} must be a name: a letter, then up to 39 letters, digits, - or _. Got ${show(value)}.`);
     case 'colour': return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : refuse('not-a-colour', `${path} must be a colour such as '#4f8f3e', got ${show(value)}.`);

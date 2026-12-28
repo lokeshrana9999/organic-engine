@@ -196,6 +196,18 @@ export interface TouchDeclaration {
   b: string;
 }
 
+/** One side of a chart, from one address to another in a straight line of u and v. */
+export interface ChartSide { chart: string; from: Vec2; to: Vec2 }
+/** Two charts of one part that meet along a named curve: `from` of one lies at `from` of the other. */
+export interface SharedEdge {
+  part: string;
+  name: string;
+  a: ChartSide;
+  b: ChartSide;
+  /** The surface runs on without a crease. Otherwise it may have one, and need not. */
+  smooth: boolean;
+}
+
 /** Two parts that are meant to be one surface. */
 export interface JoinDeclaration {
   a: string;
@@ -291,6 +303,8 @@ export interface CheckSubject {
   /** Named places, and the pairs of them that may rest on each other. */
   places?: readonly PlaceArea[];
   touches?: readonly TouchDeclaration[];
+  /** Where charts of one part share an edge because both are made on the same curve. */
+  edges?: readonly SharedEdge[];
   /** Set when the asset is marked finished. */
   caps?: Caps;
   /** What the finished asset has of each. Left out means it has none. */
@@ -298,6 +312,8 @@ export interface CheckSubject {
   textureSize?: number;
   /** The surface point an address names, relief included. Without it, addresses are only range-checked. */
   resolve?: (part: string, chart: string, u: number, v: number) => Vec3 | undefined;
+  /** The same while something moves, for places beside shared edges only: nothing else is held to it. */
+  beside?: (part: string, chart: string, u: number, v: number) => Vec3 | undefined;
 }
 
 export interface CheckItem {

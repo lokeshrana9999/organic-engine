@@ -10,6 +10,7 @@ import { judgeContacts } from './contact.ts';
 import { findHits, selfCrossingItem } from './crossings.ts';
 import { foldItem } from './fold.ts';
 import { joinItem } from './join.ts';
+import { patchesItem } from './patches.ts';
 import { judgeTouches } from './places.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
@@ -54,7 +55,7 @@ export function check(subject: CheckSubject): CheckReport {
 
   if (!m) {
     if (structural.length) items.push({ name: 'topology', outcome: 'fail', measured: {}, issues: structural });
-    for (const name of NAMES) {
+    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches'])]) {
       if (name === 'topology' && structural.length) continue;
       items.push(undecided(name, names, broken ? 'internal-error' : 'not-checked', broken || 'the mesh cannot be read, see topology'));
     }
@@ -77,6 +78,8 @@ export function check(subject: CheckSubject): CheckReport {
     run('join', () => joinItem(mesh, subject));
     run('address', () => addressItem(mesh, subject));
     run('caps', () => capsItem(mesh, subject));
+    // Only where edges are declared, so that every other verdict reads as it always has.
+    if (subject.edges !== undefined) run('patches', () => patchesItem(mesh, subject));
   }
 
   let subjectHash = '';
@@ -175,6 +178,7 @@ export function hashSubject(subject: CheckSubject): string {
   field('header', text([mesh?.units, mesh?.parts, subject.contacts, subject.joins, subject.caps, subject.bones, subject.textureSize, typeof subject.resolve]));
   // Only when present, so that a subject without places keeps the hash it always had.
   if (subject.places !== undefined || subject.touches !== undefined) field('places', text([subject.places, subject.touches]));
+  if (subject.edges !== undefined) field('edges', text([subject.edges, typeof subject.beside]));
   for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
     const array: unknown = mesh?.[name];
     if (ArrayBuffer.isView(array)) field(name, new Uint8Array(array.buffer, array.byteOffset, array.byteLength));

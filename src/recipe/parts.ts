@@ -14,6 +14,7 @@ import type { SweepCarrier } from '../carriers/sweep.ts';
 import { press } from '../solvers/press/index.ts';
 import { makeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
+import { patches } from './patches.ts';
 import { body, flower, leaf, stem } from './presets.ts';
 import { comingIn, roomFor, strip } from './strip.ts';
 import { changeOf, changesInWhole, type Kept } from './surface.ts';
@@ -68,6 +69,7 @@ const LEAF_HINTS: Record<string, string> = {
 const shapes = new Shelf<ShapeResult>(400);
 export function shapeOf(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe, on?: Filled, /** Share of the parent that its own parent hides. */ hidden = 0, /** The parts it names besides that, see `leansOn`, with how far relief stands out on them. */ by: readonly { shape: Carrier; raised: number }[] = []): ShapeResult {
   if (on?.type === 'hole') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot stand on '${on.name}', which is a hole.`, parts: [p.name, on.name], hint: 'Let it grow on the part the hole goes through.' }] };
+  if (on?.type === 'patches') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot stand on '${on.name}': nothing grows on a part made of patches yet.`, parts: [p.name, on.name], hint: 'Give it a `base` beside it, or use a sheet, tube or solid there.' }] };
   if (p.type === 'strip' && on?.type === 'strip') return { issues: [{ code: 'cannot-rest-here', message: `'${p.name}' cannot rest on '${on.name}': a strip lies on any kind of part but another strip.`, parts: [p.name, on.name], hint: 'Rest it on the part below, or use a general sheet.' }] };
   // What leaves the shape alone is left out: relief comes later, and the rounding of a join belongs to the join.
   // What lies against other parts has to know the relief on both beforehand.
@@ -143,6 +145,7 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
     case 'hole': return hole(p, frame);
     // Made in `band`: it stands nowhere by itself.
     case 'band': return { issues: [] };
+    case 'patches': { const { carrier, issues } = patches(p, recipe.seed); return carrier ? { shape: { main: carrier, joined: false, loose: [], layers: [], contacts: [], stalk: 0, hidden: 0, frame, root: 0 }, issues: [] } : { issues }; }
     case 'stem': return plain((at) => stem(p, at, recipe));
     case 'body': return plain((at) => body(p, at));
     case 'leaf': return plain((at) => leaf(p, at, recipe));

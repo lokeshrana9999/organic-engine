@@ -126,6 +126,22 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["measure { questions: [{ ask: 'walls', part: 'fin' }] } gives its thickness in rows along the length, and the place of the least."],
   },
+  panels: {
+    tool: 'apply_edit', note: 'One surface of four patches that share named curves: a pillow with a crease all round, smooth across the middle of both faces, one patch with ribs, the whole bent by 40 degrees.',
+    ops: [
+      { op: 'add', part: 'pillow', spec: {
+        type: 'patches', points: { a: [-40, -30, 0], b: [40, -30, 0], c: [40, 30, 0], d: [-40, 30, 0] },
+        curves: {
+          ab: { from: 'a', to: 'b', join: 'crease' }, bc: { from: 'b', to: 'c', join: 'crease' }, cd: { from: 'c', to: 'd', join: 'crease' }, da: { from: 'd', to: 'a', join: 'crease' },
+          top: { from: 'a', to: 'c', through: [[0, 0, 14]] }, low: { from: 'b', to: 'd', through: [[0, 0, -14]] },
+        },
+        patches: { top1: { sides: ['ab', 'bc', '-top'] }, top2: { sides: ['cd', 'da', 'top'] }, low1: { sides: ['ab', 'low', 'da'] }, low2: { sides: ['bc', 'cd', '-low'] } },
+        axis: { from: [-40, 0, 0], to: [40, 0, 0] }, effects: { arch: { do: 'bend', amount: 40 }, ribs: { do: 'relief', amount: 0.8, field: { make: 'ribs', count: 7 }, where: { patch: 'top1' } } },
+      } },
+      { op: 'set', path: 'detail.vertices', value: 15000 },
+    ],
+    more: ['With `thickness` the patches may leave openings: { type: \'patches\', thickness: 2, points: { a: [0, 0, 10], b: [40, 0, 0], c: [40, 30, 0], d: [0, 30, 10], ... }, ... } is a shell with rounded rims.', "One patch finer than the others: { op: 'set', path: 'parts.pillow.patches.top1.rows', value: 24 }."],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [

@@ -1,4 +1,5 @@
 // Everything the tools can tell about a built asset in numbers. The checker is not involved: nothing here says "valid".
+import { PatchesCarrier } from '../carriers/index.ts';
 import { BufferAttribute, BufferGeometry, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { distancesIn } from '../check/distance.ts';
@@ -177,6 +178,7 @@ export function placeOn({ recipe, carriers, owns, hidden }: Built, part: string,
   if (hole) throw new AskError(`'${part}' is a hole and has no places along it. Ask about '${hole.on!.part}', which it goes through.`);
   const c = carriers.get(owns.get(part)?.[0] ?? part);
   if (!c) throw new AskError(`There is no part '${part}'. Parts: ${[...owns.keys()].join(', ')}.`);
+  if (c instanceof PatchesCarrier) throw new AskError(`'${part}' is made of patches and has no places along it. Ask for the distance, thickness or a section.`);
   const under = hidden.get(c.part) ?? 0, at = station === undefined ? given : atStation(c, under, station, part), counted = stationOf(c, under, at);
   const id = c.charts[0].id, u = ((around / 360) % 1 + 1) % 1;
   const ring = (v: number): Vec3[] => (c.kind === 'sheet' ? [0, 0.5, 1].map((x) => c.evaluate(id, x, v).point) : [0, 0.25, 0.5, 0.75].map((x) => c.evaluate(id, x, v).point));
