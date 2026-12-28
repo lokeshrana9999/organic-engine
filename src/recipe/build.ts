@@ -20,7 +20,8 @@ import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
 import { atRest, materialOf } from './material.ts';
 import { declaredRules } from './rules.ts';
-import { shapeOf, type Shape } from './parts.ts';
+import { shapeOf, softTogether, type Shape, type ShapeResult } from './parts.ts';
+import { softGroups, yieldsTo } from './soft.ts';
 import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom, type Field } from '../fields/index.ts';
 import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
@@ -76,17 +77,24 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
   const { ok: recipe, issues: wrong } = readRecipe(raw);
   if (!recipe) return { issues: wrong };
   const shapes = new Map<string, Shape>(), carriers = new Map<string, Carrier>(), home = new Map<string, Shape>(), issues: Issue[] = [], parts: Filled[] = [], ofPiece = new Map<string, Filled>();
+  const groups = new Map(softGroups(recipe.parts).flatMap((g) => g.map((p) => [p.name, g] as const))), solved = new Map<string, ShapeResult>();
   const make = (p: Filled, parent?: Carrier): void => {
-    const names = leansOn(p), by = names.map((name) => carriers.get(name));
+    const group = groups.get(p.name), soft = new Set(group?.map((q) => q.name)), names = leansOn(p).filter((name) => !soft.has(name)), by = names.map((name) => carriers.get(name));
     for (const [i, c] of by.entries()) if (!c) {
       const [name] = names[i].split('/');
       failed.add(p.name);
       // One that failed has said why.
-      if (!failed.has(name)) issues.push({ code: 'unknown-part', message: `'${p.name}' names '${names[i]}', and '${name}' has no such piece.`, parts: [p.name, name], hint: `Its pieces: ${[...carriers.keys()].filter((q) => q === name || q.startsWith(`${name}/`)).slice(0, 12).join(', ')}.` });
+      if (!failed.has(name)) issues.push({ code: 'unknown-part', message: `'${p.name}' names '${names[i]}', and '${name}' has no such piece.`, parts: [p.name, name], hint: soft.has(name) ? `Name '${name}' itself.` : `Its pieces: ${[...carriers.keys()].filter((q) => q === name || q.startsWith(`${name}/`)).slice(0, 12).join(', ')}.` });
       return;
     }
-    const { shape, issues: found } = shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part), by.map((shape, i) => ({ shape: shape!, raised: raisedMost(ofPiece.get(names[i])), hidden: hiddenOf(home, names[i]) })));
-    if (!shape) { issues.push(...found.map((i) => (i.parts.includes(p.name) ? i : { ...i, parts: [p.name, ...i.parts] }))); return; }
+    if (group && !solved.has(p.name)) {
+      const others = group.flatMap((q) => yieldsTo(q)).filter((name) => !soft.has(name)), missing = others.find((name) => !carriers.has(name));
+      // The part that names it says that it is missing.
+      const got: ShapeResult[] = missing !== undefined ? group.map(() => ({ issues: [] })) : softTogether(group, recipe, new Map(others.map((name) => [name, carriers.get(name)!])));
+      group.forEach((q, i) => solved.set(q.name, got[i]));
+    }
+    const { shape, issues: found } = solved.get(p.name) ?? shapeOf(p, parent, recipe, p.on && ofPiece.get(p.on.part), hiddenOf(home, p.on?.part), by.map((shape, i) => ({ shape: shape!, raised: raisedMost(ofPiece.get(names[i])), hidden: hiddenOf(home, names[i]) })));
+    if (!shape) { failed.add(p.name); issues.push(...found.map((i) => (i.parts.includes(p.name) ? i : { ...i, parts: [p.name, ...i.parts] }))); return; }
     const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, [...raise, ...displacesOf(p.f.effects)]);
     if (unfit.length) { issues.push(...unfit); return; }
     // Tried here so that an effect that fits nowhere is refused together with the shapes. It is made for good when the joins are known.

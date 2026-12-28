@@ -157,5 +157,9 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P120 | Brush strokes | Switching a layer on, or making it stronger, is judged like any other edit: into a neighbour it gives an invalid revision and names no amount that fits | Count the strokes of a changed layer as new ones |
 | P121 | Brush strokes | Smooth strokes over each other multiply the work, about ten times for each | Keep what lies under a smooth stroke on a grid |
 | P122 | Brush strokes | On patches, presets and parts that are pressed or soft there are none | The displacement is worked out from places and normals alone, so patches could take it |
+| P123 | Soft parts | A pair takes 20 to 40 s to work out, and as long again for the mesh. In a clip that is so for every moment | Start each moment from the one before |
+| P124 | Soft parts | Where two of them part at the edge of a tight rounding the mesh is made fine all over the contact: 3 against 1 came to 37,000 vertices before that was held back to four fifths of the places | A zone of its own along the edge of the contact |
+| P125 | Soft parts | Between two soft parts the friction is made up as against rigid ones: a hold that starts anew at each step | A law of friction, with #67 |
+| P126 | Soft parts | Between two soft parts pressed by about 1 to 2 mm gaps of up to 0.05 mm stay in the middle, so the area on which they lie within 0.02 mm of each other is told too small | A finer grid at the contact, with #67 |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

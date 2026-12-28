@@ -227,3 +227,4 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-28 surface capabilities, issue 35: of a block that is stiffer on one half that half changes its shape less, which is what the test measures. As a whole it may move more, pushed along by the softer one
 - 2026-12-28 surface capabilities, issue 38: on tubes and solids the distance from a brush is the straight way between places that face the same way and lie near each other along the length, not the way over the surface. On sheets it is the flat pattern
 - 2026-12-28 surface capabilities, issue 38: a stroke is refused as stroke-penetrates whatever the checker finds, when the design passes without it. Clips are not tried for that, only the shape at rest
+- 2026-12-28 surface capabilities, issue 36: two soft parts are solved with no order between them, and only the last 0.015 mm is laid by the softer against the stiffer. The amounts in `gave-way` are taken before that

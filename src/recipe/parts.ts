@@ -13,8 +13,8 @@ import { hole } from './hole.ts';
 import type { Pocket } from './pocket.ts';
 import type { SweepCarrier } from '../carriers/sweep.ts';
 import { press } from '../solvers/press/index.ts';
-import { soften } from '../solvers/soft/index.ts';
-import { pressingOf } from './soft.ts';
+import { soften, softenAll } from '../solvers/soft/index.ts';
+import { pressingOf, yieldsTo } from './soft.ts';
 import { drawn, strokeKey, strokesOf } from './strokes.ts';
 import { bandOff, makeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
@@ -104,10 +104,23 @@ const unpressed = (p: Filled): Filled => { const { press: _, soft: _s, ...f } = 
 /** A soft shape among the rigid parts it names. */
 function yielded(p: Filled, plain: ShapeResult, rigid: readonly Carrier[]): ShapeResult {
   if (!plain.shape) return plain;
-  const main = plain.shape.main as SweepCarrier, got = soften(main, pressingOf(p, main, rigid));
+  const main = plain.shape.main as SweepCarrier, got = soften(main, pressingOf(p, main, new Map(yieldsTo(p).map((name, i) => [name, rigid[i]]))));
   if (Array.isArray(got)) return { issues: got };
   return { shape: { ...plain.shape, main: got.carrier, touches: got.touches, notes: [...(plain.shape.notes ?? []), ...got.notes], contacts: rigid.map((c) => ({ a: c.part, b: p.name })) }, issues: [] };
 }
+const together = new Shelf<ShapeResult[]>(40);
+/** Soft shapes that press each other. `rigid` holds the other parts they name. What is wrong is said with the first. */
+export function softTogether(group: readonly Filled[], recipe: FilledRecipe, rigid: ReadonlyMap<string, Carrier>): ShapeResult[] {
+  const key = JSON.stringify([group.map(({ name, type, base, f: { colour: _, material: _m, ...f } }) => [name, type, base, f]), recipe.seed, recipe.look, usesCompiled(), ...[...rigid].map(([name, c]) => [name, numberOf(c)])]);
+  return together.get(key, () => {
+    const plain = group.map((p) => shapeOf(unpressed(p), undefined, recipe)), wrong = plain.flatMap((s) => (s.shape ? [] : s.issues)), failed = (issues: Issue[]): ShapeResult[] => group.map((_, i) => ({ issues: i ? [] : issues }));
+    if (wrong.length) return failed(wrong);
+    const mains = plain.map((s) => s.shape!.main as SweepCarrier), got = softenAll(group.map((p, i) => ({ plain: mains[i], ...pressingOf(p, mains[i], rigid) })));
+    if (isIssues(got)) return failed(got);
+    return got.map(({ carrier, touches, notes }, i) => ({ shape: { ...plain[i].shape!, main: carrier, touches, notes: [...(plain[i].shape!.notes ?? []), ...notes], contacts: yieldsTo(group[i]).filter((a, n, all) => all.indexOf(a) === n && !(group.slice(0, i).some((q) => q.name === a && yieldsTo(q).includes(group[i].name)))).map((a) => ({ a, b: group[i].name })) }, issues: [] }));
+  });
+}
+const isIssues = (x: readonly (object | Issue)[]): x is Issue[] => 'code' in x[0];
 /** A shape pressed between two sheets. The same shape at rest serves for every place they stand at. */
 function between(p: Filled, plain: ShapeResult, plate: Carrier, base: Carrier): ShapeResult {
   if (!plain.shape) return plain;

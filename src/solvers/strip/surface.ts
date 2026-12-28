@@ -10,8 +10,8 @@ import type { Carrier, Vec2, Vec3 } from '../../contract/types.ts';
 import { IssueError } from '../../carriers/input.ts';
 import { carrierObstacle, type ObstacleOptions, type Support } from './obstacle.ts';
 
-/** The patchwork is refined until it is this close to the carrier halfway between its lines, as a share of the size of the whole. */
-const CLOSE = 1.5e-6;
+/** The patchwork is refined until it is this close to the carrier halfway between its lines, as a share of the size of the whole, and where that need not be exact. */
+const CLOSE = 1.5e-6, ROUGHLY = 2e-5;
 /** Lines each way to start from, and the most there may be. */
 const FIRST = 16;
 const MOST = 320;
@@ -131,8 +131,8 @@ export function supportOf(carrier: Carrier, options: ObstacleOptions = {}): Supp
   return surfaceObstacle(carrier, options);
 }
 
-export function surfaceObstacle(carrier: Carrier, { edge, close }: ObstacleOptions = {}): Support & { address(p: Vec3): { chart: string; u: number; v: number } } {
-  const size = Math.max(...carrier.charts.flatMap((c) => c.restSize)), grids = carrier.charts.map((c) => gridOf(carrier, c.id, c.periodic[0], CLOSE * size));
+export function surfaceObstacle(carrier: Carrier, { edge, close, rough }: ObstacleOptions = {}): Support & { address(p: Vec3): { chart: string; u: number; v: number } } {
+  const size = Math.max(...carrier.charts.flatMap((c) => c.restSize)), grids = carrier.charts.map((c) => gridOf(carrier, c.id, c.periodic[0], (rough ? ROUGHLY : CLOSE) * size));
   const s = new Float64Array(18), settled = SETTLED * size;
   let X: Vec3 = [NaN, NaN, NaN], N: Vec3 = [NaN, NaN, NaN], distance = NaN, chart = '', U = NaN, V = NaN, asked: Vec3 = [NaN, NaN, NaN];
 
@@ -167,31 +167,47 @@ export function surfaceObstacle(carrier: Carrier, { edge, close }: ObstacleOptio
     return d;
   };
 
+  /** How far the middles of the patches lie off, each worked out once for a question. */
+  const reach = grids.map((g) => ({ far: new Float64Array(g.spheres.length / 4), asked: new Uint32Array(g.spheres.length / 4) }));
+  let question = 0;
   const find = (p: Vec3): void => {
     if (p[0] === asked[0] && p[1] === asked[1] && p[2] === asked[2]) return;
     asked = [p[0], p[1], p[2]];
     // The closest point is at most as far as the furthest place of any patch.
     let most = close && Number.isFinite(X[0]) ? Math.hypot(X[0] - p[0], X[1] - p[1], X[2] - p[2]) + 1e-6 * size : Infinity;
-    for (const { blocks } of grids) for (let k = 0; k < blocks.length; k += 4) most = Math.min(most, Math.hypot(blocks[k] - p[0], blocks[k + 1] - p[1], blocks[k + 2] - p[2]) + blocks[k + 3]);
-    const near: { g: Grid; i: number; j: number; d: number; low: number }[] = [];
-    for (const g of grids) {
-      const W = Math.ceil(g.wide / BLOCK), tall = g.v.length - 1, far = (k: number): number => Math.hypot(g.spheres[k] - p[0], g.spheres[k + 1] - p[1], g.spheres[k + 2] - p[2]);
-      for (let b = 0; b < g.blocks.length / 4; b++) {
-        if (Math.hypot(g.blocks[4 * b] - p[0], g.blocks[4 * b + 1] - p[1], g.blocks[4 * b + 2] - p[2]) - g.blocks[4 * b + 3] > most) continue;
+    const bound = (): number => { let least = Infinity; for (const { blocks } of grids) for (let k = 0; k < blocks.length; k += 4) { const x = blocks[k] - p[0], y = blocks[k + 1] - p[1], z = blocks[k + 2] - p[2]; least = Math.min(least, Math.sqrt(x * x + y * y + z * z) + blocks[k + 3]); } return least; };
+    most = Math.min(most, bound());
+    const near: { g: Grid; i: number; j: number; d: number; low: number }[] = [], [px, py, pz] = p;
+    question++;
+    const gather = (every: boolean): void => { for (const [n, g] of grids.entries()) {
+      const W = Math.ceil(g.wide / BLOCK), tall = g.v.length - 1, { spheres, blocks } = g, { far: known, asked: when } = reach[n];
+      const far = (k: number): number => {
+        const c = k / 4;
+        if (when[c] === question) return known[c];
+        when[c] = question;
+        const x = spheres[k] - px, y = spheres[k + 1] - py, z = spheres[k + 2] - pz;
+        return (known[c] = Math.sqrt(x * x + y * y + z * z));
+      };
+      for (let b = 0; b < blocks.length / 4; b++) {
+        const bx = blocks[4 * b] - px, by = blocks[4 * b + 1] - py, bz = blocks[4 * b + 2] - pz;
+        if (Math.sqrt(bx * bx + by * by + bz * bz) - blocks[4 * b + 3] > most) continue;
         const x = (b % W) * BLOCK, y = Math.floor(b / W) * BLOCK;
         for (let j = y; j < Math.min(tall, y + BLOCK); j++) for (let i = x; i < Math.min(g.wide, x + BLOCK); i++) {
           const k = 4 * (j * g.wide + i), d = far(k), low = d - g.spheres[k + 3];
           if (d < most) most = d;
           if (low > most) continue;
           let least = true;
-          for (let m = -1; m <= 1 && least; m++) for (let n = -1; n <= 1 && least; n++) {
+          if (!every) for (let m = -1; m <= 1 && least; m++) for (let n = -1; n <= 1 && least; n++) {
             const jj = j + m, ii = g.round ? (i + n + g.wide) % g.wide : i + n;
             if ((m || n) && jj >= 0 && jj < tall && ii >= 0 && ii < g.wide && far(4 * (jj * g.wide + ii)) < d) least = false;
           }
           if (least) near.push({ g, i, j, d, low });
         }
       }
-    }
+    } };
+    gather(false);
+    // A small patch beside a large one may be nearer by its middle and yet not reach as near: then every patch that does is asked.
+    if (!near.length) { most = bound(); gather(true); }
     near.sort((a, b) => a.d - b.d);
     let best = Infinity, on: Grid | undefined, bu = NaN, bv = NaN;
     for (const { g, i, j, low } of near) {
