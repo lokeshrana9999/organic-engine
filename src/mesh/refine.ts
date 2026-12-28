@@ -13,6 +13,8 @@ export type Wanted = (chart: string, u: number, v: number) => number;
 
 /** Two addresses of one point may lie this far apart, mm. */
 const SAME = 1e-6;
+/** Edges of triangles that lie the wrong way round are cut down to this length, mm, and one that leans over more than this cosine counts as one. */
+const SHORTEST = 0.02, LEANS = 0.1;
 const PASSES = 40, LOOKS = 20;
 /** How far beside an edge its middle may lie, as a share of its length. */
 const BESIDE = 0.05;
@@ -21,8 +23,8 @@ const SWEEPS = 6, THIN = 0.3;
 
 const mixed3 = (a: Vec3, b: Vec3): Vec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 
-/** `probe`: how far apart to look for places that want more, mm. `height`: what will be raised, so that edges run along it. Gives nothing when it would take more than `room` further vertices. */
-export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: number, room: number, height?: (chart: string, u: number, v: number) => number): { mesh: Mesh; added: number } | undefined {
+/** `probe`: how far apart to look for places that want more, mm. `height`: what will be raised, so that edges run along it. `upright`: whether triangles that come to lie on their edge or the wrong way round are cut as well; new vertices then stay halfway between two addresses. Gives nothing when it would take more than `room` further vertices. */
+export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: number, room: number, height?: (chart: string, u: number, v: number) => number, upright = false): { mesh: Mesh; added: number } | undefined {
   const part = mesh.parts.findIndex((p) => p.name === carrier.part), { charts } = carrier, before = mesh.pointId.length;
   const positions = Array.from(mesh.positions), normals = Array.from(mesh.surfaceNormals), uv = Array.from(mesh.uv), chart = Array.from(mesh.vertexChart), point = Array.from(mesh.pointId), bend: number[] = [];
   let points = point.reduce((m, x) => Math.max(m, x), 0) + 1;
@@ -61,6 +63,9 @@ export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: numb
     return true;
   };
 
+  /** Whether a triangle leans over: an edge that is drawn straight past a corner that lies close to it, where the surface curves around that corner. */
+  const leans = (t: Triangle): boolean => { const [a, b, c] = t.map(at), n = cross(sub(b, a), sub(c, a)), l = len(n); return l > 0 && t.some((i) => n[0] * normals[3 * i] + n[1] * normals[3 * i + 1] + n[2] * normals[3 * i + 2] <= LEANS * l); };
+
   /** Address halfway between two vertices of one chart. Where all ways around meet in a point, its own `u` says nothing. */
   const halfway = (a: number, b: number): [number, number] => {
     let ua = uv[2 * a], ub = uv[2 * b];
@@ -75,7 +80,8 @@ export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: numb
   const middleOf = (a: number, b: number): { u: number; v: number; s: SurfacePoint } => {
     const { id } = charts[chart[a]], aim = mixed3(at(a), at(b)), long = dist(at(a), at(b));
     let [u, v] = halfway(a, b), s = carrier.evaluate(id, u, v);
-    if (straight(a, b)) return { u, v, s };
+    // A place moved over beside a sharp turn of the surface can end up behind a corner of the next triangle.
+    if (upright || straight(a, b)) return { u, v, s };
     for (let i = 0; i < 8; i++) {
       const off = sub(aim, s.point), x = dot(off, s.du), y = dot(off, s.dv), E = dot(s.du, s.du), F = dot(s.du, s.dv), G = dot(s.dv, s.dv), det = E * G - F * F;
       const p = (G * x - F * y) / det, q = (E * y - F * x) / det;
@@ -123,7 +129,7 @@ export function refine(mesh: Mesh, carrier: Carrier, wanted: Wanted, probe: numb
   };
 
   for (let pass = 0; pass < PASSES; pass++) {
-    const wants = own.filter((t) => { if (settled.has(t)) return false; const l = longest(t); if (l && !held(t) && !enough(t, l.long)) return true; settled.add(t); return false; });
+    const wants = own.filter((t) => { if (settled.has(t)) return false; const l = longest(t); if (l && !held(t) && ((upright && l.long > SHORTEST && leans(t)) || !enough(t, l.long))) return true; settled.add(t); return false; });
     if (!wants.length) break;
     let cut = new Set<number>(), middles: { point: number; at: Vec3; made: Map<string, number> } | undefined, made = new Map<number, NonNullable<typeof middles>>();
     // Cutting a border may turn out to be impossible. Then it stays, and what was to be cut is worked out again.

@@ -20,8 +20,11 @@ import { hermite, naturalSlopes, roundSlopes, type Fn, type Jet } from '../math/
 import { inverse, plus, root, scaled, still, through, times } from '../math/jet.ts';
 import { TurningSpine, type Frame } from '../math/spine.ts';
 import { DEG, add, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
-import { turningOf, type Effect, type Turn } from './effects.ts';
+import { fade } from '../fields/regions.ts';
+import { blame, turningOf, type Effect, type Turn } from './effects.ts';
 import { IssueError, type Made } from './input.ts';
+import { finestOf, LEAST_LEFT } from './reshape.ts';
+import { edgeAt, struck, type Stroke, type Stroked } from './strokes.ts';
 
 export interface CurveSpec { from: string; to: string; through?: readonly Vec3[]; /** The way it runs at its start and at its end. Left out, the shape decides. */ start?: Vec3; end?: Vec3; join?: 'smooth' | 'crease' }
 export interface PatchSpec { /** Names of curves in order round it, with '-' in front of one that is run through backwards. */ sides: readonly string[]; /** Divisions of each of its sides. */ rows?: number }
@@ -43,6 +46,8 @@ export interface PatchesSpec {
   cuts?: Readonly<Record<string, CutSpec>>;
   /** By patch: how far its surface is moved along its normal, mm. It has to be 0 and level at the edges. */
   pushes?: Readonly<Record<string, (rest: RestOfPatch) => Field>>;
+  /** Brush strokes on the surface that the curves give. The effects take them along. */
+  strokes?(on: PatchesCarrier): readonly Stroke[];
 }
 /** Its faces go by 'front' and 'back' there; a full solid has the front alone. */
 export type RestOfPatch = RestShape;
@@ -118,6 +123,8 @@ const LEAST_CORNER = 0.08, SHARPEST = -0.8;
 const STRAIGHT_ON = 1e-6;
 /** How far inside a chart differences are taken, and their step. */
 const STEP = 1e-4;
+/** Places along a crease from which the nearest one of it is looked for. */
+const LOOKS = 32;
 /** Most the surface may turn over one mesh edge, degrees, and the least rows across the bead of a rim. */
 const TURN = 18, BEAD = 6;
 
@@ -356,9 +363,11 @@ export class PatchesCarrier implements Carrier {
   private readonly ends: [Vec3, Vec3][][] = [];
   private readonly beads: Bead[] = [];
   private readonly pushes: (Field | undefined)[];
+  private readonly strokes: readonly Stroke[] = [];
+  private readonly spec: PatchesSpec;
 
   constructor(spec: PatchesSpec, net: Net) {
-    this.part = spec.part; this.net = net; this.half = (spec.thickness ?? 0) / 2; this.kind = this.half ? 'sheet' : 'bulk';
+    this.spec = spec; this.part = spec.part; this.net = net; this.half = (spec.thickness ?? 0) / 2; this.kind = this.half ? 'sheet' : 'bulk';
     this.cuts = spec.cuts ?? {};
     const pieces = new Map(net.patches.map((p, patch): [string, Piece] => [p.name, { patch, u: [0, 1], v: [0, 1] }])), halves = new Map<string, readonly [string, string]>();
     for (const { patch, by, at, into } of inOrder(this.cuts, pieces.keys())) {
@@ -373,6 +382,8 @@ export class PatchesCarrier implements Carrier {
     this.sizes = net.patches.map((p) => { const l = p.sides.map((s) => s.curve.long); return l.length === 4 ? [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2] : [(l[0] + l[1] / 2), (l[2] + l[1] / 2)].map((x) => x / 1.25) as unknown as Vec2; });
     this.pushes = net.patches.map((p, i) => spec.pushes?.[p.name]?.(this.restOf(i)));
     if (!this.half && this.volume() < 0) for (const p of net.patches) p.sign = -p.sign as 1 | -1;
+    // Which side is outside is known from here on.
+    if (spec.strokes) this.strokes = spec.strokes(this);
     this.turns = net.patches.map((_, i) => this.turnOf(i));
     const names = net.patches.map((p) => p.name), chart = (id: string, restSize: Vec2, round = false): Chart => ({ id, periodic: [round, false], restSize });
     if (this.half) {
@@ -510,9 +521,102 @@ export class PatchesCarrier implements Carrier {
       return plus(plus(one, two), scaled(plus(plus(plus(p, q), s), t), -1));
     });
   }
+  // ---- brush strokes
+
+  /** The surface as its curves give it, with nothing done to it: what strokes are drawn on. */
+  drawnAt(patch: number, u: number, v: number): { point: Vec3; normal: Vec3; du: Vec3; dv: Vec3 } { const S = this.plain(patch, u, v), du = read(S, 1), dv = read(S, 2); return { point: read(S, 0), du, dv, normal: mul(unit(cross(du, dv)), this.net.patches[patch].sign) }; }
+  /** The place of that patch that is nearest to one in space, looked for from an address. Undefined where that lies beyond its sides. */
+  nearest(patch: number, [a, b]: Vec2, target: Vec3): Vec3 | undefined {
+    const three = this.net.patches[patch].sides.length === 3;
+    let [u, v] = [a, b];
+    for (let i = 0; i < 12; i++) {
+      const { point, du, dv } = this.drawnAt(patch, u, v), off = sub(target, point), x = dot(off, du), y = dot(off, dv), E = dot(du, du), F = dot(du, dv), G = dot(dv, dv), det = E * G - F * F;
+      if (!(det > 0)) return undefined;
+      const [p, q] = [u + (G * x - F * y) / det, v + (E * y - F * x) / det], done = Math.abs(p - u) + Math.abs(q - v) < 1e-9;
+      if (!(p >= 0 && p <= 1 && q >= 0 && q <= 1) || (three && p + q > 1)) return undefined;
+      [u, v] = [p, q];
+      if (done) break;
+    }
+    return this.drawnAt(patch, u, v).point;
+  }
+  /** The same over the edges of that patch as well, but for creases unless told. */
+  nearestAround(patch: number, from: Vec2, target: Vec3, overCreases: boolean): Vec3 | undefined {
+    const own = this.nearest(patch, from, target);
+    if (own) return own;
+    const beside = new Set(this.net.curves.filter((c) => c.uses.length === 2 && (c.smooth || overCreases) && c.uses.some((u) => u.patch === patch)).flatMap((c) => c.uses.map((u) => u.patch)));
+    const all = [...beside].flatMap((q) => { const p = this.nearest(q, this.net.patches[q].sides.length === 3 ? [0.33, 0.33] : [0.5, 0.5], target); return p ? [p] : []; });
+    return all.length ? all.reduce((a, b) => (dist(b, target) < dist(a, target) ? b : a)) : undefined;
+  }
+  /** How much the surface that the curves give bends at a place, both ways. */
+  bendAt(patch: number, u: number, v: number): Vec2 { const S = this.plain(patch, u, v), [a, b] = [read(S, 1), read(S, 2)], n = unit(cross(a, b)); return principal(a, b, dot(read(S, 3), n), dot(read(S, 4), n), dot(read(S, 5), n)); }
+  /** The patches that a stroke on one of them runs on to, by the way there over the edges between them, and how it fades towards the creases at which it ends, over so many mm. */
+  reachOf(patch: number, overCreases: boolean, touches: readonly Vec3[], radius: number, soft: number): NonNullable<Stroke['on']> {
+    const { curves } = this.net, patches = new Set([patch]), ends = new Set<Curve>(), looks = (c: Curve): Vec3[] => Array.from({ length: LOOKS + 1 }, (_, i) => pointOf(c, i / LOOKS)), near = new Map<Curve, { p: Vec3; far: number }[]>();
+    const next: { patch: number; from: { p: Vec3; far: number }[] }[] = [{ patch, from: touches.map((p) => ({ p, far: 0 })) }];
+    for (let one; (one = next.shift());) for (const c of curves) if (c.uses.length === 2 && c.uses.some((u) => u.patch === one!.patch)) {
+      const { from } = one, now = looks(c).map((p) => ({ p, far: Math.min(...from.map((f) => f.far + dist(f.p, p))) })), had = near.get(c);
+      if (!now.some(({ far }) => far < radius)) continue;
+      if (!c.smooth && !overCreases) { ends.add(c); continue; }
+      // Gone over again only from a place that is nearer than before.
+      if (had && !now.some((n, i) => n.far < had[i].far - 1e-9)) continue;
+      const best = had ? now.map((n, i) => (n.far < had[i].far ? n : had[i])) : now;
+      near.set(c, best);
+      for (const { patch: q } of c.uses) if (q !== one.patch || had === undefined) { patches.add(q); if (q !== one.patch) next.push({ patch: q, from: best }); }
+    }
+    const lines = [...ends].map((c) => ({ c, some: looks(c) }));
+    return { patches, fade: (at) => {
+      let w = 1, way: Vec3 = [0, 0, 0];
+      for (const { c, some } of lines) {
+        const from = some.reduce((b, p, i) => (dist(p, at) < dist(some[b], at) ? i : b), 0);
+        if (dist(some[from], at) > soft + c.long / LOOKS) continue;
+        // The place on the curve itself, so that nothing at all is left on it.
+        let t = from / LOOKS;
+        for (let k = 0; k < 20; k++) { const j = c.fn.map((f) => f(t)), off = sub(at, [j[0][0], j[1][0], j[2][0]]), d: Vec3 = [j[0][1], j[1][1], j[2][1]], to = Math.min(1, Math.max(0, t + dot(off, d) / dot(d, d))), done = Math.abs(to - t) < 1e-15; t = to; if (done) break; }
+        const off = sub(at, pointOf(c, t)), far = len(off), [f, f1] = fade(far / soft);
+        way = far > 1e-12 ? mad(mul(way, f), off, (w * f1) / (soft * far)) : mul(way, f); w *= f;
+      }
+      return { w, way };
+    } };
+  }
+  /** What strokes made of it, and the same without them. */
+  get stroked(): Stroked<PatchesCarrier> | undefined {
+    const { strokes, spec: { strokes: _, ...plain }, net } = this;
+    if (!strokes.length) return undefined;
+    return { strokes, from: () => new PatchesCarrier(plain, net), edgeAt: (chart, u, v) => {
+      const at = this.placeIn(chart, u, v), all = at ? [{ patch: this.patchNamed(at.patch), u: at.u, v: at.v }] : this.onRim(chart, u);
+      return Math.min(...all.map(({ patch, u: x, v: y }) => { const { point, normal } = this.drawnAt(patch, x, y); return edgeAt(strokes, { q: point, n: normal, s: [0, 0, 0], patch }); }));
+    } };
+  }
+  /** The place on the middle surface that a place on a rim stands beside. */
+  private onRim(chart: string, at: number): { patch: number; u: number; v: number }[] {
+    const where = this.where[this.charts.findIndex((c) => c.id === chart)];
+    if (where?.kind !== 'rim') return [];
+    const { edges } = this.beads[where.loop], round = at === 1 ? 0 : at, e = edges.find((q) => round < q.to) ?? edges.at(-1)!, x = Math.min(1, Math.max(0, (round - e.from) / (e.to - e.from))), p = this.net.patches[e.patch], [u, v] = onSide(p.sides.length, e.side, p.sign > 0 ? x : 1 - x);
+    return [{ patch: e.patch, u, v }];
+  }
+  /** The surface with its strokes and its first derivatives. `kept`: how much of its area is left, below 0 where it is turned over. */
+  private struckAt(i: number, u: number, v: number, strokes = this.strokes): { S: JV; same: boolean; point: Vec3; a: Vec3; b: Vec3; kept: number } {
+    const S = this.plain(i, u, v), p = read(S, 0), pa = read(S, 1), pb = read(S, 2), area = cross(pa, pb), size = len(area), { sign } = this.net.patches[i], n = mul(area, sign / size), plain = { S, same: true, point: p, a: pa, b: pb, kept: 1 };
+    const turned = (d: Vec3): Vec3 => mul(reject(d, n), sign / size), na = turned(add(cross(read(S, 3), pb), cross(pa, read(S, 4)))), nb = turned(add(cross(read(S, 4), pb), cross(pa, read(S, 5))));
+    const by = struck(strokes, { q: p, qa: pa, qb: pb, p, pa, pb, n, na, nb, s: [0, 0, 0], patch: i, field: () => [1, 0, 0], pushes: () => [0, 0, 0], ends: () => [1, 0, 0] }, false);
+    if (by.still) return plain;
+    const a = add(pa, by.a), b = add(pb, by.b);
+    return { S, same: false, point: add(p, by.d), a, b, kept: dot(cross(a, b), area) / (size * size) };
+  }
+  /** The same with second derivatives, by differences, a hair inside the patch. */
+  private drawnOn(i: number, u: number, v: number): JV {
+    const { S, same, point, a, b } = this.struckAt(i, u, v);
+    if (same) return S;
+    const h = STEP * Math.min(1, finestOf({ pushes: [], moves: [], strokes: this.strokes }) / Math.max(...this.sizes[i])), inside = (x: number): number => Math.min(1 - 2 * h, Math.max(2 * h, x));
+    let [x, y] = [inside(u), inside(v)];
+    if (this.net.patches[i].sides.length === 3 && x + y > 1 - 3 * h) { const over = (x + y - 1 + 3 * h) / 2; x = Math.max(h, x - over); y = Math.max(h, y - over); }
+    const [r, l, t, d] = [this.struckAt(i, x + h, y), this.struckAt(i, x - h, y), this.struckAt(i, x, y + h), this.struckAt(i, x, y - h)], k = 1 / (2 * h);
+    return each((c) => [point[c], a[c], b[c], (r.a[c] - l.a[c]) * k, (t.a[c] - d.a[c]) * k, (t.b[c] - d.b[c]) * k]);
+  }
+
   /** The middle surface with its normal, whose slopes are right and whose second derivatives are missing. */
   private middle(i: number, u: number, v: number): { S: JV; N: JV } {
-    const flat = this.plain(i, u, v), S = this.bending ? this.bending.to(flat) : flat, [a, b] = [1, 2].map((d) => [0, 1, 2].map((k) => (d === 1 ? [S[k][1], S[k][3], S[k][4]] : [S[k][2], S[k][4], S[k][5]]))), { sign } = this.net.patches[i];
+    const flat = this.strokes.length ? this.drawnOn(i, u, v) : this.plain(i, u, v), S = this.bending ? this.bending.to(flat) : flat, [a, b] = [1, 2].map((d) => [0, 1, 2].map((k) => (d === 1 ? [S[k][1], S[k][3], S[k][4]] : [S[k][2], S[k][4], S[k][5]]))), { sign } = this.net.patches[i];
     const n = [0, 1, 2].map((k) => { const e = (k + 1) % 3, f = (k + 2) % 3; return minus3(times3(a[e], b[f]), times3(a[f], b[e])); }), q = plus3(plus3(times3(n[0], n[0]), times3(n[1], n[1])), times3(n[2], n[2]));
     const r = Math.sqrt(q[0]), g = 1 / (2 * r), h = -1 / (r * r), k: J3 = [1 / r, h * (g * q[1]), h * (g * q[2])];
     return { S, N: each((d) => { const m = times3(n[d], k); return [m[0] * sign, m[1] * sign, m[2] * sign, 0, 0, 0]; }) };
@@ -523,7 +627,9 @@ export class PatchesCarrier implements Carrier {
     const shift = this.half && this.shifted[i] ? this.shiftIn(i, u, v) : undefined, far = moved ? plus(moved, still(off)) : still(off);
     let F = plusV(S, timesV(N, far));
     if (shift) F = plusV(F, scaledV(shift, off));
-    const du = read(F, 1), dv = read(F, 2), { sign } = this.net.patches[i], n = mul(unit(cross(du, dv)), side * sign), simple = !moved && !shift, own = this;
+    const du = read(F, 1), dv = read(F, 2), { sign } = this.net.patches[i], n = mul(unit(cross(du, dv)), side * sign);
+    // With strokes the bend by differences would take minutes, and beside a crease it is only a little off without the shift of the walls.
+    const simple = !moved && (!shift || this.strokes.length > 0), own = this;
     return { point: read(F, 0), normal: n, du, dv, get curvature(): Vec2 {
       if (!simple) return own.bentAt((x, y) => own.face(kind, i, x, y), u, v, own.net.patches[i].sides.length === 3);
       const m = read(N, 0), [a, b] = principal(read(S, 1), read(S, 2), dot(read(S, 3), m), dot(read(S, 4), m), dot(read(S, 5), m)).map((k) => (side * k) / (1 - k * off)) as unknown as Vec2;
@@ -634,6 +740,28 @@ export class PatchesCarrier implements Carrier {
     for (let a = 0; a <= n; a++) for (const line of [normals[a], normals.map((r) => r[a])]) { let sum = 0; for (let b = 1; b <= n; b++) if (line[b] && line[b - 1]) sum += Math.acos(Math.min(1, Math.max(-1, dot(line[b]!, line[b - 1]!)))); most = Math.max(most, sum / DEG); }
     return most;
   }
+  /** Where strokes have folded the surface over, or bent it more tightly than its walls allow. */
+  private mostFolded(): Issue | undefined {
+    const { half, part, strokes } = this, small = Math.min(...strokes.map((s) => s.falloff)), touched = new Set(strokes.flatMap((s) => [s, ...(s.copies ?? [])].flatMap((one) => [...one.on!.patches])));
+    let least = Infinity, at: Vec3 = [0, 0, 0], place: [number, number, number] = [0, 0, 0], fill = 0, tight: Vec3 = at;
+    for (const i of touched) {
+      const three = this.net.patches[i].sides.length === 3, [n, m] = this.sizes[i].map((x) => Math.min(200, Math.max(12, Math.ceil((8 * x) / small))));
+      for (let a = 0; a <= n; a++) for (let b = 0; b <= m; b++) {
+        const [u, v] = [a / n, b / m];
+        if (three && u + v > 1) continue;
+        const { same, kept, point } = this.struckAt(i, u, v);
+        if (same) continue;
+        if (kept < least) { least = kept; at = point; place = [i, u, v]; }
+        if (!half) continue;
+        const { S, N } = this.middle(i, u, v), out = read(N, 0), k = half * Math.max(...principal(read(S, 1), read(S, 2), dot(read(S, 3), out), dot(read(S, 4), out), dot(read(S, 5), out)).map(Math.abs));
+        if (k > fill) { fill = k; tight = read(S, 0); }
+      }
+    }
+    const [i, u, v] = place, size = (s: Stroke): number => this.struckAt(i, u, v, strokes.filter((x) => x !== s)).kept - least;
+    if (least < LEAST_LEFT) return blame({ code: 'surface-fold', parts: [part], at, observed: least, limit: LEAST_LEFT, unit: 'ratio', message: `'${part}' folds over itself where its surface is moved: ${least.toFixed(2)} of its area is left there.` }, strokes.map((s) => ({ name: s.name, size: Math.max(1e-12, size(s)) })));
+    if (fill > 0.95) return blame({ code: 'too-thick-for-bend', parts: [part], at: tight, observed: half, limit: half / fill, unit: 'mm', message: `A stroke bends '${part}' with a radius of ${(half / fill).toFixed(3)} mm, and half its thickness is ${half} mm.`, hint: 'Lower its amount or widen it.' }, strokes.map((s) => ({ name: s.name, size: Math.abs(s.amount) })));
+    return undefined;
+  }
   /** Everything that would make a mesh of it fold over or cut into itself close by. */
   faults(): Issue[] {
     const { net, part, half } = this, out: Issue[] = [], n = 12, say = (code: string, message: string, more: Partial<Issue> = {}): void => { out.push({ code, message, parts: [part], ...more }); };
@@ -641,13 +769,14 @@ export class PatchesCarrier implements Carrier {
       const [a, b] = c.uses.map(({ patch, side, back }) => { const [u, v] = onSide(net.patches[patch].sides.length, side, back ? 1 - t : t); return this.normalAt(patch, u, v); });
       if (dot(a, b) < SHARPEST) { say('crease-too-sharp', `The crease '${c.name}' of '${part}' folds back on itself by ${(Math.acos(Math.max(-1, dot(a, b))) / DEG).toFixed(0)} degrees, which its walls can't follow.`, { at: pointOf(c, t), observed: Math.acos(Math.max(-1, dot(a, b))) / DEG, limit: Math.acos(SHARPEST) / DEG, unit: 'deg', hint: 'Open it, or run a narrow patch along the fold.' }); break; }
     }
+    if (this.strokes.length) { const worst = this.mostFolded(); if (worst) return [worst]; }
     net.patches.forEach((p, i) => {
       const three = p.sides.length === 3;
       let folded: Vec3 | undefined, tight: { at: Vec3; radius: number } | undefined, crossed: Vec3 | undefined, room = Infinity, there: Vec3 = [0, 0, 0];
       const grid = new Map<string, Vec3>();
       for (let a = 0; a <= n; a++) for (let b = 0; b <= (three ? n - a : n); b++) {
         const [u, v] = [a / n, b / n], { S, N } = this.middle(i, u, v), m = read(N, 0), at = read(S, 0);
-        if (this.bending) { const r = this.bending.room(read(this.plain(i, u, v), 0)); if (r < room) { room = r; there = at; } }
+        if (this.bending) { const r = this.bending.room(read(this.strokes.length ? this.drawnOn(i, u, v) : this.plain(i, u, v), 0)); if (r < room) { room = r; there = at; } }
         if (!m.every(Number.isFinite) || [`${a - 1} ${b}`, `${a} ${b - 1}`].some((k) => grid.has(k) && dot(grid.get(k)!, m) < 0)) folded ??= at;
         grid.set(`${a} ${b}`, m);
         if (!half || folded) continue;

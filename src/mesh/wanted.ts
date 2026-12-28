@@ -67,10 +67,10 @@ function bordered(c: Carrier, chart: string, outline: readonly Vec2[]): { chart:
 }
 
 /** The mesh as fine as it is wanted everywhere, or nothing where that takes more than `room` further vertices. */
-export function finer(start: Mesh, c: Carrier, { wanted, probe }: ReturnType<typeof wantedOn>, room: number, longer = 1): { mesh: Mesh; added: number } | undefined {
+export function finer(start: Mesh, c: Carrier, { wanted, probe }: ReturnType<typeof wantedOn>, room: number, longer = 1, upright = false): { mesh: Mesh; added: number } | undefined {
   let mesh = start, added = 0;
   for (let round = 0; round < ROUNDS; round++) {
-    const got = refine(mesh, c, graded(mesh, c, (chart, u, v) => longer * wanted(chart, u, v)), probe, room - added);
+    const got = refine(mesh, c, graded(mesh, c, (chart, u, v) => longer * wanted(chart, u, v)), probe, room - added, undefined, upright);
     if (!got) return undefined;
     if (!got.added) break;
     ({ mesh } = got);

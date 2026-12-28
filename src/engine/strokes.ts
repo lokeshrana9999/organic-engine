@@ -1,6 +1,7 @@
 // A brush stroke that would run into something is refused before it becomes part of the design, with how much of it fits. What fits
 // is found by trying: the checker passes the design with the amount that the answer names.
 import type { CheckReport, Issue } from '../contract/types.ts';
+import { SHARES } from '../carriers/index.ts';
 import type { Recipe } from '../recipe/index.ts';
 
 type Stroke = Record<string, any>;
@@ -39,7 +40,7 @@ export async function refusedStrokes(before: Recipe, after: Recipe, judge: (reci
   const others = [...new Set(issues.flatMap((i) => i.parts))], names = [...new Set([...drawn.map((d) => d.part), ...others])];
   const fit = drawn.map(({ part, name, stroke }) => { const s = sized(stroke, low); return `${one ? '' : `${part}.strokes.${name} with `}${s.shift ? `shift [${s.shift.join(', ')}]` : `amount ${s.amount}`}`; }).join(', ');
   return [{
-    code: 'stroke-penetrates', parts: names, ...(worst?.at ? { at: worst.at } : {}), ...(one && drawn[0].stroke.amount !== undefined ? { observed: drawn[0].stroke.amount, limit: sized(drawn[0].stroke, low).amount, unit: drawn[0].stroke.brush === 'smooth' ? 'ratio' as const : 'mm' as const } : {}),
+    code: 'stroke-penetrates', parts: names, ...(worst?.at ? { at: worst.at } : {}), ...(one && drawn[0].stroke.amount !== undefined ? { observed: drawn[0].stroke.amount, limit: sized(drawn[0].stroke, low).amount, unit: SHARES.includes(drawn[0].stroke.brush) ? 'ratio' as const : drawn[0].stroke.brush === 'twist' ? 'deg' as const : 'mm' as const } : {}),
     message: `Stroke${one ? '' : 's'} ${what} ${one ? 'goes' : 'go'} too far${worst ? `: ${worst.message}` : '.'}`,
     hint: `${low ? `The checker passes ${fit}.` : 'Not even a sixty-fourth of it passes: move its path or use a smaller radius.'} Or set keepInvalid to true to keep it as it is.`,
   }];

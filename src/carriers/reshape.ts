@@ -29,6 +29,8 @@ const EDGES = 6;
 export const LEAST_LEFT = 0.1;
 
 export const featureOf = ({ pushes, strokes = [] }: Change): number => Math.min(...pushes.map((p) => p.field.feature), ...strokes.map((s) => s.falloff), Infinity);
+/** The same with the lines of creases, which are much narrower than the brush. */
+export const finestOf = (change: Change): number => Math.min(featureOf(change), ...(change.strokes ?? []).map((s) => s.line?.round ?? Infinity));
 /** Longest mesh edge that still shows what a change does. Strokes get a finer mesh where they are, afterwards. */
 export const edgeOf = ({ pushes }: Change): number => featureOf({ pushes, moves: [] }) / EDGES;
 /** The change without one of its effects. */

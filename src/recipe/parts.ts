@@ -15,7 +15,7 @@ import type { SweepCarrier } from '../carriers/sweep.ts';
 import { press } from '../solvers/press/index.ts';
 import { soften, softenAll } from '../solvers/soft/index.ts';
 import { pressingOf, yieldsTo } from './soft.ts';
-import { drawn, strokeKey, strokesOf } from './strokes.ts';
+import { drawn, fitting, strokeKey, strokesOf } from './strokes.ts';
 import { bandOff, makeBand, makeFreeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { patches } from './patches.ts';
@@ -169,7 +169,10 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
   const at = (fill: (frame: Frame) => Filling, frame: Frame): ShapeResult => {
     const filling = fill(frame), kept = keptOf(p, filling), { hollow } = filling;
     // What pushes the surface out or in is for the outside; what moves the part as a whole takes its inside along.
-    const inside = hollow?.inside && changed(p, build({ ...filling, shape: { type: 'tube', spec: hollow.inside } }), kept, frame, recipe.seed, false), made = gentle(p, hollowed(changed(p, build(filling), kept, frame, recipe.seed), hollow, rests ? undefined : frame, inside), filling.hidden);
+    const strokes = strokesOf(p.f), make = (list: readonly (typeof strokes)[number][]): Made => {
+      const inside = hollow?.inside && changed(p, build({ ...filling, shape: { type: 'tube', spec: hollow.inside } }), kept, frame, recipe.seed, false, list);
+      return gentle(p, hollowed(changed(p, build(filling), kept, frame, recipe.seed, true, list), hollow, rests ? undefined : frame, inside), filling.hidden);
+    }, made = fitting(make(strokes), strokes, make);
     return made.status === 'ok'
       ? { shape: { main: made.carrier, joined: !!parent && !rests, loose: [], layers: [], contacts: rests ? [{ a: parent.part, b: p.name }] : [], stalk: filling.bare, hidden: filling.hidden / (filling.hollow?.end === 'open' ? 1 - (filling.hollow.cut ?? 0) : 1), frame, root: Math.min(filling.root, frame.girth), ...(leads ? { opening: 'through' as const, ...(p.on!.passage === undefined ? {} : { round: p.on!.passage }) } : {}), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
@@ -217,14 +220,15 @@ function gentle({ name, f }: Filled, made: Made, hidden: number): Made {
   return issue ? { status: 'infeasible', issues: [{ ...issue, parts: [name] }] } : made;
 }
 
+const widest = (wall: number | [number, number][] = 0): number => (typeof wall === 'number' ? wall : Math.max(...wall.map((w) => w[1])));
 /** The shape with what its effects do to it as a whole. */
-function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number, pushes = true): Made {
-  const displaces = pushes ? displacesOf(p.f.effects) : [], moves = movesOf(p.f.effects), strokes = strokesOf(p.f);
+function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number, pushes = true, strokes: readonly ReturnType<typeof strokesOf>[number][] = strokesOf(p.f)): Made {
+  const displaces = pushes ? displacesOf(p.f.effects) : [], moves = movesOf(p.f.effects);
   if (made.status !== 'ok' || !(displaces.length || moves.length || strokes.length)) return made;
   try {
     // A stroke takes the whole wall along, so it is on the inside as well.
-    const turned = (v: Vec3): Vec3 => (p.on ? inFrame(frame, v) : v), effects = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned }), change = strokes.length ? { ...effects, strokes: drawn(made.carrier, strokes, kept, turned) } : effects;
-    return (made.carrier as Carrier & { changedBy(change: Change): Made }).changedBy(change);
+    const turned = (v: Vec3): Vec3 => (p.on ? inFrame(frame, v) : v), effects = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned }), wall = p.f.hollow?.inside ? 0 : widest(p.f.hollow?.wall);
+    return (made.carrier as Carrier & { changedBy(change: Change): Made }).changedBy(strokes.length ? { ...effects, strokes: drawn(made.carrier, strokes, kept, turned, wall) } : effects);
   } catch (error) {
     if (!(error instanceof IssueError)) throw error;
     return { status: 'invalid-input', issues: [error.issue] };

@@ -1,19 +1,21 @@
 // A part made of patches: its shape from what the recipe says, and the relief on single patches.
 import type { DetailLayer, Issue } from '../contract/types.ts';
-import { makePatches, type PatchesCarrier } from '../carriers/index.ts';
+import { makePatches, type Made, type PatchesCarrier } from '../carriers/index.ts';
 import { strength, sum } from '../fields/index.ts';
 import { displacesOf, effectsOf, reliefsOf, type Relief } from './effects.ts';
+import { drawnOnPatches, fitting, strokesOf } from './strokes.ts';
 import { layerOfEffects, patternOn } from './surface.ts';
 import type { Filled } from './types.ts';
 
 const patchOf = (f: Filled['f'], effect: string): string => f.effects[effect].where.patch;
 
 export function patches({ name, f }: Filled, seed: number): { carrier: PatchesCarrier; issues?: undefined } | { carrier?: undefined; issues: Issue[] } {
-  const pushed = displacesOf(f.effects), on = [...new Set(pushed.map((d) => patchOf(f, d.name)))];
-  const got = makePatches({
-    part: name, points: f.points, curves: f.curves, patches: f.patches, thickness: f.thickness, axis: f.axis, effects: effectsOf(f.effects), cuts: f.cuts,
+  const strokes = strokesOf(f), pushed = displacesOf(f.effects), on = [...new Set(pushed.map((d) => patchOf(f, d.name)))];
+  const make = (strokes: readonly ReturnType<typeof strokesOf>[number][]): Made => makePatches({
+    part: name, points: f.points, curves: f.curves, patches: f.patches, thickness: f.thickness, axis: f.axis, effects: effectsOf(f.effects), cuts: f.cuts, ...(strokes.length ? { strokes: (at: PatchesCarrier) => drawnOnPatches(at, strokes) } : {}),
     pushes: Object.fromEntries(on.map((patch) => [patch, (rest) => pushed.filter((d) => patchOf(f, d.name) === patch).map((d) => strength(patternOn(rest, d, seed, `${name}/${patch}`), d.amount)).reduce((a, b) => sum(a, b))])),
   });
+  const got = fitting(make(strokes), strokes, make);
   return got.status === 'ok' ? { carrier: got.carrier as PatchesCarrier } : { issues: got.issues };
 }
 
