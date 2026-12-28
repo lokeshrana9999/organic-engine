@@ -15,7 +15,7 @@ export type General = { type: 'sheet'; spec: SheetSpec } | { type: 'tube'; spec:
 /** The shape that fills in a part, with what its joint needs to know. */
 export interface Filling { shape: General; /** What is wrong with the part before its shape is tried. */ wrong: Issue[]; /** Rough radius where it leaves its parent, mm. */ root: number; /** Share of its length at the start that old relief leaves bare. */ bare: number; /** Share of its length that its parent hides. */ hidden: number; /** The wall it is made of, when it is hollow. */ hollow?: Walled }
 /** Thickness over the whole length, and what each end is like. `cut`: share of a solid's line that is cut away at an open end. */
-export interface Walled { wall: Profile; start: EndKind; end: EndKind; cut?: number }
+export interface Walled { /** Left out with an inside of its own. */ wall?: Profile; /** The inside as a tube on the same line, before anything is done to it. */ inside?: TubeSpec; least?: number; start: EndKind; end: EndKind; cut?: number }
 
 /** How far a part on a thin sheet starts behind the surface beyond what its slant takes, as a share of its rough radius: a tube has to be past its round end, and a sheet past its round base. */
 export const SUNK = { tube: 0.25, sheet: 1 };
@@ -61,19 +61,20 @@ function setting({ on, base, f }: Filled, frame: Frame, root = 0, sunk = 0): { p
 /** The wall a part asks for, its stations in shares of the whole length. */
 export function walled({ f }: Filled, level: (x: Profile) => Profile = (x) => x, /** Its start leads through the wall it grows on. */ through = false): Walled | undefined {
   if (!f.hollow) return undefined;
-  const { wall, open, cut } = f.hollow, kind = (end: 'start' | 'end'): EndKind => (open === 'both' || open === end ? 'open' : 'closed');
-  return { wall: level(wall), start: through ? 'joined' : kind('start'), end: kind('end'), ...(cut === undefined ? {} : { cut }) };
+  const { wall, open, cut, least } = f.hollow, kind = (end: 'start' | 'end'): EndKind => (open === 'both' || open === end ? 'open' : 'closed');
+  return { ...(wall === undefined ? {} : { wall: level(wall) }), ...(least === undefined ? {} : { least }), start: through ? 'joined' : kind('start'), end: kind('end'), ...(cut === undefined ? {} : { cut }) };
 }
 /** Where a hollow shape stops without a cap, as its spec says it. */
 const openings = (type: General['type'], { start, end, cut = 0 }: Walled): object => (type === 'solid'
   ? { open: { ...(start === 'closed' ? {} : { start: cut }), ...(end === 'closed' ? {} : { end: 1 - cut }) } } : { open: { start: start !== 'closed', end: end !== 'closed' } });
 /** The finished outside with its wall. */
-export function hollowed(made: Made, hollow: Walled | undefined, /** On a face it starts behind: what lies behind that has no hollow, and what comes out has a floor. */ on?: Frame): Made {
+export function hollowed(made: Made, hollow: Walled | undefined, /** On a face it starts behind: what lies behind that has no hollow, and what comes out has a floor. */ on?: Frame, /** The finished inside, where it has a shape of its own. */ inside?: Made): Made {
   if (!hollow || made.status !== 'ok' || !(made.carrier instanceof SweepCarrier)) return made;
-  const { wall, start, end } = hollow, rows = isList(wall) ? wall : [[0, wall] as const];
-  const from = start === 'closed' && on?.from === 'face' ? made.carrier.clearOf(mad(on.origin, on.out, on.depth), on.out, 0) : undefined;
+  if (inside && inside.status !== 'ok') return { ...inside, issues: inside.issues.map((i) => ({ ...i, message: `The inside: ${i.message}` })) };
+  const { wall = 1, least, start, end } = hollow, rows = isList(wall) ? wall : [[0, wall] as const], floor = (c: SweepCarrier): number | undefined => (start === 'closed' && on?.from === 'face' ? c.clearOf(mad(on.origin, on.out, on.depth), on.out, 0) : undefined);
+  const from = floor(made.carrier), own = inside?.carrier instanceof SweepCarrier ? inside.carrier : undefined, deep = own && floor(own);
   // Level at both ends, as an open one needs.
-  return makeHollow(made.carrier, { wall: monotone(rows.map((r) => r[0]), rows.map((r) => r[1]), 'zero'), start, end, ...(from === undefined ? {} : { from }) });
+  return makeHollow(made.carrier, { wall: monotone(rows.map((r) => r[0]), rows.map((r) => r[1]), 'zero'), start, end, ...(from === undefined ? {} : { from }), ...(own ? { inside: deep === undefined ? own : own.startingAt(deep) } : {}), ...(least === undefined ? {} : { least }) });
 }
 
 type Stations = readonly (readonly [number, number])[];
@@ -173,15 +174,30 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
   const route = points ? { points }
     : f.to ? { ends: { from: { position, direction, follow: f.follow }, to: { position: f.to.position ? place(f.to.position) : end?.middle ?? position, direction: f.to.direction ? way(f.to.direction) : end?.through ?? direction, follow: f.to.follow }, ...(f.length === undefined ? {} : { length: f.length }) } }
       : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
+  const spec: TubeSpec = {
+    part: name, ...route, ...(wander ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
+    facing: front, up: given(f.seam) ? way(f.seam) : front, effects: by.effects(effectsOf(f.effects)), ...sectionOf(f, level),
+    ...(around && !points ? { meet: { points: around, over: outline.over, ...(outline.mark === undefined ? {} : { mark: outline.mark }) } } : {}),
+  };
+  const hollow = walled(p, level, frame.through), { shift, ...own } = Object.fromEntries(Object.entries(f.hollow?.inside ?? {}).filter(([, v]) => v !== undefined)) as Record<string, any>, ends = (r: Profile): readonly [number, number] => (isList(r) ? [r[0][1], r.at(-1)![1]] : [r as number, r as number]);
+  if (hollow && f.hollow.inside) {
+    // What only a rounded section has isn't taken over by an oval one.
+    const { meet: _, roundness: __, bulge: ___, keep: ____, ...line } = spec, like = own.section === 'oval' ? { ...f, roundness: 1, bulge: undefined, keep: 'none' } : f;
+    hollow.inside = { ...line, ...sectionOf({ ...like, ...own }, level), lead: ends(spec.radius), ...(shift ? { shift: { front: level(shift.front), left: level(shift.left) } } : {}) };
+  }
+  return {
+    wrong, bare: 0, hollow, hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
+    shape: { type: 'tube', spec },
+  };
+}
+
+/** The section of a tube as its fields say it. */
+function sectionOf(f: Record<string, any>, level: (x: Profile) => Profile): Pick<TubeSpec, 'radius' | 'oval' | 'twist' | 'section' | 'roundness' | 'bulge' | 'keep'> {
   const rounded = f.section === 'rounded', bulge = rounded || Object.values(f.bulge ?? {}).some((b) => b !== 0) ? f.bulge : undefined;
   return {
-    wrong, bare: 0, hollow: walled(p, level, frame.through), hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
-    shape: { type: 'tube', spec: {
-      part: name, ...route, ...(wander ? { wander: { by: f.wander.by, ...(f.wander.spacing === undefined ? {} : { spacing: f.wander.spacing }), seed } } : {}),
-      facing: front, up: given(f.seam) ? way(f.seam) : front, radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), effects: by.effects(effectsOf(f.effects)), section: f.section,
-      // Left at what they are by default, these ask for nothing, so they are in nobody's way on an oval.
-      ...(rounded || f.roundness !== 1 ? { roundness: level(f.roundness) } : {}), ...(bulge ? { bulge: Object.fromEntries(Object.entries(bulge).map(([k, v]) => [k, level(v as Profile)])) } : {}), ...(f.keep === 'none' ? {} : { keep: f.keep }), ...(around && !points ? { meet: { points: around, over: outline.over, ...(outline.mark === undefined ? {} : { mark: outline.mark }) } } : {}),
-    } },
+    radius: level(f.radius), oval: level(f.oval), twist: level(f.turn), section: f.section,
+    // Left at what they are by default, these ask for nothing, so they are in nobody's way on an oval.
+    ...(rounded || f.roundness !== 1 ? { roundness: level(f.roundness) } : {}), ...(bulge ? { bulge: Object.fromEntries(Object.entries(bulge).map(([k, v]) => [k, level(v as Profile)])) } : {}), ...(f.keep === 'none' ? {} : { keep: f.keep }),
   };
 }
 

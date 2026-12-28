@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { check, checkClip, checkInterval } from '../../src/check/index.ts';
+import { check, checkClip, checkCurve, checkInterval } from '../../src/check/index.ts';
 import type { CheckItem, CheckSubject, Vec3 } from '../../src/contract/types.ts';
 import { random, sub } from '../support.ts';
 import { box, insideOut, shift, subject, turnZ } from './interval-fixtures.ts';
@@ -295,5 +295,27 @@ test('random tilting contacts: a pass never hides an overlap deeper than the mar
     if (r.outcome === 'fail') assert.ok(deepest > 0.02, `case ${n}: ${deepest}`);
   }
   assert.ok(counts.pass > 5 && counts.fail > 5, JSON.stringify(counts));
+  assert.equal(counts.unresolved, 0, JSON.stringify(counts));
+});
+
+test('random curves of tetrahedra: nothing that dense sampling catches is ever passed, and every crossing is inside a named stretch', () => {
+  const rnd = random(23), counts = { pass: 0, fail: 0, unresolved: 0, skipped: 0 }, faces = [0, 2, 1, 0, 1, 3, 1, 2, 3, 2, 0, 3];
+  for (let n = 0; n < 150; n++) {
+    const tetra = (name: string, x: number): Shape => {
+      const p = Array.from({ length: 4 }, (): Vec3 => [x + 2 * rnd(), 2 * rnd(), 2 * rnd()]), flip = det(sub(p[1], p[0]), sub(p[2], p[0]), sub(p[3], p[0])) < 0;
+      return { name, positions: (flip ? [p[1], p[0], p[2], p[3]] : p).flat(), indices: faces };
+    };
+    const a = tetra('a', 0), b = tetra('b', 2.4), jump = (): Vec3 => [-3 * rnd(), 6 * rnd() - 3, 6 * rnd() - 3];
+    const c = [subject([a, b]), ...[0.3, 0.6, 1].map((s) => subject([a, b], [], { a: turnZ(s * (2 * rnd() - 1), [1, 1, 1]), b: shift(jump()) }))], p = c.map((s) => s.mesh.positions);
+    const r = checkCurve(c[0], c[3], { second: p[1], third: p[2] }), named = r.issues.flatMap((i) => i.during ?? []);
+    counts[r.outcome]++;
+    for (let k = 0; k <= 200; k++) {
+      const u = k / 200, w = [(1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3], at = (v: number): Vec3 => [0, 1, 2].map((x) => w.reduce((s, q, i) => s + q * p[i][3 * v + x], 0)) as unknown as Vec3;
+      let hit = false;
+      for (const [e, f] of [[0, 4], [4, 0]]) for (const [i, j] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]) for (let t = 0; t < 12; t += 3) hit ||= pierces(at(e + i), at(e + j), at(f + faces[t]), at(f + faces[t + 1]), at(f + faces[t + 2]));
+      if (hit) assert.ok(r.outcome === 'fail' && named.some(([x, y]) => x <= u && u <= y), `case ${n} crosses at ${u}: ${r.outcome} ${JSON.stringify(named)}`);
+    }
+  }
+  assert.ok(counts.pass > 20 && counts.fail > 20, JSON.stringify(counts));
   assert.equal(counts.unresolved, 0, JSON.stringify(counts));
 });

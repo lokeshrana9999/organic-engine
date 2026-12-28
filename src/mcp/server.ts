@@ -129,16 +129,18 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     inputSchema: z.object({ ...editing, code: z.string().min(1).max(100_000) }),
   }, ({ asset: at, baseRevision: base, code, ...rest }) => answer(() => edit(at, { base, script: code, ...rest })));
 
+  const moment = { clip: z.string().optional().describe('At a moment of this clip instead of at rest.'), time: z.number().min(0).max(60).default(0).describe('With `clip`: the moment, in seconds.') };
   server.registerTool('measure', {
-    description: 'Numbers from the built mesh. distance: shortest gap between two parts. thickness: least, middle and greatest wall of a part. walls: the same for a sheet or a hollow part between places across from each other, in rows along the length, with the place of the least. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined pieces closer than `within` mm, the closest first; each sheet of packed-rings and each copy of a row is a piece. A place is `at`, which counts the round ends in as on.at does, or `station`, which counts as stations and effects do. The answer gives both.',
+    description: 'Numbers from the built mesh. distance: shortest gap between two parts, or two of the `places` of the recipe. thickness: least, middle and greatest wall of a part. walls: the same for a sheet or a hollow part between places across from each other, in rows along the length, with the place of the least. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined pieces closer than `within` mm, the closest first; each sheet of packed-rings and each copy of a row is a piece. A place is `at`, which counts the round ends in as on.at does, or `station`, which counts as stations and effects do. The answer gives both. With `clip` and `time` everything is measured at that moment of a movement.',
     inputSchema: z.object({
       asset, revision, questions: z.array(z.union([
         z.object({ ask: z.literal('distance'), a: z.string(), b: z.string() }), z.object({ ask: z.literal('thickness'), part: z.string() }), z.object({ ask: z.literal('walls'), part: z.string() }),
         z.object({ ask: z.literal('place'), part: z.string(), at: z.number().min(0).max(1).optional(), station: z.number().min(0).max(1).optional(), around: z.number().optional() }), z.object({ ask: z.literal('near'), within: z.number().min(0).max(1000) }),
       ])).min(1).max(20),
+      ...moment,
     }), annotations: { readOnlyHint: true },
-  }, ({ asset: at, revision: ref, questions }) => answer(async () => {
-    const p = Project.open(at), got = await studio.measure(p, p.resolve(ref), questions);
+  }, ({ asset: at, revision: ref, questions, clip, time }) => answer(async () => {
+    const p = Project.open(at), got = await studio.measure(p, p.resolve(ref), questions, clip === undefined ? undefined : { clip, time });
     return 'issues' in got ? say(got, undefined, true) : say({ answers: got.answers.map((a, i) => ({ ...questions[i], ...(a as object) })) });
   }));
 
@@ -152,21 +154,30 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   const pixels = { width: z.number().int().min(200).max(2000).default(1092), height: z.number().int().min(200).max(2000).default(1092) };
 
   server.registerTool('section', {
-    description: 'Cuts the asset with a plane and lists the outlines: part, perimeter, area, closed or not. Give a part and a place to cut across it there, or a point and a normal. The half the normal points to is taken away in the picture.',
-    inputSchema: z.object({ asset, revision, part: z.string().optional(), at: z.number().min(0).max(1).optional().describe('Along the part, round ends counted in. 0.5 when left out.'), station: z.number().min(0).max(1).optional().describe('Instead of `at`: counted as stations and effects count.'), point: vector.optional(), normal: vector.optional(), picture: z.boolean().default(false), ...pixels }), annotations: { readOnlyHint: true },
-  }, ({ asset: at, revision: ref, part, at: place, station, point, normal, picture: wanted, width, height }) => answer(async () => {
+    description: 'Cuts the asset with a plane and lists the outlines: part, perimeter, area, closed or not. Give a part and a place to cut across it there, or a point and a normal. The half the normal points to is taken away in the picture, and the outlines are drawn over it with their lengths. `compare` cuts another revision with the same plane and lays its outline over the first; `clip` with `time`, and `otherTime`, do that for moments of a movement. `lengths` measures between pairs of places and draws them too.',
+    inputSchema: z.object({ asset, revision, part: z.string().optional(), at: z.number().min(0).max(1).optional().describe('Along the part, round ends counted in. 0.5 when left out.'), station: z.number().min(0).max(1).optional().describe('Instead of `at`: counted as stations and effects count.'), point: vector.optional(), normal: vector.optional(), picture: z.boolean().default(false),
+      compare: z.string().optional().describe('Another revision, cut by the same plane.'), ...moment, otherTime: z.number().min(0).max(60).optional().describe('With `clip`: a second moment to lay over the first.'),
+      lengths: z.array(z.tuple([vector, vector])).max(12).default([]).describe('Pairs of places in mm; the straight way between each is measured.'), ...pixels }), annotations: { readOnlyHint: true },
+  }, ({ asset: at, revision: ref, part, at: place, station, point, normal, picture: wanted, compare, clip, time, otherTime, lengths, width, height }) => answer(async () => {
+    if (compare && otherTime !== undefined) throw new StoreError('not-both', 'Give either `compare` or `otherTime`.');
+    if (otherTime !== undefined && !clip) throw new StoreError('no-clip', '`otherTime` is a moment of a clip: give `clip` too.');
     if (!part && !(point && normal && normal.some((x) => x))) throw new StoreError('no-plane', 'Give either `part` (and `at`), or `point` and a `normal` that is not zero.');
-    const p = Project.open(at), r = p.resolve(ref), got = await studio.section(p, r, part ? { part, ...(station === undefined ? { at: place ?? 0.5 } : { station }) } : { point: point as Vec3, normal: normal as Vec3 });
+    const p = Project.open(at), r = p.resolve(ref), when = clip === undefined ? undefined : { clip, time }, got = await studio.section(p, r, part ? { part, ...(station === undefined ? { at: place ?? 0.5 } : { station }) } : { point: point as Vec3, normal: normal as Vec3 }, when);
     if (!('cuts' in got)) return say(got, undefined, true);
-    const about = { ...('place' in got && got.place ? { place: got.place } : {}), point: got.point, normal: got.normal, cuts: got.cuts.slice(0, 40).map(({ points: _, ...c }) => c), ...(got.cuts.length > 40 ? { more: got.cuts.length - 40 } : {}) };
+    // The second is cut where the first is, wherever its own part lies by now.
+    const q = compare === undefined ? undefined : p.resolve(compare), plane = { point: got.point, normal: got.normal }, that = q ? await studio.section(p, q, plane) : otherTime === undefined ? undefined : await studio.section(p, r, plane, { clip: clip!, time: otherTime });
+    if (that && !('cuts' in that)) return say(that, undefined, true);
+    const listed = (cuts: typeof got.cuts): object => ({ cuts: cuts.slice(0, 40).map(({ points: _, ...c }) => c), ...(cuts.length > 40 ? { more: cuts.length - 40 } : {}) }), ways = lengths.map(([from, to]) => ({ from, to, mm: Math.hypot(...from.map((x, i) => x - to[i])) }));
+    const about = { ...('place' in got && got.place ? { place: got.place } : {}), point: got.point, normal: got.normal, ...listed(got.cuts), ...(that ? { other: { ...(q ? { revision: q.id } : { time: otherTime }), ...listed(that.cuts) } } : {}), ...(ways.length ? { lengths: ways } : {}) };
     if (!wanted) return say(about);
     // Seen from the side that was taken away, a little from above.
     const { min, max } = await studio.summary(p, r), far = 2.2 * Math.hypot(...max.map((x, i) => x - min[i])), from = got.point.map((x, i) => x + far * (got.normal[i] + (i === 2 && Math.abs(got.normal[2]) < 0.9 ? 0.35 : 0)));
-    return picture(p, { revision: r.id, views: [{ from, to: [...got.point] }], section: got, width, height }, about);
+    const nameOf = (x: { step: number; id: string }, t?: number): string => (t === undefined ? `version ${x.step} (${x.id})` : `at ${t} s`);
+    return picture(p, { revision: r.id, ...(clip ? { clip, times: [time] } : {}), views: [{ from, to: [...got.point] }], section: { point: got.point, normal: got.normal, cuts: got.cuts, outlines: [...(that ? [{ name: nameOf(q ?? r, otherTime), cuts: that.cuts }] : []), { name: nameOf(r, when?.time), cuts: got.cuts }], lengths: ways }, width, height }, about);
   }));
 
   server.registerTool('render', {
-    description: "Pictures of a revision, all on one sheet, from the same scene the person sees in the viewer. Views: front, back, left, right, top, bottom, three-quarter, each with an optional `focus` part to fill the frame, or your own camera with from and to in mm. `compare` shows another revision to the left of it, from the same place.",
+    description: "Pictures of a revision, all on one sheet, from the same scene the person sees in the viewer. Views: front, back, left, right, top, bottom, three-quarter, each with an optional `focus` part to fill the frame, or your own camera with from and to in mm. `compare` shows another revision to the left of it, from the same place; two `times` of a `clip` stand side by side in the same way. With `cut` the outlines of both are drawn over each, with their lengths.",
     inputSchema: z.object({
       asset, revision, compare: z.string().optional().describe('Another revision.'),
       views: z.array(z.object({ name: z.enum(['front', 'back', 'left', 'right', 'top', 'bottom', 'three-quarter']).optional(), focus: z.string().optional(), from: vector.optional(), to: vector.optional() })).min(1).max(9).default([{ name: 'three-quarter' }, { name: 'front' }, { name: 'right' }, { name: 'top' }]),
@@ -180,8 +191,10 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     if (clip && !r.recipe.clips?.some((c) => c.id === clip)) throw new StoreError('unknown-clip', `There is no clip '${clip}'. Clips: ${(r.recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
     if (clip && compare) throw new StoreError('not-both', 'Give either `clip` or `compare`.');
     if (views.length * (clip ? times.length : 1) > 16) throw new StoreError('too-many', 'At most 16 pictures on a sheet: fewer views or fewer times.');
-    const got = cut && !clip ? await studio.section(p, r, cut) : undefined, cutsAt = cut && clip ? await Promise.all(times.map(async (time) => { const s = await studio.section(p, r, cut, { clip, time: Math.min(time, r.recipe.clips!.find((c) => c.id === clip)!.seconds) }); return 'cuts' in s ? s.cuts : []; })) : undefined;
-    return picture(p, { revision: r.id, ...(compare ? { compare: p.resolve(compare).id } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: got && 'cuts' in got ? got.cuts : [] }, ...(cutsAt ? { cutsAt } : {}) } : {}), width, height }, {});
+    const got = cut && !clip ? await studio.section(p, r, cut) : undefined, q = compare ? p.resolve(compare) : undefined, that = cut && q ? await studio.section(p, q, cut) : undefined, cutsAt = cut && clip ? await Promise.all(times.map(async (time) => { const s = await studio.section(p, r, cut, { clip, time: Math.min(time, r.recipe.clips!.find((c) => c.id === clip)!.seconds) }); return 'cuts' in s ? s.cuts : []; })) : undefined;
+    const first = got && 'cuts' in got ? got.cuts : [], second = that && 'cuts' in that ? that.cuts : undefined;
+    const outlines = second ? [{ name: `version ${q!.step} (${q!.id})`, cuts: second }, { name: `version ${r.step} (${r.id})`, cuts: first }] : cutsAt?.length === 2 ? cutsAt.map((cuts, i) => ({ name: `at ${times[i]} s`, cuts })) : undefined;
+    return picture(p, { revision: r.id, ...(q ? { compare: q.id } : {}), ...(second ? { others: second } : {}), ...(clip ? { clip, times } : {}), views, isolate, lines, ...(cut ? { section: { ...cut, cuts: first, ...(outlines ? { outlines } : {}) }, ...(cutsAt ? { cutsAt } : {}) } : {}), width, height }, {});
   }));
 
   const rows = z.array(z.tuple([z.number(), z.number()])).min(2).max(20), moments = z.array(z.tuple([z.number(), z.number()])).min(2).max(60);
@@ -191,6 +204,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
       asset, action: z.enum(['publish', 'test', 'remove', 'list']), baseRevision: z.string().optional().describe('For publish, test and remove: the current head.'),
       clips: z.array(z.object({
         id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/), label: z.string().min(1).max(40), seconds: z.number().positive().max(60), loop: z.boolean().default(false).describe('Every value must end where it starts.'),
+        motion: z.enum(['straight', 'curve']).optional().describe('How every vertex goes from frame to frame. A curve runs smoothly through the frames, straight is the default.'),
         drives: z.array(z.union([z.strictObject({ path: z.string(), to: moments }), z.strictObject({ path: z.string(), times: moments }), z.strictObject({ path: z.string(), plus: moments })])).min(1).max(400),
       })).max(20).default([]), ids: z.array(z.string()).default([]).describe('For remove.'), seconds: editing.seconds,
     }),

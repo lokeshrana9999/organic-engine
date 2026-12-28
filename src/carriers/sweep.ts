@@ -65,6 +65,8 @@ export interface SweepShape {
   compiled?: Compiled;
   /** Whether it may be sent to the library as tables. Shapes that were there before the library could read them keep their own formulas, and with them every digit. */
   tables?: boolean;
+  /** The roll of the section at a station by itself, for whoever needs only that. */
+  roll?(s: number): Jet;
   /** The start closes in a flat floor: v up to which that and the rounding beside it reach. */
   floor?: number;
   /** Stations at which the section changes its course. */
@@ -133,6 +135,13 @@ export class SweepCarrier implements Carrier {
     checkAddress(this, chart, u, v);
     const { hold, outline } = this.shape;
     return hold ? falloff(outline(v).s[0], hold.length, hold.fade) : 0;
+  }
+
+  /** How far the section is turned about the line at a place, in rounds, and by v. */
+  rollAt(v: number): readonly [number, number] {
+    if (this.shape.changed) return this.shape.changed.plain.rollAt(v);
+    const { s, capped = false } = this.shape.outline(v), roll = this.shape.roll?.(s[0]) ?? this.shape.section(s[0], capped).roll;
+    return [roll[0] / TAU, capped ? 0 : (roll[1] * s[1]) / TAU];
   }
 
   /** The shape at rest. Along is the share of the route, so it runs beyond 0 and 1 on the end caps. */

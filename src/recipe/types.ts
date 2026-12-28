@@ -51,7 +51,7 @@ export type Drive = { path: string } & ({ to: [number, number][] } | { times: [n
 export interface SliderSpec { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number; drives: Drive[] }
 
 /** `loop`: the end runs on into the start, so both must be the same. Between times the values run smoothly and never overshoot. */
-export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; drives: Drive[] }
+export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; /** How every vertex goes from frame to frame: straight unless said. */ motion?: 'straight' | 'curve'; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
 export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole' | 'band' | 'patches';
@@ -121,10 +121,27 @@ const turns = (when: string, cup: number): Fields => ({
 });
 
 /** A wall of set thickness with an open end or two. Without it the part is solid through and through. */
-const hollow = (cut: boolean): Field => ({
+const SIDES = ['front', 'left', 'back', 'right'];
+const hollow = (cut: boolean, /** Whether the inside can have a shape of its own. */ shaped = false): Field => ({
   is: 'group', optional: true, help: 'Makes it hollow: a wall of set thickness, measured inwards and square to the outside, with a rounded rim at each open end. Left out: solid all through.', fields: {
-    wall: { is: 'profile', min: 0.02, max: 500, unit: 'mm', help: 'Thickness of the wall, along the length. A wall that the outside bends too tightly for is refused, with the most that fits.' },
+    wall: { is: 'profile', min: 0.02, max: 500, unit: 'mm', ...(shaped ? { optional: true } : {}), help: `Thickness of the wall, along the length. A wall that the outside bends too tightly for is refused, with the most that fits.${shaped ? ' Leave it out where `inside` gives the inside a shape of its own.' : ''}` },
     open: { is: 'choice', values: ['end', 'start', 'both'], fallback: 'end', help: 'Which ends are open. The other closes with a wall of its own. The round rim of an open end stands out beyond the length by half the wall. An open start on a hollow parent leads through its wall: see `on.passage`.' },
+    least: { is: 'number', min: 0.02, max: 500, unit: 'mm', optional: true, help: 'Wall that has to be left everywhere, whatever relief and effects take away. It is measured on the finished surface from the inside to the outside in any direction, and less is not valid.' },
+    check: { is: 'choice', values: ['passage'], optional: true, help: 'passage: the inside is judged as a way through: free along its middle, one outline all round it, and only the openings it is meant to have. A part with `inside` always is.' },
+    ...(shaped ? {
+      inside: {
+        is: 'group', optional: true, help: 'The inside as a shape of its own along the same middle line, instead of a wall of set thickness. Each field works as on the tube itself, square to the middle line; what is left out is as outside.', fields: {
+          radius: { is: 'profile', min: 0.05, max: 2500, unit: 'mm', help: 'From the middle to the front, along the length.' },
+          oval: { is: 'profile', min: 0.1, max: 10, unit: 'ratio', optional: true, help: 'To the left, as a multiple of the radius.' },
+          section: { is: 'choice', values: ['oval', 'rounded'], optional: true, help: 'oval or rounded.' },
+          roundness: { is: 'profile', min: 0.05, max: 1, unit: 'ratio', optional: true, help: 'Corners of a rounded section.' },
+          bulge: { is: 'group', optional: true, help: 'How far each side of a rounded section is pushed out, as a share of the radius; below 0 in.', fields: Object.fromEntries(SIDES.map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
+          keep: { is: 'choice', values: ['none', 'outline', 'area'], optional: true, help: "Size a rounded section so that its outline length, or its area, is that of a circle of the radius. With 'outline' the length around is 2 pi times the radius." },
+          turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', optional: true, help: 'Angle the section is turned to about the middle line.' },
+          shift: { is: 'group', optional: true, help: 'How far the inside lies beside the middle line, which makes the wall thicker on one side.', fields: Object.fromEntries(['front', 'left'].map((k) => [k, { is: 'profile', min: -2500, max: 2500, unit: 'mm', fallback: 0, help: 'Along the length.' }])) },
+        },
+      } as Field,
+    } : {}),
     ...(cut ? { cut: n('Share of its line that is cut off square at each open end.', 0.01, 0.9, 0.15, 'ratio') } : {}),
     colour: { is: 'colour', optional: true, help: 'Colour of the inner face. Left out: that of the part.' },
   },
@@ -180,12 +197,12 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       oval: { is: 'profile', min: 0.1, max: 10, unit: 'ratio', fallback: 1, help: 'From the middle to the left, as a multiple of the radius: 1 as wide as deep, above 1 flattened from the front.' },
       section: { is: 'choice', values: ['oval', 'rounded'], fallback: 'oval', help: 'oval: an ellipse. rounded: a rectangle with rounded corners, which `roundness`, `bulge` and `keep` belong to.' },
       roundness: { is: 'profile', min: 0.05, max: 1, unit: 'ratio', fallback: 1, help: 'Corners: 1 makes the short sides half circles, near 0 they are sharp.' },
-      bulge: { is: 'group', optional: true, help: 'How far each side is pushed out, as a share of the radius; below 0 in. The left is the side it sways to above 0.', fields: Object.fromEntries(['front', 'left', 'back', 'right'].map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
+      bulge: { is: 'group', optional: true, help: 'How far each side is pushed out, as a share of the radius; below 0 in. The left is the side it sways to above 0.', fields: Object.fromEntries(SIDES.map((k) => [k, { is: 'profile', min: -0.9, max: 3, unit: 'ratio', fallback: 0, help: 'Along the length.' }])) },
       keep: { is: 'choice', values: ['none', 'outline', 'area'], fallback: 'none', help: 'Size the section so that its outline length, or its area, is that of a circle of the radius, whatever its shape.' },
       turn: { is: 'profile', min: -3600, max: 3600, unit: 'deg', fallback: 0, help: 'Angle the section is turned to about the middle line at each place. Bends go where they went; a twist among the `effects` turns them along.' },
       effects: effectsField(['bend', 'sway', 'twist'], 'closed'), networks: networksField('closed'),
       seam: { is: 'vector', fallback: [0, 0, 0], help: 'What the place 0 around it faces at the start, for parts that grow on it and for its section; [0, 0, 0]: its front.' },
-      hollow: hollow(false), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
+      hollow: hollow(false, true), relief: relief(['ribs', 'rings', 'bumps']), colour: colour('#8f9aa3'),
     },
   },
   solid: {
@@ -479,6 +496,8 @@ export const RECIPE: Fields = {
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
   rules: ({ rules }) => !!rules?.length,
+  'curved-motion': ({ clips }) => !!clips?.some((c) => c.motion === 'curve'),
+  passages: ({ parts }) => anySpec(parts, (s) => { const h = s.hollow as Record<string, unknown> | undefined; return !!h && (h.inside !== undefined || h.least !== undefined || h.check !== undefined); }),
   patches: ({ parts }) => anySpec(parts, (s) => s.type === 'patches'),
   'changing-thickness': ({ parts }) => anySpec(parts, (s) => s.type === 'sheet' && (typeof s.thickness === 'object' || s.thicknessAcross !== undefined)),
 };
@@ -525,6 +544,11 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   if (type === 'patches') issues.push(...patchIssues(name, f));
   const { on: grows, base: stands, relief: layers, repeat, ...others } = f;
   if (grows && stands && (!GENERAL.includes(type) || type === 'packed-rings')) issues.push({ code: 'two-places', message: `'${name}' has both 'on' and 'base'; a part starts in one place.`, parts: [name] });
+  if (type === 'tube' && others.hollow) {
+    const { wall, inside } = others.hollow;
+    if (wall === undefined && !inside) issues.push({ code: 'missing', message: `parts.${name}.hollow.wall is missing: how thick the wall is, or \`inside\` for an inside with a shape of its own.`, parts: [name] });
+    if (wall !== undefined && inside) issues.push({ code: 'unused-field', message: `'${name}' has both hollow.wall and hollow.inside, and each says how thick its wall is.`, parts: [name], hint: 'Leave out hollow.wall. hollow.least sets the wall that has to be left.' });
+  }
   if (!grows && type !== 'band' && type !== 'patches' && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });
   if ((type === 'body' || type === 'solid') && !(others.sections as unknown[]).length) issues.push({ code: 'missing', message: `'${name}' needs at least one section { at, width, height }.`, parts: [name] });
   if ((type === 'flower' || type === 'packed-rings') && grows?.join === false) issues.push({ code: 'unused-field', message: `'${name}' is a ${type}, which always grows into its parent.`, parts: [name], hint: 'Leave out on.join.' });

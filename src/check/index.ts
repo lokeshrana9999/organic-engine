@@ -12,6 +12,7 @@ import { foldItem } from './fold.ts';
 import { joinItem } from './join.ts';
 import { patchesItem } from './patches.ts';
 import { judgeTouches } from './places.ts';
+import { passageItem } from './passage.ts';
 import { rulesItem } from './rules.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
 import { topologyItem } from './topology.ts';
@@ -19,6 +20,7 @@ import { topologyItem } from './topology.ts';
 export { distanceBetween, distancesIn, type Apart } from './distance.ts';
 export { measureTouch } from './places.ts';
 export { coverOf, placesApart } from './rules.ts';
+export { checkCurve, type Controls } from './interval-curve.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
 const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;
@@ -57,7 +59,7 @@ export function check(subject: CheckSubject): CheckReport {
 
   if (!m) {
     if (structural.length) items.push({ name: 'topology', outcome: 'fail', measured: {}, issues: structural });
-    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.rules === undefined ? [] : ['rules'])]) {
+    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.passages === undefined ? [] : ['passage']), ...(subject?.rules === undefined ? [] : ['rules'])]) {
       if (name === 'topology' && structural.length) continue;
       items.push(undecided(name, names, broken ? 'internal-error' : 'not-checked', broken || 'the mesh cannot be read, see topology'));
     }
@@ -82,6 +84,7 @@ export function check(subject: CheckSubject): CheckReport {
     run('caps', () => capsItem(mesh, subject));
     // Only where edges are declared, so that every other verdict reads as it always has.
     if (subject.edges !== undefined) run('patches', () => patchesItem(mesh, subject));
+    if (subject.passages !== undefined) run('passage', () => passageItem(mesh, subject));
     if (subject.rules !== undefined) run('rules', () => { const got = rulesItem(mesh, subject, hits(), [...contacts, ...inside]); rules = got.findings; return got.item; });
   }
 
@@ -183,6 +186,7 @@ export function hashSubject(subject: CheckSubject): string {
   // Only when present, so that a subject without places keeps the hash it always had.
   if (subject.places !== undefined || subject.touches !== undefined) field('places', text([subject.places, subject.touches]));
   if (subject.edges !== undefined) field('edges', text([subject.edges, typeof subject.beside]));
+  if (subject.passages !== undefined) field('passages', text(subject.passages));
   if (subject.rules !== undefined) field('rules', text([subject.rules, typeof subject.along]));
   for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
     const array: unknown = mesh?.[name];

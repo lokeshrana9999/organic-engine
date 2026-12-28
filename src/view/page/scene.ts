@@ -1,10 +1,18 @@
 // The one scene: what the person sees and what agents get as pictures come from here. Everything it shows is told to it as data.
 import * as T from 'three';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export interface Asset { name: string; vertices: number; triangles: number; parts: { name: string; owner: string }[]; min: T.Vector3; max: T.Vector3; geometry: T.BufferGeometry; vertexPart: Uint16Array; trianglePart: Uint16Array }
-export interface CutLine { closed: boolean; areaMm2: number; points: [number, number, number][] }
-export interface Section { point: [number, number, number]; normal: [number, number, number]; cuts?: CutLine[] }
+export interface CutLine { part: string; closed: boolean; perimeterMm: number; areaMm2: number; points: [number, number, number][] }
+export interface Section { point: [number, number, number]; normal: [number, number, number]; cuts?: CutLine[]; /** Outlines drawn over everything, such as those of two versions. */ outlines?: Outline[]; /** Lengths drawn over it, from place to place. */ lengths?: Length[] }
+/** What the plane cuts out of one state of the asset: a version, or a moment of a clip. */
+export interface Outline { name: string; cuts: CutLine[] }
+export interface Length { from: [number, number, number]; to: [number, number, number]; mm: number }
+/** Colours of the first and the second outline, and of lengths. */
+export const INKS = ['#0b5cad', '#d1480f'] as const, LENGTH_INK = '#20291d';
 export interface Look { isolate?: string[]; lines?: boolean; section?: Section; noise?: boolean }
 export interface View { name?: string; from?: [number, number, number]; to?: [number, number, number]; focus?: string }
 
@@ -25,7 +33,7 @@ export function readPacket(name: string, bytes: ArrayBuffer): Asset {
   return { name, vertices: head.vertices, triangles: head.triangles, parts: head.parts, min: new T.Vector3(...head.min), max: new T.Vector3(...head.max), geometry, vertexPart, trianglePart };
 }
 
-export interface Film { clip: string; seconds: number; loop: boolean; times: number[]; moving: Uint32Array; places: Float32Array; facing: Int16Array; min: T.Vector3; max: T.Vector3 }
+export interface Film { clip: string; seconds: number; loop: boolean; times: number[]; moving: Uint32Array; places: Float32Array; /** Inner control points of every step, when vertices follow a curve. */ inner?: Float32Array; facing: Int16Array; min: T.Vector3; max: T.Vector3 }
 
 export function readFilm(bytes: ArrayBuffer): Film {
   const long = new DataView(bytes).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, long))), n = head.moving, frames = head.times.length, bones = head.bones.length;
@@ -33,21 +41,26 @@ export function readFilm(bytes: ArrayBuffer): Film {
   const moving = new Uint32Array(bytes, at, n);
   at += 4 * n;
   const places = new Float32Array(bytes, at, 3 * n * frames);
-  at += 12 * n * frames + (bones ? 48 * bones * frames + 32 * head.vertices : 0);
-  return { ...head, moving, places, facing: new Int16Array(bytes, at, 3 * n * frames), min: new T.Vector3(...head.min), max: new T.Vector3(...head.max) };
+  at += 12 * n * frames;
+  const inner = head.curve ? new Float32Array(bytes, at, 6 * n * (frames - 1)) : undefined;
+  at += (inner?.byteLength ?? 0) + (bones ? 48 * bones * frames + 32 * head.vertices : 0);
+  return { ...head, moving, places, inner, facing: new Int16Array(bytes, at, 3 * n * frames), min: new T.Vector3(...head.min), max: new T.Vector3(...head.max) };
 }
 
+/** Where a cubic with these control points is at a share of its time. The page can't reach `motion/curve.ts`; a test holds the two against each other. */
+const along = (a: number, b: number, c: number, d: number, s: number): number => { const r = 1 - s; return r * r * r * a + 3 * r * r * s * b + 3 * r * s * s * c + s * s * s * d; };
+
 const rests = new WeakMap<Asset, { position: Float32Array; normal: Float32Array; min: T.Vector3; max: T.Vector3 }>();
-/** Puts an asset in the place it has at a moment of a clip, or back at rest. Between frames every vertex goes straight, as was checked. */
+/** Puts an asset in the place it has at a moment of a clip, or back at rest. Between frames every vertex goes the way that was checked. */
 export function pose(asset: Asset, film?: Film, t = 0): void {
   const position = asset.geometry.getAttribute('position') as T.BufferAttribute, normal = asset.geometry.getAttribute('normal') as T.BufferAttribute, p = position.array as Float32Array, q = normal.array as Float32Array;
   let rest = rests.get(asset);
   if (!rest) { if (!film) return; rests.set(asset, rest = { position: p.slice(), normal: q.slice(), min: asset.min, max: asset.max }); }
   if (film) {
-    const { times, moving, places, facing } = film, x = Math.min(film.seconds, Math.max(0, t)), k = Math.max(0, Math.min(times.length - 2, times.findLastIndex((a) => a <= x))), s = (x - times[k]) / (times[k + 1] - times[k]), n = 3 * moving.length;
+    const { times, moving, places, inner, facing } = film, x = Math.min(film.seconds, Math.max(0, t)), k = Math.max(0, Math.min(times.length - 2, times.findLastIndex((a) => a <= x))), s = (x - times[k]) / (times[k + 1] - times[k]), n = 3 * moving.length;
     for (let i = 0; i < moving.length; i++) for (let j = 0; j < 3; j++) {
-      const a = n * k + 3 * i + j, to = 3 * moving[i] + j;
-      p[to] = places[a] + s * (places[a + n] - places[a]);
+      const a = n * k + 3 * i + j, c = a + n * k, to = 3 * moving[i] + j;
+      p[to] = inner ? along(places[a], inner[c], inner[c + n], places[a + n], s) : places[a] + s * (places[a + n] - places[a]);
       q[to] = (facing[a] + s * (facing[a + n] - facing[a])) / 32767;
     }
   } else { p.set(rest.position); q.set(rest.normal); }
@@ -91,6 +104,7 @@ export class Stage {
   private readonly lines: T.MeshBasicMaterial;
   private readonly noise: T.ShaderMaterial;
   private readonly cap: T.MeshStandardMaterial;
+  private readonly inks = [...INKS, LENGTH_INK].map((color, i) => new LineMaterial({ color, linewidth: i ? 2.5 : 3.5, depthTest: false, transparent: true }));
   private readonly group = new T.Group();
 
   constructor(canvas: HTMLCanvasElement) {
@@ -123,6 +137,7 @@ export class Stage {
 
   /** Puts one asset in the scene as told. Cheap to call again: geometry stays on the graphics card. */
   private dress(asset: Asset | undefined, look: Look): void {
+    for (const x of this.group.children) if (x instanceof LineSegments2) x.geometry.dispose();
     this.group.clear();
     if (!asset) return;
     const planes = look.section ? [new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(...look.section.normal).normalize().negate(), new T.Vector3(...look.section.point))] : [];
@@ -141,6 +156,10 @@ export class Stage {
     this.group.add(mesh);
     if (look.lines && !look.noise) this.group.add(new T.Mesh(shape, this.lines));
     if (look.section?.cuts && !look.isolate?.length) for (const g of capsOf(look.section)) this.group.add(new T.Mesh(g, this.cap));
+    // Drawn last and over everything, the second over the first, so that where they agree the first still shows on both sides.
+    const over = (pairs: readonly (readonly [number, number, number])[], ink: LineMaterial, order: number): void => { if (!pairs.length) return; const line = new LineSegments2(new LineSegmentsGeometry().setPositions(pairs.flat()), ink); line.renderOrder = order; line.frustumCulled = false; this.group.add(line); };
+    look.section?.outlines?.forEach(({ cuts }, i) => over(cuts.flatMap(({ points, closed }) => points.flatMap((p, k) => (k ? [points[k - 1], p] : closed ? [points.at(-1)!, p] : []))), this.inks[Math.min(i, 1)], 10 + i));
+    over(look.section?.lengths?.flatMap(({ from, to }) => [from, to]) ?? [], this.inks[2], 20);
     const size = asset.max.distanceTo(asset.min), middle = asset.min.clone().add(asset.max).multiplyScalar(0.5), box = this.sun.shadow.camera;
     this.sun.target.position.copy(middle);
     Object.assign(box, { left: -size / 1.6, right: size / 1.6, top: size / 1.6, bottom: -size / 1.6, near: size * 0.1, far: size * 5 });

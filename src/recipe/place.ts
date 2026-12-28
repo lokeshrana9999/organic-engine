@@ -125,7 +125,7 @@ function frameOnWall(c: HollowCarrier, { at, around, aside, face = 'outer', acro
   const id = c.charts[0].id, u = ((around / 360) % 1 + 1) % 1;
   let lo = 0, hi = 1;
   for (let i = 0; i < 52; i++) { const m = (lo + hi) / 2; if (c.rest.at(id, u, m).along[0] < at) lo = m; else hi = m; }
-  const v = at === 0 ? 0 : at === 1 ? 1 : (lo + hi) / 2, s = c.evaluate(id, u, v), other = c.evaluate(INNER, u, v), out = face === 'outer' ? s.normal : mul(s.normal, -1), along = unit(reject(s.dv, out));
+  const v = at === 0 ? 0 : at === 1 ? 1 : (lo + hi) / 2, s = c.evaluate(id, u, v), other = c.evaluate(INNER, u, c.behind(v)), out = face === 'outer' ? s.normal : mul(s.normal, -1), along = unit(reject(s.dv, out));
   const { start, end } = c.hollow, room = Math.min(start === 'closed' ? Infinity : at * c.rest.length, end === 'closed' ? Infinity : (1 - at) * c.rest.length);
   const half = dist(s.point, other.point) / 2, round = 1 / Math.max(1e-9, ...s.curvature.map(Math.abs)) - 2 * half;
   if (!(room > half)) throw new IssueError({ code: 'at-an-opening', message: `at ${at} lies on the open end of '${c.part}', and nothing can grow there.`, parts: [c.part], hint: 'Move it further in with on.at.' });

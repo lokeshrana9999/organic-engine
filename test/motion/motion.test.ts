@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import { checkBones } from '../../src/check/bones.ts';
 import { check, withItems } from '../../src/check/index.ts';
 import { atTime, clipIssues, read } from '../../src/motion/clip.ts';
+import { along, controlsOf } from '../../src/motion/curve.ts';
 import { makeFilm } from '../../src/motion/film.ts';
+import { meshAt, packFilm, packMesh } from '../../src/jobs/packet.ts';
+import { pose, readFilm, readPacket } from '../../src/view/page/scene.ts';
 import { INFLUENCES } from '../../src/motion/skeleton.ts';
 import { buildRecipe, emptyRecipe, planRecipe, type ClipSpec, type Recipe } from '../../src/recipe/index.ts';
 
@@ -105,4 +108,36 @@ test('a row of copies on the face of a sheet goes with it when the sheet bends',
   const { film: f } = film(recipe('plant', 6000, { a: sheet, row }), clip({ drives: [{ path: 'parts.a.effects.arch.amount', to: [[0, 0], [1, 40]] }] }));
   assert.deepEqual(f.items.map((i) => [i.name, i.outcome]), [['interval', 'pass'], ['bone-motion', 'pass']], JSON.stringify(f.items.flatMap((i) => i.issues)));
   assert.deepEqual([...new Set(f.skeleton!.bones.map((b) => b.part))], ['a', 'row/0', 'row/1']);
+});
+
+test('a curve runs through its frames, keeps a parabola exact, and a loop has no kink', () => {
+  const times = [0, 0.2, 0.5, 1], parabola = (t: number): number => 3 - 4 * t + 7 * t * t, at = (loop: boolean, values: (t: number) => number) => {
+    const frames = times.map((t) => Float64Array.from([values(t)])), inner = controlsOf(times, frames, loop);
+    return (t: number): number => { const k = Math.min(2, times.findLastIndex((x) => x <= t)); return along(frames[k][0], inner[k].second[0], inner[k].third[0], frames[k + 1][0], (t - times[k]) / (times[k + 1] - times[k])); };
+  };
+  const open = at(false, parabola), round = at(true, (t) => Math.sin(2 * Math.PI * t) * (t < 1 ? 1 : 0));
+  for (let t = 0; t <= 1; t += 0.05) assert.ok(Math.abs(open(t) - parabola(t)) < 1e-12);
+  const slope = (f: (t: number) => number, a: number, b: number): number => (f(b) - f(a)) / (b - a);
+  assert.ok(Math.abs(slope(round, 0, 1e-6) - slope(round, 1 - 1e-6, 1)) < 1e-3);
+  assert.ok(Math.abs(slope(round, 0.2 - 1e-6, 0.2) - slope(round, 0.2, 0.2 + 1e-6)) < 1e-3);
+  assert.deepEqual([...controlsOf([0, 3], [Float64Array.from([0]), Float64Array.from([3])], false)[0].second], [1]);
+});
+
+test('a clip on a curve is certified, and the viewer shows the very places the engine reads', () => {
+  const r = recipe('plant', 6000, { base: { type: 'tube', length: 30, radius: 6, base: { position: [0, 40, 0] } }, arm: { type: 'tube', length: 70, radius: 5, effects: { low: { do: 'bend', amount: 0, where: { along: [0.2, 0.4] } }, high: { do: 'bend', amount: 0, where: { along: [0.5, 0.7] } } } } });
+  const { still, film: f } = film(r, clip({ motion: 'curve', loop: true, drives: [{ path: 'parts.arm.effects.low.amount', to: [[0, 0], [0.3, 40], [0.7, -40], [1, 0]] }, { path: 'parts.arm.effects.high.amount', to: [[0, 0], [0.5, 60], [1, 0]] }] }));
+  assert.deepEqual([f.items[0].outcome, f.items[0].measured.certifiedShare, f.controls?.length], ['pass', 1, f.times.length - 1], JSON.stringify(f.items));
+  const packed = Uint8Array.from(packFilm(still.mesh, f)), shown = readPacket('x', Uint8Array.from(packMesh(still.mesh, new Map())).buffer), played = readFilm(packed.buffer), n = still.mesh.positions.length;
+  let far = 0;
+  for (const t of [0.03, 0.31, 0.55, 0.98]) {
+    pose(shown, played, t);
+    const there = meshAt(still.mesh, packed, t).positions, seen = shown.geometry.getAttribute('position').array, k = f.times.findLastIndex((x) => x <= t), s = (t - f.times[k]) / (f.times[k + 1] - f.times[k]);
+    for (let i = 0; i < n; i++) {
+      assert.ok(Math.abs(there[i] - seen[i]) < 1e-4);
+      const a = f.frames[k].positions[i], b = f.frames[k + 1].positions[i], path = along(a, f.controls![k].second[i], f.controls![k].third[i], b, s);
+      assert.ok(Math.abs(path - there[i]) < 1e-4);
+      far = Math.max(far, Math.abs(path - a - s * (b - a)));
+    }
+  }
+  assert.ok(far > 0.02, `the curve should leave the straight way, by ${far} mm`);
 });

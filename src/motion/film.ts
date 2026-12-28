@@ -1,16 +1,18 @@
 // A clip worked out frame by frame. Every frame is solved from the recipe as it stands at that moment, on the triangles of the
 // still design. Parts that stand free keep that exact motion. Parts grown together follow bones that were taken from it.
 //
-// Between frames every vertex goes in a straight line. That is what the viewer plays, and what the checker certifies.
+// Between frames every vertex goes in a straight line, or along the curve of curve.ts. The viewer plays that very path, and the
+// checker certifies it.
 import { NO_CHART, type Carrier, type CheckItem, type CheckSubject, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
 import { PatchesCarrier } from '../carriers/index.ts';
-import { check, checkInterval } from '../check/index.ts';
+import { check, checkCurve, checkInterval, type Controls } from '../check/index.ts';
 import { checkBones, type Track } from '../check/bones.ts';
 import { dist, mad } from '../math/vec.ts';
 import { repose } from '../mesh/index.ts';
 import { bendTowards } from '../mesh/relief.ts';
-import { budgetOf, planRecipe, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
+import { budgetOf, passagesIn, planRecipe, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
 import { atTime } from './clip.ts';
+import { controlsOf } from './curve.ts';
 import { makeSkeleton, moves, poseOf, skin, stationsOf, type Skeleton } from './skeleton.ts';
 
 /** Frames to start with: this many a second within these limits. An interval that cannot be certified is halved this often. */
@@ -23,6 +25,8 @@ export interface Film {
   clip: ClipSpec;
   times: number[];
   frames: Mesh[];
+  /** For every step between frames the inner control points, when vertices follow a curve. */
+  controls?: Controls[];
   skeleton?: Skeleton;
   /** For each frame the motion of every bone from its rest, 3 rows of 4. */
   bones: Float64Array[];
@@ -66,6 +70,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     if (known) return known;
     const plan = planAt(t);
     if (Array.isArray(plan)) return plan;
+    if (built.subject.passages) passages.set(t, { passages: passagesIn(plan.recipe, plan.carriers).passages?.map((p, i) => ({ ...built.subject.passages![i], ...p })) });
     let mesh = built.mesh;
     if (skeleton) {
       const move = moves(skeleton, skeleton.bones.map((b) => poseOf(carrierAt(plan, b.part), b.station)));
@@ -97,12 +102,12 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     frames.set(t, mesh);
     return mesh;
   };
-  const patched = new Map<number, Map<string, Carrier>>();
+  const patched = new Map<number, Map<string, Carrier>>(), passages = new Map<number, Pick<CheckSubject, 'passages'>>();
   /** What shares edges says where it lies at that moment, so that a coarse mesh leaves nothing open there. */
   const beside = (t: number) => (part: string, chart: string, u: number, v: number): Vec3 | undefined => (patched.get(t)?.get(part) ?? still.carriers.get(part))?.evaluate(chart, u, v).point;
   const subject = (mesh: Mesh, t: number): CheckSubject => {
     const { contacts, joins, places, touches, edges, rules, along } = built.subject;
-    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}) };
+    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}), ...(passages.get(t) ?? {}) };
   };
 
   // ---- the checker: every frame by itself, then the way from each to the next
@@ -118,20 +123,39 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     progress(`frame at ${t.toFixed(2)} s`);
     if (items.length) break;
   }
-  if (judge && !items.length) for (let i = 0; i + 1 < times.length;) {
-    const [a, b] = [times[i], times[i + 1]], [from, to] = [frameAt(a), frameAt(b)];
-    if (Array.isArray(from)) return { issues: from };
-    if (Array.isArray(to)) return { issues: to };
-    const item = from === to ? undefined : checkInterval(subject(from, a), subject(to, b));
-    progress(`motion up to ${b.toFixed(2)} s`);
-    if (!item || item.outcome === 'pass') { i++; certified += b - a; continue; }
-    if (b - a < (1.5 * clip.seconds) / count / 2 ** HALVES) { add(item, a); break; }
-    const middle = (a + b) / 2, half = frameAt(middle);
-    if (Array.isArray(half)) return { issues: half };
-    for (const q of check(subject(half, middle)).items) add(q, middle);
-    if (items.length) break;
-    times.splice(i + 1, 0, middle);
+  /** What the checker said about a step. On a curve that depends on the frames beside it as well. */
+  const judged = new Map<string, CheckItem | undefined>(), undecided: CheckItem[] = [];
+  const curves = (): Controls[] | undefined => (clip.motion === 'curve' ? controlsOf(times, times.map((t) => (frameAt(t) as Mesh).positions), clip.loop) : undefined);
+  for (const t of times) { const m = frameAt(t); if (Array.isArray(m)) return { issues: m }; }
+  if (judge && !items.length) for (let again = true; again && !items.length;) {
+    again = false; certified = 0; undecided.length = 0;
+    let paths = curves();
+    for (let i = 0; i + 1 < times.length;) {
+      const [a, b] = [times[i], times[i + 1]], [from, to] = [frameAt(a) as Mesh, frameAt(b) as Mesh], last = times.length - 1, path = paths?.[i], key = path ? [times[i - 1] ?? (clip.loop ? times[last - 1] : times[i + 2]), a, b, times[i + 2] ?? (clip.loop ? times[1] : times[i - 1])].join() : `${a},${b}`;
+      if (!judged.has(key)) {
+        judged.set(key, path ? (from === to && unmoved(path, from) ? undefined : checkCurve(subject(from, a), subject(to, b), path)) : from === to ? undefined : checkInterval(subject(from, a), subject(to, b)));
+        progress(`motion up to ${b.toFixed(2)} s`);
+      }
+      const item = judged.get(key);
+      if (!item || item.outcome === 'pass') { i++; certified += b - a; continue; }
+      if (b - a < (1.5 * clip.seconds) / count / 2 ** HALVES) {
+        const timed = { ...item, issues: item.issues.map((q) => (q.during ? { ...q, during: q.during.map(([x, y]): [number, number] => [a + x * (b - a), a + y * (b - a)]) } : q)) };
+        // A crossing ends it. What is only undecided is listed to the end, so that every such stretch is known.
+        if (item.outcome === 'fail') { add(timed, a); break; }
+        undecided.push({ ...timed, issues: within(clip, a, timed.issues) });
+        i++;
+        continue;
+      }
+      const middle = (a + b) / 2, half = frameAt(middle);
+      if (Array.isArray(half)) return { issues: half };
+      for (const q of check(subject(half, middle)).items) add(q, middle);
+      if (items.length) break;
+      times.splice(i + 1, 0, middle);
+      // On a curve the steps beside a new frame change with it.
+      if (paths) { paths = curves(); again = true; i = Math.max(0, i - 1); }
+    }
   }
+  items.push(...undecided);
   const made: Mesh[] = [];
   for (const t of times) { const m = frameAt(t); if (Array.isArray(m)) return { issues: m }; made.push(m); }
   if (judge) {
@@ -143,8 +167,11 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
       if (caps && bones > caps.bones) items.push({ name: 'caps', outcome: 'fail', measured: { bones }, issues: [{ code: 'too-many-bones', parts: [], observed: bones, limit: caps.bones, unit: 'count', message: `Clip '${clip.id}' needs ${bones} bones, the limit is ${caps.bones}.` }] });
     }
   }
-  return { ok: { clip, times, frames: made, ...(skeleton ? { skeleton } : {}), bones: times.map((t) => motion.get(t) ?? new Float64Array()), items }, issues: [] };
+  return { ok: { clip, times, frames: made, ...(clip.motion === 'curve' ? { controls: controlsOf(times, made.map((m) => m.positions), clip.loop) } : {}), ...(skeleton ? { skeleton } : {}), bones: times.map((t) => motion.get(t) ?? new Float64Array()), items }, issues: [] };
 }
+
+/** Two frames may be the same while the curve between them swings out and back. */
+const unmoved = ({ second, third }: Controls, mesh: Mesh): boolean => [second, third].every((c) => c.every((x, i) => Math.abs(x - mesh.positions[i]) <= STILL));
 
 /** The fewest bones with which a part by itself follows its exact motion closely. */
 function chainFor(rest: Carrier, posed: readonly Carrier[]): number {

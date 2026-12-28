@@ -18,7 +18,7 @@ const START = {
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -100,11 +100,13 @@ const OPENINGS = {
   what: 'Hollow parts, ends that meet an outline, holes, and holes that lead into a tube. What is hollow always has a wall: outside, inside and rims are one closed surface, and at least one end is open.',
   hollow: "hollow: { wall: 2, open: 'both' } on a tube, or { wall: 3, cut: 0.4 } on a solid for a bowl. The wall is measured square to the outside and may vary along: wall: [[0, 3], [1, 1.5]]. `colour` in it paints the inside.",
   inside: "The inside takes parts with on.face 'inner', and relief with where.face 'inner'. Bends, displace and move carry the whole wall along. Standing on a sheet or a hollow part with a closed start, it has a floor one wall above the surface; with `points` of its own, let the first lie behind the wall.",
+  shaped: "hollow: { open: 'both', least: 1.5, inside: { radius: [[0, 8], [1, 5]] } } on a tube gives the inside its own numbers in place of `wall`: radius, oval, section, roundness, bulge, keep, turn and shift, each along the length and square to the middle line. What is left out is as outside. For a set length around, use section 'rounded' with keep 'outline': it is 2 pi times the radius. displace moves only the outside then.",
+  least: "`least` is the wall that has to be left once relief and effects are done; the checker measures it on the finished surface and says wall-too-thin with the place. The item `passage` also judges every part with `inside`, or with check: 'passage': free along its middle, one outline all round it, only the openings it is meant to have. section gives `face` with each line, so inside and outside are read apart.",
   outline: "to: { outline: { points: [[x, y, z], ...] } } on a tube: its section turns into that flat closed outline and passes through every point. `mark` says which point its front meets.",
   hole: "{ type: 'hole', on: { part: 'panel', at: 0.5 }, radius: 6 } goes through a sheet, one wall of a hollow part, or right through a full tube or solid. `round` is the radius of its rims, `repeat` makes a row. Its wall is part of what it goes through; colours, measure and distances still know it by its own name. Nothing grows on it.",
   pocket: "With `depth` a hole stops inside: { type: 'hole', on: { part: 'block' }, radius: 6, depth: 5 } is a pocket with a flat floor. `floor` is the radius between its wall and its floor; as large as `radius` the end is round, as in a socket. It has one rim, and its floor goes by its name too.",
   passage: "A tube with `hollow` and an open start, on a sheet or a hollow part, opens into it by itself: on: { part: 'panel', at: 0.5, passage: 2 }, hollow: { wall: 2, open: 'both' }. Outside and inside run over smoothly, each with that radius in mm where it is tightest. No hole is needed.",
-  fields: { hollow: (explain(PARTS.solid.fields.hollow) as { fields: unknown }).fields, cutOnly: 'cut is for solids, whose open end is a cut; a tube is open right at its end.', outline: (explain(PARTS.tube.fields.to) as { fields: { outline: unknown } }).fields.outline },
+  fields: { hollow: (explain(PARTS.solid.fields.hollow) as { fields: unknown }).fields, cutOnly: 'cut is for solids, whose open end is a cut; a tube is open right at its end.', insideOnly: "inside is for tubes. Fields: describe('tube').", outline: (explain(PARTS.tube.fields.to) as { fields: { outline: unknown } }).fields.outline },
   notYet: 'Pockets that widen or bend on the way in, pockets from the inside of a hollow part, holes through a rim or an edge, and hollow parts with no open end are not made.',
 };
 
@@ -156,9 +158,21 @@ const CLIPS = {
   what: 'A clip moves recipe values over time. The still design is untouched, and between the rows the value runs on smoothly without going past them.',
   clip: '{ id, label, seconds, loop, drives: [...] }. Each drive is { path, to }, { path, times } or { path, plus } as for sliders, with the second in place of the slider position: rows from exactly 0 to exactly `seconds`.',
   example: "{ id: 'unroll', label: 'Unroll', seconds: 4, drives: [{ path: 'parts.ribbon.effects.roll.amount', to: [[0, 300], [4, 0]] }] }",
+  curve: "{ id: 'swing', label: 'Swing', seconds: 2, loop: true, motion: 'curve', drives: [{ path: 'parts.arm.effects.lean.amount', to: [[0, 0], [0.5, 40], [1.5, -40], [2, 0]] }] }",
   joints: "A part that bends in a few places gets one bend effect per joint, each with its own short `where.along`; drive their amounts. With loop, the last row repeats the first value.",
+  motion: "The movement is worked out as frames, and between them every vertex goes straight. With motion: 'curve' it follows a smooth curve through the frames, without a jerk at each. Use it for fast or wide turns. The checker judges that same curve at every instant. Parts with a declared contact, or places made to touch, that move while they lie on each other stay undecided on a curve: leave those straight.",
+  undecided: 'An answer lists under `during` the stretches of seconds in which a pair crosses or could not be decided. Undecided is not valid.',
   rules: ['Only numbers and profiles of parts can move, not holes, on.passage, counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
+};
+
+const COMPARING = {
+  what: 'Two states of an asset laid over each other or seen from one camera: two revisions, or two moments of a clip.',
+  section: "section { part: 'pipe', at: 0.5, compare: 'r12', picture: true } cuts both revisions with one plane, lists the lengths of both outlines (`cuts` and `other`) and draws both over the picture. For a movement give clip: 'open', time: 0, otherTime: 1.",
+  lengths: 'section { ..., lengths: [[[0, 0, 10], [0, 60, 10]]] } measures the straight way between two places and draws it with its length.',
+  render: "render { compare: 'r12', cut: { point: [0, 0, 10], normal: [0, 0, 1] } } shows both side by side from the same place, each with both outlines. render { clip: 'open', times: [0, 1] } does so with two moments.",
+  numbers: "measure and section take `clip` and `time`: everything they give is then of that moment, as the clip is played.",
+  person: 'In the viewer Compare puts another version, or another moment of a movement, beside the one that is shown. One camera moves both, and Cut draws both outlines with their lengths.',
 };
 
 const CHECKS = {
@@ -215,6 +229,7 @@ export function describe(topic = 'start'): unknown {
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;
     case 'clips': return CLIPS;
+    case 'comparing': return COMPARING;
     case 'checks': return CHECKS;
     case 'examples': return { what: 'Objects of different kinds, each as one call of apply_edit. describe with a name gives its operations.', examples: Object.fromEntries(Object.entries(EXAMPLES).map(([k, { note }]) => [k, note])) };
     default: return { error: `There is no topic '${topic}'.`, topics: START.topics };
