@@ -156,7 +156,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P119 | Soft parts | Something much smaller than the part, thin or sharp, goes in further than the grid can follow and is refused | A finer grid only near it |
 | P120 | Brush strokes | Switching a layer on, or making it stronger, is judged like any other edit: into a neighbour it gives an invalid revision and names no amount that fits | Count the strokes of a changed layer as new ones |
 | P121 | Brush strokes | Smooth strokes over each other multiply the work, about ten times for each | Keep what lies under a smooth stroke on a grid |
-| P122 | Brush strokes | On patches, presets and parts that are pressed or soft there are none | The displacement is worked out from places and normals alone, so patches could take it |
+| P122 | Brush strokes | On presets and parts that are pressed or soft there are none. On patches a path runs on one patch, though its radius reaches the ones beside it, and there is no mask | A path that names several patches, when an object needs a line longer than a patch |
 | P123 | Soft parts | A pair takes 20 to 40 s to work out, and as long again for the mesh. In a clip that is so for every moment | Start each moment from the one before |
 | P124 | Soft parts | Where two of them part at the edge of a tight rounding the mesh is made fine all over the contact: 3 against 1 came to 37,000 vertices before that was held back to four fifths of the places | A zone of its own along the edge of the contact |
 | P125 | Soft parts | Between two soft parts the friction is made up as against rigid ones: a hold that starts anew at each step | A law of friction, with #67 |
@@ -164,5 +164,6 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P127 | Bands | On a support that it crosses at a slant, or that is as round as a ball, a free band stays straight across its width: its edges stand off the support by the `edgesOff` of its notes and are longer than its middle by `edgesStretch`. A real strap would cup or lie on one edge | Let the band cup across its width as `strip` does, when an object needs a wide strap over a round shoulder |
 | P128 | Bands | A free band that goes round a support once or more and comes back to the same height winds into itself. The planner says nothing, and the checker then finds `self-crossing` | Say by how much to move the ends apart, from the width and the number of turns |
 | P129 | Bands | A free band lies on each part once, so a lacing that comes back to the same post is refused | Tell the beads of the first line apart by their order |
+| P130 | Brush strokes | A crease on a sheet that is already bent across its line can be refused as too thick, since how round the line is goes by the stroke alone | Take the bend that is there into account |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

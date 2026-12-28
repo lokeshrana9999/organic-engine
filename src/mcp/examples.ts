@@ -145,6 +145,29 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["{ op: 'set', path: 'parts.panel.layers.shape.on', value: false } shows the panel without them. 'parts.panel.strokes.groove.amount' can go on a slider or into a clip."],
   },
+  brushes: {
+    tool: 'apply_edit', note: 'The brushes that draw together, crease, flatten and turn: a pad with a crease on both sides of its middle, a drawn-in waist, a flat spot and a turned one; a knob with six creases around it.',
+    ops: [
+      { op: 'add', part: 'pad', spec: {
+        type: 'sheet', base: { position: [0, 0, 20], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.05, 60], [0.95, 60]], baseRadius: 8, tipRadius: 8, thickness: 1.5,
+        effects: { arch: { do: 'cup', amount: 40 } },
+        strokes: {
+          edges: { brush: 'crease', path: [[0.25, 18], [0.75, 18]], radius: 8, amount: 1.5, mirror: 'across' },
+          waist: { brush: 'pinch', path: [[0.5, -8], [0.5, 8]], radius: 9, amount: 1.5 },
+          spot: { brush: 'flatten', path: [[0.8, 0]], radius: 10, amount: 1 },
+          turned: { brush: 'twist', path: [[0.2, 0]], radius: 10, amount: 35 },
+        },
+        colour: '#7f9fb5',
+      } },
+      { op: 'add', part: 'knob', spec: {
+        type: 'solid', base: { position: [50, 70, 0] }, length: 30, sections: [{ at: 0.15, width: 30, height: 30 }, { at: 0.8, width: 26, height: 26 }],
+        strokes: { grip: { brush: 'crease', path: [[0.3, 0], [0.75, 0]], radius: 5, amount: -1, turns: 6 } },
+        colour: '#c98f5a',
+      } },
+      { op: 'set', path: 'detail.vertices', value: 6000 },
+    ],
+    more: ["On patches a stroke names its patch: strokes: { swell: { brush: 'pull', patch: 'lid', path: [[0.5, 0]], radius: 8, amount: 2 } }."],
+  },
   dent: {
     tool: 'apply_edit', note: 'Contact: a ball pressed 4 mm deep into a soft block on a table. The dent has the shape of the ball, the sides bulge and the volume stays.',
     ops: [

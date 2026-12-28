@@ -15,7 +15,7 @@ import type { SweepCarrier } from '../carriers/sweep.ts';
 import { press } from '../solvers/press/index.ts';
 import { soften, softenAll } from '../solvers/soft/index.ts';
 import { pressingOf, yieldsTo } from './soft.ts';
-import { drawn, strokeKey, strokesOf } from './strokes.ts';
+import { drawn, fitting, strokeKey, strokesOf } from './strokes.ts';
 import { bandOff, makeBand, makeFreeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { patches } from './patches.ts';
@@ -217,14 +217,16 @@ function gentle({ name, f }: Filled, made: Made, hidden: number): Made {
   return issue ? { status: 'infeasible', issues: [{ ...issue, parts: [name] }] } : made;
 }
 
+const widest = (wall: number | [number, number][] = 0): number => (typeof wall === 'number' ? wall : Math.max(...wall.map((w) => w[1])));
 /** The shape with what its effects do to it as a whole. */
 function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number, pushes = true): Made {
   const displaces = pushes ? displacesOf(p.f.effects) : [], moves = movesOf(p.f.effects), strokes = strokesOf(p.f);
   if (made.status !== 'ok' || !(displaces.length || moves.length || strokes.length)) return made;
   try {
     // A stroke takes the whole wall along, so it is on the inside as well.
-    const turned = (v: Vec3): Vec3 => (p.on ? inFrame(frame, v) : v), effects = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned }), change = strokes.length ? { ...effects, strokes: drawn(made.carrier, strokes, kept, turned) } : effects;
-    return (made.carrier as Carrier & { changedBy(change: Change): Made }).changedBy(change);
+    const turned = (v: Vec3): Vec3 => (p.on ? inFrame(frame, v) : v), effects = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned }), wall = p.f.hollow?.inside ? 0 : widest(p.f.hollow?.wall);
+    const make = (list: readonly (typeof strokes)[number][]): Made => (made.carrier as Carrier & { changedBy(change: Change): Made }).changedBy(list.length ? { ...effects, strokes: drawn(made.carrier, list, kept, turned, wall) } : effects);
+    return fitting(make(strokes), strokes, make);
   } catch (error) {
     if (!(error instanceof IssueError)) throw error;
     return { status: 'invalid-input', issues: [error.issue] };

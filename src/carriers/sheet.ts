@@ -28,7 +28,7 @@ import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { bestStrip, type Flat } from '../mesh/strip.ts';
-import { edgeOf, featureOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Change, type First, type Push } from './reshape.ts';
+import { edgeOf, featureOf, finestOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Change, type First, type Push } from './reshape.ts';
 import { edgeAt, struck, type Ground, type Stroked } from './strokes.ts';
 import { smoothSlant, smoothSpan } from './outline.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, Reader, type Hold, type Made, type Profile, type Range } from './input.ts';
@@ -381,7 +381,7 @@ class SheetCarrier implements Carrier {
   private groundAt(s: number, w: number, m: Middle, pushes: readonly Push[]): Ground {
     const { length: L } = this.shape;
     return {
-      q: [s, w, 0], qa: [1, 0, 0], qb: [0, 1, 0], n: m.n, na: m.ns, nb: m.nw, s: [s, 1, 0], ends: () => [1, 0, 0],
+      q: [s, w, 0], qa: [1, 0, 0], qb: [0, 1, 0], p: m.point, pa: m.s, pb: m.w, n: m.n, na: m.ns, nb: m.nw, s: [s, 1, 0], ends: () => [1, 0, 0],
       field: (f) => { const j = f.at(this.spotAt(s, w)); return [j[0], j[1], j[2]]; },
       // Beyond its ends a pattern goes on as it is there.
       pushes: ([x, y]) => { const at = Math.min(L, Math.max(0, s + x)), [h, hs, hw] = pushAt(pushes, this.spotAt(at, w + y)); return [h, at === s + x ? hs : 0, hw]; },
@@ -418,7 +418,7 @@ class SheetCarrier implements Carrier {
   private changedMiddle(s: number, w: number, change: Change): Middle {
     const { m, first, kept, same } = this.firstAt(s, w, change);
     if (same) return m.same ? m : { ...m, same };
-    const { length: L, widest, slants } = this.shape, h = STEP * Math.min(featureOf(change), widest, L / 10), at = (ds: number, dw: number): First => this.firstAt(s + ds, w + dw, change).first;
+    const { length: L, widest, slants } = this.shape, h = STEP * Math.min(finestOf(change), widest, L / 10), at = (ds: number, dw: number): First => this.firstAt(s + ds, w + dw, change).first;
     // Straight rows end where the sheet does, so there the step goes inwards only.
     const lower = !slants && s - h < 0, upper = !slants && s + h > L;
     const by = (k: 'a' | 'b'): Vec3 => (lower || upper
@@ -537,7 +537,7 @@ class SheetCarrier implements Carrier {
 
   /** Its curvature, from the change of the exact normal over a small step. */
   private leaning(sign: 1 | -1, s: number, w: number, a: Vec3, b: Vec3): readonly [number, number] {
-    const { length: L, widest, slants, changed } = this.shape, h = STEP * Math.min(changed ? featureOf(changed.change) : Infinity, widest, L / 10), n = (ds: number, dw: number): Vec3 => this.faceAt(sign, s + ds, w + dw).normal;
+    const { length: L, widest, slants, changed } = this.shape, h = STEP * Math.min(changed ? finestOf(changed.change) : Infinity, widest, L / 10), n = (ds: number, dw: number): Vec3 => this.faceAt(sign, s + ds, w + dw).normal;
     // Straight rows end where the sheet does, so there the step goes inwards only.
     const e = !slants && s - h < 0 ? h : !slants && s + h > L ? -h : 0;
     const along = e ? mul(add(add(mul(n(0, 0), -3), mul(n(e, 0), 4)), mul(n(2 * e, 0), -1)), 1 / (2 * e)) : mul(sub(n(h, 0), n(-h, 0)), 1 / (2 * h)), over = mul(sub(n(0, h), n(0, -h)), 1 / (2 * h));

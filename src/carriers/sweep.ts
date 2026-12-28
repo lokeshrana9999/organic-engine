@@ -22,7 +22,7 @@ import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { spotOn, type Spot } from '../fields/field.ts';
 import { fade, offEnds } from '../fields/index.ts';
 import { blame, type Share } from './effects.ts';
-import { edgeOf, featureOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Axis, type Change, type First, type Push } from './reshape.ts';
+import { edgeOf, featureOf, finestOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Axis, type Change, type First, type Push } from './reshape.ts';
 import { edgeAt, struck, type Ground, type Stroked } from './strokes.ts';
 import { POINTS, curveAt, type Controls } from './section.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Hold, type Made } from './input.ts';
@@ -315,7 +315,7 @@ export class SweepCarrier implements Carrier {
   private groundAt(u: number, v: number, p: Whole, spot: Spot, pushes: readonly Push[], [na, nb]: readonly [Vec3, Vec3]): Ground {
     const { plain } = this.shape.changed!, { along } = spot.rest, { length } = this.shape.route, { round } = this.shape, over = (j: readonly number[]): [number, number, number] => [j[0], j[1] && j[1] / p.wide, j[2]];
     return {
-      q: p.point, qa: p.a, qb: p.b, n: p.normal, na, nb, s: [along[0] * length, 0, along[2] * length], field: (f) => over(f.at(spot)),
+      q: p.point, qa: p.a, qb: p.b, p: p.point, pa: p.a, pb: p.b, n: p.normal, na, nb, s: [along[0] * length, 0, along[2] * length], field: (f) => over(f.at(spot)),
       ends: () => { const { rest } = plain; return round ? [1, 0, 0] : over(offEnds(rest, Math.min(rest.wide / TAU, rest.length / 4)).at(spot)); },
       pushes: ([x, y]) => {
         if (!x && !y) return over(pushAt(pushes, spot));
@@ -351,7 +351,7 @@ export class SweepCarrier implements Carrier {
     const { change, plain } = this.shape.changed!, { first: { point, a, b }, wide, same } = this.firstAt(u, v, change);
     if (same) return this.byItself(plain.shape.changed ? plain.changedWhole(u, v) : plain.wholeAt(u, v));
     // At a pole there is no going around it, so its curvature is that of a place close by.
-    const small = STEP * Math.min(featureOf(change), this.shape.route.length / 10, len(a) * TAU), { round } = this.shape, y = round ? v : Math.min(1 - NEAR_POLE, Math.max(NEAR_POLE, v));
+    const small = STEP * Math.min(finestOf(change), this.shape.route.length / 10, len(a) * TAU), { round } = this.shape, y = round ? v : Math.min(1 - NEAR_POLE, Math.max(NEAR_POLE, v));
     const { first: f, wide: w } = this.firstAt(u, y, change), n = unit(cross(f.a, f.b)), hu = Math.min(1e-3, small / (len(f.a) * w)), hv = Math.min(NEAR_POLE / 2, small / len(f.b)), at = (p: number, q: number) => { const g = this.firstAt(p - Math.floor(p), round ? q - Math.floor(q) : q, change); return { a: mul(g.first.a, g.wide), b: g.first.b }; };
     const right = at(u + hu, y), left = at(u - hu, y), up = at(u, y + hv), down = at(u, y - hv), by = (p: Vec3, q: Vec3, h: number): number => dot(sub(p, q), n) / (2 * h);
     return { point, normal: unit(cross(a, b)), a, b, wide, forms: [by(right.a, left.a, hu) / (w * w), by(up.a, down.a, hv) / w, by(up.b, down.b, hv)], by: [f.a, f.b] };
