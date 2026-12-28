@@ -111,6 +111,48 @@ export function thicknessOf(built: Built, part: string): { leastMm: number; at: 
   return { leastMm: round(found[0].mm), at: near(found[0].at), middleMm: round(found[found.length >> 1].mm), mostMm: round(found.at(-1)!.mm) };
 }
 
+/** Rows along the length that `walls` answers with. */
+const BANDS = 10;
+interface Span { leastMm: number; middleMm: number; mostMm: number }
+/**
+ * Thickness of a sheet or a hollow part by pairs: a place on one face and the one across from it, which has the same address. Both are
+ * read from the mesh, so a wall that is thin there shows even where the exact shape is not.
+ */
+export function wallsOf(built: Built, part: string): Span & { at: Vec3; station: number; around?: number; across?: number; pairs: number; rows: ({ station: number } & Span)[] } {
+  const { mesh: m, carriers, hidden } = built, [name] = piecesOf(built, part), c = carriers.get(name), hollow = !!c?.rest?.open;
+  if (!c?.rest || (c.kind !== 'sheet' && !hollow)) throw new AskError(`'${part}' has no two faces across from each other. Ask for the walls of a sheet or of a hollow part.`);
+  const rest = c.rest, [one, two] = hollow ? [c.charts[0].id, 'inner'] : ['front', 'back'], [outer, inner] = [one, two].map((id) => c.charts.findIndex((q) => q.id === id)), index = m.parts.findIndex((p) => p.name === name);
+  if (outer < 0 || inner < 0) throw new AskError(`'${part}' has no two faces across from each other.`);
+  // Triangles of the first face by their addresses.
+  const CELLS = 64, cells = new Map<number, number[]>(), cell = (x: number): number => Math.min(CELLS - 1, Math.max(0, Math.floor(x * CELLS)));
+  for (let t = 0; t < m.trianglePart.length; t++) {
+    const v = [0, 1, 2].map((k) => m.indices[3 * t + k]);
+    if (m.trianglePart[t] !== index || v.some((i) => m.vertexChart[i] !== outer)) continue;
+    const us = v.map((i) => m.uv[2 * i]), vs = v.map((i) => m.uv[2 * i + 1]);
+    for (let a = cell(Math.min(...us)); a <= cell(Math.max(...us)); a++) for (let b = cell(Math.min(...vs)); b <= cell(Math.max(...vs)); b++) { const key = a * CELLS + b; const had = cells.get(key); if (had) had.push(t); else cells.set(key, [t]); }
+  }
+  const pointAt = (u: number, v: number): Vec3 | undefined => {
+    for (const t of cells.get(cell(u) * CELLS + cell(v)) ?? []) {
+      const [a, b, q] = [0, 1, 2].map((k) => m.indices[3 * t + k]), at = (i: number): [number, number] => [m.uv[2 * i], m.uv[2 * i + 1]], [p0, p1, p2] = [at(a), at(b), at(q)];
+      const all = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]), x = ((u - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (v - p0[1])) / all, y = ((p1[0] - p0[0]) * (v - p0[1]) - (u - p0[0]) * (p1[1] - p0[1])) / all;
+      if (x >= -1e-6 && y >= -1e-6 && x + y <= 1 + 1e-6) return add(add(mul(corner(m, a), 1 - x - y), mul(corner(m, b), x)), mul(corner(m, q), y));
+    }
+    return undefined;
+  };
+  // The inside of a wall with a closed start begins further on, so there the place across is looked for by its share of the length.
+  const across = (u: number, v: number): number => { const { along } = rest.at(two, u, v); if (Math.abs(rest.at(one, u, v).along[0] - along[0]) < 1e-9) return v; let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const k = (lo + hi) / 2; if (rest.at(one, u, k).along[0] < along[0]) lo = k; else hi = k; } return (lo + hi) / 2; };
+  const under = hidden.get(name) ?? 0, found: { mm: number; at: Vec3; station: number; u: number; w: number }[] = [];
+  for (let i = 0; i < m.pointId.length; i++) {
+    if (m.vertexPart[i] !== index || m.vertexChart[i] !== inner) continue;
+    const u = m.uv[2 * i], v = m.uv[2 * i + 1], r = rest.at(two, u, v), station = (r.along[0] - under) / (1 - under), other = station < -1e-9 ? undefined : pointAt(u, across(u, v));
+    if (other) found.push({ mm: dist(corner(m, i), other), at: other, station, u, w: r.across[0] / rest.wide });
+  }
+  if (!found.length) throw new AskError(`'${part}' has no pairs of places across from each other that show.`);
+  const span = (list: typeof found): Span => { const mm = list.map((x) => x.mm).sort((a, b) => a - b); return { leastMm: round(mm[0]), middleMm: round(mm[mm.length >> 1]), mostMm: round(mm.at(-1)!) }; };
+  const least = found.reduce((a, b) => (b.mm < a.mm ? b : a)), rows = Array.from({ length: BANDS }, (_, i) => ({ station: (i + 0.5) / BANDS, list: found.filter((x) => Math.min(BANDS - 1, Math.max(0, Math.floor(x.station * BANDS))) === i) }));
+  return { ...span(found), at: near(least.at), station: round(least.station), ...(hollow ? { around: round(360 * least.u) } : { across: round(least.w) }), pairs: found.length, rows: rows.filter((r) => r.list.length).map(({ station, list }) => ({ station, ...span(list) })) };
+}
+
 /**
  * The share of its length that a place lies at as stations and effects count it: without its round ends, and on a parent from where
  * it comes out. "at" counts over the outline with its round ends. Undefined on a shape that does not say.

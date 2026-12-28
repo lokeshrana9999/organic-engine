@@ -19,7 +19,7 @@ import { fade } from '../fields/regions.ts';
 import type { Spot } from '../fields/field.ts';
 import type { FineZone, Carrier, Chart, Issue, Mesh, RestShape, RestPoint, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
-import { between, falloff, smooth, type Fn } from '../math/interpolate.ts';
+import { between, falloff, smooth, steady, type Fn } from '../math/interpolate.ts';
 import { inverse, plus, root, scaled, still, through, times, type Jet2 } from '../math/jet.ts';
 import { gaussLegendre } from '../math/quadrature.ts';
 import { TurningSpine } from '../math/spine.ts';
@@ -56,8 +56,10 @@ export interface SheetSpec {
   /** Radius of the outline at its base and tip, mm. Default: as round as the nearest width gives. */
   baseRadius?: number;
   tipRadius?: number;
-  /** Thickness in mm, the same everywhere. */
-  thickness: number;
+  /** Thickness in mm: one number, or [position 0..1, mm] along the length. */
+  thickness: Profile;
+  /** Shares of that thickness across, from [1, share] at the left edge of the widest place to [-1, share] at its right one. Default: the same all across. */
+  thicknessAcross?: Rows;
   /** Where the base sits. `direction` runs towards the tip; the front faces `facing`. */
   base: { position: Vec3; direction: Vec3; facing: Vec3 };
   /**
@@ -122,7 +124,10 @@ interface Place {
 interface SheetShape {
   part: string;
   length: number;
+  /** Half the thickness, mm. Where that changes, the most it comes to. */
   half: number;
+  /** Half the thickness at a place of the flat pattern, and how it changes along and across. Without it `half` holds everywhere. */
+  thick?(s: number, w: number): readonly [number, number, number];
   spine: TurningSpine;
   /** Half width before the closing scale, by position 0..1, on the side of u = 0 and on the other. */
   spans: readonly [Fn, Fn];
@@ -171,6 +176,16 @@ function evenArc({ a, s, ss }: { a: number; s: number; ss: number }): [number, n
   return [x, y, x1 * s, y1 * s, x2 * s * s + x1 * ss, y2 * s * s + y1 * ss];
 }
 
+interface Section { e: ReturnType<SheetCarrier['edge']>; h: number; p: number; turn: number; r: number; k: number }
+/** Least half thickness, mm, and most it may change over a mm, where it is not the same everywhere. */
+const LEAST_HALF = 0.0025, STEEPEST = 0.7;
+
+/** Across and up from the start of a bead whose direction turns from -p by `turn`, while its radius is r + k cos(angle). */
+function bead(r: number, k: number, p: number, turn: number): [number, number] {
+  const a = turn - p, x = (t: number): number => r * Math.sin(t) + k * (t / 2 + Math.sin(2 * t) / 4), y = (t: number): number => r * Math.cos(t) + (k * Math.cos(t) ** 2) / 2;
+  return [x(a) - x(-p), y(a) - y(-p)];
+}
+
 class SheetCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
@@ -205,7 +220,8 @@ class SheetCarrier implements Carrier {
   }
   private plainList?: { made: number[] | undefined };
   private list(): number[] | undefined {
-    const { changed } = this.shape;
+    const { changed, thick } = this.shape;
+    if (thick) return undefined;
     if (changed) {
       const plain = changed.plain.list(), change = listOfChange(changed.change, changed.centres);
       return plain && change && [...plain.slice(0, -1), 1].concat(change);
@@ -468,6 +484,10 @@ class SheetCarrier implements Carrier {
     if (this.compiled) return this.compiled.evaluate(sign > 0 ? 0 : 1, u, v);
     const at = this.place(u, v), m = this.middle(at.s, at.w), h = sign * this.shape.half;
     if (m.same) return this.shape.changed!.plain.face(sign, u, v);
+    if (this.shape.thick) {
+      const { point, a, b, normal } = this.faceAt(sign, at.s, at.w), leaning = (): SurfacePoint['curvature'] => this.leaning(sign, at.s, at.w, a, b);
+      return { point, normal, du: combine(at.su, a, at.wu, b, 0, a), dv: combine(at.sv, a, at.wv, b, 0, a), get curvature() { return leaning(); } };
+    }
     const Fs = mad(m.s, m.ns, h), Fw = mad(m.w, m.nw, h);
     const [k1, k2] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n));
     // Moving along the normal by h brings a centre of curvature closer: k becomes k / (1 - h k).
@@ -477,6 +497,60 @@ class SheetCarrier implements Carrier {
       du: combine(at.su, Fs, at.wu, Fw, 0, m.n), dv: combine(at.sv, Fs, at.wv, Fw, 0, m.n),
       curvature: a >= b ? [a, b] : [b, a],
     };
+  }
+
+  // ---- a thickness that changes from place to place
+
+  /** A face at a place of the flat pattern, `a` along and `b` across, where half the thickness h changes: M + h N moves by dM + h dN + dh N. */
+  private faceAt(sign: 1 | -1, s: number, w: number): { point: Vec3; a: Vec3; b: Vec3; normal: Vec3 } {
+    const m = this.middle(s, w), [h, hs, hw] = this.shape.thick!(s, w), a = mad(mad(m.s, m.ns, sign * h), m.n, sign * hs), b = mad(mad(m.w, m.nw, sign * h), m.n, sign * hw), out = unit(cross(a, b));
+    return { point: mad(m.point, m.n, sign * h), a, b, normal: dot(out, m.n) * sign < 0 ? mul(out, -1) : out };
+  }
+
+  /** Its curvature, from the change of the exact normal over a small step. */
+  private leaning(sign: 1 | -1, s: number, w: number, a: Vec3, b: Vec3): readonly [number, number] {
+    const { length: L, widest, slants, changed } = this.shape, h = STEP * Math.min(changed ? featureOf(changed.change) : Infinity, widest, L / 10), n = (ds: number, dw: number): Vec3 => this.faceAt(sign, s + ds, w + dw).normal;
+    // Straight rows end where the sheet does, so there the step goes inwards only.
+    const e = !slants && s - h < 0 ? h : !slants && s + h > L ? -h : 0;
+    const along = e ? mul(add(add(mul(n(0, 0), -3), mul(n(e, 0), 4)), mul(n(2 * e, 0), -1)), 1 / (2 * e)) : mul(sub(n(h, 0), n(-h, 0)), 1 / (2 * h)), over = mul(sub(n(0, h), n(0, -h)), 1 / (2 * h));
+    return principal(a, b, -dot(along, a), -(dot(along, b) + dot(over, a)) / 2, -dot(over, b));
+  }
+
+  /**
+   * The bead where the thickness changes. Its section lies in the plane of the normal n and the way out o of the outline. Seen there the
+   * front leaves it at an angle p and the back at q, both 0 where the thickness is level. The way it runs turns evenly from one to
+   * the other while its radius is r + k cos(angle), with r and k such that it gets from h above the middle to h below it.
+   */
+  private section(u: number): Section { return this.sections.at(u, 0); }
+  /** Every row of the bead asks for the same places along the outline. */
+  private readonly sections = new Remembered<Section>((u) => this.sectionOf(u));
+  private sectionOf(u: number): Section {
+    const o = this.outline(2 * Math.PI * (u === 1 ? 0 : u)), e = this.edge(u), [h] = this.shape.thick!(o.s, o.w);
+    const lean = (sign: 1 | -1): number => { const { normal } = this.faceAt(sign, o.s, o.w); return Math.atan2(-dot(normal, e.out), sign * dot(normal, e.n)); };
+    const p = lean(1), turn = Math.PI + p + lean(-1), [x0, y0] = bead(1, 0, p, turn), [x1, y1] = bead(0, 1, p, turn), det = x0 * y1 - x1 * y0;
+    return { e, h, p, turn, r: (2 * h * x1) / det, k: (-2 * h * x0) / det };
+  }
+  private beadAt(u: number, v: number): Vec3 {
+    const { e, h, p, turn, r, k } = this.section(u - Math.floor(u)), [x, y] = bead(r, k, p, turn * v);
+    return mad(mad(e.point, e.out, x), e.n, h + y);
+  }
+  private beadFirst(u: number, v: number): { point: Vec3; du: Vec3; dv: Vec3; normal: Vec3 } {
+    const { e, h, p, turn, r, k } = this.section(u - Math.floor(u)), [x, y] = bead(r, k, p, turn * v), a = turn * v - p, speed = turn * (r + k * Math.cos(a)), d = 2e-4;
+    const dv = combine(speed * Math.cos(a), e.out, -speed * Math.sin(a), e.n, 0, e.n);
+    // Along the outline by differences of the exact points, to the fourth order.
+    const du = mul(sub(mul(sub(this.beadAt(u + d, v), this.beadAt(u - d, v)), 8), sub(this.beadAt(u + 2 * d, v), this.beadAt(u - 2 * d, v))), 1 / (12 * d));
+    const normal = unit(cross(dv, du)), out = combine(Math.cos(a), e.n, Math.sin(a), e.out, 0, e.n);
+    return { point: mad(mad(e.point, e.out, x), e.n, h + y), du, dv, normal: dot(normal, out) < 0 ? mul(normal, -1) : normal };
+  }
+  private changingRim(u: number, v: number): SurfacePoint {
+    u -= Math.floor(u);
+    const at = this.beadFirst(u, v), d = 5e-5, by = (a: Vec3, b: Vec3): Vec3 => mul(sub(a, b), 1 / (2 * d));
+    const curvature = (): SurfacePoint['curvature'] => {
+      const along = by(this.beadFirst(u + d, v).normal, this.beadFirst(u - d, v).normal), round = by(this.beadFirst(u, v + d).normal, this.beadFirst(u, v - d).normal);
+      return principal(at.du, at.dv, -dot(along, at.du), -(dot(along, at.dv) + dot(round, at.du)) / 2, -dot(round, at.dv));
+    };
+    // It takes many places of the bead, so it waits until something asks.
+    return { ...at, get curvature() { return curvature(); } };
   }
 
   /** The outline as a space curve, with the frame the bead is built on. */
@@ -493,6 +567,7 @@ class SheetCarrier implements Carrier {
     if (this.compiled) return this.compiled.evaluate(2, u, v);
     const e = this.edge(u);
     if (e.same) return this.shape.changed!.plain.rim(u, v);
+    if (this.shape.thick) return this.changingRim(u, v);
     const h = this.shape.half, a = Math.PI * v, c = Math.cos(a), n = Math.sin(a);
     const normal = combine(c, e.n, n, e.out, 0, e.n), k = dot(e.bend, normal);
     const d1 = add(e.d1, combine(h * c, e.n1, h * n, e.out1, 0, e.n));
@@ -509,13 +584,20 @@ class SheetCarrier implements Carrier {
 
   /** Places where the shell would fold: sheet turned over itself, or thickness past a bend's radius. */
   faults(): Issue[] {
-    const h = this.shape.half, found: Issue[] = [];
+    const { half, thick } = this.shape, found: Issue[] = [], halfAt = (s: number, w: number): number => {
+      if (!thick) return half;
+      const [h, hs, hw] = thick(s, w), slope = Math.hypot(hs, hw);
+      if (!(h >= thinnest.h)) thinnest = { h, s, w };
+      if (slope > steepest.slope) steepest = { slope, s, w };
+      return h;
+    };
+    let thinnest = { h: Infinity, s: 0, w: 0 }, steepest = { slope: 0, s: 0, w: 0 };
     let least = Infinity, leastAt: Vec3 = [0, 0, 0], leastOf: [number, number] = [0, 0], fill = 0, fillAt: Vec3 = [0, 0, 0], fillOf: [number, number] = [0, 0];
     // Rows follow the stations of the profiles, so a crease between two close ones cannot hide.
     const small = this.shape.changed ? featureOf(this.shape.changed.change) : Infinity, dense = (extent: number, least: number): number => Math.min(400, Math.max(least, Math.ceil((8 * extent) / small)));
     const rows = [...new Set([...between([0, 1], dense(this.shape.length, 48)), ...between([0, ...this.shape.stations, 1], 8)])].sort((a, b) => a - b), beside = dense(this.shape.widest, 16);
     const look = (s: number, w: number): void => {
-      const m = this.middle(s, w), [a, b] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)), k = h * Math.max(Math.abs(a), Math.abs(b));
+      const m = this.middle(s, w), [a, b] = principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)), k = halfAt(s, w) * Math.max(Math.abs(a), Math.abs(b));
       if (m.stretch < least) { least = m.stretch; leastAt = m.point; leastOf = [s, w]; }
       if (k > fill) { fill = k; fillAt = m.point; fillOf = [s, w]; }
     };
@@ -539,9 +621,11 @@ class SheetCarrier implements Carrier {
     const rim = rows.flatMap((t) => { const u = Math.acos(1 - 2 * t) / (2 * Math.PI); return [u, 1 - u]; });
     for (const u of [...Array.from({ length: dense(this.shape.length * 2, 512) }, (_, i, all = dense(this.shape.length * 2, 512)) => i / all), ...rim]) {
       const e = this.edge(u), n = dot(e.bend, e.n), o = dot(e.bend, e.out);
-      const k = h * (o > 0 ? Math.hypot(n, o) : Math.abs(n));
-      if (k > fill) { fill = k; fillAt = e.point; const o2 = this.outline(2 * Math.PI * u); fillOf = [o2.s, o2.w]; }
+      const o2 = this.outline(2 * Math.PI * u), k = halfAt(o2.s, o2.w) * (o > 0 ? Math.hypot(n, o) : Math.abs(n));
+      if (k > fill) { fill = k; fillAt = e.point; fillOf = [o2.s, o2.w]; }
     }
+    if (thinnest.h < LEAST_HALF) found.push({ code: 'too-thin', parts: [this.part], at: this.middle(thinnest.s, thinnest.w).point, observed: 2 * thinnest.h, limit: 2 * LEAST_HALF, unit: 'mm', message: `'${this.part}' gets thinner than ${2 * LEAST_HALF} mm, at ${(thinnest.s / this.shape.length).toFixed(2)} of its length: ${(2 * thinnest.h).toFixed(3)} mm.`, hint: 'Raise thickness or thicknessAcross there.' });
+    if (steepest.slope > STEEPEST) found.push({ code: 'thickness-too-steep', parts: [this.part], at: this.middle(steepest.s, steepest.w).point, observed: steepest.slope, limit: STEEPEST, unit: 'ratio', message: `The thickness of '${this.part}' changes by ${(2 * steepest.slope).toFixed(2)} mm per mm at ${(steepest.s / this.shape.length).toFixed(2)} of its length, and ${2 * STEEPEST} is the most.`, hint: 'Let it change over a longer stretch.' });
     if (this.shape.changed) return this.changeFaults(least, leastAt, leastOf, fill, fillAt, fillOf);
     if (!(least >= LEAST_STRETCH)) {
       found.push(blame({
@@ -553,16 +637,22 @@ class SheetCarrier implements Carrier {
     if (!(fill <= THICKNESS_FILL)) {
       found.push(blame({
         code: 'too-thick-for-bend', parts: [this.part], at: fillAt, observed: fill, limit: THICKNESS_FILL, unit: 'ratio',
-        message: `'${this.part}' is too thick for its tightest curve: half its thickness fills ${fill.toFixed(2)} of the radius.`,
+        message: `'${this.part}' is too thick for its tightest curve: half its thickness fills ${fill.toFixed(2)} of the radius.${this.localTight(fill, ...fillOf)}`,
         hint: 'Make it thinner, or curl it more gently.',
       }, this.sharesAt(...fillOf, false)));
     }
     return found;
   }
 
+  /** Where the thickness changes, how thick it is at its tightest curve and how tight that is. */
+  private localTight(fill: number, s: number, w: number): string {
+    const h = this.shape.thick?.(s, w)[0];
+    return h === undefined ? '' : ` There it is ${(2 * h).toFixed(3)} mm thick and the radius is ${(h / fill).toFixed(3)} mm, at ${(s / this.shape.length).toFixed(2)} of its length.`;
+  }
+
   /** The same for what was done to a sheet that was sound before: the refusal names the effect without which it would be best. */
   private changeFaults(least: number, leastAt: Vec3, leastOf: [number, number], fill: number, fillAt: Vec3, fillOf: [number, number]): Issue[] {
-    const { change } = this.shape.changed!, h = this.shape.half, found: Issue[] = [];
+    const { change } = this.shape.changed!, h = this.shape.thick?.(...fillOf)[0] ?? this.shape.half, found: Issue[] = [];
     const tight = (m: Middle): number => h * Math.max(...principal(m.s, m.w, dot(m.ss, m.n), dot(m.sw, m.n), dot(m.ww, m.n)).map(Math.abs));
     const shares = (of: [number, number], size: (m: Middle) => number): Share[] => { const all = size(this.middle(...of)); return namesOf(change).map((name) => ({ name, size: Math.max(1e-12, all - size(this.changedMiddle(...of, without(change, name)))) })); };
     if (!(least >= LEAST_LEFT)) found.push(blame({
@@ -571,7 +661,7 @@ class SheetCarrier implements Carrier {
     }, shares(leastOf, (m) => -m.stretch)));
     if (!(fill <= THICKNESS_FILL)) found.push(blame({
       code: 'too-thick-for-bend', parts: [this.part], at: fillAt, observed: fill, limit: THICKNESS_FILL, unit: 'ratio',
-      message: `'${this.part}' is too thick for the tightest curve that moving its surface makes: half its thickness fills ${fill.toFixed(2)} of the radius.`,
+      message: `'${this.part}' is too thick for the tightest curve that moving its surface makes: half its thickness fills ${fill.toFixed(2)} of the radius.${this.localTight(fill, ...fillOf)}`,
       hint: 'Or make it thinner, or its waves fewer and wider.',
     }, shares(fillOf, tight)));
     return found;
@@ -682,7 +772,7 @@ class SheetCarrier implements Carrier {
     const apart = (a: SurfacePoint, b: SurfacePoint) => Math.max(dist(a.point, b.point) / Math.min(wanted(a.point), wanted(b.point)), angle(a.normal, b.normal) / maxTurn);
     // The bead's own facets already lean 45 degrees off the surface, so its frame may turn less.
     const swing = (a: number, b: number) => {
-      const [p, q] = [a, b].map((g) => (this.quick ? { n: this.rim(g / (2 * PI), 0).normal, out: this.rim(g / (2 * PI), 0.5).normal } : this.edge(g / (2 * PI))));
+      const [p, q] = [a, b].map((g) => (this.quick || this.shape.thick ? { n: this.rim(g / (2 * PI), 0).normal, out: this.rim(g / (2 * PI), 0.5).normal } : this.edge(g / (2 * PI))));
       return Math.max(angle(p.n, q.n), angle(p.out, q.out)) / (EDGE_SHARE * maxTurn);
     };
     const rings = placeStations([0, 1], 2, (a, b) => {
@@ -762,9 +852,10 @@ interface Inner { x: number[]; y: number[] }
 
 export function makeSheet(spec: SheetSpec): Made {
   const read = new Reader(spec?.part);
-  if (!read.fields(spec, ['part', 'length', 'width', 'slant', 'outline', 'baseRadius', 'tipRadius', 'thickness', 'base', 'bend', 'sway', 'twist', 'cup', 'curl', 'effects', 'hold'])) return read.failed();
+  if (!read.fields(spec, ['part', 'length', 'width', 'slant', 'outline', 'baseRadius', 'tipRadius', 'thickness', 'thicknessAcross', 'base', 'bend', 'sway', 'twist', 'cup', 'curl', 'effects', 'hold'])) return read.failed();
   const L = read.number('length', spec.length, { above: 0, unit: 'mm' });
-  const thickness = read.number('thickness', spec.thickness, { above: 0, unit: 'mm' });
+  const thickness = read.profile('thickness', spec.thickness, { above: 0, unit: 'mm' }), shares = spec.thicknessAcross && [...spec.thicknessAcross].sort(([a], [b]) => a - b);
+  if (shares && !(shares.length > 1 && shares[0][0] === -1 && shares.at(-1)![0] === 1 && shares.every(([x, y], i) => y > 0 && (!i || x > shares[i - 1][0])))) read.refuse('bad-profile', 'thicknessAcross needs [position, share] from 1 at the left edge to -1 at the right one, each share above 0.');
   /** One list for both sides, or one for each. */
   const sided = (name: 'width' | 'slant', given: SheetSpec['width'], range: Range): [Inner, Inner] => {
     const list = (rows: Rows, as: string): Inner => {
@@ -897,19 +988,22 @@ export function makeSheet(spec: SheetSpec): Made {
       return [y * DEG, y1 * DEG, y2 * DEG];
     };
   };
+  const level = thickness.y.every((y) => y === thickness.y[0]) && !shares?.some(([, y]) => y !== shares[0][1]), full = thickness.y[0] * (level ? shares?.[0][1] ?? 1 : 1);
+  const byLength = runOn(steady(thickness.x, thickness.y)), byWidth = shares ? steady(shares.map(([x]) => x), shares.map(([, y]) => y)) : (): readonly [number, number, number] => [1, 0, 0];
+  const thick = level ? undefined : (s: number, w: number): readonly [number, number, number] => { const [t, t1] = byLength(s / L), [a, a1] = byWidth(w / widest); return [(t * a) / 2, (t1 * a) / (2 * L), (t * a1) / (2 * widest)]; };
   const curled = left !== 0 || right !== 0 || turnings.curl.some((c) => c.parts.length > 0);
   const turns = [turnings.bend, turnings.sway, turnings.twist].flatMap((t) => t.stations);
   // The library has formulas of its own for even halves, straight rows, no curl, and one list of stations for each way to turn. Any
   // other sheet it reads as tables, but for those whose loose outline and curls were there before it could.
   const listed = [turnings.bend, turnings.sway, turnings.twist, turnings.cup].map((t) => t.row);
   const carrier = new SheetCarrier({
-    part: read.part, length: L, half: thickness / 2, spans: [spans[0], spans[1]], ...(slants ? { slants: [slants[0], slants[1]] as const } : {}), widest, widths: [widths[0], widths[1]], hold, turnings,
-    stations: [...new Set([...width, ...(slant ?? [])])].flatMap((r) => r.x).concat(turns, [turnings.cup, ...turnings.lift, ...turnings.curl].flatMap((t) => t.stations)),
+    part: read.part, length: L, half: level ? full / 2 : (Math.max(...thickness.y) * Math.max(1e-9, ...(shares ?? [[0, 1]]).map(([, y]) => y))) / 2, ...(thick ? { thick } : {}), spans: [spans[0], spans[1]], ...(slants ? { slants: [slants[0], slants[1]] as const } : {}), widest, widths: [widths[0], widths[1]], hold, turnings,
+    stations: [...new Set([...width, ...(slant ?? [])])].flatMap((r) => r.x).concat(level ? [] : thickness.x.slice(1, -1), turns, [turnings.cup, ...turnings.lift, ...turnings.curl].flatMap((t) => t.stations)),
     spine: new TurningSpine(L, { P: position, T, B, N }, { bend: rate(turnings.bend), sway: rate(turnings.sway), twist: rate(turnings.twist) }, turns.map((t) => t * L)),
     cup: across(turnings.cup), ...(lifted ? { lifts: [across(turnings.lift[0]), across(turnings.lift[1])] as const } : {}), ...(curled ? { curls: [across(turnings.curl[0]), across(turnings.curl[1])] as const } : {}),
     tables: uneven || !!slants || lifted || (even && width[0].x.length > 1) || effects.some((e) => e.amount !== 0),
-    compiled: baseRadius && tipRadius && !curled && !lifted && !uneven && !slants && !(even && width[0].x.length > 1) && listed.every((r) => r)
-      ? compiledSheet({ length: L, baseRadius, tipRadius, thickness, position, direction, facing, width: width[0], bend: listed[0]!, sway: listed[1]!, twist: listed[2]!, cup: listed[3]! }) : undefined,
+    compiled: level && baseRadius && tipRadius && !curled && !lifted && !uneven && !slants && !(even && width[0].x.length > 1) && listed.every((r) => r)
+      ? compiledSheet({ length: L, baseRadius, tipRadius, thickness: full, position, direction, facing, width: width[0], bend: listed[0]!, sway: listed[1]!, twist: listed[2]!, cup: listed[3]! }) : undefined,
   });
   const crossed = carrier.crossing();
   if (crossed) return { status: 'infeasible', issues: [crossed] };

@@ -4,7 +4,7 @@ import { check } from '../check/index.ts';
 import type { CheckItem, CheckReport, Issue, Vec3 } from '../contract/types.ts';
 import { readFileSync } from 'node:fs';
 import { movement } from '../engine/moved.ts';
-import { AskError, distanceBetween, nearPairs, placeOn, sectionOf, summarise, thicknessOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
+import { AskError, distanceBetween, nearPairs, placeOn, sectionOf, summarise, thicknessOf, wallsOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
 import { atTime } from '../motion/clip.ts';
 import { makeFilm } from '../motion/film.ts';
 import { buildRecipe, closeTouch, hiddenShares, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type From, type Recipe } from '../recipe/index.ts';
@@ -15,6 +15,7 @@ import { meshAt, packFilm, packMesh } from './packet.ts';
 export type Question =
   | { ask: 'distance'; a: string; b: string }
   | { ask: 'thickness'; part: string }
+  | { ask: 'walls'; part: string }
   | { ask: 'place'; part: string; at?: number; station?: number; around?: number }
   | { ask: 'near'; within: number };
 export type Refused = { issues: Issue[] };
@@ -91,6 +92,7 @@ export const TASKS = {
       try {
         if (q.ask === 'distance') return distanceBetween(b, q.a, q.b);
         if (q.ask === 'thickness') return thicknessOf(b, q.part);
+        if (q.ask === 'walls') return wallsOf(b, q.part);
         if (q.ask === 'place') return placeOn(b, q.part, q);
         return nearPairs(b, q.within);
       } catch (error) { if (error instanceof AskError) return { error: error.message }; throw error; }

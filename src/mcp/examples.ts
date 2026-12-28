@@ -118,6 +118,14 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip moves a roller and the belt follows: drive 'parts.second.base.position.2'."],
   },
+  fin: {
+    tool: 'apply_edit', note: 'A sheet that is thick in one place and thin in another: 3 mm at its foot and in the middle, 0.4 mm at the tip and thin along both sides, bent over.',
+    ops: [
+      { op: 'add', part: 'fin', spec: { type: 'sheet', length: 90, width: [[0.05, 34], [0.6, 30], [0.95, 14]], thickness: [[0, 3], [0.5, 2.2], [1, 0.8]], thicknessAcross: [[1, 0.5], [0.4, 1], [-0.4, 1], [-1, 0.5]], bend: [[0, 0], [1, 100]] } },
+      { op: 'set', path: 'detail.vertices', value: 12000 },
+    ],
+    more: ["measure { questions: [{ ask: 'walls', part: 'fin' }] } gives its thickness in rows along the length, and the place of the least."],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [

@@ -12,7 +12,7 @@ export type Field =
   | { is: 'colour'; help: string; fallback?: string; optional?: true }
   | { is: 'vector'; help: string; fallback?: readonly [number, number, number]; optional?: true }
   /** One value, or [position 0..1, value] stations. */
-  | { is: 'profile'; help: string; min: number; max: number; unit?: Unit; fallback?: number; optional?: true }
+  | { is: 'profile'; help: string; min: number; max: number; unit?: Unit; fallback?: number; optional?: true; /** Rows from one edge of a sheet to the other, at 1 and -1, and never one number. */ across?: true }
   /** [position, value] stations between the ends of a shape, which are left out. With `sides` also one list each for left and right. */
   | { is: 'stations'; help: string; min: number; max: number; unit?: Unit; optional?: true; sides?: { help: string; min: number; max: number } }
   | { is: 'group'; help: string; fields: Fields; optional?: true }
@@ -61,6 +61,12 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
       if (!Array.isArray(value) || value.length !== 3) return refuse('not-a-vector', `${path} must be [x, y, z] in mm, got ${show(value)}.`);
       return value.map((x, i) => number(x, `${path}[${i}]`, { min: -1e6, max: 1e6 }));
     case 'profile': {
+      if (field.across) {
+        if (!Array.isArray(value) || value.length < 2 || !value.every((r) => Array.isArray(r) && r.length === 2)) return refuse('bad-profile', `${path} must be at least two [position, value] rows, from 1 at the left edge to -1 at the right one.`);
+        const rows = value.map((r, i) => [number(r[0], `${path}[${i}] position`, { min: -1, max: 1 }), number(r[1], `${path}[${i}]`, field)]);
+        if (rows[0][0] !== 1 || rows.at(-1)![0] !== -1 || rows.some((r, i) => i > 0 && !(r[0]! < rows[i - 1][0]!))) return refuse('bad-profile', `${path}: positions must fall from exactly 1, the left edge, to exactly -1, the right one.`);
+        return rows;
+      }
       if (!Array.isArray(value)) return number(value, path, field);
       if (value.length < 2 || !value.every((r) => Array.isArray(r) && r.length === 2)) return refuse('bad-profile', `${path} must be a number or at least two [position 0..1, value] stations.`);
       const rows = value.map((r, i) => [number(r[0], `${path}[${i}] position`, { min: 0, max: 1 }), number(r[1], `${path}[${i}]`, field)]);
@@ -109,7 +115,7 @@ export function explain(field: Field): unknown {
   const { help } = field;
   switch (field.is) {
     case 'number': case 'profile':
-      return `${field.is === 'profile' ? 'number or [[position 0..1, value], ...]' : field.whole ? 'whole number' : 'number'} ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
+      return `${field.is === 'profile' ? field.across ? '[[1 the left edge .. -1 the right edge of the widest place, value], ...]' : 'number or [[position 0..1, value], ...]' : field.whole ? 'whole number' : 'number'} ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'choice': return `${field.values.join(' | ')}, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'flag': return `true | false, default ${field.fallback}. ${help}`;
     case 'name': return `name, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;

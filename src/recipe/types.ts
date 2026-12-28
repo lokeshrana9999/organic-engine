@@ -137,7 +137,8 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       slant: { is: 'stations', min: -5000, max: 5000, unit: 'mm', optional: true, help: 'How far the edge of each row is set back towards the base, so that an outline can reach behind it (below 0: forward, past the tip).', sides: { help: 'for each side', min: -5000, max: 5000 } },
       outline: { is: 'choice', values: ['smooth', 'loose'], fallback: 'loose', help: 'How the outline runs between the widths. smooth: evenly, and past the first and last one on the way it was going and then round. loose: an older curve that can swing in and out near the ends. A sheet you add gets smooth; one saved without this field, or written out from a preset, keeps loose and its shape.' },
       baseRadius: n('Roundness of the outline at its base, mm. 0 goes by the first width.', 0, 2500, 0, 'mm'), tipRadius: n('Roundness of the outline at its tip, mm. 0 goes by the last width.', 0, 2500, 0, 'mm'),
-      thickness: n('Thickness, mm.', 0.05, 200, 0.8, 'mm'),
+      thickness: { is: 'profile', min: 0.05, max: 200, unit: 'mm', fallback: 0.8, help: 'Thickness, mm. Rows along the length make it thick in one place and thin in another.' },
+      thicknessAcross: { is: 'profile', min: 0.02, max: 50, unit: 'ratio', optional: true, across: true, help: 'Shares of that thickness across the sheet.' },
       bend: turning('Turn towards its front.', 1080, TOTAL), sway: turning('Turn sideways, towards the left side.', 1080, TOTAL), twist: turning('Turn about its middle line.', 1080, TOTAL),
       cup: turning('Sides turned up towards the front.', 150, 'the turn at the edge of the widest place, everywhere.'),
       effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'), networks: networksField('sheet'),
@@ -467,7 +468,13 @@ export const RECIPE: Fields = {
  * What a recipe may ask for that came after format 1 was fixed, each with the way to see that it does. An engine that doesn't know a
  * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
  */
-export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {};
+export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
+  'changing-thickness': ({ parts }) => anySpec(parts, (s) => s.type === 'sheet' && (typeof s.thickness === 'object' || s.thicknessAcross !== undefined)),
+};
+/** Whether a part, or what a row sets on its copies, is written in a certain way. */
+function anySpec(parts: Recipe['parts'], is: (spec: PartSpec) => boolean): boolean {
+  return Object.values(parts).some((s) => is(s) || Object.values(((s.repeat as { each?: Record<string, object> } | undefined)?.each) ?? {}).some((own) => is({ ...s, ...own, type: s.type })));
+}
 export const needsOf = (recipe: Recipe, known = ABILITIES): string[] => Object.keys(known).filter((name) => known[name](recipe)).sort();
 
 export const emptyRecipe = (kind?: Recipe['kind']): Recipe =>
