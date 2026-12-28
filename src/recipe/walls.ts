@@ -18,9 +18,15 @@ export function wallsIn(recipe: FilledRecipe, carriers: ReadonlyMap<string, Carr
   return walls.length ? { walls } : {};
 }
 
+/** For each chart the one across the wall from it, where there is one. */
+export function facesAcross(c: Carrier, ids: readonly string[] = c.charts.map((x) => x.id)): Map<string, string> {
+  const one = c instanceof HollowCarrier ? c.charts[0].id : 'front', two = c instanceof HollowCarrier ? 'inner' : 'back';
+  return new Map(ids.flatMap((id): [string, string][] => { const to = id === one ? two : id === two ? one : id.endsWith('.front') ? id.replace(/front$/, 'back') : id.endsWith('.back') ? id.replace(/back$/, 'front') : undefined; return to !== undefined && ids.includes(to) ? [[id, to]] : []; }));
+}
+
 function wallOf({ name, f }: Filled, keep: number, c: Carrier, m: Mesh): WallDeclaration {
-  const index = m.parts.findIndex((p) => p.name === name), ids = m.parts[index].charts.map((x) => x.id), one = c instanceof HollowCarrier ? c.charts[0].id : 'front', two = c instanceof HollowCarrier ? 'inner' : 'back';
-  const across = new Map(ids.flatMap((id, i): [number, number][] => { const to = id === one ? two : id === two ? one : id.endsWith('.front') ? id.replace(/front$/, 'back') : id.endsWith('.back') ? id.replace(/back$/, 'front') : undefined; return to === undefined ? [] : [[i, ids.indexOf(to)]]; }));
+  const index = m.parts.findIndex((p) => p.name === name), ids = m.parts[index].charts.map((x) => x.id);
+  const across = new Map([...facesAcross(c, ids)].map(([from, to]) => [ids.indexOf(from), ids.indexOf(to)]));
   // Patches are thinner than they were asked to be beside a crease, so what they were asked for counts.
   const asked = (chart: number, u: number, v: number): number => (c instanceof PatchesCarrier ? f.thickness : dist(c.evaluate(ids[chart], u, v).point, c.evaluate(ids[across.get(chart)!], u, v).point));
   // Rims run along the outline by u and over it by v, but for the edges of a band.

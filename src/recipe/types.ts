@@ -22,7 +22,7 @@ export interface Recipe {
   seed: number;
   /** 0 stylised, 1 realistic, 0.5 in the middle (D7). */
   look: number;
-  detail: { vertices?: number; edge?: number };
+  detail: { vertices?: number; edge?: number; error?: number; triangles?: number };
   /** When set, the limits of the finished asset are checked too. */
   finished: boolean;
   /** Those limits, as far as the recipe names its own. */
@@ -465,22 +465,24 @@ const OF_KIND = { plant: { vertices: 15_000, caps: PLANT_CAPS }, creature: { ver
 export function budgetOf({ kind, detail, limits = {} }: Pick<Recipe, 'kind' | 'detail' | 'limits'>): { vertices: number; limits: Caps } {
   const given = kind ? OF_KIND[kind] : { vertices: DEFAULT_VERTICES, caps: DEFAULT_CAPS }, { triangles, bones = given.caps.bones, textureSize = given.caps.textureSize } = limits;
   // A recipe that sets its own vertex count sets the limit too; a closed surface has about two triangles a vertex.
-  return { vertices: detail.vertices || given.vertices, limits: { triangles: triangles ?? (detail.edge ? Infinity : detail.vertices ? Math.round(2.3 * detail.vertices) : given.caps.triangles), bones, textureSize } };
+  return { vertices: detail.vertices || given.vertices, limits: { triangles: triangles ?? (detail.error ? detail.triangles ?? Infinity : detail.edge ? Infinity : detail.vertices ? Math.round(2.3 * detail.vertices) : given.caps.triangles), bones, textureSize } };
 }
 
 export const RECIPE: Fields = {
   seed: n('Drives every random choice. The same recipe and seed give the same mesh.', 0, 4294967295, 1, 'count', true),
   look: n('How presets are made, each in its own way: 0 stylised (smooth, thick, regular) to 1 realistic (full relief, thin, irregular). It also scales the older `relief` lists. sheet, tube, solid and all `effects` take their numbers as they are and ignore it.', 0, 1, 0.5, 'ratio'),
   detail: {
-    is: 'group', help: 'How fine the mesh is. More vertices look smoother and take longer. Give one of the two.', fields: {
+    is: 'group', help: 'How fine the mesh is. More vertices look smoother and take longer. Give `vertices`, `edge` or `error`.', fields: {
       vertices: { is: 'number', help: 'Vertex count to aim for; the result lands near it. 0 aims for 15,000, or as many as the parts need.', min: 0, max: 2_000_000, unit: 'count', fallback: 0, whole: true },
       edge: { is: 'number', help: 'Or the edge length in mm directly. 0 goes by `vertices`.', min: 0, max: 1000, unit: 'mm', fallback: 0 },
+      error: { is: 'number', optional: true, help: 'Or how far the mesh may lie off the exact shape, mm, such as 0.05. It gets small triangles where the shape curves, on raised patterns and round named places, and large ones elsewhere.', min: 0.0001, max: 100, unit: 'mm' },
+      triangles: { is: 'number', optional: true, whole: true, help: 'Only with `error`: the most triangles. Where they do not suffice the answer says too-coarse with the error that is left, and what depends on such a place is not decided.', min: 100, max: 4_000_000, unit: 'count' },
     },
   },
   finished: { is: 'flag', fallback: false, help: 'Also check the limits of a finished asset.' },
   limits: {
     is: 'group', optional: true, help: 'What a finished asset is held to. Each one left out takes its default.', fields: {
-      triangles: { is: 'number', optional: true, whole: true, min: 4, max: 10_000_000, unit: 'count', help: 'Most triangles. Left out: 2.3 times `detail.vertices` when you set that, no limit with `detail.edge`, and otherwise 30,000.' },
+      triangles: { is: 'number', optional: true, whole: true, min: 4, max: 10_000_000, unit: 'count', help: 'Most triangles. Left out: 2.3 times `detail.vertices` when you set that, no limit with `detail.edge`, `detail.triangles` with `detail.error`, and otherwise 30,000.' },
       bones: { is: 'number', optional: true, whole: true, min: 0, max: 10_000, unit: 'count', help: 'Most bones of a clip. Left out: 75.' },
       textureSize: { is: 'number', optional: true, whole: true, min: 1, max: 65_536, unit: 'count', help: 'Longest side of a texture, pixels. Left out: 2048.' },
     },
@@ -500,6 +502,7 @@ export const RECIPE: Fields = {
  * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
+  'mesh-by-error': ({ detail }) => detail?.error !== undefined,
   folds: ({ parts }) => anySpec(parts, (s) => Object.values((s.effects ?? {}) as Record<string, { do?: string }>).some((e) => e?.do === 'fold')),
   'kept-walls': ({ parts }) => anySpec(parts, (s) => s.keepWall !== undefined || s.leastRadius !== undefined || (s.hollow as Record<string, unknown> | undefined)?.keepWall !== undefined),
   rings: ({ parts }) => anySpec(parts, (s) => s.closed === true),
@@ -542,7 +545,7 @@ export interface Filled {
 }
 
 export interface FilledRecipe extends Omit<Recipe, 'parts' | 'detail' | 'sliders' | 'clips'> {
-  detail: { vertices: number; edge: number };
+  detail: { vertices: number; edge: number; error?: number; triangles?: number };
   /** Parents before children, otherwise in the recipe's order. */
   parts: Filled[];
 }
@@ -619,6 +622,8 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   const { format: _, parts: given, contacts, sliders: __, clips: ___, needs, ...rest } = recipe, foreign = (Array.isArray(needs) ? needs : needs === undefined ? [] : [needs]).filter((x) => !Object.hasOwn(ABILITIES, String(x)));
   if (foreign.length) return { issues: [{ code: 'unknown-ability', message: `This recipe needs ${foreign.map((x) => `'${String(x)}'`).join(', ')}, which this version of the engine doesn't know.`, parts: [], hint: 'Open it with the newer engine it was made with.' }] };
   const top = read({ is: 'group', help: '', fields: RECIPE }, rest, 'recipe', [], issues) as FilledRecipe;
+  if (top?.detail?.error !== undefined && (top.detail.vertices || top.detail.edge)) issues.push({ code: 'two-ways', message: 'recipe.detail has `error` as well as `vertices` or `edge`, and each says how fine the mesh is.', parts: [], hint: 'Leave out the others.' });
+  if (top?.detail?.triangles !== undefined && top.detail.error === undefined) issues.push({ code: 'unused-field', message: 'recipe.detail.triangles goes with `error` alone.', parts: [], hint: 'Use detail.vertices for a count to aim for, or limits.triangles for the most a finished asset may have.' });
   if (!isRecord(given)) return { issues: [...issues, { code: 'not-an-object', message: 'recipe.parts must be an object of named parts.', parts: [] }] };
   const filled = new Map<string, Filled>();
   for (const [name, spec] of Object.entries(given)) {

@@ -318,6 +318,9 @@ export interface RuleDeclaration {
   only?: true;
 }
 
+/** Triangles of a part that hang together and are larger than was asked for, and how far they may lie off the shape at most, mm. */
+export interface CoarsePlace { part: string; triangles: Uint32Array; at: Vec3; mm: number }
+
 /** Everything the checker is given. Plain data plus one lookup; no solver objects. */
 /** The inside of a hollow part. */
 export interface PassageDeclaration {
@@ -367,6 +370,8 @@ export interface CheckSubject {
   passages?: readonly PassageDeclaration[];
   /** Walls that have to keep their thickness. */
   walls?: readonly WallDeclaration[];
+  /** Where the mesh is coarser than was asked for. What depends on such a place is not decided. */
+  coarse?: readonly CoarsePlace[];
   /** Where charts of one part share an edge because both are made on the same curve. */
   edges?: readonly SharedEdge[];
   /** Set when the asset is marked finished. */

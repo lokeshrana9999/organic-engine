@@ -1,6 +1,6 @@
 // Turns a recipe into one mesh, its declarations, and the lookup the checker needs. Whatever it says
 // about its own work, only the checker can call the result valid.
-import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
+import type { Carrier, CheckItem, CheckSubject, CoarsePlace, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
 import { IssueError, PatchesCarrier, notClosed, openAt } from '../carriers/index.ts';
 import { HollowCarrier, INNER } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
@@ -10,9 +10,9 @@ import { onlyAt, unite } from '../join/union.ts';
 import { faced } from './faces.ts';
 import { fused, PiercedCarrier, type Hole } from '../join/fuse.ts';
 import { turnedMesh } from '../join/turned.ts';
-import { applyRelief, assemble, lostAtJoins, lostBetween, refine, sunkThrough, surfaceLookup } from '../mesh/index.ts';
+import { applyRelief, assemble, coarsePlaces, finer, lostAtJoins, lostBetween, overturned, refine, sunkThrough, surfaceLookup, wantedOn } from '../mesh/index.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
-import { add, dist, dot, mad, mul, sub } from '../math/vec.ts';
+import { add, cross, dist, dot, len, mad, mul, sub } from '../math/vec.ts';
 import { meanRadius } from './place.ts';
 import { depthsOf, pocketIssue, tooShallow, wallOf } from './pocket.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
@@ -23,7 +23,7 @@ import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledR
 import { awayFrom, type Field } from '../fields/index.ts';
 import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
-import { wallsIn } from './walls.ts';
+import { facesAcross, wallsIn } from './walls.ts';
 import { reliefOnPatches } from './patches.ts';
 import { layerOfEffects } from './surface.ts';
 import { declaredPlaces, layOf } from './touch.ts';
@@ -234,6 +234,12 @@ function meshPlan(plan: Plan, from?: From): Built {
   const { recipe, carriers } = plan, { detail } = recipe;
   if (!carriers.size) throw new Refused([{ code: 'no-parts', message: 'The recipe has no parts yet.', parts: [], hint: 'Add one first, such as a tube, a sheet or a solid.' }]);
   const joints = jointsOf(plan, from?.trials);
+  if (detail.error) {
+    let edge = startEdge(plan), made = meshAt(plan, joints, edge);
+    // An outline that curves within one edge needs a finer mesh to start from.
+    for (let i = 0; i < 8 && overturned(made.mesh); i++) made = meshAt(plan, joints, (edge /= Math.SQRT2));
+    return settled(plan, joints, made);
+  }
   if (detail.edge) return settled(plan, joints, meshAt(plan, joints, detail.edge));
   const aim = budgetOf(recipe).vertices, counts = new Map<number, number>();
   if (from) {
@@ -567,7 +573,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     const s = shapes.get(p.name)!;
     owns.set(p.copyOf ?? p.name, [...(owns.get(p.copyOf ?? p.name) ?? []), ...[s.main, ...s.loose].map((c) => c.part)]);
     contacts.push(...s.contacts);
-    bodies.set(p.name, bareMesh(plan, joints, p.name, edge));
+    bodies.set(p.name, bareMesh(plan, joints, p.name, p.type === 'hole' && recipe.detail.error ? Math.min(edge, Math.sqrt(6 * recipe.detail.error * p.f.radius)) : edge));
     // A piece that stands free is a body of its own once something grows out of it.
     for (const c of s.loose) if (carry.has(c.part)) bodies.set(c.part, bareMesh(plan, joints, c.part, edge)); else loose.push(meshOf(c, Math.min(edge, s.tight ?? Infinity)));
     if (!s.joined) continue;
@@ -603,7 +609,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
     const near = bare.get(s.main.part) ?? [], effects = s.loose.length ? undefined : raisedOn(p, s, recipe.seed, near.map((q) => awayFrom(s.main, q)));
     layers.push(...s.layers.map((l) => clearOf(l, carriers.get(l.part)!, bare.get(l.part))), ...(p.relief ?? []).filter((r) => r.height && recipe.look).map((r, i) => reliefLayer(r, i, s.main, recipe.seed, 2 * recipe.look, quiet.get(p.name) ?? [], s.stalk)), ...(effects ? [effects] : []));
   }
-  const drawn = finerLines(mesh, layers, carriers, owns, budgetOf(recipe).vertices, !!recipe.detail.edge, from);
+  const drawn = recipe.detail.error ? byError(plan, mesh, layers, owns) : { places: [], ...finerLines(mesh, layers, carriers, owns, budgetOf(recipe).vertices, !!recipe.detail.edge, from) };
   mesh = drawn.mesh;
   // Only what effects raise is looked at: the older lists stay on one face, or are as they were.
   for (const layer of layers) if (layer.names) {
@@ -631,7 +637,7 @@ function meshAt(plan: Plan, joints: Map<string, Joint>, edge: number, from = { s
   const vertices = mesh.pointId.length;
   const edges = [...finished.values()].flatMap((c) => (c instanceof PatchesCarrier ? c.edges : []));
   const subject: CheckSubject = {
-    mesh, contacts, joins, ...(edges.length ? { edges } : {}), resolve: surfaceLookup([...finished.values()], known),
+    mesh, contacts, joins, ...(edges.length ? { edges } : {}), ...(drawn.places.length ? { coarse: drawn.places.map((c) => ({ ...c, part: into.get(c.part) ?? c.part })) } : {}), resolve: surfaceLookup([...finished.values()], known),
     ...(recipe.finished ? { caps: budgetOf(recipe).limits } : {}),
   };
   return { recipe, mesh, carriers: finished, layers: known, subject, owns, edge, trials: Object.fromEntries([...joints].map(([name, j]) => [name, j.trial])), distances: [], vertices, triangles: mesh.indices.length / 3, hidden: hiddenShares(plan), notes: [...[...plan.shapes.values()].flatMap((s) => [...(s.notes ?? []), ...(s.asides?.() ?? [])]), ...apart(recipe, contacts), ...drawn.notes, ...lost] };
@@ -646,6 +652,52 @@ function clearOf(layer: DetailLayer, on: Carrier, near: readonly (Quiet & { soft
   };
   return { ...layer, height: (chart, u, v) => { const { h, slope } = layer.height(chart, u, v), [f, a, b] = share(chart, u, v); return { h: h * f, slope: [slope[0] * f + h * a, slope[1] * f + h * b] }; } };
 }
+
+/** Triangles that an average part starts from when the mesh goes by its error, and most of them when the recipe sets no limit. */
+const START = 300, MOST = 4_000_000;
+/** Edge length of the mesh that is then made finer where it has to be. */
+function startEdge({ recipe, carriers }: Plan): number {
+  let area = 0;
+  for (const c of carriers.values()) for (const { restSize } of c.charts) area += restSize[0] * restSize[1];
+  return RUNG ** Math.round(Math.log(Math.sqrt(area / Math.min(START * carriers.size, (recipe.detail.triangles ?? MOST) / 4) / 0.43)) / Math.log(RUNG));
+}
+/** Steps by which the wishes are loosened together until the triangles suffice. */
+const LOOSENINGS = 48;
+/** Makes the mesh as fine as the error asked for needs, or as far as the triangles go, with a word about where that is not enough. */
+function byError(plan: Plan, start: Mesh, layers: readonly DetailLayer[], owns: ReadonlyMap<string, readonly string[]>): { mesh: Mesh; notes: Issue[]; coarse: Set<DetailLayer>; places: CoarsePlace[] } {
+  const { recipe, carriers } = plan, error = recipe.detail.error!, most = recipe.detail.triangles ?? MOST, { places = [] } = placesIn(plan);
+  // The walls of holes are cylinders or nearly so, and were made fine enough to start with.
+  const holes = new Set(recipe.parts.filter((p) => p.type === 'hole').map((p) => p.name)), parts = [...carriers.values()].filter((c) => !holes.has(c.part)).map((c) => {
+    const to = facesAcross(c), across = (chart: string, u: number, v: number): Vec3 | undefined => { const other = to.get(chart); return other === undefined ? undefined : c.evaluate(other, u, v).point; };
+    return { c, wishes: wantedOn(c, { error, layers, places, ...(to.size ? { across } : {}) }) };
+  });
+  // About how many triangles it takes at each step, from the wish in the middle of each one there is.
+  const each: [number, number][] = [], index = new Map(parts.map(({ c, wishes }) => [start.parts.findIndex((p) => p.name === c.part), { c, wishes }]));
+  for (let t = 0; t < start.trianglePart.length; t++) {
+    const v = [0, 1, 2].map((k) => start.indices[3 * t + k]), of = index.get(start.trianglePart[t]), chart = start.vertexChart[v[0]];
+    if (!of || v.some((i) => start.vertexChart[i] !== chart) || !of.c.charts[chart]) continue;
+    const [a, b, d] = v.map((i): Vec3 => [start.positions[3 * i], start.positions[3 * i + 1], start.positions[3 * i + 2]]), [x, y] = [0, 1].map((k) => (start.uv[2 * v[0] + k] + start.uv[2 * v[1] + k] + start.uv[2 * v[2] + k]) / 3);
+    each.push([len(cross(sub(b, a), sub(d, a))) / 2, of.wishes.wanted(of.c.charts[chart].id, x, y)]);
+  }
+  const about = (k: number): number => each.reduce((n, [area, w]) => n + Math.max(1, area / (0.43 * (k * w) ** 2)), 0);
+  const at = (k: number): Mesh | undefined => {
+    let mesh = start, room = (most - start.trianglePart.length) / 2;
+    for (const { c, wishes } of parts) { const got = room >= 0 ? finer(mesh, c, wishes, room, k) : undefined; if (!got) return undefined; mesh = got.mesh; room -= got.added; }
+    return mesh;
+  };
+  let step = 0, mesh: Mesh | undefined;
+  while (step < LOOSENINGS && about(LONGER ** step) > most) step++;
+  while (!(mesh = at(LONGER ** step)) && step < LOOSENINGS) step++;
+  mesh ??= start;
+  const left = parts.flatMap(({ c, wishes }) => coarsePlaces(mesh, c, wishes.wanted, error)).sort((a, b) => b.mm - a.mm), name = (part: string): string => [...owns].find(([, q]) => q.includes(part))![0];
+  const notes = left.slice(0, SAID).map(({ part, at: p, mm }): Issue => ({
+    code: 'too-coarse', parts: [name(part)], at: p, observed: Number(mm.toPrecision(3)), limit: error, unit: 'mm', message: `The mesh of '${name(part)}' may lie ${Number(mm.toPrecision(3))} mm off the shape near [${p.map((x) => x.toFixed(1)).join(', ')}], and ${error} mm was asked for.${step ? ` ${mesh.trianglePart.length.toLocaleString('en')} triangles are used up.` : ' The border of a join holds its edges there.'}`,
+    hint: step ? `Allow about ${Math.ceil(about(1) * 1.3 / 1000) * 1000} in detail.triangles, or a larger detail.error.` : 'Give the join a narrower rounding with on.blend, or go by detail.vertices.',
+  }));
+  return { mesh, notes, coarse: new Set(), places: left };
+}
+/** Places named in the notes about a mesh that is too coarse. */
+const SAID = 6;
 
 /** Share of the vertex count that lines may take for a finer mesh along them, and how much longer their edges may get in steps to keep to it. */
 const FOR_LINES = 0.6, LONGER = 2 ** 0.25, STEPS = 16;

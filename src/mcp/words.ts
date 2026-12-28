@@ -17,6 +17,7 @@ const START = {
     '6. sliders publishes controls with which the person can try variations, clips publishes movements they can play. Do both last: a later change of shape has every clip checked again.',
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
+  error: "Or say how far the mesh may lie off the exact shape: { op: 'set', path: 'detail.error', value: 0.05 } in mm. Triangles are then small at tight curves, on raised patterns and round named places, and large where it is flat. detail.triangles limits their number; where they run out a note says too-coarse with the place and the error left. This takes longer than a vertex count.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
   topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
@@ -184,6 +185,7 @@ const CHECKS = {
     topology: 'closed, consistent surfaces', 'self-crossing': 'no part runs through itself, or touches itself outside the places named in `touches`', fold: 'no turned-over triangles, no relief taller than its bend allows',
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
     walls: 'parts with `keepWall` have at least that share of their wall everywhere, measured between places across from each other and round the rims; the ends are also given by themselves',
+    fineness: 'only when a mesh made by detail.error ran out of triangles: no contact, rule, wall or passage that depends on a place left too coarse counts as decided',
     rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
@@ -209,6 +211,7 @@ const CHECKS = {
     'relief-folds: relief is taller than the curve it goes into allows. Lower its amount or keep it off that place with where.',
     'ring-does-not-close or no-ends: a tube with `closed` has no start and end. Rows along it end as they start, and patterns repeat a whole number of times.',
     'patch-folds, corner-too-flat or no-common-plane: a part of `patches` where a smooth join asks too much. Make that curve a crease, lead it another way with `through`, `start` or `end`, or cut the patch up with another curve.',
+    'too-coarse, as a note or under fineness: the mesh lies further off the shape there than detail.error allows. Raise detail.triangles, or allow a larger error.',
     'pattern-too-fine or lines-too-fine under notes: the mesh is too coarse to show a pattern or the lines of a network. Raise detail.vertices or make them wider.',
   ],
 };
