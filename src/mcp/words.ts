@@ -46,6 +46,7 @@ const EFFECTS = {
   },
   amount: 'Degrees for what turns: for bend, sway and twist the whole turn over the stretch; for cup and curl the turn where it is at full strength. Millimetres for relief and displace. For a ruffle on a sheet give displace `longer` instead: 1.3 makes the edge 1.3 times as long, and the height of the waves is worked out. For move the share of it that is carried out, 1 when left out. `look` changes none of them.',
   field: "The pattern of a relief or a displace: make is even, ribs, rings, waves, bumps, noise or network. network takes the lines or stamps that the part has under `networks`, by `of`: describe('networks'). Give `count` or `spacing` in mm. `direction` slants ribs, rings and waves; `stretch` makes streaks of noise, `direction` lays them. A groove around a pipe: { do: 'relief', amount: -0.8, field: { make: 'rings', count: 1, share: 0.1 } }.",
+  fieldFields: ((f) => (f as { each: { fields: { field: { fields: unknown } } } }).each.fields.field.fields)(explain(PARTS.sheet.fields.effects)),
   where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. On a parent, places count from its surface. A bend in a short stretch is a joint; at the end of a sheet it curls the tip. Relief and displace also take on a sheet: side, across: [from, to] in shares of the half width, face: front or back (relief only); on other parts around: [from, to] in degrees; and on both fromEdge. All limits given hold together.",
   adding: 'Effects that turn in one way add up, whatever order they are written in. Displaces add up on top of the turns, then the moves come in order of their names, then relief. Relief is laid on by `order`, then by name: mode add, larger or replace. Limits go by the sum, and a refusal names the effect that adds most.',
   ruffle: "{ do: 'displace', longer: 1.3, field: { make: 'waves', count: 7 }, where: { side: 'left', along: [0.1, 0.9] } }. With fromEdge the waves grow from nothing at that distance to their full height at the edge.",
@@ -206,6 +207,12 @@ const CHECKS = {
   ],
 };
 
+/** The effects of a part, with the settings of their patterns explained once for all kinds of part. */
+function withoutPattern(f: Parameters<typeof explain>[0]): unknown {
+  const { help, each } = explain(f) as { help: string; each: { help: string; fields: { field: { help: string } } } };
+  return { help, each: { ...each, fields: { ...each.fields, field: `${each.fields.field.help} Fields: describe('effects').` } } };
+}
+
 /** A far end, with its outline explained among the openings. */
 function toOutline(f: Parameters<typeof explain>[0]): unknown {
   const { help, fields } = explain(f) as { help: string; fields: Record<string, unknown> };
@@ -214,7 +221,7 @@ function toOutline(f: Parameters<typeof explain>[0]): unknown {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'effects' ? withoutPattern(f) : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default. A profile needs rows at exactly 0 and 1. The rows of stations lie between them, never at 0 or 1." };
