@@ -7,8 +7,9 @@ import { after, test } from 'node:test';
 import { check } from '../../src/check/index.ts';
 import { applyOps, type Op } from '../../src/engine/edits.ts';
 import { Studio, type Success } from '../../src/engine/studio.ts';
-import { buildRecipe, closeTouch, emptyRecipe, planRecipe, type Recipe } from '../../src/recipe/index.ts';
+import { buildRecipe, closeTouch, emptyRecipe, planRecipe, type ClipSpec, type Recipe } from '../../src/recipe/index.ts';
 import { EXAMPLES } from '../../src/mcp/examples.ts';
+import { describe } from '../../src/mcp/words.ts';
 import { Project } from '../../src/store/index.ts';
 
 const HEIGHT = 'parts.lid.base.position.2';
@@ -74,4 +75,21 @@ test('the worked example comes out closed, and the report keeps it', async () =>
   const open = await studio.apply(p, { base: got.revision!, ops: [{ op: 'set', path: HEIGHT, value: 22.004 }] }) as Success, line = p.report(open.revision!)!.report.seals![0].line!;
   assert.equal(open.validity, 'invalid');
   assert.deepEqual([line[0], line.at(-1)], [[0, 0, 10], [0, 0, 40]]);
+});
+
+test('the lid closes, is tight for the time asked and opens again, and the answer says when', async () => {
+  const p = Project.create(join(folder, 'moving'), 'moving'), { ops, clip } = (describe('rules') as { seals: { moving: { ops: Op[]; clip: ClipSpec } } }).seals.moving;
+  const open = await studio.apply(p, { base: p.state().head, ops: [...(EXAMPLES.lid.ops.slice(0, -1) as unknown as Op[]), { op: 'set', path: 'detail.vertices', value: 3000 }, ...ops] }) as Success;
+  assert.equal(open.status, 'committed', JSON.stringify(open));
+  assert.deepEqual([open.validity, open.failing[0]?.issues[0]?.code], ['unresolved', 'no-such-clip'], JSON.stringify(open));
+  const got = await studio.publishClips(p, open.revision!, [{ ...clip, loop: false }]);
+  assert.deepEqual([got.status, got.validity], ['published', 'valid'], JSON.stringify(got));
+  const [{ touching: [on] }] = got.clips as [{ touching: { rule: string; atStart: boolean; begins: [number, number][]; ends: [number, number][] }[] }];
+  assert.deepEqual([on.rule, on.atStart, on.begins.length, on.ends.length], ['on', false, 1, 1]);
+  assert.ok(on.begins[0][0] > 0.9 && on.begins[0][1] < 1 && on.ends[0][0] > 2 && on.ends[0][1] < 2.1, JSON.stringify(on));
+  // Lifted by 0.1 mm for a tenth of a second between two frames: the seal is lost there, and only there.
+  const lift = { ...clip, loop: false, drives: [{ path: HEIGHT, to: [[0, 30], [1, 21.99], [1.4, 21.99], [1.45, 22.09], [1.5, 21.99], [2, 21.99], [3, 30]] as [number, number][] }] };
+  const lost = await studio.publishClips(p, got.revision!, [lift], { dryRun: true });
+  assert.equal(lost.status, 'rejected');
+  assert.ok(lost.issues.some((i) => i.code === 'seal-leaks' && /at 1\.45 s/.test(i.message)), JSON.stringify(lost.issues));
 });

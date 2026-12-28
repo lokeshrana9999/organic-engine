@@ -152,6 +152,16 @@ test('edits keep rules in step, stored verdicts depend on them, and older engine
   assert.notEqual(rulesHash(r), rulesHash({ ...r, rules: PAIRS as Recipe['rules'] }));
 });
 
+test('what is asked for during a clip is let be at other times, and refused where it makes no sense', () => {
+  const at = { clip: 'lift', from: 0.2, to: 0.4 }, r = stack([0, 2.5, 10], [{ ...PAIRS[0], during: at }, { name: 'free', a: 'low', b: 'top', is: 'never', gap: 20, during: at }]), still = judged(r);
+  assert.deepEqual(still.rules!.map((f) => [f.rule, f.is, f.state]), [['lower', 'may', 'kept']]);
+  assert.ok(needsOf(r).includes('rules-in-time') && still.valid);
+  const wrong = (rule: object, seals = {}): string => planRecipe({ ...stack([0, 2.5, 10], [rule]), seals } as Recipe).issues[0].message;
+  assert.match(wrong({ ...PAIRS[0], is: 'may', during: at }), /'may', which takes no during/);
+  assert.match(wrong({ ...PAIRS[0], during: { ...at, to: 0.1 } }), /must end after it starts/);
+  assert.match(wrong({ ...PAIRS[0], during: at }, { shut: { rule: 'lower', from: [0, 0, 0], to: [1, 1, 1], during: { ...at, to: 0.5 } } }), /at times at which its rule/);
+});
+
 test('in a clip a required pair is held to it at every frame', () => {
   const r = stack([0, 2, 10], [PAIRS[0]]), clip = (to: number) => { const got = makeFilm(made(r), planRecipe(r).ok!, r, { id: 'lift', label: 'Lift', seconds: 1, loop: true, drives: [{ path: 'parts.mid.base.position.2', to: [[0, 2], [0.5, to], [1, 2]] }] }); assert.ok(got.ok, JSON.stringify(got.issues)); return got.ok.items; };
   assert.ok(clip(2.01).every((i) => i.outcome === 'pass'));

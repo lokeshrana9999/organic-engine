@@ -149,5 +149,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P112 | Patches | A flap on a line is slow: a 53 mm wide, 1.2 mm thick one did not finish within 85 seconds and was undecided at its first trial; one 13 mm wide takes half a minute | Lay long straight stretches of a rounding with fewer columns |
 | P113 | Patches | Where a line runs far up a rounded corner the edge of a thin flap meets the wall at a sharp angle and the rounding there can stay undecided | End the line lower in the corner, or a thicker flap |
 | P114 | Patches | A part right at a crease between patches is refused, and a line that ends on the outline of a shell was not finished in 100 seconds | Join across creases |
+| P115 | Rules in time | Two places that slide far over each other within one step can stay undecided between frames | Follow the place of contact instead of the pair of triangles |
+| P116 | Rules in time | Contact that rests along a curved motion is slow to prove, some seconds for a step of a thousand triangles | Sort the pairs by how much each needs |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

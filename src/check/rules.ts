@@ -22,7 +22,7 @@ import { add, cross, distance, dot, mid, scale, sub } from './vec.ts';
 /** Way along the surface that is no room between two places, in walls. */
 const WALLS = 3;
 /** Largest angle between two faces that lie on each other, degrees, where a rule names none. */
-const FACING = 15;
+export const FACING = 15;
 /** How often a triangle that a place covers in part is halved, and how closely a border is found in it. */
 const SPLITS = 3, HALVINGS = 20;
 /** Pieces that the covered place is looked at in, about, and how often one triangle is halved at most. */
@@ -105,6 +105,19 @@ function piecesOf(m: Prepared, { triangles, partly, has }: Region): Piece[] {
 /** How far apart two sides are, mm, leaving out what is no room between them. */
 export interface ApartIn extends Apart { triangles: readonly [number, number] }
 function apartIn(m: Prepared, a: Region, b: Region, gap = 0): ApartIn | undefined {
+  const { skip, wallOf } = noRoom(m);
+  const parts = new Set([...a.triangles, ...b.triangles].map((t) => m.part[t])), one = new Set(a.triangles.map((t) => m.component[t])), same = b.triangles.some((t) => one.has(m.component[t]));
+  return same ? distanceOfPieces(piecesOf(m, a), piecesOf(m, b), Math.max(1, 1.01 * gap, 2 * Math.min(...[...parts].map(wallOf))), skip) : distanceOfPieces(piecesOf(m, a), piecesOf(m, b));
+}
+
+/** Whether what lies between two triangles of a mesh is room at all. */
+export function roomBetween(m: Prepared): (t: number, u: number) => boolean {
+  const { skip } = noRoom(m);
+  return (t, u) => { if (m.component[t] !== m.component[u]) return true; const piece = (x: number): Piece[] => [{ t: x, p: [corner(m, x, 0), corner(m, x, 1), corner(m, x, 2)] }], got = distanceOfPieces(piece(t), piece(u)); return !!got && !skip(t, u, got.at); };
+}
+
+/** Pairs of one surface that have no room between them, and how thick the wall of a part is. */
+function noRoom(m: Prepared): { skip(t: number, u: number, at: readonly [Vec3, Vec3]): boolean; wallOf(part: number): number } {
   const walls = new Map<number, number>(), ways = new Map<number, Map<number, number>>();
   const surface = { P: m.P, idx: m.tp }, all = new Uint8Array(m.nt).fill(1), { bvh } = m.tree();
   /** The wall of a part: from points of it straight through to its other side, the middle one of those lengths. */
@@ -152,8 +165,7 @@ function apartIn(m: Prepared, a: Region, b: Region, gap = 0): ApartIn | undefine
     for (let k = 0; k < 3; k++) { const c = m.tp[3 * u + k], d = way.get(c); if (d !== undefined) least = Math.min(least, d + distance(m.P[c], q)); }
     return least < limit;
   };
-  const parts = new Set([...a.triangles, ...b.triangles].map((t) => m.part[t])), one = new Set(a.triangles.map((t) => m.component[t])), same = b.triangles.some((t) => one.has(m.component[t]));
-  return same ? distanceOfPieces(piecesOf(m, a), piecesOf(m, b), Math.max(1, 1.01 * gap, 2 * Math.min(...[...parts].map(wallOf))), skip) : distanceOfPieces(piecesOf(m, a), piecesOf(m, b));
+  return { skip, wallOf };
 }
 
 /** How far apart two sides are on a mesh, for whoever measures and does not judge. Undefined when one of them has no surface. */
@@ -162,7 +174,7 @@ export function placesApart(subject: Pick<CheckSubject, 'mesh' | 'places'>, a: R
 // ---------------------------------------------------------------- what is covered
 
 /** The triangles of a tree that come into a box. */
-function inBox({ bvh, ids }: { bvh: BoxTree; ids: Int32Array | null }, lo: Vec3, hi: Vec3, take: (t: number) => void): void {
+export function inBox({ bvh, ids }: { bvh: BoxTree; ids: Int32Array | null }, lo: Vec3, hi: Vec3, take: (t: number) => void): void {
   if (!bvh.nt) return;
   const apart = (b: Float64Array, i: number): boolean => b[6 * i] > hi[0] || b[6 * i + 3] < lo[0] || b[6 * i + 1] > hi[1] || b[6 * i + 4] < lo[1] || b[6 * i + 2] > hi[2] || b[6 * i + 5] < lo[2];
   const stack = [0];
@@ -187,6 +199,8 @@ function opposite(m: Prepared, p: Vec3, n: Vec3, t: number, cos: number, has?: (
 
 /** A covered piece: a polygon with how far along the part each of its corners lies. */
 interface Patch { p: Vec3[]; s: number[] }
+/** Stricter than a still: how much closer than asked `b` has to be to each triangle of `a`, mm, and pairs that don't count, as the one times the number of triangles plus the other. */
+export interface Tight { less: ReadonlyMap<number, number>; unsure: ReadonlySet<number> }
 export interface Cover {
   within: number;
   mm2: number;
@@ -202,7 +216,7 @@ export interface Cover {
   witnesses: number[];
 }
 
-function cover(m: Prepared, subject: Pick<CheckSubject, 'places' | 'along'>, rule: Pick<RuleDeclaration, 'a' | 'b' | 'gap' | 'width' | 'facing'>): Cover {
+function cover(m: Prepared, subject: Pick<CheckSubject, 'places' | 'along'>, rule: Pick<RuleDeclaration, 'a' | 'b' | 'gap' | 'width' | 'facing'>, tight?: Tight, keep?: Patch[]): Cover {
   const [a, b] = [regionOf(m, subject, rule.a), regionOf(m, subject, rule.b)], within = Math.max(MARKS.restingDepth, rule.gap ?? 0), reach = within + 1e-9, cos = Math.cos(((rule.facing ?? FACING) * Math.PI) / 180);
   const own = new Set(b.triangles), wide = (reach / cos) * 1.01, mesh = m.mesh;
   let whole = 0;
@@ -230,9 +244,10 @@ function cover(m: Prepared, subject: Pick<CheckSubject, 'places' | 'along'>, rul
   });
   for (const t of a.triangles) {
     const n = normalOf(m, t), P = [0, 1, 2].map((k) => corner(m, t, k)), near: number[] = [], s = alongAt(t, CORNERS[0]), at = (w: Bary): Vec3 => pointIn(m, t, w), alongOf = (w: Bary): number => alongAt(t, w)![1];
-    inBox(m.tree(), [0, 1, 2].map((k) => Math.min(P[0][k], P[1][k], P[2][k]) - wide) as unknown as Vec3, [0, 1, 2].map((k) => Math.max(P[0][k], P[1][k], P[2][k]) + wide) as unknown as Vec3, (u) => { if (own.has(u) && u !== t && dot(n, normalOf(m, u)) <= -cos) near.push(u); });
+    inBox(m.tree(), [0, 1, 2].map((k) => Math.min(P[0][k], P[1][k], P[2][k]) - wide) as unknown as Vec3, [0, 1, 2].map((k) => Math.max(P[0][k], P[1][k], P[2][k]) + wide) as unknown as Vec3, (u) => { if (own.has(u) && u !== t && dot(n, normalOf(m, u)) <= -cos && !tight?.unsure.has(t * m.nt + u)) near.push(u); });
+    const allowed = reach - (tight?.less.get(t) ?? 0);
     if (s && s[0] > 1e-3) perMm = s[0] / s[1];
-    const covers = (list: readonly number[], w: Bary): boolean => { const p = at(w); return list.some((u) => { const d = opposite(m, p, n, u, cos, b.has); return d !== undefined && Math.abs(d) <= reach; }); };
+    const covers = (list: readonly number[], w: Bary): boolean => { const p = at(w); return list.some((u) => { const d = opposite(m, p, n, u, cos, b.has); return d !== undefined && Math.abs(d) <= allowed; }); };
     const size = near.length ? Math.max(fine, near.reduce((sum, u) => sum + longest([corner(m, u, 0), corner(m, u, 1), corner(m, u, 2)]), 0) / near.length) : Infinity;
     const look = (w: readonly [Bary, Bary, Bary], left: number, among: readonly number[]): void => {
       const box = w.map(at), list = among.length < 5 ? among : among.filter((u) => [0, 1, 2].every((k) => m.boxes[6 * u + k] <= Math.max(box[0][k], box[1][k], box[2][k]) + wide && m.boxes[6 * u + 3 + k] >= Math.min(box[0][k], box[1][k], box[2][k]) - wide));
@@ -245,7 +260,7 @@ function cover(m: Prepared, subject: Pick<CheckSubject, 'places' | 'along'>, rul
       if (s) for (const q of mine) { const x = alongOf(q); from = Math.min(from, x); to = Math.max(to, x); }
       const got = list.length ? cutTo(mine, isCovered) : [];
       let full = 0;
-      if (got.length > 2) { const q = got.map(at); full = areaOf(q); mm2 += full; covered.push({ p: q, s: s ? got.map(alongOf) : [] }); }
+      if (got.length > 2) { const q = got.map(at); full = areaOf(q); mm2 += full; covered.push({ p: q, s: s ? got.map(alongOf) : [] }); keep?.push(covered.at(-1)!); }
       if (area - full > 0.01 * area) {
         const c = scale(mine.reduce<Vec3>((sum, q) => add(sum, q), [0, 0, 0]), 1 / mine.length) as Bary;
         if (!full || !isCovered(c)) bare.push({ p: at(c), n, t, mm2: area - full, ...(s ? { s: alongOf(c) } : {}) });
@@ -316,6 +331,12 @@ function cover(m: Prepared, subject: Pick<CheckSubject, 'places' | 'along'>, rul
 }
 const nearest = <T extends { s?: number }>(list: readonly T[], x: number): T | undefined => list.reduce<T | undefined>((best, q) => (q.s !== undefined && (!best || Math.abs(q.s - x) < Math.abs(best.s! - x)) ? q : best), undefined);
 
+/** The same, stricter, with the area and the way round each piece that is covered. */
+export function coverOver(m: Prepared, subject: CheckSubject, rule: RuleDeclaration, tight: Tight): { cover: Cover; pieces: { mm2: number; round: number }[] } {
+  const keep: Patch[] = [], got = cover(m, subject, rule, tight, keep);
+  return { cover: got, pieces: keep.map(({ p }) => { let twice: Vec3 = [0, 0, 0]; for (let i = 1; i + 1 < p.length; i++) twice = add(twice, cross(sub(p[i], p[0]), sub(p[i + 1], p[0]))); return { mm2: Math.sqrt(dot(twice, twice)) / 2, round: p.reduce((sum, x, i) => sum + distance(x, p[(i + 1) % p.length]), 0) }; }) };
+}
+
 /** What of `a` is covered by `b`, for whoever measures and does not judge. */
 export const coverOf = (subject: CheckSubject, rule: Parameters<typeof cover>[2]): Cover => cover(prepare(subject.mesh), subject, rule);
 
@@ -335,9 +356,12 @@ function ruleIssues(m: Prepared, { rules, places }: CheckSubject): Issue[] {
 
 const say = (x: number): string => String(Number(x.toPrecision(4)));
 
+/** The rules that hold at this moment. What is asked for only during a clip is allowed at other times. */
+const now = (rules: readonly RuleDeclaration[]): RuleDeclaration[] => rules.filter((r) => !r.during || r.is !== 'never').map(({ during, width, area, ...r }) => (during ? { ...r, is: 'may' } : { ...r, ...(width === undefined ? {} : { width }), ...(area === undefined ? {} : { area }) }));
+
 /** Judges every rule of a mesh that stands still, or of one frame. */
 export function rulesItem(m: Prepared, subject: CheckSubject, hits: Hits, contacts: readonly ContactFinding[]): { item: CheckItem; findings: RuleFinding[] } {
-  const wrong = ruleIssues(m, subject), findings: RuleFinding[] = [], issues: Issue[] = [...wrong], rules = wrong.length ? [] : subject.rules!;
+  const wrong = ruleIssues(m, subject), findings: RuleFinding[] = [], issues: Issue[] = [...wrong], rules = wrong.length ? [] : now(subject.rules!);
   const partsOf = (s: RuleSide): string[] => s.parts?.slice() ?? [...new Set(s.places!.map((id) => subject.places!.find((p) => p.id === id)!.part))];
   let undecided = false;
   for (const r of rules) {

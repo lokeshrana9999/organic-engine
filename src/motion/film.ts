@@ -4,14 +4,15 @@
 //
 // Between frames every vertex goes in a straight line, or along the curve of curve.ts. The viewer plays that very path, and the
 // checker certifies it.
-import { NO_CHART, type Carrier, type CheckItem, type CheckSubject, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
+import { NO_CHART, type Carrier, type CheckItem, type CheckSubject, type During, type Issue, type Mesh, type Vec3 } from '../contract/types.ts';
 import { PatchesCarrier } from '../carriers/index.ts';
-import { check, checkCurve, checkInterval, type Controls } from '../check/index.ts';
+import { check, checkCurve, checkInterval, checkRules, coverOf, type Controls } from '../check/index.ts';
 import { checkBones, type Track } from '../check/bones.ts';
 import { dist, mad } from '../math/vec.ts';
 import { repose } from '../mesh/index.ts';
 import { bendTowards } from '../mesh/relief.ts';
 import { budgetOf, passagesIn, planRecipe, wallsIn, type Built, type ClipSpec, type Plan, type Recipe } from '../recipe/index.ts';
+import { rowsOf } from '../sliders/index.ts';
 import { atTime } from './clip.ts';
 import { controlsOf } from './curve.ts';
 import { follower } from './exact.ts';
@@ -33,7 +34,11 @@ export interface Film {
   /** For each frame the motion of every bone from its rest, 3 rows of 4. */
   bones: Float64Array[];
   items: CheckItem[];
+  /** When the two sides of each rule come to lie on each other, and when they part. */
+  touching: Touching[];
 }
+/** Each time as a stretch, s, within which it happens. */
+export interface Touching { rule: string; atStart: boolean; begins: [number, number][]; ends: [number, number][] }
 export type FilmResult = { ok: Film; issues: Issue[] } | { ok?: undefined; issues: Issue[] };
 
 const lengthOf = (c: Carrier): number => Math.max(...c.charts[0].restSize);
@@ -53,6 +58,13 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   const joined = new Set(built.subject.joins.flatMap((j) => [j.a, j.b])), onPatches = built.subject.joins.find((j) => still.carriers.get(j.a) instanceof PatchesCarrier), exact = clip.exact ?? (!!onPatches || counted(built.subject).some((n) => joined.has(n))), pinned = new Set(built.subject.joins.map((j) => j.b.split('/')[0]));
   if (onPatches && !exact) return { issues: [{ code: 'no-bones', message: `'${onPatches.b}' grows on '${onPatches.a}', which is made of patches and has no bones to follow.`, parts: [onPatches.b, onPatches.a], hint: 'Leave out `exact`: the clip then goes by the recipe itself.' }] };
   const count = Math.min(MOST, Math.max(LEAST, Math.ceil(clip.seconds * RATE))), times = Array.from({ length: count + 1 }, (_, i) => (clip.seconds * i) / count);
+  // Where something is asked of a contact no turn of a value may fall between two frames, and what is asked for starts and ends on one.
+  const asks = built.subject.rules?.some((r) => r.is !== 'may') ?? false;
+  if (asks) {
+    const more = [...clip.drives.flatMap((d) => rowsOf(d).map(([t]) => t)), ...[...built.subject.rules!, ...(built.subject.seals ?? [])].flatMap((r) => (r.during?.clip === clip.id ? [r.during.from, r.during.to] : []))];
+    for (const t of more) if (t >= 0 && t <= clip.seconds && !times.some((x) => Math.abs(x - t) < 1e-6 * clip.seconds)) times.push(t);
+    times.sort((x, y) => x - y);
+  }
   // ---- what follows bones, and how many it needs
   const joins = built.subject.joins, together = new Map<string, string>(), root = (n: string): string => { const up = together.get(n); return up === undefined ? n : root(up); };
   for (const j of joins) together.set(root(j.b), root(j.a));
@@ -119,9 +131,11 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
   const patched = new Map<number, Map<string, Carrier>>(), passages = new Map<number, Pick<CheckSubject, 'passages'>>(), walls = new Map<number, Pick<CheckSubject, 'walls'>>();
   /** What shares edges says where it lies at that moment, so that a coarse mesh leaves nothing open there. */
   const beside = (t: number) => (part: string, chart: string, u: number, v: number): Vec3 | undefined => (patched.get(t)?.get(part) ?? still.carriers.get(part))?.evaluate(chart, u, v).point;
-  const subject = (mesh: Mesh, t: number): CheckSubject => {
+  /** What is asked for at a time, or all through a step by its middle. */
+  const due = <T extends { during?: During }>(list: readonly T[], when: number): T[] => list.map((r) => { const { during: d, ...rest } = r; return d && d.clip === clip.id && when >= d.from - STILL && when <= d.to + STILL ? (rest as T) : r; });
+  const subject = (mesh: Mesh, t: number, when = t): CheckSubject => {
     const { contacts, joins, places, touches, edges, rules, seals, rest, along, coarse } = built.subject;
-    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules, along } : {}), ...(seals ? { seals } : {}), ...(rest ? { rest } : {}), ...(coarse ? { coarse } : {}), ...(passages.get(t) ?? {}), ...(walls.get(t) ?? {}) };
+    return { mesh, contacts, joins, ...(edges ? { edges, beside: beside(t) } : {}), ...(places ? { places, touches } : {}), ...(rules ? { rules: due(rules, when), along } : {}), ...(seals ? { seals: due(seals, when) } : {}), ...(rest ? { rest } : {}), ...(coarse ? { coarse } : {}), ...(passages.get(t) ?? {}), ...(walls.get(t) ?? {}) };
   };
 
   // ---- the checker: every frame by itself, then the way from each to the next
@@ -132,7 +146,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     if (clip.loop && t === clip.seconds) continue;
     const mesh = frameAt(t);
     if (Array.isArray(mesh)) return { issues: mesh };
-    if (mesh === built.mesh) continue;
+    if (mesh === built.mesh && !built.subject.rules?.some((r) => r.during?.clip === clip.id)) continue;
     for (const item of check(subject(mesh, t)).items) add(item, t);
     progress(`frame at ${t.toFixed(2)} s`);
     if (items.length) break;
@@ -147,7 +161,10 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     for (let i = 0; i + 1 < times.length;) {
       const [a, b] = [times[i], times[i + 1]], [from, to] = [frameAt(a) as Mesh, frameAt(b) as Mesh], last = times.length - 1, path = paths?.[i], key = path ? [times[i - 1] ?? (clip.loop ? times[last - 1] : times[i + 2]), a, b, times[i + 2] ?? (clip.loop ? times[1] : times[i - 1])].join() : `${a},${b}`;
       if (!judged.has(key)) {
-        judged.set(key, path ? (from === to && unmoved(path, from) ? undefined : checkCurve(subject(from, a), subject(to, b), path)) : from === to ? undefined : checkInterval(subject(from, a), subject(to, b)));
+        const still = from === to && (!path || unmoved(path, from)), ends = [subject(from, a, (a + b) / 2), subject(to, b, (a + b) / 2)] as const;
+        let item = still ? undefined : path ? checkCurve(...ends, path) : checkInterval(...ends);
+        if (item?.outcome === 'pass' && (ends[0].walls || ends[0].rules?.some((r) => r.is !== 'may' && !r.during))) { const more = checkRules(...ends, path); if (more.outcome !== 'pass') item = more; }
+        judged.set(key, item);
         progress(`motion up to ${b.toFixed(2)} s`);
       }
       const item = judged.get(key);
@@ -170,6 +187,24 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
     }
   }
   items.push(...undecided);
+  /** Between two frames the bodies are where the viewer shows them. */
+  const touching: Touching[] = [];
+  if (judge) for (const r of (built.subject.rules ?? []).filter((x) => x.is !== 'never')) {
+    const paths = curves(), on = (mesh: Mesh): boolean => coverOf({ ...built.subject, mesh }, r).mm2 > 0, out: Touching = { rule: r.name, atStart: false, begins: [], ends: [] };
+    let was: boolean | undefined;
+    times.forEach((t, i) => {
+      const mesh = frameAt(t) as Mesh, now = i && mesh === frameAt(times[i - 1]) ? was! : on(mesh);
+      if (was === undefined) out.atStart = now;
+      else if (was !== now) {
+        const [p, q] = [(frameAt(times[i - 1]) as Mesh).positions, mesh.positions], path = paths?.[i - 1];
+        let [lo, hi] = [0, 1];
+        for (let k = 0; k < 10; k++) { const u = (lo + hi) / 2, v = 1 - u; if (on({ ...mesh, positions: p.map((x, j) => (path ? v ** 3 * x + 3 * v * v * u * path.second[j] + 3 * v * u * u * path.third[j] + u ** 3 * q[j] : v * x + u * q[j])) }) === now) hi = u; else lo = u; }
+        out[now ? 'begins' : 'ends'].push([lo, hi].map((u) => Number((times[i - 1] + u * (t - times[i - 1])).toFixed(5))) as [number, number]);
+      }
+      was = now;
+    });
+    touching.push(out);
+  }
   const made: Mesh[] = [];
   for (const t of times) { const m = frameAt(t); if (Array.isArray(m)) return { issues: m }; made.push(m); }
   if (judge) {
@@ -181,7 +216,7 @@ export function makeFilm(built: Built, still: Plan, design: Recipe, clip: ClipSp
       if (caps && bones > caps.bones) items.push({ name: 'caps', outcome: 'fail', measured: { bones }, issues: [{ code: 'too-many-bones', parts: [], observed: bones, limit: caps.bones, unit: 'count', message: `Clip '${clip.id}' needs ${bones} bones, the limit is ${caps.bones}.` }] });
     }
   }
-  return { ok: { clip, times, frames: made, ...(clip.motion === 'curve' ? { controls: controlsOf(times, made.map((m) => m.positions), clip.loop) } : {}), ...(skeleton ? { skeleton } : {}), bones: times.map((t) => motion.get(t) ?? new Float64Array()), items }, issues: [] };
+  return { ok: { clip, times, frames: made, ...(clip.motion === 'curve' ? { controls: controlsOf(times, made.map((m) => m.positions), clip.loop) } : {}), ...(skeleton ? { skeleton } : {}), bones: times.map((t) => motion.get(t) ?? new Float64Array()), items, touching }, issues: [] };
 }
 
 /** Parts that a rule, a touch or a seal is about. */

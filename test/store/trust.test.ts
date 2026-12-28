@@ -108,6 +108,7 @@ const FULL: Recipe = {
     { op: 'contact', a: 'band', b: 'post', allow: true },
     { op: 'set', path: 'places', value: { tip: { part: 'band', along: [0.85, 1] }, root: { part: 'band', along: [0, 0.2] } } },
     { op: 'set', path: 'touches', value: [{ a: 'tip', b: 'root' }] },
+    { op: 'set', path: 'rules', value: [{ name: 'meets', a: 'band', b: 'post', is: 'must', during: { clip: 'sway', from: 0.2, to: 0.6 } }] },
     { op: 'set', path: 'distances', value: [{ a: 'band', b: 'post', least: 2 }] },
     { op: 'set', path: 'detail.vertices', value: 4000 },
   ] as Op[]),

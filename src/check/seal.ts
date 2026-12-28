@@ -43,13 +43,22 @@ interface Skins {
   beside(face: number): [face: number, at: Vec3][];
 }
 
-/** Every point a little further out along the surface about it, each by a little more or less than the others. */
-function grown(m: Prepared, seed: number): Mesh {
+/** The way from a point that goes in by 1 square to every face about it, or as nearly as one way can. */
+function inwards(m: Prepared, i: number): Vec3 {
+  const a = [[1e-6, 0, 0], [0, 1e-6, 0], [0, 0, 1e-6]], b: [number, number, number] = [0, 0, 0];
+  for (let k = m.fanStart[i]; k < m.fanStart[i + 1]; k++) if (!m.degenerate[m.fan[k]]) { const n = normalOf(m, m.fan[k]); for (let x = 0; x < 3; x++) { b[x] -= n[x]; for (let y = 0; y < 3; y++) a[x][y] += n[x] * n[y]; } }
+  const [r, s, t] = a as unknown as [Vec3, Vec3, Vec3], all = dot(r, cross(s, t)), out: Vec3 = [dot(b, cross(s, t)) / all, dot(r, cross(b, t)) / all, dot(r, cross(s, b)) / all], long = Math.sqrt(dot(out, out));
+  return long > 4 ? scale(out, 4 / long) : out;
+}
+
+/** Every point a little further out along the surface about it, each by a little more or less than the others. With `less`, drawn in by half of that first, square to each face about it. */
+function grown(m: Prepared, seed: number, less?: Float64Array): Mesh {
   const to = m.P.map((p, i): Vec3 => {
     let n: Vec3 = [0, 0, 0];
     for (let k = m.fanStart[i]; k < m.fanStart[i + 1]; k++) { const t = m.fan[k]; n = add(n, scale(normalOf(m, t), m.area[t])); }
     const some = (k: number): number => { let x = Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(k + 4 * seed + 1, 0x85ebca6b); x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d); x = Math.imul(x ^ (x >>> 12), 0x297a2d39); return ((x ^ (x >>> 15)) >>> 0) / 2 ** 31 - 1; };
-    return add(add(p, scale(unit(n), HAIR)), scale([some(0), some(1), some(2)], UNEVEN * HAIR));
+    const q = less?.[i] ? add(p, scale(inwards(m, i), less[i] / 2)) : p;
+    return add(add(q, scale(unit(n), HAIR)), scale([some(0), some(1), some(2)], UNEVEN * HAIR));
   });
   const positions = new Float64Array(m.mesh.positions.length);
   for (let v = 0; v < m.point.length; v++) positions.set(to[m.point[v]], 3 * v);
@@ -367,9 +376,17 @@ function sealIssues({ seals, rules }: CheckSubject): Issue[] {
 
 const say = (x: number): string => String(Number(x.toPrecision(3)));
 
+/** Whether the seals are closed with every point drawn in by half of `less`. */
+export function sealed(m: Prepared, seals: readonly SealDeclaration[], less: Float64Array): boolean {
+  for (let i = 0; i < TRIES; i++) {
+    try { const skins = skinsOf(prepare(grown(m, i, less))); return seals.every((s) => tell(skins, s.from, s.to).state === 'closed'); } catch (error) { if (!(error instanceof Odd)) throw error; }
+  }
+  return false;
+}
+
 /** Judges every seal on a mesh that stands still, or on one frame. */
 export function sealsItem(m: Prepared, subject: CheckSubject): { item: CheckItem; findings: SealFinding[] } {
-  const issues = sealIssues(subject), findings: SealFinding[] = [], seals = issues.length ? [] : subject.seals ?? [], measured: Record<string, number> = { seals: subject.seals?.length ?? 0 };
+  const issues = sealIssues(subject), findings: SealFinding[] = [], seals = issues.length ? [] : (subject.seals ?? []).filter((s) => !s.during), measured: Record<string, number> = { seals: subject.seals?.length ?? 0 };
   if (issues.length) return { item: { name: 'seals', outcome: 'fail', measured, issues }, findings };
   let skins: Skins | undefined, why = '';
   const told = new Map<string, Told>();

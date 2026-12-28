@@ -318,10 +318,14 @@ export interface RuleDeclaration {
   facing?: number;
   /** The two parts may rest on each other because of this rule alone, so only between these places. */
   only?: true;
+  /** Asked for in this stretch of a clip only, and not here: a must counts as may, and a never not at all. */
+  during?: During;
 }
 
-/** Two places in free space that the contact of a rule has to keep apart. */
-export interface SealDeclaration { name: string; rule: string; from: Vec3; to: Vec3 }
+/** A stretch of a clip, s. */
+export interface During { clip: string; from: number; to: number }
+/** Two places in free space that the contact of a rule has to keep apart. With `during`, not here. */
+export interface SealDeclaration { name: string; rule: string; from: Vec3; to: Vec3; during?: During }
 
 /** Triangles of a part that hang together and are larger than was asked for, and how far they may lie off the shape at most, mm. */
 export interface CoarsePlace { part: string; triangles: Uint32Array; at: Vec3; mm: number }

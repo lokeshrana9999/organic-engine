@@ -528,6 +528,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   rings: ({ parts }) => anySpec(parts, (s) => s.closed === true),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
+  'rules-in-time': ({ rules, seals }) => [...(rules ?? []), ...Object.values(seals ?? {})].some((r) => r.during !== undefined),
   material: ({ parts }) => anySpec(parts, (s) => s.material !== undefined),
   seals: ({ seals }) => !!seals && Object.keys(seals).length > 0,
   'shaped-pockets': ({ parts }) => anySpec(parts, (s) => s.type === 'hole' && SHAPED.some((k) => s[k] !== undefined)),

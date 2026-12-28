@@ -32,6 +32,7 @@ export function measureContact(subject: CheckSubject, a: string, b: string): Con
   return judgeContacts(m, own, findBodies(m, own), findHits(m)).findings.find((f) => (f.a === a && f.b === b) || (f.a === b && f.b === a));
 }
 export { checkCurve, type Controls } from './interval-curve.ts';
+export { checkRules } from './interval-rules.ts';
 export { checkClip, checkInterval, type ClipFrame, type ClipResult, type IntervalOptions } from './interval.ts';
 
 const NAMES = ['topology', 'self-crossing', 'fold', 'penetration', 'join', 'address', 'caps'] as const;
