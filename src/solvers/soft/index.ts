@@ -231,7 +231,8 @@ export function softenAll(given: readonly (Pressing & { plain: SweepCarrier })[]
 
   // ---- pressing, step by step
   const steps = deepest > 0 ? Math.min(OFTEN, Math.max(FEWEST, Math.ceil(deepest / (STEP * least)))) : 1;
-  const tooFar = (b: Body, share: number, fits: number, at: number): Issue[] => fault('pressed-too-far', `'${b.name}' would be squeezed by ${(100 * share).toFixed(0)}% in one place, and ${(100 * b.limit).toFixed(0)}% is the most. ${bodies.length > 1 ? `With '${bodies.filter((o) => o !== b).map((o) => o.name).join("' and '")}' it` : b.by.map((c) => `'${c.part}'`).join(' and ')} would press ${deepest.toFixed(2)} mm deep, and ${fits.toFixed(2)} mm fit.`, 'Move what presses back, make what is pressed thicker, or raise soft.limit.', b.parts, { at: [0, 1, 2].map((d) => b.inner.places[3 * at + d]) as unknown as Vec3, observed: deepest, limit: fits, unit: 'mm' });
+  const others = (b: Body): string => bodies.filter((o) => o !== b).map((o) => o.name).join("' and '");
+  const tooFar = (b: Body, share: number, fits: number, at: number): Issue[] => fault('pressed-too-far', `'${b.name}' would be squeezed by ${(100 * share).toFixed(0)}% in one place, and ${(100 * b.limit).toFixed(0)}% is the most. ${given.length > 1 ? `With '${others(b)}' it` : b.by.map((c) => `'${c.part}'`).join(' and ')} would press ${deepest.toFixed(2)} mm deep, and ${fits.toFixed(2)} mm fit.`, 'Move what presses back, make what is pressed thicker, or raise soft.limit.', b.parts, { at: [0, 1, 2].map((d) => b.inner.places[3 * at + d]) as unknown as Vec3, observed: deepest, limit: fits, unit: 'mm' });
   let before = { shares: bodies.map(() => 0), back: 1 };
   for (let n = 1; n <= steps; n++) {
     const back = 1 - n / steps;
