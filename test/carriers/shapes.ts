@@ -70,6 +70,8 @@ export const GENERAL: Record<string, () => Carrier> = {
     part: 'pod', spine: [[0, 0, 0], [50, 0, 10], [100, 0, 0]], up: [0, 1, 0], facing: [0, 0, 1], sections: [{ at: 0.2, width: 24, height: 16 }, { at: 0.7, width: 18, height: 26 }],
     effects: [{ name: 'arch', do: 'bend', amount: 70, where: { along: [0.2, 0.8] } }, { name: 'aside', do: 'sway', amount: 30 }, { name: 'spin', do: 'twist', amount: 60 }],
   })),
+  'sheet that gets thinner': () => built(makeSheet({ part: 'taper', length: 60, outline: 'smooth', width: [[0.1, 20], [0.9, 24]], thickness: [[0, 0.55], [0.8, 0.5], [1, 0.3]], base: FLAT, bend: 60 })),
+  'sheet thickest in its middle': () => built(makeSheet({ part: 'belly', length: 60, outline: 'smooth', width: { left: [[0.1, 10], [0.9, 12]], right: [[0.1, 7], [0.9, 9]] }, slant: [[0.1, 3], [0.9, -2]], thickness: 0.7, thicknessAcross: [[1, 0.5], [0.2, 1], [-1, 0.6]], base: FLAT, effects: [{ name: 'arch', do: 'bend', amount: 120 }, { name: 'dish', do: 'cup', amount: 30 }] })),
   'horn': () => built(makeTube({ part: 'horn', line: { position: [0, 0, 0], direction: [0, 0, 1], length: 100 }, facing: [1, 0, 0], radius: [[0, 9], [1, 2]], effects: [{ name: 'hook', do: 'bend', amount: 200, profile: [[0, 0], [1, 1]] }, { name: 'aside', do: 'sway', amount: 40 }] })),
   'route bent further and twisted': () => built(makeTube({
     part: 'mixed', points: [[0, 0, 0], [30, 5, 5], [55, 30, 0], [60, 60, 25]], up: [0, 0, 1], radius: [[0, 5], [1, 4]], oval: [[0, 1], [0.5, 0.5], [1, 1.3]], wander: { by: 1.5, spacing: 30, seed: 4 },

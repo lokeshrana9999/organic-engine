@@ -197,7 +197,7 @@ export function sheet(p: Filled, frame: Frame): Filling {
   return {
     wrong: fadeIssues(name, effectsOf(f.effects)), bare: f.bare && (under + f.bare * f.length) / length, hidden: under / length, root: ((f.baseRadius || natural[0]) * 2) / 3,
     shape: { type: 'sheet', spec: {
-      part: name, length, width, thickness: f.thickness, outline: f.outline, ...(f.slant ? { slant: sides(f.slant) } : {}), ...(baseRadius ? { baseRadius } : {}), ...(tipRadius ? { tipRadius } : {}),
+      part: name, length, width, thickness: by.level(f.thickness), ...(f.thicknessAcross ? { thicknessAcross: f.thicknessAcross } : {}), outline: f.outline, ...(f.slant ? { slant: sides(f.slant) } : {}), ...(baseRadius ? { baseRadius } : {}), ...(tipRadius ? { tipRadius } : {}),
       base: { position, direction, facing }, bend: by.turn(f.bend), sway: by.turn(f.sway), twist: by.turn(f.twist), cup: by.level(f.cup), effects: by.effects(effectsOf(f.effects)),
     } },
   };
@@ -251,7 +251,7 @@ export function written(p: Filled, frame: Frame, { shape: { type, spec }, bare, 
   });
   const own = type === 'sheet' ? {
     base: { position: place(spec.base.position), direction: way(spec.base.direction), facing: way(spec.base.facing) }, length: spec.length, width: spec.width, ...(spec.slant ? { slant: spec.slant } : {}),
-    outline: spec.outline ?? 'loose', baseRadius: spec.baseRadius ?? 0, tipRadius: spec.tipRadius ?? 0, thickness: spec.thickness, bend: spec.bend ?? 0, sway: spec.sway ?? 0, twist: spec.twist ?? 0, cup: spec.cup ?? 0, bare,
+    outline: spec.outline ?? 'loose', baseRadius: spec.baseRadius ?? 0, tipRadius: spec.tipRadius ?? 0, thickness: spec.thickness, ...(spec.thicknessAcross ? { thicknessAcross: spec.thicknessAcross } : {}), bend: spec.bend ?? 0, sway: spec.sway ?? 0, twist: spec.twist ?? 0, cup: spec.cup ?? 0, bare,
   } : type === 'tube' ? { ...line(spec.points!, spec.up, spec.facing), radius: spec.radius, oval: spec.oval ?? 1 } : { ...line(spec.spine, spec.up, spec.facing), sections: spec.sections };
   return { type, ...(p.on ? { on: { ...p.on } } : {}), ...own, ...effects, ...(hollow ? { hollow: { ...p.f.hollow, wall: hollow.wall } } : {}), ...(p.relief ? { relief: p.relief } : {}), colour: p.f.colour };
 }

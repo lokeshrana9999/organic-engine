@@ -130,10 +130,10 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
   }, ({ asset: at, baseRevision: base, code, ...rest }) => answer(() => edit(at, { base, script: code, ...rest })));
 
   server.registerTool('measure', {
-    description: 'Numbers from the built mesh. distance: shortest gap between two parts. thickness: least, middle and greatest wall of a part. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined pieces closer than `within` mm, the closest first; each sheet of packed-rings and each copy of a row is a piece. A place is `at`, which counts the round ends in as on.at does, or `station`, which counts as stations and effects do. The answer gives both.',
+    description: 'Numbers from the built mesh. distance: shortest gap between two parts. thickness: least, middle and greatest wall of a part. walls: the same for a sheet or a hollow part between places across from each other, in rows along the length, with the place of the least. place: middle, surface point, direction and width of a part at a place along it, and its length with what is hidden in its parent. near: every pair of unjoined pieces closer than `within` mm, the closest first; each sheet of packed-rings and each copy of a row is a piece. A place is `at`, which counts the round ends in as on.at does, or `station`, which counts as stations and effects do. The answer gives both.',
     inputSchema: z.object({
       asset, revision, questions: z.array(z.union([
-        z.object({ ask: z.literal('distance'), a: z.string(), b: z.string() }), z.object({ ask: z.literal('thickness'), part: z.string() }),
+        z.object({ ask: z.literal('distance'), a: z.string(), b: z.string() }), z.object({ ask: z.literal('thickness'), part: z.string() }), z.object({ ask: z.literal('walls'), part: z.string() }),
         z.object({ ask: z.literal('place'), part: z.string(), at: z.number().min(0).max(1).optional(), station: z.number().min(0).max(1).optional(), around: z.number().optional() }), z.object({ ask: z.literal('near'), within: z.number().min(0).max(1000) }),
       ])).min(1).max(20),
     }), annotations: { readOnlyHint: true },

@@ -49,6 +49,7 @@ Step 2 is under way:
 
 - Numbers (#78): `distancesIn` in `src/check/distance.ts` measures between any pieces, `src/engine/moved.ts` finds how far a part moved on the exact shapes, and `measure` and `section` know a place both as `at`, round ends counted in, and as `station`. `moment` in `src/jobs/tasks.ts` lets both ask about a moment of a clip. `asides` of a shape in `src/recipe/parts.ts` holds notes that take work to find out.
 - Trust (#39): a stored recipe names what it needs in `needs`, worked out from `ABILITIES` in `src/recipe/types.ts`; a new ability adds its name there and to `test/store/trust.test.ts`, which also writes and reads every field and kind of part. A verdict counts only for the checker and rules it was given under (`verdict`, `earlier` and `rulesHash` in `src/store/index.ts`).
+- Thickness (#49): `thick` in `src/carriers/sheet.ts` holds half the thickness and its slopes where it changes. Such a sheet runs in TypeScript, its curvature and the way its bead runs along the outline come from differences. `walls` in `src/engine/numbers.ts` measures by pairs. `thicknessAcross` counts by the widest place, as `cup` does.
 
 ## open work
 
