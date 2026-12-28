@@ -18,7 +18,7 @@ const START = {
   ],
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -161,6 +161,15 @@ const CLIPS = {
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
 };
 
+const COMPARING = {
+  what: 'Two states of an asset laid over each other or seen from one camera: two revisions, or two moments of a clip.',
+  section: "section { part: 'pipe', at: 0.5, compare: 'r12', picture: true } cuts both revisions with one plane, lists the lengths of both outlines (`cuts` and `other`) and draws both over the picture. For a movement give clip: 'open', time: 0, otherTime: 1.",
+  lengths: 'section { ..., lengths: [[[0, 0, 10], [0, 60, 10]]] } measures the straight way between two places and draws it with its length.',
+  render: "render { compare: 'r12', cut: { point: [0, 0, 10], normal: [0, 0, 1] } } shows both side by side from the same place, each with both outlines. render { clip: 'open', times: [0, 1] } does so with two moments.",
+  numbers: "measure and section take `clip` and `time`: everything they give is then of that moment, as the clip is played.",
+  person: 'In the viewer Compare puts another version, or another moment of a movement, beside the one that is shown. One camera moves both, and Cut draws both outlines with their lengths.',
+};
+
 const CHECKS = {
   verdicts: { valid: 'every check passed', invalid: 'a check failed', unresolved: 'a check could not decide; this never counts as valid', unchecked: 'not looked at yet, or only by an earlier version of the checker, whose verdict is then given as `earlierVerdict`: use validate' },
   checks: {
@@ -215,6 +224,7 @@ export function describe(topic = 'start'): unknown {
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;
     case 'clips': return CLIPS;
+    case 'comparing': return COMPARING;
     case 'checks': return CHECKS;
     case 'examples': return { what: 'Objects of different kinds, each as one call of apply_edit. describe with a name gives its operations.', examples: Object.fromEntries(Object.entries(EXAMPLES).map(([k, { note }]) => [k, note])) };
     default: return { error: `There is no topic '${topic}'.`, topics: START.topics };

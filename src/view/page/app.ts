@@ -1,7 +1,7 @@
 // The page around the scene: it follows the asset's folder, and lets the person look, compare, cut, undo and leave notes.
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { boxOf, fit, paint, pose, readFilm, readPacket, Stage, VIEWS, type Asset, type CutLine, type Film, type Look, type Section, type View } from './scene.ts';
+import { boxOf, fit, INKS, LENGTH_INK, paint, pose, readFilm, readPacket, Stage, VIEWS, type Asset, type CutLine, type Film, type Look, type Outline, type Section, type View } from './scene.ts';
 
 interface Version { id: string; step: number; at: string; by: string; words: string; verdict: string; earlierVerdict?: string; place: 'ahead' | 'head' | 'behind'; saves: string[] }
 interface Trouble { code: string; message: string; hint?: string }
@@ -60,11 +60,20 @@ function loadFilm(id: string, clip: string): Promise<Film> {
   return job;
 }
 
-interface Shot { /** With a clip: what the plane of `section` cuts at each of `times`. */ cutsAt?: CutLine[][]; revision: string; compare?: string; clip?: string; times?: number[]; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
+interface Shot { /** With a clip: what the plane of `section` cuts at each of `times`. */ cutsAt?: CutLine[][]; /** With `compare`: what it cuts of that version. */ others?: CutLine[]; revision: string; compare?: string; clip?: string; times?: number[]; views: View[]; isolate?: string[]; lines?: boolean; section?: Section; width: number; height: number }
+const round = (x: number): string => String(Number(x.toPrecision(5)));
+/** Parts of a cut that are named with their lengths, at most. */
+const NAMED = 5;
+/** What an outline is and how long each line of it is, in words. */
+function inLengths({ name, cuts }: Outline): string[] {
+  const all = cuts.map((c) => `${c.part}: ${round(c.perimeterMm)} mm ${c.closed ? `around, ${round(c.areaMm2)} mm²` : 'long, open'}`);
+  return [name, ...all.slice(0, NAMED), ...(all.length > NAMED ? [`and ${all.length - NAMED} more lines`] : []), ...(all.length ? [] : ['nothing is cut here'])];
+}
 async function capture(shot: Shot): Promise<{ data: string; renderer: string }> {
   const sides = await Promise.all([...(shot.compare ? [shot.compare] : []), shot.revision].map(load)), cells = shot.views.flatMap((v) => (shot.clip ? shot.times ?? [0] : [undefined]).flatMap((t, moment) => sides.map((s) => ({ v, s, t, moment }))));
   const film = shot.clip ? await loadFilm(shot.revision, shot.clip) : undefined;
-  const columns = Math.min(cells.length, shot.compare ? 2 * Math.ceil(Math.sqrt(cells.length / 4)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8))), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
+  const pairs = !!shot.compare || (!!shot.clip && shot.times?.length === 2), columns = Math.min(cells.length, pairs ? 2 * Math.ceil(Math.sqrt(cells.length / 4)) : Math.ceil(Math.sqrt(cells.length * (shot.width / shot.height) * 0.8))), rows = Math.ceil(cells.length / columns), w = shot.width / columns, h = shot.height / rows;
+  // Two versions, or two moments, stand side by side.
   stage.resize(shot.width, shot.height, 1);
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 1e5), sheet = document.createElement('canvas'), pen = sheet.getContext('2d')!;
   cells.forEach(({ v, s, t, moment }, i) => {
@@ -72,7 +81,7 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
     // Both sides of a comparison are seen from the same place.
     const ground = sides.at(-1)!.asset ?? s.asset;
     if (ground) stage.aim(camera, ground, v, w / h, shot.isolate);
-    stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, section: shot.section && { ...shot.section, ...(shot.cutsAt ? { cuts: shot.cutsAt[moment] } : {}) } }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
+    stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, section: shot.section && { ...shot.section, ...(shot.cutsAt ? { cuts: shot.cutsAt[moment] } : shot.others && s !== sides.at(-1) ? { cuts: shot.others } : {}) } }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
   });
   Object.assign(sheet, { width: shot.width, height: shot.height });
   pen.drawImage(canvas, 0, 0);
@@ -84,6 +93,24 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
     pen.strokeStyle = '#c3cabd';
     if (cells.length > 1) pen.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   });
+  const { outlines = [], lengths = [] } = shot.section ?? {};
+  // How long each length is stands at its middle, on every picture.
+  cells.forEach(({ v, s }, i) => {
+    const ground = sides.at(-1)!.asset ?? s.asset, x = (i % columns) * w, y = Math.floor(i / columns) * h;
+    if (!ground || !lengths.length) return;
+    stage.aim(camera, ground, v, w / h, shot.isolate);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    for (const { from, to, mm } of lengths) { const q = new T.Vector3(...from).add(new T.Vector3(...to)).multiplyScalar(0.5).project(camera), at = [x + ((q.x + 1) / 2) * w + 7, y + ((1 - q.y) / 2) * h - 7] as const, text = `${round(mm)} mm`; pen.lineWidth = 4; pen.strokeStyle = '#ffffff'; pen.strokeText(text, ...at); pen.fillStyle = LENGTH_INK; pen.fillText(text, ...at); }
+  });
+  // Names and lengths of the outlines, in their colours.
+  let line = 24;
+  outlines.forEach((o, i) => {
+    pen.fillStyle = INKS[Math.min(i, 1)];
+    pen.fillRect(12, line - 9, 18, 4);
+    for (const text of inLengths(o)) { pen.fillText(text, 38, line); line += 18; }
+  });
   const gl = stage.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
   return { data: sheet.toDataURL('image/png'), renderer: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) };
 }
@@ -91,7 +118,7 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
 // ---------------------------------------------------------------- the person's page
 
 function live(): void {
-  let state: State, now: Loaded | undefined, other: Loaded | undefined, picked: string | undefined, isolate: string[] = [], section: Section | undefined, waiting = 0, placed = false, dirty = true, comparing = false, pinning = false;
+  let state: State, now: Loaded | undefined, other: Loaded | undefined, picked: string | undefined, isolate: string[] = [], section: Section | undefined, /** What the cut makes of the other side of a comparison. */ across: CutLine[] | undefined, waiting = 0, placed = false, dirty = true, comparing = false, pinning = false;
   /** What the sliders have made of the shown version. It lives only on this page until it is saved. */
   let variant: { asset?: Asset; summary?: Revision['summary']; verdict: string } | undefined;
   const look: Look = {}, controls = new OrbitControls(stage.camera, canvas);
@@ -110,7 +137,7 @@ function live(): void {
     dirty = false;
     const { w, h } = size(), mine = variant?.asset ?? now?.asset, full = { ...look, isolate, section, noise: waiting > 0 };
     if (!w || !h) return;
-    if (comparing && other) { stage.draw(other.asset, { ...full, noise: false }, stage.camera, { x: 0, y: 0, w: w / 2, h }); stage.draw(mine, full, stage.camera, { x: w / 2, y: 0, w: w / 2, h }); }
+    if (comparing && other) { stage.draw(other.asset, { ...full, noise: false, ...(section ? { section: { ...section, cuts: across } } : {}) }, stage.camera, { x: 0, y: 0, w: w / 2, h }); stage.draw(mine, full, stage.camera, { x: w / 2, y: 0, w: w / 2, h }); }
     else stage.draw(mine, full, stage.camera, { x: 0, y: 0, w, h });
   };
   requestAnimationFrame(frame);
@@ -138,13 +165,29 @@ function live(): void {
     try {
       const got = await load(id);
       if (mine !== turn) return;
-      if (now?.revision.id !== got.revision.id) { still(); variant = undefined; values = {}; panel(got.revision.sliders ?? []); reel(got.revision.clips ?? []); }
+      const changed = now?.revision.id !== got.revision.id, twoMoments = changed && comparing && pairing();
+      if (changed) { still(); variant = undefined; values = {}; panel(got.revision.sliders ?? []); reel(got.revision.clips ?? []); }
       now = got;
       if (!placed && got.asset) { placed = true; resize(); aim('three-quarter'); }
+      if (twoMoments) $('compare').click();
       isolate = isolate.filter((n) => got.revision.summary && Object.hasOwn(got.revision.summary.parts, n));
       if (section) await cut();
     } finally { waiting--; dirty = true; }
     describe();
+  }
+
+  /** In the list of what to compare with: the same version, at another moment of its clip. */
+  const MOMENT = '~moment', pairing = (): boolean => $<HTMLSelectElement>('compare-with').value === MOMENT;
+  /** The names of the two sides, also those of their outlines. */
+  const names = (): [string, string] => { const at = (t: number): string => `At ${t.toFixed(2)} s`; return pairing() ? [at(second()), at(moment)] : [`Version ${other?.revision.step}`, `Version ${now?.revision.step}`]; };
+  const second = (): number => $<HTMLInputElement>('compare-at').valueAsNumber * (clip()?.seconds ?? 0);
+  function halves(): void {
+    $('halves').hidden = !comparing;
+    $('compare-at').hidden = !pairing();
+    if (comparing && other) [$('half-a').textContent, $('half-b').textContent] = names();
+    const lines = section?.outlines ?? [];
+    $('lengths').hidden = !lines.length;
+    $('lengths').replaceChildren(...lines.map((o, i) => { const p = document.createElement('p'); p.style.color = INKS[Math.min(i, 1)]; p.textContent = inLengths(o).join('\n'); return p; }));
   }
 
   function describe(): void {
@@ -199,11 +242,10 @@ function live(): void {
     $('notes-box').hidden = !open.length;
     $('notes').replaceChildren(...open.map((n) => { const li = document.createElement('li'), part = document.createElement('small'); li.textContent = n.text; part.textContent = n.part ? ` on ${n.part}` : ''; li.append(part); if (n.resolved) { li.className = 'done'; li.title = n.resolved; } return li; }));
     const pick = $<HTMLSelectElement>('compare-with'), was = pick.value;
-    pick.replaceChildren(...state.versions.filter((v) => v.id !== now!.revision.id).map((v) => new Option(`${v.step}. ${v.saves[0] ?? v.words}`, v.id)));
+    pick.replaceChildren(...state.versions.filter((v) => v.id !== now!.revision.id).map((v) => new Option(`${v.step}. ${v.saves[0] ?? v.words}`, v.id)), ...(revision.clips?.length ? [new Option('Another moment of the movement', MOMENT)] : []));
     if ([...pick.options].some((o) => o.value === was)) pick.value = was;
     $<HTMLButtonElement>('compare').disabled = !pick.options.length;
-    $('halves').hidden = !comparing;
-    if (comparing && other) { $('half-a').textContent = `Version ${other.revision.step}`; $('half-b').textContent = `Version ${revision.step}`; }
+    halves();
   }
 
   // ---- sliders: only the newest position is worked out, with noise on the shape meanwhile, and the check follows on release
@@ -291,7 +333,23 @@ function live(): void {
   let film: Film | undefined, moment = 0, running = false, active = false, before = 0, asked = 0;
   const clip = (): Clip | undefined => now?.revision.clips?.find((c) => c.id === $<HTMLSelectElement>('clip').value), body = (): Asset | undefined => variant?.asset ?? now?.asset;
   const buttons = (): void => { $('play').textContent = active && !film ? 'Preparing' : running ? 'Pause' : 'Play'; $('play').ariaPressed = String(running); $<HTMLButtonElement>('rest').disabled = !active; };
-  const put = (): void => { const a = body(), c = clip(); if (!a || !film || !c) return; pose(a, film, moment); recut(); $<HTMLInputElement>('when').value = String(moment / c.seconds); dirty = true; };
+  const put = (): void => { const a = body(), c = clip(); if (!a || !film || !c) return; pose(a, film, moment); if (comparing && pairing()) beside(); recut(); $<HTMLInputElement>('when').value = String(moment / c.seconds); dirty = true; };
+  /** The same shape at the second moment, on a copy of its places so that both can be drawn. */
+  function beside(): void {
+    const a = body();
+    if (!a || !film || !now) return;
+    if (other?.asset?.name !== `${a.name} at another moment` || twin !== a) {
+      if (twin) other?.asset?.geometry.dispose();
+      const geometry = new T.BufferGeometry();
+      for (const [name, x] of Object.entries(a.geometry.attributes)) geometry.setAttribute(name, name === 'color' ? x : (x as T.BufferAttribute).clone());
+      geometry.setIndex(a.geometry.getIndex());
+      twin = a;
+      other = { revision: now.revision, asset: { ...a, name: `${a.name} at another moment`, geometry } };
+    }
+    pose(other.asset!, film, second());
+    halves();
+  }
+  let twin: Asset | undefined;
   function reel(clips: Clip[]): void { $('playing').hidden = !clips.length; $('clip').hidden = clips.length < 2; $('clip').replaceChildren(...clips.map((c) => new Option(c.label, c.id))); buttons(); }
   function still(): void { asked++; for (const a of [now?.asset, variant?.asset, good?.asset]) if (a) pose(a); film = undefined; active = running = false; moment = 0; recut(); $<HTMLInputElement>('when').value = '0'; dirty = true; buttons(); }
   function advance(): void {
@@ -355,24 +413,39 @@ function live(): void {
   async function fill(): Promise<void> {
     const mine = section, c = clip();
     if (!mine || !now?.asset || variant || running) return;
-    const { cuts } = await post<{ cuts: CutLine[] }>('section', { revision: now.revision.id, point: mine.point, normal: mine.normal, ...(film && c ? { clip: c.id, time: moment } : {}) });
-    if (section === mine && !variant && !running) { section = { ...mine, cuts }; dirty = true; }
+    const at = (revision: string, time?: number): Promise<{ cuts: CutLine[] }> => post('section', { revision, point: mine.point, normal: mine.normal, ...(time !== undefined && film && c ? { clip: c.id, time } : {}) });
+    const left = comparing ? other : undefined, both = left && (!pairing() || film), [{ cuts }, that] = await Promise.all([at(now.revision.id, moment), both ? at(left.revision.id, pairing() ? second() : undefined) : undefined]);
+    if (section !== mine || variant || running || left !== (comparing ? other : undefined)) return;
+    across = that?.cuts;
+    const [a, b] = names();
+    section = { ...mine, cuts, outlines: that ? [{ name: a, cuts: that.cuts }, { name: b, cuts }] : [{ name: `Version ${now.revision.step}`, cuts }] };
+    halves();
+    dirty = true;
   }
   let settling = 0;
   /** The shape has moved, so the old face of the cut is taken away at once, and the new one follows when it has come to rest. */
   function recut(): void {
     if (!section) return;
     section = { point: section.point, normal: section.normal };
+    across = undefined;
+    $('lengths').hidden = true;
     dirty = true;
     clearTimeout(settling);
     settling = window.setTimeout(attempt(fill), 150);
   }
   const toggle = (id: string, to: (on: boolean) => unknown): void => { $(id).onclick = attempt(async () => { const on = $(id).ariaPressed !== 'true'; $(id).ariaPressed = String(on); await to(on); dirty = true; }); };
   toggle('lines', (on) => { look.lines = on; });
-  toggle('cut', async (on) => { $('cutting').hidden = !on; section = undefined; if (on) await cut(); });
+  toggle('cut', async (on) => { $('cutting').hidden = !on; section = undefined; if (on) await cut(); else halves(); });
   $('cut-axis').onchange = $('cut-at').oninput = attempt(cut);
-  const against = async (): Promise<void> => { other = await load($<HTMLSelectElement>('compare-with').value); describe(); aim('three-quarter'); };
-  toggle('compare', async (on) => { comparing = on; $('comparing').hidden = !on; other = undefined; if (on) await against(); else { describe(); aim('three-quarter'); } });
+  const against = async (): Promise<void> => {
+    if (twin) { other?.asset?.geometry.dispose(); twin = other = undefined; }
+    if (pairing()) { running = false; await begin(); buttons(); beside(); } else other = await load($<HTMLSelectElement>('compare-with').value);
+    describe();
+    aim('three-quarter');
+    recut();
+  };
+  $('compare-at').oninput = () => { beside(); recut(); dirty = true; };
+  toggle('compare', async (on) => { comparing = on; $('comparing').hidden = !on; other = undefined; if (on) await against(); else { twin = undefined; describe(); aim('three-quarter'); recut(); } });
   $('compare-with').onchange = attempt(against);
   $('undo').onclick = attempt(async () => { picked = undefined; await post('undo'); });
   $('redo').onclick = attempt(async () => { picked = undefined; await post('redo'); });

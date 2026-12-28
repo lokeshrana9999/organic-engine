@@ -1,10 +1,18 @@
 // The one scene: what the person sees and what agents get as pictures come from here. Everything it shows is told to it as data.
 import * as T from 'three';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export interface Asset { name: string; vertices: number; triangles: number; parts: { name: string; owner: string }[]; min: T.Vector3; max: T.Vector3; geometry: T.BufferGeometry; vertexPart: Uint16Array; trianglePart: Uint16Array }
-export interface CutLine { closed: boolean; areaMm2: number; points: [number, number, number][] }
-export interface Section { point: [number, number, number]; normal: [number, number, number]; cuts?: CutLine[] }
+export interface CutLine { part: string; closed: boolean; perimeterMm: number; areaMm2: number; points: [number, number, number][] }
+export interface Section { point: [number, number, number]; normal: [number, number, number]; cuts?: CutLine[]; /** Outlines drawn over everything, such as those of two versions. */ outlines?: Outline[]; /** Lengths drawn over it, from place to place. */ lengths?: Length[] }
+/** What the plane cuts out of one state of the asset: a version, or a moment of a clip. */
+export interface Outline { name: string; cuts: CutLine[] }
+export interface Length { from: [number, number, number]; to: [number, number, number]; mm: number }
+/** Colours of the first and the second outline, and of lengths. */
+export const INKS = ['#0b5cad', '#d1480f'] as const, LENGTH_INK = '#20291d';
 export interface Look { isolate?: string[]; lines?: boolean; section?: Section; noise?: boolean }
 export interface View { name?: string; from?: [number, number, number]; to?: [number, number, number]; focus?: string }
 
@@ -91,6 +99,7 @@ export class Stage {
   private readonly lines: T.MeshBasicMaterial;
   private readonly noise: T.ShaderMaterial;
   private readonly cap: T.MeshStandardMaterial;
+  private readonly inks = [...INKS, LENGTH_INK].map((color, i) => new LineMaterial({ color, linewidth: i ? 2.5 : 3.5, depthTest: false, transparent: true }));
   private readonly group = new T.Group();
 
   constructor(canvas: HTMLCanvasElement) {
@@ -123,6 +132,7 @@ export class Stage {
 
   /** Puts one asset in the scene as told. Cheap to call again: geometry stays on the graphics card. */
   private dress(asset: Asset | undefined, look: Look): void {
+    for (const x of this.group.children) if (x instanceof LineSegments2) x.geometry.dispose();
     this.group.clear();
     if (!asset) return;
     const planes = look.section ? [new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(...look.section.normal).normalize().negate(), new T.Vector3(...look.section.point))] : [];
@@ -141,6 +151,10 @@ export class Stage {
     this.group.add(mesh);
     if (look.lines && !look.noise) this.group.add(new T.Mesh(shape, this.lines));
     if (look.section?.cuts && !look.isolate?.length) for (const g of capsOf(look.section)) this.group.add(new T.Mesh(g, this.cap));
+    // Drawn last and over everything, the second over the first, so that where they agree the first still shows on both sides.
+    const over = (pairs: readonly (readonly [number, number, number])[], ink: LineMaterial, order: number): void => { if (!pairs.length) return; const line = new LineSegments2(new LineSegmentsGeometry().setPositions(pairs.flat()), ink); line.renderOrder = order; line.frustumCulled = false; this.group.add(line); };
+    look.section?.outlines?.forEach(({ cuts }, i) => over(cuts.flatMap(({ points, closed }) => points.flatMap((p, k) => (k ? [points[k - 1], p] : closed ? [points.at(-1)!, p] : []))), this.inks[Math.min(i, 1)], 10 + i));
+    over(look.section?.lengths?.flatMap(({ from, to }) => [from, to]) ?? [], this.inks[2], 20);
     const size = asset.max.distanceTo(asset.min), middle = asset.min.clone().add(asset.max).multiplyScalar(0.5), box = this.sun.shadow.camera;
     this.sun.target.position.copy(middle);
     Object.assign(box, { left: -size / 1.6, right: size / 1.6, top: size / 1.6, bottom: -size / 1.6, near: size * 0.1, far: size * 5 });

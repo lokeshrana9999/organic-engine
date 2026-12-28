@@ -14,11 +14,12 @@
   <header id="head"><h1 id="name"></h1><span id="verdict" class="pill" role="status"></span><p id="facts"></p></header>
   <p id="message" role="status" hidden></p>
   <div id="halves" hidden><span id="half-a"></span><span id="half-b"></span></div>
+  <div id="lengths" role="status" hidden></div>
   <nav id="tools" aria-label="View">
     <div class="group" id="views"></div>
     <div class="group"><button id="lines" aria-pressed="false">Mesh</button><button id="cut" aria-pressed="false">Cut</button><button id="compare" aria-pressed="false">Compare</button><button id="pin" aria-pressed="false">Note</button></div>
     <div class="group" id="cutting" hidden><select id="cut-axis" aria-label="Direction of the cut"><option value="x">Left to right</option><option value="y" selected>Front to back</option><option value="z">Bottom to top</option></select><input id="cut-at" type="range" min="0" max="1" step="0.005" value="0.5" aria-label="Place of the cut"></div>
-    <div class="group" id="comparing" hidden><label>with <select id="compare-with"></select></label></div>
+    <div class="group" id="comparing" hidden><label>with <select id="compare-with"></select></label><input id="compare-at" type="range" min="0" max="1" step="0.001" value="0" aria-label="The other moment" hidden></div>
     <div class="group" id="playing" hidden><button id="play" aria-pressed="false">Play</button><select id="clip" aria-label="Movement"></select><input id="when" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment"><button id="rest" disabled>Still</button></div>
   </nav>
 </main>
