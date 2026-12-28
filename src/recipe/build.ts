@@ -1,7 +1,7 @@
 // Turns a recipe into one mesh, its declarations, and the lookup the checker needs. Whatever it says
 // about its own work, only the checker can call the result valid.
 import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
-import { IssueError, PatchesCarrier } from '../carriers/index.ts';
+import { IssueError, PatchesCarrier, notClosed, openAt } from '../carriers/index.ts';
 import { HollowCarrier, INNER } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
@@ -85,7 +85,11 @@ export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: unde
     const raise = shape.loose.length ? [] : reliefsOf(p.f.effects), unfit = fadeIssues(p.name, [...raise, ...displacesOf(p.f.effects)]);
     if (unfit.length) { issues.push(...unfit); return; }
     // Tried here so that an effect that fits nowhere is refused together with the shapes. It is made for good when the joins are known.
-    if (raise.length) raisedOn(p, shape, recipe.seed);
+    const tried = raise.length ? raisedOn(p, shape, recipe.seed) : undefined, { main } = shape;
+    if (main.rest?.round) for (const [what, layer] of [['The relief', tried], ...(p.relief ?? []).map((r, i) => [`relief[${i}]`, reliefLayer(r, i, main, recipe.seed, 1, [], 0)] as const)] as const) {
+      const gap = layer && openAt(main, (u, v) => { const { h, slope } = layer.height(main.charts[0].id, u, v); return [h, ...slope]; });
+      if (gap) throw new IssueError(notClosed(p.name, what, main.evaluate(main.charts[0].id, gap.u, 0).point));
+    }
     shapes.set(p.name, shape);
     parts.push(p);
     for (const c of [shape.main, ...shape.loose]) { carriers.set(c.part, c); home.set(c.part, shape); ofPiece.set(c.part, p); }

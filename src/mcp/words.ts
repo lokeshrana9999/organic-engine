@@ -10,7 +10,7 @@ const START = {
   what: 'You build a 3D object from named parts: thin sheets, tubes and rounded solids, joined into one surface where they grow out of each other. The recipe (parts and their numbers) is the only source; the mesh is worked out from it. Units are mm and degrees, +Z is up.',
   steps: [
     '1. open_project with an output folder (a full path outside the engine; ask the person where if they have not said) and a name for the asset. Keep the returned `asset` path and `head`.',
-    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it; with 'openings' they become hollow, and a hole goes through them or stops inside. A solid with `press` is squashed between two flat sheets. patches is one surface of several patches that share named curves, for shapes that no single sheet or tube makes: describe('panels'). strip lies on another part and winds round it, a band is pulled tight over several, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
+    "2. describe with a topic: 'parts' for the kinds of part, or one kind such as 'sheet' for its fields. sheet, tube and solid are general: with 'effects' they make any thin, long or rounded shape, with any pattern on it; with 'openings' they become hollow, and a hole goes through them or stops inside. A solid with `press` is squashed between two flat sheets. patches is one surface of several patches that share named curves, for shapes that no single sheet or tube makes: describe('panels'). Both patches and tubes can close on themselves, into a sleeve or a ring: describe('sleeves'). strip lies on another part and winds round it, a band is pulled tight over several, packed-rings are rings of overlapping sheets that open and close. The other kinds are presets, ready settings for one sort of object.",
     '3. apply_edit with baseRevision = head and a list of operations. All are carried out, or none. Send several together: one call is built and checked once.',
     '4. Read the answer: `validity` is the verdict of a separate checker and nothing else can set it. Rejected or invalid edits say which part, where and by how much. The last valid revision always stays.',
     '5. render to look at it, measure and section for numbers. Look at it before you call it finished: a valid shape can still look wrong.',
@@ -46,6 +46,7 @@ const EFFECTS = {
   },
   amount: 'Degrees for what turns: for bend, sway and twist the whole turn over the stretch; for cup and curl the turn where it is at full strength. Millimetres for relief and displace. For a ruffle on a sheet give displace `longer` instead: 1.3 makes the edge 1.3 times as long, and the height of the waves is worked out. For move the share of it that is carried out, 1 when left out. `look` changes none of them.',
   field: "The pattern of a relief or a displace: make is even, ribs, rings, waves, bumps, noise or network. network takes the lines or stamps that the part has under `networks`, by `of`: describe('networks'). Give `count` or `spacing` in mm. `direction` slants ribs, rings and waves; `stretch` makes streaks of noise, `direction` lays them. A groove around a pipe: { do: 'relief', amount: -0.8, field: { make: 'rings', count: 1, share: 0.1 } }.",
+  fieldFields: ((f) => (f as { each: { fields: { field: { fields: unknown } } } }).each.fields.field.fields)(explain(PARTS.sheet.fields.effects)),
   where: "along: [from, to] in shares of the length, soft: how much of the length it fades over. On a parent, places count from its surface. A bend in a short stretch is a joint; at the end of a sheet it curls the tip. Relief and displace also take on a sheet: side, across: [from, to] in shares of the half width, face: front or back (relief only); on other parts around: [from, to] in degrees; and on both fromEdge. All limits given hold together.",
   adding: 'Effects that turn in one way add up, whatever order they are written in. Displaces add up on top of the turns, then the moves come in order of their names, then relief. Relief is laid on by `order`, then by name: mode add, larger or replace. Limits go by the sum, and a refusal names the effect that adds most.',
   ruffle: "{ do: 'displace', longer: 1.3, field: { make: 'waves', count: 7 }, where: { side: 'left', along: [0.1, 0.9] } }. With fromEdge the waves grow from nothing at that distance to their full height at the edge.",
@@ -200,10 +201,17 @@ const CHECKS = {
     'many-vertices, curl-held-back or pressed-from-one-side under notes: what costs the most vertices, how much of a curl found room, and which plate of a press misses the solid and by how much.',
     'surface-fold: a displace or move is too steep for its waves or stretch. Lower its amount, use fewer waves, or give it more room.',
     'relief-folds: relief is taller than the curve it goes into allows. Lower its amount or keep it off that place with where.',
+    'ring-does-not-close or no-ends: a tube with `closed` has no start and end. Rows along it end as they start, and patterns repeat a whole number of times.',
     'patch-folds, corner-too-flat or no-common-plane: a part of `patches` where a smooth join asks too much. Make that curve a crease, lead it another way with `through`, `start` or `end`, or cut the patch up with another curve.',
     'pattern-too-fine or lines-too-fine under notes: the mesh is too coarse to show a pattern or the lines of a network. Raise detail.vertices or make them wider.',
   ],
 };
+
+/** The effects of a part, with the settings of their patterns explained once for all kinds of part. */
+function withoutPattern(f: Parameters<typeof explain>[0]): unknown {
+  const { help, each } = explain(f) as { help: string; each: { help: string; fields: { field: { help: string } } } };
+  return { help, each: { ...each, fields: { ...each.fields, field: `${each.fields.field.help} Fields: describe('effects').` } } };
+}
 
 /** A far end, with its outline explained among the openings. */
 function toOutline(f: Parameters<typeof explain>[0]): unknown {
@@ -213,7 +221,7 @@ function toOutline(f: Parameters<typeof explain>[0]): unknown {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'effects' ? withoutPattern(f) : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default. A profile needs rows at exactly 0 and 1. The rows of stations lie between them, never at 0 or 1." };
