@@ -1,0 +1,8 @@
+{
+ "what": "Grooves leave 0.03 mm of a 2 mm tube wall, and nothing is said. In a sheet the same groove is refused with relief-through.",
+ "issue": 78,
+ "wanted": "The refusal or a note that names the least wall left, as for a sheet.",
+ "ops": [{ "op": "add", "part": "t", "spec": { "type": "tube", "length": 80, "radius": 10, "hollow": { "wall": 2, "open": "both" }, "effects": { "g": { "do": "relief", "amount": -1.99, "field": { "make": "rings", "count": 4 } } } } }],
+ "ask": [{ "ask": "thickness", "part": "t" }],
+ "today": {"outcome":"pass","codes":[],"answers":[{"leastMm":0.0276,"at":[-6.95,-4.01,10.3],"middleMm":1.99,"mostMm":3.89}]}
+}

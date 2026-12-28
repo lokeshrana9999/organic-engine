@@ -66,3 +66,11 @@ test('the walk notices solver code', () => {
   assert.deepEqual(importsOf("import a from './a.js';\nexport { b } from \"./b.js\";\nimport './c.js';\nawait import('./d.js');").names, ['./a.js', './b.js', './c.js', './d.js']);
   assert.equal(importsOf('await import(name)').opaque, true);
 });
+
+test('the checker knows nothing of the test kit, and the damage of the kit nothing of the engine', () => {
+  const kit = resolve(root, 'test', 'kit'), checker = resolve(root, 'src', 'check'), reached = walk(readdirSync(checker).filter((f) => f.endsWith('.ts')).map((f) => resolve(checker, f))).files;
+  assert.deepEqual([...reached].map(slash).filter((f) => f.startsWith('test/')), []);
+  // The guard above would notice it.
+  assert.ok(!allowedFile(slash(resolve(kit, 'damage.ts'))));
+  assert.deepEqual([...walk([resolve(kit, 'damage.ts')]).files].map(slash).sort(), ['src/contract/types.ts', 'test/kit/damage.ts', 'test/support.ts']);
+});
