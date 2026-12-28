@@ -20,7 +20,7 @@ const START = {
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   byError: "Or say how far the mesh may lie off the exact shape: { op: 'set', path: 'detail.error', value: 0.05 } in mm. Triangles are then small at tight curves, on raised patterns and round named places, and large where it is flat. detail.triangles limits their number; where they run out a note says too-coarse with the place and the error left. This takes longer than a vertex count.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'soft', 'band-length', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'pictures', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'soft', 'strokes', 'band-length', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'export', 'comparing', 'pictures', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -134,7 +134,7 @@ const TOUCHES = {
 const MATERIAL = {
   what: 'Compares the finished shape of a sheet, tube, solid or part of patches with its shape at rest, place by place, and holds it to limits. Something stretched in one place and swollen in another fails at both, whatever the totals say.',
   example: "{ op: 'set', path: 'parts.cloth.material', value: { stretch: 0.02, squeeze: 0.02 } }. The whole of it: describe('gathered').",
-  rest: 'A sheet lies flat at rest. A tube or solid runs as it is drawn, bends and all, with no press, displace or move. Patches fill their curves with no effects. Relief is put on and is no stretch.',
+  rest: 'A sheet lies flat at rest. A tube or solid runs as it is drawn, bends and all, with no press, displace, move or strokes. Patches fill their curves with no effects. Relief is put on and is no stretch.',
   limits: 'stretch: the most any place gets longer or thicker, as a share. squeeze: the most it gets shorter or thinner. keepArea and keepVolume: how far the whole may drift, such as 0.03. Give at least one.',
   walls: 'A sheet or a hollow part is judged by the middle between its two faces, since a bend alone makes one longer and the other shorter. A full part is judged by its surface.',
   volume: 'The volume is that of the closed mesh. Where joins or holes take some of the surface away it is added up from the wall instead: then it says from: sections, and is an estimate without rims and joins. A mesh cuts the corners of tight curves, so give those enough vertices.',
@@ -173,6 +173,19 @@ const SOFT = {
   depth: 'soft.depth: 0.01 lets it overlap by that much with what it lies against, for a seal. The mesh is made finer there; raise detail.vertices when the checker still finds a gap.',
   time: 'Working it out takes some seconds, and in a clip that for every moment. Write the design as deep as the clip will press it: the mesh is made fine where the parts touch in the design, and a clip keeps that mesh.',
   fields: (explain(PARTS.tube.fields.soft) as { fields: unknown }).fields,
+};
+
+const STROKES = {
+  what: 'Brush strokes shape a sheet, tube or solid by hand, stroke by stroke. Each stays in the recipe under a name of yours, so it can be changed, moved to a slider or taken out later.',
+  example: "{ op: 'set', path: 'parts.panel.strokes.groove', value: { brush: 'push', path: [[0.2, -15], [0.6, 10]], radius: 9, amount: 3 } }. The whole of it: describe('sculpt').",
+  brushes: 'push presses in and pull draws out, all one way: the way the face looks at the path. inflate swells along the normal of every place. grab moves the spot by `shift`, mm. smooth takes the mean of what is around; its amount is a share up to 1, and it works on strokes and displaces, not on the shape itself.',
+  places: 'path: [[along, across], ...] on a sheet, across in mm to its left. [[along, around], ...] on tubes and solids, around in degrees, 90 its left. Along is a share of the length. One place makes a dab. To find the address of a place, ask measure for it.',
+  reach: 'radius counts along the material as it lies at rest. What only lies close by, another part or a layer folded over, stays exactly as it was. The whole thickness of a sheet or of a hollow wall goes along.',
+  layers: "layers: { finish: { order: 2, on: true, strength: 0.8 } } on the part, and layer: 'finish' in a stroke. Layers go on by order; in one layer strokes go on by name, those that smooth last. So put a smooth stroke that is to spare later strokes in a layer below them.",
+  refused: 'stroke-penetrates: the design passes without the new strokes and not with them. The answer names the amount that the checker passes. keepInvalid: true keeps the stroke as it is. surface-fold: too steep; lower the amount or widen the radius. stroke-off-the-part and stroke-held: the path runs off the sheet or comes to where it is joined.',
+  mesh: 'The mesh gets four edges across every falloff, on top of the vertices you asked for: the note finer-for-strokes says how many. A small brush on a coarse mesh still shows.',
+  time: 'A stroke takes a second or so. Several smooth strokes over each other take much longer, each about ten times.',
+  fields: Object.fromEntries(['strokes', 'layers'].map((k) => [k, explain(PARTS.sheet.fields[k])])),
 };
 
 const SEALS = {
@@ -286,6 +299,7 @@ const CHECKS = {
     'support-not-reached, support-not-square or route-blocked: a band touches everything it lists, on the side asked for. Its supports run along `across` where it lies on them.',
     "band-too-short or band-too-long: the way of a band with a `length` asks for more stretch than it has, or has more left over than can hang. The answer has the numbers: describe('band-length').",
     "pressed-too-far, soft-not-solved or soft-not-alone, on a part with `soft`: press it less, leave it a side to bulge to, or take off what is on it: describe('soft').",
+    "stroke-penetrates, stroke-held, stroke-off-the-part or stroke-too-long: a brush stroke that cannot stay as it is. The answer has the amount or the place that fits: describe('strokes').",
     'crosses-again: a part runs into its parent a second time further on. The answer says where; make it shorter or turn it.',
     'relief-through: less than a tenth of a sheet or of a hollow wall is left behind a groove. Lower its amount or make the wall thicker.',
     'many-vertices, curl-held-back or pressed-from-one-side under notes: what costs the most vertices, how much of a curl found room, and which plate of a press misses the solid and by how much.',
@@ -312,7 +326,7 @@ function toOutline(f: Parameters<typeof explain>[0]): unknown {
 
 export function describe(topic = 'start'): unknown {
   if (Object.hasOwn(EXAMPLES, topic)) return EXAMPLES[topic];
-  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'soft' ? `optional. ${f.help}` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'effects' ? withoutPattern(f) : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
+  if (Object.hasOwn(PARTS, topic)) { const { help, fields } = PARTS[topic as keyof typeof PARTS]; return { type: topic, help, fields: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, k === 'networks' ? `optional. ${f.help} Fields: describe('networks').` : k === 'repeat' ? `optional. ${f.help} Fields: describe('copies').` : k === 'hollow' ? `optional. ${f.help} Fields: describe('openings').` : k === 'soft' || k === 'strokes' ? `optional. ${f.help}` : k === 'layers' ? `optional. ${f.help} Fields: describe('strokes').` : k === 'on' ? `optional. ${f.help} Fields: describe('places').` : k === 'effects' && GENERAL_PACKED.includes(topic) ? "optional. Only `relief`: the sheets lie against something as they are, so nothing may move them afterwards. Written as on a sheet: describe('sheet') and describe('effects')." : k === 'effects' ? withoutPattern(f) : k === 'to' && f.is === 'group' ? toOutline(f) : explain(f)])) }; }
   switch (topic) {
     case 'start': return START;
     case 'parts': return { parts: Object.fromEntries(Object.entries(PARTS).map(([k, { help, fields }]) => [k, { help, fields: Object.keys(fields).join(', ') }])), more: "describe with one of these names lists every field with its range and default. A profile needs rows at exactly 0 and 1. The rows of stations lie between them, never at 0 or 1." };
@@ -327,6 +341,7 @@ export function describe(topic = 'start'): unknown {
     case 'material': return MATERIAL;
     case 'band-length': return BAND_LENGTH;
     case 'soft': return SOFT;
+    case 'strokes': return STROKES;
     case 'export': return EXPORT;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;

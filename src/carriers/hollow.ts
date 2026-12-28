@@ -24,6 +24,7 @@ import { Compiled, counted, usesCompiled } from '../compiled/index.ts';
 import { tableOf } from '../compiled/table.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Made } from './input.ts';
 import { SWEEP_CHART, type SweepCarrier } from './sweep.ts';
+import type { Stroked } from './strokes.ts';
 
 export const INNER = 'inner', RIM = 'rim', RIM_START = 'rim-start';
 /** What an end is like: closed, open with a rim, or open and running on into another part, which leaves its edges bare. */
@@ -72,6 +73,15 @@ export class HollowCarrier implements Carrier {
   private readonly thin?: { mm: number; at: Vec3; v: number };
   /** The names of its charts, in their order. */
   private readonly ids: readonly string[];
+
+  /** What strokes made of it, inside and out, and the shape as it was without them. */
+  get stroked(): Stroked<HollowCarrier> | undefined {
+    const { stroked } = this.outside, { inside } = this.hollow;
+    return stroked && {
+      strokes: stroked.strokes, from: () => new HollowCarrier(stroked.from(), { ...this.hollow, ...(inside ? { inside: inside.stroked?.from() ?? inside } : {}) }),
+      edgeAt: (chart, u, v) => stroked.edgeAt(SWEEP_CHART, u, chart === RIM ? 1 : chart === RIM_START ? 0 : v),
+    };
+  }
 
   constructor(outside: SweepCarrier, hollow: Hollow) {
     this.outside = outside;

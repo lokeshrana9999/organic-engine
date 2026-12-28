@@ -19,7 +19,7 @@ const PULLS = ['displace', 'move'];
 
 /** The part as it is at rest: a sheet lies flat, a tube or solid runs as it was drawn with nothing pressing or pushing at it, and patches fill their curves. */
 export function atRest(p: Filled): Filled {
-  const { press: _p, soft: _s, material: _m, keepWall: _k, leastRadius: _r, effects, ...f } = p.f, flat = p.type === 'sheet' || p.type === 'patches';
+  const { press: _p, soft: _s, strokes: _d, layers: _l, material: _m, keepWall: _k, leastRadius: _r, effects, ...f } = p.f, flat = p.type === 'sheet' || p.type === 'patches';
   return { ...p, f: { ...f, ...(p.type === 'sheet' ? { bend: 0, sway: 0, twist: 0, cup: 0 } : {}), effects: Object.fromEntries(Object.entries((effects ?? {}) as Record<string, { do: string }>).filter(([, e]) => e.do === 'relief' || (!flat && !PULLS.includes(e.do)))) } };
 }
 

@@ -16,6 +16,7 @@ import { compareRecipes, Project, recipeHash, StoreError, type Revision, type Ve
 import { applyOps, blame, EditError, type CloseOp, type Op } from './edits.ts';
 import type { Fault, MapKind, ValueMap } from './maps.ts';
 import type { Summary } from './numbers.ts';
+import { refusedStrokes } from './strokes.ts';
 
 /** Failed tries in a row after which an agent should stop and report (D20): the first one and five repairs. */
 const TRIES = 6;
@@ -24,7 +25,7 @@ const DESIGNS = 50;
 /** Below this a part counts as not moved (D31). */
 const UNMOVED = 1e-6;
 
-export interface EditRequest { base: string; ops?: Op[]; script?: string; dryRun?: boolean; key?: string; check?: boolean; by?: string; seconds?: number }
+export interface EditRequest { base: string; ops?: Op[]; script?: string; dryRun?: boolean; key?: string; check?: boolean; by?: string; seconds?: number; /** Keeps new brush strokes that the checker does not pass. */ keepInvalid?: boolean }
 export interface Failure { status: 'rejected'; base: string; lastValid: string | null; issues: (Issue & { operation?: number })[]; advice?: string; output?: string }
 export interface Success {
   status: 'committed' | 'dry-run' | 'already-done'; revision?: string; base: string; validity: Verdict; lastValid: string | null;
@@ -84,6 +85,10 @@ export class Studio {
     }
     const empty = !Object.keys(recipe.parts).length, made = empty ? undefined : await this.build(p, recipe, limit, !dryRun);
     if (made && isRefused(made)) return { ...this.refuse(p, request, made.issues.map((i) => ({ ...i, operation: blame(ops, i) }))), output };
+    if (check && !empty && !request.keepInvalid) {
+      const still = (r: Recipe): Recipe => { const { clips: _, ...rest } = r; return rest; }, spoiled = await refusedStrokes(from.recipe, recipe, async (r) => { const got = await this.judge(p, still(r), limit); return isRefused(got) ? undefined : got; });
+      if (spoiled.length) return { ...this.refuse(p, request, spoiled.map((i) => ({ ...i, operation: blame(ops, i) }))), output };
+    }
     if (dryRun) {
       const report = check && !empty ? await this.judge(p, recipe, limit) : undefined, items = report && !isRefused(report) ? report : undefined;
       return { status: 'dry-run', base, validity: items ? (items.valid ? 'valid' : items.items.some((i) => i.outcome === 'fail') ? 'invalid' : 'unresolved') : 'unchecked', lastValid: p.state().lastValid, ...(await this.difference(p, from.recipe, recipe)), summary: made ? made.summary : EMPTY, failing: failing(items), output, ...(closed ? { closed } : {}) };

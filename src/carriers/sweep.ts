@@ -19,10 +19,11 @@ import { add, angle, combine, cross, dist, dot, len, mad, mul, sub, unit } from 
 import { PartBuilder } from '../mesh/builder.ts';
 import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
-import { spotOn } from '../fields/field.ts';
-import { fade } from '../fields/index.ts';
+import { spotOn, type Spot } from '../fields/field.ts';
+import { fade, offEnds } from '../fields/index.ts';
 import { blame, type Share } from './effects.ts';
-import { edgeOf, featureOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Axis, type Change, type First } from './reshape.ts';
+import { edgeOf, featureOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Axis, type Change, type First, type Push } from './reshape.ts';
+import { edgeAt, struck, type Ground, type Stroked } from './strokes.ts';
 import { POINTS, curveAt, type Controls } from './section.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, type Hold, type Made } from './input.ts';
 
@@ -292,13 +293,15 @@ export class SweepCarrier implements Carrier {
   /** On a ring v = 1 is v = 0, so the seam there is exact and not just close. */
   private turnsRound(v: number): number { return v === 1 && this.shape.round ? 0 : v; }
 
-  private firstAt(u: number, v: number, { pushes, moves }: Change): { first: First; wide: number; kept: number; same: boolean } {
+  private firstAt(u: number, v: number, { pushes, moves, strokes }: Change): { first: First; wide: number; kept: number; same: boolean } {
     const { plain, centres } = this.shape.changed!, p = plain.wholeAt(u, v), spot = spotOn(plain, SWEEP_CHART, u, v), { along } = spot.rest;
-    const [h, hu, hv] = pushes.length ? pushAt(pushes, spot) : [0, 0, 0], calm = unmoved(moves, along[0]);
+    const [ring, mixed, bent] = p.forms, turned = turning(p.a, p.b), by = strokes?.length ? struck(strokes, this.groundAt(u, v, p, spot, pushes, [turned(ring, mixed), turned(mixed, bent)]), !!pushes.length) : undefined;
+    const [h, hu, hv] = by?.h ?? (pushes.length ? pushAt(pushes, spot) : [0, 0, 0]), calm = unmoved(moves, along[0]);
     let first: First = { point: p.point, a: p.a, b: p.b, out: p.normal };
-    if (calm && h === 0 && hu === 0 && hv === 0) return { first, wide: p.wide, kept: 1, same: true };
-    const area = (f: First): number => dot(cross(f.a, f.b), f.out), before = area(first), [ring, mixed, bent] = p.forms, turned = turning(p.a, p.b);
-    first = { ...first, point: mad(p.point, p.normal, h), a: mad(mad(p.a, p.normal, hu && hu / p.wide), turned(ring, mixed), h), b: mad(mad(p.b, p.normal, hv), turned(mixed, bent), h) };
+    if (calm && h === 0 && hu === 0 && hv === 0 && (by?.still ?? true)) return { first, wide: p.wide, kept: 1, same: true };
+    const area = (f: First): number => dot(cross(f.a, f.b), f.out), before = area(first);
+    first = { ...first, point: mad(p.point, p.normal, h), a: mad(mad(p.a, p.normal, by ? hu : hu && hu / p.wide), turned(ring, mixed), h), b: mad(mad(p.b, p.normal, hv), turned(mixed, bent), h) };
+    if (by && !by.still) first = { ...first, point: add(first.point, by.d), a: add(first.a, by.a), b: add(first.b, by.b) };
     let kept = area(first) / before;
     if (!calm) {
       const was = area(first);
@@ -306,6 +309,30 @@ export class SweepCarrier implements Carrier {
       kept = Math.min(kept, area(first) / was);
     }
     return { first, wide: p.wide, kept, same: false };
+  }
+
+  /** A place as strokes ask for it. Slopes by u are taken over the scale of its ring, so that they are there at a pole as well. */
+  private groundAt(u: number, v: number, p: Whole, spot: Spot, pushes: readonly Push[], [na, nb]: readonly [Vec3, Vec3]): Ground {
+    const { plain } = this.shape.changed!, { along } = spot.rest, { length } = this.shape.route, { round } = this.shape, over = (j: readonly number[]): [number, number, number] => [j[0], j[1] && j[1] / p.wide, j[2]];
+    return {
+      q: p.point, qa: p.a, qb: p.b, n: p.normal, na, nb, s: [along[0] * length, 0, along[2] * length], field: (f) => over(f.at(spot)),
+      ends: () => { const { rest } = plain; return round ? [1, 0, 0] : over(offEnds(rest, Math.min(rest.wide / TAU, rest.length / 4)).at(spot)); },
+      pushes: ([x, y]) => {
+        if (!x && !y) return over(pushAt(pushes, spot));
+        const [around, far] = plain.charts[0].restSize, w = v + x / far, at = round ? w - Math.floor(w) : Math.min(1, Math.max(0, w)), q = u + y / around, [h, hu, hv] = pushAt(pushes, spotOn(plain, SWEEP_CHART, q - Math.floor(q), at));
+        return over([h, hu, round || at === w ? hv : 0]);
+      },
+    };
+  }
+  /** What strokes made of it, and the shape as it was without them. */
+  get stroked(): Stroked<SweepCarrier> | undefined {
+    const { change, plain } = this.shape.changed ?? {}, strokes = change?.strokes;
+    if (!strokes?.length) return undefined;
+    const { pushes, moves } = change!, { changed: _, ...own } = this.shape;
+    return {
+      strokes, from: () => (pushes.length || moves.length ? new SweepCarrier({ ...own, changed: { ...this.shape.changed!, change: { pushes, moves } } }) : plain!),
+      edgeAt: (chart, u, v) => { const p = plain!.evaluate(chart, u, v); return edgeAt(strokes, { q: p.point, n: p.normal, s: [this.rest.at(chart, u, v).along[0] * this.shape.route.length, 0, 0] }); },
+    };
   }
 
   /** A place with two directions along the surface that are there at a pole as well, and how much it bends along them: see `wholeAt`. */

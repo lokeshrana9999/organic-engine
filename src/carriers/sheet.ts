@@ -29,6 +29,7 @@ import { buildFacing } from '../mesh/facing.ts';
 import { edgeNear, placeStations } from '../mesh/stations.ts';
 import { bestStrip, type Flat } from '../mesh/strip.ts';
 import { edgeOf, featureOf, LEAST_LEFT, listOfChange, moved, namesOf, pivots, pushAt, STEP, still as unmoved, without, type Change, type First, type Push } from './reshape.ts';
+import { edgeAt, struck, type Ground, type Stroked } from './strokes.ts';
 import { smoothSlant, smoothSpan } from './outline.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT, Reader, type Hold, type Made, type Profile, type Range } from './input.ts';
 
@@ -376,12 +377,36 @@ class SheetCarrier implements Carrier {
     return { chart: FRONT, u: NaN, v: NaN, rest, get surface(): never { throw new Error('A sheet is changed by its flat pattern.'); } };
   }
 
+  /** The place at (s, w) on the flat pattern as strokes ask for it. */
+  private groundAt(s: number, w: number, m: Middle, pushes: readonly Push[]): Ground {
+    const { length: L } = this.shape;
+    return {
+      q: [s, w, 0], qa: [1, 0, 0], qb: [0, 1, 0], n: m.n, na: m.ns, nb: m.nw, s: [s, 1, 0], ends: () => [1, 0, 0],
+      field: (f) => { const j = f.at(this.spotAt(s, w)); return [j[0], j[1], j[2]]; },
+      // Beyond its ends a pattern goes on as it is there.
+      pushes: ([x, y]) => { const at = Math.min(L, Math.max(0, s + x)), [h, hs, hw] = pushAt(pushes, this.spotAt(at, w + y)); return [h, at === s + x ? hs : 0, hw]; },
+    };
+  }
+  /** What strokes made of it, and the sheet as it was without them. */
+  get stroked(): Stroked<SheetCarrier> | undefined {
+    const { change, plain } = this.shape.changed ?? {}, strokes = change?.strokes;
+    if (!strokes?.length) return undefined;
+    const { pushes, moves } = change!, { changed: _, ...own } = this.shape;
+    return {
+      strokes, from: () => (pushes.length || moves.length ? new SheetCarrier({ ...own, changed: { ...this.shape.changed!, change: { pushes, moves } } }) : plain!),
+      edgeAt: (chart, u, v) => { const { along, across } = this.rest.at(chart, u, v), s = along[0] * this.shape.length; return edgeAt(strokes, { q: [s, across[0], 0], n: [0, 0, 1], s: [s, 0, 0] }); },
+    };
+  }
+
   /** The changed middle surface at (s, w) and its first derivatives. `kept`: how much of its area is left, below 0 where it is turned over. */
-  private firstAt(s: number, w: number, { pushes, moves }: Change): { m: Middle; first: First; kept: number; same: boolean } {
-    const { plain, centres } = this.shape.changed!, m = plain.middle(s, w), L = this.shape.length, [h, hs, hw] = pushes.length ? pushAt(pushes, this.spotAt(s, w)) : [0, 0, 0], calm = unmoved(moves, s / L);
-    if (calm && h === 0 && hs === 0 && hw === 0) return { m, first: { point: m.point, a: m.s, b: m.w, out: m.n }, kept: 1, same: true };
+  private firstAt(s: number, w: number, { pushes, moves, strokes }: Change): { m: Middle; first: First; kept: number; same: boolean } {
+    const { plain, centres } = this.shape.changed!, m = plain.middle(s, w), L = this.shape.length, calm = unmoved(moves, s / L), by = strokes?.length ? struck(strokes, this.groundAt(s, w, m, pushes), !!pushes.length) : undefined;
+    const [h, hs, hw] = by?.h ?? (pushes.length ? pushAt(pushes, this.spotAt(s, w)) : [0, 0, 0]);
+    if (calm && h === 0 && hs === 0 && hw === 0 && (by?.still ?? true)) return { m, first: { point: m.point, a: m.s, b: m.w, out: m.n }, kept: 1, same: true };
     const area = (f: First): number => dot(cross(f.a, f.b), f.out), before = len(cross(m.s, m.w));
-    let first: First = { point: mad(m.point, m.n, h), a: mad(mad(m.s, m.n, hs), m.ns, h), b: mad(mad(m.w, m.n, hw), m.nw, h), out: m.n }, kept = area(first) / before;
+    let first: First = { point: mad(m.point, m.n, h), a: mad(mad(m.s, m.n, hs), m.ns, h), b: mad(mad(m.w, m.n, hw), m.nw, h), out: m.n };
+    if (by && !by.still) first = { point: add(first.point, by.d), a: add(first.a, by.a), b: add(first.b, by.b), out: m.n };
+    let kept = area(first) / before;
     if (!calm) {
       const middle = plain.middle(s, 0), was = area(first);
       first = moved(moves, centres, s / L, [1 / L, 0], first, { point: middle.point, way: mul(middle.s, L) });
@@ -416,7 +441,7 @@ class SheetCarrier implements Carrier {
       if (typeof amount !== 'number') return { status: 'infeasible', issues: [amount] };
       pushes = pushes.map((q) => (q.name === p.name ? { ...q, amount, longer: undefined } : q));
     }
-    const all = { pushes, moves: change.moves }, carrier = new SheetCarrier({ ...this.shape, compiled: undefined, tables: true, changed: { change: all, plain: this, centres: pivots(change.moves, axis) } }), faults = carrier.faults();
+    const all = { ...change, pushes }, carrier = new SheetCarrier({ ...this.shape, compiled: undefined, tables: true, changed: { change: all, plain: this, centres: pivots(change.moves, axis) } }), faults = carrier.faults();
     return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };
   }
 

@@ -7,3 +7,4 @@ export { type Change, type Move, type Push } from './reshape.ts';
 export { HollowCarrier, INNER, RIM, RIM_START, makeHollow, type EndKind, type Hollow } from './hollow.ts';
 export { SweepCarrier, notClosed, openAt } from './sweep.ts';
 export { inOrder, PatchesCarrier, makePatches, type CutSpec, type Piece, type CurveSpec, type PatchSpec, type PatchesSpec, type RestOfPatch } from './patches.ts';
+export { nearStroke, scaleOf, APART, type Brush, type Stroke, type Stroked, type Touch } from './strokes.ts';

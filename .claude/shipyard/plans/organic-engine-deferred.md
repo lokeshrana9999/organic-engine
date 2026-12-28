@@ -154,5 +154,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P117 | Bands | An end held on a part may point through that part; the checker finds it, the build does not. A band hangs by a rule, not by its weight, and in one stretch only | Look along the band from the held end; share the slack among stretches |
 | P118 | Soft parts | Slow: some seconds for a shape and as long again to mesh it, for every moment of a clip | Start each moment from the one before; a quicker search for the closest place on a sheet |
 | P119 | Soft parts | Something much smaller than the part, thin or sharp, goes in further than the grid can follow and is refused | A finer grid only near it |
+| P120 | Brush strokes | Switching a layer on, or making it stronger, is judged like any other edit: into a neighbour it gives an invalid revision and names no amount that fits | Count the strokes of a changed layer as new ones |
+| P121 | Brush strokes | Smooth strokes over each other multiply the work, about ten times for each | Keep what lies under a smooth stroke on a grid |
+| P122 | Brush strokes | On patches, presets and parts that are pressed or soft there are none | The displacement is worked out from places and normals alone, so patches could take it |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

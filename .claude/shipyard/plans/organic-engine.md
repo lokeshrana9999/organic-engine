@@ -225,3 +225,5 @@ Approved: 2026-12-26 plan-hash 621a2097005a
 - 2026-12-28 surface capabilities, issue 34: the limits that a band hands the checker are a millionth wider than written, for rounding: it is made to reach them exactly
 - 2026-12-28 surface capabilities, issue 35: a soft part slides along what it lies on, held back a little at each step of pressing. With nothing to hold it, a block under a ball slips out sideways, as there is no friction to stop it
 - 2026-12-28 surface capabilities, issue 35: of a block that is stiffer on one half that half changes its shape less, which is what the test measures. As a whole it may move more, pushed along by the softer one
+- 2026-12-28 surface capabilities, issue 38: on tubes and solids the distance from a brush is the straight way between places that face the same way and lie near each other along the length, not the way over the surface. On sheets it is the flat pattern
+- 2026-12-28 surface capabilities, issue 38: a stroke is refused as stroke-penetrates whatever the checker finds, when the design passes without it. Clips are not tried for that, only the shape at rest
