@@ -321,7 +321,7 @@ export function prepare(mesh: Mesh): Prepared {
   };
 }
 
-export const corner = (m: Prepared, t: number, k: number): Vec3 => m.P[m.tp[3 * t + k]];
+export const corner = (m: Pick<Prepared, 'P' | 'tp'>, t: number, k: number): Vec3 => m.P[m.tp[3 * t + k]];
 export const normalOf = (m: Prepared, t: number): Vec3 => [m.normal[3 * t], m.normal[3 * t + 1], m.normal[3 * t + 2]];
 export const centroidOf = (m: Prepared, t: number): Vec3 => centroid(corner(m, t, 0), corner(m, t, 1), corner(m, t, 2));
 

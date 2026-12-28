@@ -11,6 +11,7 @@ import { patchIssues, PATCH_FIELDS } from './patches-spec.ts';
 import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
+import { RULE_FIELDS, ruleIssues, type RuleSpec } from './rules.ts';
 import { PLACE_FIELDS, touchIssues, type PlaceSpec, type TouchSpec } from './touch.ts';
 
 export interface Recipe {
@@ -35,6 +36,8 @@ export interface Recipe {
   places?: Record<string, PlaceSpec>;
   /** Pairs of places on one part that may rest on each other. */
   touches?: TouchSpec[];
+  /** What two places, or whole parts, may, must and must not do. */
+  rules?: RuleSpec[];
   /** Controls published for the person (D34). They never change the design by themselves. */
   sliders?: SliderSpec[];
   /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
@@ -466,6 +469,7 @@ export const RECIPE: Fields = {
     },
   },
   ...PLACE_FIELDS,
+  ...RULE_FIELDS,
   kind: { is: 'choice', optional: true, values: ['plant', 'creature'], help: 'Only in older recipes: 15,000 or 25,000 vertices to aim for and 30,000 or 50,000 triangles when finished, where the recipe names none. New ones leave it out and use `detail` and `limits`.' },
 };
 
@@ -474,6 +478,7 @@ export const RECIPE: Fields = {
  * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
+  rules: ({ rules }) => !!rules?.length,
   patches: ({ parts }) => anySpec(parts, (s) => s.type === 'patches'),
   'changing-thickness': ({ parts }) => anySpec(parts, (s) => s.type === 'sheet' && (typeof s.thickness === 'object' || s.thicknessAcross !== undefined)),
 };
@@ -595,6 +600,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
     if (a === b) issues.push({ code: 'bad-distance', message: `A distance names two different parts, not '${a}' twice.`, parts: [a] });
   }
   if (!issues.length) issues.push(...touchIssues(top.places ?? {}, top.touches ?? [], (name) => filled.get(name)?.type));
+  if (!issues.length && top.rules) issues.push(...ruleIssues({ ...top, contacts: pairs as ContactDeclaration[] }, (name) => filled.get(name)));
 
   for (const p of filled.values()) issues.push(...pressIssues(p, filled, given));
 

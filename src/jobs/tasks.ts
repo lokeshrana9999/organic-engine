@@ -7,7 +7,7 @@ import { movement } from '../engine/moved.ts';
 import { AskError, distanceBetween, nearPairs, placeOn, sectionOf, summarise, thicknessOf, wallsOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
 import { atTime } from '../motion/clip.ts';
 import { makeFilm } from '../motion/film.ts';
-import { buildRecipe, closeTouch, hiddenShares, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type From, type Recipe } from '../recipe/index.ts';
+import { buildRecipe, closeTouch, hiddenShares, planRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type Found, type From, type Recipe } from '../recipe/index.ts';
 import { recipeHash } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
 import { meshAt, packFilm, packMesh } from './packet.ts';
@@ -60,7 +60,7 @@ export const TASKS = {
     return refused(b) ? b : check(b.subject);
   },
   /** The number at which two places of a part first rest on each other. */
-  close({ recipe, close }: { recipe: Recipe; close: CloseSpec }): { value: number; depth: number; builds: number } | Refused {
+  close({ recipe, close }: { recipe: Recipe; close: CloseSpec }): Found | Refused {
     const got = closeTouch(recipe, close, (r) => buildRecipe(r));
     return got.ok ?? { issues: got.issues };
   },

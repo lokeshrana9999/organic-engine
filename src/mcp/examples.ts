@@ -118,6 +118,25 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip moves a roller and the belt follows: drive 'parts.second.base.position.2'."],
   },
+  layers: {
+    tool: 'apply_edit', note: 'Rules: three layers that have to lie on each other, a cover that must keep clear of them, and a strap that has to lie on its roller over a width of 10 mm.',
+    ops: [
+      { op: 'add', part: 'low', spec: { type: 'sheet', base: { position: [0, 0, 0], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 60, width: [[0.05, 20], [0.95, 20]], thickness: 2, colour: '#7d8b96' } },
+      { op: 'copy', part: 'low', to: 'middle', set: { 'base.position': [0, 0, 2], colour: '#c96f4a' } },
+      { op: 'copy', part: 'low', to: 'high', set: { 'base.position': [0, 0, 4] } },
+      { op: 'copy', part: 'low', to: 'cover', set: { 'base.position': [0, 0, 9], bend: 30, colour: '#d9c27a' } },
+      { op: 'add', part: 'roller', spec: { type: 'tube', base: { position: [110, -15, 5], direction: [0, 1, 0] }, length: 30, radius: 12 } },
+      { op: 'add', part: 'strap', spec: { type: 'band', from: [75, 0, -5], to: [145, 0, -5], across: [0, 1, 0], width: 14, thickness: 1.5, over: [{ part: 'roller', side: 'right' }], colour: '#a0522d' } },
+      { op: 'set', path: 'places', value: { flat: { part: 'middle', face: 'front', along: [0.1, 0.9] }, seat: { part: 'strap', face: 'back', along: [0.45, 0.55] } } },
+      { op: 'set', path: 'rules', value: [
+        { name: 'bedded', a: 'low', b: 'middle', is: 'must', area: 1000 }, { name: 'stacked', a: 'flat', b: 'high', is: 'must', width: 20 },
+        { name: 'clear', a: 'high', b: 'cover', is: 'never', gap: 1 }, { name: 'lies', a: 'seat', b: 'roller', is: 'must', width: 10 },
+      ] },
+      { op: 'contact', a: 'middle', b: 'high', allow: true },
+      { op: 'set', path: 'detail.vertices', value: 20000 },
+    ],
+    more: ['validate gives under `rules` what each came to. Lift `parts.high.base.position.2` to 4.5 and the rule stacked fails, with the place and the 0.5 mm.'],
+  },
   fin: {
     tool: 'apply_edit', note: 'A sheet that is thick in one place and thin in another: 3 mm at its foot and in the middle, 0.4 mm at the tip and thin along both sides, bent over.',
     ops: [

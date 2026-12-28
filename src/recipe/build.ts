@@ -17,6 +17,7 @@ import { meanRadius } from './place.ts';
 import { depthsOf, pocketIssue, tooShallow, wallOf } from './pocket.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
+import { declaredRules } from './rules.ts';
 import { shapeOf, type Shape } from './parts.ts';
 import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom, type Field } from '../fields/index.ts';
@@ -24,7 +25,7 @@ import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
 import { fadeIssues } from './general.ts';
 import { reliefOnPatches } from './patches.ts';
 import { layerOfEffects } from './surface.ts';
-import { declaredPlaces } from './touch.ts';
+import { declaredPlaces, layOf } from './touch.ts';
 
 export interface Built {
   recipe: FilledRecipe;
@@ -154,7 +155,7 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
   if (!plan) return { issues };
   try {
     const places = placesIn(plan);
-    return { ok: measured(withPlaces(meshPlan(plan, from), places)), issues: [] };
+    return { ok: measured(withRules(plan, withPlaces(meshPlan(plan, from), places))), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
@@ -173,6 +174,20 @@ function placesIn({ recipe, carriers, home }: Plan): Pick<CheckSubject, 'places'
   return { places: got.places, touches: got.touches };
 }
 const withPlaces = (built: Built, places: ReturnType<typeof placesIn>): Built => (places.places ? { ...built, subject: { ...built.subject, ...places } } : built);
+
+/** The rules of the recipe, as sides of the mesh, with what they allow. */
+function withRules({ recipe, carriers, home }: Plan, built: Built): Built {
+  if (!recipe.rules?.length) return built;
+  const { subject, owns } = built, got = declaredRules(recipe, subject, owns);
+  if (got.issues.length) throw new Refused(got.issues);
+  const along = (part: string, chart: string, u: number, v: number): readonly [number, number] | undefined => {
+    const c = carriers.get(part), lay = c && layOf(c), hidden = hiddenOf(home, part);
+    if (!lay || !c.charts.some((x) => x.id === chart)) return undefined;
+    const shown = lay.at(chart, u, v).along[0] - hidden;
+    return [shown / (1 - hidden), shown * lay.length];
+  };
+  return { ...built, subject: { ...subject, contacts: got.contacts, ...(got.touches.length ? { touches: got.touches } : {}), rules: got.rules, along } };
+}
 
 /** The mesh with the distances the recipe asks for. */
 function measured(built: Built): Built {

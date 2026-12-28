@@ -13,7 +13,7 @@ export type Op =
   | { op: 'contact'; a: string; b: string; allow: boolean }
   /** Moves a number until two places of a part rest on each other. It takes builds, so it is worked out before the others are applied, and is the last one. */
   | CloseOp;
-export type CloseOp = { op: 'close'; a: string; b: string; path: string; from: number; to: number; /** What was found. */ value?: number };
+export type CloseOp = { op: 'close'; a: string; b: string; path: string; from: number; to: number; /** Room to leave, mm. */ gap?: number; /** What was found. */ value?: number };
 
 /** An edit that cannot be carried out, with the number of the operation that is at fault, counted from 0. */
 export class EditError extends Error {
@@ -51,6 +51,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
           r.places = Object.fromEntries(Object.entries(r.places).filter(([, p]) => !gone.has(partOf(p.part))));
           if (r.touches) r.touches = r.touches.filter((t) => Object.hasOwn(r.places!, t.a) && Object.hasOwn(r.places!, t.b));
         }
+        if (r.rules) r.rules = r.rules.filter((q) => [q.a, q.b].every((x) => Object.hasOwn(r.places ?? {}, x) || Object.hasOwn(r.parts, partOf(x))));
         break;
       }
       case 'rename': {
@@ -61,6 +62,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         for (const p of Object.values(r.parts)) { const on = p.on as { part: string } | undefined; if (on?.part && partOf(on.part) === o.part) on.part = renamed(on.part); if (leansOn(p).length) for (const by of (p.type === 'band' ? p.over : [p.press]) as Record<string, unknown>[]) for (const key of ['plate', 'base', 'part']) if (typeof by[key] === 'string') by[key] = renamed(by[key]); }
         for (const c of [...r.contacts, ...(r.distances ?? [])]) { c.a = renamed(c.a); c.b = renamed(c.b); }
         for (const p of Object.values(r.places ?? {})) p.part = renamed(p.part);
+        for (const q of r.rules ?? []) for (const k of ['a', 'b'] as const) if (!Object.hasOwn(r.places ?? {}, q[k])) q[k] = renamed(q[k]);
         break;
       }
       case 'copy': {

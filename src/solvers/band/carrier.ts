@@ -6,7 +6,8 @@
 //
 // u runs across from +Y to -Y on 'front' and 'back', from the front to the back on 'left', at +Y, and on 'right'. On the ends
 // 'start' and 'end' it runs across too, and v from front to back.
-import type { Carrier, Chart, Mesh, SurfacePoint, Vec3 } from '../../contract/types.ts';
+import { flatRest } from '../../fields/flat.ts';
+import type { Carrier, Chart, Mesh, RestShape, SurfacePoint, Vec3 } from '../../contract/types.ts';
 import { checkAddress, checkEdge, checkTriangles, noFacing, TRIANGLE_LIMIT } from '../../carriers/input.ts';
 import { angle, combine, dist, mul } from '../../math/vec.ts';
 import { PartBuilder } from '../../mesh/builder.ts';
@@ -65,6 +66,16 @@ export class BandCarrier implements Carrier {
     }
     const sign = c === 2 ? 1 : -1, a = Math.PI * u, [s, t] = [Math.sin(a), Math.cos(a)], { dv, k } = along(h * t, t), round = -1 / h;
     return { point: combine(1, point, sign * (flat + h * s), across, h * t, out), normal: combine(sign * s, across, t, out, 0, out), du: combine(sign * h * Math.PI * t, across, -h * Math.PI * s, out, 0, out), dv, curvature: k > round ? [k, round] : [round, k] };
+  }
+
+  /** The band laid out straight, by its length and not by stretches. It isn't its `rest`: what grows on a band has always found its place by v, and would move. */
+  get laid(): RestShape {
+    const { half: h, flat, length, pieces } = this, n = pieces.length, starts = pieces.map((_, i) => pieces.slice(0, i).reduce((s, p) => s + p.length, 0)), wide = flat + h;
+    const along = (v: number): number => { const i = Math.min(n - 1, Math.max(0, Math.floor(v * n))); return (starts[i] + (v * n - i) * pieces[i].length) / length; };
+    return flatRest(this.part, length, wide, (chart, u, v) => {
+      const c = CHARTS.indexOf(chart as (typeof CHARTS)[number]), across = c < 2 ? flat * (1 - 2 * u) : c < 4 ? (c === 2 ? 1 : -1) * (flat + h * Math.sin(Math.PI * u)) : this.rim(u)[0], at = c < 4 ? along(v) : c - 4;
+      return { along: at, across, edge: c < 2 ? Math.max(0, Math.min(wide - Math.abs(across), at * length, (1 - at) * length)) : 0 };
+    }, true);
   }
 
   /** How far around half an end each of its roundings goes, by u. */
