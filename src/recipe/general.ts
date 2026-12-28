@@ -3,9 +3,9 @@ import type { Issue, RestShape, Vec3 } from '../contract/types.ts';
 import { IssueError, SOFT, makeBulk, makeHollow, makeSheet, makeTube, SweepCarrier, type BulkSpec, type Effect, type EndKind, type Made, type Profile, type SheetSpec, type TubeSpec } from '../carriers/index.ts';
 import { Route } from '../math/curve.ts';
 import { monotone, steady } from '../math/interpolate.ts';
-import { DEG, add, combine, cross, dot, leastAligned, mad, mul, reject, sub, unit } from '../math/vec.ts';
+import { DEG, add, combine, cross, dist, dot, leastAligned, mad, mul, reject, sub, unit } from '../math/vec.ts';
 import { displacesOf, effectsOf, foldsOf, movesOf, reliefsOf, writtenChanges, writtenEffects, writtenReliefs } from './effects.ts';
-import { heading, sagOf, type Frame } from './place.ts';
+import { heading, meanRadius, sagOf, type Frame } from './place.ts';
 import { wholeNetworks, writtenNetworks } from '../networks/spec.ts';
 import { changesInWhole, inWhole, type Kept } from './surface.ts';
 import { LENGTH, type Filled, type PartSpec } from './types.ts';
@@ -152,6 +152,15 @@ function frontOf({ on, base, f }: Filled, frame: Frame, points: readonly Vec3[])
 const both = (name: string, a: string, b: string, hint: string): Issue => ({ code: 'two-routes', parts: [name], message: `'${name}' has both ${a} and ${b}, and each says where it goes.`, hint });
 const TOO_LONG = 'Leave out length: the points decide how long it gets.';
 
+/** Points taken from a loop that a section has to follow. */
+const LOOP_POINTS = 32;
+/** So many points round a closed line, evenly spaced. */
+function evenly(ring: readonly Vec3[], many: number): Vec3[] {
+  const far = [0]; ring.forEach((p, i) => { far.push(far[i] + dist(p, ring[(i + 1) % ring.length])); });
+  let i = 0;
+  return Array.from({ length: many }, (_, k) => { const s = (k / many) * far.at(-1)!; while (far[i + 1] <= s) i++; return mad(ring[i], sub(ring[(i + 1) % ring.length], ring[i]), (s - far[i]) / (far[i + 1] - far[i])); });
+}
+
 /** Middle of a flat outline by its area, and the way through it, away from a place. */
 function flatOf(points: readonly Vec3[], from: Vec3): { middle: Vec3; through: Vec3 } {
   const [first] = points, twice = points.map((p, i) => cross(sub(p, first), sub(points[(i + 1) % points.length], first))), whole = twice.reduce(add), size = Math.hypot(...whole);
@@ -161,7 +170,10 @@ function flatOf(points: readonly Vec3[], from: Vec3): { middle: Vec3; through: V
 }
 
 export function tube(p: Filled, frame: Frame, seed: number): Filling {
-  const { name, on, f } = p, { position, direction, facing, under } = setting(p, frame, isList(f.radius) ? f.radius[0][1] : f.radius, SUNK.tube);
+  const { name, on } = p, loop = frame.line?.closed ? frame.line.points : undefined, wide = loop && meanRadius(loop);
+  // Out of a loop it goes with the shape of that all the way, unless it is to turn into a section of its own.
+  const f = wide === undefined || on!.over !== undefined ? p.f : { ...p.f, radius: wide, oval: 1, turn: 0, section: 'oval', roundness: 1, bulge: undefined, keep: 'none' };
+  const { position, direction, facing, under } = setting(p, frame, wide ?? (isList(f.radius) ? f.radius[0][1] : f.radius), SUNK.tube);
   // Places are written in the frame of the place it grows from, or without a parent in the axes of the world.
   const place = (v: Vec3): Vec3 => (on ? mad(frame.origin, inFrame(frame, v), 1) : v), way = (v: Vec3): Vec3 => (on ? inFrame(frame, v) : v);
   const round = !!f.closed;
@@ -187,6 +199,17 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
     facing: front, up: given(f.seam) ? way(f.seam) : front, effects: by.effects(effectsOf(f.effects)), ...sectionOf(f, level),
     ...(around && !points ? { meet: { points: around, over: outline.over, ...(outline.mark === undefined ? {} : { mark: outline.mark }) } } : {}),
   };
+  if (loop) {
+    const no = (code: string, message: string, hint: string): void => { wrong.push({ code, parts: [name], message, hint }); };
+    if (!straight || p.base) no('loop-needs-a-line', `'${name}' grows out of a loop and sets off along its own line.`, 'Leave out points, to and base, and turn it with angle and with effects.');
+    if (f.hollow?.inside) no('loop-and-inside', `'${name}' grows out of a loop, and an inside with a section of its own would not follow it.`, 'Give hollow a wall instead.');
+    const hold = under / ((f.length ?? LENGTH) + under), after = on!.over === 1 ? 1 : hold + (on!.over ?? 0) * (1 - hold);
+    if (on!.over !== undefined) {
+      const own: Stations = isList(spec.radius) ? spec.radius : [[0, spec.radius as number]], at = monotone(own.map((r) => r[0]), own.map((r) => r[1]), 'free');
+      spec.radius = [[0, wide!], [hold, wide!], [after, at(after)[0]], ...(after < 1 ? [...own.filter(([t]) => t > after && t < 1), [1, at(1)[0]] as const] : [])];
+    }
+    Object.assign(spec, { from: { points: evenly(loop, LOOP_POINTS), hold, ...(on!.over === undefined ? {} : { over: after - hold }) } });
+  }
   const hollow = walled(p, level, frame.through), { shift, ...own } = Object.fromEntries(Object.entries(f.hollow?.inside ?? {}).filter(([, v]) => v !== undefined)) as Record<string, any>, ends = (r: Profile): readonly [number, number] => (isList(r) ? [r[0][1], r.at(-1)![1]] : [r as number, r as number]);
   if (hollow && f.hollow.inside) {
     // What only a rounded section has isn't taken over by an oval one.
@@ -194,7 +217,7 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
     hollow.inside = { ...line, ...sectionOf({ ...like, ...own }, level), lead: ends(spec.radius), ...(shift ? { shift: { front: level(shift.front), left: level(shift.left) } } : {}) };
   }
   return {
-    wrong, bare: 0, hollow, hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: isList(f.radius) ? f.radius[0][1] : f.radius,
+    wrong, bare: 0, hollow, hidden: straight ? under / ((f.length ?? LENGTH) + under) : 0, root: wide ?? (isList(f.radius) ? f.radius[0][1] : f.radius),
     shape: { type: 'tube', spec },
   };
 }
@@ -209,10 +232,30 @@ function sectionOf(f: Record<string, any>, level: (x: Profile) => Profile): Pick
   };
 }
 
-export function sheet(p: Filled, frame: Frame): Filling {
-  const { name, f } = p, half = (isList(f.width) ? f.width[0][1] : f.width.left[0][1] + f.width.right[0][1]) / 2;
+/** Most that the line a sheet grows along may leave the plane of its root, as a share of its thickness there. */
+const OFF_PLANE = 0.25;
+/** Radius of the corners of such a root behind the surface, as a share of the thickness, and shares of the hidden stretch where it is as wide as the line already. */
+const ROOT_ROUND = 3, AS_WIDE = [0.4, 0.6, 0.8];
+/** The sheet with the width of the line it grows along, up to the last place where that line comes out of the surface. */
+function alongLine(p: Filled, frame: Frame, wrong: Issue[]): Filled {
+  const { points } = frame.line!, { name, f } = p, { ahead, above } = heading(frame, f.angle), top = mad(frame.origin, frame.out, frame.depth), at = points.map((q) => sub(q, top));
+  const no = (code: string, message: string, hint: string, more: Partial<Issue> = {}): void => { wrong.push({ code, parts: [name, p.on!.part], message, hint, ...more }); };
+  const thick = isList(f.thickness) ? f.thickness[0][1] : f.thickness, off = at.map((q) => Math.abs(dot(q, above))), worst = off.indexOf(Math.max(...off)), side = at.map((q) => dot(q, frame.side)), turns = side.findIndex((x, i) => i > 0 && x <= side[i - 1]);
+  if (off[worst] > OFF_PLANE * thick) no('curve-off-plane', `The line it grows along runs off the plane that '${name}' sets off in by ${off[worst].toFixed(2)} mm.`, 'Turn the sheet with angle, make it thicker, or follow a line that keeps to one plane.', { at: points[worst], observed: off[worst], limit: OFF_PLANE * thick, unit: 'mm' });
+  if (turns > 0) no('curve-turns-back', `Seen from the front of '${name}', the line it grows along turns back on itself.`, 'Follow a shorter piece of it, or turn the sheet with angle.', { at: points[turns] });
+  if (!isList(f.width)) no('unused-field', `'${name}' grows along a line, which gives both sides their width.`, 'Give width as one list.');
+  if (wrong.length || !isList(f.width)) return p;
+  // Its round rim stands out by half the thickness on both sides.
+  const wide = side.at(-1)! - side[0] - thick, up = Math.max(0, ...at.map((q) => dot(q, ahead))), from = up / f.length;
+  if (!(wide > thick)) { no('too-narrow', `The line it grows along is ${(wide + thick).toFixed(2)} mm wide, and '${name}' is ${thick} mm thick.`, 'Make it thinner, or follow a longer line.', { observed: wide + thick, limit: 2 * thick, unit: 'mm' }); return p; }
+  if (from >= 0.9) { no('too-short', `The line it grows along rises ${up.toFixed(1)} mm from its middle, and '${name}' has to be longer than that.`, 'Make it longer.', { observed: f.length, limit: up / 0.9, unit: 'mm' }); return p; }
+  return { ...p, f: { ...f, width: [[0, wide], ...(from > 1e-6 ? [[from, wide]] : []), ...f.width.filter(([t]) => t > from + 1e-6)], baseRadius: f.baseRadius || Math.min(wide / 2, ROOT_ROUND * thick) } };
+}
+
+export function sheet(given: Filled, frame: Frame): Filling {
+  const off: Issue[] = [], p = frame.line ? alongLine(given, frame, off) : given, { name, f } = p, half = (isList(f.width) ? f.width[0][1] : f.width.left[0][1] + f.width.right[0][1]) / 2;
   const { position, direction, facing, under } = setting(p, frame, Math.min(f.baseRadius || half, half), SUNK.sheet), length = f.length + under, by = shown(f.length, under);
-  const sides = (w: any): SheetSpec['width'] => (isList(w) ? by.rows(w) : { left: by.rows(w.left), right: by.rows(w.right) }), width = sides(f.width), even = isList(width);
+  const sides = (w: any): SheetSpec['width'] => (isList(w) ? by.rows(w) : { left: by.rows(w.left), right: by.rows(w.right) }), asked = sides(f.width), width: SheetSpec['width'] = frame.line && isList(asked) ? [...AS_WIDE.map((x): [number, number] => [(x * under) / length, asked[0][1]]), ...asked] : asked, even = isList(width);
   const first = (rows: readonly (readonly [number, number])[], full: number): number => rows[0][1] / full / Math.sqrt(4 * rows[0][0] * (1 - rows[0][0]));
   /** Radius of the outline at an end that names none: as round as the nearest width gives. */
   const round = (rows: (w: Stations) => Stations): number => (2 * (even ? first(rows(width), 2) : Math.min(first(rows(width.left), 1), first(rows(width.right), 1))) ** 2) / length;
@@ -220,7 +263,7 @@ export function sheet(p: Filled, frame: Frame): Filling {
   // Folds are placed by the length that shows, like all effects. Where the sheet grows on something, its first stretch belongs to the join.
   const thick = isList(f.thickness) ? steady(f.thickness.map((r) => r[0]), f.thickness.map((r) => r[1])) : (): readonly number[] => [f.thickness], most = f.thicknessAcross ? Math.max(...f.thicknessAcross.map((r: readonly [number, number]) => r[1])) : 1, root = ((f.baseRadius || natural[0]) * 2) / 3;
   let folds: Effect[] = [];
-  const wrong = fadeIssues(name, effectsOf(f.effects));
+  const wrong = [...off, ...fadeIssues(name, effectsOf(f.effects))];
   try { folds = foldsOf(name, f.effects, f.length, (t) => thick(t)[0] * most, p.on && p.on.join !== false ? Math.min(0.2, root / length) : 0); } catch (error) { if (!(error instanceof IssueError)) throw error; wrong.push(error.issue); }
   const baseRadius = f.baseRadius || (known ? natural[0] : undefined), tipRadius = f.tipRadius || (known ? natural[1] : undefined);
   return {

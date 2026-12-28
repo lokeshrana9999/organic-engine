@@ -13,7 +13,7 @@ Two rules while the owner is away:
 | 2 | 12 | How the stylised-to-realistic setting is expressed | Provisional: one number, `look`, from 0 to 1. It scales the irregularity of routes and leaves and the height of relief | open |
 | 3 | 13 | Whether the plant's opening clip looks right | Not built yet | open |
 | 4 | 4 | What "local radius" means at a join (D31) | Provisional: the mean distance of the seam from its middle, or half its greatest extent when it has ends. A declared radius over 1.1 times that is refused | open |
-| 5 | 4 | How small a rounding still counts as smooth (D31) | Provisional: turning within 2% of the seam radius counts as one crease, so a 30 degree fillet narrower than about a tenth of the radius does not pass | open |
+| 5 | 4 | How small a rounding still counts as smooth (D31) | Provisional: turning within 2% of the seam radius counts as one crease, so a 30 degree fillet narrower than about a tenth of the radius does not pass. Since issue 59 long narrow roots are measured by their width (chosen by the coordinator, looser there) | open |
 | 6 | 4 | Whether a sharp edge close to a join is the join's fault | Provisional: yes, within 0.45 local radii of the seam. A blend's last triangles may reach 2 local radii | open |
 | 7 | 4 | Whether a surface may overhang itself without touching | Provisional: allowed when its normals agree with it | open |
 | 8 | 4 | Whether a thorn resting on its tip counts as resting (D31 asks for opposing normals) | Provisional: yes, up to 0.02 mm deep, if it goes in and out on the same side | open |
@@ -146,5 +146,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P109 | Exact clips | The wall of an opening in a part that bends goes along with the faces beside it, where the still design would cut it anew, and a part may not slide along what it grows on | Pose the wall by its own shape |
 | P110 | Pockets | `least` is held by the builder on the bare part: another hole or pocket nearby is only noticed when the two run into each other, and the checker doesn't measure it again | Measure the wall between linings on the finished mesh, in `passage` |
 | P111 | Pockets | A tight `round` (0.5 mm) on a deep pocket takes half a minute and can end undecided at the rim, plain ones as before | Finer rows at the rim only |
+| P112 | Patches | A flap on a line is slow: a 53 mm wide, 1.2 mm thick one did not finish within 85 seconds and was undecided at its first trial; one 13 mm wide takes half a minute | Lay long straight stretches of a rounding with fewer columns |
+| P113 | Patches | Where a line runs far up a rounded corner the edge of a thin flap meets the wall at a sharp angle and the rounding there can stay undecided | End the line lower in the corner, or a thicker flap |
+| P114 | Patches | A part right at a crease between patches is refused, and a line that ends on the outline of a shell was not finished in 100 seconds | Join across creases |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

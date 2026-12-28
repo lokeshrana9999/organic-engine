@@ -1,6 +1,6 @@
 // Where parts sit: the frame a part grows in, and a carrier moved, turned and resized as a whole.
 import type { Carrier, Chart, FineZone, Issue, Mesh, RestShape, SurfacePoint, Vec2, Vec3 } from '../contract/types.ts';
-import { HollowCarrier, INNER, IssueError } from '../carriers/index.ts';
+import { HollowCarrier, INNER, IssueError, PatchesCarrier } from '../carriers/index.ts';
 import { scaled } from '../math/jet.ts';
 import { DEG, add, combine, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
 
@@ -21,12 +21,14 @@ export interface Frame {
   round?: number;
   /** What grows here goes on through the wall, so it starts past its other face. */
   through?: boolean;
+  /** What it grows out of is a line: places on it, mm, closed for the loop of a tube and open for the root of a sheet. */
+  line?: { points: readonly Vec3[]; closed: boolean };
   /** At an edge: which way the front of the sheet faces, for what goes on in its plane. */
   front?: Vec3;
 }
 
 /** Where on its parent a part starts, as a recipe says it. */
-export interface Spot { at: number; around: number; aside: number; face?: Face; across?: number }
+export interface Spot { at: number; around: number; aside: number; face?: Face; across?: number; /** On a part made of patches one of these three. */ patch?: string; curve?: readonly string[]; loop?: readonly string[]; over?: number }
 export type Face = 'front' | 'back' | 'left' | 'right' | 'outer' | 'inner';
 
 export function frameAt(position: Vec3, direction: Vec3): Frame {
@@ -141,11 +143,62 @@ function frameOnWall(c: HollowCarrier, { at, around, aside, face = 'outer', acro
   return { origin: mul(add(s.point, other.point), 0.5), along, out, side: cross(along, out), depth: half, girth: Math.min(room, round), from: 'face', round };
 }
 
+const PIECES = 97;
+/** The frame at a place on a patch, along one of its lines, or in the middle of a closed row of them. */
+export function frameOnPatches(c: PatchesCarrier, { at, around, aside, face = 'front', across = 0, patch, curve, loop, over }: Spot, on: { part: string; type: string }): Frame {
+  const refuse = (code: string, message: string, more: Partial<Issue> = {}): never => { throw new IssueError({ code, message, parts: [on.part, c.part], ...more }); }, shell = c.wall > 0;
+  const given = Object.entries({ patch, curve, loop }).filter(([, x]) => x !== undefined).map(([k]) => k), names = [...c.pieces.keys()].filter((n) => !c.halves.has(n)), listed = (all: readonly string[]): string => all.slice(0, 40).join(', ');
+  if (given.length !== 1) refuse(given.length ? 'two-places' : 'missing', given.length ? `'${on.part}' has both on.${given[0]} and on.${given[1]}, and grows in one place.` : `'${c.part}' is made of patches, and '${on.part}' doesn't say on which one it grows.`, { hint: `Set on.patch to one of ${listed(names)}, or on.curve for a sheet along a line, or on.loop for a tube out of a closed row of curves.` });
+  if (aside) refuse('wrong-place', `aside is for round parts, and '${c.part}' is made of patches.`, { hint: 'Use on.across to go to the side.' });
+  if (over !== undefined && !loop) refuse('unused-field', `'${on.part}' has on.over without on.loop.`, { hint: 'Leave it out.' });
+  if (face !== 'front' && (face !== 'back' || !shell)) refuse('wrong-place', shell ? `'${c.part}' has the faces front and back, and no '${face}'.` : `'${c.part}' is full and has only its outside, not a face '${face}'.`, { hint: shell ? 'Set on.face to front or back.' : 'Leave out on.face.' });
+  const look = ({ patch: p, u, v }: { patch: number; u: number; v: number }): SurfacePoint => c.evaluate(c.chartOf(p, face as 'front' | 'back'), u, v);
+  const made = (s: SurfacePoint, up: Vec3, reach: number, more: Partial<Frame> = {}): Frame => {
+    const out = more.out ?? s.normal, depth = shell ? c.wall / 2 : 1e-3, bends = Math.max(1e-9, ...s.curvature.map(Math.abs));
+    return { origin: mad(s.point, out, -depth), along: up, out, side: cross(up, out), depth, girth: reach, from: 'face', round: 1 / bends, ...more };
+  };
+  if (patch !== undefined) {
+    // One that was cut still goes by its own name as well: that stands for both halves.
+    const piece = c.pieces.get(patch);
+    if (!piece) return refuse('unknown-patch', `'${c.part}' has no patch '${patch}'.`, { hint: `Its patches: ${listed(names)}.` });
+    const place = c.addressIn(piece, at, across);
+    if (!place) return refuse('beside-the-part', `at ${at}, across ${across} lies beside patch '${patch}' of '${c.part}', which has three sides.`, { hint: 'Its third side runs from at 1, across 1 to at 0, across -1. Lower at or raise across.' });
+    const s = look({ patch: piece.patch, u: place[0], v: place[1] }), up = unit(reject(s.du, s.normal)), left = mul(unit(reject(reject(s.dv, up), s.normal)), -1);
+    return made(s, turnedTo(up, left, around), c.roomAt(s.point));
+  }
+  const lines = (curve ?? loop!).map((name) => {
+    const back = name.startsWith('-'), line = c.lineOf(back ? name.slice(1) : name);
+    return { back, line: line ?? refuse('unknown-curve', `'${c.part}' has no curve '${name}'.`, { hint: `Its curves: ${listed(c.lines)}.` }) };
+  }), spots = lines.flatMap(({ back, line }, i) => Array.from({ length: PIECES - (i < lines.length - 1 ? 1 : 0) }, (_, k) => look(line!(back ? 1 - k / (PIECES - 1) : k / (PIECES - 1)))));
+  const points = spots.map((s) => s.point), gap = lines.findIndex(({ back, line }, i) => i + 1 < lines.length && dist(look(line!(back ? 0 : 1)).point, look(lines[i + 1].line!(lines[i + 1].back ? 1 : 0)).point) > 1e-6), closed = dist(points[0], points.at(-1)!) < 1e-6;
+  if (gap >= 0) refuse('loop-open', `The curves '${(curve ?? loop!)[gap]}' and '${(curve ?? loop!)[gap + 1]}' of on.${curve ? 'curve' : 'loop'} don't follow each other.`, { hint: 'List them in order, with - in front of one that is run through backwards.' });
+  if (curve !== undefined) {
+    if (on.type !== 'sheet') refuse('wrong-place', `on.curve is for a sheet, whose root follows the line, and '${on.part}' is a ${on.type}.`, { hint: 'Use on.patch, or on.loop for a tube.' });
+    if (closed) refuse('closed-curve', `The line of on.curve on '${c.part}' is closed, and the root of a sheet has two ends.`, { hint: 'Grow a tube on it with on.loop, or cut the patch where the sheet is to grow.' });
+    if (around !== 0 && around !== 180) refuse('wrong-place', `around turns a sheet away from the curve it follows, so with on.curve it is 0 or 180.`, { observed: around, unit: 'deg' });
+    // Its middle is halfway between the ends as seen from the front, so that both sides are as wide.
+    const chord = unit(sub(points.at(-1)!, points[0])), way = points.map((p) => dot(sub(p, points[0]), chord)), k = way.findIndex((w) => w >= way.at(-1)! / 2), s = spots[k], tangent = unit(reject(sub(points[k + 1], points[k - 1]), s.normal)), side = around ? mul(tangent, -1) : tangent;
+    // Behind the lowest place of the line, so that the whole root comes out of the surface.
+    const low = Math.max(0, ...points.map((p) => dot(sub(s.point, p), s.normal))), depth = (shell ? c.wall / 2 : 1e-3) + low;
+    return made(s, cross(s.normal, side), dist(points[0], points.at(-1)!), { depth, origin: mad(s.point, s.normal, -depth), round: undefined, line: { points: around ? points.toReversed() : points, closed: false } });
+  }
+  if (on.type !== 'tube') refuse('wrong-place', `on.loop is for a tube, which grows out of all of it, and '${on.part}' is a ${on.type}.`, { hint: 'Use on.patch.' });
+  if (!closed) refuse('loop-open', `The curves of on.loop don't lead back to where they start.`, { at: points.at(-1), hint: "List them in order round it, with - in front of one that is run through backwards." });
+  const ring = points.slice(0, -1), [first] = ring, twice = ring.map((p, i) => cross(sub(p, first), sub(ring[(i + 1) % ring.length], first))).reduce(add), mean = spots.reduce<Vec3>((a, s) => add(a, s.normal), [0, 0, 0]);
+  if (!(len(twice) > 1e-9)) refuse('loop-flat', `on.loop of '${on.part}' encloses nothing.`);
+  const out = mul(unit(twice), dot(twice, mean) < 0 ? -1 : 1), middle = mul(ring.reduce(add), 1 / ring.length), high = ring.map((p) => dot(sub(p, middle), out)), top = Math.max(...high), low = Math.min(...high), up = unit(reject(sub(first, middle), out));
+  // It starts below the lowest place of the loop, so that all of it comes out of the surface.
+  const depth = (shell ? c.wall / 2 : 1e-3) + top - low;
+  return { origin: mad(middle, out, top - depth), along: turnedTo(up, cross(out, up), around), out, side: cross(turnedTo(up, cross(out, up), around), out), depth, girth: 2 * Math.max(...ring.map((p) => dist(p, middle))), from: 'face', line: { points: ring, closed: true } };
+}
+
 /** How far a wall bends away beside a place, `reach` mm from it. */
 export const sagOf = ({ round = Infinity }: Frame, reach: number): number => (round === Infinity ? 0 : round - Math.sqrt(Math.max(0, round * round - reach * reach)));
 
 /** The frame at a place on any part. */
-export const frameOf = (c: Carrier, spot: Spot, hidden: number): Frame => {
+export const frameOf = (c: Carrier, spot: Spot, hidden: number, on: { part: string; type: string }): Frame => {
+  if (c instanceof PatchesCarrier) return frameOnPatches(c, spot, on);
+  for (const key of ['patch', 'curve', 'loop', 'over'] as const) if (spot[key] !== undefined) throw new IssueError({ code: 'wrong-place', message: `on.${key} is for growing on a part made of patches, and '${c.part}' is none.`, parts: [on.part, c.part], hint: 'Leave it out, and say where with on.at and the fields beside it.' });
   if (c instanceof HollowCarrier) return frameOnWall(c, spot);
   if (c.kind === 'sheet') return frameOnSheet(c, spot, hidden);
   for (const key of ['face', 'across'] as const) if (spot[key] !== undefined) throw new IssueError({ code: 'wrong-place', message: `${key} is for sheets, and '${c.part}' is none.`, parts: [c.part], hint: 'Use on.around for the way round it.' });

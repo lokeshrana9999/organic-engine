@@ -24,8 +24,9 @@ Object.assign(globalThis, {
   recipe: structuredClone(input.recipe),
   add: (part, spec) => { ops.push({ op: 'add', part, spec }); },
   set: (path, value) => { ops.push({ op: 'set', path, value }); },
-  remove: (part, withGrowth = false) => { ops.push({ op: 'remove', part, withGrowth }); },
-  rename: (part, to) => { ops.push({ op: 'rename', part, to }); },
+  remove: (part, withGrowth = false) => { ops.push({ op: 'remove', part, ...(typeof withGrowth === 'object' ? withGrowth : { withGrowth }) }); },
+  rename: (part, to, piece) => { ops.push({ op: 'rename', part, to, ...piece }); },
+  split: (part, patch, how) => { ops.push({ op: 'split', part, patch, ...how }); },
   copy: (part, to, set) => { ops.push({ op: 'copy', part, to, ...(set ? { set } : {}) }); },
   contact: (a, b, allow = true) => { ops.push({ op: 'contact', a, b, allow }); },
 });

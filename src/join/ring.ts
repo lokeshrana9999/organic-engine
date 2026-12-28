@@ -25,7 +25,28 @@ export function fillRing(row: readonly Dot[], hole: readonly Dot[], sense: 1 | -
     const made = fill(row, hole, sense, apart, lift);
     if (made) return made;
   }
+  // Round something thin, points of the hole may come to lie a little behind the one before. As a last way they are led once round without that.
+  for (const lift of LIFTS) {
+    const made = fill(row, hole, sense, apart, lift, true);
+    if (made) return made;
+  }
   return undefined;
+}
+
+/** Share of the mean step between points by which those that would lie behind each other are kept apart. */
+const APART = 0.05;
+/** Places round a circle of length `whole`, once round in order, moved as little as it takes so that none lies behind the one before. */
+function onward(t: readonly number[], whole: number): number[] {
+  const wrap = (d: number): number => d - whole * Math.round(d / whole), run = [t[0]];
+  for (let i = 1; i < t.length; i++) run.push(run[i - 1] + wrap(t[i] - t[i - 1]));
+  if (Math.sign(run.at(-1)! + wrap(t[0] - t.at(-1)!) - run[0]) < 0) return onward(t.toReversed(), whole).reverse();
+  const step = (APART * whole) / t.length, blocks: { sum: number; many: number }[] = [];
+  run.forEach((x, i) => {
+    let b = { sum: x - i * step, many: 1 };
+    for (let last = blocks.at(-1); last && last.sum / last.many > b.sum / b.many; last = blocks.at(-1)) { blocks.pop(); b = { sum: b.sum + last.sum, many: b.many + last.many }; }
+    blocks.push(b);
+  });
+  return blocks.flatMap(({ sum, many }) => new Array<number>(many).fill(sum / many)).map((x, i) => x + i * step);
 }
 
 /**
@@ -34,12 +55,13 @@ export function fillRing(row: readonly Dot[], hole: readonly Dot[], sense: 1 | -
  */
 const LIFTS = [1, 1.5, 2.5, 4];
 
-function fill(row: readonly Dot[], hole: readonly Dot[], sense: 1 | -1, apart: (x: number, y: number) => boolean, lift: number): number[] | undefined {
+function fill(row: readonly Dot[], hole: readonly Dot[], sense: 1 | -1, apart: (x: number, y: number) => boolean, lift: number, level = false): number[] | undefined {
   const n = row.length, along = [0];
   for (let i = 0; i < n; i++) along.push(along[i] + dist(row[i].p, row[(i + 1) % n].p));
   const R = along[n] / (2 * Math.PI);
   const flat = (t: number, out: number): Flat => [(R + out) * Math.cos(t / R), sense * (R + out) * Math.sin(t / R)];
   const at: Flat[] = row.map((_, i) => flat(along[i], 0));
+  const round: number[] = [], far: number[] = [];
   for (const h of hole) {
     let best = Infinity, t = 0;
     for (let i = 0; i < n; i++) {
@@ -49,8 +71,10 @@ function fill(row: readonly Dot[], hole: readonly Dot[], sense: 1 | -1, apart: (
       if (near.distance < best) [best, t] = [near.distance, along[i] + near.share * (along[i + 1] - along[i])];
     }
     if (!(best > 0) || best === Infinity) return undefined;
-    at.push(flat(t, lift * best));
+    round.push(t);
+    far.push(lift * best);
   }
+  (level ? onward(round, along[n]) : round).forEach((t, i) => at.push(flat(t, far[i])));
   const area = (ids: readonly number[]): number => ids.reduce((s, v, i) => s + turn([0, 0], at[v], at[ids[(i + 1) % ids.length]]), 0);
   const inside = row.map((_, i) => i), outside = hole.map((_, i) => n + i);
   if (area(inside) > 0) inside.reverse();

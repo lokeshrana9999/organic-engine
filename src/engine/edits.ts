@@ -2,13 +2,15 @@
 import type { Issue } from '../contract/types.ts';
 import type { PartSpec, Recipe } from '../recipe/index.ts';
 import { leansOn } from '../recipe/types.ts';
+import { pieceOf, removePiece, renamePiece, split, type Piece, type SplitOp } from './patch-edits.ts';
 import { steps, valueAt, writeAt } from '../recipe/paths.ts';
 
 export type Op =
   | { op: 'add'; part: string; spec: Record<string, unknown> }
   | { op: 'set'; path: string; value: unknown }
-  | { op: 'remove'; part: string; withGrowth?: boolean }
-  | { op: 'rename'; part: string; to: string }
+  | { op: 'remove'; part: string; withGrowth?: boolean } & Piece
+  | { op: 'rename'; part: string; to: string } & Piece
+  | SplitOp
   | { op: 'copy'; part: string; to: string; set?: Record<string, unknown> }
   | { op: 'contact'; a: string; b: string; allow: boolean }
   /** Moves a number until two places of a part rest on each other. It takes builds, so it is worked out before the others are applied, and is the last one. */
@@ -39,7 +41,8 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
       case 'add': free(o.part); r.parts[o.part] = { ...structuredClone(o.spec), ...(o.spec?.type === 'sheet' && o.spec.outline === undefined ? { outline: 'smooth' } : {}) } as PartSpec; break;
       case 'set': { const wrong = writeAt(r, o.path, structuredClone(o.value)); if (wrong) fail('bad-path', wrong, steps(o.path)[0] === 'parts' && steps(o.path)[1] ? [steps(o.path)[1]] : []); break; }
       case 'remove': {
-        known(o.part);
+        const own = known(o.part);
+        if (pieceOf(o)) { removePiece(r, o.part, own, o, fail); break; }
         const gone = new Set([o.part]);
         for (let more = true; more;) { more = false; for (const [name, p] of Object.entries(r.parts)) if (!gone.has(name) && [(p.on as { part?: string } | undefined)?.part ?? '', ...leansOn(p)].some((q) => gone.has(partOf(q)))) { gone.add(name); more = true; } }
         const lost = [...gone].slice(1), grown = lost.every((name) => r.parts[name].on), one = lost.length === 1;
@@ -56,7 +59,9 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         break;
       }
       case 'rename': {
-        known(o.part); free(o.to);
+        const own = known(o.part);
+        if (pieceOf(o)) { renamePiece(r, o.part, own, o, o.to, fail); break; }
+        free(o.to);
         // A piece such as 'row/3' keeps its own end.
         const renamed = (piece: string): string => (partOf(piece) === o.part ? `${o.to}${piece.slice(o.part.length)}` : piece);
         r.parts = Object.fromEntries(Object.entries(r.parts).map(([k, v]) => [k === o.part ? o.to : k, v]));
@@ -66,6 +71,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         for (const q of r.rules ?? []) for (const k of ['a', 'b'] as const) if (!Object.hasOwn(r.places ?? {}, q[k])) q[k] = renamed(q[k]);
         break;
       }
+      case 'split': split(r, o, known(o.part), fail); break;
       case 'copy': {
         const from = known(o.part);
         free(o.to);
@@ -79,7 +85,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
         if (o.allow) r.contacts.push({ a: o.a, b: o.b });
         break;
       case 'close': fail('not-last', 'close has to be the last operation of its edit, since it works on what the others make.'); break;
-      default: fail('unknown-op', `'${String((o as { op?: unknown }).op)}' is no operation. Operations: add, set, remove, rename, copy, contact, close.`);
+      default: fail('unknown-op', `'${String((o as { op?: unknown }).op)}' is no operation. Operations: add, set, remove, rename, split, copy, contact, close.`);
     }
   });
   return r;
@@ -87,7 +93,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
 
 /** Which operation an issue most likely comes from: the last one that names one of its parts. */
 export function blame(ops: readonly Op[], issue: Issue): number | undefined {
-  const names = (o: Op): string[] => (o.op === 'set' || o.op === 'close' ? [steps(o.path)[1]] : o.op === 'contact' ? [o.a, o.b] : 'to' in o ? [o.part, o.to] : [o.part]);
+  const names = (o: Op): string[] => (o.op === 'set' || o.op === 'close' ? [steps(o.path)[1]] : o.op === 'contact' ? [o.a, o.b] : 'to' in o && !(o.op === 'rename' && pieceOf(o)) ? [o.part, o.to] : [o.part]);
   const at = ops.findLastIndex((o) => names(o).some((n) => issue.parts.some((p) => partOf(p) === partOf(n ?? ''))));
   return at < 0 ? undefined : at;
 }

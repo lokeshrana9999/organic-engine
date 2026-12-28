@@ -30,6 +30,8 @@ export interface JoinInput {
   opening?: 'through' | 'hole';
   /** Only the widest blend will do, as its rounding was asked for in mm. */
   exact?: boolean;
+  /** b follows a line on a with its whole root. Its rim is then narrow beside the join, and the mesh of it further off the exact shape than an edge of the wall is long. */
+  along?: boolean;
 }
 
 /**

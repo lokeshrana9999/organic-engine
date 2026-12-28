@@ -254,6 +254,24 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A surface with three openings is several patches round a point they share, each reaching down one of the branches.", "Out of one plane a ring's section is turned back evenly so that it closes; `turn: [[0, 0], [1, 360]]` twists it once round."],
   },
+  bracket: {
+    tool: 'apply_edit', note: 'Parts that grow on patches: a bent plate of two patches, one of them cut up, a tab that stands on the line of a cut and a peg on the other patch.',
+    ops: [
+      { op: 'add', part: 'plate', spec: {
+        type: 'patches', thickness: 2, points: { a: [0, 0, 0], b: [40, 0, 0], c: [40, 30, 0], d: [0, 30, 0], e: [-24, 0, 20], f: [-24, 30, 20] },
+        curves: { mid: { from: 'a', to: 'd', join: 'smooth' }, ab: { from: 'a', to: 'b' }, bc: { from: 'b', to: 'c' }, cd: { from: 'c', to: 'd' }, ae: { from: 'a', to: 'e' }, ef: { from: 'e', to: 'f' }, fd: { from: 'f', to: 'd' } },
+        patches: { floor: { sides: ['ab', 'bc', 'cd', '-mid'] }, slope: { sides: ['mid', '-fd', '-ef', '-ae'] } },
+      } },
+      { op: 'split', part: 'plate', patch: 'floor', by: 'across', at: 0.2, into: ['front', 'rest'], line: 'line1' },
+      { op: 'split', part: 'plate', patch: 'rest', by: 'across', at: 0.75, into: ['middle', 'rear'], line: 'line2' },
+      { op: 'split', part: 'plate', patch: 'middle', by: 'along', at: 0.4, into: ['near', 'far'], line: 'root' },
+      { op: 'add', part: 'tab', spec: { type: 'sheet', on: { part: 'plate', curve: ['root'] }, angle: 90, length: 15, thickness: 3, width: [[0.6, 14]] } },
+      { op: 'add', part: 'peg', spec: { type: 'tube', on: { part: 'plate', patch: 'slope', at: 0.5, across: 0 }, angle: 90, length: 16, radius: 3 } },
+      { op: 'set', path: 'places', value: { pad: { part: 'plate', patch: 'far', face: 'back', along: [0.3, 0.8], across: [-0.5, 0.5] } } },
+      { op: 'set', path: 'detail.vertices', value: 6000 },
+    ],
+    more: ["A tube on a closed line grows out of all of it: on: { part: 'skin', loop: ['ab', 'bc', '-ac'] }, where those three curves run round one patch.", "{ op: 'rename', part: 'plate', patch: 'slope', to: 'back' } takes the peg along, and { op: 'remove', part: 'plate', curve: 'root' } is refused as long as the tab stands on it."],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [

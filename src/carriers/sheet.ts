@@ -784,10 +784,10 @@ class SheetCarrier implements Carrier {
     const [wide, long] = this.charts[0].restSize;
     const count = (e: number): number => (4 * wide * long) / (e * e);
     checkTriangles(this.part, edge, count(edge));
-    return buildFacing(edge, (e, turn) => this.mesh(e, turn, e / edge, edgeNear(edge, fine)), (e) => count(e) <= TRIANGLE_LIMIT) ?? noFacing(this.part, edge);
+    return buildFacing(edge, (e, turn) => this.mesh(e, turn, e / edge, edgeNear(edge, fine), Math.min(...fine.map((z) => z.rim ?? Infinity))), (e) => count(e) <= TRIANGLE_LIMIT) ?? noFacing(this.part, edge);
   }
 
-  private mesh(edge: number, maxTurn: number, share: number, near: ((p: Vec3) => number) | undefined): Mesh {
+  private mesh(edge: number, maxTurn: number, share: number, near: ((p: Vec3) => number) | undefined, across = Infinity): Mesh {
     const { half } = this.shape, PI = Math.PI, wanted = near ? (p: Vec3): number => share * near(p) : (): number => edge;
     const front = (r: number, g: number) => {
       const { x, y } = this.onRing(r, g);
@@ -860,7 +860,7 @@ class SheetCarrier implements Carrier {
     }
 
     const around = cuts[rings.length - 1], last = around.length - 1;
-    const rows = Math.max(2, Math.ceil((PI * half) / edge - 1e-6));
+    const rows = Math.max(2, Math.ceil((PI * half) / Math.min(edge, across) - 1e-6));
     let above: number[] = [];
     for (let i = 0; i <= rows; i++) {
       const row: number[] = [], v = i / rows;

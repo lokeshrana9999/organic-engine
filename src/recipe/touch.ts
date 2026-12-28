@@ -2,11 +2,13 @@
 // outlines in u and v of the part's charts, taken from its exact shape.
 import type { Carrier, Issue, PlaceArea, RestShape, TouchDeclaration, Vec2 } from '../contract/types.ts';
 import { BandCarrier } from '../solvers/band/index.ts';
+import { PatchesCarrier } from '../carriers/index.ts';
 import type { Field, Fields } from './schema.ts';
 
 /** Limits as in `where` of an effect, without soft edges. */
 export interface PlaceSpec {
   part: string;
+  patch?: string;
   face?: 'front' | 'back' | 'outer' | 'inner';
   along?: readonly [number, number];
   across?: readonly [number, number];
@@ -19,6 +21,7 @@ export const PLACE_FIELDS = {
   places: {
     is: 'named', most: 100, help: 'Named places on the surface of a part, for `touches`. The limits mean what they mean in `where` of an effect and hold together; left out: all of it.', of: { is: 'group', help: 'One place.', fields: {
       part: { is: 'name', of: 'part', help: "The part it is on. One of several pieces goes by its full name, such as 'row/3'; the name of a row stands for the same place on every copy." },
+      patch: { is: 'name', optional: true, help: 'On a part made of patches: the patch, or a piece of one. `along` and `across` are then shares of that patch, and the rim of a shell belongs to no place. Left out: every patch, whole.' },
       face: { is: 'choice', optional: true, values: ['front', 'back', 'outer', 'inner'], help: 'On a sheet: front or back. With `hollow`: outer or inner. The rim belongs to it wherever the place reaches that. Left out: every face.' },
       along: pair('[from, to] in shares of the length. The rounded ends belong to a place that reaches 0 or 1.', 0, 1),
       across: pair('On a sheet: [from, to] in shares of the widest half width, 1 the left edge and -1 the right.', -1, 1),
@@ -42,6 +45,8 @@ export function touchIssues(places: Readonly<Record<string, PlaceSpec>>, touches
     const type = typeOf(p.part.split('/')[0]);
     if (!type) say('unknown-part', `The place '${name}' is on '${p.part}', which is not in the recipe.`, [p.part]);
     if (type === 'hole') say('bad-place', `The place '${name}' is on '${p.part}', which is a hole. Its wall is in no place.`, [p.part], 'Name the part that the hole goes through.');
+    if (type && type !== 'patches' && p.patch !== undefined) say('bad-place', `The place '${name}' names a patch, and '${p.part}' is a ${type}.`, [p.part], 'Leave out patch.');
+    if (type === 'patches' && p.patch === undefined && (p.along || p.across)) say('bad-place', `The place '${name}' on '${p.part}' has along or across without a patch.`, [p.part], 'Name the patch that they are shares of.');
     for (const k of LIMITS) if (p[k] && !(p[k][0] < p[k][1])) say('bad-place', `The place '${name}': ${k} has to run from a lower to a higher number, got ${p[k][0]} to ${p[k][1]}.`, [p.part]);
   }
   for (const { a, b } of touches) {
@@ -50,7 +55,7 @@ export function touchIssues(places: Readonly<Record<string, PlaceSpec>>, touches
     if (!p || !q) continue;
     if (a === b) say('bad-touch', `A touch names two different places, not '${a}' twice.`, [p.part]);
     else if (p.part !== q.part) say('bad-touch', `The places '${a}' and '${b}' are on '${p.part}' and '${q.part}'. A touch is between two places of one part.`, [p.part, q.part], 'Two parts may rest on each other with the operation contact.');
-    else if (!(p.face && q.face && p.face !== q.face) && !apart(p.along, q.along) && !apart(p.across, q.across) && !apart(p.around, q.around, 360)) say('places-overlap', `The places '${a}' and '${b}' of '${p.part}' overlap, so they cannot be told apart.`, [p.part], 'Give them limits that keep them apart, or different faces.');
+    else if (!(p.face && q.face && p.face !== q.face) && !(p.patch !== undefined && q.patch !== undefined && p.patch !== q.patch) && !apart(p.along, q.along) && !apart(p.across, q.across) && !apart(p.around, q.around, 360)) say('places-overlap', `The places '${a}' and '${b}' of '${p.part}' overlap, so they cannot be told apart.`, [p.part], 'Give them limits that keep them apart, or different faces.');
   }
   return issues;
 }
@@ -75,6 +80,25 @@ export function areasOf(on: Carrier, { face, along = [0, 1], across, around }: P
   const other = face === 'front' ? 'back' : face === 'back' ? 'front' : face === 'outer' ? 'inner' : face === 'inner' ? 'side' : undefined;
   return on.charts.filter((c) => c.id !== other).flatMap(({ id }) => outlinesOf((u, v) => holds(id, u, v)).map((outline) => ({ chart: id, outline })));
 }
+
+/** The same on patches: a window of the patch on each of its faces, or what is wrong with the place. */
+function areasOnPatches(on: PatchesCarrier, { patch, face, along = [0, 1], across = [-1, 1], around }: PlaceSpec): PlaceArea['areas'] | string {
+  if (around) return '`around` is for tubes and solids.';
+  if (face && (!on.wall || face === 'outer' || face === 'inner')) return on.wall ? `it has the faces front and back, and no '${face}'.` : 'it is full and has only its outside: leave out face.';
+  const names = patch === undefined ? [...on.pieces].filter(([, q]) => q.u[0] === 0 && q.u[1] === 1 && q.v[0] === 0 && q.v[1] === 1).map(([n]) => n) : [patch];
+  if (!names.every((n) => on.pieces.has(n))) return `there is no patch '${patch}'.`;
+  const out = names.flatMap((n) => {
+    const { patch: k, u: [a, b], v: [c, d] } = on.pieces.get(n)!, u = along.map((x) => a + x * (b - a)), v = [across[1], across[0]].map((x) => c + ((1 - x) / 2) * (d - c)), three = on.addressIn({ patch: k, u: [0, 1], v: [0, 1] }, 1, -1) === undefined;
+    const corners: Vec2[] = [[u[0], v[0]], [u[1], v[0]], [u[1], v[1]], [u[0], v[1]]], outline = three ? cutOff(corners) : corners;
+    return outline.length < 3 ? [] : (on.wall ? (['front', 'back'] as const).filter((f) => !face || f === face) : ['front' as const]).map((f) => ({ chart: on.chartOf(k, f), outline }));
+  });
+  return out.length ? out : 'nothing of the patch lies within these limits. Widen them.';
+}
+/** What of an outline lies on a patch with three sides, where u and v add up to 1 at most. */
+const cutOff = (outline: readonly Vec2[]): Vec2[] => outline.flatMap((p, i) => {
+  const q = outline[(i + 1) % outline.length], [a, b] = [p, q].map(([u, v]) => 1 - u - v), t = a / (a - b);
+  return [...(a >= 0 ? [p] : []), ...((a > 0 && b < 0) || (a < 0 && b > 0) ? [[p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])] as Vec2] : [])];
+});
 
 /** Closed outlines round where something holds in the unit square, column by column. */
 function outlinesOf(holds: (u: number, v: number) => boolean): Vec2[][] {
@@ -121,6 +145,12 @@ export function declaredPlaces(places: Readonly<Record<string, PlaceSpec>>, touc
     for (const piece of pieces(p.part)) {
       const on = carriers.get(piece);
       if (!on) { issues.push({ code: 'unknown-part', message: `The place '${name}' is on '${piece}', and there is no such piece.`, parts: [p.part] }); break; }
+      if (on instanceof PatchesCarrier) {
+        const got = areasOnPatches(on, p);
+        if (typeof got === 'string') { say(got, `Its patches: ${[...on.pieces.keys()].slice(0, 40).join(', ')}.`); break; }
+        out.push({ id: idOf(name, p.part, piece), part: piece, areas: got });
+        continue;
+      }
       const lay = layOf(on);
       if (!lay) { say('this kind of part cannot say where its places are.'); break; }
       const { sheet, open } = lay;
