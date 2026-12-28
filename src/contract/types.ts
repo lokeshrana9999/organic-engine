@@ -318,6 +318,9 @@ export interface RuleDeclaration {
   only?: true;
 }
 
+/** Two places in free space that the contact of a rule has to keep apart. */
+export interface SealDeclaration { name: string; rule: string; from: Vec3; to: Vec3 }
+
 /** Triangles of a part that hang together and are larger than was asked for, and how far they may lie off the shape at most, mm. */
 export interface CoarsePlace { part: string; triangles: Uint32Array; at: Vec3; mm: number }
 
@@ -364,6 +367,8 @@ export interface CheckSubject {
   touches?: readonly TouchDeclaration[];
   /** What two places may, must and must not do. */
   rules?: readonly RuleDeclaration[];
+  /** Contacts that have to close a space off. */
+  seals?: readonly SealDeclaration[];
   /** How far along its part an address lies: as a share of the length that shows, and in mm. For the widths and stretches of rules. */
   along?: (part: string, chart: string, u: number, v: number) => readonly [share: number, mm: number] | undefined;
   /** Insides that have to be ways through, and walls that have to be left round them. */
@@ -433,6 +438,21 @@ export interface RuleFinding {
   open?: OpenStretch[];
 }
 
+export interface SealFinding {
+  seal: string;
+  rule: string;
+  /** 'closed': the two places are in different spaces. 'unresolved' never counts as closed. */
+  state: 'closed' | 'leaks' | 'unresolved';
+  /** Of the contact it rests on: how much is covered, mm2, its least width with the place, and the stretches that are open. */
+  coveredMm2: number;
+  leastWidth?: { mm: number; along: number; at: Vec3 };
+  open?: OpenStretch[];
+  /** For a leak: a way from one place to the other, where it is tightest, and how wide it is there. */
+  line?: Vec3[];
+  at?: Vec3;
+  roomMm?: number;
+}
+
 export interface CheckReport {
   /** True only when every item is 'pass' or 'skipped'. */
   valid: boolean;
@@ -440,6 +460,8 @@ export interface CheckReport {
   contacts: ContactFinding[];
   /** What became of each rule. Missing when the subject has none. */
   rules?: RuleFinding[];
+  /** What became of each seal. Missing when the subject has none. */
+  seals?: SealFinding[];
   /** Hash of the mesh bytes and declarations this verdict belongs to. */
   subjectHash: string;
   ms: number;

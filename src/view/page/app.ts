@@ -6,13 +6,14 @@ import { boxOf, fit, INKS, LENGTH_INK, paint, pose, readFilm, readPacket, Stage,
 interface Version { id: string; step: number; at: string; by: string; words: string; verdict: string; earlierVerdict?: string; place: 'ahead' | 'head' | 'behind'; saves: string[] }
 interface Trouble { code: string; message: string; hint?: string }
 interface State {
+  ways?: [number, number, number][][];
   name: string; branch: string; branches: Record<string, string>; head: string; shown: string; lastValid: string | null; verdict: string; canUndo: number; canRedo: number; warning?: string;
   headFailed: boolean; failing: { check: string; issues: Trouble[] }[]; rejected?: Trouble[]; versions: Version[]; notes: { id: string; text: string; part?: string; resolved?: string }[];
   variations: { name: string; revision: string; values: Record<string, number> }[];
 }
 interface Slider { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number }
 interface Clip { id: string; label: string; seconds: number; loop: boolean }
-interface Revision { sliders?: Slider[]; clips?: Clip[]; id: string; step: number; verdict: string; earlierVerdict?: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
+interface Revision { /** For seals that leak. */ ways?: [number, number, number][][]; sliders?: Slider[]; clips?: Clip[]; id: string; step: number; verdict: string; earlierVerdict?: string; empty: boolean; colours: Record<string, string>; issues?: Trouble[]; summary?: { vertices: number; triangles: number; parts: Record<string, { type: string; vertices: number }> } }
 interface Loaded { revision: Revision; asset?: Asset }
 
 const $ = <E extends HTMLElement>(id: string): E => document.getElementById(id) as E;
@@ -39,6 +40,7 @@ function load(id: string): Promise<Loaded> {
     if (!r.ok) throw new Error((await r.json()).error);
     const asset = readPacket(id, await r.arrayBuffer());
     paint(asset, revision.colours);
+    asset.ways = revision.ways;
     return { revision, asset };
   })();
   loaded.set(id, job);
@@ -81,7 +83,7 @@ async function capture(shot: Shot): Promise<{ data: string; renderer: string }> 
     // Both sides of a comparison are seen from the same place.
     const ground = sides.at(-1)!.asset ?? s.asset;
     if (ground) stage.aim(camera, ground, v, w / h, shot.isolate);
-    stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, section: shot.section && { ...shot.section, ...(shot.cutsAt ? { cuts: shot.cutsAt[moment] } : shot.others && s !== sides.at(-1) ? { cuts: shot.others } : {}) } }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
+    stage.draw(s.asset, { isolate: shot.isolate, lines: shot.lines, moving: !!film, section: shot.section && { ...shot.section, ...(shot.cutsAt ? { cuts: shot.cutsAt[moment] } : shot.others && s !== sides.at(-1) ? { cuts: shot.others } : {}) } }, camera, { x: (i % columns) * w, y: Math.floor(i / columns) * h, w, h });
   });
   Object.assign(sheet, { width: shot.width, height: shot.height });
   pen.drawImage(canvas, 0, 0);
@@ -135,7 +137,7 @@ function live(): void {
     advance();
     if (!dirty && !waiting) return;
     dirty = false;
-    const { w, h } = size(), mine = variant?.asset ?? now?.asset, full = { ...look, isolate, section, noise: waiting > 0 };
+    const { w, h } = size(), mine = variant?.asset ?? now?.asset, full = { ...look, isolate, section, noise: waiting > 0, moving: !!film };
     if (!w || !h) return;
     if (comparing && other) { stage.draw(other.asset, { ...full, noise: false, ...(section ? { section: { ...section, cuts: across } } : {}) }, stage.camera, { x: 0, y: 0, w: w / 2, h }); stage.draw(mine, full, stage.camera, { x: w / 2, y: 0, w: w / 2, h }); }
     else stage.draw(mine, full, stage.camera, { x: 0, y: 0, w, h });
@@ -472,6 +474,8 @@ function live(): void {
         state = await get<State>('state');
         if (picked && !state.versions.some((v) => v.id === picked)) picked = undefined;
         await show(picked ?? state.shown);
+        // The verdict may arrive after the shape.
+        if (now?.asset && now.revision.id === state.shown && now.asset.ways?.length !== state.ways?.length) { now.asset.ways = state.ways; dirty = true; }
       } while (again);
     } catch (e) { say((e as Error).message); } finally { busy = false; }
   }

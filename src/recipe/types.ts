@@ -11,7 +11,7 @@ import { patchIssues, PATCH_FIELDS } from './patches-spec.ts';
 import type { Spot } from './place.ts';
 import { REPEAT, repeatIssues, type Repeat } from './repeat.ts';
 import { NAME, isRecord, read, type Field, type Fields } from './schema.ts';
-import { RULE_FIELDS, ruleIssues, type RuleSpec } from './rules.ts';
+import { RULE_FIELDS, ruleIssues, sealIssues, type RuleSpec, type SealSpec } from './rules.ts';
 import { PLACE_FIELDS, touchIssues, type PlaceSpec, type TouchSpec } from './touch.ts';
 
 export interface Recipe {
@@ -38,6 +38,8 @@ export interface Recipe {
   touches?: TouchSpec[];
   /** What two places, or whole parts, may, must and must not do. */
   rules?: RuleSpec[];
+  /** Contacts that have to close a space off. */
+  seals?: Record<string, SealSpec>;
   /** Controls published for the person (D34). They never change the design by themselves. */
   sliders?: SliderSpec[];
   /** Movements. Like sliders they only name values of the recipe, with the time in seconds as the position. */
@@ -508,6 +510,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   rings: ({ parts }) => anySpec(parts, (s) => s.closed === true),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
+  seals: ({ seals }) => !!seals && Object.keys(seals).length > 0,
   'curved-motion': ({ clips }) => !!clips?.some((c) => c.motion === 'curve'),
   passages: ({ parts }) => anySpec(parts, (s) => { const h = s.hollow as Record<string, unknown> | undefined; return !!h && (h.inside !== undefined || h.least !== undefined || h.check !== undefined); }),
   patches: ({ parts }) => anySpec(parts, (s) => s.type === 'patches'),
@@ -643,6 +646,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   }
   if (!issues.length) issues.push(...touchIssues(top.places ?? {}, top.touches ?? [], (name) => filled.get(name)?.type));
   if (!issues.length && top.rules) issues.push(...ruleIssues({ ...top, contacts: pairs as ContactDeclaration[] }, (name) => filled.get(name)));
+  if (!issues.length && top.seals) issues.push(...sealIssues(top, (name) => filled.get(name)));
 
   for (const p of filled.values()) issues.push(...pressIssues(p, filled, given));
 

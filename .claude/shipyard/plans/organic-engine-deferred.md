@@ -139,5 +139,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P102 | Folds | A coarse mesh cuts the corner of a tight fold, which `walls` counts as wall that is lost | Give more vertices, or a lower `keepWall` |
 | P103 | Mesh by error | The blend of a join keeps its own mesh, so `detail.error` does not hold it to the error | Split blends too, or give joins a wish |
 | P104 | Mesh by error | Named places and tight outlines ask for more triangles than a count would; a strip of three turns took about 40 s at 0.075 mm on 4 cores | Measure the error itself instead of going by curvature |
+| P105 | Seals | A gap below about 0.000002 mm counts as closed, and `roomMm` is measured straight off the surface along the way, so it can be more than the narrowest passage | Search the widest way through |
+| P106 | Seals | A rounded rim touches along a line too narrow for a rule with the usual 15 degrees, so its rule needs `facing: 30` or a fine mesh | Flat rims |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

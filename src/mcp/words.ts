@@ -31,7 +31,7 @@ const OPERATIONS = {
     rename: "{ op: 'rename', part: 'fan', to: 'lowFan' }",
     copy: "{ op: 'copy', part: 'fan', to: 'fan2', set: { 'on.at': 0.6, 'on.around': 210 } }",
     contact: "{ op: 'contact', a: 'fan', b: 'post', allow: true } lets two parts rest on each other; joined parts need none",
-    close: "{ op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 } moves that number until two places of one part rest on each other, and writes down what it finds. With gap: 0.2 it stops with that much room left. It comes last in its edit: describe('touches')",
+    close: "{ op: 'close', a: 'tip', b: 'root', path: 'parts.band.effects.fold.amount', from: 150, to: 200 } moves that number until two places of one part, or of a rule that says must, rest on each other, and writes down what it finds. With gap: 0.2 it stops with that much room left, with depth: 0.01 pressed in that deep. It comes last in its edit: describe('touches')",
     distances: "{ op: 'set', path: 'distances', value: [{ a: 'fan', b: 'post', least: 2 }] } asks for room between two parts. `distances` in the answer says what was measured, whatever the verdict",
   },
 };
@@ -123,8 +123,17 @@ const TOUCHES = {
   clips: 'A clip that drives the same number from open to the one close found, and back, is certified like any other. It must not go past that number.',
   gap: "{ op: 'close', ..., gap: 0.2 } stops with that much room left, never less, and needs no entry in `touches`. measure { ask: 'distance', a: 'tip', b: 'root' } gives the distance of two places.",
   open: 'close stops at the first point that touches, which may be one corner. `closed` in its answer has the area of the first place that lies against the second, and `open`: the stretches along it that do not. To hold a place to more than that, write a rule.',
-  twoParts: "For two different parts use the operation contact, or a rule: describe('rules').",
+  twoParts: "For two different parts use the operation contact, or a rule: describe('rules'). close also takes the two places of a rule that says must, on two parts.",
+  depth: "{ op: 'close', ..., depth: 0.01 } goes on until they press that deep into each other, at most 0.015 mm. A seal needs that: a contact all the way along.",
   fields: { places: (explain(RECIPE.places) as { each: { fields: unknown } }).each.fields },
+};
+
+const SEALS = {
+  what: 'A rule that says must is content with a gap of 0.02 mm. A seal asks for more: that no way through the air leads from one place to another, on the finished mesh.',
+  example: "{ op: 'set', path: 'seals', value: { shut: { rule: 'on', from: [0, 0, 10], to: [0, 0, 40] } } }. The whole of it: describe('lid').",
+  counts: 'The two have to touch or press into each other all the way round. Any gap is open, down to 0.000002 mm. More than 0.02 mm of overlap still fails as penetration.',
+  how: "Let `close` with depth: 0.01 bring them together. A rounded rim touches along a narrow line: give its rule facing: 30, or a fine mesh there. Bands and strips keep a hair off what they lie on and cannot seal.",
+  answer: 'validate gives `seals`: closed, leaks or unresolved, the covered area and least width of its rule, and for a leak the tightest place of a way through (`at`), the room there straight off the surface (`roomMm`) and the way itself (`line`), which the viewer and render draw.',
 };
 
 const RULES = {
@@ -136,7 +145,8 @@ const RULES = {
   answer: 'validate gives `rules`: for each its state, and for never `apartMm`, the least distance; for must `coveredMm2` out of `ofMm2`, `leastWidth` with its place, and `open`, the stretches along `a` left open, in shares of its length and in mm. rule-broken names the rule, the two sides, the place and the amount, and the part that covers `a` instead if there is one.',
   width: 'Let `a` reach no further than what has to be covered: a rounded end is narrow, and counts. `a` needs a length, which every part but one made of patches has.',
   disagree: 'rules-disagree is said before anything is built, when one rule keeps apart what another, a contact or a touch lets rest.',
-  clips: 'In a clip never and must are judged at every frame, not in between. That nothing runs into each other is certified all the way, as always.',
+  seals: SEALS,
+  clips: 'In a clip never, must and seals are judged at every frame, not in between. That nothing runs into each other is certified all the way, as always.',
   fields: (explain(RECIPE.rules) as { each: { fields: unknown } }).each.fields,
 };
 
@@ -186,11 +196,12 @@ const CHECKS = {
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
     walls: 'parts with `keepWall` have at least that share of their wall everywhere, measured between places across from each other and round the rims; the ends are also given by themselves',
     fineness: 'only when a mesh made by detail.error ran out of triangles: no contact, rule, wall or passage that depends on a place left too coarse counts as decided',
-    rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
+    rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', seals: 'whether what has to be closed off is, only when it has `seals`', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
     'penetration between two parts on one parent: turn one with on.around, move it with on.at, or change its angle or bend.',
     "rule-broken: a rule of the recipe does not hold. It names the two sides, the place and the amount: describe('rules').",
+    "seal-leaks: there is a way through a contact that has to seal. seal-unresolved: one of its two places is not in the air, or the shapes could not be told apart there. See `seals` in describe('rules').",
     "outside-place: a part touches itself beside a named place. Widen that place, or see describe('touches').",
     'thicker-than-the-edge: only something thinner than a sheet can grow out of its edge. Use a face, or make its start thinner.',
     'joins-too-close: copies in a row need room for their rounding. Use fewer, make them thinner, or lower on.blend.',

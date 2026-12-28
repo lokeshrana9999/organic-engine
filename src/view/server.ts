@@ -151,8 +151,9 @@ export class Viewer {
   /** A failed version is never shown by itself: the last one that passed stays on the screen. */
   private state(p: Project): object {
     const s = p.state(), said = s.earlierVerdict ?? s.verdict, failed = said === 'invalid' || said === 'unresolved', last = p.history(20).findLast((e) => ['edit', 'rejected', 'undo', 'redo', 'restore', 'switch'].includes(e.what));
+    const shown = failed && s.lastValid ? s.lastValid : s.head, ways = s.head ? waysOf(p, shown!) : [];
     return {
-      ...s, shown: failed && s.lastValid ? s.lastValid : s.head, headFailed: failed, failing: failed ? failing(p.report(s.head)?.report as CheckReport) : [],
+      ...s, shown, ...(ways.length ? { ways } : {}), headFailed: failed, failing: failed ? failing(p.report(s.head)?.report as CheckReport) : [],
       rejected: last?.what === 'rejected' ? last.issues : undefined, notes: readNotes(p.folder),
       variations: this.studio.variations(p).map(({ recipe: _, ...v }) => v),
       versions: p.versions().map(({ ops, ...v }) => ({ ...v, words: inWords(ops) })),
@@ -162,8 +163,8 @@ export class Viewer {
   private async revision(p: Project, r: Revision): Promise<object> {
     const got = Object.keys(r.recipe.parts).length ? await this.studio.build(p, r.recipe) : undefined;
     if (got && 'issues' in got) return { id: r.id, issues: got.issues };
-    const recipe = readRecipe(r.recipe).ok;
-    return { id: r.id, step: r.step, verdict: p.verdict(r.id), earlierVerdict: p.earlier(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got, sliders: r.recipe.sliders ?? [], clips: (r.recipe.clips ?? []).map(({ drives: _, ...c }) => c) };
+    const recipe = readRecipe(r.recipe).ok, ways = waysOf(p, r.id);
+    return { id: r.id, ...(ways.length ? { ways } : {}), step: r.step, verdict: p.verdict(r.id), earlierVerdict: p.earlier(r.id), summary: got?.summary, colours: got && recipe ? coloursOf(recipe, new Map(got.owns)) : {}, empty: !got, sliders: r.recipe.sliders ?? [], clips: (r.recipe.clips ?? []).map(({ drives: _, ...c }) => c) };
   }
 
   private async mesh(p: Project, rev: Revision, r: ServerResponse): Promise<void> {
@@ -213,6 +214,8 @@ export class Viewer {
   }
 }
 
+/** The ways through seals that leak, of a revision that has been judged. */
+const waysOf = (p: Project, id: string): Vec3[][] => (p.verdict(id) === 'unchecked' ? undefined : p.report(id)?.report.seals)?.flatMap((s) => (s.line ? [s.line] : [])) ?? [];
 const clipOf = (r: Revision, id: string): ClipSpec => {
   const clip = r.recipe.clips?.find((c) => c.id === id);
   if (!clip) throw new StoreError('unknown-clip', `There is no clip '${id}'. Clips: ${(r.recipe.clips ?? []).map((c) => c.id).join(', ') || 'none'}.`);
