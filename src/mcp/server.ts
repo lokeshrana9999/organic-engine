@@ -106,7 +106,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     const { ok: general, issues: unmade, moved = {} } = expand ? expandParts(r.recipe, names) : { ok: undefined, issues: [] };
     if (unmade.length) return say({ error: 'cannot-expand', message: 'This revision has parts that cannot be built.', issues: unmade }, undefined, true);
     return say({
-      asset: name, branch, head, lastValid, revision: r.id, step: r.step, validity: p.verdict(r.id), failing: failing(p.report(r.id)?.report as never, 2), settings, whole,
+      asset: name, branch, head, lastValid, revision: r.id, step: r.step, validity: p.verdict(r.id), earlierVerdict: p.earlier(r.id), failing: failing(p.report(r.id)?.report as never, 2), settings, whole,
       parts: long ? names.map((n) => `${n}: ${specs[n].type}${specs[n].on ? ` on ${(specs[n].on as { part: string }).part}` : ''}`) : Object.fromEntries(names.map((n) => [n, { spec: specs[n], ...(general ? { general: general[n], ...(moved[n] ? { onIt: moved[n] } : {}) } : {}), numbers: numbers[n] }])),
       ...(long ? { more: 'Name some parts to get their fields and numbers.' } : {}),
     });
