@@ -19,7 +19,7 @@ const START = {
   vertices: "You choose how fine the mesh is: { op: 'set', path: 'detail.vertices', value: 60000 }. More vertices look smoother and take longer; any speed is fine. Without it you get about 15,000, or more when the joins need them. A pattern finer than the mesh is lost: the answer says so under `notes`, with the count that would show it.",
   byError: "Or say how far the mesh may lie off the exact shape: { op: 'set', path: 'detail.error', value: 0.05 } in mm. Triangles are then small at tight curves, on raised patterns and round named places, and large where it is flat. detail.triangles limits their number; where they run out a note says too-coarse with the place and the error left. This takes longer than a vertex count.",
   limits: 'A recipe with `finished` set to true is also held to limits: 30,000 triangles (or 2.3 times detail.vertices when you set that), 75 bones and textures of 2048 pixels. Set `limits.triangles`, `limits.bones` or `limits.textureSize` for your own.',
-  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
+  topics: ['start', 'parts', ...Object.keys(PARTS), 'effects', 'networks', 'places', 'openings', 'copies', 'touches', 'rules', 'material', 'recipe', 'operations', 'scripts', 'sliders', 'clips', 'comparing', 'checks', 'examples', ...Object.keys(EXAMPLES)],
 };
 
 const OPERATIONS = {
@@ -128,6 +128,18 @@ const TOUCHES = {
   fields: { places: (explain(RECIPE.places) as { each: { fields: unknown } }).each.fields },
 };
 
+const MATERIAL = {
+  what: 'Compares the finished shape of a sheet, tube, solid or part of patches with its shape at rest, place by place, and holds it to limits. Something stretched in one place and swollen in another fails at both, whatever the totals say.',
+  example: "{ op: 'set', path: 'parts.cloth.material', value: { stretch: 0.02, squeeze: 0.02 } }. The whole of it: describe('gathered').",
+  rest: 'A sheet lies flat at rest. A tube or solid runs as it is drawn, bends and all, with no press, displace or move. Patches fill their curves with no effects. Relief is put on and is no stretch.',
+  limits: 'stretch: the most any place gets longer or thicker, as a share. squeeze: the most it gets shorter or thinner. keepArea and keepVolume: how far the whole may drift, such as 0.03. Give at least one.',
+  walls: 'A sheet or a hollow part is judged by the middle between its two faces, since a bend alone makes one longer and the other shorter. A full part is judged by its surface.',
+  volume: 'The volume is that of the closed mesh. Where joins or holes take some of the surface away it is added up from the wall instead: then it says from: sections, and is an estimate without rims and joins. A mesh cuts the corners of tight curves, so give those enough vertices.',
+  answer: "validate gives `material` for each part: longest and shortest, thickest and thinnest as shares of 1 with their places, and length, area and volume at rest and now. measure { ask: 'material', part, place or box } gives the same for a part of it: so much of it lies there.",
+  bend: 'What only bends keeps its length. Gather cloth with bends that turn one way and back, not with displace, which pulls.',
+  clips: 'In a clip it is judged at every frame, against the shape at rest of the design.',
+};
+
 const SEALS = {
   what: 'A rule that says must is content with a gap of 0.02 mm. A seal asks for more: that no way through the air leads from one place to another, on the finished mesh.',
   example: "{ op: 'set', path: 'seals', value: { shut: { rule: 'on', from: [0, 0, 10], to: [0, 0, 40] } } }. The whole of it: describe('lid').",
@@ -196,12 +208,13 @@ const CHECKS = {
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
     walls: 'parts with `keepWall` have at least that share of their wall everywhere, measured between places across from each other and round the rims; the ends are also given by themselves',
     fineness: 'only when a mesh made by detail.error ran out of triangles: no contact, rule, wall or passage that depends on a place left too coarse counts as decided',
-    rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', seals: 'whether what has to be closed off is, only when it has `seals`', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
+    rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', seals: 'whether what has to be closed off is, only when it has `seals`', material: 'no place of a part with `material` is stretched, squeezed, thickened or thinned beyond its limits', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
     'penetration between two parts on one parent: turn one with on.around, move it with on.at, or change its angle or bend.',
     "rule-broken: a rule of the recipe does not hold. It names the two sides, the place and the amount: describe('rules').",
     "seal-leaks: there is a way through a contact that has to seal. seal-unresolved: one of its two places is not in the air, or the shapes could not be told apart there. See `seals` in describe('rules').",
+    "stretched, squeezed, swollen, thinned, area-drifted or volume-drifted: a part gave more than its `material` allows. Turn it with bends instead of displace, or allow more: describe('material').",
     "outside-place: a part touches itself beside a named place. Widen that place, or see describe('touches').",
     'thicker-than-the-edge: only something thinner than a sheet can grow out of its edge. Use a face, or make its start thinner.',
     'joins-too-close: copies in a row need room for their rounding. Use fewer, make them thinner, or lower on.blend.',
@@ -253,6 +266,7 @@ export function describe(topic = 'start'): unknown {
     case 'openings': return OPENINGS;
     case 'touches': return TOUCHES;
     case 'rules': return RULES;
+    case 'material': return MATERIAL;
     case 'operations': return OPERATIONS;
     case 'scripts': return SCRIPTS;
     case 'sliders': return SLIDERS;

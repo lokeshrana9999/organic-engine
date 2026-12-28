@@ -1,5 +1,6 @@
 // What a recipe says about a part made of patches, and what of it can be told to be wrong before any shape is tried.
 import type { Issue } from '../contract/types.ts';
+import { MATERIAL } from './material.ts';
 import type { Fields } from './schema.ts';
 
 export const PATCH_FIELDS: Fields = {
@@ -24,6 +25,7 @@ export const PATCH_FIELDS: Fields = {
   },
   thickness: { is: 'number', optional: true, min: 0.05, max: 200, unit: 'mm', help: 'Makes a shell of an open surface, half of it to each side. Left out: every curve needs two patches, and what they enclose is full.' },
   keepWall: { is: 'number', min: 0.05, max: 1, unit: 'ratio', optional: true, help: 'With `thickness`: share of it that has to be left everywhere on the finished mesh, such as 0.9. The checker measures it between places across from each other, and round the rims; less is not valid.' },
+  material: MATERIAL,
   axis: {
     is: 'group', optional: true, help: 'The line that bend, sway and twist turn the whole about. Their `where.along` counts along it.', fields: {
       from: { is: 'vector', help: 'Its start, mm.' }, to: { is: 'vector', help: 'Its end, mm.' },

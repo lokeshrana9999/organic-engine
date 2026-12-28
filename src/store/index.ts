@@ -39,7 +39,7 @@ export interface Revision {
 }
 export type Verdict = 'unchecked' | 'valid' | 'invalid' | 'unresolved';
 /** `checker` and `rules`: the version of the checker and a hash of what the recipe let touch, when the verdict was given. Older verdicts have neither. */
-export interface Attestation { revision: string; checker?: string; rules?: string; verdict: Exclude<Verdict, 'unchecked'>; report: Pick<CheckReport, 'items' | 'contacts' | 'rules' | 'seals' | 'subjectHash' | 'ms'>; at: string }
+export interface Attestation { revision: string; checker?: string; rules?: string; verdict: Exclude<Verdict, 'unchecked'>; report: Pick<CheckReport, 'items' | 'contacts' | 'rules' | 'seals' | 'material' | 'subjectHash' | 'ms'>; at: string }
 interface Branch { head: string; lastValid: string | null; redo: string[]; undone: number }
 interface Refs { format: 1; name: string; mode: 'full' | 'save-only'; current: string; branches: Record<string, Branch>; saves: Record<string, string> }
 export interface LogEntry { at: string; by: string; what: string; branch: string; revision?: string; base?: string; ops?: unknown[]; issues?: Issue[]; note?: string; /** Given by the caller, so a repeated request is answered and not carried out twice. */ key?: string }
@@ -210,7 +210,7 @@ export class Project {
   attest(id: string, report: CheckReport): Attestation {
     const outcomes = report.items.map((i) => i.outcome), sound = report.valid && report.items.length > 0 && outcomes.every((o) => o === 'pass' || o === 'skipped');
     const verdict = sound ? 'valid' : outcomes.includes('fail') ? 'invalid' : 'unresolved';
-    const out: Attestation = { revision: id, checker: checker(), rules: rulesHash(this.revision(id).recipe), verdict, report: { items: report.items, contacts: report.contacts, ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), subjectHash: report.subjectHash, ms: report.ms }, at: new Date().toISOString() };
+    const out: Attestation = { revision: id, checker: checker(), rules: rulesHash(this.revision(id).recipe), verdict, report: { items: report.items, contacts: report.contacts, ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), ...(report.material ? { material: report.material } : {}), subjectHash: report.subjectHash, ms: report.ms }, at: new Date().toISOString() };
     this.change((refs) => {
       const r = this.revision(id);
       writeWhole(join(this.folder, 'reports', `${id}.json`), JSON.stringify(out));

@@ -17,6 +17,7 @@ import { meanRadius } from './place.ts';
 import { depthsOf, pocketIssue, tooShallow, wallOf } from './pocket.ts';
 import { reliefLayer, type Quiet } from './relief.ts';
 import { contactsOf, copiesOf } from './copies.ts';
+import { atRest, materialOf } from './material.ts';
 import { declaredRules } from './rules.ts';
 import { shapeOf, type Shape } from './parts.ts';
 import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
@@ -160,7 +161,7 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
   if (!plan) return { issues };
   try {
     const places = placesIn(plan);
-    return { ok: measured(withWalls(withPassages(plan, withRules(plan, withPlaces(meshPlan(plan, from), places))))), issues: [] };
+    return { ok: measured(withRest(plan, withWalls(withPassages(plan, withRules(plan, withPlaces(meshPlan(plan, from), places)))))), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
@@ -191,6 +192,15 @@ export function passagesIn(recipe: FilledRecipe, carriers: ReadonlyMap<string, C
   return passages.length ? { passages } : {};
 }
 function withWalls(built: Built): Built { const got = wallsIn(built.recipe, built.carriers, built.mesh); return got.walls ? { ...built, subject: { ...built.subject, ...got } } : built; }
+/** Where every place of a part with `material` lies at rest. */
+function withRest({ recipe, carriers, home }: Plan, built: Built): Built {
+  const of = new Map(recipe.parts.map((p) => [p.name, p])), rest = recipe.parts.filter((p) => p.f.material).map((p) => {
+    const { shape, issues } = shapeOf(atRest(p), p.on && carriers.get(p.on.part), recipe, p.on && of.get(p.on.part), hiddenOf(home, p.on?.part));
+    if (!shape) throw new Refused(issues.map((i) => ({ ...i, message: `At rest: ${i.message}` })));
+    return materialOf(p, shape.main, built.mesh);
+  });
+  return rest.length ? { ...built, subject: { ...built.subject, rest } } : built;
+}
 function withPassages({ recipe }: Plan, built: Built): Built { const got = passagesIn(recipe, built.carriers); return got.passages ? { ...built, subject: { ...built.subject, ...got } } : built; }
 
 /** The rules of the recipe, as sides of the mesh, with what they allow. */

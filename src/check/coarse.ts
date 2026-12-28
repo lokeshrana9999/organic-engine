@@ -25,6 +25,7 @@ export function coarseItem(m: Prepared, subject: CheckSubject): CheckItem {
   for (const x of touchesOf(subject)) claim(`the contact of '${x.a}' and '${x.b}'`, [m.names[x.part]], all(m.names[x.part]).filter((t) => x.inA[t] || x.inB[t]));
   for (const r of subject.rules ?? []) if (r.is !== 'may') claim(`rule '${r.name}'`, [], [r.a, r.b].flatMap((side) => { const { triangles, partly } = regionOf(m, subject, side); return [...triangles, ...partly]; }));
   for (const w of subject.walls ?? []) claim(`the wall of '${w.part}'`, [w.part], all(w.part));
+  for (const r of subject.rest ?? []) claim(`the material of '${r.part}'`, [r.part], all(r.part));
   for (const p of subject.passages ?? []) claim(`the way through '${p.part}'`, [p.part], all(p.part));
   return { name: 'fineness', outcome: issues.length ? 'unresolved' : 'pass', measured, issues };
 }
