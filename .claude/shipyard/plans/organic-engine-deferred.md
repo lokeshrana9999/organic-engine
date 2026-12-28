@@ -170,5 +170,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P137 | Seals | `seal-leaks` names the tightest place on the way out, which can be the rim of the mouth and not the damage; only the end of the line shows that | Name the place where the line comes out beside it |
 | P138 | Sheets | The tip of a wide sheet with `outline: 'smooth'` and a `tipRadius` is a shallow V with a small lump in its middle (the long flap of the short pouch) | A tip that stays straight |
 | P139 | Patches | Four `smooth` curves around an opening still meet in corners, so the mouth of the short pouch isn't round | One closed curve as the edge, as #51 allows, and a net around it |
+| P133 | Surface detail | Uneven lines and directions that change are worked out in TypeScript. On a displace, where the shape itself needs them, that takes several times as long | Give them a twin in `native/src/field.rs` |
+| P134 | Surface detail | On patches detail still stops before the edges of its patch, so one pattern doesn't run on from patch to patch | Carry addresses over smooth edges, as strokes do |
+| P135 | Surface detail | `clear` goes by the places that the rules name. On a soft part that is what the recipe says and not how far it is pressed against the other | Work the pressed area out and keep clear of it by itself |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

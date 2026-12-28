@@ -25,6 +25,7 @@ import { softGroups, yieldsTo } from './soft.ts';
 import { budgetOf, GENERAL, leansOn, LIKE, readRecipe, type Filled, type FilledRecipe, type PartSpec } from './types.ts';
 import { awayFrom, type Field } from '../fields/index.ts';
 import { displacesOf, raisedMost, reliefsOf } from './effects.ts';
+import { withZones } from './zones.ts';
 import { fadeIssues } from './general.ts';
 import { facesAcross, wallsIn } from './walls.ts';
 import { reliefOnPatches } from './patches.ts';
@@ -80,9 +81,9 @@ class Refused extends Error {
 
 /** Every shape, or every reason a part has none. Parts whose parent failed are not tried. */
 export function planRecipe(raw: unknown): { ok: Plan; issues: [] } | { ok?: undefined; issues: Issue[] } {
-  const { ok: recipe, issues: wrong } = readRecipe(raw);
-  if (!recipe) return { issues: wrong };
-  const shapes = new Map<string, Shape>(), carriers = new Map<string, Carrier>(), home = new Map<string, Shape>(), issues: Issue[] = [], parts: Filled[] = [], ofPiece = new Map<string, Filled>();
+  const { ok: read, issues: wrong } = readRecipe(raw);
+  if (!read) return { issues: wrong };
+  const recipe = { ...read, parts: read.parts.map((p) => withZones(p, read)) }, shapes = new Map<string, Shape>(), carriers = new Map<string, Carrier>(), home = new Map<string, Shape>(), issues: Issue[] = [], parts: Filled[] = [], ofPiece = new Map<string, Filled>();
   const groups = new Map(softGroups(recipe.parts).flatMap((g) => g.map((p) => [p.name, g] as const))), solved = new Map<string, ShapeResult>();
   const make = (p: Filled, parent?: Carrier): void => {
     const group = groups.get(p.name), soft = new Set(group?.map((q) => q.name)), names = leansOn(p).filter((name) => !soft.has(name)), by = names.map((name) => carriers.get(name));

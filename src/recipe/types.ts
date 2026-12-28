@@ -15,6 +15,7 @@ import { strokeFields, strokeIssues } from './strokes.ts';
 import { softGroups, softIssues, SOFTNESS, yieldsTo } from './soft.ts';
 import { MATERIAL, materialSpecIssues } from './material.ts';
 import { RULE_FIELDS, ruleIssues, sealIssues, type RuleSpec, type SealSpec } from './rules.ts';
+import { zoneIssues } from './zones.ts';
 import { PLACE_FIELDS, touchIssues, type PlaceSpec, type TouchSpec } from './touch.ts';
 
 export interface Recipe {
@@ -543,6 +544,8 @@ export const RECIPE: Fields = {
  * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
+  'uneven-detail': ({ parts }) => anySpec(parts, (s) => Object.values((s.effects ?? {}) as Record<string, Record<string, any>>).some((e) => e?.clear !== undefined || e?.where?.place !== undefined || e?.where?.except !== undefined || ['uneven', 'layers', 'seed'].some((k) => e?.field?.[k] !== undefined) || Array.isArray(e?.field?.direction))),
+  'relief-on-soft': ({ parts }) => anySpec(parts, (s) => s.soft !== undefined && Object.values((s.effects ?? {}) as Record<string, { do?: string }>).some((e) => e?.do === 'relief')),
   'grown-on-patches': ({ parts, places }) => anySpec(parts, (s) => { const on = s.on as Record<string, unknown> | undefined; return !!on && ['patch', 'curve', 'loop'].some((k) => on[k] !== undefined) || s.cuts !== undefined && Object.keys(s.cuts as object).length > 0; }) || Object.values(places ?? {}).some((p) => p.patch !== undefined),
   'mesh-by-error': ({ detail }) => detail?.error !== undefined,
   folds: ({ parts }) => anySpec(parts, (s) => Object.values((s.effects ?? {}) as Record<string, { do?: string }>).some((e) => e?.do === 'fold')),
@@ -737,6 +740,7 @@ export function readRecipe(recipe: unknown): { ok: FilledRecipe; issues: [] } | 
   if (!issues.length && top.rules) issues.push(...ruleIssues({ ...top, contacts: pairs as ContactDeclaration[] }, (name) => filled.get(name)));
   if (!issues.length && top.seals) issues.push(...sealIssues(top, (name) => filled.get(name)));
 
+  if (!issues.length) for (const p of filled.values()) issues.push(...zoneIssues(p, top));
   for (const p of filled.values()) issues.push(...pressIssues(p, filled, given), ...softIssues(p, filled, given));
 
   const order: Filled[] = [], state = new Map<string, 'open' | 'done'>(), groups = new Map(softGroups([...filled.values()]).flatMap((g) => g.map((p) => [p.name, g] as const)));

@@ -4,45 +4,49 @@ import { IssueError, SOFT, type Change, type Move, type Push } from '../carriers
 import { CompiledField, compiledUnder } from '../compiled/index.ts';
 import { band, constant, everywhere, face, larger, nearEdge, noise, offEnds, product, profile, reach, replace, ridges, side, skin, spotOn, strength, stretch, sum, turn, wave, type Field } from '../fields/index.ts';
 import { makeNetwork, wholeNetworks, type Network } from '../networks/index.ts';
+import { inPlaces, zoneOf } from './zones.ts';
 import { COUNT, REPEATS, type Displace, type MoveEnd, type Pattern, type Relief } from './effects.ts';
 
 /** How much of a part's length its parent hides, as a share of the whole length. Everything written along it counts from there. */
 export type Hidden = number;
 
-const directionOf = ({ make, direction }: Pattern): number => direction ?? REPEATS[make];
+const directionOf = ({ make, direction }: Pattern): number | [number, number][] => direction ?? REPEATS[make];
+const levelWay = (direction: number | [number, number][]): boolean => typeof direction === 'number' && direction % 180 === 0;
 /** Whether a pattern is the same all the way around, so that it can run over the ends of a closed shape. */
-const level = ({ make, ...p }: Pattern): boolean => make === 'even' || make === 'network' || (make !== 'bumps' && make !== 'noise' && directionOf({ make, ...p }) % 180 === 0);
+const level = ({ make, ...p }: Pattern): boolean => make === 'even' || make === 'network' || (make !== 'bumps' && make !== 'noise' && levelWay(directionOf({ make, ...p })));
 
 /** An effect of a part whose start lies inside its parent, in shares of the whole length. Written like this on that length it raises the same relief. */
 export function inWhole<E extends Relief>(e: E, on: RestShape, hidden: Hidden): E {
-  const { field, where } = e, seen = 1 - hidden, at = (x: number): number => (x === 1 ? 1 : hidden + x * seen), { make } = field, direction = directionOf(field), c = Math.cos((direction * Math.PI) / 180);
+  const { field, where } = e, seen = 1 - hidden, at = (x: number): number => (x === 1 ? 1 : hidden + x * seen), { make } = field, given = directionOf(field), [direction, first] = typeof given === 'number' ? [given, given] : [given.map(([x, a]): [number, number] => [x === 0 ? 0 : at(x), a]), given[0][1]], c = Math.cos((first * Math.PI) / 180);
   if ((make === 'even' || make === 'network') && !hidden) return e;
+  const shares = ([a, b]: readonly [number, number]): [number, number] => [a === 0 ? 0 : at(a), at(b)], zones = e.zones && inPlaces(e.zones, (p) => (p.along ? { ...p, along: shares(p.along) } : p));
   // Counts go by the length that shows, and crests by where that starts.
-  const spacing = field.spacing ?? reach({ ...on, length: on.length * seen }, direction) / (field.count ?? COUNT), round = 360 * (make === 'bumps' ? Math.SQRT2 : 1), phase = ((field.phase ?? 0) - (360 * c * hidden * on.length) / spacing) % round;
+  const spacing = field.spacing ?? reach({ ...on, length: on.length * seen }, first) / (field.count ?? COUNT), round = 360 * (make === 'bumps' ? Math.SQRT2 : 1), phase = ((field.phase ?? 0) - (360 * c * hidden * on.length) / spacing) % round;
   const { count: _, ...rest } = field, own: Pattern = make === 'even' || make === 'network' ? field : { ...rest, direction, spacing, ...(make === 'noise' ? {} : { phase }) };
   if (!hidden) return { ...e, field: own };
   const [a, b] = where.along ?? [0, 1], ends = +(a > 0) + +(b < 1), room = (b - a) / Math.max(1, ends), asked = where.soft ?? Math.min(SOFT, room);
   const soft = Array.isArray(asked) ? [asked[0] * seen, asked[1] * seen] as const : (asked as number) * seen;
   return {
-    ...e, field: own, where: { ...where, along: [a === 0 ? 0 : at(a), at(b)], soft },
+    ...e, field: own, ...(zones ? { zones } : {}), where: { ...where, along: [a === 0 ? 0 : at(a), at(b)], soft },
     ...(e.profile ? { profile: [[0, e.profile[0][1]], ...e.profile.map(([x, y]) => [at(x), y] as const)] } : {}),
   };
 }
 
-function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, stretch: long, of }: Pattern, seed: number, name: string, networks: (name: string) => Network): Field {
+function patternOf(on: RestShape, { make, spacing, direction, phase = 0, share, stretch: long, of, uneven, layers, seed: its }: Pattern, whole: number, name: string, networks: (name: string) => Network): Field {
+  const seed = its ?? whole, lines = uneven ? { uneven, seed, name } : {}, turned = (by: number): number | [number, number][] => (typeof direction === 'number' ? direction + by : direction!.map(([x, a]) => [x, a + by]));
   switch (make) {
     case 'even': return constant(1);
     case 'network': return networks(of!).field;
-    case 'waves': return wave(on, { spacing, direction, phase });
+    case 'waves': return wave(on, { spacing, direction, phase, ...lines });
     // Where two sets of lines cross. Neither may become rings on a slim shape, or nothing would cross.
-    case 'bumps': return product(...[-45, 45].map((turned) => ridges(on, { spacing, direction: direction! + turned, phase: phase * Math.SQRT1_2, share: share ?? 0.9, least: 1 })));
-    case 'noise': return noise(on, { seed, name, spacing: spacing!, stretch: long, direction });
-    default: return ridges(on, { spacing, direction, phase: phase + (make === 'rings' ? 180 : 0), share });
+    case 'bumps': return product(...[-45, 45].map((by) => ridges(on, { spacing, direction: turned(by), phase: phase * Math.SQRT1_2, share: share ?? 0.9, least: 1, ...lines, ...(uneven ? { name: `${name}/${by}` } : {}) })));
+    case 'noise': return noise(on, { seed, name, spacing: spacing!, stretch: long, direction, ...(layers ? { layers } : {}) });
+    default: return ridges(on, { spacing, direction, phase: phase + (make === 'rings' ? 180 : 0), share, ...lines });
   }
 }
 
 /** Where an effect holds, with a fade at every limit that is not the part's own end. */
-export function placeOf(on: RestShape, { field, where, profile: rows }: Relief, /** Whether it grows all the way from where `fromEdge` begins to the edge. */ grows = false): Field {
+export function placeOf(on: RestShape, { field, where, profile: rows, zones, amount }: Relief, /** Whether it grows all the way from where `fromEdge` begins to the edge. */ grows = false): Field {
   const { along: [from, to] = [0, 1], soft, side: half, across, around, face: which, fromEdge, softAcross } = where, out: Field[] = [];
   if (from > 0 || to < 1) {
     const [near, far] = Array.isArray(soft) ? soft as readonly [number, number] : [soft as number | undefined, soft as number | undefined], room = (to - from) / (+(from > 0) + +(to < 1));
@@ -60,6 +64,11 @@ export function placeOf(on: RestShape, { field, where, profile: rows }: Relief, 
   // Where every way around meets in one point there is no saying what lies around it.
   if (!on.sheet && (around || !level(field))) out.push(offEnds(on, Math.min(on.wide / (2 * Math.PI), on.length / 4)));
   if (rows) out.push(profile(on, 'along', rows));
+  if (zones) {
+    const { only } = zones, own = Array.isArray(soft) ? Math.min(...soft) : soft as number | undefined;
+    if (only) out.push(placeOf(on, { name: '', amount, mode: 'add', field: { make: 'even' }, where: { ...(only.along ? { along: only.along, ...(own === undefined ? {} : { soft: own }) } : {}), ...(only.across ? { across: only.across } : {}), ...(only.around ? { around: only.around } : {}), ...(only.face ? { face: only.face } : {}), ...(softAcross === undefined ? {} : { softAcross }) } }));
+    out.push(zoneOf(on, zones, amount, { along: own, across: softAcross }));
+  }
   return out.length ? product(...out) : everywhere;
 }
 

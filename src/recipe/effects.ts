@@ -2,6 +2,7 @@
 import type { Issue, Vec3 } from '../contract/types.ts';
 import { IssueError, LEAST_SOFT, SOFT, type Effect, type Turn } from '../carriers/index.ts';
 import type { Field, Fields } from './schema.ts';
+import type { Zones } from './zones.ts';
 
 const TURN_WORDS: Record<Turn, string> = {
   bend: 'bend turns it along its length towards its front', sway: 'sway turns it along its length sideways', twist: 'twist turns it about its own middle line',
@@ -15,11 +16,11 @@ const TALLEST = 50, FARTHEST = 1000;
 /** What makes the pattern of a relief or displace effect, with the settings each one takes. */
 const MAKES = {
   even: { takes: [], help: 'even: the same everywhere, for a raised or sunk place' },
-  ribs: { takes: ['count', 'spacing', 'direction', 'phase', 'share'], help: 'ribs: raised lines that run along the length' },
-  rings: { takes: ['count', 'spacing', 'direction', 'phase', 'share'], help: 'rings: raised lines that run across or around' },
-  waves: { takes: ['count', 'spacing', 'direction', 'phase'], help: 'waves: up and down evenly, half above and half below the surface' },
-  bumps: { takes: ['count', 'spacing', 'direction', 'phase', 'share'], help: 'bumps: separate round bumps in staggered rows' },
-  noise: { takes: ['count', 'spacing', 'direction', 'stretch'], help: 'noise: seeded, irregular and wrinkled, above and below the surface; with `stretch` it becomes streaks, as in bark or hair' },
+  ribs: { takes: ['count', 'spacing', 'direction', 'phase', 'share', 'uneven', 'seed'], help: 'ribs: raised lines that run along the length' },
+  rings: { takes: ['count', 'spacing', 'direction', 'phase', 'share', 'uneven', 'seed'], help: 'rings: raised lines that run across or around' },
+  waves: { takes: ['count', 'spacing', 'direction', 'phase', 'uneven', 'seed'], help: 'waves: up and down evenly, half above and half below the surface' },
+  bumps: { takes: ['count', 'spacing', 'direction', 'phase', 'share', 'uneven', 'seed'], help: 'bumps: separate round bumps in staggered rows' },
+  noise: { takes: ['count', 'spacing', 'direction', 'stretch', 'layers', 'seed'], help: 'noise: seeded, irregular and wrinkled, above and below the surface; with `stretch` it becomes streaks, as in bark or hair' },
   network: { takes: ['of'], help: 'network: the lines or stamps of one of the `networks` of this part, named by `of`; full height on their crest' },
 } as const satisfies Record<string, { takes: readonly string[]; help: string }>;
 export type Make = keyof typeof MAKES;
@@ -36,10 +37,15 @@ const FIELD: Field = {
     of: { is: 'name', optional: true, help: 'For network: which one.' },
     count: optional(`How many over the whole extent the way it repeats: around or across the widest place for ribs, along the length for the others. Around a closed shape it is rounded to a whole number. Left out, without \`spacing\`: ${COUNT}.`, 0.1, 2000),
     spacing: optional('Or the distance from one to the next, mm. For noise about that, across the way it is stretched.', 0.01, 5000, 'mm'),
-    direction: optional('The way it repeats: 0 along the length, 90 across or around it, anything between slanting. Noise is stretched that way. Left out: 90 for ribs, 0 for the others.', -360, 360, 'deg'),
+    direction: { is: 'profile', optional: true, min: -360, max: 360, unit: 'deg', help: 'The way it repeats: 0 along the length, 90 across or around it, anything between slanting. Noise is stretched that way. Rows [place along, degrees] let it change along the length. Left out: 90 for ribs, 0 for the others.' },
     phase: optional('Shifts the pattern the way it repeats: 360 is one whole step. At 0 a crest lies on the middle line or the front, and rings start with half a step.', -3600, 3600, 'deg'),
     share: optional('For ribs, rings and bumps: how much of the spacing each takes up at its foot. Left out: 0.5, for bumps 0.9.', 0.02, 1, 'ratio'),
     stretch: optional('For noise: how many times longer than wide. Left out: 1.', 0.05, 100, 'ratio'),
+    uneven: optional('For ribs, rings, waves and bumps: 0 evenly spaced to 1 the most uneven. Each is moved by up to a quarter of the spacing.', 0, 1, 'ratio'),
+    layers: { is: 'group', optional: true, help: 'For noise: finer noise on top.', fields: {
+      count: { is: 'number', whole: true, min: 1, max: 6, help: 'In all.', unit: 'count', fallback: 3 }, finer: { is: 'number', min: 1.2, max: 5, unit: 'ratio', fallback: 2, help: 'Times finer than the one before.' }, weaker: { is: 'number', min: 0.05, max: 1, unit: 'ratio', fallback: 0.5, help: 'Height as a share of the one before.' },
+    } },
+    seed: optional('For noise and `uneven`: another seed than that of the recipe.', 0, 2147483647, undefined, true),
   },
 };
 
@@ -62,6 +68,8 @@ export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed' 
     fromEdge: optional(patch ? 'For relief and displace: only within this distance of the edges of the patch, a share of half its width.' : sheet ? 'For relief and displace: only within this distance of the outline, a share of the widest half width.' : 'For relief and displace: only within this distance of either end, a share of the length.', 0.001, sheet || patch ? 1 : 0.5, 'ratio'),
     soft: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: `Share of the length over which it fades in and out at the ends of its stretch. The ends of the part itself don't fade. Left out: ${SOFT}, or what fits.` },
     softEnd: { is: 'number', min: LEAST_SOFT, max: 1, unit: 'ratio', optional: true, help: 'The same for the far end alone, which otherwise fades like the near one. Give `soft` as well.' },
+    place: { is: 'name', optional: true, help: 'For relief and displace: only in this place of `places`.' },
+    except: { is: 'list', optional: true, least: 1, most: 8, of: { is: 'name', help: 'A place.' }, help: 'For relief and displace: not in these places.' },
     softAcross: optional(`For relief and displace: the same for the other limits, a share of ${patch ? 'half the width of the patch' : sheet ? 'the widest half width' : 'the way around, or for fromEdge of the length'}. Left out: ${SOFT}, or what fits; for displace with fromEdge all of that, so that it grows towards the edge.`, LEAST_SOFT, 1, 'ratio'),
   };
   return {
@@ -84,6 +92,7 @@ export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed' 
         where: { is: 'group', optional: true, help: 'The place it is limited to.', fields: where },
         profile: { is: 'profile', min: 0, max: 1, unit: 'ratio', fallback: 1, help: `How strong it is along the length.${ways.length ? ' A bend that grows towards the end: [[0, 0], [1, 1]]. The total turn stays the amount.' : ''}` },
         field: FIELD,
+        clear: optional('For relief and displace: over how many mm it fades to nothing before the places where rules, seals and touches let this part rest on something: describe(\'effects\').', 0.05, 1000, 'mm'),
         mode: { is: 'choice', optional: true, values: ['add', 'larger', 'replace'], help: 'Only for relief: how it goes with the relief effects before it. add: on top of them; larger: whichever is higher; replace: instead of them, inside its place. Left out: add.' },
         order: optional('Only for relief: effects are laid on by this number, lowest first, and those of one number by their names. Left out: 0.', -1000, 1000, undefined, true),
       },
@@ -128,7 +137,7 @@ export const writtenEffects = (effects: readonly Effect[]): Record<string, unkno
   return [name, { ...e, ...(where ? { where: { ...rest, ...two } } : {}) }];
 }));
 
-export interface Pattern { make: Make; count?: number; spacing?: number; direction?: number; phase?: number; share?: number; stretch?: number; /** For a network: its name. */ of?: string }
+export interface Pattern { make: Make; count?: number; spacing?: number; direction?: number | [number, number][]; phase?: number; share?: number; stretch?: number; uneven?: number; layers?: { count: number; finer: number; weaker: number }; seed?: number; /** For a network: its name. */ of?: string }
 /** One relief effect. Places along are shares of the length, as with the other effects. */
 export interface Relief {
   name: string;
@@ -138,14 +147,17 @@ export interface Relief {
   field: Pattern;
   where: { along?: readonly [number, number]; soft?: number | readonly [number, number]; side?: 'left' | 'right'; across?: readonly [number, number]; around?: readonly [number, number]; face?: 'front' | 'back' | 'outer' | 'inner'; fromEdge?: number; softAcross?: number };
   profile?: readonly (readonly [number, number])[];
+  /** The places it is kept to or off. */
+  zones?: Zones;
 }
 
 const defined = <T extends object>(x: T): Partial<T> => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) as Partial<T>;
 const patterned = ([name, e]: [string, Given]): Relief => {
-  const { along, soft, softEnd, side, face, ...rest } = (e.where ?? {}) as Given;
+  const { along, soft, softEnd, side, face, place: _, except: __, ...rest } = (e.where ?? {}) as Given;
   return {
     name, amount: e.amount, mode: e.mode ?? 'add', field: defined(e.field ?? { make: 'even' }) as Pattern,
     where: { ...whereOf({ along, soft, softEnd }), ...defined(rest), ...(side && side !== 'both' ? { side } : {}), ...(face && face !== 'both' ? { face } : {}) } as Relief['where'],
+    ...(e.zones ? { zones: e.zones } : {}),
     ...(Array.isArray(e.profile) ? { profile: e.profile } : typeof e.profile === 'number' && e.profile !== 1 ? { profile: [[0, e.profile], [1, e.profile]] } : {}),
   };
 };
@@ -220,7 +232,7 @@ export function effectIssues(part: string, given: Given | undefined, { packed, o
     if (extra.length) say('wrong-setting', `field.${extra.join(', field.')} ${extra.length > 1 ? 'mean' : 'means'} nothing for ${f.make}.`, { hint: takes.length ? `${f.make} takes ${takes.join(', ')}.` : `${f.make} takes no settings.` });
     if (f.count !== undefined && f.spacing !== undefined) say('two-sizes', 'field has both count and spacing, and each says how close the pattern is. Leave one out.');
     if (w.across && w.side && w.side !== 'both') say('two-places', 'where has both side and across, and each says where across it lies. Leave one out.');
-    if (w.softAcross !== undefined && !w.across && !w.around && w.fromEdge === undefined && !(w.side && w.side !== 'both') && !(w.face && w.face !== 'both')) say('wrong-setting', 'where.softAcross softens a limit across, around or from the edge, and there is none.');
+    if (w.softAcross !== undefined && !w.across && !w.around && w.fromEdge === undefined && w.place === undefined && w.except === undefined && !(w.side && w.side !== 'both') && !(w.face && w.face !== 'both')) say('wrong-setting', 'where.softAcross softens a limit across, around or from the edge, and there is none.');
   }
   return issues;
 }
@@ -232,7 +244,7 @@ export const writtenChanges = (displaces: readonly Displace[], moves: readonly M
   ...displaces.map(({ mode: _, amount, ...e }): [string, unknown] => { const [name, own] = asWritten(e); return [name, { do: 'displace', ...(e.longer === undefined ? { amount } : {}), ...own }]; }),
   ...moves.map(({ name, along, soft, ...e }): [string, unknown] => [name, { do: 'move', ...e, where: { along, soft } }]),
 ]);
-function asWritten({ name, where: { soft, ...where }, ...e }: Omit<Relief, 'mode' | 'amount'>): [string, Record<string, unknown>] {
+function asWritten({ name, zones: _, where: { soft, ...where }, ...e }: Omit<Relief, 'mode' | 'amount'>): [string, Record<string, unknown>] {
   const two = Array.isArray(soft) ? { soft: soft[0], softEnd: soft[1] } : soft === undefined ? {} : { soft }, limits = { ...where, ...(where.along ? two : {}) };
   return [name, { ...e, ...(Object.keys(limits).length ? { where: limits } : {}) }];
 }

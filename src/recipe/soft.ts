@@ -49,8 +49,8 @@ export function pressingOf({ f }: Filled, plain: SweepCarrier, rigid: ReadonlyMa
 export function softIssues(p: Filled, all: ReadonlyMap<string, Filled>, given: Record<string, unknown>): Issue[] {
   const rigid = yieldsTo(p), out: Issue[] = [], say = (code: string, message: string, parts: string[], hint: string): void => { out.push({ code, message, parts, hint }); };
   if (!rigid.length) return out;
-  const raises = !!p.relief?.length || Object.values((p.f.effects ?? {}) as Record<string, { do: string }>).some((e) => e.do === 'relief'), grown = [...all.values()].filter((q) => q.on?.part.split('/')[0] === p.name).map((q) => q.name);
-  const why = p.on ? 'grows on another part' : p.f.hollow ? 'is hollow' : p.f.press ? 'has `press` as well' : p.repeat ? 'is repeated' : raises ? 'has relief on it' : grown.length ? `carries ${grown.join(', ')}` : undefined;
+  const raises = !!p.relief?.length, grown = [...all.values()].filter((q) => q.on?.part.split('/')[0] === p.name).map((q) => q.name);
+  const why = p.on ? 'grows on another part' : p.f.hollow ? 'is hollow' : p.f.press ? 'has `press` as well' : p.repeat ? 'is repeated' : raises ? 'has the older list `relief`' : grown.length ? `carries ${grown.join(', ')}` : undefined;
   if (why) say('soft-not-alone', `'${p.name}' is soft and ${why}. Only a full, plain solid or tube at a base of its own can be soft.`, [p.name, ...grown], 'Leave that out, or leave out `soft`.');
   if (new Set(rigid).size < rigid.length) say('bad-name', `'${p.name}' names a part twice in soft.by and soft.on.`, [p.name], 'Name each once.');
   const stretch = p.f.soft.where?.along;

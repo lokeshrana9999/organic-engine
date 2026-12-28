@@ -85,6 +85,7 @@ Step 5 (#36, #62, #63, #65), without #64:
 - The short pouch (#65): `demos/short-pouch/`, with its recipe, the operations sent through MCP, and what came out (`notes.md`). It needed nothing new in the engine.
 
 Uneven surface detail (#64) was stopped by the owner on 2026-12-28 and isn't in `main`. It is written and reviewed, on the branch `claude/project-thread-wg64fp`; its whole test run is still to do. P133 to P136 are its rows of the deferred file. Step 6 waits for the owner.
+- Irregular detail (#64): `src/fields/uneven.ts` has the lines that are moved off their places (`unevenly`), the ones whose direction changes along the part (`along`) and the lattice of noise that does (`lattice`). Around a closed shape as many lines go round everywhere, so there their distance gives way instead. These patterns have no twin in Rust, so a field with one is worked out in TypeScript (P133). `src/recipe/zones.ts` looks up the places that `where.place`, `where.except` and `clear` mean (`withZones`, before any shape is made) and makes regions of them (`zoneOf`). Patches get them in shares of the patch the effect is on (`onPatch`). A soft part takes relief, laid on its pressed shape; nothing works out how the pressing would change it
 
 ## open work
 

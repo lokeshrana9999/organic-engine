@@ -178,6 +178,19 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip presses it and lets go: drive 'parts.ball.base.position.2' from 36 to 31 and back. Each moment takes some seconds."],
   },
+  wrinkled: {
+    tool: 'apply_edit', note: 'Surface: a soft pad pressed between two plates, with irregular wrinkles in two layers on its sides. `clear` lets them fade out before the two places where the rules let it rest on the plates.',
+    ops: [
+      { op: 'add', part: 'table', spec: { type: 'sheet', base: { position: [-50, 0, -2], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.05, 80], [0.95, 80]], thickness: 4 } },
+      { op: 'add', part: 'lid', spec: { type: 'sheet', base: { position: [-50, 0, 18], direction: [1, 0, 0], facing: [0, 0, 1] }, length: 100, width: [[0.05, 80], [0.95, 80]], thickness: 4 } },
+      { op: 'add', part: 'pad', spec: { type: 'tube', base: { position: [-10, 0, 10], direction: [1, 0, 0], facing: [0, 1, 0] }, length: 20, radius: 20, oval: 0.5, section: 'rounded', roundness: 0.3, soft: { by: ['lid'], on: ['table'] }, material: { keepVolume: 0.01 }, colour: '#c96f4a' } },
+      { op: 'set', path: 'places', value: { top: { part: 'pad', around: [15, 165] }, low: { part: 'pad', around: [195, 345] } } },
+      { op: 'set', path: 'rules', value: [{ name: 'upper', a: 'top', b: 'lid', is: 'must' }, { name: 'lower', a: 'low', b: 'table', is: 'must' }] },
+      { op: 'set', path: 'parts.pad.effects', value: { wrinkles: { do: 'relief', amount: 0.5, clear: 2, field: { make: 'noise', spacing: 12, stretch: 2, layers: { count: 2 } } } } },
+      { op: 'set', path: 'detail.vertices', value: 15000 },
+    ],
+    more: ["Without `clear` the wrinkles run into the plates, and validate says where.", "Give the field a `seed` of its own for other wrinkles; the old seed brings the old ones back."],
+  },
   pads: {
     tool: 'apply_edit', note: 'Contact: two soft pads between two plates that leave 4 mm less than they need. The upper one is half as stiff and gives more; the note `gave-way` says by how much each.',
     ops: [
