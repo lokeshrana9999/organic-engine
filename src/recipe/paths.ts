@@ -36,8 +36,8 @@ export function writeAt(recipe: Recipe, path: string, value: unknown): string | 
     if (value === null || value === undefined) at.splice(i, 1); else at[i] = value;
   } else if (value === null || value === undefined) delete at[last];
   else at[last] = value;
-  // The two ways to set the density exclude each other: the one set last counts.
-  if (way[0] === 'detail' && isObject(recipe.detail) && value) { if (last === 'vertices') delete recipe.detail.edge; if (last === 'edge') delete recipe.detail.vertices; }
+  // The ways to set the density exclude each other: the one set last counts.
+  if (way[0] === 'detail' && isObject(recipe.detail) && value) for (const other of ['vertices', 'edge', 'error']) if (['vertices', 'edge', 'error'].includes(last) && other !== last) { delete recipe.detail[other as 'edge']; if (last !== 'error') delete recipe.detail.triangles; }
   return undefined;
 }
 

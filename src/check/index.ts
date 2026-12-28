@@ -13,6 +13,7 @@ import { joinItem } from './join.ts';
 import { patchesItem } from './patches.ts';
 import { judgeTouches } from './places.ts';
 import { passageItem } from './passage.ts';
+import { coarseItem } from './coarse.ts';
 import { wallsItem } from './walls.ts';
 import { rulesItem } from './rules.ts';
 import { prepare, structuralIssues, type Prepared } from './prepare.ts';
@@ -60,7 +61,7 @@ export function check(subject: CheckSubject): CheckReport {
 
   if (!m) {
     if (structural.length) items.push({ name: 'topology', outcome: 'fail', measured: {}, issues: structural });
-    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.passages === undefined ? [] : ['passage']), ...(subject?.walls === undefined ? [] : ['walls']), ...(subject?.rules === undefined ? [] : ['rules'])]) {
+    for (const name of [...NAMES, ...(subject?.edges === undefined ? [] : ['patches']), ...(subject?.passages === undefined ? [] : ['passage']), ...(subject?.walls === undefined ? [] : ['walls']), ...(subject?.coarse === undefined ? [] : ['fineness']), ...(subject?.rules === undefined ? [] : ['rules'])]) {
       if (name === 'topology' && structural.length) continue;
       items.push(undecided(name, names, broken ? 'internal-error' : 'not-checked', broken || 'the mesh cannot be read, see topology'));
     }
@@ -87,6 +88,7 @@ export function check(subject: CheckSubject): CheckReport {
     if (subject.edges !== undefined) run('patches', () => patchesItem(mesh, subject));
     if (subject.passages !== undefined) run('passage', () => passageItem(mesh, subject));
     if (subject.walls !== undefined) run('walls', () => wallsItem(mesh, subject));
+    if (subject.coarse !== undefined) run('fineness', () => coarseItem(mesh, subject));
     if (subject.rules !== undefined) run('rules', () => { const got = rulesItem(mesh, subject, hits(), [...contacts, ...inside]); rules = got.findings; return got.item; });
   }
 
@@ -193,6 +195,7 @@ export function hashSubject(subject: CheckSubject): string {
     field('walls', text(Array.isArray(subject.walls) ? subject.walls.map((w) => [w?.part, w?.keep]) : subject.walls));
     if (Array.isArray(subject.walls)) for (const w of subject.walls as readonly WallDeclaration[]) for (const name of ['at', 'across', 'uv', 'mm', 'rim', 'radius'] as const) { const a: unknown = w?.[name]; field(name, ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : text(a)); }
   }
+  if (subject.coarse !== undefined) field('coarse', text(Array.isArray(subject.coarse) ? subject.coarse.map((c) => [c?.part, c?.mm, c?.at, Array.from(c?.triangles ?? [])]) : subject.coarse));
   if (subject.rules !== undefined) field('rules', text([subject.rules, typeof subject.along]));
   for (const name of ['positions', 'indices', 'trianglePart', 'vertexPart', 'vertexChart', 'uv', 'pointId', 'surfaceNormals', 'relief', 'bend'] as const) {
     const array: unknown = mesh?.[name];

@@ -62,7 +62,7 @@ function cornersOf(outline: readonly Vec2[]): readonly Vec2[] {
   return out;
 }
 
-function regionOf(m: Prepared, subject: Pick<CheckSubject, 'places'>, side: RuleSide): Region {
+export function regionOf(m: Prepared, subject: Pick<CheckSubject, 'places'>, side: RuleSide): Region {
   const mesh: Mesh = m.mesh, triangles: number[] = [], partly = new Set<number>();
   if (side.parts) {
     const own = new Set(side.parts.map((p) => m.partIndex.get(p)));

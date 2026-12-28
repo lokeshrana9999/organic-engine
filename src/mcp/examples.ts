@@ -183,6 +183,15 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'close', a: 'lip', b: 'face', path: 'parts.hem.effects.roll.amount', from: 255, to: 276 },
     ],
   },
+  scroll: {
+    tool: 'apply_edit', note: 'A strip rolled into three turns with thin, narrow ends, and a flat plate with one fold, meshed by the error that is allowed: small triangles in the curves and large ones where it is flat.',
+    ops: [
+      { op: 'add', part: 'strip', spec: { type: 'sheet', length: 235, width: [[0.02, 6], [0.5, 20], [0.98, 5]], thickness: [[0, 1], [0.15, 2], [0.85, 2], [1, 1]], effects: { roll: { do: 'bend', amount: 1080, profile: [[0, 1], [0.1, 0.632], [0.25, 0.458], [0.5, 0.343], [0.75, 0.287], [1, 0.25]] } } } },
+      { op: 'add', part: 'plate', spec: { type: 'sheet', base: { position: [0, 90, 0] }, length: 120, width: [[0.03, 60], [0.97, 60]], thickness: 3, effects: { bend: { do: 'fold', at: 0.6, amount: 90, radius: 4 } } } },
+      { op: 'set', path: 'detail.error', value: 0.3 },
+      { op: 'set', path: 'detail.triangles', value: 60000 },
+    ],
+  },
   sleeves: {
     tool: 'apply_edit', note: 'A sleeve of one patch that closes on itself along a seam, and a closed ring with twelve waves round it lying inside.',
     ops: [

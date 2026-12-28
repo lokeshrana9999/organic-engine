@@ -137,5 +137,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P100 | Rings | Hollow rings, rings on a parent, and strips and bands over a ring are refused | Two tubes that meet, or patches |
 | P101 | Folds | In a clip a crease keeps the mesh rows of the design, so one whose place or thickness moves is only as sharp as those rows allow | Let the rows of a clip follow its creases |
 | P102 | Folds | A coarse mesh cuts the corner of a tight fold, which `walls` counts as wall that is lost | Give more vertices, or a lower `keepWall` |
+| P103 | Mesh by error | The blend of a join keeps its own mesh, so `detail.error` does not hold it to the error | Split blends too, or give joins a wish |
+| P104 | Mesh by error | Named places and tight outlines ask for more triangles than a count would; a strip of three turns took about 40 s at 0.075 mm on 4 cores | Measure the error itself instead of going by curvature |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
