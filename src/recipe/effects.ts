@@ -1,6 +1,6 @@
 // Named effects as a recipe writes them. Those that turn a shape are part of it; those that raise relief go on its finished surface.
 import type { Issue, Vec3 } from '../contract/types.ts';
-import { LEAST_SOFT, SOFT, type Effect, type Turn } from '../carriers/index.ts';
+import { IssueError, LEAST_SOFT, SOFT, type Effect, type Turn } from '../carriers/index.ts';
 import type { Field, Fields } from './schema.ts';
 
 const TURN_WORDS: Record<Turn, string> = {
@@ -44,7 +44,7 @@ const FIELD: Field = {
 };
 
 /** The field of a part that takes effects that turn it in these ways, and relief. */
-export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed' | 'patches'): Field {
+export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed' | 'patches', folds = false): Field {
   const across = ways.some((w) => w === 'cup' || w === 'curl'), sheet = surface === 'sheet', patch = surface === 'patches';
   const where: Fields = {
     ...(patch ? { patch: { is: 'name', optional: true, help: 'For relief and displace: the patch it is on. It fades out before the edges of that patch.' } as Field } : {}),
@@ -67,8 +67,13 @@ export function effectsField(ways: readonly Turn[], surface: 'sheet' | 'closed' 
   return {
     is: 'named', most: 24, help: 'What changes the shape or its surface in a place. Name each as you like. Those of one kind add up.', of: {
       is: 'group', help: 'One effect.', fields: {
-        do: { is: 'choice', values: [...ways, 'relief', 'displace', ...(patch ? [] : ['move'])], help: `${[...ways.map((w) => TURN_WORDS[w]), 'relief raises the finished surface, or sinks it', `displace moves the surface itself by a pattern${sheet || patch ? ', its whole thickness with it' : ''}`, ...(patch ? [] : ['move shifts, turns or widens one end as a whole and falls to nothing towards the rest'])].join('; ')}.` },
+        do: { is: 'choice', values: [...ways, ...(folds ? ['fold'] : []), 'relief', 'displace', ...(patch ? [] : ['move'])], help: `${[...ways.map((w) => TURN_WORDS[w]), ...(folds ? ['fold bends it over at one place, `at`, round a set `radius`'] : []), 'relief raises the finished surface, or sinks it', `displace moves the surface itself by a pattern${sheet || patch ? ', its whole thickness with it' : ''}`, ...(patch ? [] : ['move shifts, turns or widens one end as a whole and falls to nothing towards the rest'])].join('; ')}.` },
         amount: { is: 'number', optional: true, min: -MOST, max: MOST, help: `${ways.length ? `For bend, sway and twist the total turn in degrees${across ? ', for cup and curl the turn where it is at full strength' : ''}. ` : ''}For relief the height in mm where it is at full strength, up to ${TALLEST}; below 0 it is sunk in. For displace the way in mm along the normal, up to ${FARTHEST}; below 0 the other way. For move how much of it is carried out, 1 when left out; write it down for a slider or clip to move it. It is taken as it is, whatever \`look\` says.` },
+        ...(folds ? {
+          at: optional('Only for fold: the place of its middle, a share of the length.', 0, 1, 'ratio'),
+          radius: optional('Only for fold: radius of the curve on its inside, mm. It takes up as much of the length as that needs, about 1.25 x the turn x (radius + half the thickness).', 0.001, 2500, 'mm'),
+          crease: { is: 'flag', optional: true, help: 'Only for fold, instead of radius. true: as tight as the material goes, a tenth of the thickness inside, with a line of mesh points along both sides that stays there however fine the mesh is.' } as Field,
+        } : {}),
         ...(sheet ? { longer: optional('Only for displace, instead of amount: how many times longer the edge gets over the stretch it is on, such as 1.3 for a ruffle. The height of the waves is worked out from it.', 1.001, 4, 'ratio') } : {}),
         ...(patch ? {} : {
           shift: { is: 'vector', optional: true, help: 'Only for move: how far the end goes, mm, in the axes of the world, or [out, sideways, along the parent] for a part that grows on another.' },
@@ -91,15 +96,34 @@ const isRelief = (e: Given): boolean => e.do === 'relief', isChange = (e: Given)
 const whereOf = (w: Given): Pick<NonNullable<Effect['where']>, 'along' | 'soft'> => ({ ...(w.along ? { along: w.along } : {}), ...(w.soft ? { soft: w.softEnd ? [w.soft, w.softEnd] : w.soft } : {}) });
 
 /** The effects that turn the shape, as read from a recipe, in the form the shapes take. */
-export const effectsOf = (given: Given | undefined): Effect[] => Object.entries(given ?? {}).filter(([, e]) => !isRelief(e) && !isChange(e)).map(([name, e]) => ({
+export const effectsOf = (given: Given | undefined): Effect[] => Object.entries(given ?? {}).filter(([, e]) => !isRelief(e) && !isChange(e) && e.do !== 'fold').map(([name, e]) => ({
   name, do: e.do, amount: e.amount,
   ...(e.where ? { where: { ...whereOf(e.where), ...(e.where.side && e.where.side !== 'both' ? { side: e.where.side } : {}) } } : {}),
   // One number says the same strength everywhere, whatever it is.
   ...(Array.isArray(e.profile) ? { profile: e.profile } : {}),
 }));
 
+/** Share of a fold's turn that lies in both fades together: its curve comes in and goes out evenly instead of all at once. */
+const EASED = 0.25;
+/** Inside radius of a sharp crease, in thicknesses. Much less, and nothing would be left on the inside of the curve. */
+const SHARP = 0.1;
+/** Folds as bends over exactly the length that their radius needs. `thickness` by the share of the length; `free`: the first place that no join reaches. */
+export function foldsOf(part: string, given: Given | undefined, length: number, thickness: (t: number) => number, free = 0): Effect[] {
+  return Object.entries(given ?? {}).filter(([, e]) => e.do === 'fold' && e.amount !== 0).map(([name, e]) => {
+    const refuse = (code: string, message: string, more: Partial<Issue>): never => { throw new IssueError({ code, message: `Effect '${name}': ${message}`, parts: [part], ...more }); };
+    const turn = (Math.abs(e.amount) * Math.PI) / 180, share = (t: number): number => { const inside = e.crease ? SHARP * t : e.radius; return (turn * (inside + t / 2)) / length; };
+    // As thick as it is anywhere in the fold, which in turn makes the fold longer.
+    let thick = thickness(e.at), arc = share(thick);
+    for (let i = 0; i < 4; i++) { const half = ((1 + EASED) * arc) / 2; thick = Math.max(...Array.from({ length: 17 }, (_, k) => thickness(Math.min(1, Math.max(0, e.at + (half * (k - 8)) / 8))))); arc = share(thick); }
+    const soft = EASED * arc, half = (arc + soft) / 2, radius = e.crease ? SHARP * thick : e.radius, mm = (x: number): string => `${+(x * length).toFixed(2)} mm`;
+    if (e.at - half < free) refuse(free ? 'fold-in-the-join' : 'fold-past-the-end', `it takes ${mm(2 * half)} of the length and would start ${free ? `inside the join, which reaches to ${+free.toFixed(3)} of it` : 'before the part does'}.`, { observed: e.at, limit: free + half, unit: 'ratio', hint: `The first place for it is at ${Math.ceil(1000 * (free + half)) / 1000}.${free ? ' Or make on.blend smaller.' : ''}` });
+    if (e.at + half > 1) refuse('fold-past-the-end', `it takes ${mm(2 * half)} of the length and would run past the end of the part.`, { observed: e.at, limit: 1 - half, unit: 'ratio', hint: `The last place for it is at ${Math.floor(1000 * (1 - half)) / 1000}, or give it less turn or radius.` });
+    return { name, do: 'bend', amount: e.amount, where: { along: [e.at - half, e.at + half], soft }, fold: { crease: !!e.crease, radius } };
+  });
+}
+
 /** The other way round. */
-export const writtenEffects = (effects: readonly Effect[]): Record<string, unknown> => Object.fromEntries(effects.map(({ name, where, ...e }) => {
+export const writtenEffects = (effects: readonly Effect[]): Record<string, unknown> => Object.fromEntries(effects.map(({ name, where, fold: _, ...e }) => {
   const { soft, ...rest } = where ?? {}, two = Array.isArray(soft) ? { soft: soft[0], softEnd: soft[1] } : soft === undefined ? {} : { soft };
   return [name, { ...e, ...(where ? { where: { ...rest, ...two } } : {}) }];
 }));
@@ -158,6 +182,12 @@ export function effectIssues(part: string, given: Given | undefined, { packed, o
     if (w.softEnd !== undefined && w.soft === undefined) issues.push({ code: 'missing', message: `${at}.where has softEnd and no soft. Give both, or soft alone for both ends.`, parts: [part] });
     const only = (kind: string, keys: readonly string[]): void => { const own = keys.filter((k) => e[k] !== undefined); if (own.length) say('wrong-setting', `${own.join(', ')} ${own.length > 1 ? 'are' : 'is'} for ${kind}, and this is a ${e.do}.`, { hint: `Leave it out, or set do to ${kind}.` }); };
     if (e.do !== 'displace') only('displace', ['longer']);
+    if (e.do !== 'fold') only('fold', ['at', 'radius', 'crease']);
+    else {
+      if (e.at === undefined) say('missing', 'at is missing: where along the length it folds.');
+      if ((e.radius === undefined) !== !!e.crease) say(e.crease ? 'wrong-setting' : 'missing', 'a fold takes either radius or crease.', { hint: 'radius is that of the curve on its inside, mm.' });
+      if (e.where !== undefined || Array.isArray(e.profile)) say('wrong-setting', 'a fold says where it is with `at`, and takes no where or profile.', { hint: 'For a turn over a stretch of your own use bend.' });
+    }
     if (e.do !== 'move') only('move', ['shift', 'turn', 'widen', 'fall']);
     if (isChange(e) && packed) { say('packed', `'${part}' is packed against its neighbours or rests on another part as it is, so its surface cannot be moved afterwards.`, { hint: 'Use relief there, or a general sheet that stands free.' }); continue; }
     if (e.amount === undefined && e.do !== 'move' && e.longer === undefined) { say('missing', 'amount is missing: how strong the effect is.'); continue; }

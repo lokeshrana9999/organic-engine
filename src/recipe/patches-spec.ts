@@ -23,6 +23,7 @@ export const PATCH_FIELDS: Fields = {
     },
   },
   thickness: { is: 'number', optional: true, min: 0.05, max: 200, unit: 'mm', help: 'Makes a shell of an open surface, half of it to each side. Left out: every curve needs two patches, and what they enclose is full.' },
+  keepWall: { is: 'number', min: 0.05, max: 1, unit: 'ratio', optional: true, help: 'With `thickness`: share of it that has to be left everywhere on the finished mesh, such as 0.9. The checker measures it between places across from each other, and round the rims; less is not valid.' },
   axis: {
     is: 'group', optional: true, help: 'The line that bend, sway and twist turn the whole about. Their `where.along` counts along it.', fields: {
       from: { is: 'vector', help: 'Its start, mm.' }, to: { is: 'vector', help: 'Its end, mm.' },
@@ -34,6 +35,7 @@ export const PATCH_FIELDS: Fields = {
 /** What effects of patches need, besides what holds for all effects. */
 export function patchIssues(part: string, f: Record<string, any>): Issue[] {
   const issues: Issue[] = [], names = Object.keys(f.patches ?? {});
+  if (f.keepWall !== undefined && !f.thickness) issues.push({ code: 'unused-field', message: `'${part}' has keepWall and no thickness, so it is full and has no wall.`, parts: [part], hint: 'Give `thickness` as well, or leave out `keepWall`.' });
   for (const [name, e] of Object.entries((f.effects ?? {}) as Record<string, any>)) {
     const say = (code: string, message: string, hint: string): void => { issues.push({ code, message: `parts.${part}.effects.${name}: ${message}`, parts: [part], hint }); }, on = e.where?.patch, known = `Its patches: ${names.slice(0, 40).join(', ')}.`;
     if (e.do !== 'relief' && e.do !== 'displace') {

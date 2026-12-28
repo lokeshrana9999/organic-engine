@@ -337,6 +337,21 @@ export interface PassageDeclaration {
   holes?: readonly string[];
 }
 
+/** The wall between two faces of a part, wherever they were bent. */
+export interface WallDeclaration {
+  part: string;
+  /** Least share of the thickness asked for that has to be left, above 0 and at most 1. */
+  keep: number;
+  /** Vertices of either face, and for each the chart across from it, the address there, u and v, and the thickness asked for, mm. */
+  at: Uint32Array;
+  across: Uint16Array;
+  uv: Float64Array;
+  mm: Float64Array;
+  /** Vertices of rounded rims, each with the two on the edges of both faces beside it, and the radius asked for there, mm. */
+  rim: Uint32Array;
+  radius: Float64Array;
+}
+
 export interface CheckSubject {
   mesh: Mesh;
   contacts: readonly ContactDeclaration[];
@@ -350,6 +365,8 @@ export interface CheckSubject {
   along?: (part: string, chart: string, u: number, v: number) => readonly [share: number, mm: number] | undefined;
   /** Insides that have to be ways through, and walls that have to be left round them. */
   passages?: readonly PassageDeclaration[];
+  /** Walls that have to keep their thickness. */
+  walls?: readonly WallDeclaration[];
   /** Where charts of one part share an edge because both are made on the same curve. */
   edges?: readonly SharedEdge[];
   /** Set when the asset is marked finished. */

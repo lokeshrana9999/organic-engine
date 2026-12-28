@@ -122,11 +122,14 @@ const turns = (when: string, cup: number): Fields => ({
 
 /** A wall of set thickness with an open end or two. Without it the part is solid through and through. */
 const SIDES = ['front', 'left', 'back', 'right'];
+/** For a wall between two faces that lie across from each other. */
+const KEEP: Field = { is: 'number', min: 0.05, max: 1, unit: 'ratio', optional: true, help: 'Share of its thickness that has to be left everywhere on the finished mesh, such as 0.9. The checker measures it between places across from each other, up to the ends, and round the rims; less is not valid.' };
 const hollow = (cut: boolean, /** Whether the inside can have a shape of its own. */ shaped = false): Field => ({
   is: 'group', optional: true, help: 'Makes it hollow: a wall of set thickness, measured inwards and square to the outside, with a rounded rim at each open end. Left out: solid all through.', fields: {
     wall: { is: 'profile', min: 0.02, max: 500, unit: 'mm', ...(shaped ? { optional: true } : {}), help: `Thickness of the wall, along the length. A wall that the outside bends too tightly for is refused, with the most that fits.${shaped ? ' Leave it out where `inside` gives the inside a shape of its own.' : ''}` },
     open: { is: 'choice', values: ['end', 'start', 'both'], fallback: 'end', help: 'Which ends are open. The other closes with a wall of its own. The round rim of an open end stands out beyond the length by half the wall. An open start on a hollow parent leads through its wall: see `on.passage`.' },
     least: { is: 'number', min: 0.02, max: 500, unit: 'mm', optional: true, help: 'Wall that has to be left everywhere, whatever relief and effects take away. It is measured on the finished surface from the inside to the outside in any direction, and less is not valid.' },
+    keepWall: KEEP,
     check: { is: 'choice', values: ['passage'], optional: true, help: 'passage: the inside is judged as a way through: free along its middle, one outline all round it, and only the openings it is meant to have. A part with `inside` always is.' },
     ...(shaped ? {
       inside: {
@@ -162,7 +165,8 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       thicknessAcross: { is: 'profile', min: 0.02, max: 50, unit: 'ratio', optional: true, across: true, help: 'Shares of that thickness across the sheet.' },
       bend: turning('Turn towards its front.', 1080, TOTAL), sway: turning('Turn sideways, towards the left side.', 1080, TOTAL), twist: turning('Turn about its middle line.', 1080, TOTAL),
       cup: turning('Sides turned up towards the front.', 150, 'the turn at the edge of the widest place, everywhere.'),
-      effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet'), networks: networksField('sheet'),
+      leastRadius: { is: 'profile', min: 0, max: 2500, unit: 'mm', optional: true, help: 'Tightest curve the material takes, the radius on its inside, mm. A tighter one is refused, with the place and what fits.' },
+      keepWall: KEEP, effects: effectsField(['bend', 'sway', 'twist', 'cup', 'curl'], 'sheet', true), networks: networksField('sheet'),
       bare: n('Share of the length at the base that `relief` keeps clear of.', 0, 0.9, 0, 'ratio'),
       relief: relief(['veins', 'bumps'], true), colour: colour('#8fa3b0'),
     },
@@ -255,7 +259,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
         part: { is: 'name', of: 'part', help: "A part, or one piece of it such as 'row/3'." },
         side: { is: 'choice', values: ['left', 'right'], fallback: 'right', help: 'On which side of the band it lies as the band runs. Left is (the way it runs) x `across`: with a band that runs to +X and across [0, 1, 0], left is up, so it runs over what lies on its right and under what lies on its left.' },
       } } },
-      width: n('Width with its half round edges, mm.', 0.05, 5000, 6, 'mm'), thickness: n('Thickness, mm.', 0.005, 200, 0.8, 'mm'),
+      width: n('Width with its half round edges, mm.', 0.05, 5000, 6, 'mm'), thickness: n('Thickness, mm.', 0.005, 200, 0.8, 'mm'), keepWall: KEEP,
       colour: colour('#8a6f4d'),
     },
   },
@@ -496,6 +500,8 @@ export const RECIPE: Fields = {
  * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
+  folds: ({ parts }) => anySpec(parts, (s) => Object.values((s.effects ?? {}) as Record<string, { do?: string }>).some((e) => e?.do === 'fold')),
+  'kept-walls': ({ parts }) => anySpec(parts, (s) => s.keepWall !== undefined || s.leastRadius !== undefined || (s.hollow as Record<string, unknown> | undefined)?.keepWall !== undefined),
   rings: ({ parts }) => anySpec(parts, (s) => s.closed === true),
   'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
@@ -553,6 +559,7 @@ export function readPart(name: string, spec: PartSpec, issues: Issue[]): Filled 
   if (type === 'tube' && others.hollow) {
     const { wall, inside } = others.hollow;
     if (wall === undefined && !inside) issues.push({ code: 'missing', message: `parts.${name}.hollow.wall is missing: how thick the wall is, or \`inside\` for an inside with a shape of its own.`, parts: [name] });
+    if (inside && others.hollow.keepWall !== undefined) issues.push({ code: 'unused-field', message: `'${name}' has hollow.keepWall and an inside of its own, whose wall has no one thickness to keep a share of.`, parts: [name], hint: 'Set hollow.least: the wall that has to be left, in mm.' });
     if (wall !== undefined && inside) issues.push({ code: 'unused-field', message: `'${name}' has both hollow.wall and hollow.inside, and each says how thick its wall is.`, parts: [name], hint: 'Leave out hollow.wall. hollow.least sets the wall that has to be left.' });
   }
   if (!grows && type !== 'band' && type !== 'patches' && !Object.hasOwn(PARTS[type].fields, 'base')) issues.push({ code: 'missing', message: `'${name}' is a ${type} and needs 'on': the part it belongs to.`, parts: [name] });

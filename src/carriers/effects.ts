@@ -23,6 +23,8 @@ export interface Effect {
   };
   /** How the turn is spread over the length: [position 0..1, strength 0..1]. Default: evenly. */
   profile?: readonly (readonly [number, number])[];
+  /** A fold: it is as short as its radius asks for, however long the shape is. `crease`: mesh lines have to lie along both sides of it. */
+  fold?: { crease: boolean; radius: number };
 }
 
 /** Stations of a profile that `steady` runs through. */
@@ -52,7 +54,7 @@ export function readEffects(read: Reader, effects: readonly Effect[] | undefined
   if (!Array.isArray(effects)) { read.refuse('not-a-list', 'effects must be a list.'); return []; }
   const seen = new Set<string>();
   for (const e of effects as readonly Effect[]) {
-    if (!read.fields(e, ['name', 'do', 'amount', 'where', 'profile'], 'An effect')) continue;
+    if (!read.fields(e, ['name', 'do', 'amount', 'where', 'profile', 'fold'], 'An effect')) continue;
     const says = `effect '${e.name}'`;
     if (typeof e.name !== 'string' || !e.name || seen.has(e.name)) read.refuse('bad-name', `Each effect needs a name of its own, got ${JSON.stringify(e.name)}.`);
     seen.add(e.name);
@@ -62,7 +64,7 @@ export function readEffects(read: Reader, effects: readonly Effect[] | undefined
     if (e.where !== undefined && !read.fields(e.where, ['along', 'side', 'soft'], `${says}: where`)) continue;
     const { along, side, soft } = e.where ?? {};
     if (along !== undefined && !(Array.isArray(along) && along.length === 2 && along.every(Number.isFinite) && along[0] >= 0 && along[1] <= 1 && along[0] < along[1])) read.refuse('bad-region', `${says}: along must be two rising places from 0 to 1, got ${JSON.stringify(along)}.`);
-    if (soft !== undefined) for (const s of Array.isArray(soft) ? soft : [soft]) read.number(`${says}: soft`, s, { min: LEAST_SOFT, max: 1, unit: 'ratio' });
+    if (soft !== undefined) for (const s of Array.isArray(soft) ? soft : [soft]) read.number(`${says}: soft`, s, { ...(e.fold ? { above: 0 } : { min: LEAST_SOFT }), max: 1, unit: 'ratio' });
     if (side !== undefined && side !== 'left' && side !== 'right') read.refuse('bad-region', `${says}: side must be left or right, got ${JSON.stringify(side)}.`);
     else if (side !== undefined && e.do !== 'cup' && e.do !== 'curl') read.refuse('bad-region', `${says}: a ${e.do} turns the middle line, which both sides share, so it cannot be on one side only. Only a cup and a curl take a side.`, { hint: 'To lift or lower one side, use a cup with that side. A profile that grows along the length makes it look twisted.' });
     if (e.profile !== undefined) {

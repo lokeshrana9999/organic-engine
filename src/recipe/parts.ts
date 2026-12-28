@@ -3,6 +3,7 @@ import type { Carrier, DetailLayer, FineZone, Issue, Vec3 } from '../contract/ty
 import { IssueError, type Change, type Made } from '../carriers/index.ts';
 import { usesCompiled } from '../compiled/index.ts';
 import { DEG, dot, mad, sub } from '../math/vec.ts';
+import { monotone } from '../math/interpolate.ts';
 import { numberOf, Shelf } from '../math/remember.ts';
 import { makeStrip, supportOf, type Support } from '../solvers/strip/index.ts';
 import { displacesOf, movesOf, raisedMost, reliefsOf, withoutRelief } from './effects.ts';
@@ -126,7 +127,7 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
   const at = (fill: (frame: Frame) => Filling, frame: Frame): ShapeResult => {
     const filling = fill(frame), kept = keptOf(p, filling), { hollow } = filling;
     // What pushes the surface out or in is for the outside; what moves the part as a whole takes its inside along.
-    const inside = hollow?.inside && changed(p, build({ ...filling, shape: { type: 'tube', spec: hollow.inside } }), kept, frame, recipe.seed, false), made = hollowed(changed(p, build(filling), kept, frame, recipe.seed), hollow, rests ? undefined : frame, inside);
+    const inside = hollow?.inside && changed(p, build({ ...filling, shape: { type: 'tube', spec: hollow.inside } }), kept, frame, recipe.seed, false), made = gentle(p, hollowed(changed(p, build(filling), kept, frame, recipe.seed), hollow, rests ? undefined : frame, inside), filling.hidden);
     return made.status === 'ok'
       ? { shape: { main: made.carrier, joined: !!parent && !rests, loose: [], layers: [], contacts: rests ? [{ a: parent.part, b: p.name }] : [], stalk: filling.bare, hidden: filling.hidden / (filling.hollow?.end === 'open' ? 1 - (filling.hollow.cut ?? 0) : 1), frame, root: Math.min(filling.root, frame.girth), ...(leads ? { opening: 'through' as const, ...(p.on!.passage === undefined ? {} : { round: p.on!.passage }) } : {}), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
@@ -164,6 +165,14 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
 function keptOf(p: Filled, { shape: { type, spec }, hidden, root }: Filling): Kept {
   const length = type === 'solid' ? undefined : type === 'sheet' ? spec.length : spec.line?.length ?? spec.ends?.length, share = Math.min(0.2, root / (length ?? 10 * root));
   return { hidden, start: p.on ? Math.min(0.5, hidden + share) : 0, end: p.f.to ? share : 0 };
+}
+
+/** Refuses a sheet that curves more tightly somewhere than its `leastRadius` allows. */
+function gentle({ name, f }: Filled, made: Made, hidden: number): Made {
+  if (f.leastRadius === undefined || made.status !== 'ok') return made;
+  const least = f.leastRadius as number | [number, number][], at = typeof least === 'number' ? (): number => least : (() => { const run = monotone(least.map((r) => r[0]), least.map((r) => r[1]), 'free'); return (t: number): number => run(Math.min(1, Math.max(0, t)))[0]; })();
+  const issue = (made.carrier as Carrier & { tooTight?(least: (t: number) => number): Issue | undefined }).tooTight?.((t) => at((t - hidden) / (1 - hidden)));
+  return issue ? { status: 'infeasible', issues: [{ ...issue, parts: [name] }] } : made;
 }
 
 /** The shape with what its effects do to it as a whole. */

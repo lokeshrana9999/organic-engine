@@ -5,7 +5,7 @@ import type { Issue } from '../contract/types.ts';
 export type Field =
   | { is: 'number'; help: string; min: number; max: number; unit?: Unit; fallback?: number; whole?: true; /** May be left out, and then something else decides. */ optional?: true }
   | { is: 'choice'; help: string; values: readonly string[]; fallback?: string; optional?: true }
-  | { is: 'flag'; help: string; fallback?: boolean }
+  | { is: 'flag'; help: string; fallback?: boolean; optional?: true }
   /** `part`: also a piece of a part, such as 'row/3'. `side`: with '-' in front for backwards. `field`: a path to a field of a part, such as 'radius[0][1]'. */
   | { is: 'name'; help: string; fallback?: string; optional?: true; of?: 'part' | 'field' | 'side' }
   /** '#rrggbb'. Never changes the shape. */
@@ -45,7 +45,7 @@ export function read(field: Field, value: unknown, path: string, parts: string[]
     if (field.is === 'list') return field.optional ? undefined : [];
     if (field.is === 'named' || field.is === 'copies') return {};
     if (field.is === 'stations') return field.optional ? undefined : refuse('missing', `${path} is missing. ${field.help}`);
-    if ((field.is === 'number' || field.is === 'choice' || field.is === 'name' || field.is === 'vector' || field.is === 'profile' || field.is === 'colour') && field.optional) return undefined;
+    if ((field.is === 'number' || field.is === 'flag' || field.is === 'choice' || field.is === 'name' || field.is === 'vector' || field.is === 'profile' || field.is === 'colour') && field.optional) return undefined;
     if (field.fallback === undefined) return refuse('missing', `${path} is missing. ${field.help}`);
     return field.fallback;
   }
@@ -118,7 +118,7 @@ export function explain(field: Field): unknown {
     case 'number': case 'profile':
       return `${field.is === 'profile' ? field.across ? '[[1 the left edge .. -1 the right edge of the widest place, value], ...]' : 'number or [[position 0..1, value], ...]' : field.whole ? 'whole number' : 'number'} ${field.min}..${field.max}${field.unit ? ` ${field.unit}` : ''}, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'choice': return `${field.values.join(' | ')}, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
-    case 'flag': return `true | false, default ${field.fallback}. ${help}`;
+    case 'flag': return `true | false, ${field.optional ? 'optional' : `default ${field.fallback}`}. ${help}`;
     case 'name': return `name, ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${field.fallback}`}. ${help}`;
     case 'colour': return `'#rrggbb', default ${field.fallback}. ${help}`;
     case 'vector': return `[x, y, z], ${field.optional ? 'optional' : field.fallback === undefined ? 'required' : `default ${JSON.stringify(field.fallback)}`}. ${help}`;
