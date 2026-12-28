@@ -71,7 +71,7 @@ export class Studio {
       return { ...this.refuse(p, request, [{ ...error.issue, operation: error.index } as Issue]), output };
     }
     if (close) {
-      const { a, b, path, from: start, to, gap } = close, got = await this.pool.run('close', { recipe: shapeOnly(recipe), close: { a, b, path, from: start, to, ...(gap ? { gap } : {}) } }, { limit, cache: p.cache });
+      const { a, b, path, from: start, to, gap, depth } = close, got = await this.pool.run('close', { recipe: shapeOnly(recipe), close: { a, b, path, from: start, to, ...(gap ? { gap } : {}), ...(depth ? { depth } : {}) } }, { limit, cache: p.cache });
       if (isRefused(got)) return { ...this.refuse(p, request, got.issues.map((i) => ({ ...i, message: `Operation ${ops.length - 1}: ${i.message}`, operation: ops.length - 1 }))), output };
       closed = { path, value: got.value, depthMm: Number(got.depth.toPrecision(3)), ...(got.gapMm === undefined ? {} : { gapMm: Number(got.gapMm.toPrecision(5)) }), coveredMm2: Number(got.coveredMm2.toPrecision(4)), open: got.open.map((o) => ({ from: Number(o.from.toFixed(3)), to: Number(o.to.toFixed(3)), mm: Number(o.mm.toPrecision(3)) })) };
       recipe = applyOps(recipe, [{ op: 'set', path, value: got.value }]);

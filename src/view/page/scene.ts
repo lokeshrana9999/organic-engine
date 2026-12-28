@@ -5,7 +5,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export interface Asset { name: string; vertices: number; triangles: number; parts: { name: string; owner: string }[]; min: T.Vector3; max: T.Vector3; geometry: T.BufferGeometry; vertexPart: Uint16Array; trianglePart: Uint16Array }
+export interface Asset { name: string; vertices: number; triangles: number; parts: { name: string; owner: string }[]; min: T.Vector3; max: T.Vector3; geometry: T.BufferGeometry; vertexPart: Uint16Array; trianglePart: Uint16Array; /** Ways through what should be closed, drawn over everything. */ ways?: [number, number, number][][] }
 export interface CutLine { part: string; closed: boolean; perimeterMm: number; areaMm2: number; points: [number, number, number][] }
 export interface Section { point: [number, number, number]; normal: [number, number, number]; cuts?: CutLine[]; /** Outlines drawn over everything, such as those of two versions. */ outlines?: Outline[]; /** Lengths drawn over it, from place to place. */ lengths?: Length[] }
 /** What the plane cuts out of one state of the asset: a version, or a moment of a clip. */
@@ -13,7 +13,7 @@ export interface Outline { name: string; cuts: CutLine[] }
 export interface Length { from: [number, number, number]; to: [number, number, number]; mm: number }
 /** Colours of the first and the second outline, and of lengths. */
 export const INKS = ['#0b5cad', '#d1480f'] as const, LENGTH_INK = '#20291d';
-export interface Look { isolate?: string[]; lines?: boolean; section?: Section; noise?: boolean }
+export interface Look { isolate?: string[]; lines?: boolean; section?: Section; noise?: boolean; /** In the middle of a clip, where a way worked out at rest means nothing. */ moving?: boolean }
 export interface View { name?: string; from?: [number, number, number]; to?: [number, number, number]; focus?: string }
 
 const BACKGROUND = '#e9ece6', FOV = 30;
@@ -160,6 +160,7 @@ export class Stage {
     const over = (pairs: readonly (readonly [number, number, number])[], ink: LineMaterial, order: number): void => { if (!pairs.length) return; const line = new LineSegments2(new LineSegmentsGeometry().setPositions(pairs.flat()), ink); line.renderOrder = order; line.frustumCulled = false; this.group.add(line); };
     look.section?.outlines?.forEach(({ cuts }, i) => over(cuts.flatMap(({ points, closed }) => points.flatMap((p, k) => (k ? [points[k - 1], p] : closed ? [points.at(-1)!, p] : []))), this.inks[Math.min(i, 1)], 10 + i));
     over(look.section?.lengths?.flatMap(({ from, to }) => [from, to]) ?? [], this.inks[2], 20);
+    if (!look.noise && !look.moving) over(asset.ways?.flatMap((way) => way.slice(1).flatMap((p, i) => [way[i], p])) ?? [], this.inks[1], 21);
     const size = asset.max.distanceTo(asset.min), middle = asset.min.clone().add(asset.max).multiplyScalar(0.5), box = this.sun.shadow.camera;
     this.sun.target.position.copy(middle);
     Object.assign(box, { left: -size / 1.6, right: size / 1.6, top: size / 1.6, bottom: -size / 1.6, near: size * 0.1, far: size * 5 });

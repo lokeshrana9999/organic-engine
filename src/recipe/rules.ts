@@ -1,9 +1,11 @@
 // Rules of a recipe: what two named places, or whole parts, may, must and must not do. The checker gets each as sides of the
 // mesh, together with the contacts and touches that it allows.
-import type { CheckSubject, ContactDeclaration, Issue, RuleDeclaration, RuleSide, TouchDeclaration } from '../contract/types.ts';
+import type { CheckSubject, ContactDeclaration, Issue, RuleDeclaration, RuleSide, TouchDeclaration, Vec3 } from '../contract/types.ts';
 import type { Fields } from './schema.ts';
 import { apart, type PlaceSpec, type TouchSpec } from './touch.ts';
 
+/** Two places in free space, mm, that the contact of a rule has to keep apart. */
+export interface SealSpec { rule: string; from: Vec3; to: Vec3 }
 export interface RuleSpec { name: string; a: string; b: string; is: 'never' | 'may' | 'must'; gap?: number; width?: number; area?: number; facing?: number }
 
 const SIDE = "A place of `places`, or a part with all its pieces; one piece goes by its full name, such as 'row/3'.";
@@ -18,6 +20,15 @@ export const RULE_FIELDS = {
         width: { is: 'number', optional: true, min: 0.001, max: 5000, unit: 'mm', help: 'must: least width of the covered strip, everywhere along the length of `a`.' },
         area: { is: 'number', optional: true, min: 0.0001, max: 1e8, help: 'must: least covered area of `a`, mm2.' },
         facing: { is: 'number', optional: true, min: 1, max: 80, unit: 'deg', help: 'must: how far the two faces may be from facing each other squarely. Left out: 15.' },
+      },
+    },
+  },
+  seals: {
+    is: 'named', most: 50, help: 'Contacts that have to close a space off all the way round. Any gap counts as open, however small.', of: {
+      is: 'group', help: 'One seal.', fields: {
+        rule: { is: 'name', help: 'The rule that says `must` for its two sides.' },
+        from: { is: 'vector', help: 'A place in the air on one side of it, mm, such as in the middle of the space inside.' },
+        to: { is: 'vector', help: 'One on the other side. No way through the air may lead there.' },
       },
     },
   },
@@ -67,6 +78,19 @@ export function ruleIssues({ rules = [], places = {}, touches = [], contacts }: 
     for (const [x, y] of [[n.a, n.b], [n.b, n.a]]) if (!place(x) && !place(y) && partOf(own(x))?.on?.part === y && ['stem', 'leaf', 'tube', 'solid', 'sheet', 'body', 'flower', 'hole'].includes(partOf(own(x))!.type)) against(`'${x}' starts at '${y}'`, [x, y]);
   }
   return issues;
+}
+
+/** What is wrong with seals as they are written. */
+export function sealIssues({ seals = {}, rules = [], places = {} }: { seals?: Readonly<Record<string, SealSpec>>; rules?: readonly RuleSpec[]; places?: Readonly<Record<string, PlaceSpec>> }, partOf: (name: string) => Known | undefined): Issue[] {
+  return Object.entries(seals).flatMap(([name, s]): Issue[] => {
+    const rule = rules.find((r) => r.name === s.rule), fail = (message: string, parts: string[], hint: string): Issue[] => [{ code: 'bad-seal', message: `Seal '${name}' ${message}`, parts, hint }];
+    if (!rule) return fail(`names the rule '${s.rule}', and there is none.`, [], `Rules: ${rules.map((r) => r.name).join(', ') || 'none'}.`);
+    const parts = [rule.a, rule.b].map((x) => (Object.hasOwn(places, x) ? places[x].part : x).split('/')[0]);
+    if (rule.is !== 'must') return fail(`rests on the rule '${s.rule}', which says '${rule.is}'.`, parts, 'Only what must touch can seal.');
+    const laid = parts.find((p) => ['band', 'strip', 'resting-leaf'].includes(partOf(p)?.type ?? ''));
+    if (laid) return fail(`rests on '${laid}', which is laid over other parts and keeps a hair off them, so there is always a gap.`, [laid], 'Use a sheet, a tube or a solid, and let `close` bring them together.');
+    return [];
+  });
 }
 
 /** The rules as the checker takes them, with the contacts and touches they allow. A rule on a row of copies holds for each copy. */

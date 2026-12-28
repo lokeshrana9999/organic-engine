@@ -32,7 +32,7 @@ const op = z.union([
   z.object({ op: z.literal('rename'), part: z.string(), to: z.string() }),
   z.object({ op: z.literal('copy'), part: z.string(), to: z.string(), set: z.record(z.string(), z.unknown()).optional() }),
   z.object({ op: z.literal('contact'), a: z.string(), b: z.string(), allow: z.boolean().default(true) }),
-  z.object({ op: z.literal('close'), a: z.string(), b: z.string(), path: z.string(), from: z.number(), to: z.number(), gap: z.number().positive().max(5000).optional() }),
+  z.object({ op: z.literal('close'), a: z.string(), b: z.string(), path: z.string(), from: z.number(), to: z.number(), gap: z.number().positive().max(5000).optional(), depth: z.number().min(0).max(0.015).optional() }),
 ]);
 const editing = {
   asset, baseRevision: z.string().describe('The revision the edit starts from: the current head. The edit is refused if someone else has moved it.'),
@@ -270,7 +270,7 @@ export function createServer(shared: Shared, wait = WAIT_MS): McpServer {
     const p = Project.open(at), r = p.resolve(ref);
     if (!Object.keys(r.recipe.parts).length) throw new StoreError('nothing-to-check', 'This revision has no parts yet.');
     const validity = await studio.check(p, r, seconds * 1000), { report } = p.report(r.id)!;
-    return say({ revision: r.id, validity, checks: Object.fromEntries(report.items.map((i) => [i.name, { outcome: i.outcome, ...i.measured }])), failing: failing(report), resting: report.contacts.filter((c) => c.state !== 'apart').slice(0, 20), ...(report.rules ? { rules: report.rules } : {}), subjectHash: report.subjectHash });
+    return say({ revision: r.id, validity, checks: Object.fromEntries(report.items.map((i) => [i.name, { outcome: i.outcome, ...i.measured }])), failing: failing(report), resting: report.contacts.filter((c) => c.state !== 'apart').slice(0, 20), ...(report.rules ? { rules: report.rules } : {}), ...(report.seals ? { seals: report.seals } : {}), subjectHash: report.subjectHash });
   }));
 
   server.registerTool('history', {

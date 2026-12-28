@@ -183,6 +183,19 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       { op: 'close', a: 'lip', b: 'face', path: 'parts.hem.effects.roll.amount', from: 255, to: 276 },
     ],
   },
+  lid: {
+    tool: 'apply_edit', note: 'A seal: a flat lid that `close` brings down onto the round rim of a cup until it presses in by 0.01 mm, and the proof that nothing gets out.',
+    ops: [
+      { op: 'add', part: 'cup', spec: { type: 'tube', base: { direction: [0, 0, 1] }, length: 20, radius: 12, hollow: { wall: 2 }, colour: '#7d8b96' } },
+      { op: 'add', part: 'lid', spec: { type: 'sheet', base: { position: [-15, 0, 23], direction: [1, 0, 0], facing: [0, 0, -1] }, length: 30, width: [[0.05, 30], [0.95, 30]], thickness: 2, colour: '#c96f4a' } },
+      { op: 'set', path: 'places', value: { rim: { part: 'cup', along: [0.9, 1] }, under: { part: 'lid', face: 'front' } } },
+      { op: 'set', path: 'rules', value: [{ name: 'on', a: 'rim', b: 'under', is: 'must', facing: 30 }] },
+      { op: 'set', path: 'seals', value: { shut: { rule: 'on', from: [0, 0, 10], to: [0, 0, 40] } } },
+      { op: 'set', path: 'detail.vertices', value: 6000 },
+      { op: 'close', a: 'rim', b: 'under', path: 'parts.lid.base.position.2', from: 23, to: 21.5, depth: 0.01 },
+    ],
+    more: ['validate gives under `seals` that it is closed. Raise `parts.lid.base.position.2` to 22.004 and it leaks: the answer has the place, the room there and a line from the inside to the outside, which `render` draws in orange.'],
+  },
   scroll: {
     tool: 'apply_edit', note: 'A strip rolled into three turns with thin, narrow ends, and a flat plate with one fold, meshed by the error that is allowed: small triangles in the curves and large ones where it is flat.',
     ops: [

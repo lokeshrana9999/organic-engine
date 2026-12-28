@@ -13,7 +13,7 @@ export type Op =
   | { op: 'contact'; a: string; b: string; allow: boolean }
   /** Moves a number until two places of a part rest on each other. It takes builds, so it is worked out before the others are applied, and is the last one. */
   | CloseOp;
-export type CloseOp = { op: 'close'; a: string; b: string; path: string; from: number; to: number; /** Room to leave, mm. */ gap?: number; /** What was found. */ value?: number };
+export type CloseOp = { op: 'close'; a: string; b: string; path: string; from: number; to: number; /** Room to leave, mm. */ gap?: number; /** Or how deep they may press into each other, mm. */ depth?: number; /** What was found. */ value?: number };
 
 /** An edit that cannot be carried out, with the number of the operation that is at fault, counted from 0. */
 export class EditError extends Error {
@@ -52,6 +52,7 @@ export function applyOps(recipe: Recipe, ops: readonly Op[]): Recipe {
           if (r.touches) r.touches = r.touches.filter((t) => Object.hasOwn(r.places!, t.a) && Object.hasOwn(r.places!, t.b));
         }
         if (r.rules) r.rules = r.rules.filter((q) => [q.a, q.b].every((x) => Object.hasOwn(r.places ?? {}, x) || Object.hasOwn(r.parts, partOf(x))));
+        if (r.seals) r.seals = Object.fromEntries(Object.entries(r.seals).filter(([, s]) => r.rules?.some((q) => q.name === s.rule)));
         break;
       }
       case 'rename': {

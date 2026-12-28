@@ -3,7 +3,7 @@
 import type { Field, Fields } from './schema.ts';
 import { PARTS, RECIPE, type Drive, type Recipe } from './types.ts';
 
-const TOP = ['seed', 'look', 'finished', 'detail', 'limits', 'kind', 'distances', 'places', 'touches', 'rules', 'parts'];
+const TOP = ['seed', 'look', 'finished', 'detail', 'limits', 'kind', 'distances', 'places', 'touches', 'rules', 'seals', 'parts'];
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
 
 /** 'parts.pipe.relief[0].height' as its steps. */
