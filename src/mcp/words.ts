@@ -160,6 +160,7 @@ const BAND_LENGTH = {
   closed: "closed: true with two or more supports is a belt without ends. List the supports in the order it goes round, the outer ones on the same `side`. The free stretches count from the first support: 0 leads to the second.",
   ends: "from: { part: 'arm', at: 1 } holds an end just off that part, and it goes where the part goes. Both ends have to lie in the one plane that the band runs in.",
   material: "`material` as on a sheet: describe('material'). At rest it is the straight band of its `length`, so that stretch and squeeze are what was done to it.",
+  free: "free: true lets the way leave the plane: guides at any angle, a ball, a winding round a post. The note then has edgesStretch, a share, and edgesOff, how far the edges stand off a support that curves away beside the middle, in mm. turns-too-suddenly says how long that free stretch would have to be (`numbers.needed`), and lies-at-a-slant which support to turn. It has no `slack` and can't be closed. Example: describe('ribbon').",
   clips: "Move a support in a clip and hanging, taut and stretched follow each other. The band slides over its supports freely: nothing says how it is driven. Example: describe('drive').",
 };
 
@@ -297,7 +298,7 @@ const CHECKS = {
     'rounding-too-wide: a hole or passage has no room for that radius. The answer says what fits.',
     'pocket-too-deep or pocket-too-shallow: a tenth of the thickness has to stay behind the floor, and both roundings have to fit in the depth. The answer says the depth that works.',
     'pressed-too-far, plate-too-small, press-not-flat or press-not-alone: a solid with `press` needs two flat, parallel sheets that reach past it on every side, and may lose 40% of its height. The answer says the distance or the size that works.',
-    'support-not-reached, support-not-square or route-blocked: a band touches everything it lists, on the side asked for. Its supports run along `across` where it lies on them.',
+    'support-not-reached, support-not-square or route-blocked: a band touches everything it lists, on the side asked for. Its supports run along `across` where it lies on them, unless it is `free`.',
     "band-too-short or band-too-long: the way of a band with a `length` asks for more stretch than it has, or has more left over than can hang. The answer has the numbers: describe('band-length').",
     "pressed-too-far, soft-not-solved or soft-not-alone, on a part with `soft`: press it less, leave it a side to bulge to, or take off what is on it: describe('soft').",
     "stroke-penetrates, stroke-held, stroke-off-the-part or stroke-too-long: a brush stroke that cannot stay as it is. The answer has the amount or the place that fits: describe('strokes').",

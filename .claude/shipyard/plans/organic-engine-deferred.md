@@ -161,5 +161,6 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P124 | Soft parts | Where two of them part at the edge of a tight rounding the mesh is made fine all over the contact: 3 against 1 came to 37,000 vertices before that was held back to four fifths of the places | A zone of its own along the edge of the contact |
 | P125 | Soft parts | Between two soft parts the friction is made up as against rigid ones: a hold that starts anew at each step | A law of friction, with #67 |
 | P126 | Soft parts | Between two soft parts pressed by about 1 to 2 mm gaps of up to 0.05 mm stay in the middle, so the area on which they lie within 0.02 mm of each other is told too small | A finer grid at the contact, with #67 |
+| P127 | Bands | On a support that it crosses at a slant, or that is as round as a ball, a free band stays straight across its width: its edges stand off the support by the `edgesOff` of its notes and are longer than its middle by `edgesStretch`. A real strap would cup or lie on one edge | Let the band cup across its width as `strip` does, when an object needs a wide strap over a round shoulder |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

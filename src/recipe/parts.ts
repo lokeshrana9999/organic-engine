@@ -16,7 +16,7 @@ import { press } from '../solvers/press/index.ts';
 import { soften, softenAll } from '../solvers/soft/index.ts';
 import { pressingOf, yieldsTo } from './soft.ts';
 import { drawn, strokeKey, strokesOf } from './strokes.ts';
-import { bandOff, makeBand } from '../solvers/band/index.ts';
+import { bandOff, makeBand, makeFreeBand } from '../solvers/band/index.ts';
 import { packedRings, packingOf } from './packed.ts';
 import { patches } from './patches.ts';
 import { body, flower, leaf, stem } from './presets.ts';
@@ -94,6 +94,14 @@ function band({ name, type, f }: Filled, by: readonly Leant[]): ShapeResult {
     const { shape, raised, hidden } = holds.shift()!, { origin, out, depth } = frameOf(shape, end, hidden, { part: name, type });
     return mad(origin, out, depth + raised + (end.off ?? bandOff(f.thickness)));
   });
+  if (f.free) {
+    const got = makeFreeBand({
+      part: name, from, to, across: f.across, width: f.width, thickness: f.thickness, over: f.over.map((o: { side: 'left' | 'right'; around?: number }, i: number) => ({ ...by[i], side: o.side, ...(o.around === undefined ? {} : { around: o.around }) })),
+      ...(f.length === undefined ? {} : { material: { length: f.length, stretch: f.material?.stretch ?? 0 } }), ...(f.material?.stretch === undefined ? {} : { most: f.material.stretch }),
+    });
+    if (Array.isArray(got)) return { issues: got };
+    return { shape: { main: got.carrier, joined: false, loose: [], layers: [], contacts: [...new Set(by.map((b) => b.shape.part))].map((a) => ({ a, b: name })), stalk: 0, hidden: 0, frame: frameAt(from, f.across), root: 0, touches: got.touches, notes: got.notes }, issues: [] };
+  }
   const got = makeBand({
     part: name, from, to, across: f.across, width: f.width, thickness: f.thickness, over: f.over.map((o: { side: 'left' | 'right' }, i: number) => ({ ...by[i], side: o.side })),
     ...(f.length === undefined ? {} : { material: { length: f.length, stretch: f.material?.stretch ?? 0, slack: f.slack } }), ...(f.closed ? { closed: f.through ?? 'first' } : {}),

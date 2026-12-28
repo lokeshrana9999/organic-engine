@@ -223,7 +223,7 @@ export function restIn({ recipe, carriers, home }: Plan, mesh: Built['mesh'], on
   return recipe.parts.filter((p) => p.f.material && only(p)).map((p) => {
     // Laid out straight, each place where it now is on it: what slides over a support is another piece of the material.
     if (p.type === 'band') {
-      const got = materialOf(p, (carriers.get(p.name) as BandCarrier).straight(p.f.length), mesh);
+      const got = materialOf(p, (carriers.get(p.name) as BandCarrier).straight(p.f.length ?? (carriers.get(p.name) as BandCarrier).length), mesh);
       // It is made to reach its limit exactly, 0 as well, so rounding needs room.
       return { ...got, ...(got.stretch === undefined ? {} : { stretch: got.stretch + ROUNDING }), ...(got.squeeze === undefined ? {} : { squeeze: got.squeeze + ROUNDING }) };
     }

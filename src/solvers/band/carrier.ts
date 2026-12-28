@@ -23,6 +23,8 @@ const LOOSE = 64;
 
 const CHARTS = ['front', 'back', 'left', 'right', 'start', 'end'] as const;
 
+export interface Line { point: Vec3; way: Vec3; out: Vec3; /** mm by v. */ pace: number; /** Towards the front, 1/mm. */ bend: number }
+
 export class BandCarrier implements Carrier {
   readonly part: string;
   readonly kind = 'sheet' as const;
@@ -30,12 +32,12 @@ export class BandCarrier implements Carrier {
   readonly charts: readonly Chart[];
   readonly length: number;
   readonly pieces: readonly Piece[];
-  private readonly plane: Plane;
+  protected readonly plane: Plane;
   /** Half the thickness, and half the width of what is flat. */
-  private readonly half: number;
-  private readonly flat: number;
+  protected readonly half: number;
+  protected readonly flat: number;
   /** Most that a straight mesh edge may leave the line, mm. */
-  private readonly sag: number;
+  protected readonly sag: number;
 
   /** Its two ends are one place. */
   private readonly closed: boolean;
@@ -51,12 +53,15 @@ export class BandCarrier implements Carrier {
   evaluate(chart: string, u: number, v: number): SurfacePoint { return this.on(checkAddress(this, chart, u, v), u, v); }
 
   /** The line at v, with its way on, the way out of the front, mm by v, and bend towards the front. */
-  private line(v: number): { point: Vec3; way: Vec3; out: Vec3; pace: number; bend: number } {
+  protected line(v: number): Line {
     const n = this.pieces.length, i = Math.min(n - 1, Math.floor(v * n)), piece = this.pieces[i], { p, way: [x, y], bend } = piece.at(Math.min(1, Math.max(0, v * n - i))), { ahead, left, across } = this.plane;
     return { point: outOf(this.plane, p), way: combine(x, ahead, y, left, 0, across), out: combine(-y, ahead, x, left, 0, across), pace: piece.length * n, bend };
   }
 
-  private on(c: number, u: number, v: number): SurfacePoint {
+  /** How many rows it takes for turning about its middle between two places. */
+  protected winds(_a: Line, _b: Line, _turn: number): number { return 0; }
+
+  protected on(c: number, u: number, v: number): SurfacePoint {
     const { across } = this.plane, { half: h, flat } = this;
     if (c > 3) {
       const { point, way, out } = this.line(c - 4), [x, y, dx, dy] = this.rim(u), n = (1 - 2 * v) * y;
@@ -93,7 +98,7 @@ export class BandCarrier implements Carrier {
   /** How far around half an end each of its roundings goes, by u. */
   private get turned(): number { const round = (Math.PI / 2) * this.half; return round / (2 * round + 2 * this.flat); }
   /** The outline of an end at u, from +Y to -Y: how far across, half the height there, and how both change. */
-  private rim(u: number): [number, number, number, number] {
+  protected rim(u: number): [number, number, number, number] {
     const { half: h, flat, turned: e } = this, k = Math.PI / 2 / e;
     if (u < e) { const a = k * (e - u); return [flat + h * Math.sin(a), h * Math.cos(a), -h * k * Math.cos(a), h * k * Math.sin(a)]; }
     if (u > 1 - e) { const a = k * (u - 1 + e); return [-flat - h * Math.sin(a), h * Math.cos(a), -h * k * Math.cos(a), -h * k * Math.sin(a)]; }
@@ -114,7 +119,7 @@ export class BandCarrier implements Carrier {
     for (let i = 0, s = 0; i < n; i++) { s += this.pieces[i].length; if (i === n - 1 || this.pieces[i].length > 1e-6) marks.push((i + 1) / n); }
     const rows = placeStations(marks, 1, (a, b) => {
       const p = this.line(a), q = this.line(b), far = dist(p.point, q.point), turn = angle(p.way, q.way);
-      const own = this.pieces[Math.min(n - 1, Math.floor(((a + b) / 2) * n))], needed = Math.max(turn / maxTurn, Math.sqrt((far * turn) / 8 / this.sag));
+      const own = this.pieces[Math.min(n - 1, Math.floor(((a + b) / 2) * n))], needed = Math.max(turn / maxTurn, Math.sqrt((far * turn) / 8 / this.sag), this.winds(p, q, maxTurn));
       return Math.max(far / edge, needed, own.loose ? LOOSE * ((b - a) * n) : own.on ? Math.min(needed * (1 + SPARE / Math.max(1e-9, Math.abs(own.turn))), far / LEAST_ROW) : 0);
     });
     const columns = 2 * Math.max(1, Math.ceil(this.flat / edge - 1e-6)), layers = 2 * Math.max(1, Math.ceil(Math.max(Math.PI / 2 / maxTurn, ((Math.PI / 2) * this.half) / edge) - 1e-6));
