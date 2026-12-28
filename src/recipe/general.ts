@@ -164,6 +164,7 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
   const { name, on, f } = p, { position, direction, facing, under } = setting(p, frame, isList(f.radius) ? f.radius[0][1] : f.radius, SUNK.tube);
   // Places are written in the frame of the place it grows from, or without a parent in the axes of the world.
   const place = (v: Vec3): Vec3 => (on ? mad(frame.origin, inFrame(frame, v), 1) : v), way = (v: Vec3): Vec3 => (on ? inFrame(frame, v) : v);
+  const round = !!f.closed;
   const points = f.points?.map(place) as Vec3[] | undefined, straight = !points && !f.to, by = shown(f.length ?? LENGTH, straight ? under : 0), level = by.level as (x: Profile) => Profile;
   const front = points ? frontOf(p, frame, points) : facing;
   const wrong = fadeIssues(name, effectsOf(f.effects)), wander = f.wander?.by > 0;
@@ -171,7 +172,14 @@ export function tube(p: Filled, frame: Frame, seed: number): Filling {
   if (points && f.length !== undefined) wrong.push(both(name, 'points', 'length', TOO_LONG));
   const outline = f.to?.outline, around = outline?.points.map(place) as Vec3[] | undefined, end = around && flatOf(around, position);
   for (const field of ['position', 'direction'] as const) if (f.to && !outline && !f.to[field]) wrong.push({ code: 'missing', parts: [name], message: `'${name}': to.${field} is missing. Without an outline a fixed end needs both a position and a direction.` });
-  const route = points ? { points }
+  if (round) {
+    const no = (code: string, message: string, hint: string): void => { wrong.push({ code, parts: [name], message, hint }); };
+    if (!points) no('missing', `'${name}' is closed and has no \`points\` for its line to go round through.`, 'Give at least three.');
+    if (on) no('no-ends', `'${name}' is a ring and has no start to grow with.`, 'Let it stand by itself, with its points in the axes of the world, and let other parts grow on it.');
+    if (f.hollow) no('no-ends', `'${name}' is a ring, and \`hollow\` needs a tube with ends.`, 'Leave out one of the two.');
+    for (const e of movesOf(f.effects)) no('no-ends', `Effect '${e.name}' moves one end of a part, and '${name}' is a ring.`, 'Move its points, or push its surface with `displace`.');
+  }
+  const route = points ? { points, ...(round ? { closed: true } : {}) }
     : f.to ? { ends: { from: { position, direction, follow: f.follow }, to: { position: f.to.position ? place(f.to.position) : end?.middle ?? position, direction: f.to.direction ? way(f.to.direction) : end?.through ?? direction, follow: f.to.follow }, ...(f.length === undefined ? {} : { length: f.length }) } }
       : { line: { position, direction, length: (f.length ?? LENGTH) + under } };
   const spec: TubeSpec = {

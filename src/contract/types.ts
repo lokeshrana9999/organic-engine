@@ -98,6 +98,8 @@ export interface RestShape {
   sharp?: true;
   /** A hollow shape: which of its ends are open. Its faces run along together, and the edge counts from the nearer end. */
   open?: { start: boolean; end: boolean };
+  /** A ring: its length runs on from 1 into 0, and it has no ends. The edge is its whole length away everywhere. */
+  round?: boolean;
   /** Length of the middle line, mm. */
   length: number;
   /** Largest half width of a sheet, or the length once around any other shape, mm. */

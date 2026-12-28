@@ -41,6 +41,7 @@ const middle = (c: Carrier, v: number): Vec3 => {
 
 /** The frame at a place on a swept part. At the tip the frame points straight on. */
 export function frameOn(parent: Carrier, at: number, around: number, aside = 0): Frame {
+  if (parent.rest?.round) return frameOnRing(parent, at, around, aside);
   const u = ((around / 360) % 1 + 1) % 1, id = parent.charts[0].id, tip = at > 1 - 1e-6, foot = at < 1e-6;
   // Close to an end the rings shrink to a point, so the direction is read a little further in.
   const v = Math.min(0.97, Math.max(0.03, at)), a = middle(parent, v - 0.01), b = middle(parent, v + 0.01);
@@ -59,6 +60,14 @@ export function frameOn(parent: Carrier, at: number, around: number, aside = 0):
   }
   if (!(depth > 0)) throw new IssueError({ code: 'beside-the-part', message: `A shift of ${aside} mm to the side misses '${parent.part}', which reaches ${reach.toFixed(1)} mm there.`, parts: [parent.part], observed: Math.abs(aside), limit: reach, unit: 'mm' });
   return { ...frame, origin: mad(here, frame.side, aside), depth };
+}
+
+/** The same on a ring, whose length runs on from its end into its start. */
+function frameOnRing(ring: Carrier, at: number, around: number, aside: number): Frame {
+  if (aside) throw new IssueError({ code: 'wrong-place', message: `aside is for parts with ends, and '${ring.part}' is a ring.`, parts: [ring.part], hint: 'Use on.around to go round it.' });
+  const u = ((around / 360) % 1 + 1) % 1, id = ring.charts[0].id, held = (v: number): number => v - Math.floor(v), v = held(at), origin = middle(ring, v), along = unit(sub(middle(ring, held(v + 0.01)), middle(ring, held(v - 0.01))));
+  const spoke = reject(sub(ring.evaluate(id, u, v).point, origin), along), out = unit(spoke);
+  return { origin, along, out, side: cross(along, out), depth: len(spoke), girth: len(spoke) };
 }
 
 // ---------------------------------------------------------------- on a sheet

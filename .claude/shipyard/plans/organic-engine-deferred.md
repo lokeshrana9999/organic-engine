@@ -133,5 +133,7 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P96 | Band | A clip keeps the triangles of the still, with spare rows for 60 degrees more turn on each support. Where the band comes to lie on much more of a support than that, the two meshes cross and the clip is refused | Take a still in which it lies on more |
 | P97 | Band | At most a full turn round a support, and one plane for all of it. It keeps 0.012 mm off every support for the flat triangles of both | Issue 34 |
 | P98 | Band | A support in the way that is not listed is found by the checker, without a word about the route | List it, or move it |
+| P99 | Rings | Bones along a ring start and end at its seam, so a clip that bends a ring with something grown on it can be refused with `bones-stray` | Move it as a whole, or let it stand free |
+| P100 | Rings | Hollow rings, rings on a parent, and strips and bands over a ring are refused | Two tubes that meet, or patches |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.

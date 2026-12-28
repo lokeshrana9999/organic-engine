@@ -6,6 +6,8 @@
 //            which stands square to the mean of the two normals they would have had by themselves.
 //   patch    four sides: a Coons patch with cubic blending. Three sides: Gregory's blend of three corners. In both, the two ways a
 //            corner may twist are mixed by how close each side is, so sides that disagree there are still met exactly.
+//   closed   a curve may end where it starts, and a patch may have one curve on two sides across from each other. Everything about
+//            a point therefore goes by the ends of curves, and everything about an edge by its two uses, not by patch.
 //   shell    with a thickness each patch has a front and a back, half of it to each side. Along a crease both faces run to the
 //            places where the two walls meet, and that shift fades towards the far side of the patch. A round bead closes each outline.
 //
@@ -14,7 +16,7 @@ import type { Carrier, Chart, Issue, Jet2, Mesh, RestShape, SharedEdge, SurfaceP
 import type { Field, Spot } from '../fields/index.ts';
 import { PartBuilder } from '../mesh/builder.ts';
 import { principal } from '../math/curvature.ts';
-import { hermite, naturalSlopes, type Fn, type Jet } from '../math/interpolate.ts';
+import { hermite, naturalSlopes, roundSlopes, type Fn, type Jet } from '../math/interpolate.ts';
 import { inverse, plus, root, scaled, still, through, times } from '../math/jet.ts';
 import { TurningSpine, type Frame } from '../math/spine.ts';
 import { DEG, add, cross, dist, dot, leastAligned, len, mad, mul, reject, sub, unit } from '../math/vec.ts';
@@ -94,8 +96,11 @@ const STEP = 1e-4;
 /** Most the surface may turn over one mesh edge, degrees, and the least rows across the bead of a rim. */
 const TURN = 18, BEAD = 6;
 
+/** A closed curve that nobody told its way at its point and that is no crease there runs through it without a corner. */
+const roundOn = (c: Curve): boolean => c.from === c.to && c.smooth && !c.ends[0] && !c.ends[1];
 const spline = (c: Curve, start?: Vec3, end?: Vec3): Fn[] => [0, 1, 2].map((d) => {
   const y = c.points.map((p) => p[d]);
+  if (!start && !end && roundOn(c)) return hermite(c.at, y, roundSlopes(c.at, y));
   return hermite(c.at, y, clamped(c.at, y, start?.[d], end?.[d]));
 });
 /** Slopes of a cubic spline whose second derivative doesn't jump, with the slope given at none, one or both ends. */
@@ -126,7 +131,7 @@ function netOf(spec: PatchesSpec, refuse: (code: string, message: string, more?:
   for (const [name, c] of Object.entries(spec.curves)) {
     const ends = [c.from, c.to].map((p) => points.get(p));
     for (const [i, p] of [c.from, c.to].entries()) if (!ends[i]) refuse('unknown-point', `Curve '${name}' of '${part}' ${i ? 'ends' : 'starts'} at '${p}', which is none of its points.`, { hint: `Its points: ${[...points.keys()].slice(0, 30).join(', ')}.` });
-    if (c.from === c.to) { refuse('closed-curve', `Curve '${name}' of '${part}' starts and ends at '${c.from}'. A curve runs from one point to another.`, { hint: 'Cut it in two with another point.' }); continue; }
+    if (c.from === c.to && (c.through?.length ?? 0) < 2) { refuse('closed-curve', `Curve '${name}' of '${part}' starts and ends at '${c.from}', and ${c.through?.length ? 'one place' : 'nothing'} in \`through\` says which way round it goes.`, { observed: c.through?.length ?? 0, limit: 2, unit: 'count', hint: 'Give at least two places in `through`; about seven make a good circle.' }); continue; }
     if (!ends[0] || !ends[1]) continue;
     const through = [ends[0], ...(c.through ?? []), ends[1]], at = [0];
     for (let i = 1; i < through.length; i++) at.push(at[i - 1] + dist(through[i - 1], through[i]));
@@ -144,7 +149,9 @@ function netOf(spec: PatchesSpec, refuse: (code: string, message: string, more?:
     const start = ({ curve, back }: Side): string => (back ? curve.to : curve.from), end = ({ curve, back }: Side): string => (back ? curve.from : curve.to), all = sides as Side[];
     const gap = all.findIndex((s, i) => end(s) !== start(all[(i + 1) % all.length]));
     if (gap >= 0) { const a = p.sides[gap], b = p.sides[(gap + 1) % all.length]; refuse('sides-apart', `Patch '${name}' of '${part}': '${a}' ends at '${end(all[gap])}' and the next side '${b}' starts at '${start(all[(gap + 1) % all.length])}'.`, { hint: `List the curves in order round the patch, each from where the last one ended. '-name' runs through one backwards.` }); continue; }
-    if (new Set(all.map((s) => s.curve)).size < all.length) { refuse('closed-patch', `Patch '${name}' of '${part}' has one curve on two of its sides.`, { hint: 'Cut it into two patches.' }); continue; }
+    // One curve may be two sides across from each other: there the patch closes on itself.
+    const twin = all.findIndex((s, i) => all.some((q, j) => j > i && q.curve === s.curve)), twins = twin < 0 ? [] : all.flatMap((s, i) => (s.curve === all[twin].curve ? [i] : []));
+    if (twins.length && (all.length < 4 || twins.length > 2 || twins[1] - twins[0] !== 2 || all[1 - (twins[0] % 2)].curve === all[3 - (twins[0] % 2)].curve)) { refuse('closed-patch', `Patch '${name}' of '${part}' has the curve '${all[twin].curve.name}' on sides where it can't close on itself.`, { hint: "One curve can be two sides across from each other, as in ['ring', 'seam', '-other', '-seam']. Otherwise cut it into two patches." }); continue; }
     all.forEach((s, side) => s.curve.uses.push({ patch: patches.length, side, back: s.back }));
     patches.push({ name, sides: all, corners: all.map(start), rows: p.rows, sign: 1 });
   }
@@ -181,65 +188,72 @@ function netOf(spec: PatchesSpec, refuse: (code: string, message: string, more?:
   return { points, curves: list, patches, loops };
 }
 
+/** One end of a curve: 0 its start, 1 its end. A closed curve has both at one point. */
+interface End { curve: Curve; e: 0 | 1 }
 /** The way out of a point along a side. */
 const outAt = (s: Side, start: boolean): Vec3 => { const first = s.back !== start, w = unit(wayOf(s.curve, first ? 0 : 1)); return first ? w : mul(w, -1); };
 
 /** Gives every curve its shape. Around a point, what is smooth has to lie in one plane: the ways of creases, outlines and curves that were told their way say which. */
 function shapeCurves({ part }: PatchesSpec, { points, curves, patches }: Net, refuse: (code: string, message: string, more?: Partial<Issue>) => void): void {
   for (const c of curves) c.fn = spline(c, c.ends[0] && mul(c.ends[0], c.long), c.ends[1] && mul(c.ends[1], c.long));
-  const wanted = new Map<Curve, [Vec3?, Vec3?]>();
+  const wanted = new Map<Curve, [Vec3?, Vec3?]>(), endsOf = new Map(curves.map((c) => [c, [{ curve: c, e: 0 }, { curve: c, e: 1 }] as readonly [End, End]]));
   for (const [name, at] of points) {
     const corners = patches.flatMap((p, patch) => p.corners.flatMap((q, k) => (q === name ? [{ patch, k }] : []))), sectors: (typeof corners)[] = corners.map((c) => [c]);
     const sidesAt = ({ patch, k }: { patch: number; k: number }): [Side, Side] => { const { sides } = patches[patch]; return [sides[k], sides[(k + sides.length - 1) % sides.length]]; };
-    for (const c of curves) if (c.smooth && c.uses.length === 2 && (c.from === name || c.to === name)) {
-      const mine = sectors.filter((s) => s.some((x) => sidesAt(x).some((q) => q.curve === c)));
+    /** The ends of the two curves there: of the one that leaves the corner, and of the one that arrives. */
+    const cornerAt = (x: { patch: number; k: number }): [End, End] => { const [leave, arrive] = sidesAt(x); return [endsOf.get(leave.curve)![leave.back ? 1 : 0], endsOf.get(arrive.curve)![arrive.back ? 0 : 1]]; };
+    for (const c of curves) if (c.smooth && c.uses.length === 2) for (const end of endsOf.get(c)!) if ((end.e ? c.to : c.from) === name) {
+      const mine = sectors.filter((s) => s.some((x) => cornerAt(x).includes(end)));
       if (mine.length === 2) { mine[0].push(...mine[1]); sectors.splice(sectors.indexOf(mine[1]), 1); }
     }
     for (const sector of sectors) {
-      const ways = new Map<Curve, Vec3>();
+      const ways = new Map<End, Vec3>();
       let mean: Vec3 = [0, 0, 0];
       for (const x of sector) {
         const [leave, arrive] = sidesAt(x), a = outAt(leave, true), b = outAt(arrive, false), n = cross(a, b), { sign, name: patch } = patches[x.patch];
         if (!(len(n) > LEAST_CORNER)) refuse('corner-too-flat', `The sides '${arrive.curve.name}' and '${leave.curve.name}' of patch '${patch}' of '${part}' run ${dot(a, b) > 0 ? 'the same way' : 'straight on'} at '${name}', so the patch has no corner there.`, { at, observed: Math.asin(Math.min(1, len(n))) / DEG, limit: Math.asin(LEAST_CORNER) / DEG, unit: 'deg', hint: 'Give one of them another way with `start` or `end`, or a place in `through`.' });
         else mean = mad(mean, n, sign / len(n));
-        ways.set(leave.curve, a); ways.set(arrive.curve, b);
+        const [one, two] = cornerAt(x);
+        ways.set(one, a); ways.set(two, b);
       }
       if (sector.length === 1 || !(len(mean) > 0)) continue;
-      const told = (c: Curve): boolean => !!c.ends[c.from === name ? 0 : 1], plane = (fixed: readonly [Curve, Vec3][]): { n: Vec3 } | { why: string; more: Partial<Issue> } => {
+      const told = ({ curve, e }: End): boolean => !!curve.ends[e], plane = (fixed: readonly [End, Vec3][]): { n: Vec3 } | { why: string; more: Partial<Issue> } => {
         if (!fixed.length) return { n: unit(mean) };
         const [first, way] = fixed[0], second = fixed.slice(1).map((f) => ({ f, n: cross(way, f[1]) })).sort((x, y) => len(y.n) - len(x.n))[0];
         if (second && len(second.n) > STRAIGHT_ON) {
           const n = mul(unit(second.n), dot(second.n, mean) < 0 ? -1 : 1), off = fixed.find(([, w]) => Math.abs(dot(w, n)) > 1e-6);
-          if (off || dot(n, unit(mean)) < 0.3) return { why: `'${part}' is to be smooth at '${name}' between ${listed([first.name, second.f[0].name])}, and these ${off ? `and '${off[0].name}' ` : ''}don't run in one plane with the patches between them.`, more: { at, hint: 'Give the curves another way there with `start` or `end`, or let one of those between them be a crease.' } };
+          if (off || dot(n, unit(mean)) < 0.3) return { why: `'${part}' is to be smooth at '${name}' between ${listed([first.curve.name, second.f[0].curve.name])}, and these ${off ? `and '${off[0].curve.name}' ` : ''}don't run in one plane with the patches between them.`, more: { at, hint: 'Give the curves another way there with `start` or `end`, or let one of those between them be a crease.' } };
           return { n };
         }
         const n = reject(unit(mean), way);
-        return len(n) > 0.05 ? { n: unit(n) } : { why: `'${part}' is to be smooth at '${name}', and '${first.name}' runs square to its patches there.`, more: { at } };
+        return len(n) > 0.05 ? { n: unit(n) } : { why: `'${part}' is to be smooth at '${name}', and '${first.curve.name}' runs square to its patches there.`, more: { at } };
       };
       // An outline that nobody told its way gives way as well, but only where the surface could not be smooth otherwise.
-      const strict = (c: Curve): boolean => c.smooth && c.uses.length === 2 && !told(c), soft = (c: Curve): boolean => strict(c) || (c.uses.length === 1 && c.smooth && !told(c)), held = (free: (c: Curve) => boolean) => [...ways].filter(([c]) => !free(c));
+      const strict = (x: End): boolean => x.curve.smooth && x.curve.uses.length === 2 && !told(x), soft = (x: End): boolean => strict(x) || (x.curve.uses.length === 1 && x.curve.smooth && !told(x)), held = (free: (x: End) => boolean) => [...ways].filter(([c]) => !free(c));
       let free = strict, fixed = held(free), found = plane(fixed);
       if ('why' in found && held(soft).length < fixed.length) { free = soft; fixed = held(free); found = plane(fixed); }
       if ('why' in found) { refuse('no-common-plane', found.why, found.more); continue; }
       const { n } = found;
       if (!fixed.length && !spread(ways, n)) { refuse('corner-too-flat', `Only two curves meet at '${name}' of '${part}', and both are smooth, so the patches between them have no corner there.`, { at, hint: "Make one of them a crease, or lead another curve there." }); continue; }
-      for (const [c, w] of ways) if (free(c)) {
-        const flat = reject(w, n);
+      for (const [x, w] of ways) if (free(x)) {
+        const { curve: c, e } = x, flat = reject(w, n);
         if (!(len(flat) > 0.05)) { refuse('no-common-plane', `Curve '${c.name}' of '${part}' sets off from '${name}' square to the smooth surface around it.`, { at, hint: "Set its join to 'crease', or give it another way with `start` or `end`." }); continue; }
-        const own = wanted.get(c) ?? [], first = c.from === name;
-        own[first ? 0 : 1] = mul(unit(flat), first ? 1 : -1);
-        ways.set(c, unit(flat));
+        const own = wanted.get(c) ?? [];
+        own[e] = mul(unit(flat), e ? -1 : 1);
+        ways.set(x, unit(flat));
         wanted.set(c, own);
       }
       for (const x of sector) {
-        const [leave, arrive] = sidesAt(x).map((q) => q.curve), { sign, name: patch } = patches[x.patch];
-        if (!(sign * dot(cross(ways.get(leave)!, ways.get(arrive)!), n) > LEAST_CORNER)) refuse('corner-too-flat', `Patch '${patch}' of '${part}' has no corner left at '${name}', where the surface is to be smooth: '${arrive.name}' runs straight on into '${leave.name}' there.`, { at, hint: "Make one of the two a crease, lead them there at a sharper angle, or give them another way with `start` or `end`." });
+        const [leave, arrive] = cornerAt(x), { sign, name: patch } = patches[x.patch];
+        if (!(sign * dot(cross(ways.get(leave)!, ways.get(arrive)!), n) > LEAST_CORNER)) refuse('corner-too-flat', `Patch '${patch}' of '${part}' has no corner left at '${name}', where the surface is to be smooth: '${arrive.curve.name}' runs straight on into '${leave.curve.name}' there.`, { at, hint: "Make one of the two a crease, lead them there at a sharper angle, or give them another way with `start` or `end`." });
       }
     }
   }
   for (const [c, [start, end]] of wanted) {
     // As long as for an arc that turns this far from its chord.
     const reach = (w: Vec3, a: Vec3, b: Vec3): Vec3 => mul(w, (c.long * 2) / (1 + Math.max(-0.5, dot(w, unit(sub(b, a)))))), n = c.points.length, s = start ?? c.ends[0], e = end ?? c.ends[1];
+    // A closed one goes through its own point at the pace it has there by itself.
+    if (roundOn(c)) { const pace = len(wayOf(c, 0)); c.fn = spline(c, mul(s ?? unit(wayOf(c, 0)), pace), mul(e ?? unit(wayOf(c, 1)), pace)); continue; }
     c.fn = spline(c, s && reach(s, c.points[0], c.points[1]), e && reach(e, c.points[n - 2], c.points[n - 1]));
   }
 }
@@ -247,7 +261,7 @@ function shapeCurves({ part }: PatchesSpec, { points, curves, patches }: Net, re
 /** Widest angle a corner of a patch may get where a point is smooth all round, degrees. */
 const WIDEST = 140;
 /** Lays the ways out of a point into its plane. Where that leaves one corner almost straight, all of them give way evenly. False where there are only two. */
-function spread(ways: Map<Curve, Vec3>, n: Vec3): boolean {
+function spread(ways: Map<End, Vec3>, n: Vec3): boolean {
   if (ways.size < 3) return false;
   const x = unit(reject([...ways.values()].find((w) => len(reject(w, n)) > 0.05) ?? leastAligned(n), n)), y = cross(n, x), list = [...ways].map(([c, w]) => ({ c, a: Math.atan2(dot(w, y), dot(w, x)) })).sort((p, q) => p.a - q.a), k = list.length;
   const gaps = list.map(({ a }, i) => (i + 1 < k ? list[i + 1].a : list[0].a + 2 * Math.PI) - a), wide = Math.max(...gaps), most = WIDEST * DEG, even = (2 * Math.PI) / k;
@@ -383,7 +397,7 @@ export class PatchesCarrier implements Carrier {
     const plain = (t: Jet2): JV => plusV(timesV(stillV(before), less(t)), timesV(stillV(last), t));
     const { curve } = side;
     if (!curve.smooth || curve.uses.length < 2) return { p, way, into: plain };
-    const here = this.net.patches.indexOf(patch), other = curve.uses.find((u) => u.patch !== here)!;
+    const here = this.net.patches.indexOf(patch), other = curve.uses.find((u) => u.patch !== here || u.side !== k)!;
     const normal = (q: Patch, at: number, t: Jet2): JV => {
       const m = q.sides.length, s = q.sides[at], b = mul(end(q.sides[(at + m - 1) % m], 1), -1), a = end(q.sides[(at + 1) % m], 0), l = m === 3 ? add(a, end(s, 1)) : a;
       return scaledV(unitV(crossV(along(jets(s, t[0], 1), t), plusV(timesV(stillV(b), less(t)), timesV(stillV(l), t)))), q.sign);
@@ -486,7 +500,7 @@ export class PatchesCarrier implements Carrier {
   private walls(i: number, k: number, t: Jet2): { own: JV; front: JV } { return ((this.known[i] ??= [])[k] ??= kept((x) => this.wallsAt(i, k, x)))(t); }
   private readonly known: ((t: Jet2) => { own: JV; front: JV })[][] = [];
   private wallsAt(i: number, k: number, t: Jet2): { own: JV; front: JV } {
-    const { net } = this, p = net.patches[i], { curve, back } = p.sides[k], other = curve.uses.length === 2 && !curve.smooth ? curve.uses.find((u) => u.patch !== i) : undefined;
+    const { net } = this, p = net.patches[i], { curve, back } = p.sides[k], other = curve.uses.length === 2 && !curve.smooth ? curve.uses.find((u) => u.patch !== i || u.side !== k) : undefined;
     const normal = (patch: number, side: number, x: number, sign: number): JV => { const [u, v, du, dv] = onSide(net.patches[patch].sides.length, side, x), { N } = this.middle(patch, u, v); return each((d) => through([N[d][0], sign * (N[d][1] * du + N[d][2] * dv), 0], t)); };
     const meets = (x: number, jets: boolean): { own: JV; both: JV } => {
       const own = normal(i, k, x, jets ? 1 : 0);
@@ -600,7 +614,7 @@ export class PatchesCarrier implements Carrier {
         const outward = (p.sign > 0) === (f === 0), three = (x: number, y: number, z: number): void => { if (outward) b.triangle(x, y, z); else b.triangle(x, z, y); };
         // Each side with its first point and without its last.
         const rim = p.sides.map(({ curve, back }, k) => { const list = steps.get(curve)!, own = back ? list.map((_, j) => list[list.length - 1 - j]) : list; return own.map((t) => ({ t: back ? 1 - t : t, name: key(curve, t) })).map(({ t, name }) => { const [u, v] = onSide(n, k, t); return { t, uv: [u, v] as Vec2, name }; }); });
-        const ids = new Map<string, number>(), line = rim.map((side) => side.map(({ uv, name, t }) => { if (!ids.has(name)) ids.set(name, put(uv[0], uv[1], name)); return { t, id: ids.get(name)! }; }));
+        const ids = new Map<string, number>(), line = rim.map((side) => side.map(({ uv, name, t }) => { const key = `${name} ${uv[0]} ${uv[1]}`; if (!ids.has(key)) ids.set(key, put(uv[0], uv[1], name)); return { t, id: ids.get(key)! }; }));
         if (n === 4) {
           const nu = Math.max(2, wished(i, 0), wished(i, 2)), nv = Math.max(2, wished(i, 1), wished(i, 3)), inner = Array.from({ length: nu - 1 }, (_, a) => Array.from({ length: nv - 1 }, (_, c) => put((a + 1) / nu, (c + 1) / nv)));
           for (let a = 0; a + 1 < nu - 1; a++) for (let c = 0; c + 1 < nv - 1; c++) { const [q, r, s, t] = [inner[a][c], inner[a + 1][c], inner[a + 1][c + 1], inner[a][c + 1]]; if ((a + c) % 2) { three(q, r, s); three(q, s, t); } else { three(q, r, t); three(r, s, t); } }

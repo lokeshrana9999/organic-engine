@@ -69,6 +69,8 @@ export interface SweepShape {
   roll?(s: number): Jet;
   /** The start closes in a flat floor: v up to which that and the rounding beside it reach. */
   floor?: number;
+  /** It has no ends: v = 1 is v = 0, and nothing closes it. */
+  round?: boolean;
   /** Stations at which the section changes its course. */
   places?: readonly number[];
   /** What was done to the finished surface, and that surface. */
@@ -100,6 +102,19 @@ export interface Whole { point: Vec3; normal: Vec3; a: Vec3; b: Vec3; wide: numb
 type Ring = ReturnType<SweepCarrier['ringAt']>;
 /** How the normal turns along a direction, from how much the surface bends along it and `a`, and along it and `b`. */
 const turning = (a: Vec3, b: Vec3): ((x: number, y: number) => Vec3) => { const E = dot(a, a), F = dot(a, b), G = dot(b, b), det = E * G - F * F; return (x, y) => combine(-(G * x - F * y) / det, a, -(E * y - F * x) / det, b, 0, a); };
+/** Where a field on a ring, with its slopes, is not the same at the end of the length as at its start. */
+export function openAt(ring: Carrier, field: (u: number, v: number) => readonly number[]): { u: number } | undefined {
+  const { length } = ring.rest!, wide = ring.charts[0].restSize[0];
+  for (let i = 0; i < 64; i++) {
+    const u = i / 64, [h, hu, hv] = field(u, 0), [k, ku, kv] = field(u, 1 - 1e-9);
+    if (Math.abs(h - k) > 1e-6 || Math.abs(hu - ku) / wide > 1e-4 || Math.abs(hv - kv) / length > 1e-4) return { u };
+  }
+  return undefined;
+}
+export const notClosed = (part: string, what: string, at?: Vec3): Issue => ({
+  code: 'ring-does-not-close', parts: [part], ...(at ? { at } : {}), message: `${what} is not the same at the end of '${part}' as at its start, and on a ring the two are one place.`,
+  hint: 'Let a pattern repeat a whole number of times along it (`count` with direction 0 or 90), keep an effect away from the start with `where.along`, and end rows with the value they start with.',
+});
 const RINGS = 512;
 const tables = new WeakMap<object, number[] | undefined>();
 /** Each route, section and outline is worked out once, also where shapes share it. */
@@ -118,12 +133,12 @@ export class SweepCarrier implements Carrier {
     this.part = shape.part;
     this.kind = shape.kind;
     this.shape = { ...shape, stations: [...new Set([...shape.breaks, ...shape.stations])].sort((a, b) => a - b) };
-    this.compiled = shape.compiled ?? (shape.tables ? this.listed : undefined);
+    this.compiled = shape.compiled ?? (shape.tables && !shape.round ? this.listed : undefined);
     // Down the middle of the chart, u = 0.5, as the contract says.
     let along = 0;
     const v = between(this.shape.stations, Math.ceil(512 / this.shape.stations.length));
     for (let i = 1; i < v.length; i++) along += len(this.evaluateAt(0.5, (v[i - 1] + v[i]) / 2).dv) * (v[i] - v[i - 1]);
-    this.charts = [{ id: SWEEP_CHART, periodic: [true, false], restSize: [this.girth(0.5), along], ...(shape.floor === undefined ? {} : { floor: shape.floor }) }];
+    this.charts = [{ id: SWEEP_CHART, periodic: [true, !!shape.round], restSize: [this.girth(0.5), along], ...(shape.floor === undefined ? {} : { floor: shape.floor }) }];
   }
 
   evaluate(chart: string, u: number, v: number): SurfacePoint {
@@ -146,11 +161,11 @@ export class SweepCarrier implements Carrier {
 
   /** The shape at rest. Along is the share of the route, so it runs beyond 0 and 1 on the end caps. */
   get rest(): RestShape {
-    const { route, outline, part } = this.shape, { length } = route;
-    return { part, sheet: false, length, wide: this.charts[0].restSize[0], at: (chart, u, v) => {
+    const { route, outline, part, round = false } = this.shape, { length } = route;
+    return { part, sheet: false, ...(round ? { round } : {}), length, wide: this.charts[0].restSize[0], at: (chart, u, v) => {
       checkAddress(this, chart, u, v);
-      const { s } = outline(v), along: Jet2 = [s[0] / length, 0, s[1] / length, 0, 0, s[2] / length];
-      return { along, across: [u === 1 ? 0 : u, 1, 0, 0, 0, 0], edge: scaled(along[0] <= 0.5 ? along : plus(still(1), scaled(along, -1)), length) };
+      const { s } = outline(this.turnsRound(v)), along: Jet2 = [s[0] / length, 0, s[1] / length, 0, 0, s[2] / length];
+      return { along, across: [u === 1 ? 0 : u, 1, 0, 0, 0, 0], edge: round ? still(length) : scaled(along[0] <= 0.5 ? along : plus(still(1), scaled(along, -1)), length) };
     } };
   }
 
@@ -160,7 +175,7 @@ export class SweepCarrier implements Carrier {
   private twin?: { made: Compiled | undefined };
   /** The shape in the compiled library as tables, whether or not it is evaluated there. */
   get listed(): Compiled | undefined {
-    if (!usesCompiled()) return undefined;
+    if (!usesCompiled() || this.shape.round) return undefined;
     if (!this.twin) { const list = this.list(); this.twin = { made: list && new Compiled(list) }; }
     return this.twin.made;
   }
@@ -201,7 +216,8 @@ export class SweepCarrier implements Carrier {
     return { s, f, ratio, at, a, b, free, T, K, A, B, A1, B1, A2, B2 };
   }
 
-  private evaluateAt(u: number, v: number): SurfacePoint {
+  private evaluateAt(u: number, w: number): SurfacePoint {
+    const v = this.turnsRound(w);
     if (this.compiled) return this.compiled.evaluate(0, u, v);
     if (this.shape.changed) return this.changedAt(u, v);
     const { point, normal, a, b, wide, forms: [ring, mixed, along] } = this.wholeAt(u, v);
@@ -212,7 +228,8 @@ export class SweepCarrier implements Carrier {
    * A place with two directions along the surface that are there at a pole as well: `a` once around over the scale `wide`, which
    * falls to 0 at a pole, and `b` along. `forms`: how much the surface bends towards its normal along a and a, a and b, b and b.
    */
-  private wholeAt(u: number, v: number): Whole {
+  private wholeAt(u: number, w: number): Whole {
+    const v = this.turnsRound(w);
     let shared = this.rings.get(v);
     if (!shared) {
       shared = this.ringAt(v);
@@ -272,6 +289,9 @@ export class SweepCarrier implements Carrier {
   }
 
   /** The changed surface at a place, by the directions of `wholeAt`. `kept`: how much of its area is left, below 0 where it is turned over. */
+  /** On a ring v = 1 is v = 0, so the seam there is exact and not just close. */
+  private turnsRound(v: number): number { return v === 1 && this.shape.round ? 0 : v; }
+
   private firstAt(u: number, v: number, { pushes, moves }: Change): { first: First; wide: number; kept: number; same: boolean } {
     const { plain, centres } = this.shape.changed!, p = plain.wholeAt(u, v), spot = spotOn(plain, SWEEP_CHART, u, v), { along } = spot.rest;
     const [h, hu, hv] = pushes.length ? pushAt(pushes, spot) : [0, 0, 0], calm = unmoved(moves, along[0]);
@@ -304,8 +324,8 @@ export class SweepCarrier implements Carrier {
     const { change, plain } = this.shape.changed!, { first: { point, a, b }, wide, same } = this.firstAt(u, v, change);
     if (same) return this.byItself(plain.shape.changed ? plain.changedWhole(u, v) : plain.wholeAt(u, v));
     // At a pole there is no going around it, so its curvature is that of a place close by.
-    const small = STEP * Math.min(featureOf(change), this.shape.route.length / 10, len(a) * TAU), y = Math.min(1 - NEAR_POLE, Math.max(NEAR_POLE, v));
-    const { first: f, wide: w } = this.firstAt(u, y, change), n = unit(cross(f.a, f.b)), hu = Math.min(1e-3, small / (len(f.a) * w)), hv = Math.min(NEAR_POLE / 2, small / len(f.b)), at = (p: number, q: number) => { const g = this.firstAt(p - Math.floor(p), q, change); return { a: mul(g.first.a, g.wide), b: g.first.b }; };
+    const small = STEP * Math.min(featureOf(change), this.shape.route.length / 10, len(a) * TAU), { round } = this.shape, y = round ? v : Math.min(1 - NEAR_POLE, Math.max(NEAR_POLE, v));
+    const { first: f, wide: w } = this.firstAt(u, y, change), n = unit(cross(f.a, f.b)), hu = Math.min(1e-3, small / (len(f.a) * w)), hv = Math.min(NEAR_POLE / 2, small / len(f.b)), at = (p: number, q: number) => { const g = this.firstAt(p - Math.floor(p), round ? q - Math.floor(q) : q, change); return { a: mul(g.first.a, g.wide), b: g.first.b }; };
     const right = at(u + hu, y), left = at(u - hu, y), up = at(u, y + hv), down = at(u, y - hv), by = (p: Vec3, q: Vec3, h: number): number => dot(sub(p, q), n) / (2 * h);
     return { point, normal: unit(cross(a, b)), a, b, wide, forms: [by(right.a, left.a, hu) / (w * w), by(up.a, down.a, hv) / w, by(up.b, down.b, hv)], by: [f.a, f.b] };
   }
@@ -360,9 +380,13 @@ export class SweepCarrier implements Carrier {
 
   /** Places where moving the surface has folded it. The refusal names the effect without which most would be left there. */
   private changeFaults(): Issue[] {
-    const { change } = this.shape.changed!, [around, along] = this.charts[0].restSize, small = featureOf(change), many = (extent: number, least: number): number => Math.min(400, Math.max(least, Math.ceil((8 * extent) / small)));
+    const { change, plain } = this.shape.changed!, [around, along] = this.charts[0].restSize, small = featureOf(change), many = (extent: number, least: number): number => Math.min(400, Math.max(least, Math.ceil((8 * extent) / small)));
     const rows = [...new Set([...between([0, 1], many(along, 64)), ...this.shape.stations])], columns = many(around, 24);
     const { compiled } = this, left = (x: number, y: number): number => (compiled ? compiled.whole(x, y) : this.firstAt(x, y, change)).kept;
+    if (this.shape.round) for (const { name, amount, field } of change.pushes) {
+      const gap = openAt(plain, (x, y) => field.at(spotOn(plain, SWEEP_CHART, x, y)));
+      if (gap && amount) return [notClosed(this.part, `Effect '${name}'`, this.evaluateAt(gap.u, 0).point)];
+    }
     let least = Infinity, u = 0, v = 0;
     for (const y of rows) for (let i = 0; i < columns; i++) { const kept = left(i / columns, y); if (kept < least) { least = kept; u = i / columns; v = y; } }
     if (least >= LEAST_LEFT) return [];
@@ -462,6 +486,7 @@ export class SweepCarrier implements Carrier {
       return most;
     }, near ? [...this.shape.stations, ...this.near(fine)] : this.shape.stations);
     if (careful) rows = this.split(rows);
+
     // Steps of four sides: neighbouring rings then mostly match, which keeps the strips regular.
     const least = (v: number): number => (near ? Math.min(...Array.from({ length: PROBES }, (_, i) => wanted(this.evaluateAt(i / PROBES, v).point))) : edge);
     const crowded = this.shape.crowding ?? 1;
@@ -478,22 +503,33 @@ export class SweepCarrier implements Carrier {
       }
       return ids;
     };
-    const ring = (v: number, n: number): number[] => {
+    const ring = (v: number, n: number, on?: readonly number[]): number[] => {
       const ids: number[] = [];
-      for (let j = 0; j <= n; j++) ids.push(out.vertex(0, j / n, v, this.evaluateAt(j / n, v), j === n ? ids[0] : -1));
+      for (let j = 0; j <= n; j++) ids.push(out.vertex(0, j / n, v, this.evaluateAt(j / n, v), on ? on[j] : j === n ? ids[0] : -1));
       return ids;
     };
+    // Zip two rings together, always taking the step that lags behind.
+    const zip = (low: readonly number[], high: readonly number[]): void => {
+      const n = low.length - 1, m = high.length - 1;
+      for (let j = 0, k = 0; j < n || k < m;) {
+        if (k === m || (j < n && (j + 1) * m <= (k + 1) * n)) { out.triangle(low[j], low[j + 1], high[k]); j++; }
+        else { out.triangle(low[j], high[k + 1], high[k]); k++; }
+      }
+    };
+
+    if (this.shape.round) {
+      const start = ring(rows[0], sides[0]);
+      let low = start;
+      for (let i = 1; i <= last; i++) { const high = i < last ? ring(rows[i], sides[i]) : ring(1, sides[0], start); zip(low, high); low = high; }
+      return out.finish();
+    }
 
     const first = pole(rows[0], sides[1]);
     let low = ring(rows[1], sides[1]);
     for (let j = 0; j < sides[1]; j++) out.triangle(first[j], low[j + 1], low[j]);
     for (let i = 2; i < last; i++) {
-      const high = ring(rows[i], sides[i]), n = sides[i - 1], m = sides[i];
-      // Zip the two rings together, always taking the step that lags behind.
-      for (let j = 0, k = 0; j < n || k < m;) {
-        if (k === m || (j < n && (j + 1) * m <= (k + 1) * n)) { out.triangle(low[j], low[j + 1], high[k]); j++; }
-        else { out.triangle(low[j], high[k + 1], high[k]); k++; }
-      }
+      const high = ring(rows[i], sides[i]);
+      zip(low, high);
       low = high;
     }
     const n = sides[last - 1], tip = pole(rows[last], n);

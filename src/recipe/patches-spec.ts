@@ -6,7 +6,7 @@ export const PATCH_FIELDS: Fields = {
   points: { is: 'named', most: 400, help: "Places where curves meet, mm, each under a name: { a: [0, 0, 0], b: [40, 0, 0] }.", of: { is: 'vector', help: 'A place, mm.' } },
   curves: {
     is: 'named', most: 800, help: 'The lines between the patches and round the outside. Each belongs to one or two patches.', of: {
-      is: 'group', help: 'One curve, from one point to another.', fields: {
+      is: 'group', help: 'One curve, from one point to another, or round and back to the same point: then it is a closed ring, and `through` gives at least two places to say which way round.', fields: {
         from: { is: 'name', help: 'The point it starts at.' }, to: { is: 'name', help: 'The point it ends at.' },
         through: { is: 'list', optional: true, least: 1, most: 40, help: 'Places it passes through on the way. Left out, it is straight, or curves only as smooth neighbours need it to.', of: { is: 'vector', help: 'A place, mm.' } },
         start: { is: 'vector', optional: true, help: 'Which way it sets off. Left out, the shape decides.' }, end: { is: 'vector', optional: true, help: 'Which way it runs where it arrives.' },
@@ -17,7 +17,7 @@ export const PATCH_FIELDS: Fields = {
   patches: {
     is: 'named', most: 400, help: 'The patches. Each fills the curves round it smoothly.', of: {
       is: 'group', help: 'One patch.', fields: {
-        sides: { is: 'list', least: 3, most: 4, help: "Three or four curves in order round it, each from where the last one ended: ['ab', 'bc', '-ac'], with - in front of one that is run through backwards.", of: { is: 'name', of: 'side', help: 'A curve.' } },
+        sides: { is: 'list', least: 3, most: 4, help: "Three or four curves in order round it, each from where the last one ended: ['ab', 'bc', '-ac'], with - in front of one that is run through backwards. One curve may be two sides across from each other: ['low', 'seam', '-top', '-seam'] closes the patch into a sleeve. Any number of patches from three on may meet at a point, so a surface can branch.", of: { is: 'name', of: 'side', help: 'A curve.' } },
         rows: { is: 'number', optional: true, whole: true, min: 2, max: 500, unit: 'count', help: 'Divisions of the mesh along each of its sides. Neighbours take them over on the curve they share. Left out: as many as `detail` comes to.' },
       },
     },

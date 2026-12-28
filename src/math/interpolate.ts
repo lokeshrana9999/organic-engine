@@ -55,6 +55,23 @@ export function naturalSlopes(x: readonly number[], y: readonly number[]): numbe
   return r;
 }
 
+/** The same for values that run on from the last into the first, which are equal: the slope and the second derivative there agree as well. */
+export function roundSlopes(x: readonly number[], y: readonly number[]): number[] {
+  const n = x.length - 1, w = (k: number): number => 1 / (x[((k + n) % n) + 1] - x[(k + n) % n]), d = (k: number): number => (y[((k + n) % n) + 1] - y[(k + n) % n]) * w(k);
+  if (n === 2) { const m = [0, 1].map((k) => (w(k - 1) * d(k - 1) + w(k) * d(k)) / (w(k - 1) + w(k))), [p, q] = [3 * m[0], 3 * m[1]]; return [(2 * p - q) / 3, (2 * q - p) / 3, (2 * p - q) / 3]; }
+  // Each slope is tied to both of its neighbours, the first to the last as well: a row of three with two corners, taken out as one product.
+  const diagonal = Array.from({ length: n }, (_, k) => 2 * (w(k - 1) + w(k))), corner = w(n - 1), g = -diagonal[0], own = diagonal.map((v, k) => (k === 0 ? v - g : k === n - 1 ? v - (corner * corner) / g : v));
+  const solve = (r: readonly number[]): number[] => {
+    const c: number[] = [], z: number[] = [];
+    for (let k = 0; k < n; k++) { const a = k ? w(k - 1) : 0, pivot = own[k] - (k ? a * c[k - 1] : 0); c.push(w(k) / pivot); z.push((r[k] - (k ? a * z[k - 1] : 0)) / pivot); }
+    for (let k = n - 2; k >= 0; k--) z[k] -= c[k] * z[k + 1];
+    return z;
+  };
+  const a = solve(diagonal.map((_, k) => 3 * (w(k - 1) * d(k - 1) + w(k) * d(k)))), b = solve(diagonal.map((_, k) => (k === 0 ? g : k === n - 1 ? corner : 0)));
+  const share = (a[0] + (corner / g) * a[n - 1]) / (1 + b[0] + (corner / g) * b[n - 1]), m = a.map((v, k) => v - share * b[k]);
+  return [...m, m[0]];
+}
+
 /** Interpolation with a continuous second derivative. It can overshoot, so callers check its range. */
 export function smooth(x: readonly number[], y: readonly number[]): Fn {
   return x.length === 1 ? constant(y[0]) : hermite(x, y, naturalSlopes(x, y));

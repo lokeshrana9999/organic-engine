@@ -174,6 +174,7 @@ const KINDS: Record<PartType, { help: string; fields: Fields }> = {
       roll: n('Turn of its front about the direction it sets off in.', -180, 180, 0, 'deg'),
       length: { is: 'number', min: 1, max: 5000, unit: 'mm', optional: true, help: `Length of the middle line, whatever turns it. Left out: ${LENGTH}, or with \`to\` whatever it takes. On a parent a straight start counts from the surface, and so does every place along; with \`to\` or \`points\` they count from the start.` },
       points: { is: 'list', optional: true, least: 2, most: 64, help: 'Free route: places in mm, or with `on` [out, sideways, along the parent] from the place it grows from. Leave out `length`; `base` then only gives `facing`.', of: { is: 'vector', help: 'A place.' } },
+      closed: { is: 'flag', fallback: false, help: 'true: a ring. The line runs on from the last of its `points` into the first, without ends; it takes three or more, and the first is not repeated. Rows along it end with the value they start with, `turn` a multiple of 360 degrees from there, and patterns repeat a whole number of times. Its section is turned back evenly so that it closes. Parts can grow on it; it can\'t grow on another part or be `hollow`.' },
       to: {
         is: 'group', optional: true, help: 'A fixed far end, written like `base`. The tube keeps to both ends and their directions, so only twists can be added to it.', fields: {
           position: { is: 'vector', optional: true, help: 'Where it ends, mm. Only an `outline` can do without: then it ends in the middle of that.' }, direction: { is: 'vector', optional: true, help: 'Which way it runs there. Only an `outline` can do without: then straight through its plane, away from the start.' },
@@ -495,12 +496,17 @@ export const RECIPE: Fields = {
  * name in `needs` refuses the recipe, instead of leaving out what it can't read. What existed before this list isn't in it.
  */
 export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = {
+  rings: ({ parts }) => anySpec(parts, (s) => s.closed === true),
+  'closed-patches': ({ parts }) => anySpec(parts, (s) => s.type === 'patches' && closesOnItself(s)),
   rules: ({ rules }) => !!rules?.length,
   'curved-motion': ({ clips }) => !!clips?.some((c) => c.motion === 'curve'),
   passages: ({ parts }) => anySpec(parts, (s) => { const h = s.hollow as Record<string, unknown> | undefined; return !!h && (h.inside !== undefined || h.least !== undefined || h.check !== undefined); }),
   patches: ({ parts }) => anySpec(parts, (s) => s.type === 'patches'),
   'changing-thickness': ({ parts }) => anySpec(parts, (s) => s.type === 'sheet' && (typeof s.thickness === 'object' || s.thicknessAcross !== undefined)),
 };
+/** Whether one of its curves ends where it starts, or a patch has one curve on two sides. */
+const closesOnItself = ({ curves, patches: list }: Record<string, unknown>): boolean => Object.values((curves ?? {}) as Record<string, { from?: string; to?: string }>).some((c) => c?.from !== undefined && c.from === c.to)
+  || Object.values((list ?? {}) as Record<string, { sides?: string[] }>).some((p) => Array.isArray(p?.sides) && new Set(p.sides.map((s) => String(s).replace(/^-/, ''))).size < p.sides.length);
 /** Whether a part, or what a row sets on its copies, is written in a certain way. */
 function anySpec(parts: Recipe['parts'], is: (spec: PartSpec) => boolean): boolean {
   return Object.values(parts).some((s) => is(s) || Object.values(((s.repeat as { each?: Record<string, object> } | undefined)?.each) ?? {}).some((own) => is({ ...s, ...own, type: s.type })));

@@ -1,7 +1,7 @@
 // A smooth route through control points, measured by arc length, with a twist-free moving frame.
 import type { Vec3 } from '../contract/types.ts';
 import { add, cross, dist, dot, leastAligned, len, mad, mul, reject, unit } from './vec.ts';
-import { hermite, naturalSlopes, type Fn } from './interpolate.ts';
+import { hermite, naturalSlopes, roundSlopes, type Fn } from './interpolate.ts';
 import { ArcTable, cellOf } from './quadrature.ts';
 
 export interface RoutePoint {
@@ -24,6 +24,8 @@ const ZERO: Vec3 = [0, 0, 0];
 /**
  * Cubic spline through every point, continuous in curvature. Curvature is zero at both ends, so
  * the route can go on as a straight line without a jump: closed ends rely on that.
+ *
+ * A round one runs on from its last point into its first, with one curvature there. Its frame comes back turned by `turned`.
  */
 export class Route {
   readonly length: number;
@@ -33,6 +35,8 @@ export class Route {
   readonly stations: readonly number[];
   /** Arc lengths of the points themselves. */
   readonly knots: readonly number[];
+  /** By how much the frame at the end is turned about the line from that at the start, radians. Only of a round route, where both are one place. */
+  readonly turned: number = 0;
   private readonly points: readonly Vec3[];
   private readonly spacing: readonly number[];
   private readonly axes: readonly [Fn, Fn, Fn];
@@ -40,14 +44,15 @@ export class Route {
   private readonly sides: Vec3[];
 
   /** `up` picks where the frame starts around the tangent. `given`: the parameter at each point, in place of the straight way between them. */
-  constructor(points: readonly Vec3[], up?: Vec3, given?: readonly number[]) {
+  constructor(places: readonly Vec3[], up?: Vec3, given?: readonly number[], round = false) {
+    const points = round ? [...places, places[0]] : places;
     const knots = given ? [...given] : [0];
     for (let i = knots.length; i < points.length; i++) knots.push(knots[i - 1] + dist(points[i - 1], points[i]));
     this.points = points;
     this.spacing = knots;
     const axis = (d: 0 | 1 | 2): Fn => {
       const y = points.map((p) => p[d]);
-      return hermite(knots, y, naturalSlopes(knots, y));
+      return hermite(knots, y, (round ? roundSlopes : naturalSlopes)(knots, y));
     };
     this.axes = [axis(0), axis(1), axis(2)];
     const nodes = [0];
@@ -65,6 +70,7 @@ export class Route {
     const start = this.local(0).tangent;
     this.sides = [unit(reject(up ?? leastAligned(start), start))];
     for (let i = 1; i < nodes.length; i++) this.sides.push(this.transport(this.sides[i - 1], nodes[i - 1], nodes[i]));
+    if (round) { const [a] = this.sides, b = this.sides[this.sides.length - 1]; this.turned = Math.atan2(dot(b, cross(start, a)), dot(b, a)); }
   }
 
   /** The same route larger or smaller, about its start. */

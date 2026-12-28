@@ -45,7 +45,7 @@ export function patchesItem(m: Prepared, subject: CheckSubject): CheckItem {
     const key = `${mesh.vertexPart[a]} ${mesh.vertexChart[a]}`, own = triangles.get(key);
     if (own) own.add(t); else triangles.set(key, new Set([t]));
   }
-  const along = (part: number, { chart, from, to }: ChartSide): { steps: Step[]; own: ReadonlySet<number> } => {
+  const along = (part: number, { chart, from, to }: ChartSide): Along => {
     const key = `${part} ${mesh.parts[part].charts.findIndex((c) => c.id === chart)}`, d: Vec2 = [to[0] - from[0], to[1] - from[1]], long = Math.hypot(...d), steps: Step[] = [];
     for (const v of vertices.get(key) ?? []) {
       const x = mesh.uv[2 * v] - from[0], y = mesh.uv[2 * v + 1] - from[1], at = (x * d[0] + y * d[1]) / long / long;
@@ -61,7 +61,7 @@ export function patchesItem(m: Prepared, subject: CheckSubject): CheckItem {
   };
   let shared = 0, sharpest = 0, undecided = 0;
   for (const e of subject.edges ?? []) {
-    const part = m.partIndex.get(e.part)!, [a, b] = [along(part, e.a), along(part, e.b)], names = `'${e.a.chart}' and '${e.b.chart}'`, before = issues.length;
+    const part = m.partIndex.get(e.part)!, round = e.a.chart === e.b.chart, [a, b] = round ? halves(m, e, along(part, e.a), along(part, e.b)) : [along(part, e.a), along(part, e.b)], names = round ? `both ends of '${e.a.chart}'` : `'${e.a.chart}' and '${e.b.chart}'`, before = issues.length;
     const say = (code: string, message: string, at: Vec3 | undefined, witnesses: number[] = [], more: Partial<Issue> = {}): void => { issues.push({ code, message: `${message} along '${e.name}'`, parts: [e.part], ...(at ? { at } : {}), ...(witnesses.length ? { witnesses: capWitnesses(witnesses) } : {}), ...more }); };
     const around = (points: readonly number[]): number[] => points.flatMap((p) => Array.from(m.fan.subarray(m.fanStart[p], m.fanStart[p + 1])));
     for (const [side, { steps }] of [[e.a, a], [e.b, b]] as const) {
@@ -106,6 +106,15 @@ export function patchesItem(m: Prepared, subject: CheckSubject): CheckItem {
     else if (unsure.length > SOME * seen.length) { undecided++; report('edge-unresolved', `the mesh is too coarse to tell a crease from curvature between ${names}: ask for more vertices`, unsure); }
   }
   return { name: 'patches', outcome: issues.length > undecided ? 'fail' : undecided ? 'unresolved' : 'pass', measured: { edges: subject.edges?.length ?? 0, sharedSteps: shared, largestCreaseDeg: sharpest }, issues };
+}
+
+interface Along { steps: Step[]; own: ReadonlySet<number> }
+/** Where a chart closes on itself, each side of the edge has the half of its triangles that lies nearer to that side in u and v. */
+function halves({ mesh }: Prepared, e: SharedEdge, a: Along, b: Along): [Along, Along] {
+  const far = ({ from, to }: ChartSide, [u, v]: Vec2): number => { const d = [to[0] - from[0], to[1] - from[1]], x = u - from[0], y = v - from[1], at = Math.min(1, Math.max(0, (x * d[0] + y * d[1]) / (d[0] * d[0] + d[1] * d[1]))); return Math.hypot(x - at * d[0], y - at * d[1]); };
+  const mine = new Set<number>(), other = new Set<number>();
+  for (const t of a.own) { const at = [0, 1].map((d) => [0, 1, 2].reduce((s, k) => s + mesh.uv[2 * mesh.indices[3 * t + k] + d], 0) / 3) as unknown as Vec2; (far(e.a, at) <= far(e.b, at) ? mine : other).add(t); }
+  return [{ ...a, own: mine }, { ...b, own: other }];
 }
 
 /** How far beside the edge the shape is asked where it is, in its own coordinates. */

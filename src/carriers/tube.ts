@@ -31,6 +31,8 @@ export interface TubeSpec {
   part: string;
   /** Centreline through these points, mm. */
   points?: readonly Vec3[];
+  /** The line through the points runs on from the last into the first: a ring without ends. */
+  closed?: boolean;
   /** Instead: from one fixed end to another. With `length` it is exactly that long. */
   ends?: { from: End; to: End; length?: number };
   /** Instead: straight on for a length, for effects to turn. */
@@ -81,14 +83,14 @@ const hold0 = (j: Jet): Jet => [j[0], 0, 0];
 
 /** The middle line before effects turn it, or undefined with the refusal among the issues. */
 function routeOf(read: Reader, spec: TubeSpec, lead: readonly [number, number], up: Vec3 | undefined): Path | undefined {
-  const { points, ends, line, wander } = spec, cusp = (route: Route): Route | undefined => {
+  const { points, closed, ends, line, wander } = spec, cusp = (route: Route): Route | undefined => {
     if (route.slowest > 0.02) return route;
     read.refuse('centreline-cusp', `The centreline of '${read.part}' almost stops and turns back on itself, so it has no usable direction there.`,
       { observed: route.slowest, limit: 0.02, unit: 'ratio', hint: ends ? 'Turn an end direction, lower its follow, or move the ends apart.' : 'Space the points more evenly, or move the one that doubles back.' });
     return undefined;
   };
   const stray = (path: Route): Route => (wander?.by ? wandering(path, { by: wander.by, spacing: wander.spacing ?? path.length / 3, seed: wander.seed, name: wander.name ?? read.part }, lead, up) : path);
-  if (points) return cusp(stray(new Route(points, up)));
+  if (points) return cusp(closed ? new Route(points, up, undefined, true) : stray(new Route(points, up)));
   if (line) {
     const way = unit(line.direction), straight = (length: number): Route => new Route([line.position, mad(line.position, way, length)], up);
     if (!wander?.by) return straight(line.length);
@@ -120,7 +122,7 @@ function meeting(read: Reader, { points, mark }: NonNullable<TubeSpec['meet']>, 
 
 export function makeTube(spec: TubeSpec): Made {
   const read = new Reader(spec?.part);
-  if (!read.fields(spec, ['part', 'points', 'ends', 'line', 'wander', 'facing', 'effects', 'radius', 'oval', 'twist', 'up', 'section', 'roundness', 'bulge', 'keep', 'meet', 'open', 'floor', 'lead', 'shift', 'hold'])) return read.failed();
+  if (!read.fields(spec, ['part', 'points', 'closed', 'ends', 'line', 'wander', 'facing', 'effects', 'radius', 'oval', 'twist', 'up', 'section', 'roundness', 'bulge', 'keep', 'meet', 'open', 'floor', 'lead', 'shift', 'hold'])) return read.failed();
   const ways = [spec.points, spec.ends, spec.line].filter((x) => x !== undefined).length;
   if (ways > 1) read.refuse('two-routes', `'${read.part}' takes one of points, ends and line, and got ${ways}.`);
   let first: Vec3 | undefined;
@@ -159,6 +161,17 @@ export function makeTube(spec: TubeSpec): Made {
   if (spec.keep !== undefined && spec.keep !== 'outline' && spec.keep !== 'area') read.refuse('unknown-choice', `keep must be outline or area, got ${JSON.stringify(spec.keep)}.`);
   if (!rounded) for (const name of ['roundness', 'bulge', 'keep'] as const) if (spec[name] !== undefined) read.refuse('wrong-section', `${name} is for a rounded section, and that of '${read.part}' is an oval.`, { hint: "Set section to 'rounded'." });
   if (spec.meet && spec.keep) read.refuse('two-sizes', `keep would resize the outline that '${read.part}' has to meet at its end.`, { hint: 'Leave out one of the two.' });
+  if (spec.closed) {
+    const many = Array.isArray(spec.points) ? spec.points.length : 0, first = spec.points?.[0], last = spec.points?.[many - 1];
+    if (many < 3) read.refuse('ring-too-short', `The ring '${read.part}' goes through ${many} points and needs three or more.`, { observed: many, limit: 3, unit: 'count', hint: 'About seven evenly placed points make a good circle.' });
+    else if (!read.issues.length && !(dist(first!, last!) > 1e-6)) read.refuse('same-place', `The last of the points of the ring '${read.part}' is its first again.`, { hint: 'Leave the last one out: the line closes by itself.' });
+    for (const [what, used] of [['wander', !!spec.wander?.by], ['meet', !!spec.meet], ['open', !!spec.open], ['floor', spec.floor !== undefined]] as const) if (used) read.refuse('no-ends', `'${read.part}' is a ring, and ${what} is for a tube with ends.`);
+    for (const e of effects) read.refuse('no-ends', `Effect '${e.name}' would ${e.do} the ring '${read.part}', whose end would then miss its start.`, { hint: 'Move its points instead. `turn` twists its section, by a multiple of 360 degrees over the whole length.' });
+    const rows: [string, { y: readonly number[] }][] = [['radius', radius], ['oval', oval], ['roundness', roundness], ...bulge.map((b, i): [string, { y: readonly number[] }] => [`bulge.${SIDES[i]}`, b])];
+    for (const [what, { y }] of rows) if (y[0] !== y[y.length - 1]) read.refuse('ring-does-not-close', `${what} of the ring '${read.part}' is ${y[0]} at its start and ${y[y.length - 1]} at its end, which are one place.`, { observed: y[y.length - 1], limit: y[0], hint: 'End with the value it starts with.' });
+    const total = twist.y[twist.y.length - 1] - twist.y[0];
+    if (Math.abs(total / 360 - Math.round(total / 360)) > 1e-9) read.refuse('ring-does-not-close', `The section of the ring '${read.part}' is turned by ${+total.toFixed(3)} degrees from its start to its end, which are one place.`, { observed: total, unit: 'deg', hint: 'Let `turn` end a multiple of 360 degrees from where it starts.' });
+  }
   if (spec.ends) for (const e of effects) if (e.do !== 'twist') read.refuse('fixed-ends', `Effect '${e.name}' would ${e.do} '${read.part}', but both its ends are fixed.`, { hint: "Take the effect away, or leave out the far end. The ends' directions and follow shape the way between them." });
   if (spec.meet !== undefined && read.fields(spec.meet, ['points', 'over', 'mark', 'whole'], 'meet')) {
     const [least, most] = OUTLINE_POINTS, { points: around, mark } = spec.meet, many = Array.isArray(around) ? around.length : 0;
@@ -171,7 +184,7 @@ export function makeTube(spec: TubeSpec): Made {
   const up = spec.up === undefined ? undefined : read.direction('up', spec.up), facing = spec.facing === undefined ? undefined : read.direction('facing', spec.facing);
   const givenHold = spec.hold === undefined ? undefined : read.hold(spec.hold, { length: 0, fade: 1 });
   if (read.issues.length) return read.failed();
-  first ??= new Route(spec.points!).at(0).tangent;
+  first ??= new Route(spec.points!, undefined, undefined, spec.closed).at(0).tangent;
   if (facing) read.notParallel('the start of the centreline', first, 'facing', facing);
   if (up && !read.issues.length) read.notParallel('the start of the centreline', first, 'up', up);
   if (read.issues.length) return read.failed();
@@ -183,10 +196,12 @@ export function makeTube(spec: TubeSpec): Made {
   const { route, spin: added, shares } = bent;
 
   // Oval and twist are level at both ends, so the caps can continue them without a crease.
-  const r = stretch(monotone(radius.x, radius.y, 'free'), L);
+  const r = stretch(monotone(radius.x, radius.y, spec.closed ? 'zero' : 'free'), L);
   const o = stretch(monotone(oval.x, oval.y, 'zero'), L);
   const turned = stretch(monotone(twist.x, twist.y, 'zero'), L, DEG);
-  const roll: Fn = added ? (s) => { const a = turned(s), b = added(s); return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } : turned;
+  // The frame of a ring comes back turned. The section is turned back by that much, evenly over the whole length.
+  const back = spec.closed ? -(base as Route).turned / L : 0;
+  const roll: Fn = back ? (s) => { const a = turned(s); return [a[0] + back * s, a[1] + back, a[2]]; } : added ? (s) => { const a = turned(s), b = added(s); return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } : turned;
 
   // A free section is known at every place where one of its settings has a station.
   const before = spec.meet ? 1 - spec.meet.over : 1, places = [...new Set([...[oval, roundness, ...bulge].flatMap((p) => p.x).filter((t) => t < before || !spec.meet), ...(spec.meet ? [0, before] : [])])].sort((a, b) => a - b), at = places.length === 1 ? [0] : places;
@@ -236,7 +251,7 @@ export function makeTube(spec: TubeSpec): Made {
     read.refuse('floor-too-round', `The rounding of the floor of '${read.part}' has to be above 0 and at most as wide as the least half width, ${narrow.toFixed(3)} mm, got ${corner}.`, { observed: corner, limit: narrow, unit: 'mm', hint: 'At that radius the end is round. Ask for less, or make the section wider.' });
     return read.failed('infeasible');
   }
-  const uncapped = { ring: 1, sphere: 1, reach: 0, shift: 0 }, level = corner === undefined ? 0 : Math.max(0, narrow - corner), start = spec.open?.start ? uncapped : corner === undefined ? cap(0, -r(0)[1]) : { ...uncapped, reach: level + (Math.PI / 2) * corner }, end = spec.open?.end ? uncapped : cap(L, r(L)[1]);
+  const uncapped = { ring: 1, sphere: 1, reach: 0, shift: 0 }, level = corner === undefined ? 0 : Math.max(0, narrow - corner), start = spec.open?.start || spec.closed ? uncapped : corner === undefined ? cap(0, -r(0)[1]) : { ...uncapped, reach: level + (Math.PI / 2) * corner }, end = spec.open?.end || spec.closed ? uncapped : cap(L, r(L)[1]);
   const total = start.reach + flank.total + end.reach;
 
   /** How much of a free section is left on a cap, by v. */
@@ -270,7 +285,7 @@ export function makeTube(spec: TubeSpec): Made {
     return { s: [s, e * total, -r1 * r2 * e ** 4 * total * total], f: [1, 0, 0], ratio: e * total };
   };
 
-  const newer = !spec.points || !!spec.wander?.by || effects.length > 0 || free || !!spec.open?.start || !!spec.open?.end || corner !== undefined;
+  const newer = !spec.points || !!spec.closed || !!spec.wander?.by || effects.length > 0 || free || !!spec.open?.start || !!spec.open?.end || corner !== undefined;
   const round = !newer && oval.y.every((k) => k === 1) && twist.y.every((t) => t === 0);
   const carrier = new SweepCarrier({
     part: read.part, kind: 'tube', route, section, roll: (s) => roll(Math.min(Math.max(s, 0), L)), outline, compiled: round ? compiledTube({ points: spec.points!, up: up ?? route.at(0).side, radius }) : undefined, tables: newer,
@@ -280,7 +295,7 @@ export function makeTube(spec: TubeSpec): Made {
     stations: [...route.stations, ...[radius, oval, twist, ...(free ? [roundness, ...bulge] : []), ...(spec.meet ? [{ x: [0, before, 1] }] : []), ...(spec.shift ? aside : []), ...(added ? [{ x: bent.stations }] : [])].flatMap((p) => between(p.x, 16).map((t) => t * L))]
       .map((s) => Math.min(1, (start.reach + flank.upTo(Math.min(s, L))) / total)).concat(corner === undefined ? [] : between([level, start.reach], 16).map((d) => d / total)),
     ...(shares ? { shares } : {}), ...(free ? { crowding: Math.max(...keys.map(crowding)) } : {}),
-    hold: givenHold ?? { length: 0.02 * L, fade: 0.1 * L },
+    ...(spec.closed ? { round: true } : { hold: givenHold ?? { length: 0.02 * L, fade: 0.1 * L } }),
   });
   const faults = carrier.faults().map((i) => (i.hint?.startsWith('Lower the amount') || !(spec.wander?.by || spec.ends) ? i : { ...i, hint: `${i.hint} ${spec.wander?.by ? 'Lower wander.by or widen wander.spacing.' : 'Or let an end follow its direction for more or less.'}` }));
   return faults.length ? { status: 'infeasible', issues: faults } : { status: 'ok', carrier, issues: [] };

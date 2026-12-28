@@ -172,6 +172,26 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ['With `thickness` the patches may leave openings: { type: \'patches\', thickness: 2, points: { a: [0, 0, 10], b: [40, 0, 0], c: [40, 30, 0], d: [0, 30, 10], ... }, ... } is a shell with rounded rims.', "One patch finer than the others: { op: 'set', path: 'parts.pillow.patches.top1.rows', value: 24 }."],
   },
+  sleeves: {
+    tool: 'apply_edit', note: 'A sleeve of one patch that closes on itself along a seam, and a closed ring with twelve waves round it lying inside.',
+    ops: [
+      { op: 'add', part: 'sleeve', spec: {
+        type: 'patches', thickness: 2, points: { a: [30, 0, 0], b: [24, 0, 50] },
+        curves: {
+          low: { from: 'a', to: 'a', through: [45, 90, 135, 180, 225, 270, 315].map((d) => [+(30 * Math.cos((d * Math.PI) / 180)).toFixed(3), +(30 * Math.sin((d * Math.PI) / 180)).toFixed(3), 0]) },
+          top: { from: 'b', to: 'b', through: [45, 90, 135, 180, 225, 270, 315].map((d) => [+(24 * Math.cos((d * Math.PI) / 180)).toFixed(3), +(24 * Math.sin((d * Math.PI) / 180)).toFixed(3), 50]) },
+          seam: { from: 'a', to: 'b' },
+        },
+        patches: { wall: { sides: ['low', 'seam', '-top', '-seam'] } },
+      } },
+      { op: 'add', part: 'ring', spec: {
+        type: 'tube', closed: true, points: [0, 45, 90, 135, 180, 225, 270, 315].map((d) => [+(18 * Math.cos((d * Math.PI) / 180)).toFixed(3), +(18 * Math.sin((d * Math.PI) / 180)).toFixed(3), 25]), radius: 4,
+        effects: { waves: { do: 'displace', amount: 0.5, field: { make: 'waves', count: 12, direction: 0 } } },
+      } },
+      { op: 'set', path: 'detail.vertices', value: 12000 },
+    ],
+    more: ["A surface with three openings is several patches round a point they share, each reaching down one of the branches.", "Out of one plane a ring's section is turned back evenly so that it closes; `turn: [[0, 0], [1, 360]]` twists it once round."],
+  },
   plant: {
     tool: 'apply_edit', note: 'A stem with a branch, a leaf with veins and a flower, all from presets.',
     ops: [
