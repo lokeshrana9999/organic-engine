@@ -33,12 +33,12 @@ export interface Stroke {
   flat: boolean;
   /** Goes on over creases, where places next to each other face different ways: so nothing goes by the way they face. */
   over?: boolean;
-  /** For crease: its line, by places closer together, where distances are measured. */
-  line?: readonly Vec3[];
+  /** For crease: its line, by places evenly `apart` where distances are measured, mm, and how round it is. */
+  line?: { line: readonly Vec3[]; apart: number; round: number };
+  /** For pinch and crease: so that the way the material moves comes to the amount where it is most. */
+  steep?: number;
   /** Everything it reaches lies in this ball, where distances are measured. */
   ball: { at: Vec3; radius: number };
-  /** For crease: how round its line is, mm. */
-  round?: number;
   /** For flatten: a plane by one of its places and its normal. */
   plane?: { at: Vec3; out: Vec3 };
   /** The same stroke at other places. Where some overlap they don't add up. */
@@ -57,8 +57,8 @@ export interface Ground {
   patch?: number;
   /** Its normal, and how that turns. */
   n: Vec3; na: Vec3; nb: Vec3;
-  /** mm along the length. */
-  s: Slopes;
+  /** mm along the length, and that of a whole turn where it closes on itself. */
+  s: Slopes; loop?: number;
   field(f: Field): Slopes;
   /** What the pushes under the strokes come to at a place so far off, mm, and how much of that may be evened out here. */
   pushes(off: Vec3): Slopes;
@@ -72,7 +72,7 @@ export const APART = 0.2;
 /** Mesh edges across the falloff. */
 export const ACROSS = 4;
 /** Edges beside the line of a crease, as a share of how round it is and of the way to it. */
-const AT_LINE = 0.7, BESIDE_LINE = 0.5;
+const AT_LINE = 0.7, BESIDE_LINE = 0.4;
 /** How far a crease draws the material together, as a share of its height. */
 const DRAWN = 0.2;
 const NONE: Vec3 = [0, 0, 0], HERE: Vec3 = [0, 0, 0];
@@ -80,7 +80,7 @@ const NONE: Vec3 = [0, 0, 0], HERE: Vec3 = [0, 0, 0];
 /** How strong a stroke is at a place, and the way that its places face there together. */
 type Reached = { w: Slopes; out: Turned; /** The middle of the places that count, by how much they do. */ mid: Turned };
 type Turned = readonly [Vec3, Vec3, Vec3];
-function reach(stroke: Pick<Stroke, 'touches' | 'radius' | 'falloff' | 'flat' | 'over' | 'on' | 'ball'>, { q, qa, qb, n, na, nb, s, patch }: Pick<Ground, 'q' | 'qa' | 'qb' | 'n' | 'na' | 'nb' | 's' | 'patch'>, off: Vec3): Reached | undefined {
+function reach(stroke: Pick<Stroke, 'touches' | 'radius' | 'falloff' | 'flat' | 'over' | 'on' | 'ball'>, { q, qa, qb, n, na, nb, s, loop, patch }: Pick<Ground, 'q' | 'qa' | 'qb' | 'n' | 'na' | 'nb' | 's' | 'loop' | 'patch'>, off: Vec3): Reached | undefined {
   const { touches, radius, falloff, on } = stroke, blind = stroke.flat || stroke.over;
   if (on && !on.patches.has(patch!)) return undefined;
   { const { at, radius } = stroke.ball, x = q[0] + off[0] - at[0], y = q[1] + off[1] - at[1], z = q[2] + off[2] - at[2]; if (x * x + y * y + z * z >= radius * radius) return undefined; }
@@ -92,7 +92,7 @@ function reach(stroke: Pick<Stroke, 'touches' | 'radius' | 'falloff' | 'flat' | 
     const [f, f1] = fade((d - radius + falloff) / falloff), k = d > 1e-12 ? -f1 / falloff / d : 0;
     let w = 1 - f, a = k * (x * qa[0] + y * qa[1] + z * qa[2]), b = k * (x * qb[0] + y * qb[1] + z * qb[2]);
     if (!blind) {
-      const far = s[0] - p.s, sign = Math.sign(far);
+      const on = s[0] - p.s, far = loop ? on - loop * Math.round(on / loop) : on, sign = Math.sign(far);
       for (const [[g, g1], ga, gb] of [[fade(dot(n, p.out) / FACING), dot(na, p.out) / FACING, dot(nb, p.out) / FACING], [fade((3 * radius - Math.abs(far)) / radius), (-sign * s[1]) / radius, (-sign * s[2]) / radius]] as const) { a = a * g + w * g1 * ga; b = b * g + w * g1 * gb; w *= g; }
     }
     const w3 = w * w * w, w4 = w3 * w;
@@ -108,21 +108,25 @@ function reach(stroke: Pick<Stroke, 'touches' | 'radius' | 'falloff' | 'flat' | 
   return { w: all, out: [way, turned(Ma), turned(Mb)], mid: [mid, moves(Ca, Sa), moves(Cb, Sb)] };
 }
 
-/** How far a place is from the line through all places of a brush, along the surface, squared, and the way from it. */
-function besideLine(line: readonly Vec3[], { q, qa, qb, n, na, nb }: Pick<Ground, 'q' | 'qa' | 'qb' | 'n' | 'na' | 'nb'>, off: Vec3, along: boolean): Slopes {
-  const at = add(q, off);
-  let least = Infinity, e: Vec3 = NONE, way: Vec3 | undefined;
-  for (let i = 0; i < line.length; i++) {
-    const a = line[i], d = i + 1 < line.length ? sub(line[i + 1], a) : NONE, l = dot(d, d), x = sub(at, a), t = l > 0 ? dot(x, d) / l : 0;
-    if (i && t <= 0 && i + 1 < line.length) continue;
-    const u = Math.min(1, Math.max(0, t)), off = mad(x, d, -u), far = dot(off, off);
-    if (far < least) { least = far; e = off; way = u > 0 && u < 1 ? mul(d, 1 / Math.sqrt(l)) : undefined; }
+/**
+ * How far a place is from the line of a crease, along the surface, and `round` more where it is on it. Not to the nearest place of the
+ * line, as that jumps from one side of a corner to the other and would leave a sharp ridge there: all of the line counts, by the
+ * fourth power of how near it is, and of a straight line that gives the distance itself.
+ */
+function besideLine({ line, apart, round }: NonNullable<Stroke['line']>, { q, qa, qb }: Pick<Ground, 'q' | 'qa' | 'qb'>, [n, na, nb]: Turned | [undefined, Vec3, Vec3], off: Vec3): Slopes {
+  let S = 0, Sa = 0, Sb = 0;
+  const r = round * round, last = line.length - 1, nqa = n ? dot(n, qa) : 0, nqb = n ? dot(n, qb) : 0;
+  for (let i = 0; i <= last; i++) {
+    const p = line[i], x = q[0] + off[0] - p[0], y = q[1] + off[1] - p[1], z = q[2] + off[2] - p[2];
+    let d = x * x + y * y + z * z, a = x * qa[0] + y * qa[1] + z * qa[2], b = x * qb[0] + y * qb[1] + z * qb[2];
+    // On a closed shape the way out doesn't count.
+    if (n) { const deep = x * n[0] + y * n[1] + z * n[2]; d = Math.max(0, d - deep * deep); a -= deep * (x * na[0] + y * na[1] + z * na[2] + nqa); b -= deep * (x * nb[0] + y * nb[1] + z * nb[2] + nqb); }
+    if (!last) { const far = Math.sqrt(d + r); return [far, a / far, b / far]; }
+    const k = 1 / (d + r), w = i && i < last ? k * k : 0.5 * k * k, w1 = -4 * w * k;
+    S += w; Sa += w1 * a; Sb += w1 * b;
   }
-  const moves = (k: Vec3): Vec3 => (way ? mad(k, way, -dot(way, k)) : k), ea = moves(qa), eb = moves(qb);
-  if (!along) return [least, 2 * dot(e, ea), 2 * dot(e, eb)];
-  // On a closed shape the line runs from place to place under the surface: how deep doesn't count.
-  const deep = dot(n, e), deepA = dot(na, e) + dot(n, ea), deepB = dot(nb, e) + dot(n, eb);
-  return [Math.max(0, least - deep * deep), 2 * (dot(e, ea) - deep * deepA), 2 * (dot(e, eb) - deep * deepB)];
+  const far = Math.cbrt(Math.PI / (2 * apart * S)), k = -far / (3 * S);
+  return [far, k * Sa, k * Sb];
 }
 
 /** The ball around all that a brush reaches from its places, with a hair to spare. */
@@ -171,14 +175,15 @@ export function struck(strokes: readonly Stroke[], ground: Ground, hasPushes: bo
     const { brush, amount, shift, radius } = stroke, got = amount || shift ? known ?? strong(stroke, off) : undefined;
     if (!got || (got.w[0] === 0 && got.w[1] === 0 && got.w[2] === 0)) return before;
     const { w: [w, wa, wb], out: [way, wayA, wayB] } = got, moved = (d: Vec3, a: Vec3, b: Vec3): Moved => ({ h: before.h, d: add(before.d, d), a: add(before.a, a), b: add(before.b, b), still: false });
-    const facing: Turned = stroke.over ? got.out : [ground.n, ground.na, ground.nb], here = (): Turned => { const { p, pa, pb } = ground; return [stroke.flat ? mad(mad(p, pa, off[0]), pb, off[1]) : add(p, off), pa, pb]; };
+    // Patches that meet smoothly face the same way there but bend differently, so nothing on them goes by how a place itself turns.
+    const facing: Turned = stroke.on ? got.out : [ground.n, ground.na, ground.nb], here = (): Turned => { const { p, pa, pb } = ground; return [stroke.flat ? mad(mad(p, pa, off[0]), pb, off[1]) : add(p, off), pa, pb]; };
     if (brush === 'pinch' || brush === 'crease') {
       // Towards the line along the surface, and not at all on it.
       const [n, na, nb] = facing, [x, xa, xb] = here(), [m, ma, mb] = got.mid, e = sub(x, m), ea = sub(xa, ma), eb = sub(xb, mb), deep = dot(n, e), flat = mad(e, n, -deep), slope = (d: Vec3, k: Vec3): Vec3 => mad(mad(d, k, -deep), n, -(dot(k, e) + dot(n, d)));
-      const by = (-Math.abs(amount) * (brush === 'crease' ? DRAWN : 1) * STEEP) / radius, fa = slope(ea, na), fb = slope(eb, nb), pinched = [mul(flat, by * w), mad(mul(flat, by * wa), fa, by * w), mad(mul(flat, by * wb), fb, by * w)] as const;
+      const by = (-Math.abs(amount) * (brush === 'crease' ? DRAWN : 1) * stroke.steep!) / radius, fa = slope(ea, na), fb = slope(eb, nb), pinched = [mul(flat, by * w), mad(mul(flat, by * wa), fa, by * w), mad(mul(flat, by * wb), fb, by * w)] as const;
       if (brush === 'pinch') return moved(...pinched);
       // On top a height that falls away from the line at once, but for how round that is.
-      const round = stroke.round!, [r2, ra, rb] = besideLine(stroke.line!, { ...ground, n, na, nb }, off, !stroke.flat), far = Math.sqrt(r2 + round * round), t = Math.max(0, 1 - (far - round) / radius), fall = (d: number): number => (-t * d) / (far * radius);
+      const { round } = stroke.line!, [far, ra, rb] = besideLine(stroke.line!, ground, stroke.flat ? [undefined, NONE, NONE] : [n, na, nb], off), t = Math.max(0, 1 - (far - round) / radius), fall = (d: number): number => (-2 * t * d) / radius;
       const h = amount * w * t * t, ha = amount * (wa * t * t + w * fall(ra)), hb = amount * (wb * t * t + w * fall(rb));
       return moved(mad(pinched[0], way, h), mad(mad(pinched[1], way, ha), wayA, h), mad(mad(pinched[2], way, hb), wayB, h));
     }
@@ -191,7 +196,7 @@ export function struck(strokes: readonly Stroke[], ground: Ground, hasPushes: bo
       return moved(mad(mul(E, c), F, s), slope(xa, amount * wa), slope(xb, amount * wb));
     }
     if (brush !== 'smooth') {
-      const { n, na, nb } = ground, by = shift ? 1 : brush === 'push' || (brush === 'inflate' && stroke.back) ? -amount : amount, [v, va, vb] = shift ? [shift, NONE, NONE] : brush === 'inflate' && !stroke.over ? [n, na, nb] : [way, wayA, wayB];
+      const { n, na, nb } = ground, by = shift ? 1 : brush === 'push' || (brush === 'inflate' && stroke.back) ? -amount : amount, [v, va, vb] = shift ? [shift, NONE, NONE] : brush === 'inflate' && !stroke.on ? [n, na, nb] : [way, wayA, wayB];
       return { h: before.h, d: mad(before.d, v, by * w), a: mad(mad(before.a, v, by * wa), va, by * w), b: mad(mad(before.b, v, by * wb), vb, by * w), still: false };
     }
     const places = stroke.flat ? EVEN : BALL, k = 1 / places.length;
@@ -206,18 +211,18 @@ export function struck(strokes: readonly Stroke[], ground: Ground, hasPushes: bo
   return upTo(strokes.length, HERE);
 }
 
-/** So that a pinch comes to its amount where it is strongest: the way to the line, times how strong a brush is there that fades all the way. */
-const STEEP = 1 / Math.max(...Array.from({ length: 1000 }, (_, i) => (i / 1000) * (1 - fade(i / 1000)[0])));
+/** So that a pinch comes to its amount where it is strongest: the way to the line, times how strong a brush is there that fades over such a share of its radius. */
+export const steepOf = (fades: number): number => 1 / Math.max(...Array.from({ length: 1000 }, (_, i) => (i / 1000) * (1 - fade((i / 1000 - 1 + fades) / fades)[0])));
 /** How much closer together the material beside the line of a crease gets, as a share. */
-export const drawnBy = (amount: number, radius: number): number => (DRAWN * STEEP * amount) / radius;
+export const drawnBy = (amount: number, radius: number, steep: number): number => (DRAWN * steep * amount) / radius;
 
 /** How short the edges of a mesh have to be at a place so that it shows the strokes, mm; Infinity where there are none. */
-export function edgeAt(strokes: readonly Stroke[], ground: Pick<Ground, 'q' | 'n' | 's' | 'patch'>): number {
+export function edgeAt(strokes: readonly Stroke[], ground: Pick<Ground, 'q' | 'n' | 's' | 'loop' | 'patch'>): number {
   let least = Infinity;
   const here = { ...ground, qa: NONE, qb: NONE, na: NONE, nb: NONE };
   for (const s of strokes.flatMap((x) => [x, ...(x.copies ?? [])])) {
     let edge = s.falloff / ACROSS;
-    if (s.round) edge = Math.min(edge, Math.max(AT_LINE * s.round, BESIDE_LINE * Math.sqrt(besideLine(s.line!, here, HERE, !s.flat)[0])));
+    if (s.line) { const [far] = besideLine(s.line, here, s.flat ? [undefined, NONE, NONE] : [here.n, NONE, NONE], HERE); edge = Math.min(edge, Math.max(AT_LINE * s.line.round, BESIDE_LINE * far)); }
     if (edge < least && reach(s, here, HERE)) least = edge;
   }
   return least;

@@ -1,7 +1,7 @@
 // Brush strokes as a recipe writes them, and what they are on the shape they are drawn on. Strokes lie in layers: each layer goes
 // on top of the ones before it, and can be made weaker or switched off as a whole.
 import type { Carrier, Issue, Vec3 } from '../contract/types.ts';
-import { APART, ballOf, drawnBy, IssueError, scaleOf, SHARES, type Made, type Brush, type PatchesCarrier, type Stroke, type Touch } from '../carriers/index.ts';
+import { APART, ballOf, drawnBy, steepOf, IssueError, scaleOf, SHARES, type Made, type Brush, type PatchesCarrier, type Stroke, type Touch } from '../carriers/index.ts';
 import { product, stretch, type Field as Pattern } from '../fields/index.ts';
 import { add, cross, dist, dot, len, mad, mul, reject, unit } from '../math/vec.ts';
 import type { Relief } from './effects.ts';
@@ -44,14 +44,14 @@ export function strokeFields(on: 'sheet' | 'closed' | 'patches'): Fields { const
   },
 }; }
 
-interface Given { name: string; brush: Brush; patch?: string; overCreases?: boolean; mirror?: 'across' | 'along'; turns?: number; face?: 'front' | 'back'; path: [number, number][]; radius: number; falloff?: number; amount?: number; shift?: Vec3; mask?: Relief['where'] & { soft?: number }; layer?: string }
+interface Given { name: string; brush: Brush; patch?: string; overCreases?: boolean; mirror?: 'across' | 'along'; turns?: number; /** What the amounts here were multiplied by for the layer. */ strength?: number; face?: 'front' | 'back'; path: [number, number][]; radius: number; falloff?: number; amount?: number; shift?: Vec3; mask?: Relief['where'] & { soft?: number }; layer?: string }
 type F = Readonly<Record<string, any>>;
 /** The strokes that count, in the order they are laid on: by their layers, in one layer by name, and those that even out last. */
 export function strokesOf({ strokes = {}, layers = {} }: F): Given[] {
   const layerOf = (name?: string): { order: number; on: boolean; strength: number } => (name === undefined ? { order: 0, on: true, strength: 1 } : layers[name]);
   const all = Object.entries(strokes as Record<string, Omit<Given, 'name'>>).flatMap(([name, s]) => {
     const { order, on, strength } = layerOf(s.layer);
-    return on && strength ? [{ order, stroke: { ...s, name, ...(s.amount === undefined ? {} : { amount: s.amount * strength }), ...(s.shift ? { shift: mul(s.shift, strength) } : {}) } }] : [];
+    return on && strength ? [{ order, stroke: { ...s, name, ...(strength === 1 ? {} : { strength }), ...(s.amount === undefined ? {} : { amount: s.amount * strength }), ...(s.shift ? { shift: mul(s.shift, strength) } : {}) } }] : [];
   });
   const text = (a = '', b = ''): number => (a < b ? -1 : +(a > b));
   return all.sort((a, b) => a.order - b.order || text(a.stroke.layer, b.stroke.layer) || +(a.stroke.brush === 'smooth') - +(b.stroke.brush === 'smooth') || text(a.stroke.name, b.stroke.name)).map((x) => x.stroke);
@@ -104,8 +104,8 @@ interface Canvas {
   way(at: readonly [number, number]): Vec3;
   /** Places so far beside one, for what lies under a brush: mm along and across. */
   beside(at: readonly [number, number], along: number, across: number): Vec3 | undefined;
-  /** The wall that goes along with the surface, by how much of it lies on the inside of a line that is raised and of one that is pressed in, mm. */
-  walls: readonly [number, number];
+  /** The wall that goes along with the surface at a place, by how much of it lies on the inside of a line that is raised and of one that is pressed in, mm, and how much the surface bends there by itself, 1/mm. */
+  wall(at: readonly [number, number]): { raised: number; pressed: number; bend: number };
 }
 /** One stroke at one of its places. */
 function strokeAt(on: Canvas, { name, brush, face, radius, falloff = radius, amount = 0, shift, overCreases }: Given, { path, across, along }: Laid, first: Path, refuse: Refuse): Omit<Stroke, 'scale'> {
@@ -120,13 +120,17 @@ function strokeAt(on: Canvas, { name, brush, face, radius, falloff = radius, amo
     const t = far[i + 1] > far[i] ? Math.min(1, (at - far[i]) / (far[i + 1] - far[i])) : 0;
     return [fine[i][0] + t * (fine[i + 1][0] - fine[i][0]), fine[i][1] + t * (fine[i + 1][1] - fine[i][1])];
   }); }, places = count ? evenly(count) : [fine[0]], touches = count ? places.map((p) => on.touch(p, refuse)) : [marks[0]];
+  const steep = steepOf(falloff / radius), lineOf = (round: number): Stroke['line'] => {
+    if (!count) return { line: [touches[0].q], apart: 1, round };
+    const n = Math.min(LINE, Math.max(count, Math.ceil(way / (LINE_APART * round)))), line = evenly(n).map((p) => on.touch(p, refuse).q);
+    return { line, apart: line.reduce((s, p, i) => (i ? s + dist(p, line[i - 1]) : 0), 0) / n, round };
+  };
   /** By the way along, to the side and out where it starts, so that a copy goes the way there that the first one does. */
   const frame = (at: readonly [number, number]): Vec3[] => { const { out } = on.touch(at, refuse), a = unit(reject(on.way(at), out)); return [a, cross(out, a), out]; }, turned = across || along || path[0] !== first[0];
   const taken = shift && turned ? ((from, to) => to.reduce<Vec3>((sum, w, k) => mad(sum, w, dot(shift, from[k]) * ((k === 0 && along) || (k === 1 && across) ? -1 : 1)), [0, 0, 0]))(frame(first[0]), frame(path[0])) : shift;
   return {
-    name, brush, amount: brush === 'twist' ? (((across || along) ? -amount : amount) * Math.PI) / 180 : amount, ...(face === 'back' ? { back: true } : {}), ...(taken ? { shift: taken } : {}), radius, falloff, touches, flat: on.flat, ball: ballOf(touches, radius), ...(overCreases ? { over: true } : {}),
-    // The line of a crease has to lie on the surface between two places too, and at the corners of its path.
-    ...(brush === 'crease' ? { line: count ? (on.flat ? path : evenly(4 * count)).map((p) => on.touch(p, refuse).q) : [touches[0].q], round: roundOf(radius, Math.abs(amount), on.walls[amount > 0 ? 0 : 1]) } : {}),
+    name, brush, amount: brush === 'twist' ? (((across || along) ? -amount : amount) * Math.PI) / 180 : amount, ...(face === 'back' ? { back: true } : {}), ...(taken ? { shift: taken } : {}), radius, falloff, touches, flat: on.flat, ball: ballOf(touches, radius), ...(brush === 'pinch' || brush === 'crease' ? { steep } : {}), ...(overCreases ? { over: true } : {}),
+    ...(brush === 'crease' ? { line: lineOf(roundOf(radius, Math.abs(amount), steep, places.map((p) => on.wall(p)), amount > 0)) } : {}),
     ...(brush === 'flatten' ? { plane: planeUnder(on, places, radius) } : {}),
   };
 }
@@ -161,9 +165,11 @@ export function drawn(on: Carrier, list: readonly Given[], { hidden, start, end 
   /** Halfway through a sheet, which is what its strokes move. */
   const middle = (at: readonly [number, number]): Vec3 => mul(add(on.evaluate('front', ...at).point, on.evaluate('back', ...at).point), 0.5);
   const canvas = (face: Given['face']): Canvas => {
-    const thick = flat ? ((at: readonly [number, number]) => dist(on.evaluate('front', ...at).point, on.evaluate('back', ...at).point))(addressOn(on, 0.5, 0) ?? ([0.5, 0.5] as [number, number])) : 0;
     return {
-      flat, walls: flat ? [thick / 2, thick / 2] : [wall, 0],
+      flat, wall([a, b]) {
+        const [u, v] = flat ? addressOn(on, a, b)! : address([a, b]), { point, curvature } = on.evaluate(id, u, v), bend = Math.max(...curvature.map(Math.abs)), half = flat ? dist(point, on.evaluate('back', u, v).point) / 2 : 0;
+        return flat ? { raised: half, pressed: half, bend } : { raised: wall, pressed: 0, bend };
+      },
       touch([a, b], refuse) {
         if (flat) {
           const at = addressOn(on, a, b);
@@ -209,14 +215,14 @@ export function drawnOnPatches(on: PatchesCarrier, list: readonly Given[]): Stro
     const { name, face, patch, overCreases = false } = given, piece = on.pieces.get(patch!)!, refuse: Refuse = (code, message, more = {}) => { throw new IssueError({ code, message: `Stroke '${name}': ${message}`, parts: [on.part], ...more }); };
     const address = ([a, b]: readonly [number, number]): readonly [number, number] => on.addressIn(piece, a, b) ?? refuse('stroke-off-the-part', `the path goes through ${a}, across ${b}, which lies beside patch '${patch}' of '${on.part}'. That has three sides.`, { hint: 'Its third side runs from at 1, across 1 to at 0, across -1. Lower at or raise across.' });
     const half = on.wall / 2, far = given.falloff ?? given.radius, canvas: Canvas = {
-      flat: false, walls: [half, half],
+      flat: false, wall: (at) => ({ raised: half, pressed: half, bend: half ? Math.max(...on.bendAt(piece.patch, ...address(at)).map(Math.abs)) : 0 }),
       touch: (at) => { const { point, normal } = on.drawnAt(piece.patch, ...address(at)); return { q: point, at: point, mid: point, out: face === 'back' ? mul(normal, -1) : normal, s: 0 }; },
       way: (at) => on.drawnAt(piece.patch, ...address(at)).du,
-      beside(at, x, y) { const { point, normal, du } = on.drawnAt(piece.patch, ...address(at)), a = unit(reject(du, normal)); return on.nearest(piece.patch, address(at), mad(mad(point, a, x), cross(normal, a), y)); },
+      beside(at, x, y) { const { point, normal, du } = on.drawnAt(piece.patch, ...address(at)), a = unit(reject(du, normal)); return on.nearestAround(piece.patch, [...address(at)], mad(mad(point, a, x), cross(normal, a), y), overCreases); },
     };
     const path = given.path;
     path.forEach(([, b]) => { if (Math.abs(b) > 1) refuse('stroke-off-the-part', `the path goes through ${b} across, and patch '${patch}' ends at ${Math.sign(b)}.`, { observed: b, limit: Math.sign(b), unit: 'ratio', hint: 'Across goes from 1, its left side, to -1.' }); });
-    return joined(placesOf(given, false).map((laid) => withScale({ ...strokeAt(canvas, given, laid, path, refuse), on: on.reachOf(piece.patch, overCreases, far) })));
+    return joined(placesOf(given, false).map((laid) => ((made) => withScale({ ...made, on: on.reachOf(piece.patch, overCreases, made.touches.map((t) => t.at), given.radius, far) }))(strokeAt(canvas, given, laid, path, refuse))));
   });
 }
 /** Least room between a held place and a path, shares of the length, and the widest fade there. */
@@ -224,22 +230,30 @@ const LEAST = 0.002, SOFTEST = 0.1;
 /** Most places a brush is set down at in one stroke. */
 const MOST = 2000;
 /** How round the line of a crease is: at least this share of the radius, and so many times what the walls inside it need. */
-const ROUND = 0.04, WALL_ROUND = 1.4;
-/** How round the line of a crease has to be, mm: by how steeply it falls away on both sides, more so for the material it draws together. */
-const roundOf = (radius: number, amount: number, wall: number): number => Math.max(ROUND * radius, (((2 * amount) / radius) * wall * WALL_ROUND) / (1 - Math.min(0.8, drawnBy(amount, radius))) ** 2);
+const ROUND = 0.04, WALL_ROUND = 1.3;
+/** Places on the line of a crease: how far apart by how round it is, and at most so many. */
+const LINE_APART = 0.5, LINE = 4000;
+/** How round the line of a crease has to be, mm: by how steeply it falls away on both sides, more so for the material it draws together and where the surface bends already. */
+function roundOf(radius: number, amount: number, steep: number, walls: readonly ReturnType<Canvas['wall']>[], raised: boolean): number {
+  const steepness = (2 * amount) / radius / (1 - Math.min(0.8, drawnBy(amount, radius, steep))) ** 2;
+  return Math.max(ROUND * radius, ...walls.map((w) => { const wall = raised ? w.raised : w.pressed; return (steepness * wall) / Math.max(0.15, 1 / WALL_ROUND - wall * w.bend); }));
+}
 
 /** Down to three digits, so that what is said is what was tried. */
 const short = (x: number): number => { if (!x) return 0; const k = 10 ** (2 - Math.floor(Math.log10(Math.abs(x)))); return Number((Math.trunc(x * k) / k).toPrecision(3)); };
 /** A shape that a stroke folds over, with the most of that stroke that fits. `make`: the shape with other strokes. */
 export function fitting(made: Made, list: readonly Given[], make: (list: readonly Given[]) => Made): Made {
-  const [issue] = made.issues, one = made.status === 'ok' ? undefined : list.find((s) => FOLDS.includes(issue?.code) && issue.message.includes(`'${s.name}' adds most`));
+  const [issue] = made.issues;
+  if (made.status === 'ok' || !FOLDS.includes(issue?.code)) return made;
+  // The amounts are said as the recipe has them, before the strength of the layer.
+  const by = (one: Given, share: number): Given => { const { strength = 1 } = one, sized = (x: number): number => short((x / strength) * share) * strength; return { ...one, ...(one.amount === undefined ? {} : { amount: sized(one.amount) }), ...(one.shift ? { shift: one.shift.map(sized) as unknown as Vec3 } : {}) }; };
+  const fits = (one: Given, share: number): boolean => make(list.map((s) => (s === one ? by(one, share) : s))).status === 'ok';
+  const named = list.find((s) => issue.message.includes(`'${s.name}' adds most`)), one = [...(named ? [named] : []), ...list.filter((s) => s !== named)].find((s) => fits(s, 0));
   if (!one) return made;
-  const by = (share: number): Given => ({ ...one, ...(one.amount === undefined ? {} : { amount: short(one.amount * share) }), ...(one.shift ? { shift: one.shift.map((x) => short(x * share)) as unknown as Vec3 } : {}) }), fits = (share: number): boolean => make(list.map((s) => (s === one ? by(share) : s))).status === 'ok';
-  if (!fits(0)) return made;
   let low = 0, high = 1;
-  for (let i = 0; i < TRIES; i++) { const m = (low + high) / 2; if (fits(m)) low = m; else high = m; }
-  const most = by(low), unit = SHARES.includes(one.brush) ? 'ratio' as const : one.brush === 'twist' ? 'deg' as const : 'mm' as const;
-  return { ...made, issues: [{ ...issue, ...(one.shift ? {} : { observed: one.amount, limit: most.amount, unit }), hint: `The most that fits is ${one.shift ? `shift [${most.shift!.join(', ')}]` : `amount ${most.amount}`}. A wider radius lets it go further.` }] };
+  for (let i = 0; i < TRIES; i++) { const m = (low + high) / 2; if (fits(one, m)) low = m; else high = m; }
+  const { strength = 1 } = one, most = by(one, low), unit = SHARES.includes(one.brush) ? 'ratio' as const : one.brush === 'twist' ? 'deg' as const : 'mm' as const, said = (x: number): number => +(x / strength).toPrecision(6);
+  return { ...made, issues: [{ ...issue, message: named === one ? issue.message : `${issue.message} Stroke '${one.name}' makes it so.`, ...(one.shift ? {} : { observed: said(one.amount!), limit: said(most.amount!), unit }), hint: `The most of '${one.name}' that fits is ${one.shift ? `shift [${most.shift!.map(said).join(', ')}]` : `amount ${said(most.amount!)}`}. A wider radius lets it go further.` }] };
 }
 /** What a stroke that goes too far is refused with, and halvings on the way to the most that fits. */
-const FOLDS: readonly string[] = ['surface-fold', 'too-thick-for-bend'], TRIES = 8;
+const FOLDS: readonly string[] = ['surface-fold', 'too-thick-for-bend', 'wall-too-thick'], TRIES = 8;

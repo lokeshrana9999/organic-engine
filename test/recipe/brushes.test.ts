@@ -117,3 +117,58 @@ test('the worked example is valid and says what it needs', () => {
   assert.ok(needsOf(r).includes('more-brushes'));
   const { ok, issues } = buildRecipe(r); assert.ok(ok, JSON.stringify(issues)); passes(ok, 'example ');
 });
+
+/** A full box of six patches. */
+const box = ([a, b, c]: Vec3, more: Spec = {}): Spec => {
+  const at = (i: number): Vec3 => [i & 1 ? a : 0, i & 2 ? b : 0, i & 4 ? c : 0], points = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`p${i}`, at(i)])), curves: Record<string, Spec> = {}, line = (i: number, j: number): string => { const [x, y] = i < j ? [i, j] : [j, i], name = `c${x}${y}`; curves[name] ??= { from: `p${x}`, to: `p${y}`, join: 'crease' }; return i < j ? name : `-${name}`; };
+  const faces = { bottom: [0, 2, 3, 1], top: [4, 5, 7, 6], front: [0, 1, 5, 4], back: [2, 6, 7, 3], left: [0, 4, 6, 2], right: [1, 3, 7, 5] };
+  return { type: 'patches', points, patches: Object.fromEntries(Object.entries(faces).map(([n, f]) => [n, { sides: f.map((p, i) => line(p, f[(i + 1) % 4])) }])), curves, ...more };
+};
+
+test('patches of unequal shape stay closed under every brush, and a full solid takes strokes too', () => {
+  const uneven = quilt('smooth'); Object.assign(uneven.points as Spec, { p11: [4, 0, 4], p10: [-2, -20, 3], p20: [26, -22, 0] });
+  let gap = 0;
+  for (const [brush, how] of Object.entries({ ...BRUSHES, inflate: { amount: 1 }, pull: { amount: 1 } })) {
+    const c = shape({ ...uneven, strokes: { s: { brush, patch: 'q00', path: [[0.9, 0]], radius: 7, ...how, ...(brush === 'crease' ? { amount: 0.5 } : {}) } } }) as PatchesCarrier;
+    for (const e of c.edges) for (let i = 0; i <= 40; i++) { const [p, q] = [e.a, e.b].map((x) => c.evaluate(x.chart, x.from[0] + (i / 40) * (x.to[0] - x.from[0]), x.from[1] + (i / 40) * (x.to[1] - x.from[1])).point); gap = Math.max(gap, dist(p, q)); }
+  }
+  assert.ok(gap < 1e-9, String(gap));
+  // Flattened on the ridge between two patches, the plane goes by both sides and lies level.
+  const ridge = shape({ ...quilt('smooth'), strokes: { s: { brush: 'flatten', patch: 'q00', path: [[1, 0]], radius: 8, amount: 1 } } }) as PatchesCarrier;
+  const tilt = ridge.evaluate(ridge.edges.find((e) => e.a.chart.startsWith('q00') && e.b.chart.startsWith('q10') || e.a.chart.startsWith('q10') && e.b.chart.startsWith('q00'))!.a.chart, 0.999, 0.5).normal[0];
+  assert.ok(Math.abs(tilt) < 0.02, String(tilt));
+  const flat = shape(box([40, 40, 5], { strokes: { s: { brush: 'pull', patch: 'top', path: [[0.5, 0]], radius: 12, amount: 2, overCreases: true } } }));
+  assert.ok(Math.abs(flat.evaluate('top', 0.5, 0.5).point[2] - 7) < 1e-9 && flat.evaluate('bottom', 0.5, 0.5).point[2] === 0, 'it goes over the edges and not through the body');
+  passes(built(box([40, 40, 20], { strokes: { s: { brush: 'inflate', patch: 'top', path: [[0.5, 0]], radius: 12, amount: 2 } } })), 'box ');
+});
+
+test('a crease follows a path with corners, on a sheet, on a tube and on a hollow one', () => {
+  const bent = (corner: number, end: number, amount: number): Spec => ({ strokes: { s: { brush: 'crease', path: [[0.3, 0], [0.5, corner], [0.7, end]], radius: 6, amount } } });
+  passes(built(sheet(bent(3, 0, 1))), 'sheet '); passes(built(tube(bent(40, 0, 1))), 'tube ');
+  passes(built(tube({ hollow: { open: 'both', wall: 1.5 }, ...bent(20, 40, 0.6) })), 'hollow ');
+  // The line is smooth where its two halves meet: the way out doesn't jump beside the corner.
+  const c = shape(tube(bent(40, 0, 1))), { id } = c.charts[0];
+  let most = 0; for (let i = 0; i < 400; i++) most = Math.max(most, angle(c.evaluate(id, 0.0555, 0.3 + i / 1000).normal, c.evaluate(id, 0.0555, 0.301 + i / 1000).normal));
+  assert.ok(most < 0.09, String(most));
+});
+
+test('a stroke runs on over the seam where a ring closes', () => {
+  const ring = (strokes: Spec): Spec => ({ type: 'tube', closed: true, points: Array.from({ length: 8 }, (_, i) => [30 * Math.cos((i * Math.PI) / 4), 30 * Math.sin((i * Math.PI) / 4), 0].map((x) => +x.toFixed(6))), radius: 8, strokes });
+  for (const [brush, how] of Object.entries({ pull: { amount: 1.5 }, crease: { amount: 1.2 }, twist: { amount: 30 } })) {
+    const c = shape(ring({ s: { brush, path: [[0.99, 90]], radius: 6, ...how } })), { id } = c.charts[0];
+    for (const u of [0.2, 0.25, 0.3]) assert.ok(dist(c.evaluate(id, u, 1 - 1e-9).point, c.evaluate(id, u, 1e-9).point) < 1e-5, `${brush} ${u}`);
+  }
+});
+
+test('the most that fits is said as the recipe has it, and a pinch goes as far as it says', () => {
+  const pinch = (amount: number, more: object = {}): Spec => ({ layers: { half: { strength: 0.5 } }, strokes: { s: { brush: 'pinch', path: [[0.4, 0], [0.6, 0]], radius: 6, amount, layer: 'half', ...more } } }), no = refused(sheet(pinch(8)));
+  assert.equal(no.observed, 8); shape(sheet(pinch(no.limit!))); refused(sheet(pinch(no.limit! * 1.1)));
+  const plain = shape(sheet());
+  for (const falloff of [6, 3, 1.5]) {
+    const c = shape(sheet({ strokes: { s: { brush: 'pinch', path: [[0.5, 0]], radius: 6, falloff, amount: 0.3 } } }));
+    let most = 0; for (let w = 0; w < 6; w += 0.02) most = Math.max(most, dist(midway(c, 0.5, w), midway(plain, 0.5, w)));
+    assert.ok(Math.abs(most - 0.3) < 1e-3, `${falloff} ${most}`);
+  }
+  const raised = refused(tube({ hollow: { open: 'both', wall: 1.5 }, strokes: { s: { brush: 'crease', path: [[0.4, 0], [0.6, 40]], radius: 4, amount: 12 } } }));
+  assert.ok(raised.limit! > 0 && raised.hint!.includes("'s'"), JSON.stringify(raised));
+});

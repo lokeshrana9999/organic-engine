@@ -623,7 +623,9 @@ function finerStrokes(mesh: Mesh, carriers: ReadonlyMap<string, Carrier>): { mes
   for (const c of carriers.values()) {
     const by = strokedOn(c);
     if (!by) continue;
-    const got = finer(mesh, c, { wanted: by.edgeAt, probe: Math.min(...by.strokes.map((s) => s.falloff)) / 2 }, Infinity)!;
+    const asked = { wanted: by.edgeAt, probe: Math.min(...by.strokes.map((s) => s.falloff)) / 2 };
+    let got = finer(mesh, c, asked, Infinity)!;
+    if (got.added && overturned(got.mesh)) got = finer(mesh, c, asked, Infinity, 1, true)!;
     if (!got.added) continue;
     ({ mesh } = got);
     added += got.added;

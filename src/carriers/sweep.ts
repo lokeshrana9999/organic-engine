@@ -315,7 +315,7 @@ export class SweepCarrier implements Carrier {
   private groundAt(u: number, v: number, p: Whole, spot: Spot, pushes: readonly Push[], [na, nb]: readonly [Vec3, Vec3]): Ground {
     const { plain } = this.shape.changed!, { along } = spot.rest, { length } = this.shape.route, { round } = this.shape, over = (j: readonly number[]): [number, number, number] => [j[0], j[1] && j[1] / p.wide, j[2]];
     return {
-      q: p.point, qa: p.a, qb: p.b, p: p.point, pa: p.a, pb: p.b, n: p.normal, na, nb, s: [along[0] * length, 0, along[2] * length], field: (f) => over(f.at(spot)),
+      ...(round ? { loop: length } : {}), q: p.point, qa: p.a, qb: p.b, p: p.point, pa: p.a, pb: p.b, n: p.normal, na, nb, s: [along[0] * length, 0, along[2] * length], field: (f) => over(f.at(spot)),
       ends: () => { const { rest } = plain; return round ? [1, 0, 0] : over(offEnds(rest, Math.min(rest.wide / TAU, rest.length / 4)).at(spot)); },
       pushes: ([x, y]) => {
         if (!x && !y) return over(pushAt(pushes, spot));
@@ -331,7 +331,7 @@ export class SweepCarrier implements Carrier {
     const { pushes, moves } = change!, { changed: _, ...own } = this.shape;
     return {
       strokes, from: () => (pushes.length || moves.length ? new SweepCarrier({ ...own, changed: { ...this.shape.changed!, change: { pushes, moves } } }) : plain!),
-      edgeAt: (chart, u, v) => { const p = plain!.evaluate(chart, u, v); return edgeAt(strokes, { q: p.point, n: p.normal, s: [this.rest.at(chart, u, v).along[0] * this.shape.route.length, 0, 0] }); },
+      edgeAt: (chart, u, v) => { const p = plain!.evaluate(chart, u, v); return edgeAt(strokes, { q: p.point, n: p.normal, s: [this.rest.at(chart, u, v).along[0] * this.shape.route.length, 0, 0], ...(this.shape.round ? { loop: this.shape.route.length } : {}) }); },
     };
   }
 

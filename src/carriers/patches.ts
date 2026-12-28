@@ -363,7 +363,7 @@ export class PatchesCarrier implements Carrier {
   private readonly ends: [Vec3, Vec3][][] = [];
   private readonly beads: Bead[] = [];
   private readonly pushes: (Field | undefined)[];
-  private readonly strokes: readonly Stroke[];
+  private readonly strokes: readonly Stroke[] = [];
   private readonly spec: PatchesSpec;
 
   constructor(spec: PatchesSpec, net: Net) {
@@ -383,7 +383,7 @@ export class PatchesCarrier implements Carrier {
     this.pushes = net.patches.map((p, i) => spec.pushes?.[p.name]?.(this.restOf(i)));
     if (!this.half && this.volume() < 0) for (const p of net.patches) p.sign = -p.sign as 1 | -1;
     // Which side is outside is known from here on.
-    this.strokes = spec.strokes?.(this) ?? [];
+    if (spec.strokes) this.strokes = spec.strokes(this);
     this.turns = net.patches.map((_, i) => this.turnOf(i));
     const names = net.patches.map((p) => p.name), chart = (id: string, restSize: Vec2, round = false): Chart => ({ id, periodic: [round, false], restSize });
     if (this.half) {
@@ -539,13 +539,31 @@ export class PatchesCarrier implements Carrier {
     }
     return this.drawnAt(patch, u, v).point;
   }
-  /** The patches that a stroke on one of them may run on to, and how it fades towards the creases at which it ends, over so many mm. */
-  reachOf(patch: number, overCreases: boolean, soft: number): NonNullable<Stroke['on']> {
-    const { curves } = this.net, patches = new Set([patch]), next = [patch], ends = new Set<Curve>();
-    for (let i; (i = next.pop()) !== undefined;) for (const c of curves) if (c.uses.length === 2 && c.uses.some((u) => u.patch === i)) {
-      if (!c.smooth && !overCreases) ends.add(c); else for (const { patch: q } of c.uses) if (!patches.has(q)) { patches.add(q); next.push(q); }
+  /** The same over the edges of that patch as well, but for creases unless told. */
+  nearestAround(patch: number, from: Vec2, target: Vec3, overCreases: boolean): Vec3 | undefined {
+    const own = this.nearest(patch, from, target);
+    if (own) return own;
+    const beside = new Set(this.net.curves.filter((c) => c.uses.length === 2 && (c.smooth || overCreases) && c.uses.some((u) => u.patch === patch)).flatMap((c) => c.uses.map((u) => u.patch)));
+    const all = [...beside].flatMap((q) => { const p = this.nearest(q, this.net.patches[q].sides.length === 3 ? [0.33, 0.33] : [0.5, 0.5], target); return p ? [p] : []; });
+    return all.length ? all.reduce((a, b) => (dist(b, target) < dist(a, target) ? b : a)) : undefined;
+  }
+  /** How much the surface that the curves give bends at a place, both ways. */
+  bendAt(patch: number, u: number, v: number): Vec2 { const S = this.plain(patch, u, v), [a, b] = [read(S, 1), read(S, 2)], n = unit(cross(a, b)); return principal(a, b, dot(read(S, 3), n), dot(read(S, 4), n), dot(read(S, 5), n)); }
+  /** The patches that a stroke on one of them runs on to, by the way there over the edges between them, and how it fades towards the creases at which it ends, over so many mm. */
+  reachOf(patch: number, overCreases: boolean, touches: readonly Vec3[], radius: number, soft: number): NonNullable<Stroke['on']> {
+    const { curves } = this.net, patches = new Set([patch]), ends = new Set<Curve>(), looks = (c: Curve): Vec3[] => Array.from({ length: LOOKS + 1 }, (_, i) => pointOf(c, i / LOOKS)), near = new Map<Curve, { p: Vec3; far: number }[]>();
+    const next: { patch: number; from: { p: Vec3; far: number }[] }[] = [{ patch, from: touches.map((p) => ({ p, far: 0 })) }];
+    for (let one; (one = next.shift());) for (const c of curves) if (c.uses.length === 2 && c.uses.some((u) => u.patch === one!.patch)) {
+      const { from } = one, now = looks(c).map((p) => ({ p, far: Math.min(...from.map((f) => f.far + dist(f.p, p))) })), had = near.get(c);
+      if (!now.some(({ far }) => far < radius)) continue;
+      if (!c.smooth && !overCreases) { ends.add(c); continue; }
+      // Gone over again only from a place that is nearer than before.
+      if (had && !now.some((n, i) => n.far < had[i].far - 1e-9)) continue;
+      const best = had ? now.map((n, i) => (n.far < had[i].far ? n : had[i])) : now;
+      near.set(c, best);
+      for (const { patch: q } of c.uses) if (q !== one.patch || had === undefined) { patches.add(q); if (q !== one.patch) next.push({ patch: q, from: best }); }
     }
-    const lines = [...ends].map((c) => ({ c, some: Array.from({ length: LOOKS + 1 }, (_, i) => pointOf(c, i / LOOKS)) }));
+    const lines = [...ends].map((c) => ({ c, some: looks(c) }));
     return { patches, fade: (at) => {
       let w = 1, way: Vec3 = [0, 0, 0];
       for (const { c, some } of lines) {
@@ -609,7 +627,9 @@ export class PatchesCarrier implements Carrier {
     const shift = this.half && this.shifted[i] ? this.shiftIn(i, u, v) : undefined, far = moved ? plus(moved, still(off)) : still(off);
     let F = plusV(S, timesV(N, far));
     if (shift) F = plusV(F, scaledV(shift, off));
-    const du = read(F, 1), dv = read(F, 2), { sign } = this.net.patches[i], n = mul(unit(cross(du, dv)), side * sign), simple = !moved && !shift, own = this;
+    const du = read(F, 1), dv = read(F, 2), { sign } = this.net.patches[i], n = mul(unit(cross(du, dv)), side * sign);
+    // With strokes the bend by differences would take minutes, and beside a crease it is only a little off without the shift of the walls.
+    const simple = !moved && (!shift || this.strokes.length > 0), own = this;
     return { point: read(F, 0), normal: n, du, dv, get curvature(): Vec2 {
       if (!simple) return own.bentAt((x, y) => own.face(kind, i, x, y), u, v, own.net.patches[i].sides.length === 3);
       const m = read(N, 0), [a, b] = principal(read(S, 1), read(S, 2), dot(read(S, 3), m), dot(read(S, 4), m), dot(read(S, 5), m)).map((k) => (side * k) / (1 - k * off)) as unknown as Vec2;

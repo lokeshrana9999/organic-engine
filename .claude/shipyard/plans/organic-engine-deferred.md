@@ -164,6 +164,8 @@ On 2026-12-26 the owner asked whether such edge cases are essential and which co
 | P127 | Bands | On a support that it crosses at a slant, or that is as round as a ball, a free band stays straight across its width: its edges stand off the support by the `edgesOff` of its notes and are longer than its middle by `edgesStretch`. A real strap would cup or lie on one edge | Let the band cup across its width as `strip` does, when an object needs a wide strap over a round shoulder |
 | P128 | Bands | A free band that goes round a support once or more and comes back to the same height winds into itself. The planner says nothing, and the checker then finds `self-crossing` | Say by how much to move the ends apart, from the width and the number of turns |
 | P129 | Bands | A free band lies on each part once, so a lacing that comes back to the same post is refused | Tell the beads of the first line apart by their order |
-| P130 | Brush strokes | A crease on a sheet that is already bent across its line can be refused as too thick, since how round the line is goes by the stroke alone | Take the bend that is there into account |
+| P130 | Brush strokes | A stroke that is to fade out before a crease between patches is still counted there with a small rest of its strength when its radius reaches over it | Say in a note how much is cut off |
+| P131 | Brush strokes | `flatten` on a solid that tapers fits its plane to the surface as it is, so the flat place leans with the taper | Let the plane be given |
+| P132 | Brush strokes | When the mirrored copy of a stroke is what can't be made, the refusal names the stroke and not which of its copies | Name the copy |
 
 No least mesh fineness was added to the checker (the handoff's fallback). It would not catch P1: those meshes pass at fine rows as well.
