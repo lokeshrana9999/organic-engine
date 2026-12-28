@@ -118,6 +118,16 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["A clip moves a roller and the belt follows: drive 'parts.second.base.position.2'."],
   },
+  tongue: {
+    tool: 'apply_edit', note: 'Movement: a wide open pipe with a tongue that grows on its inner wall and is rolled up by half a turn.',
+    ops: [
+      { op: 'add', part: 'pipe', spec: { type: 'tube', length: 120, radius: 30, hollow: { wall: 2, open: 'both' } } },
+      { op: 'add', part: 'tongue', spec: { type: 'sheet', on: { part: 'pipe', at: 0.5, face: 'inner' }, angle: 90, length: 40, width: [[0.05, 14], [0.95, 14]], thickness: 2, colour: '#c96f4a', effects: { roll: { do: 'bend', amount: 180, where: { along: [0.15, 1] } } } } },
+      { op: 'contact', a: 'tongue', b: 'pipe', allow: true },
+      { op: 'set', path: 'detail.vertices', value: 12000 },
+    ],
+    more: ["Then unroll it with the clip under `unrolling` in describe 'clips'."],
+  },
   layers: {
     tool: 'apply_edit', note: 'Rules: three layers that have to lie on each other, a cover that must keep clear of them, and a strap that has to lie on its roller over a width of 10 mm.',
     ops: [

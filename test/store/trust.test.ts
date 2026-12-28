@@ -112,7 +112,7 @@ const FULL: Recipe = {
     { op: 'set', path: 'detail.vertices', value: 4000 },
   ] as Op[]),
   sliders: [{ id: 'height', label: 'Height', unit: '%', group: 'Post', min: 50, max: 150, start: 100, step: 1, drives: [{ path: 'parts.post.length', times: [[50, 0.5], [150, 1.5]] }] }],
-  clips: [{ id: 'sway', label: 'Sway', seconds: 1, loop: true, motion: 'curve', drives: [{ path: 'parts.post.bend', to: [[0, 0], [0.5, 20], [1, 0]] }] }],
+  clips: [{ id: 'sway', label: 'Sway', seconds: 1, loop: true, motion: 'curve', exact: true, drives: [{ path: 'parts.post.bend', to: [[0, 0], [0.5, 20], [1, 0]] }] }],
 };
 /** Fields and kinds of part of this engine that `written` below has to hold. A new one makes the test fail until it is added. */
 const KNOWN = { fields: [...Object.keys(RECIPE), 'format', 'parts', 'contacts', 'sliders', 'clips'].sort(), kinds: Object.keys(PARTS).sort(), abilities: Object.keys(ABILITIES).sort() };

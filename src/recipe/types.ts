@@ -54,7 +54,7 @@ export type Drive = { path: string } & ({ to: [number, number][] } | { times: [n
 export interface SliderSpec { id: string; label: string; unit: string; group: string; min: number; max: number; start: number; step: number; drives: Drive[] }
 
 /** `loop`: the end runs on into the start, so both must be the same. Between times the values run smoothly and never overshoot. */
-export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; /** How every vertex goes from frame to frame: straight unless said. */ motion?: 'straight' | 'curve'; drives: Drive[] }
+export interface ClipSpec { id: string; label: string; seconds: number; loop: boolean; /** How every vertex goes from frame to frame: straight unless said. */ motion?: 'straight' | 'curve'; /** Parts that grow together follow the recipe instead of bones. Left out: when a rule, touch or seal names one. */ exact?: boolean; drives: Drive[] }
 
 export type PartSpec = { type: PartType } & Record<string, unknown>;
 export type PartType = 'stem' | 'leaf' | 'resting-leaf' | 'flower' | 'body' | 'sheet' | 'tube' | 'solid' | 'strip' | 'packed-rings' | 'hole' | 'band' | 'patches';
@@ -513,6 +513,7 @@ export const ABILITIES: Readonly<Record<string, (recipe: Recipe) => boolean>> = 
   rules: ({ rules }) => !!rules?.length,
   material: ({ parts }) => anySpec(parts, (s) => s.material !== undefined),
   seals: ({ seals }) => !!seals && Object.keys(seals).length > 0,
+  'exact-clips': ({ clips }) => !!clips?.some((c) => c.exact !== undefined),
   'curved-motion': ({ clips }) => !!clips?.some((c) => c.motion === 'curve'),
   passages: ({ parts }) => anySpec(parts, (s) => { const h = s.hollow as Record<string, unknown> | undefined; return !!h && (h.inside !== undefined || h.least !== undefined || h.check !== undefined); }),
   patches: ({ parts }) => anySpec(parts, (s) => s.type === 'patches'),
