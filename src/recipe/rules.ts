@@ -1,17 +1,22 @@
 // Rules of a recipe: what two named places, or whole parts, may, must and must not do. The checker gets each as sides of the
 // mesh, together with the contacts and touches that it allows.
-import type { CheckSubject, ContactDeclaration, Issue, RuleDeclaration, RuleSide, TouchDeclaration, Vec3 } from '../contract/types.ts';
+import type { CheckSubject, ContactDeclaration, During, Issue, RuleDeclaration, RuleSide, TouchDeclaration, Vec3 } from '../contract/types.ts';
 import type { Fields } from './schema.ts';
 import { apart, type PlaceSpec, type TouchSpec } from './touch.ts';
 
 /** Two places in free space, mm, that the contact of a rule has to keep apart. */
-export interface SealSpec { rule: string; from: Vec3; to: Vec3 }
-export interface RuleSpec { name: string; a: string; b: string; is: 'never' | 'may' | 'must'; gap?: number; width?: number; area?: number; facing?: number }
+export interface SealSpec { rule: string; from: Vec3; to: Vec3; during?: During }
+export interface RuleSpec { name: string; a: string; b: string; is: 'never' | 'may' | 'must'; gap?: number; width?: number; area?: number; facing?: number; during?: During }
 
 const SIDE = "A place of `places`, or a part with all its pieces; one piece goes by its full name, such as 'row/3'.";
+const DURING = (help: string) => ({
+  is: 'group', optional: true, help, fields: {
+    clip: { is: 'name', help: 'Id of the clip.' }, from: { is: 'number', min: 0, max: 60, help: 'From when on, s.' }, to: { is: 'number', min: 0, max: 60, help: 'Until when, s. Both ends count.' },
+  },
+}) as const;
 export const RULE_FIELDS = {
   rules: {
-    is: 'list', optional: true, most: 100, help: 'What two places, or whole parts, may, must and must not do. The checker judges each one, in stills and in every frame of a clip.', of: {
+    is: 'list', optional: true, most: 100, help: 'What two places, or whole parts, may, must and must not do. The checker judges each one, in stills and at every moment of a clip.', of: {
       is: 'group', help: 'One rule.', fields: {
         name: { is: 'name', help: 'A name of its own; findings use it.' },
         a: { is: 'name', of: 'part', help: SIDE }, b: { is: 'name', of: 'part', help: 'The other.' },
@@ -20,6 +25,7 @@ export const RULE_FIELDS = {
         width: { is: 'number', optional: true, min: 0.001, max: 5000, unit: 'mm', help: 'must: least width of the covered strip, everywhere along the length of `a`.' },
         area: { is: 'number', optional: true, min: 0.0001, max: 1e8, help: 'must: least covered area of `a`, mm2.' },
         facing: { is: 'number', optional: true, min: 1, max: 80, unit: 'deg', help: 'must: how far the two faces may be from facing each other squarely. Left out: 15.' },
+        during: DURING('must and never: the stretch of a clip in which it is asked for. At all other times, and in the still design, a must counts as may and a never as nothing.'),
       },
     },
   },
@@ -29,6 +35,7 @@ export const RULE_FIELDS = {
         rule: { is: 'name', help: 'The rule that says `must` for its two sides.' },
         from: { is: 'vector', help: 'A place in the air on one side of it, mm, such as in the middle of the space inside.' },
         to: { is: 'vector', help: 'One on the other side. No way through the air may lead there.' },
+        during: DURING('The stretch of a clip in which it has to be closed. Left out: whenever its rule is asked for.'),
       },
     },
   },
@@ -52,6 +59,8 @@ export function ruleIssues({ rules = [], places = {}, touches = [], contacts }: 
       else if (!place(x) && !part) say('unknown-place', `Rule '${name}' names '${x}', which is neither a place nor a part of the recipe.`, [], `Places: ${Object.keys(places).join(', ') || 'none'}.`);
       else if (!place(x) && part?.type === 'hole') say('bad-rule', `Rule '${name}' names '${x}', which is a hole.`, [x], 'Name the part that the hole goes through.');
     }
+    if (r.during && is === 'may') say('bad-rule', `Rule '${name}' says 'may', which takes no during.`, [], 'Say must or never, for what is asked for only then.');
+    if (r.during && !(r.during.from < r.during.to)) say('bad-rule', `Rule '${name}': \`during\` must end after it starts.`, []);
     if (issues.length > before) continue;
     const [p, q] = [partIn(a), partIn(b)], parts = [...new Set([own(p), own(q)])];
     for (const [key, of] of [['gap', ['never', 'must']], ['width', ['must']], ['area', ['must']], ['facing', ['must']]] as const) if (r[key] !== undefined && !(of as readonly string[]).includes(is)) say('bad-rule', `Rule '${name}' says '${is}', which takes no ${key}.`, parts);
@@ -87,6 +96,9 @@ export function sealIssues({ seals = {}, rules = [], places = {} }: { seals?: Re
     if (!rule) return fail(`names the rule '${s.rule}', and there is none.`, [], `Rules: ${rules.map((r) => r.name).join(', ') || 'none'}.`);
     const parts = [rule.a, rule.b].map((x) => (Object.hasOwn(places, x) ? places[x].part : x).split('/')[0]);
     if (rule.is !== 'must') return fail(`rests on the rule '${s.rule}', which says '${rule.is}'.`, parts, 'Only what must touch can seal.');
+    const [own, whole] = [s.during, rule.during];
+    if (own && !(own.from < own.to)) return fail('has a `during` that does not end after it starts.', parts, 'Give from and to in seconds.');
+    if (own && whole && !(own.clip === whole.clip && own.from >= whole.from && own.to <= whole.to)) return fail(`is asked for at times at which its rule '${s.rule}' is not.`, parts, 'Let `during` of the rule take in that of the seal.');
     const laid = parts.find((p) => ['band', 'strip', 'resting-leaf'].includes(partOf(p)?.type ?? ''));
     if (laid) return fail(`rests on '${laid}', which is laid over other parts and keeps a hair off them, so there is always a gap.`, [laid], 'Use a sheet, a tube or a solid, and let `close` bring them together.');
     return [];
@@ -104,7 +116,7 @@ export function declaredRules({ rules = [], places = {}, parts }: { rules?: read
   };
   const joinOf = (s: RuleSide & { on: string }): readonly string[] => s.parts ?? [s.on], same = (x: { a: string; b: string }, a: string, b: string): boolean => (x.a === a && x.b === b) || (x.a === b && x.b === a);
   for (const r of rules) {
-    const [as, bs] = [sidesOf(r.a), sidesOf(r.b)], { gap, width, area, facing } = r, own = Object.fromEntries(Object.entries({ gap, width, area, facing }).filter(([, v]) => v !== undefined));
+    const [as, bs] = [sidesOf(r.a), sidesOf(r.b)], { gap, width, area, facing, during } = r, own = Object.fromEntries(Object.entries({ gap, width, area, facing, during }).filter(([, v]) => v !== undefined));
     for (const [name, sides] of [[r.a, as], [r.b, bs]] as const) if (!sides.length || sides.some((s) => s.parts && !s.parts.length)) issues.push({ code: 'unknown-part', message: `Rule '${r.name}' names '${name}', and there is no such piece.`, parts: [name.split('/')[0]] });
     if (issues.length) break;
     const inside = Object.hasOwn(places, r.a) && Object.hasOwn(places, r.b) && places[r.a].part === places[r.b].part;

@@ -157,6 +157,14 @@ const SEALS = {
   counts: 'The two have to touch or press into each other all the way round. Any gap is open, down to 0.000002 mm. More than 0.02 mm of overlap still fails as penetration.',
   how: "Let `close` with depth: 0.01 bring them together. A rounded rim touches along a narrow line: give its rule facing: 30, or a fine mesh there. Bands and strips keep a hair off what they lie on and cannot seal.",
   answer: 'validate gives `seals`: closed, leaks or unresolved, the covered area and least width of its rule, and for a leak the tightest place of a way through (`at`), the room there straight off the surface (`roomMm`) and the way itself (`line`), which the viewer and render draw.',
+  moving: {
+    what: "The lid of describe('lid') closes, is tight for a second and opens. First the edits, then the clip. The answer has `touching`: for each rule when the two come to lie on each other and when they part.",
+    ops: [
+      { op: 'set', path: 'parts.lid.base.position.2', value: 30 },
+      { op: 'set', path: 'rules.0.during', value: { clip: 'shut', from: 1, to: 2 } },
+    ],
+    clip: { id: 'shut', label: 'Shut', seconds: 3, drives: [{ path: 'parts.lid.base.position.2', to: [[0, 30], [1, 21.99], [2, 21.99], [3, 30]] }] },
+  },
 };
 
 const RULES = {
@@ -169,7 +177,8 @@ const RULES = {
   width: 'Let `a` reach no further than what has to be covered: a rounded end is narrow, and counts. `a` needs a length, which every part but one made of patches has.',
   disagree: 'rules-disagree is said before anything is built, when one rule keeps apart what another, a contact or a touch lets rest.',
   seals: SEALS,
-  clips: 'In a clip never, must and seals are judged at every frame, not in between. That nothing runs into each other is certified all the way, as always.',
+  clips: 'In a clip never, must and seals hold at every moment, in the frames and all the way between them. What is lost between two frames is given with the seconds in which it is (`during`). What cannot be decided is said, and is not valid: leave a contact pressed in by 0.01 mm, or a gap or width a little to spare. Two places that slide far over each other take the most.',
+  during: 'during: { clip, from, to } on a rule or a seal asks for it only in those seconds of that clip. At other times, and in the still design, a must counts as may and a never as nothing. So something can be open in the design, close, seal and open again: see `moving` under seals.',
   fields: (explain(RECIPE.rules) as { each: { fields: unknown } }).each.fields,
 };
 
@@ -206,9 +215,10 @@ const CLIPS = {
   example: "{ id: 'unroll', label: 'Unroll', seconds: 4, drives: [{ path: 'parts.ribbon.effects.roll.amount', to: [[0, 300], [4, 0]] }] }",
   curve: "{ id: 'swing', label: 'Swing', seconds: 2, loop: true, motion: 'curve', drives: [{ path: 'parts.arm.effects.lean.amount', to: [[0, 0], [0.5, 40], [1.5, -40], [2, 0]] }] }",
   joints: "A part that bends in a few places gets one bend effect per joint, each with its own short `where.along`; drive their amounts. With loop, the last row repeats the first value.",
-  motion: "The movement is worked out as frames, and between them every vertex goes straight. With motion: 'curve' it follows a smooth curve through the frames, without a jerk at each. Use it for fast or wide turns. The checker judges that same curve at every instant. Parts with a declared contact, or places made to touch, that move while they lie on each other stay undecided on a curve: leave those straight.",
+  motion: "The movement is worked out as frames, and between them every vertex goes straight. With motion: 'curve' it follows a smooth curve through the frames, without a jerk at each. Use it for fast or wide turns. The checker judges that same curve at every instant. What rests on something else and moves with it is certified too, as long as the two shift little against each other.",
   exact: "Parts that grow together follow bones, which may stray from the recipe by up to 1% of the part's length. With exact: true they follow the recipe itself, and only the rounding between them, and the wall of an opening, go along with what is next to them. It is chosen by itself when a rule, touch or seal names a joined part. What a part grows on, and where, stays the same in such a clip.",
   unrolling: "{ id: 'open', label: 'Open', seconds: 2, exact: true, drives: [{ path: 'parts.tongue.effects.roll.amount', to: [[0, 180], [2, 0]] }] }",
+  touching: 'Where the recipe has rules that say may or must, the answer lists when their two sides come to lie on each other, within 0.02 mm, and when they part.',
   undecided: 'An answer lists under `during` the stretches of seconds in which a pair crosses or could not be decided. Undecided is not valid.',
   rules: ['Only numbers and profiles of parts can move, not holes, on.passage, counts, relief (also as an effect), networks or on.part.', 'Everything grown on a moving part goes with it.', 'Nothing may touch or cross at any moment, except declared contacts and parts made to touch. A refusal names the parts and the second.'],
   look: "render with clip and times shows moments of it, such as times: [0, 0.5, 1].",
@@ -230,7 +240,7 @@ const CHECKS = {
     penetration: 'parts that are not joined stay apart; allowed contacts rest at most 0.02 mm deep', join: 'joined parts are one surface with no crease over 5 degrees, and the rims of holes have none either', address: 'the mesh lies on the exact shapes', caps: 'limits of a finished asset, only when `finished` is true',
     walls: 'parts with `keepWall` have at least that share of their wall everywhere, measured between places across from each other and round the rims; the ends are also given by themselves',
     fineness: 'only when a mesh made by detail.error ran out of triangles: no contact, rule, wall or passage that depends on a place left too coarse counts as decided',
-    rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', seals: 'whether what has to be closed off is, only when it has `seals`', material: 'no place of a part with `material` is stretched, squeezed, thickened or thinned beyond its limits', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
+    rules: 'what the recipe says two places may, must and must not do, only when it has `rules`', seals: 'whether what has to be closed off is, only when it has `seals`', material: 'no place of a part with `material` is stretched, squeezed, thickened or thinned beyond its limits', patches: 'patches that name one curve share its points, and run on smoothly there where that was asked', interval: 'the whole motion of a clip is certified clear, not only its frames', 'between-frames': 'rules, seals and walls hold between the frames of a clip as well, named only when they do not', 'bone-motion': 'parts moved by bones stay within 1% of their length of the exact motion',
   },
   common: [
     'penetration between two parts on one parent: turn one with on.around, move it with on.at, or change its angle or bend.',

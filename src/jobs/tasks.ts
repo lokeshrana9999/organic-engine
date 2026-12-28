@@ -8,7 +8,7 @@ import { movement } from '../engine/moved.ts';
 import { faultsOf, mapOf, restingAll, type Fault, type MapKind, type ValueMap } from '../engine/maps.ts';
 import { AskError, distanceBetween, materialIn, nearPairs, placeOn, sectionOf, summarise, thicknessOf, wallsOf, type Cut, type Place, type Summary } from '../engine/numbers.ts';
 import { atTime } from '../motion/clip.ts';
-import { makeFilm } from '../motion/film.ts';
+import { makeFilm, type Touching } from '../motion/film.ts';
 import { buildRecipe, closeTouch, coloursOf, hiddenShares, planRecipe, readRecipe, shapeOnly, type Built, type ClipSpec, type CloseSpec, type Found, type From, type Recipe } from '../recipe/index.ts';
 import { recipeHash } from '../store/index.ts';
 import { writeWhole } from '../store/files.ts';
@@ -82,7 +82,7 @@ export const TASKS = {
     return refused(b) ? b : check(b.subject);
   },
   /** Works out the frames of a clip and has the checker judge every one, and the way from each to the next. */
-  film({ recipe, clip, from, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; from?: From; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; frames: number; bones: number; film?: Uint8Array } | Refused {
+  film({ recipe, clip, from, file, bytes, judge = true }: { recipe: Recipe; clip: ClipSpec; from?: From; file?: string; bytes?: boolean; judge?: boolean }): { items: CheckItem[]; touching?: Touching[]; frames: number; bones: number; film?: Uint8Array } | Refused {
     const b = built(recipe, from);
     if (refused(b)) return b;
     const plan = planRecipe(recipe);
@@ -90,7 +90,7 @@ export const TASKS = {
     const { ok, issues } = makeFilm(b, plan.ok, recipe, clip, { judge });
     if (!ok) return { issues };
     if (file) writeWhole(file, packFilm(b.mesh, ok));
-    return { items: ok.items, frames: ok.times.length, bones: ok.skeleton?.bones.length ?? 0, ...(bytes ? { film: packFilm(b.mesh, ok) } : {}) };
+    return { items: ok.items, ...(ok.touching.length ? { touching: ok.touching } : {}), frames: ok.times.length, bones: ok.skeleton?.bones.length ?? 0, ...(bytes ? { film: packFilm(b.mesh, ok) } : {}) };
   },
   /** How far the exact shape of each part lies from where it was, without making a mesh. */
   moved({ before, after }: { before: Recipe; after: Recipe }): { moved: Record<string, number> } | Refused {

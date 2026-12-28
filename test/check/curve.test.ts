@@ -64,12 +64,16 @@ test('a body that turns along a curve as a whole is clear with itself', () => {
   assert.deepEqual(checkCurve(a, d, { second: b.mesh.positions, third: c.mesh.positions }).issues, []);
 });
 
-test('two parts that rest on each other while they move along a curve are undecided, and say when', () => {
-  const lower = box('lower', [0, 0, 0], [4, 4, 1]), upper = box('upper', [1, 1, 1], [3, 3, 2]), all = (z: number) => subject([lower, upper], [{ a: 'lower', b: 'upper' }], { lower: shift([0, 0, z]), upper: shift([0, 0, z]) });
-  const go = (z: number[]) => { const [a, b, c, d] = z.map(all); return checkCurve(a, d, { second: b.mesh.positions, third: c.mesh.positions }); };
+test('two parts that rest on each other keep doing so along a curve they go together, and one pushed deeper on the way is found', () => {
+  const lower = box('lower', [0, 0, 0], [4, 4, 1]), upper = box('upper', [1, 1, 1], [3, 3, 2]), all = (z: number, more = 0) => subject([lower, upper], [{ a: 'lower', b: 'upper' }], { lower: shift([0, 0, z]), upper: shift([0, 0, z + more]) });
+  const go = (z: number[], more = 0) => { const [a, b, c, d] = z.map((x, i) => all(x, i % 3 ? more : 0)); return checkCurve(a, d, { second: b.mesh.positions, third: c.mesh.positions }); };
   assert.equal(go([0, 0, 0, 0]).outcome, 'pass');
-  const item = go([0, 2, 2, 0]);
-  assert.deepEqual([item.outcome, item.issues[0].code, item.issues[0].during], ['unresolved', 'undecided-contact', [[0, 1]]]);
+  assert.equal(go([0, 2, 2, 0]).outcome, 'pass');
+  assert.equal(go([0, 2, 2, 0], -0.02).outcome, 'pass');
+  const deep = go([0, 2, 2, 0], -0.04);
+  assert.deepEqual([deep.outcome, deep.issues[0].code], ['fail', 'penetration']);
+  // Away and back: they are apart on the way, and nothing is wrong with that.
+  assert.equal(go([0, 0, 0, 0], 0.5).outcome, 'pass');
 });
 
 test('for straight motion too every undecided stretch is named', () => {

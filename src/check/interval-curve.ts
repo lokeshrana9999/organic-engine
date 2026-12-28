@@ -7,6 +7,8 @@
 //  - a shared edge: the two never lie in one plane, or do so only on opposite sides of the edge.
 // What is not clear is halved in time down to PIECE. A crossing counts only when it is shown: an edge runs through the other
 // triangle at an instant, or a corner or an edge passes to the other side within a short stretch. The rest is undecided.
+import { blossom, between, crossed, dotted } from './interval-shift.ts';
+import { restLasts } from './interval-rest.ts';
 import { MARKS, type CheckItem, type CheckSubject, type Vec3 } from '../contract/types.ts';
 import { buildMovingMesh, edgeLookup } from './interval-body.ts';
 import { PairTimeline, commonDirections, floorOf } from './interval-pair.ts';
@@ -19,7 +21,7 @@ export interface Controls { second: Float64Array; third: Float64Array }
 
 /** Shortest piece of time, as a share of the interval. Two of them together are still shorter than 1e-4. */
 const PIECE = 2 ** -15;
-/** Contacts are not followed down to an instant: whether they last is another question. */
+/** Contacts are not followed down to an instant. */
 const CONTACT_PIECE = 2 ** -7;
 /** Pieces one pair may use, and stretches one finding may name. */
 const PAIR_PIECES = 4000, STRETCHES = 32;
@@ -56,12 +58,12 @@ function judge(from: CheckSubject, to: CheckSubject, { second, third }: Controls
   let pieces = 0;
   const work = { spend(k: number): void { pieces += k; if (pieces > limits.maxPieces) throw new OutOfWork('out-of-work'); if (limits.maxMs < Infinity && (pieces & 63) === 0 && performance.now() - started >= limits.maxMs) throw new OutOfWork('out-of-time'); } };
   const found = new Map<string, { runs: Run[]; first: number; code: string; message: string; parts: string[]; certain: boolean; at?: Vec3; triangles: number[] }>();
-  const record = (i: number, j: number, runs: Run[], resting: boolean, pair: Pair): void => {
+  const record = (i: number, j: number, runs: Run[], resting: boolean, pair: Pair, depth?: number): void => {
     const parts = [...new Set([names[m.part[i]], names[m.part[j]]])];
     for (const run of runs) {
       const certain = !!run.shown, key = `${certain} ${resting} ${[...parts].sort().join('|')}`, u = run.shown?.[0] ?? run.from;
       let f = found.get(key);
-      if (!f) found.set(key, f = { runs: [], first: Infinity, parts, certain, triangles: [], ...(certain ? describe('crossing', '', parts) : resting ? { code: 'undecided-contact', message: `Could not certify that the declared contact between ${list(parts)} lasts while it moves along a curve.` } : { code: 'undecided-motion', message: `Could not decide whether ${list(parts)} ${parts.length > 1 ? 'stay' : 'stays'} clear.` }) });
+      if (!f) found.set(key, f = { runs: [], first: Infinity, parts, certain, triangles: [], ...(certain && resting ? { code: 'penetration', message: `${list(parts)} run at least ${Number(depth!.toPrecision(4))} mm deep into each other while they move, and resting on each other goes no deeper than ${MARKS.restingDepth} mm.` } : certain ? describe('crossing', '', parts) : resting ? { code: 'undecided-contact', message: `Could not certify that the declared contact between ${list(parts)} lasts while it moves along a curve.` } : { code: 'undecided-motion', message: `Could not decide whether ${list(parts)} ${parts.length > 1 ? 'stay' : 'stays'} clear.` }) });
       f.runs.push(run);
       if (run.from < f.first) { f.first = run.from; f.at = pair.corner(u); }
       if (f.triangles.length < STRETCHES) f.triangles = [...new Set([...f.triangles, m.source[i], m.source[j]])].slice(0, STRETCHES);
@@ -72,7 +74,7 @@ function judge(from: CheckSubject, to: CheckSubject, { second, third }: Controls
   try {
     work.spend(0);
     let timeline: PairTimeline | undefined;
-    const held = new Set<number>(), cuts = cutsOf(c, m.indices), pair = new Pair(c, m.indices, floor);
+    const rests = new Map<number, [number, number, number][]>(), cuts = cutsOf(c, m.indices), pair = new Pair(c, m.indices, floor);
     for (let k = 0; k < cuts; k++) {
       eachPair(boxesOver(c, m.indices, k / cuts, (k + 1) / cuts, floor), (i, j) => {
         const quiet = still(i) && still(j);
@@ -86,7 +88,7 @@ function judge(from: CheckSubject, to: CheckSubject, { second, third }: Controls
         if (pair.clear(a, b)) return;
         const resting = !shared && (contact.has(key) || (touches.length > 0 && m.part[i] === m.part[j] && !!pairIn(m, touches, i, j)));
         // What does not move at all was judged with the mesh itself.
-        if (resting && !groups.has(key) && contact.has(key)) groups.set(key, { partA: Math.floor(key / np), partB: key % np, pairs: [i, j] });
+        if (resting && contact.has(key)) { const g = groups.get(key); if (g) g.pairs.push(i, j); else groups.set(key, { partA: Math.floor(key / np), partB: key % np, pairs: [i, j] }); }
         if (quiet) {
           if (resting) return;
           timeline ??= new PairTimeline(m.p0, m.p0, m.indices, commonDirections(m.p0, m.p0, m.indices), edgeLookup(m.indices, m.p0.length / 3));
@@ -95,15 +97,13 @@ function judge(from: CheckSubject, to: CheckSubject, { second, third }: Controls
           return;
         }
         if (resting) {
-          // One pair of a contact that does not hold says it for the piece of time.
-          const slot = key * MOST_CUTS + k;
-          if (held.has(slot)) return;
-          const runs = pair.follow(a, b, CONTACT_PIECE, work, false);
-          if (runs.some((r) => r.from <= a && r.to >= b)) held.add(slot);
-          record(i, j, runs, true, pair);
+          const list = rests.get(key);
+          if (list) list.push([i, j, k]); else rests.set(key, [[i, j, k]]);
         } else record(i, j, pair.follow(a, b, PIECE, work, true), false, pair);
       });
     }
+    // What rests on something else is followed by itself: it touches, so no direction keeps the two apart.
+    for (const list of rests.values()) for (const run of restLasts(from, c, m.indices, m.source, [from.mesh.positions, second, third, to.mesh.positions], list, cuts, (i, j, a, b) => { work.spend(1); pair.set(i, j); return pair.clear(a, b); }, CONTACT_PIECE)) { pair.set(run.pair[0], run.pair[1]); record(run.pair[0], run.pair[1], [run], true, pair, run.why?.depth); }
     if (!found.size) checkNesting(m, names, contact, groups, new Map(), (f) => fixed.push(f), work);
   } catch (error) {
     if (!(error instanceof OutOfWork)) throw error;
@@ -144,14 +144,9 @@ function cutsOf(c: readonly Float64Array[], indices: Uint32Array): number {
   return Math.min(MOST_CUTS, 2 ** Math.max(0, Math.ceil(Math.log2(far / (STRIDE * edge) || 1))));
 }
 
-/** One coordinate of a cubic, taken three times: at (a, a, a), (a, a, b), (a, b, b) and (b, b, b) these are its control points on [a, b]. */
-function blossom(p0: number, p1: number, p2: number, p3: number, r: number, s: number, t: number): number {
-  const a = p0 + r * (p1 - p0), b = p1 + r * (p2 - p1), c = p2 + r * (p3 - p2), d = a + s * (b - a), e = b + s * (c - b);
-  return d + t * (e - d);
-}
 
 /** For every triangle the box that holds it all through a piece of time. */
-function boxesOver(c: readonly Float64Array[], indices: Uint32Array, a: number, b: number, floor: number): Float64Array {
+export function boxesOver(c: readonly Float64Array[], indices: Uint32Array, a: number, b: number, floor: number): Float64Array {
   const n = c[0].length, lo = new Float64Array(n), hi = new Float64Array(n), [p, q, r, s] = c, out = new Float64Array(2 * indices.length);
   for (let i = 0; i < n; i++) {
     const w = blossom(p[i], q[i], r[i], s[i], a, a, a), x = blossom(p[i], q[i], r[i], s[i], a, a, b), y = blossom(p[i], q[i], r[i], s[i], a, b, b), z = blossom(p[i], q[i], r[i], s[i], b, b, b);
@@ -165,7 +160,7 @@ function boxesOver(c: readonly Float64Array[], indices: Uint32Array, a: number, 
 }
 
 /** Every pair of boxes that meet, each once. */
-function eachPair(box: Float64Array, visit: (i: number, j: number) => void): void {
+export function eachPair(box: Float64Array, visit: (i: number, j: number) => void): void {
   const n = box.length / 6, order = Uint32Array.from({ length: n }, (_, i) => i), nodes: { box: number[]; from: number; to: number; left?: number; right?: number }[] = [];
   const build = (from: number, to: number): number => {
     const own = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], id = nodes.push({ box: own, from, to }) - 1;
@@ -329,42 +324,9 @@ class Pair {
   }
 }
 
-// ---------------------------------------------------------------- polynomials by their control values
-
-const CHOOSE = Array.from({ length: 13 }, (_, n) => { const row = [1]; for (let k = 0; k < n; k++) row.push((row[k] * (n - k)) / (k + 1)); return row; });
-/** Control values of the sum of products of coordinates. */
-function dotted(a: readonly Vec3[], b: readonly Vec3[]): number[] {
-  const m = a.length - 1, n = b.length - 1, out = new Array<number>(m + n + 1).fill(0);
-  for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) out[i + j] += ((CHOOSE[m][i] * CHOOSE[n][j]) / CHOOSE[m + n][i + j]) * dot(a[i], b[j]);
-  return out;
-}
-function crossed(a: readonly Vec3[], b: readonly Vec3[]): Vec3[] {
-  const m = a.length - 1, n = b.length - 1, out = Array.from({ length: m + n + 1 }, () => [0, 0, 0]);
-  for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) { const c = cross(a[i], b[j]), w = (CHOOSE[m][i] * CHOOSE[n][j]) / CHOOSE[m + n][i + j]; for (let k = 0; k < 3; k++) out[i + j][k] += w * c[k]; }
-  return out as unknown as Vec3[];
-}
 
 // ---------------------------------------------------------------- directions to try
 
-/** The shortest way from one triangle to another. */
-function between(a: readonly Vec3[], b: readonly Vec3[]): Vec3 {
-  let best: Vec3 = [0, 0, 0], least = Infinity;
-  const offer = (d: Vec3): void => { const q = dot(d, d); if (q < least) { least = q; best = d; } };
-  const clamp = (x: number): number => Math.min(1, Math.max(0, x));
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
-    const p = a[i], q = b[j], u = sub(a[(i + 1) % 3], p), v = sub(b[(j + 1) % 3], q), r = sub(p, q), uu = dot(u, u), vv = dot(v, v), uv = dot(u, v), ur = dot(u, r), vr = dot(v, r), den = uu * vv - uv * uv;
-    let s = den > 1e-14 * uu * vv ? clamp((uv * vr - vv * ur) / den) : 0;
-    const t = clamp((uv * s + vr) / (vv || 1));
-    s = clamp((uv * t - ur) / (uu || 1));
-    offer([q[0] + t * v[0] - p[0] - s * u[0], q[1] + t * v[1] - p[1] - s * u[1], q[2] + t * v[2] - p[2] - s * u[2]]);
-  }
-  for (const [x, y, sign] of [[a, b, 1], [b, a, -1]] as const) {
-    const n = cross(sub(y[1], y[0]), sub(y[2], y[0])), nn = dot(n, n);
-    if (!(nn > 0)) continue;
-    for (const p of x) if ([0, 1, 2].every((k) => dot(cross(sub(y[(k + 1) % 3], y[k]), sub(p, y[k])), n) >= 0)) offer(scale(n, (sign * dot(sub(y[0], p), n)) / nn));
-  }
-  return best;
-}
 
 /** The place nearest to the origin in the hull of four directions. It is the direction that all four have most in common. */
 function lowest(w: readonly Vec3[]): Vec3 | undefined {

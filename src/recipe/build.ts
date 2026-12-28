@@ -218,7 +218,7 @@ function withRules({ recipe, carriers, home }: Plan, built: Built): Built {
     const shown = lay.at(chart, u, v).along[0] - hidden;
     return [shown / (1 - hidden), shown * lay.length];
   };
-  const seals = Object.entries(recipe.seals ?? {}).map(([name, s]) => ({ name, ...s }));
+  const seals = Object.entries(recipe.seals ?? {}).map(([name, s]) => { const during = s.during ?? recipe.rules!.find((r) => r.name === s.rule)?.during; return { name, ...s, ...(during ? { during } : {}) }; });
   return { ...built, subject: { ...subject, contacts: got.contacts, ...(got.touches.length ? { touches: got.touches } : {}), rules: got.rules, ...(seals.length ? { seals } : {}), along } };
 }
 

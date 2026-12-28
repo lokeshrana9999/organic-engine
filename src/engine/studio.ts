@@ -6,7 +6,8 @@ import type { CheckItem, CheckReport, Issue, OpenStretch } from '../contract/typ
 import { LOSSES, type Format } from '../export/index.ts';
 import { CREW, FIVE_MINUTES, JobStopped, Pool } from '../jobs/pool.ts';
 import type { CutAt, Moment, Question, Tasks } from '../jobs/tasks.ts';
-import { clipIssues } from '../motion/clip.ts';
+import { clipIssues, waitingFor } from '../motion/clip.ts';
+import type { Touching } from '../motion/film.ts';
 import { shapeOnly, type ClipSpec, type From, type Recipe, type SliderSpec } from '../recipe/index.ts';
 import { sliderIssues, testSliders, vary, type TestResult, type Values } from '../sliders/index.ts';
 import { readVariations, saveVariation, type Variation } from '../sliders/variations.ts';
@@ -36,11 +37,11 @@ export type Verdictless = { check: string; outcome: string; issues: Issue[] };
 export const failing = (report: Pick<CheckReport, 'items'> | undefined, most = 5): Verdictless[] =>
   (report?.items ?? []).filter((i) => i.outcome === 'fail' || i.outcome === 'unresolved').map((i) => ({ check: i.name, outcome: i.outcome, issues: i.issues.slice(0, most).map(({ witnesses: _, ...issue }) => issue) }));
 
-export interface Filmed { items: CheckItem[]; frames: number; bones: number }
+export interface Filmed { items: CheckItem[]; touching?: Touching[]; frames: number; bones: number }
 const FILMS = 200;
 /** The findings of a clip carry its name. One that cannot even be worked out counts as failed. */
 export interface Export { file: string; format: Format; status: 'valid' | 'draft'; revision: string; bytes: number; vertices: number; triangles: number; losses: readonly string[] }
-const filmed = (clip: ClipSpec, got: ReturnType<Tasks['film']>): Filmed => ('issues' in got ? { items: [{ name: `clip (${clip.id})`, outcome: 'fail', measured: {}, issues: got.issues }], frames: 0, bones: 0 } : { items: got.items.map((i) => ({ ...i, name: `${i.name} (${clip.id})` })), frames: got.frames, bones: got.bones });
+const filmed = (clip: ClipSpec, got: ReturnType<Tasks['film']>): Filmed => ('issues' in got ? { items: [{ name: `clip (${clip.id})`, outcome: 'fail', measured: {}, issues: got.issues }], frames: 0, bones: 0 } : { items: got.items.map((i) => ({ ...i, name: `${i.name} (${clip.id})` })), ...(got.touching ? { touching: got.touching } : {}), frames: got.frames, bones: got.bones });
 
 const isRefused = <T extends object>(x: T): x is Extract<T, { issues: Issue[] }> => 'issues' in x;
 
@@ -134,9 +135,11 @@ export class Studio {
 
   /** The checker on the still shape and on every clip. */
   private async judge(p: Project, recipe: Recipe, limit: number): Promise<CheckReport | { issues: Issue[] }> {
-    const { clips = [], ...still } = recipe, wrong = clipIssues(recipe, clips);
-    const report = await this.pool.run('check', { recipe: still }, { limit, cache: p.cache });
-    if (isRefused(report) || !clips.length) return report;
+    const { clips = [], ...still } = recipe, wrong = clipIssues(recipe, clips), waiting = waitingFor(recipe, clips);
+    const first = await this.pool.run('check', { recipe: still }, { limit, cache: p.cache });
+    if (isRefused(first)) return first;
+    const report = waiting.length ? withItems(first, [{ name: 'clips', outcome: 'unresolved', measured: {}, issues: waiting }]) : first;
+    if (!clips.length) return report;
     if (wrong.length) return withItems(report, [{ name: 'clips', outcome: 'fail', measured: {}, issues: wrong }]);
     return withItems(report, (await Promise.all(clips.map((c) => this.film(p, still, c, limit)))).flatMap((f) => f.items));
   }

@@ -1,5 +1,5 @@
 // Clips as data (D15, D39): a clip names recipe values and what they are at which second. The still design is never touched.
-import type { Issue } from '../contract/types.ts';
+import type { During, Issue } from '../contract/types.ts';
 import { steps } from '../engine/edits.ts';
 import { hermite } from '../math/interpolate.ts';
 import type { ClipSpec, Recipe } from '../recipe/index.ts';
@@ -29,6 +29,12 @@ export function atTime(design: Recipe, clip: ClipSpec, t: number): Recipe {
 const raises = (design: Recipe, way: readonly string[]): boolean => way[2] === 'networks' || (way[2] === 'effects' && (design.parts[way[1]]?.effects as Record<string, { do?: string }> | undefined)?.[way[3]]?.do === 'relief');
 
 /** Everything that makes a clip unusable on this design, before any shape is tried. */
+/** What is asked for only during a clip. */
+const timed = ({ rules = [], seals = {} }: Recipe): [what: string, name: string, during: During][] => [...rules.map((r) => ['rule', r.name, r.during] as const), ...Object.entries(seals).map(([n, s]) => ['seal', n, s.during] as const)].flatMap(([w, n, d]) => (d ? [[w, n, d]] : []));
+
+/** Rules and seals that wait for a clip that isn't there, so that nobody takes them for kept. */
+export const waitingFor = (design: Recipe, clips: readonly ClipSpec[]): Issue[] => timed(design).filter(([, , d]) => !clips.some((c) => c.id === d.clip)).map(([what, name, d]) => ({ code: 'no-such-clip', message: `The ${what} '${name}' is asked for during the clip '${d.clip}', and there is none yet.`, parts: [], hint: 'Publish that clip with `clips`, or take `during` away.' }));
+
 export function clipIssues(design: Recipe, clips: readonly ClipSpec[]): Issue[] {
   const issues: Issue[] = [], seen = new Set<string>();
   for (const c of clips) {
@@ -37,6 +43,7 @@ export function clipIssues(design: Recipe, clips: readonly ClipSpec[]): Issue[] 
     seen.add(c.id);
     if (!(c.seconds > 0 && c.seconds <= LONGEST)) { say('out-of-range', `it must last from above 0 to ${LONGEST} seconds, got ${c.seconds}.`); continue; }
     if (!c.drives.length || c.drives.length > MOST) say('out-of-range', `it must move 1 to ${MOST} values.`);
+    for (const [what, name, d] of timed(design)) if (d.clip === c.id && d.to > c.seconds) say('out-of-range', `${what} '${name}' is asked for until ${d.to} s, and the clip lasts ${c.seconds} s.`);
     const set = new Set<string>();
     for (const d of c.drives) {
       const f = fieldAt(design, d.path), now = designed(design, d.path), rows = rowsOf(d), way = steps(d.path);
