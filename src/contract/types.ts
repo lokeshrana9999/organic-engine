@@ -317,6 +317,24 @@ export interface RuleDeclaration {
 }
 
 /** Everything the checker is given. Plain data plus one lookup; no solver objects. */
+/** The inside of a hollow part. */
+export interface PassageDeclaration {
+  part: string;
+  /** Charts of its inside and its outside. */
+  inner: string;
+  outer: string;
+  /** Wall that has to be left everywhere, mm. */
+  least?: number;
+  /** The middle of the inside from one end to the other, where it has to be a way through. */
+  line?: readonly Vec3[];
+  /** Whether its first and its last stretch lie outside already, beyond an open end. */
+  out?: readonly [boolean, boolean];
+  /** Openings from the inside to the outside, holes through its wall included. */
+  openings: number;
+  /** Charts of holes through its wall. A cut that meets one shows no whole outline, and needn't. */
+  holes?: readonly string[];
+}
+
 export interface CheckSubject {
   mesh: Mesh;
   contacts: readonly ContactDeclaration[];
@@ -328,6 +346,8 @@ export interface CheckSubject {
   rules?: readonly RuleDeclaration[];
   /** How far along its part an address lies: as a share of the length that shows, and in mm. For the widths and stretches of rules. */
   along?: (part: string, chart: string, u: number, v: number) => readonly [share: number, mm: number] | undefined;
+  /** Insides that have to be ways through, and walls that have to be left round them. */
+  passages?: readonly PassageDeclaration[];
   /** Where charts of one part share an edge because both are made on the same curve. */
   edges?: readonly SharedEdge[];
   /** Set when the asset is marked finished. */

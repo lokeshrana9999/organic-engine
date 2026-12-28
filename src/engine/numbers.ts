@@ -1,5 +1,5 @@
 // Everything the tools can tell about a built asset in numbers. The checker is not involved: nothing here says "valid".
-import { PatchesCarrier } from '../carriers/index.ts';
+import { INNER, PatchesCarrier } from '../carriers/index.ts';
 import { BufferAttribute, BufferGeometry, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { distancesIn } from '../check/distance.ts';
@@ -199,7 +199,7 @@ export function placeOn({ recipe, carriers, owns, hidden }: Built, part: string,
 
 // ---------------------------------------------------------------- cutting
 
-export interface Cut { part: string; closed: boolean; perimeterMm: number; areaMm2: number; points: Vec3[] }
+export interface Cut { part: string; /** On a hollow part: the face it runs along. */ face?: 'outer' | 'inner'; closed: boolean; perimeterMm: number; areaMm2: number; points: Vec3[] }
 
 /** The lines a plane cuts out of the mesh. A closed line that lies inside another one of the same body is a hole. */
 export function sectionOf({ mesh, owns }: Built, point: Vec3, normal: Vec3): Cut[] {
@@ -209,7 +209,8 @@ export function sectionOf({ mesh, owns }: Built, point: Vec3, normal: Vec3): Cut
   const side = Float64Array.from({ length: m.pointId.length }, (_, v) => dot(sub(corner(m, v), point), n) || 1e-12), where = new Map<number, number>();
   m.pointId.forEach((id, v) => { if (!where.has(id)) where.set(id, side[v]); });
   const height = (v: number): number => where.get(m.pointId[v])!;
-  const points = new Map<string, Vec3>(), next = new Map<string, { to: string; part: number }>();
+  const points = new Map<string, Vec3>(), next = new Map<string, { to: string; part: number; inner: number }>();
+  const inner = m.parts.map((p) => p.charts.findIndex((c) => c.id === INNER)), hollow = new Set(m.parts.filter((_, i) => inner[i] >= 0).map((p) => owner.get(p.name)));
   const cross1 = (a: number, b: number): string => {
     const [p, q] = m.pointId[a] < m.pointId[b] ? [a, b] : [b, a], key = `${m.pointId[p]}:${m.pointId[q]}`;
     if (!points.has(key)) { const x = height(p), y = height(q); points.set(key, mad(corner(m, p), sub(corner(m, q), corner(m, p)), x / (x - y))); }
@@ -219,20 +220,20 @@ export function sectionOf({ mesh, owns }: Built, point: Vec3, normal: Vec3): Cut
     const v = [m.indices[3 * t], m.indices[3 * t + 1], m.indices[3 * t + 2]];
     let from = '', to = '';
     for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3], x = height(a) > 0, y = height(b) > 0; if (x && !y) from = cross1(a, b); if (!x && y) to = cross1(a, b); }
-    if (from) next.set(from, { to, part: m.trianglePart[t] });
+    if (from) next.set(from, { to, part: m.trianglePart[t], inner: +(v.every((x) => m.vertexChart[x] === inner[m.trianglePart[t]])) });
   }
   const out: Cut[] = [], ends = new Set([...next.values()].map((x) => x.to)), starts = [...[...next.keys()].filter((k) => !ends.has(k)), ...next.keys()];
   for (const start of starts) {
     if (!next.has(start)) continue;
     const line: Vec3[] = [], share = new Map<number, number>();
-    let at = start;
-    for (let step = next.get(at); step; step = next.get(at)) { line.push(points.get(at)!); share.set(step.part, (share.get(step.part) ?? 0) + 1); next.delete(at); at = step.to; }
+    let at = start, within = 0;
+    for (let step = next.get(at); step; step = next.get(at)) { line.push(points.get(at)!); within += step.inner; share.set(step.part, (share.get(step.part) ?? 0) + 1); next.delete(at); at = step.to; }
     const closed = at === start;
     if (!closed) line.push(points.get(at)!);
     let around = 0, area: Vec3 = [0, 0, 0];
     line.forEach((p, i) => { if (i || closed) { const q = line[(i || line.length) - 1]; around += dist(p, q); area = add(area, cross(sub(q, point), sub(p, point))); } });
     const names = [...new Set([...share].sort((a, b) => b[1] - a[1]).map(([i]) => owner.get(m.parts[i].name)!))];
-    out.push({ part: names.join(' + '), closed, perimeterMm: round(around), areaMm2: closed ? round(Math.abs(dot(area, n)) / 2) : 0, points: line.map(near) });
+    out.push({ part: names.join(' + '), ...(hollow.has(names[0]) ? { face: within > line.length / 2 ? 'inner' as const : 'outer' as const } : {}), closed, perimeterMm: round(around), areaMm2: closed ? round(Math.abs(dot(area, n)) / 2) : 0, points: line.map(near) });
   }
   return out.sort((a, b) => b.areaMm2 - a.areaMm2);
 }

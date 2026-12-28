@@ -122,7 +122,9 @@ function makeShape(p: Filled, parent: Carrier | undefined, recipe: FilledRecipe,
     frame.through = true;
   }
   const at = (fill: (frame: Frame) => Filling, frame: Frame): ShapeResult => {
-    const filling = fill(frame), kept = keptOf(p, filling), made = hollowed(changed(p, build(filling), kept, frame, recipe.seed), filling.hollow, rests ? undefined : frame);
+    const filling = fill(frame), kept = keptOf(p, filling), { hollow } = filling;
+    // What pushes the surface out or in is for the outside; what moves the part as a whole takes its inside along.
+    const inside = hollow?.inside && changed(p, build({ ...filling, shape: { type: 'tube', spec: hollow.inside } }), kept, frame, recipe.seed, false), made = hollowed(changed(p, build(filling), kept, frame, recipe.seed), hollow, rests ? undefined : frame, inside);
     return made.status === 'ok'
       ? { shape: { main: made.carrier, joined: !!parent && !rests, loose: [], layers: [], contacts: rests ? [{ a: parent.part, b: p.name }] : [], stalk: filling.bare, hidden: filling.hidden / (filling.hollow?.end === 'open' ? 1 - (filling.hollow.cut ?? 0) : 1), frame, root: Math.min(filling.root, frame.girth), ...(leads ? { opening: 'through' as const, ...(p.on!.passage === undefined ? {} : { round: p.on!.passage }) } : {}), ...(GENERAL.includes(p.type) ? {} : { general: (now: Filled) => written(now, frame, filling, made.carrier.rest!, kept) }) }, issues: [] }
       : { issues: inOwnWords(p.type, made.issues).map((i) => ({ ...i, hint: (p.type === 'leaf' && !i.hint?.startsWith('Lower the amount') && LEAF_HINTS[i.code]) || i.hint })) };
@@ -163,8 +165,8 @@ function keptOf(p: Filled, { shape: { type, spec }, hidden, root }: Filling): Ke
 }
 
 /** The shape with what its effects do to it as a whole. */
-function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number): Made {
-  const displaces = displacesOf(p.f.effects), moves = movesOf(p.f.effects);
+function changed(p: Filled, made: Made, kept: Kept, frame: Frame, seed: number, pushes = true): Made {
+  const displaces = pushes ? displacesOf(p.f.effects) : [], moves = movesOf(p.f.effects);
   if (made.status !== 'ok' || !(displaces.length || moves.length)) return made;
   try {
     const change = changeOf(made.carrier, changesInWhole(displaces, moves, made.carrier.rest!, kept), { seed, networks: p.f.networks, hidden: kept.hidden, turned: (v) => (p.on ? inFrame(frame, v) : v) });

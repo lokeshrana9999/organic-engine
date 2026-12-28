@@ -8,6 +8,10 @@
 //
 // where E lies in the tangent plane, square to the way C runs around. So the rim is a tube of round section about C, its normal is
 // that of its circle, and it meets both faces without a crease; for that the thickness is level at an opening.
+//
+// The inside can also be a swept shape of its own on the same line. Then the inner face is that shape turned inside out, with places
+// around counted from the same side as outside, and a rim is a rounded arch (a cubic by q) that sets off along the one face and
+// comes in along the other, two thirds of the wall deep, which is a half circle where both stand square to it.
 import type { Carrier, CarrierKind, Chart, FineZone, Issue, Mesh, RestShape, SurfacePoint, Vec3 } from '../contract/types.ts';
 import { principal } from '../math/curvature.ts';
 import type { Fn } from '../math/interpolate.ts';
@@ -31,6 +35,10 @@ export interface Hollow {
   end: EndKind;
   /** Where the inside of a closed start begins, by v of the outside: what lies before it is solid. */
   from?: number;
+  /** A shape of its own for the inside, on the same line. The wall is then what lies between, and `wall` isn't used. */
+  inside?: SweepCarrier;
+  /** Least wall that has to be left, mm. */
+  least?: number;
 }
 
 /** Least share of its size that a patch of the inner face may keep of the outer one, along the way it bends most. */
@@ -60,13 +68,16 @@ export class HollowCarrier implements Carrier {
   readonly hollow: Hollow;
   /** The same surface in the compiled library, which is faster. */
   readonly compiled?: Compiled;
+  /** With an inside of its own: the thinnest place found in a coarse look, by the places on both faces. */
+  private readonly thin?: { mm: number; at: Vec3; v: number };
   /** The names of its charts, in their order. */
   private readonly ids: readonly string[];
 
   constructor(outside: SweepCarrier, hollow: Hollow) {
     this.outside = outside;
-    this.core = hollow.from === undefined ? outside : outside.startingAt(hollow.from);
+    this.core = hollow.inside ?? (hollow.from === undefined ? outside : outside.startingAt(hollow.from));
     this.hollow = hollow;
+    if (hollow.inside) this.thin = this.closest();
     this.part = outside.part;
     this.kind = outside.kind;
     const periodic = [true, false] as const, ring = (at: At, v: number): number => { let sum = 0; for (let i = 0; i < 64; i++) sum += dist(at(i / 64, v).point, at((i + 1) / 64, v).point); return sum; };
@@ -84,7 +95,7 @@ export class HollowCarrier implements Carrier {
       return { along: still(chart === RIM ? 1 : 0), across, edge: still(0) };
     } };
     this.ids = [SWEEP_CHART, INNER, ...rims.map(([id]) => id)];
-    this.compiled = this.twin(rims.map(([, , v]) => v), first, k);
+    this.compiled = hollow.inside ? undefined : this.twin(rims.map(([, , v]) => v), first, k);
     const on = (id: string): At => (u, v) => this.at(id, u, v);
     this.charts = [
       outside.charts[0], { id: INNER, periodic, restSize: [ring(on(INNER), 0.5), long(on(INNER))] },
@@ -102,6 +113,7 @@ export class HollowCarrier implements Carrier {
 
   /** Thickness at a place along, with its slope by v. */
   private wallAt(v: number): [number, number] {
+    if (this.thin) return [Math.max(this.thin.mm, 1e-3), 0];
     const own = this.core.rest.at(SWEEP_CHART, 0, v).along, { start, end } = this.hollow, at = (x: number): number => this.outside.rest.at(SWEEP_CHART, 0, x).along[0];
     const first = start === 'closed' ? 0 : at(0), last = end === 'closed' ? 1 : at(1), t = (own[0] - first) / (last - first);
     const [w, w1] = this.hollow.wall(Math.min(1, Math.max(0, t)));
@@ -126,6 +138,84 @@ export class HollowCarrier implements Carrier {
     };
     return { point, normal, get du() { return both()[0]; }, get dv() { return both()[1]; }, get curvature() { return (bends ??= bent()); } };
   };
+
+  /** The inside as a shape of its own, turned inside out, its places around counted as outside. */
+  private readonly lining: At = (u, v) => {
+    const [own, own1] = this.core.rollAt(v), [out, out1] = this.outside.rollAt(this.acrossFrom(v)), lag1 = own1 - out1, x = u - (own - out), s = this.core.evaluate(SWEEP_CHART, x - Math.floor(x), v), [p, q] = s.curvature.map((k) => -k);
+    return { point: s.point, normal: mul(s.normal, -1), du: s.du, dv: lag1 ? mad(s.dv, s.du, -lag1) : s.dv, curvature: p > q ? [p, q] : [q, p] };
+  };
+  /** The place by v outside that lies as far along as one inside. */
+  acrossFrom(v: number): number {
+    if (!this.hollow.inside) return v;
+    const known = this.facing.get(v);
+    if (known !== undefined) return known;
+    const along = (c: SweepCarrier, x: number): number => c.rest.at(SWEEP_CHART, 0, x).along[0], to = along(this.core, v);
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2; if (along(this.outside, m) < to) lo = m; else hi = m; }
+    const found = v === 0 || v === 1 ? v : (lo + hi) / 2;
+    if (this.facing.size > 20_000) this.facing.clear();
+    this.facing.set(v, found);
+    return found;
+  }
+  private readonly facing = new Map<number, number>();
+  /** The same the other way round. */
+  behind(v: number): number {
+    if (!this.hollow.inside || v === 0 || v === 1) return v;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2; if (this.acrossFrom(m) < v) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+
+  /** The middle of the inside from end to end, out of each open end by as much as the wall is thick, and short of the bottom of a closed one. */
+  middle(): Vec3[] {
+    const N = 48, on = this.hollow.inside ? this.lining : this.inner, ring = (v: number): Vec3 => { let sum: Vec3 = [0, 0, 0]; for (let i = 0; i < 32; i++) sum = mad(sum, on(i / 32, v).point, 1 / 32); return sum; };
+    const { start, end } = this.hollow, low = start === 'closed' ? 0.02 : 0, high = end === 'closed' ? 0.98 : 1, line = Array.from({ length: N + 1 }, (_, i) => ring(low + ((high - low) * i) / N));
+    const past = (at: Vec3, from: Vec3, v: number): Vec3 => mad(at, unit(sub(at, from)), dist(this.outer(0, v).point, on(0, v).point));
+    return [...(start === 'open' ? [past(line[0], line[1], 0)] : []), ...line, ...(end === 'open' ? [past(line[N], line[N - 1], 1)] : [])];
+  }
+
+  /** A coarse look for the thinnest place between both faces. Below 0 where the inside comes out. */
+  private closest(): { mm: number; at: Vec3; v: number } {
+    const N = 48, M = 160, W = 12, outer = Array.from({ length: M + 1 }, (_, i) => Array.from({ length: N }, (_, j) => this.outer(j / N, i / M))), best = { mm: Infinity, at: outer[0][0].point, v: 0 };
+    for (let i = 0; i <= 64; i++) {
+      const v = i / 64, row = Math.round(this.acrossFrom(v) * M), rows = outer.slice(Math.max(0, row - W), row + W + 1);
+      for (let j = 0; j < N; j++) {
+        const { point } = this.lining(j / N, v);
+        let near = Infinity, at: SurfacePoint | undefined;
+        for (const r of rows) for (const s of r) { const d = dist(s.point, point); if (d < near) { near = d; at = s; } }
+        const under = dot(sub(at!.point, point), at!.normal), mm = under < 0 ? -near : near;
+        if (mm < best.mm) Object.assign(best, { mm, at: at!.point, v: this.core.rest.at(SWEEP_CHART, 0, v).along[0] });
+      }
+    }
+    return best;
+  }
+
+  /** Both edges of an opening at a place around, and the way each face runs out there. */
+  private arch(u: number, end: number): { out: SurfacePoint; from: Vec3; to: Vec3; one: Vec3; two: Vec3 } {
+    const x = u - Math.floor(u), key = x + 2 * end, known = this.arches.get(key);
+    if (known) return known;
+    const out = this.outer(x, end), into = this.lining(x, end), deep = (2 / 3) * dist(out.point, into.point), sign = end === 1 ? 1 : -1;
+    const made = { out, from: out.point, to: into.point, one: mad(out.point, unit(out.dv), sign * deep), two: mad(into.point, unit(into.dv), sign * deep) };
+    if (this.arches.size > 20_000) this.arches.clear();
+    this.arches.set(key, made);
+    return made;
+  }
+  private readonly arches = new Map<number, ReturnType<HollowCarrier['arch']>>();
+
+  private archRim(u: number, q: number, end: number): SurfacePoint {
+    const place = (x: number, y: number): Vec3 => { const { from, one, two, to } = this.arch(x, end), z = 1 - y; return add3(mul(from, z * z * z), one, 3 * z * z * y, combine(3 * z * y * y, two, y * y * y, to, 0, to), 1); };
+    const ahead = (x: number, y: number): Vec3 => { const { from, one, two, to } = this.arch(x, end), z = 1 - y; return add3(mul(sub(one, from), 3 * z * z), sub(two, one), 6 * z * y, sub(to, two), 3 * y * y); };
+    const around = (y: number): Vec3 => mul(combine(8, sub(place(u + SMALL, y), place(u - SMALL, y)), -1, sub(place(u + 2 * SMALL, y), place(u - 2 * SMALL, y)), 0, [0, 0, 0]), 1 / (12 * SMALL));
+    const { out, from, to } = this.arch(u, end), du = around(q), dv = ahead(u, q), sign = dot(cross(around(0), ahead(u, 0)), out.normal) < 0 ? -1 : 1, normal = q === 0 ? out.normal : mul(unit(cross(du, dv)), sign);
+    return {
+      point: q === 0 ? from : q === 1 ? to : place(u, q), normal, du, dv,
+      get curvature() {
+        const y = Math.min(1 - STEP, Math.max(STEP, q)), by = (a: Vec3, b: Vec3): number => dot(sub(a, b), normal) / (2 * STEP);
+        const two = dot(add3(place(u + STEP, q), place(u - STEP, q), 1, place(u, q), -2), normal) / STEP ** 2;
+        return principal(du, dv, two, by(ahead(u + STEP, q), ahead(u - STEP, q)), by(ahead(u, y + STEP), ahead(u, y - STEP)));
+      },
+    };
+  }
 
   private hoop(u: number, end: number): Hoop {
     const key = u + 2 * end, known = this.hoops.get(key);
@@ -160,7 +250,8 @@ export class HollowCarrier implements Carrier {
   private at(chart: string, u: number, v: number): SurfacePoint {
     const x = u === 1 ? 0 : u;
     if (this.compiled) return this.compiled.evaluate(this.ids.indexOf(chart), x, v);
-    return chart === SWEEP_CHART ? this.outer(x, v) : chart === INNER ? this.inner(x, v) : this.rim(x, v, chart === RIM ? 1 : 0);
+    const lined = !!this.hollow.inside, end = chart === RIM ? 1 : 0;
+    return chart === SWEEP_CHART ? this.outer(x, v) : chart === INNER ? (lined ? this.lining : this.inner)(x, v) : lined ? this.archRim(x, v, end) : this.rim(x, v, end);
   }
 
   held(chart: string, u: number, v: number): number {
@@ -170,6 +261,15 @@ export class HollowCarrier implements Carrier {
 
   /** Where the wall is thicker than the bend of the outside allows, with the thickest that fits. */
   faults(): Issue[] {
+    if (this.thin) {
+      const { mm, at, v } = this.thin, least = this.hollow.least ?? 0.02;
+      if (mm >= least) return [];
+      return [{
+        code: 'wall-too-thin', parts: [this.part], at, observed: Math.max(0, mm), limit: least, unit: 'mm',
+        message: `The inside of '${this.part}' ${mm <= 0 ? `comes out through the outside, by ${Number((-mm).toPrecision(3))} mm,` : `leaves only ${Number(mm.toPrecision(3))} mm of wall`} at ${Math.min(1, Math.max(0, v)).toFixed(2)} of its length, and at least ${least} mm has to be left.`,
+        hint: 'Make the inside narrower there, move it with inside.shift, or make the outside wider.',
+      }];
+    }
     const { stations } = this.core.lines;
     let least = Infinity, at: SurfacePoint | undefined, wide = 0, fits = 0, share = 0;
     const look = (u: number, v: number): number => {

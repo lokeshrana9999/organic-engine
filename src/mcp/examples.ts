@@ -145,6 +145,17 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
     ],
     more: ["measure { questions: [{ ask: 'walls', part: 'fin' }] } gives its thickness in rows along the length, and the place of the least."],
   },
+  duct: {
+    tool: 'apply_edit', note: 'A bent duct whose inside has its own numbers: wide, narrow and wide again, flattened in the middle, with at least 1.5 mm of wall everywhere.',
+    ops: [
+      { op: 'add', part: 'duct', spec: {
+        type: 'tube', length: 100, radius: [[0, 15], [0.5, 13], [1, 17]], effects: { turn: { do: 'bend', amount: 70, where: { along: [0.25, 0.75] } } },
+        hollow: { open: 'both', least: 1.5, colour: '#c98f5a', inside: { radius: [[0, 12], [0.5, 7], [1, 14]], oval: [[0, 1], [0.5, 1.5], [1, 1]] } },
+      } },
+      { op: 'set', path: 'detail.vertices', value: 15000 },
+    ],
+    more: ["section { part: 'duct', station: 0.5 } gives the inner and the outer outline apart, each with its length around and its `face`.", "Lengths around that are asked for: inside: { section: 'rounded', keep: 'outline', radius: [[0, 6.366], [0.5, 5.57], [1, 6.366]] } is 40, 35 and 40 mm."],
+  },
   panels: {
     tool: 'apply_edit', note: 'One surface of four patches that share named curves: a pillow with a crease all round, smooth across the middle of both faces, one patch with ribs, the whole bent by 40 degrees.',
     ops: [

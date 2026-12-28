@@ -120,6 +120,17 @@ function withVertices(m: Mesh, more: readonly { like: number; to: Vec3 }[]): { m
 
 // ---------------------------------------------------------------- the damage
 
+/** Puts another closed surface into a part, as if it belonged to it. Its vertices take on the chart of the nearest one there. */
+export function addBody(m: Mesh, part: string, body: Mesh): Damaged {
+  const p = partIndex(m, part), like = Array.from({ length: m.vertexPart.length }, (_, v) => v).filter((v) => m.vertexPart[v] === p);
+  const near = (to: Vec3): number => like.reduce((a, b) => (len(sub(at(m, b), to)) < len(sub(at(m, a), to)) ? b : a)), { mesh: more, first } = withVertices(copy(m), Array.from({ length: body.pointId.length }, (_, v) => ({ like: near(at(body, v)), to: at(body, v) })));
+  // Which of its vertices are one point stays as it was.
+  const free = m.pointId.reduce((a, b) => Math.max(a, b), 0) + 1;
+  body.pointId.forEach((id, v) => { more.pointId[first + v] = free + id; });
+  const { mesh, first: begin } = retile(more, () => true, Array.from({ length: count(body) }, (_, t) => ({ v: [0, 1, 2].map((k) => first + body.indices[3 * t + k]) as [number, number, number], part: p })));
+  return done(mesh, Array.from({ length: count(body) }, (_, i) => begin + i), at(body, 0), 'triangles', count(m), count(mesh));
+}
+
 /** Turns one triangle over. */
 export function turnTriangle(m: Mesh, t: number): Damaged {
   const out = copy(m);

@@ -2,7 +2,7 @@
 // about its own work, only the checker can call the result valid.
 import type { Carrier, CheckItem, CheckSubject, DetailLayer, FineZone, Issue, JoinDeclaration, Mesh, Vec3 } from '../contract/types.ts';
 import { IssueError, PatchesCarrier } from '../carriers/index.ts';
-import { HollowCarrier } from '../carriers/hollow.ts';
+import { HollowCarrier, INNER } from '../carriers/hollow.ts';
 import { check, checkJoins, distanceBetween } from '../check/index.ts';
 import { layOut, patchOf, putTogether, widestReach, type Layout, type Patch } from '../join/index.ts';
 import type { JoinInput } from '../join/types.ts';
@@ -155,7 +155,7 @@ export function buildRecipe(raw: unknown, from?: From): BuildResult {
   if (!plan) return { issues };
   try {
     const places = placesIn(plan);
-    return { ok: measured(withRules(plan, withPlaces(meshPlan(plan, from), places))), issues: [] };
+    return { ok: measured(withPassages(plan, withRules(plan, withPlaces(meshPlan(plan, from), places)))), issues: [] };
   } catch (error) {
     if (error instanceof Refused) return { issues: error.issues };
     if (error instanceof IssueError) return { issues: [error.issue] };
@@ -174,6 +174,18 @@ function placesIn({ recipe, carriers, home }: Plan): Pick<CheckSubject, 'places'
   return { places: got.places, touches: got.touches };
 }
 const withPlaces = (built: Built, places: ReturnType<typeof placesIn>): Built => (places.places ? { ...built, subject: { ...built.subject, ...places } } : built);
+
+/** What the insides of hollow parts are held to, where the recipe asks for it. */
+export function passagesIn(recipe: FilledRecipe, carriers: ReadonlyMap<string, Carrier>): Pick<CheckSubject, 'passages'> {
+  const passages = recipe.parts.flatMap(({ name, f }) => {
+    const whole = carriers.get(name), c = whole instanceof PiercedCarrier ? whole.own : whole, { inside, least, check: asked } = f.hollow ?? {};
+    if (!(c instanceof HollowCarrier) || !(inside || asked || least !== undefined)) return [];
+    const { start, end } = c.hollow, own = new Set(c.charts.map((x) => x.id)), holes = whole!.charts.map((x) => x.id).filter((id) => !own.has(id)), through = recipe.parts.filter((h) => h.type === 'hole' && h.on?.part === name && h.f.depth === undefined).length;
+    return [{ part: name, inner: INNER, outer: c.charts[0].id, openings: +(start !== 'closed') + +(end !== 'closed') + through, ...(holes.length ? { holes } : {}), ...(least === undefined ? {} : { least }), ...(inside || asked ? { line: c.middle(), out: [start === 'open', end === 'open'] as const } : {}) }];
+  });
+  return passages.length ? { passages } : {};
+}
+function withPassages({ recipe }: Plan, built: Built): Built { const got = passagesIn(recipe, built.carriers); return got.passages ? { ...built, subject: { ...built.subject, ...got } } : built; }
 
 /** The rules of the recipe, as sides of the mesh, with what they allow. */
 function withRules({ recipe, carriers, home }: Plan, built: Built): Built {
