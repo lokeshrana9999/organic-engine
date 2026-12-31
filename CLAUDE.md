@@ -20,7 +20,7 @@ Read `handoff/HANDOFF.md` first. Decisions waiting for the owner are in `.claude
 
 ## Creature images
 
-The owner has a phobia. Never send, attach, open or show them an image, viewer page or screen of a creature, in chat or in an app pane. Written descriptions are fine. Creature captures go in `captures/creature/` and are reviewed only by subagents. The engine and viewer themselves treat creatures like any other asset.
+Never send, attach, open or show them an image, viewer page or screen of a creature, in chat or in an app pane. Written descriptions are fine. Creature captures go in `captures/creature/` and are reviewed only by subagents. The engine and viewer themselves treat creatures like any other asset.
 
 ## Tests
 
